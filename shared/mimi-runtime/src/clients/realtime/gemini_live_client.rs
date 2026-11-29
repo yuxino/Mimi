@@ -21,6 +21,7 @@ use tokio::net::TcpStream;
 use tokio::sync::{watch, Mutex, Notify};
 use tokio::task::JoinHandle;
 use tokio_tungstenite::tungstenite::client::IntoClientRequest;
+use tokio_tungstenite::tungstenite::http::HeaderValue;
 use tokio_tungstenite::tungstenite::Message;
 use tokio_tungstenite::{MaybeTlsStream, WebSocketStream};
 use turn_boundary::{
@@ -275,15 +276,14 @@ struct Inner {
     probe_connection_epoch: std::sync::Mutex<std::time::Instant>,
 }
 
-/// The API key is deliberately kept in a non-`Debug` type. It is attached to
-/// a short-lived connection URL and every transport failure is mapped to a
-/// content-free error before leaving this client.
+/// The API key is deliberately kept in a non-`Debug` type. It is attached only
+/// to the WebSocket handshake header, and every transport failure is mapped to
+/// a content-free error before leaving this client.
 #[derive(Clone)]
 pub struct GeminiLiveClient {
     network: crate::clients::transport::provider_network::ProviderNetwork,
     inner: Arc<Inner>,
     endpoint: url::Url,
-    authenticate_with_query: bool,
     api_key: String,
     target_language: TargetLanguage,
     events: ProviderEventSender,
@@ -344,7 +344,7 @@ impl GeminiLiveClient {
     ) -> Result<Self, GeminiLiveClientError> {
         let endpoint =
             GeminiLiveEndpoint::url().map_err(|_| GeminiLiveClientError::TransportFailure)?;
-        Self::with_endpoint(api_key, target_language, events, endpoint, true)
+        Self::with_endpoint(api_key, target_language, events, endpoint)
     }
 
     fn with_endpoint(
@@ -352,7 +352,6 @@ impl GeminiLiveClient {
         target_language: TargetLanguage,
         events: ProviderEventSender,
         endpoint: url::Url,
-        authenticate_with_query: bool,
     ) -> Result<Self, GeminiLiveClientError> {
         let api_key = api_key.trim();
         if api_key.is_empty() {
@@ -390,7 +389,6 @@ impl GeminiLiveClient {
                 probe_connection_epoch: std::sync::Mutex::new(std::time::Instant::now()),
             }),
             endpoint,
-            authenticate_with_query,
             api_key: api_key.to_string(),
             target_language,
             events,
@@ -414,10 +412,7 @@ impl GeminiLiveClient {
         }
         let generation = self.inner.generation.load(Ordering::SeqCst);
 
-        let request = self
-            .authenticated_endpoint()
-            .into_client_request()
-            .map_err(|_| GeminiLiveClientError::TransportFailure)?;
+        let request = self.authenticated_request()?;
         let (socket, _) = tokio::time::timeout(
             Duration::from_secs(15),
             crate::clients::transport::provider_network::websocket(request, &self.network),
@@ -479,14 +474,20 @@ impl GeminiLiveClient {
         }
     }
 
-    fn authenticated_endpoint(&self) -> url::Url {
-        let mut endpoint = self.endpoint.clone();
-        if self.authenticate_with_query {
-            endpoint
-                .query_pairs_mut()
-                .append_pair("key", self.api_key.as_str());
-        }
-        endpoint
+    fn authenticated_request(
+        &self,
+    ) -> Result<tokio_tungstenite::tungstenite::http::Request<()>, GeminiLiveClientError> {
+        let mut request = self
+            .endpoint
+            .clone()
+            .into_client_request()
+            .map_err(|_| GeminiLiveClientError::TransportFailure)?;
+        request.headers_mut().insert(
+            "x-goog-api-key",
+            HeaderValue::from_str(&self.api_key)
+                .map_err(|_| GeminiLiveClientError::MissingAPIKey)?,
+        );
+        Ok(request)
     }
 
     /// Accepts arbitrary PCM chunks and sends only exact 100 ms frames.

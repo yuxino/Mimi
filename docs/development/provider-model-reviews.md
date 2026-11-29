@@ -4,6 +4,13 @@
 每轮记录核对日期、源码、官方来源、范围、结论及下一步；实际模型对比结果
 另入[集成实测记录](integration-runs.md)。本页不保存媒体、译文或账户信息。
 
+## 2026-11-29 · Gemini Live authorization key 认证
+
+- 跟进 [issue #436](https://github.com/yuxino/Mimi/issues/436)核对 `0b0573cc2`：Gemini Live 的首次及 GoAway 轮换握手都把 Key 放入 `?key=`，Gemini Live 识别则已经使用 `x-goog-api-key`。新增本地握手回归在旧实现上因缺少 header 失败，修改后两种连接均通过；真实 JNI 契约同时拒绝 query 并检查 header，Android host JVM `NativeRuntimeJniTest` 55 项全部通过。
+- [Gemini API Key 文档](https://ai.google.dev/gemini-api/docs/api-key)确认 2026-05-28 起 AI Studio 新 Key 默认为 authorization key，但没有写 `AQ.` Key 只能使用 header；[原始 WebSocket 教程](https://ai.google.dev/gemini-api/docs/live-api/get-started-websocket)及 Live Translate 浏览器示例仍明确展示 `?key=`。[Google Cloud 认证说明](https://cloud.google.com/docs/authentication/api-keys-use)优先使用 header，在不能使用 header 时仍允许 query；[安全最佳实践](https://cloud.google.com/docs/authentication/api-keys-best-practices)则从防泄露角度建议避免 query。[Google 官方 Python SDK](https://github.com/googleapis/python-genai/commit/d78add3d1429b9d9aad0e0e3ea09b06d2293616a)已把 Live API Key 从 query 移到 header。
+- 2026-11-29 使用开发版当前 Gemini 配置的真实 `AQ.` Key 各执行一次无音频 A/B：query 与 header 均为 HTTP 101 且收到 `setupComplete`，未复现 issue 所述 query 401。修复后的生产客户端再以 header 完成一段真实 PCM 会话并收到确认字幕。单账户、单项目和单把 Key 不能排除特定配置下的 401，但也不能再把该根因描述成所有新版 Key 的普遍行为；详见[实测记录](integration-runs.md)。
+- 保留共享 header 修改的定位是与官方 SDK 一致并减少 URL 凭据暴露，不是按 `AQ.` 前缀特判，也不宣称它是本机建立会话的必要条件。桌面与 Android 继续共用该实现；query 路径本次只用于诊断，不恢复双发。
+
 ## 2026-11-26 · v1.7.9 发布前复核
 
 从 `v1.7.8` 到 `7b1286a3e`，共享运行时仅包含下方 `gemini-2.5-flash` 思考参数兼容修复及测试模块外置重构；默认模型、服务文案与语言目录无其他变动。本轮沿用当日对 `f7f300d1` 的 Gemini 实测记录及 2026-11-23 的其余供应商官方来源核对结论，未新增额外供应商调用。

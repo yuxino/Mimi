@@ -1,5 +1,12 @@
 # 集成实测记录
 
+## 2026-11-29 Gemini Live `AQ.` 认证 A/B 与真实音频
+
+- 基线为 `0b0573cc2` 加未提交的 header 修改，macOS ARM64，`development-debugger` 测试构建。按当次授权只读开发版当前 Gemini 配置，不切换配置、不启动原生捕获、不播放系统声音、不保存录音。标准只读配置入口返回 `credential_store_unavailable`，所以临时手动探针直接读取同一私有 JSON 的当前 Gemini 槽位；未输出凭据、账户、响应正文或字幕内容，探针源码在测试后移除。该凭据读取异常不冒充 Google 服务结果，仍待单独排查。
+- 同一把真实 `AQ.` Key 对同一 Live 端点各执行一次握手及 Mimi `setup`：`?key=` 为 HTTP 101、`setupComplete`，1,055 ms；`x-goog-api-key` 为 HTTP 101、`setupComplete`，1,602 ms。两次均未发送音频。此结果未复现 [issue #436](https://github.com/yuxino/Mimi/issues/436) 的 query 401，只覆盖本机当前账户、项目、Key 和当时服务端行为，不能排除其他 Key 或项目配置下的拒绝。
+- 修复后的生产 `GeminiLiveClient` 使用 header 完成一次真实会话。输入 `synthetic-en-auth-16000` 为本机合成英文，16 kHz 单声道 PCM，4,274 ms，SHA-256 `0095ab61e9d072ebc60e786bf00d21a1ea42fc59b6f9f7012df57e5fe94af222`。连接 1,061 ms；首个词汇原文／译文分别为 2,995／3,137 ms；收到 1 组确认字幕，收尾 2,039 ms，无服务错误。该样本只证明认证、实时传输、字幕事件和结束路径可用，不评价翻译质量；query 完整音频和报告者环境未覆盖。
+- 使用临时 JDK 17 执行 Android `testDebugUnitTest --tests app.yuxino.mimi.android.provider.runtime.NativeRuntimeJniTest`，经过实际 host JNI 的 55 项测试全部通过，0 failure、0 error，覆盖 Gemini Live 与识别的 header 及无 query 契约。该套件使用本地模拟供应商，不等同 Android 真机在线验证；本轮 ADB 没有连接设备。
+
 ## 2026-11-26 Gemini Live 公开样本与 12 月 1 日文字重定向实测
 
 - 在 `f7f300d1` 上按当次授权只读开发版已保存的 Google Gemini 配置运行 `manual_provider_public_audio_probe`（公开样本 `en-tail-16000`，`play_once: true`，`silence_seconds: 0`）。`models/gemini-3.5-live-translate-preview` 握手耗时 995 毫秒；首段语音 `first_content_ms: 4127`、确认 1 组字幕，恢复语音段确认 1 组字幕，健康检查最大 186 毫秒，收尾 2,039 毫秒，`session_finished: 1`，无失败事件。
