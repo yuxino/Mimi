@@ -15,7 +15,6 @@ use futures_util::{SinkExt, StreamExt};
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
 use std::time::Duration;
-use tokio_tungstenite::tungstenite::client::IntoClientRequest;
 use tokio_tungstenite::tungstenite::Message;
 
 const ROTATION_SETUP_TIMEOUT: Duration = Duration::from_secs(10);
@@ -27,10 +26,7 @@ const ROTATION_DRAIN_TIMEOUT: Duration = Duration::from_millis(1_500);
 pub(super) async fn prepare_replacement(
     client: &GeminiLiveClient,
 ) -> Result<(Sink, Stream), GeminiLiveClientError> {
-    let request = client
-        .authenticated_endpoint()
-        .into_client_request()
-        .map_err(|_| GeminiLiveClientError::TransportFailure)?;
+    let request = client.authenticated_request()?;
     let (socket, _) =
         crate::clients::transport::provider_network::websocket(request, &client.network)
             .await

@@ -1866,7 +1866,7 @@ class NativeRuntimeJniTest {
                 "liveTranslate" -> "GET /api-ws/v1/realtime?model=qwen3.8-livetranslate-flash-realtime HTTP/1.1\r\n"
                 "openaiRealtime" -> "GET /v1/realtime/translations?model=gpt-realtime-translate HTTP/1.1\r\n"
                 "azureOpenaiRealtime" -> "GET /openai/v1/realtime/translations?model=synthetic-deployment HTTP/1.1\r\n"
-                "geminiLive" -> "GET /ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=synthetic-apiKey HTTP/1.1\r\n"
+                "geminiLive" -> "GET /ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent HTTP/1.1\r\n"
                 else -> error("Unsupported binary JSON fixture")
             } else if (geminiTranscribe != null)
                 "GET /ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent HTTP/1.1\r\n"
@@ -1874,18 +1874,21 @@ class NativeRuntimeJniTest {
                 else if (builtinRecovery != null) when (provider) {
                 ServiceProvider.OPENAI -> "GET /v1/realtime/translations?model=gpt-realtime-translate HTTP/1.1\r\n"
                 ServiceProvider.XAI -> "GET /v1/realtime?model=grok-voice-latest HTTP/1.1\r\n"
-                ServiceProvider.GEMINI -> "GET /ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=synthetic-apiKey HTTP/1.1\r\n"
+                ServiceProvider.GEMINI -> "GET /ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent HTTP/1.1\r\n"
                 ServiceProvider.DASHSCOPE -> "GET /api-ws/v1/inference HTTP/1.1\r\n"
                 ServiceProvider.BAIDU -> "GET /ws/realtime_speech_trans HTTP/1.1\r\n"
                 else -> error("Unsupported builtin recovery fixture")
             } else if (xaiRecovery != null) "GET /v1/stt?model=grok-voice-transcribe-2.0&sample_rate=16000&encoding=pcm&interim_results=true&language=en HTTP/1.1\r\n"
                 else if (liveTranslate) "GET /api-ws/v1/realtime?model=qwen3.8-livetranslate-flash-realtime HTTP/1.1\r\n"
                 else if (qwen) "GET /api-ws/v1/inference HTTP/1.1\r\n" else if (tencent) "GET /asr/speech_translate/123456789?" else "GET /ws/realtime_speech_trans HTTP/1.1\r\n"))
+            fun header(name: String) = request.lineSequence().first { it.startsWith("$name:", true) }.substringAfter(':').trim()
             if (volcano) {
-                fun header(name: String) = request.lineSequence().first { it.startsWith("$name:", true) }.substringAfter(':').trim()
                 check(header("X-Api-Key") == "synthetic-apiKey")
                 check(header("X-Api-Resource-Id") == "volc.service_type.10053")
             }
+            val geminiApiKey = binaryJson?.getString("route") == "geminiLive" || geminiTranscribe != null ||
+                (builtinRecovery != null && provider == ServiceProvider.GEMINI)
+            if (geminiApiKey) check(header("x-goog-api-key") == "synthetic-apiKey")
             val key = request.lineSequence().first { it.startsWith("sec-websocket-key:", true) }.substringAfter(':').trim()
             val accept = Base64.getEncoder().encodeToString(MessageDigest.getInstance("SHA-1").digest((key + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11").toByteArray(Charsets.US_ASCII)))
             secure.outputStream.write("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: $accept\r\n\r\n".toByteArray(Charsets.US_ASCII))

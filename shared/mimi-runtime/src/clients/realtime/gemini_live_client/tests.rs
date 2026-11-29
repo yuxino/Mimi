@@ -1,4 +1,49 @@
 #[tokio::test]
+#[allow(clippy::result_large_err)]
+async fn initial_and_replacement_handshakes_use_api_key_header_without_query() {
+    for replacement in [false, true] {
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let address = listener.local_addr().unwrap();
+        let server = tokio::spawn(async move {
+            let (stream, _) = listener.accept().await.unwrap();
+            let mut socket = tokio_tungstenite::accept_hdr_async(
+                stream,
+                |request: &tokio_tungstenite::tungstenite::handshake::server::Request, response| {
+                    assert_eq!(
+                        request.headers().get("x-goog-api-key").unwrap(),
+                        "AQ.synthetic-test-key"
+                    );
+                    assert!(request.uri().query().is_none());
+                    Ok(response)
+                },
+            )
+            .await
+            .unwrap();
+            assert_setup(socket.next().await.unwrap().unwrap());
+            socket
+                .send(Message::Text(r#"{"setupComplete":{}}"#.into()))
+                .await
+                .unwrap();
+            while socket.next().await.is_some() {}
+        });
+        let (events, _receiver) = provider_event_channel();
+        let mut client =
+            GeminiLiveClient::new("AQ.synthetic-test-key", TargetLanguage::Japanese, events)
+                .unwrap();
+        client.endpoint = url::Url::parse(&format!("ws://{address}/live")).unwrap();
+        if replacement {
+            let (sink, stream) = prepare_replacement(&client).await.unwrap();
+            drop(sink);
+            drop(stream);
+        } else {
+            client.connect().await.unwrap();
+            client.disconnect().await;
+        }
+        server.await.unwrap();
+    }
+}
+
+#[tokio::test]
 async fn handshake_rejections_preserve_authentication_service_and_transport_categories() {
     for (status, expected_auth_label) in
         crate::clients::transport::connection_diagnostics::handshake_failure_cases()
@@ -14,7 +59,6 @@ async fn handshake_rejections_preserve_authentication_service_and_transport_cate
             TargetLanguage::Japanese,
             events,
             endpoint,
-            false,
         )
         .unwrap();
         client.network = crate::clients::transport::provider_network::ProviderNetwork::resolve(
@@ -50,7 +94,6 @@ async fn clear_keeps_the_observed_quiet_boundary_without_committing_its_old_tail
         TargetLanguage::Japanese,
         sender.clone(),
         url::Url::parse("ws://127.0.0.1:1/live").unwrap(),
-        false,
     )
     .unwrap();
     {
@@ -566,7 +609,6 @@ async fn test_client(
         TargetLanguage::Japanese,
         events,
         endpoint,
-        false,
     )
     .unwrap();
     (client, receiver)
@@ -616,7 +658,6 @@ async fn setup_rejection_is_content_free() {
         TargetLanguage::Original,
         events,
         url::Url::parse("ws://127.0.0.1:9/live").unwrap(),
-        false,
     );
     let error = match result {
         Ok(_) => panic!("an untranslated target must be rejected"),
@@ -839,7 +880,6 @@ async fn gemini_recovery_stop_owns_old_tail_when_unused_replacement_is_rejected(
         TargetLanguage::Japanese,
         sender,
         url::Url::parse(&format!("ws://{address}/live")).unwrap(),
-        false,
     )
     .unwrap();
     client.connect().await.unwrap();
@@ -959,7 +999,6 @@ async fn gemini_recovery_unstable_go_away_delegates_without_opening_replacement(
         TargetLanguage::Japanese,
         sender,
         url::Url::parse(&format!("ws://{address}/live")).unwrap(),
-        false,
     )
     .unwrap();
     client.connect().await.unwrap();
@@ -1015,7 +1054,6 @@ async fn gemini_recovery_go_away_replacement_preserves_setup_rejection() {
             TargetLanguage::Japanese,
             sender,
             url::Url::parse(&format!("ws://{address}/live")).unwrap(),
-            false,
         )
         .unwrap();
         client.connect().await.unwrap();
@@ -1199,7 +1237,6 @@ async fn rotating_test_client(
         TargetLanguage::Japanese,
         events,
         url::Url::parse(&format!("ws://{address}/live")).unwrap(),
-        false,
     )
     .unwrap();
     (client, receiver, samples)
@@ -1399,7 +1436,6 @@ async fn stop_waits_for_old_tail_after_replacement_setup() {
         TargetLanguage::Japanese,
         sender,
         url::Url::parse(&format!("ws://{address}/live")).unwrap(),
-        false,
     )
     .unwrap();
     client.connect().await.unwrap();
@@ -1512,7 +1548,6 @@ async fn stop_waits_for_replacement_tail_after_old_turn_complete() {
         TargetLanguage::Japanese,
         sender,
         url::Url::parse(&format!("ws://{address}/live")).unwrap(),
-        false,
     )
     .unwrap();
     client.connect().await.unwrap();
