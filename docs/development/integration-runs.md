@@ -7,6 +7,7 @@
 - 修复后的生产 `GeminiLiveClient` 使用 header 完成一次真实会话。输入 `synthetic-en-auth-16000` 为本机合成英文，16 kHz 单声道 PCM，4,274 ms，SHA-256 `0095ab61e9d072ebc60e786bf00d21a1ea42fc59b6f9f7012df57e5fe94af222`。连接 1,061 ms；首个词汇原文／译文分别为 2,995／3,137 ms；收到 1 组确认字幕，收尾 2,039 ms，无服务错误。该样本只证明认证、实时传输、字幕事件和结束路径可用，不评价翻译质量；query 完整音频和报告者环境未覆盖。
 - 使用临时 JDK 17 执行 Android `testDebugUnitTest --tests app.yuxino.mimi.android.provider.runtime.NativeRuntimeJniTest`，经过实际 host JNI 的 55 项测试全部通过，0 failure、0 error，覆盖 Gemini Live 与识别的 header 及无 query 契约。该套件使用本地模拟供应商，不等同 Android 真机在线验证；本轮 ADB 没有连接设备。
 - 修复通过 [#437](https://github.com/yuxino/Mimi/pull/437) 合入 main（`ea0a2b186`）。@kate1222-sudo 在 #436 提供的源码定位与 header 修复建议按共同开发贡献署名；这不把报告中的普遍 query 401 结论改写为已复现事实。报告者的 Android 实机环境仍待复测，本次合入不代替该项验收。
+- 后续审查在 `ea0a2b186` 发现：replacement 就绪后，旧 socket 的正常 Close/EOF 会错误终止轮换。新 Rust 回环回归先在原实现以 `transport_error` 失败，再在 `9cffcab70` 通过，覆盖旧 final 保留、一次轮换及后续 PCM 进入 replacement。Gemini 50 项、`--quick shared`（runtime 1,036 项、JNI Rust 42 项）及 Android host JVM JNI 55 项通过。新 Close 时序由直接 Rust 覆盖，既有 JNI 套件不包含该 stable GoAway 场景；本轮未新增线上调用或 Android 真机验收。
 
 ## 2026-11-26 Gemini Live 公开样本与 12 月 1 日文字重定向实测
 
