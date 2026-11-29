@@ -157,6 +157,7 @@ use base64::Engine;
 use futures_util::{SinkExt, StreamExt};
 use serde_json::{json, Value};
 use tokio::net::TcpListener;
+use tokio_tungstenite::tungstenite::protocol::{frame::coding::CloseCode, CloseFrame};
 
 fn binary_json_fixture() -> Value {
     let fixtures: Value =
@@ -1351,6 +1352,116 @@ async fn wait_for_handoff(client: &GeminiLiveClient) {
     })
     .await
     .unwrap();
+}
+
+#[tokio::test]
+async fn planned_rotation_preserves_old_final_when_the_retired_socket_closes() {
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let address = listener.local_addr().unwrap();
+    let server = tokio::spawn(async move {
+        let (stream, _) = listener.accept().await.unwrap();
+        let mut old = tokio_tungstenite::accept_async(stream).await.unwrap();
+        assert_setup(old.next().await.unwrap().unwrap());
+        old.send(Message::Text(r#"{"setupComplete":{}}"#.into()))
+            .await
+            .unwrap();
+        assert!(matches!(old.next().await, Some(Ok(Message::Text(_)))));
+        old.send(Message::Text(r#"{"goAway":{}}"#.into()))
+            .await
+            .unwrap();
+
+        let (stream, _) = listener.accept().await.unwrap();
+        let mut replacement = tokio_tungstenite::accept_async(stream).await.unwrap();
+        assert_setup(replacement.next().await.unwrap().unwrap());
+        replacement
+            .send(Message::Text(r#"{"setupComplete":{}}"#.into()))
+            .await
+            .unwrap();
+        let Message::Text(end) = old.next().await.unwrap().unwrap() else {
+            panic!("rotation must end the old audio stream");
+        };
+        assert_eq!(
+            serde_json::from_str::<Value>(&end).unwrap()["realtimeInput"]["audioStreamEnd"],
+            true
+        );
+        let final_frame = r#"{"serverContent":{"inputTranscription":{"text":"Old final source"},"outputTranscription":{"text":"Old final translation"},"turnComplete":true}}"#;
+        old.send(Message::Text(final_frame.into())).await.unwrap();
+        old.send(Message::Close(Some(CloseFrame {
+            code: CloseCode::Normal,
+            reason: "".into(),
+        })))
+        .await
+        .unwrap();
+
+        let Message::Text(audio) = replacement.next().await.unwrap().unwrap() else {
+            panic!("the installed replacement must accept new PCM");
+        };
+        let audio: Value = serde_json::from_str(&audio).unwrap();
+        let pcm = base64::engine::general_purpose::STANDARD
+            .decode(audio["realtimeInput"]["audio"]["data"].as_str().unwrap())
+            .unwrap();
+        while replacement.next().await.is_some() {}
+        pcm
+    });
+    let (sender, mut events) = provider_event_channel();
+    let client = GeminiLiveClient::with_endpoint(
+        "gemini-test-key-not-real",
+        TargetLanguage::Japanese,
+        sender,
+        url::Url::parse(&format!("ws://{address}/live")).unwrap(),
+    )
+    .unwrap();
+    client.connect().await.unwrap();
+    mark_transport_stable_for_rotation(&client).await;
+    client
+        .send_audio(&vec![1; GeminiLiveEndpoint::AUDIO_FRAME_BYTE_COUNT])
+        .await
+        .unwrap();
+
+    tokio::time::timeout(Duration::from_secs(2), async {
+        loop {
+            match events.recv().await.unwrap() {
+                LiveTranslateServerEvent::SubtitleFinalPair {
+                    source,
+                    translation,
+                    ..
+                } if source == "Old final source" && translation == "Old final translation" => {
+                    break;
+                }
+                LiveTranslateServerEvent::Error { code, .. } => {
+                    panic!("the retired socket closed before handoff: {code}");
+                }
+                _ => {}
+            }
+        }
+    })
+    .await
+    .unwrap();
+    wait_for_rotation(&client, "geminiConnectionRotated").await;
+    client
+        .send_audio(&vec![2; GeminiLiveEndpoint::AUDIO_FRAME_BYTE_COUNT])
+        .await
+        .unwrap();
+    client.disconnect().await;
+    let replacement_pcm = tokio::time::timeout(Duration::from_secs(2), server)
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(
+        replacement_pcm,
+        vec![2; GeminiLiveEndpoint::AUDIO_FRAME_BYTE_COUNT]
+    );
+    assert_eq!(
+        client
+            .probe_connection_events()
+            .iter()
+            .filter(|event| event.kind == "geminiConnectionRotated")
+            .count(),
+        1
+    );
+    while let Ok(event) = events.try_recv() {
+        assert!(!matches!(event, LiveTranslateServerEvent::Error { .. }));
+    }
 }
 
 #[tokio::test]
