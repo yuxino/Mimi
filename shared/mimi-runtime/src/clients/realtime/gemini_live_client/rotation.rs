@@ -15,6 +15,7 @@ use futures_util::{SinkExt, StreamExt};
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
 use std::time::Duration;
+use tokio_tungstenite::tungstenite::protocol::frame::coding::CloseCode;
 use tokio_tungstenite::tungstenite::Message;
 
 const ROTATION_SETUP_TIMEOUT: Duration = Duration::from_secs(10);
@@ -136,6 +137,18 @@ pub(super) async fn rotate_connection(context: &mut ReceiveContext) -> Result<()
             _ = tokio::time::sleep_until(quiet_since + TAIL_QUIET_PERIOD) => break,
             _ = tokio::time::sleep_until(deadline) => return Err(GeminiLiveClientError::TransportFailure.into()),
             message = context.stream.next() => {
+                // Once the replacement is ready, a normal old-peer shutdown completes
+                // the drain; it must not reject the live session or discard its tail.
+                let old_stream_closed = match &message {
+                    None => true,
+                    Some(Ok(Message::Close(frame))) => frame.as_ref().is_none_or(|frame| {
+                        matches!(frame.code, CloseCode::Normal | CloseCode::Away)
+                    }),
+                    _ => false,
+                };
+                if old_stream_closed {
+                    break;
+                }
                 let revision = inner.transcript_revision.load(Ordering::SeqCst);
                 process_rotation_message(context, message).await?;
                 if inner.transcript_revision.load(Ordering::SeqCst) != revision {

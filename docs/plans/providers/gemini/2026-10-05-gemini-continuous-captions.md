@@ -36,7 +36,7 @@ preview clocks and projection. Sentence breaks are display-only and apply to
 Gemini live blocks; raw buffers and committed history never receive inserted
 newlines. Preserve existing clipping, source identity and history behavior.
 
-## Desktop planned GoAway rotation
+## Planned GoAway rotation
 
 Prepare one replacement WebSocket with the existing configuration while the
 old connection continues audio and transcript delivery. Preparation is bounded
@@ -49,6 +49,14 @@ handle or replay is introduced; native capture and the provider generation
 continue. Failed rotation falls back to existing bounded SessionManager
 transport recovery, and upstream authentication classification remains intact.
 
+Once replacement setup succeeds and the old audio stream has ended, a normal
+or going-away Close (1000/1001, or no status) and EOF complete the old drain.
+Continue finalization and handoff rather than treating the retired socket as
+the active transport. A Close before replacement readiness, abnormal Close
+codes, receive failures and provider/protocol errors retain their existing
+failure and recovery rules. The old final pair must survive an immediate normal
+Close after `turnComplete`, and subsequent PCM must use the replacement.
+
 Stop during preparation retains the old closing path; Stop during handoff
 waits for the staged audio switch before ending the replacement input. Clear
 and retired generations cannot confirm old text. Cancellation releases handoff
@@ -57,8 +65,8 @@ a fixed count of callbacks would not represent two seconds of PCM.
 
 A finite old-tail drain may omit later semantic output. Replacement readiness
 and first subsequent transcript must be measured separately. This does not
-promise lossless, seamless translation. Android shares transcript semantics,
-but its native planned WebSocket handoff is outside this change.
+promise lossless, seamless translation. Desktop and Android share this runtime;
+their native adapters retain capture and rendering responsibilities.
 
 ## Verification
 
