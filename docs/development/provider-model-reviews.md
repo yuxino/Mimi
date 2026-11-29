@@ -4,6 +4,13 @@
 每轮记录核对日期、源码、官方来源、范围、结论及下一步；实际模型对比结果
 另入[集成实测记录](integration-runs.md)。本页不保存媒体、译文或账户信息。
 
+## 2026-11-30 · v1.7.12 发布前复核
+
+- 基线 `a35b5f1ed`，待发布范围为 `v1.7.11..a35b5f1ed`。本轮共享修改涉及认证、连接轮换、收尾与错误脱敏；默认模型、服务预设及已保存配置没有改写。沿用 11 月 29 日 Gemini 真实 Key／短音频证据和已明确的账户、JNI 轮换时序及真机边界，本轮未新增供应商调用或质量、费用比较。
+- [Gemini 生命周期](https://aistudio.google.com/docs/deprecations.md)仍未公布 `gemini-3.5-live-translate-preview`／`gemini-3.5-transcribe-live` 的关闭日期；12 月 1 日 `gemini-2.5-flash`／`gemini-2.5-pro` 自动转向 3.5 Flash-Lite／3.8 Flash 的安排仍在，兼容参数修复已随 v1.7.9 发布。下次相关检查在重定向生效后复核，账户实际可用性与计费不从文档推断。[API Key 文档](https://aistudio.google.com/docs/api-key.md)继续区分 authorization key 和受限 standard key，没有据 Key 前缀作统一 401 根因判断。
+- [OpenAI 弃用表](https://developers.openai.com/api/docs/deprecations.md)的旧实时模型 2027-01-20／文件转写 2027-02-26 批次未列当前专用 `gpt-realtime-translate`／`gpt-realtime-whisper`；[Azure 表](https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule?view=foundry)仍将这两个 2026-05-06 版本列为 2027-11-09 退役，实际部署版本未知。[xAI 公告](https://docs.x.ai/developers/release-notes.md)的 voice latest → 3.0 和 transcribe 2.0、[DeepSeek 公告](https://api-docs.deepseek.com/updates/)的 Flash-1017 与上次记录一致。
+- 以上是定向文档复核，不代表全供应商、兼容预设或真实字幕质量验收。腾讯轻量／标准、Qwen-MT 三档、Qwen 文字候选及完整巡检的既有待办继续保留；本次发布不据新模型名称更改默认值。
+
 ## 2026-11-29 · Gemini Live authorization key 认证
 
 - 跟进 [issue #436](https://github.com/yuxino/Mimi/issues/436)核对 `0b0573cc2`：Gemini Live 的首次及 GoAway 轮换握手都把 Key 放入 `?key=`，Gemini Live 识别则已经使用 `x-goog-api-key`。新增本地握手回归在旧实现上因缺少 header 失败，修改后两种连接均通过；真实 JNI 契约同时拒绝 query 并检查 header，Android host JVM `NativeRuntimeJniTest` 55 项全部通过。

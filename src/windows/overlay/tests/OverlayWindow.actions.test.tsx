@@ -104,14 +104,67 @@ it("clears opacity save failure automatically after timeout or external opacity 
       useStore.setState(state => ({ settings: { ...state.settings, subtitleBackgroundOpacity: 60 } }));
     });
     expect(host.querySelector('[role="alert"]')).toBeNull();
+    await act(async () => { vi.advanceTimersByTime(16_000); });
+    await act(async () => {
+      useStore.setState(state => ({ settings: { ...state.settings, subtitleBackgroundOpacity: 80 } }));
+    });
+    expect(host.querySelector('[role="alert"]')).toBeNull();
 
-    // Subsequent failure clears automatically after 8s.
+    // Subsequent failure keeps its full 8s lifetime.
     act(() => {
       control.dispatchEvent(new WheelEvent("wheel", { deltaY: -10, bubbles: true, cancelable: true }));
     });
     await act(async () => { await Promise.resolve(); await Promise.resolve(); });
     expect(host.querySelector('[role="alert"]')).not.toBeNull();
-    await act(async () => { vi.advanceTimersByTime(8000); });
+    await act(async () => { vi.advanceTimersByTime(7999); });
+    expect(host.querySelector('[role="alert"]')).not.toBeNull();
+    await act(async () => { vi.advanceTimersByTime(1); });
+    expect(host.querySelector('[role="alert"]')).toBeNull();
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it("retires opacity save failure when the session state changes even if it later returns", async () => {
+  vi.useFakeTimers();
+  try {
+    useStore.setState({ saveSettings: vi.fn().mockRejectedValue(new Error("disk_full")) });
+    await act(async () => root.render(<OverlayWindow />));
+    const control = host.querySelector<HTMLElement>(".overlay-opacity-slider__control")!;
+    await act(async () => {
+      control.dispatchEvent(new WheelEvent("wheel", { deltaY: -10, bubbles: true, cancelable: true }));
+    });
+    expect(host.querySelector('[role="alert"]')).not.toBeNull();
+    await act(async () => useStore.setState(state => ({ session: { ...state.session, isPaused: true } })));
+    expect(host.querySelector('[role="alert"]')).toBeNull();
+    await act(async () => { vi.advanceTimersByTime(16_000); });
+    await act(async () => useStore.setState(state => ({ session: { ...state.session, isPaused: false } })));
+    expect(host.querySelector('[role="alert"]')).toBeNull();
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it("keeps the latest opacity failure lifetime when an older request rejects late", async () => {
+  vi.useFakeTimers();
+  try {
+    let rejectEarlier!: (error: Error) => void;
+    const saveSettings = vi.fn()
+      .mockImplementationOnce(() => new Promise<void>((_resolve, reject) => { rejectEarlier = reject; }))
+      .mockRejectedValueOnce(new Error("disk_full"));
+    useStore.setState({ saveSettings });
+    await act(async () => root.render(<OverlayWindow />));
+    const control = host.querySelector<HTMLElement>(".overlay-opacity-slider__control")!;
+    const wheel = () => control.dispatchEvent(new WheelEvent("wheel", { deltaY: -10, bubbles: true, cancelable: true }));
+    await act(async () => { wheel(); });
+    await act(async () => { wheel(); });
+    expect(saveSettings).toHaveBeenCalledTimes(2);
+    expect(host.querySelector('[role="alert"]')).not.toBeNull();
+    await act(async () => { vi.advanceTimersByTime(4000); });
+    await act(async () => rejectEarlier(new Error("older_failure")));
+    await act(async () => { vi.advanceTimersByTime(3999); });
+    expect(host.querySelector('[role="alert"]')).not.toBeNull();
+    await act(async () => { vi.advanceTimersByTime(1); });
     expect(host.querySelector('[role="alert"]')).toBeNull();
   } finally {
     vi.useRealTimers();

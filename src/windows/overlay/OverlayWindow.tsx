@@ -88,6 +88,9 @@ export function OverlayWindow() {
   const opacitySaveFailed = opacityFailure !== null
     && opacityFailure.key === sessionFailureKey
     && opacityFailure.settledOpacity === settings.subtitleBackgroundOpacity;
+  // Retire superseded failures so returning to an older value or session state
+  // cannot revive an alert whose expiry timer was already cancelled.
+  if (opacityFailure !== null && !opacitySaveFailed) setOpacityFailure(null);
   const opacityRequestRef = useRef(0);
   const actionFailureMessage = sessionAction.failureMessage
     ?? controlAction.failureMessage
