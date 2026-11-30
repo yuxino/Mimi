@@ -48,12 +48,14 @@ Auf einem unterstützten Mac mit Apple-Chip und macOS 26+ kannst du nach dem Lad
 
 Die [Nutzungsanleitung](../usage.de.md) erklärt Installation, Berechtigungen, Untertitelanzeige und gespeicherte Sitzungen. Bei fehlenden Untertiteln oder Verbindungsproblemen beginne mit [Erkennungsfehlern](../usage.de.md#errors). Bleibt das Problem bestehen, [melde es](https://github.com/yuxino/mimi/issues).
 
+## Mitwirken
+
+PRs und KI-unterstützte Beiträge sind willkommen. Lies zum Einstieg die [Beitragsanleitung (Englisch/Chinesisch)](../../.github/CONTRIBUTING.md).
+
 <details>
 <summary>Mitwirkende und Community</summary>
 
 ## Mitwirkende
-
-Du möchtest mithelfen? Beginne mit der [Beitragsanleitung (Englisch/Chinesisch)](../../.github/CONTRIBUTING.md).
 
 Danke an alle, die Code schreiben, Probleme melden, Mimi ausprobieren oder weiterempfehlen (๑•̀ㅂ•́)و✧
 

@@ -48,12 +48,14 @@ Sur un Mac compatible avec puce Apple et macOS 26+, les [services locaux Apple](
 
 Le [guide d’utilisation](../usage.fr.md) couvre l’installation, les autorisations, l’affichage et les sessions enregistrées. Si les sous-titres manquent ou si la connexion échoue, consultez les [erreurs de reconnaissance](../usage.fr.md#errors). Si le problème persiste, [signalez-le](https://github.com/yuxino/mimi/issues).
 
+## Contribuer
+
+Les PR et les contributions assistées par l’IA sont les bienvenues. Consultez le [guide de contribution (anglais/chinois)](../../.github/CONTRIBUTING.md) pour commencer.
+
 <details>
 <summary>Contributeurs et communauté</summary>
 
 ## Contributeurs
-
-Pour participer, consultez le [guide de contribution (anglais/chinois)](../../.github/CONTRIBUTING.md).
 
 Merci à toutes les personnes qui écrivent du code, signalent des problèmes, essaient Mimi ou le font connaître (๑•̀ㅂ•́)و✧
 

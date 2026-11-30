@@ -48,12 +48,14 @@
 
 [使用指南](../usage.zh-TW.md)包含安裝、權限、字幕顯示和儲存記錄。沒有字幕或連線失敗，先看[辨識錯誤](../usage.zh-TW.md#errors)；仍未解決可[回報問題](https://github.com/yuxino/mimi/issues)。
 
+## 參與貢獻
+
+歡迎提交 PR，也歡迎使用 AI 輔助貢獻。開始前請閱讀[貢獻指南（中英）](../../.github/CONTRIBUTING.md)。
+
 <details>
 <summary>貢獻者與社群</summary>
 
 ## 貢獻者
-
-想幫 Mimi 改進？從[貢獻指南（中英）](../../.github/CONTRIBUTING.md)開始。
 
 感謝每一位寫程式碼、提問題、試用和分享的朋友 (๑•̀ㅂ•́)و✧
 

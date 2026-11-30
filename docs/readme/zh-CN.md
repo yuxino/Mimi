@@ -48,12 +48,14 @@ Apple 芯片 Mac（macOS 26+）也可使用 [Apple 本地服务](../provider-set
 
 安装、权限、显示和保存方法见[使用指南](../usage.zh-CN.md)。没有字幕时先看[识别错误](../usage.zh-CN.md#errors)，仍有问题可[提交反馈](https://github.com/yuxino/mimi/issues)。
 
+## 参与贡献
+
+欢迎提交 PR，也欢迎使用 AI 辅助贡献。开始前请阅读[贡献指南（中英）](../../.github/CONTRIBUTING.md)。
+
 <details>
 <summary>贡献者与社区致谢</summary>
 
 ## 贡献者
-
-想帮 Mimi 改进？从[贡献指南（中英）](../../.github/CONTRIBUTING.md)开始。
 
 感谢每一位写代码、提问题、试用和分享的朋友 (๑•̀ㅂ•́)و✧
 

@@ -48,12 +48,14 @@ Supported Apple silicon Macs on macOS 26+ can also use [Apple local services](do
 
 The [user guide](docs/usage.md) covers installation, permissions, display and saving. For missing subtitles, start with [recognition errors](docs/usage.md#errors). You can also [report an issue](https://github.com/yuxino/mimi/issues).
 
+## Contributing
+
+Pull requests and AI-assisted contributions are welcome. See the [contribution guide](.github/CONTRIBUTING.md) to get started.
+
 <details>
 <summary>Contributors and community</summary>
 
 ## Contributors
-
-Want to help improve Mimi? Start with the [contribution guide](.github/CONTRIBUTING.md).
 
 Thanks to everyone who writes code, reports issues, tries Mimi, or shares it (๑•̀ㅂ•́)و✧
 

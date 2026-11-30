@@ -1,8 +1,14 @@
 # 参与贡献 / Contributing
 
-感谢你帮助改进 mimi。小而聚焦的 Pull Request 最容易审查和合并。
+欢迎提交修复 Bug、改进功能、完善文档或翻译的 Pull Request。小而聚焦的改动最容易审查和合并。
 
-Thank you for improving mimi. Small, focused pull requests are the easiest to review and merge.
+Pull requests for bug fixes, features, documentation, and translations are welcome. Small, focused changes are the easiest to review and merge.
+
+## AI 辅助贡献 / AI-assisted contributions
+
+允许并欢迎使用 AI 工具辅助编程、测试、文档和翻译。与其他贡献一样，请在提交前理解并审阅所有改动，完成与改动相关的验证，并在 PR 中说明改动原因和验证结果。
+
+AI tools are welcome for coding, tests, documentation, and translations. As with any contribution, understand and review all changes before submitting, run the relevant checks, and explain the reason for the change and the verification results in your PR.
 
 ## 开始之前 / Before you start
 
