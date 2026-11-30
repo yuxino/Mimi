@@ -571,3 +571,38 @@ it.each(UI_LANGUAGES)("localizes exact xAI ASR errors and text-model validation 
   expect(sessionErrorSettingsTarget("xai_stt_credentials_missing")).toBe("service");
   expect(sessionErrorSettingsTarget("xai_stt_health_timeout")).toBeNull();
 });
+
+it.each(UI_LANGUAGES)("localizes exact Gemini ASR errors and routes recoverable settings in %s", language => {
+  setStoredUiLanguage(language);
+  const labels = diagnosticCopy();
+  const cases = [
+    ["gemini_transcribe_credentials_missing", labels.missing, "service"],
+    ["gemini_transcribe_authentication_failed", labels.auth, "service"],
+    ["gemini_transcribe_language_unsupported", labels.reasons.unsupportedLanguage, "voice"],
+    ["gemini_transcribe_unreachable", labels.speechUnreachable, null],
+    ["gemini_transcribe_not_connected", labels.speechUnreachable, null],
+    ["gemini_transcribe_setup_timeout", labels.speechTimeout, null],
+    ["gemini_transcribe_health_timeout", labels.speechTimeout, null],
+    ["gemini_transcribe_session_rejected", labels.reasons.serviceRejected, null],
+    ["gemini_transcribe_protocol_invalid", labels.checkFailed, null],
+    ["gemini_transcribe_audio_invalid", labels.checkFailed, null],
+  ] as const;
+  for (const [label, message, target] of cases) {
+    expect(credentialErrorMessage(label), label).toBe(message);
+    expect(sessionErrorSettingsTarget(label), label).toBe(target);
+    for (const value of [label, new Error(label)]) {
+      expect(sessionActionErrorMessage(value, "fallback"), label).toBe(message);
+      expect(profileErrorMessage(value), label).toBe(message);
+      expect(languageActionErrorMessage(value, "fallback"), label).toBe(message);
+      expect(sessionErrorSettingsTarget(value), label).toBe(target);
+    }
+    for (const unsafe of [`${label}: private-provider-description`, `${label}_unknown`, `private-prefix ${label}`, `${label}\n`]) {
+      expect(credentialErrorMessage(unsafe)).toBeNull();
+      expect(sessionErrorSettingsTarget(unsafe)).toBeNull();
+      expect(sessionErrorSettingsTarget(new Error(unsafe))).toBeNull();
+      expect(sessionActionErrorMessage(new Error(unsafe), "fallback")).toBe("fallback");
+      expect(profileErrorMessage(unsafe)).toBe(I18N.settings.profileActionFailed);
+      expect(languageActionErrorMessage(unsafe, "fallback")).toBe("fallback");
+    }
+  }
+});
