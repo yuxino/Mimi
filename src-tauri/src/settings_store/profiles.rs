@@ -492,6 +492,7 @@ impl SettingsStore {
         self.migrate_xai_translation_profiles()?;
         let _upgrade = self.xai_translation_upgrade.lock().unwrap();
         let normalize_profile = (custom_speech_languages_patch.is_some()
+            || qwen_mt_model.is_some()
             || alibaba_realtime_mode.is_some()
             || xai_speech_mode.is_some()
             || speech_translation_mode.is_some())
