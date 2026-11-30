@@ -613,6 +613,7 @@ impl ConnectError {
     pub fn recognition_failure_label(&self) -> Option<&'static str> {
         match self {
             Self::OpenAI(error) => return error.recognition_failure_label(),
+            Self::TencentCloud(error) => return error.recognition_failure_label(),
             Self::Gemini(GeminiLiveClientError::AuthenticationFailed)
             | Self::Xai(XAIRealtimeClientError::AuthenticationFailed)
             | Self::BaiduTranslate(BaiduTranslateClientError::AuthenticationFailed) => {
@@ -699,6 +700,7 @@ impl ConnectError {
                 | Self::Gemini(_)
                 | Self::Xai(_)
                 | Self::BaiduTranslate(_)
+                | Self::TencentCloud(_)
         ) || self.recognition_failure_label() == Some("audio3_provider_error")
         {
             if let Some(code) = self.recognition_failure_label() {

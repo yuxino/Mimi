@@ -50,6 +50,19 @@ pub enum TencentCloudProtocolError {
     InvalidSentenceTiming,
 }
 
+/// Fixed labels from the speech-translation API's status table. Never expose
+/// its free-form message: it can include request details or user content.
+pub(crate) fn provider_rejection_label(code: i64) -> &'static str {
+    match code {
+        6001 => "tencent_configuration_rejected",
+        6002 => "credential_authentication_failed",
+        6003 => "tencent_service_activation_required",
+        6004 | 6005 => "tencent_quota_exhausted",
+        6006 => "tencent_capacity_exceeded",
+        _ => "tencent_provider_rejected",
+    }
+}
+
 /// A signed, single-use Tencent Cloud endpoint.
 ///
 /// Do not add `Debug`: the URL contains a SecretID and a short-lived

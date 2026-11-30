@@ -52,6 +52,15 @@ wake finish waiters and attempt a bounded close. Finishing after a provider
 rejection does not add a misleading timeout error. Provider messages and signed
 URLs remain excluded from error feedback.
 
+Typed setup rejections and active-session status events use the same finite
+status-to-label table in the shared protocol. Preserve active events' numeric
+status for desktop diagnostics, then normalize it to a fixed label at the native
+adapter boundary. Only canonical, bounded `i64` status strings are admitted;
+vendor message suffixes, noncanonical numbers and overflow stay generic. Known
+and unknown typed provider rejections do not trigger transport retries. A socket
+that closes before readiness without a provider status remains a transport
+failure and retains its existing recovery path.
+
 ## Verification boundary
 
 Use only synthetic credentials, documented JSON fixtures and loopback WebSocket

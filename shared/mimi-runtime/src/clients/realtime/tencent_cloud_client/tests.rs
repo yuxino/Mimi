@@ -36,58 +36,92 @@ async fn setup_rejections_preserve_status_without_provider_message_content() {
 }
 
 #[tokio::test]
-async fn active_session_rejection_keeps_code_and_a_fixed_safe_label() {
-    let (reject, rejected) = tokio::sync::oneshot::channel();
-    let (client, mut events) = test_client(move |mut socket| {
+async fn a_socket_closed_before_readiness_keeps_transport_recovery() {
+    let (client, _events) = test_client(|mut socket| {
         Box::pin(async move {
-            socket
-                .send(Message::Text(
-                    r#"{"code":0,"message":"success","voice_id":"v"}"#.into(),
-                ))
-                .await
-                .unwrap();
-            rejected.await.unwrap();
-            socket
-                .send(Message::Text(
-                    r#"{"code":6005,"message":"private-provider-response-secret"}"#.into(),
-                ))
-                .await
-                .unwrap();
+            socket.close(None).await.unwrap();
         })
     })
     .await;
-    client
+    let error = client
         .connect_with_timeout(Duration::from_secs(2))
         .await
-        .unwrap();
-    reject.send(()).unwrap();
-    loop {
-        let event = tokio::time::timeout(Duration::from_secs(2), events.recv())
-            .await
-            .unwrap()
-            .unwrap();
-        if let LiveTranslateServerEvent::Error { code, message } = event {
-            assert_eq!(code, "tencent_provider_6005");
-            assert_eq!(message, "tencent_quota_exhausted");
-            break;
-        }
-    }
-    tokio::time::timeout(Duration::from_secs(1), async {
-        while !client.inner.receive_ended.load(Ordering::SeqCst) {
-            tokio::task::yield_now().await;
-        }
-    })
-    .await
+        .unwrap_err();
+    assert_eq!(error, TencentCloudClientError::SessionSetupRejected);
+    let error = crate::clients::translation::translation_client::ConnectError::TencentCloud(error);
+    assert_eq!(error.recognition_failure_label(), None);
+    assert_eq!(error.safe_code(), "transport_error");
+    assert!(crate::core::lifecycle::recovery::provider_error_is_retryable(error.safe_code()));
+}
+
+#[tokio::test]
+async fn active_session_rejections_keep_codes_and_fixed_native_adapter_labels() {
+    let contract: serde_json::Value = serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../translation-contracts.json"
+    )))
     .unwrap();
-    assert_eq!(
-        client.send_audio(&vec![0; 6400]).await,
-        Err(TencentCloudClientError::NotConnected)
-    );
-    assert_eq!(
-        client.ping(Duration::from_millis(50)).await,
-        Err(TencentCloudClientError::NotConnected)
-    );
-    client.disconnect().await;
+    for case in contract["tencentSpeechTranslation"]["errors"]
+        .as_array()
+        .unwrap()
+    {
+        let status = case["code"].as_i64().unwrap();
+        let expected_label = case["label"].as_str().unwrap();
+        let (reject, rejected) = tokio::sync::oneshot::channel();
+        let (client, mut events) = test_client(move |mut socket| {
+            Box::pin(async move {
+                socket
+                    .send(Message::Text(r#"{"code":0}"#.into()))
+                    .await
+                    .unwrap();
+                rejected.await.unwrap();
+                let failure =
+                    serde_json::json!({"code":status,"message":"synthetic-private-detail"});
+                socket
+                    .send(Message::Text(failure.to_string().into()))
+                    .await
+                    .unwrap();
+            })
+        })
+        .await;
+        client
+            .connect_with_timeout(Duration::from_secs(2))
+            .await
+            .unwrap();
+        reject.send(()).unwrap();
+        loop {
+            let event = tokio::time::timeout(Duration::from_secs(2), events.recv())
+                .await
+                .unwrap()
+                .unwrap();
+            if let LiveTranslateServerEvent::Error { code, message } = event {
+                assert_eq!(code, format!("tencent_provider_{status}"));
+                assert_eq!(message, expected_label);
+                assert_eq!(
+                    crate::core::lifecycle::recovery::normalize_provider_error_code(&code),
+                    expected_label
+                );
+                assert!(!crate::core::lifecycle::recovery::provider_error_is_retryable(&code));
+                break;
+            }
+        }
+        tokio::time::timeout(Duration::from_secs(1), async {
+            while !client.inner.receive_ended.load(Ordering::SeqCst) {
+                tokio::task::yield_now().await;
+            }
+        })
+        .await
+        .unwrap();
+        assert_eq!(
+            client.send_audio(&vec![0; 6400]).await,
+            Err(TencentCloudClientError::NotConnected)
+        );
+        assert_eq!(
+            client.ping(Duration::from_millis(50)).await,
+            Err(TencentCloudClientError::NotConnected)
+        );
+        client.disconnect().await;
+    }
 }
 
 #[tokio::test]
