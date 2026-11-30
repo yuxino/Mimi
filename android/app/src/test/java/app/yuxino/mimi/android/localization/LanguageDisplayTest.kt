@@ -6,6 +6,10 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class LanguageDisplayTest {
+    @Test fun originalTargetUsesTheLocalizedNoTranslationLabel() {
+        assertEquals(R.string.translation_none, languageNameResource("original"))
+    }
+
     @Test fun expandedLanguagesHaveNamesInsteadOfAutomaticLabels() {
         assertEquals("French", explicitLanguageDisplayName("fr", Locale.ENGLISH))
         assertEquals("German", explicitLanguageDisplayName("de", Locale.ENGLISH))

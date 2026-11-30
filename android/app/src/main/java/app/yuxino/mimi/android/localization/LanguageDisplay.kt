@@ -13,6 +13,7 @@ fun languageDisplayName(context: Context, code: String): String {
 
 internal fun languageNameResource(code: String): Int? = when (code) {
         "auto" -> R.string.lang_auto
+        "original" -> R.string.translation_none
         "zh" -> R.string.lang_zh
         "en" -> R.string.lang_en
         "ja" -> R.string.lang_ja
