@@ -444,10 +444,8 @@ class MainActivity : AppCompatActivity() {
         val speech = SettingsStore.configuration(this)
         val mode = speech.alibabaRealtimeMode
         val qwenMtModel = SettingsStore.qwenMtModel(this)
-        val choices = if (source) provider.sourcesForTranslation(translation, mode, speech.xaiSpeechMode, speech.speechTranslationMode, qwenMtModel)
-            else provider.targetsForTranslation(translation, mode, speech.xaiSpeechMode, speech.speechTranslationMode, qwenMtModel).filter {
-                provider.supportsPair(effectiveSource, it, translation, mode, speech.xaiSpeechMode, speech.speechTranslationMode, qwenMtModel)
-            }
+        val choices = if (source) provider.sourcesForTranslation(translation, mode, speech.xaiSpeechMode, speech.speechTranslationMode, qwenMtModel, effectiveTarget)
+            else provider.targetsForLanguageSelection(effectiveSource, translation, mode, speech.xaiSpeechMode, speech.speechTranslationMode, qwenMtModel)
         val dialog = BottomSheetDialog(this)
         val content = layoutInflater.inflate(R.layout.language_sheet, FrameLayout(this), false)
         content.findViewById<LinearLayout>(R.id.language_help_heading).addView(HelpUi.heading(this,
@@ -499,14 +497,14 @@ class MainActivity : AppCompatActivity() {
     private fun effectiveLanguages(): Pair<String, String> {
         val config = SettingsStore.configuration(this)
         return config.provider.normalize(SettingsStore.sourceLang(this), SettingsStore.targetLang(this),
-            SettingsStore.textTranslationProvider(this), config.alibabaRealtimeMode, config.xaiSpeechMode, config.speechTranslationMode)
+            SettingsStore.textTranslationProvider(this), config.alibabaRealtimeMode, config.xaiSpeechMode, config.speechTranslationMode, SettingsStore.qwenMtModel(this))
     }
 
     private fun saveLanguage(source: Boolean, code: String) {
         if (source) SettingsStore.setSourceLang(this, code) else SettingsStore.setTargetLang(this, code)
         val provider = app.yuxino.mimi.android.provider.ServiceProvider.fromId(SettingsStore.provider(this))
         val speech = SettingsStore.configuration(this)
-        val (from, to) = provider.normalize(SettingsStore.sourceLang(this), SettingsStore.targetLang(this), SettingsStore.textTranslationProvider(this), speech.alibabaRealtimeMode, speech.xaiSpeechMode, speech.speechTranslationMode)
+        val (from, to) = provider.normalize(SettingsStore.sourceLang(this), SettingsStore.targetLang(this), SettingsStore.textTranslationProvider(this), speech.alibabaRealtimeMode, speech.xaiSpeechMode, speech.speechTranslationMode, SettingsStore.qwenMtModel(this))
         SettingsStore.setSourceLang(this, from)
         SettingsStore.setTargetLang(this, to)
     }
