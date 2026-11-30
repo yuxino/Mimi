@@ -94,17 +94,17 @@ impl FileCredentialStore {
         };
         let mut slots = Vec::new();
         for profile in profiles {
-            if super::is_legacy_env_profile_id(&profile.id)
-                || profile.provider == crate::core::services::provider::ProviderKind::AppleSpeech
-            {
+            if super::is_legacy_env_profile_id(&profile.id) {
                 continue;
             }
-            slots.push(Slot {
-                service: service.into(),
-                account: credential_account(&profile),
-                legacy_alibaba: import_alibaba && super::is_default_alibaba(&profile),
-            });
-            if profile.provider.supports_text_translation() {
+            if profile.provider != crate::core::services::provider::ProviderKind::AppleSpeech {
+                slots.push(Slot {
+                    service: service.into(),
+                    account: credential_account(&profile),
+                    legacy_alibaba: import_alibaba && super::is_default_alibaba(&profile),
+                });
+            }
+            if profile.supports_text_translation_configuration() {
                 slots.push(Slot {
                     service: service.into(),
                     account: SettingsStore::destination_account(&profile),
