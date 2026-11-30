@@ -1224,3 +1224,143 @@ fn qwen_model_selection_is_scoped_and_reaches_both_session_and_text_probe() {
         )
         .is_err());
 }
+
+#[test]
+fn narrowing_the_active_qwen_model_immediately_persists_supported_languages() {
+    use crate::core::protocols::translation::qwen_mt::QwenMTModel;
+    for model in [QwenMTModel::Flash, QwenMTModel::Plus] {
+        for (source, target) in [
+            (SourceLanguage::Romanian, TargetLanguage::English),
+            (SourceLanguage::English, TargetLanguage::Ukrainian),
+            (SourceLanguage::Romanian, TargetLanguage::Ukrainian),
+        ] {
+            let directory = tempfile::tempdir().unwrap();
+            let fake = FakeSecretStore::default();
+            let store = fresh_store(directory.path(), &fake);
+            let profile = store
+                .create_profile(ProviderKind::AlibabaCloud, "Qwen catalog fixture")
+                .unwrap();
+            store.save_api_key(&profile.id, "synthetic-asr").unwrap();
+            store
+                .update_profile_options_with_model(
+                    &profile.id,
+                    None,
+                    None,
+                    None,
+                    None,
+                    None,
+                    None,
+                    None,
+                    Some(model),
+                )
+                .unwrap();
+            store
+                .save_preferences_for_active_profile(|prefs| {
+                    prefs.source_language = source;
+                    prefs.target_language = target;
+                })
+                .unwrap();
+            assert_eq!(store.preferences().source_language, source);
+            assert_eq!(store.preferences().target_language, target);
+            let updated = store
+                .update_profile_options_with_model(
+                    &profile.id,
+                    None,
+                    None,
+                    None,
+                    None,
+                    None,
+                    None,
+                    None,
+                    Some(QwenMTModel::Lite),
+                )
+                .unwrap();
+            let normalized = store.preferences();
+            if source == SourceLanguage::Romanian {
+                assert_ne!(normalized.source_language, source);
+            }
+            if target == TargetLanguage::Ukrainian {
+                assert_ne!(normalized.target_language, target);
+            }
+            let capabilities = updated.capabilities(normalized.target_language);
+            assert!(capabilities
+                .source_languages
+                .contains(&normalized.source_language));
+            assert!(capabilities
+                .target_languages
+                .contains(&normalized.target_language));
+            assert_eq!(
+                store.configuration().unwrap().qwen_mt_model,
+                QwenMTModel::Lite
+            );
+            let persisted: Preferences = serde_json::from_slice(
+                &std::fs::read(directory.path().join("preferences.json")).unwrap(),
+            )
+            .unwrap();
+            assert_eq!(persisted, normalized);
+            drop(store);
+            let reopened = fresh_store(directory.path(), &fake);
+            assert_eq!(reopened.preferences(), normalized);
+            assert_eq!(
+                reopened.configuration().unwrap().qwen_mt_model,
+                QwenMTModel::Lite
+            );
+        }
+    }
+}
+
+#[test]
+fn changing_an_inactive_qwen_model_preserves_the_active_language_selection() {
+    use crate::core::protocols::translation::qwen_mt::QwenMTModel;
+    let directory = tempfile::tempdir().unwrap();
+    let fake = FakeSecretStore::default();
+    let store = fresh_store(directory.path(), &fake);
+    let active = store
+        .create_profile(ProviderKind::AlibabaCloud, "Active")
+        .unwrap();
+    let inactive = store
+        .create_profile(ProviderKind::AlibabaCloud, "Inactive")
+        .unwrap();
+    for profile in [&active, &inactive] {
+        store
+            .update_profile_options_with_model(
+                &profile.id,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                Some(QwenMTModel::Flash),
+            )
+            .unwrap();
+    }
+    store
+        .save_preferences_for_active_profile(|prefs| {
+            prefs.source_language = SourceLanguage::Romanian;
+            prefs.target_language = TargetLanguage::Ukrainian;
+        })
+        .unwrap();
+    let before = store.preferences();
+    let persisted = std::fs::read(directory.path().join("preferences.json")).unwrap();
+    store
+        .update_profile_options_with_model(
+            &inactive.id,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            Some(QwenMTModel::Lite),
+        )
+        .unwrap();
+    assert_eq!(store.active_profile().unwrap().id, active.id);
+    assert_eq!(store.preferences(), before);
+    assert_eq!(
+        std::fs::read(directory.path().join("preferences.json")).unwrap(),
+        persisted
+    );
+}
