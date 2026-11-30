@@ -135,7 +135,10 @@ pub(super) async fn rotate_connection(context: &mut ReceiveContext) -> Result<()
     loop {
         tokio::select! {
             _ = tokio::time::sleep_until(quiet_since + TAIL_QUIET_PERIOD) => break,
-            _ = tokio::time::sleep_until(deadline) => return Err(GeminiLiveClientError::TransportFailure.into()),
+            // The replacement is already ready and the old socket has a
+            // bounded tail window. Continue with the handoff when continuous
+            // output prevents the quiet checkpoint from firing.
+            _ = tokio::time::sleep_until(deadline) => break,
             message = context.stream.next() => {
                 // Once the replacement is ready, a normal old-peer shutdown completes
                 // the drain; it must not reject the live session or discard its tail.
