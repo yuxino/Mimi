@@ -223,10 +223,12 @@ object SettingsStore {
     fun translationSelectionLocked(context: Context): Boolean =
         configuration(context).originalOnly(textTranslationProvider(context))
 
-    fun originalTextOnly(context: Context): Boolean {
-        val speech = configuration(context)
-        return translationSelectionLocked(context) || speech.usesIndependentTextTranslation && targetLang(context) == "original"
-    }
+    fun originalTextOnly(context: Context): Boolean =
+        originalTextOnly(configuration(context), textTranslationProvider(context), targetLang(context))
+
+    internal fun originalTextOnly(speech: ServiceConfiguration, translation: TextTranslationProvider, targetLanguage: String): Boolean =
+        speech.originalOnly(translation) ||
+            (speech.usesIndependentTextTranslation || speech.usesAlibabaLiveTranslate) && targetLanguage == "original"
 
     fun useChatMockTranslation(context: Context): Boolean = textTranslationProvider(context) == TextTranslationProvider.CHAT_MOCK
     fun qwenMtModel(context: Context): String = activeProfileId(context)?.let { profileQwenMtModel(context, it) } ?: "lite"
