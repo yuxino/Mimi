@@ -711,6 +711,12 @@ AudioSendPipeline with byte order, padding, Stop, Clear, cancellation and the
 staging cap. Replacement readiness and first subsequent transcript are separate
 measurements; a successful socket switch does not prove complete translation.
 
+Once the replacement has completed setup, the old transcript drain deadline
+must end the drain and continue the handoff. Continuous old-tail output is not
+a transport failure. Test that deadline with an old tail longer than the drain
+budget, retain its final text and PCM order, and observe a replacement caption
+before Stop so draft coalescing cannot hide a successful handoff.
+
 Keep Gemini fragment/cumulative assembly in shared Rust and assert drafts through
 actual JNI as well as Rust fixtures. Preserve raw spaces and subwords, and do
 not deduplicate by matching tails. Sentence breaks belong only to live display,

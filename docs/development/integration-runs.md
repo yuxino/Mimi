@@ -1,5 +1,10 @@
 # 集成实测记录
 
+## 2026-11-30 Gemini GoAway 旧连接持续尾部截止（#441）
+
+- `739d5827` 加本次修复，macOS ARM64、共享 Rust 测试构建。本地 WebSocket 模拟旧连接每 250 ms 继续输出尾部、替换连接已就绪；恢复旧截止分支时同一回归因未完成交接失败，修复后保留旧 final、全部 PCM 字节顺序并收到替换连接字幕后正常停止。
+- `--quick shared` 通过（runtime 1,037 项、1 ignored，另含 core、JNI Rust 适配器、架构守卫、fmt/clippy 及更新签名检查）。独立审阅未发现阻碍。未读取凭据、采音或调用在线供应商；本机缺少 Java，Android JVM/JNI 与跨平台结果由此修复 PR 的 CI 继续验证，不能视作 Android 真机或线上 GoAway 验收。
+
 ## 2026-11-29 Gemini Live `AQ.` 认证 A/B 与真实音频
 
 - 基线为 `0b0573cc2` 加未提交的 header 修改，macOS ARM64，`development-debugger` 测试构建。按当次授权只读开发版当前 Gemini 配置，不切换配置、不启动原生捕获、不播放系统声音、不保存录音。标准只读配置入口返回 `credential_store_unavailable`，所以临时手动探针直接读取同一私有 JSON 的当前 Gemini 槽位；未输出凭据、账户、响应正文或字幕内容，探针源码在测试后移除。该凭据读取异常不冒充 Google 服务结果，仍待单独排查。

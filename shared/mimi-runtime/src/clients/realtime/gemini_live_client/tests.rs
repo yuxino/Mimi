@@ -928,7 +928,7 @@ async fn gemini_recovery_stop_owns_old_tail_when_unused_replacement_is_rejected(
 
 #[tokio::test]
 async fn gemini_recovery_transport_stability_rejects_old_health_and_resets_on_handoff() {
-    let (client, _events, _) = rotating_test_client(Duration::ZERO).await;
+    let (client, _events, _) = rotating_test_client(Duration::ZERO, false).await;
     client.connect().await.unwrap();
     let old = client.inner.transport_health.lock().await.unwrap();
     mark_transport_stable_for_rotation(&client).await;
@@ -1148,6 +1148,7 @@ async fn established_go_away_requests_redacted_transport_recovery() {
 
 async fn rotating_test_client(
     setup_delay: Duration,
+    continuous_old_tail: bool,
 ) -> (GeminiLiveClient, ProviderEventReceiver, Arc<Mutex<Vec<u8>>>) {
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let address = listener.local_addr().unwrap();
@@ -1187,8 +1188,25 @@ async fn rotating_test_client(
                         }
                     }
                 } else if value["realtimeInput"]["audioStreamEnd"] == true {
-                    tokio::time::sleep(Duration::from_millis(150)).await;
-                    if old.send(Message::Text(r#"{"serverContent":{"outputTranscription":{"text":"完整。"},"turnComplete":true}}"#.into())).await.is_err() { return; }
+                    if continuous_old_tail {
+                        for index in 0..8 {
+                            tokio::time::sleep(Duration::from_millis(250)).await;
+                            if old
+                                .send(Message::Text(
+                                    json!({"serverContent":{"outputTranscription":{"text":format!("持续尾部 {index}")}}})
+                                        .to_string()
+                                        .into(),
+                                ))
+                                .await
+                                .is_err()
+                            {
+                                return;
+                            }
+                        }
+                    } else {
+                        tokio::time::sleep(Duration::from_millis(150)).await;
+                        if old.send(Message::Text(r#"{"serverContent":{"outputTranscription":{"text":"完整。"},"turnComplete":true}}"#.into())).await.is_err() { return; }
+                    }
                 }
             }
         });
@@ -1245,7 +1263,8 @@ async fn rotating_test_client(
 
 #[tokio::test]
 async fn planned_rotation_keeps_native_audio_queue_and_late_old_caption() {
-    let (client, mut events, samples) = rotating_test_client(Duration::from_millis(300)).await;
+    let (client, mut events, samples) =
+        rotating_test_client(Duration::from_millis(300), false).await;
     client.connect().await.unwrap();
     mark_transport_stable_for_rotation(&client).await;
     let reader = tokio::spawn(async move {
@@ -1317,6 +1336,76 @@ async fn planned_rotation_keeps_native_audio_queue_and_late_old_caption() {
         .iter()
         .any(|event| matches!(event, LiveTranslateServerEvent::Error { .. })));
     assert_eq!(client.probe_transport_stop(), None);
+}
+
+#[tokio::test]
+async fn planned_rotation_hands_off_when_old_tail_reaches_deadline() {
+    let (client, mut events, samples) = rotating_test_client(Duration::ZERO, true).await;
+    client.connect().await.unwrap();
+    mark_transport_stable_for_rotation(&client).await;
+    client
+        .send_audio(&vec![1; GeminiLiveEndpoint::AUDIO_FRAME_BYTE_COUNT])
+        .await
+        .unwrap();
+    wait_for_rotation(&client, "geminiGoAwayReceived").await;
+    wait_for_rotation(&client, "geminiConnectionRotated").await;
+
+    client
+        .send_audio(&vec![2; GeminiLiveEndpoint::AUDIO_FRAME_BYTE_COUNT])
+        .await
+        .unwrap();
+    let mut received = Vec::new();
+    tokio::time::timeout(Duration::from_secs(2), async {
+        loop {
+            let event = events.recv().await.unwrap();
+            let replacement_draft = matches!(
+                &event,
+                LiveTranslateServerEvent::TranslationDraft(text) if text == "新会话译文。"
+            );
+            received.push(event);
+            if replacement_draft {
+                break;
+            }
+        }
+    })
+    .await
+    .expect("replacement must produce captions before Stop");
+    client.finish(Duration::from_secs(3)).await;
+
+    while let Ok(event) = events.try_recv() {
+        received.push(event);
+    }
+    assert_eq!(
+        client
+            .probe_connection_events()
+            .iter()
+            .filter(|event| event.kind == "geminiConnectionRotated")
+            .count(),
+        1
+    );
+    assert!(received.iter().any(|event| matches!(
+        event,
+        LiveTranslateServerEvent::TranslationDraft(text) if text == "新会话译文。"
+    )));
+    assert!(received.iter().any(|event| matches!(
+        event,
+        LiveTranslateServerEvent::SubtitleFinalPair { source, translation, .. }
+            if source == "Old source" && translation.starts_with("旧译文持续尾部 0")
+    )));
+    assert_eq!(
+        *samples.lock().await,
+        [
+            vec![1; GeminiLiveEndpoint::AUDIO_FRAME_BYTE_COUNT],
+            vec![2; GeminiLiveEndpoint::AUDIO_FRAME_BYTE_COUNT],
+        ]
+        .concat()
+    );
+    assert!(received
+        .iter()
+        .any(|event| matches!(event, LiveTranslateServerEvent::SessionFinished)));
+    assert!(!received
+        .iter()
+        .any(|event| matches!(event, LiveTranslateServerEvent::Error { .. })));
 }
 
 async fn mark_transport_stable_for_rotation(client: &GeminiLiveClient) {
@@ -1466,7 +1555,7 @@ async fn planned_rotation_preserves_old_final_when_the_retired_socket_closes() {
 
 #[tokio::test]
 async fn stop_during_handoff_drains_staged_pcm_into_replacement() {
-    let (client, mut events, samples) = rotating_test_client(Duration::ZERO).await;
+    let (client, mut events, samples) = rotating_test_client(Duration::ZERO, false).await;
     client.connect().await.unwrap();
     mark_transport_stable_for_rotation(&client).await;
     client
@@ -1734,7 +1823,7 @@ async fn stop_waits_for_replacement_tail_after_old_turn_complete() {
 
 #[tokio::test]
 async fn rotation_staging_rejects_pcm_beyond_two_seconds() {
-    let (client, _events, _) = rotating_test_client(Duration::ZERO).await;
+    let (client, _events, _) = rotating_test_client(Duration::ZERO, false).await;
     client.connect().await.unwrap();
     mark_transport_stable_for_rotation(&client).await;
     client
@@ -1761,7 +1850,7 @@ async fn rotation_staging_rejects_pcm_beyond_two_seconds() {
 
 #[tokio::test]
 async fn stop_during_rotation_setup_does_not_install_replacement() {
-    let (client, mut events, _) = rotating_test_client(Duration::from_secs(2)).await;
+    let (client, mut events, _) = rotating_test_client(Duration::from_secs(2), false).await;
     client.connect().await.unwrap();
     mark_transport_stable_for_rotation(&client).await;
     client
@@ -1789,7 +1878,7 @@ async fn stop_during_rotation_setup_does_not_install_replacement() {
 
 #[tokio::test]
 async fn clear_during_rotation_does_not_confirm_retired_text() {
-    let (client, mut events, _) = rotating_test_client(Duration::from_millis(300)).await;
+    let (client, mut events, _) = rotating_test_client(Duration::from_millis(300), false).await;
     client.connect().await.unwrap();
     mark_transport_stable_for_rotation(&client).await;
     client
