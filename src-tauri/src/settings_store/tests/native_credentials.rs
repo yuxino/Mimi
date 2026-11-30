@@ -352,13 +352,15 @@ fn local_windows_credential_retries_an_initial_attribute_failure_without_rewrite
 fn windows_credential_manager_imports_enterprise_into_file_then_retires_native_item() {
     struct Cleanup {
         service: String,
-        account: String,
+        accounts: [String; 2],
     }
 
     impl Drop for Cleanup {
         fn drop(&mut self) {
-            if let Ok(entry) = keyring_core::Entry::new(&self.service, &self.account) {
-                let _ = entry.delete_credential();
+            for account in &self.accounts {
+                if let Ok(entry) = keyring_core::Entry::new(&self.service, account) {
+                    let _ = entry.delete_credential();
+                }
             }
         }
     }
@@ -373,6 +375,16 @@ fn windows_credential_manager_imports_enterprise_into_file_then_retires_native_i
     )
     .unwrap();
     let account = credential_account(&profile);
+    let text_account = SettingsStore::destination_account(&profile);
+    let accounts = [account.clone(), text_account.clone()];
+    let text_value =
+        serde_json::to_string(&super::super::credentials::TextTranslationDestination {
+            endpoint: "https://synthetic.example/translate".into(),
+            token: "synthetic-native-text-token".into(),
+            ..Default::default()
+        })
+        .unwrap();
+    let values = ["synthetic-native-speech-key", text_value.as_str()];
     let directory = tempfile::tempdir().unwrap();
     let catalog = ProfileCatalog {
         schema_version: PROFILE_CATALOG_SCHEMA_VERSION,
@@ -386,61 +398,90 @@ fn windows_credential_manager_imports_enterprise_into_file_then_retires_native_i
     .unwrap();
     let _cleanup = Cleanup {
         service: service.clone(),
-        account: account.clone(),
+        accounts: accounts.clone(),
     };
-    let enterprise = keyring_core::Entry::new(&service, &account).unwrap();
-    enterprise.set_password("migration-secret").unwrap();
-    assert_eq!(
-        enterprise.get_attributes().unwrap()["persistence"],
-        "Enterprise"
-    );
-
-    assert_eq!(
-        KeyringSecretStore.load(&service, &account).unwrap(),
-        Some("migration-secret".to_string())
-    );
-
-    // Legacy reads must not rewrite the native item or its persistence.
-    let observed = keyring_core::Entry::new(&service, &account).unwrap();
-    assert_eq!(observed.get_password().unwrap(), "migration-secret");
-    assert_eq!(
-        observed.get_attributes().unwrap()["persistence"],
-        "Enterprise"
-    );
+    let mut native_entries = Vec::new();
+    for (account, value) in accounts.iter().zip(values) {
+        let enterprise = keyring_core::Entry::new(&service, account).unwrap();
+        enterprise.set_password(value).unwrap();
+        assert_eq!(
+            enterprise.get_attributes().unwrap()["persistence"],
+            "Enterprise"
+        );
+        assert_eq!(
+            KeyringSecretStore
+                .load(&service, account)
+                .unwrap()
+                .as_deref(),
+            Some(value)
+        );
+        // A separately opened entry verifies legacy reads did not rewrite it.
+        let observed = keyring_core::Entry::new(&service, account).unwrap();
+        assert_eq!(observed.get_password().unwrap(), value);
+        assert_eq!(
+            observed.get_attributes().unwrap()["persistence"],
+            "Enterprise"
+        );
+        native_entries.push(observed);
+    }
 
     let store = file_credentials::FileCredentialStore::for_app(directory.path(), &service, false);
-    assert_eq!(store.pending_imports().unwrap(), 1);
+    // Integrated mode still retains its independently configured text destination.
+    assert_eq!(store.pending_imports().unwrap(), 2);
+    let credential_path = directory.path().join("credentials/credentials.json");
+    let pending: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(&credential_path).unwrap()).unwrap();
+    let pending_slots = pending["pendingImport"].as_array().unwrap();
+    assert_eq!(pending_slots.len(), accounts.len());
+    assert!(pending["pendingCleanup"].as_array().unwrap().is_empty());
+    for account in &accounts {
+        assert!(pending_slots.iter().any(|slot| {
+            slot["service"] == service
+                && slot["account"] == *account
+                && slot["legacyAlibaba"] == false
+        }));
+    }
+    assert_ne!(account, text_account);
     store.migrate_legacy().unwrap();
     assert_eq!(store.pending_imports().unwrap(), 0);
-    let saved: serde_json::Value = serde_json::from_slice(
-        &std::fs::read(directory.path().join("credentials/credentials.json")).unwrap(),
-    )
-    .unwrap();
-    assert_eq!(saved["entries"][&service][&account], "migration-secret");
-    assert!(matches!(
-        observed.get_password(),
-        Err(keyring_core::Error::NoEntry)
-    ));
+    let saved: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(&credential_path).unwrap()).unwrap();
+    for ((account, value), native) in accounts.iter().zip(values).zip(&native_entries) {
+        assert_eq!(saved["entries"][&service][account], value);
+        assert!(matches!(
+            native.get_password(),
+            Err(keyring_core::Error::NoEntry)
+        ));
+    }
     drop(store);
 
     let restarted =
         file_credentials::FileCredentialStore::for_app(directory.path(), &service, false);
     restarted.migrate_legacy().unwrap();
-    assert_eq!(
-        restarted.load(&service, &account).unwrap().as_deref(),
-        Some("migration-secret")
-    );
+    assert_eq!(restarted.pending_imports().unwrap(), 0);
+    for (account, value) in accounts.iter().zip(values) {
+        assert_eq!(
+            restarted.load(&service, account).unwrap().as_deref(),
+            Some(value)
+        );
+    }
     restarted
-        .save(&service, &account, "updated-secret")
+        .save(&service, &account, "synthetic-updated-speech-key")
         .unwrap();
     assert_eq!(
         restarted.load(&service, &account).unwrap().as_deref(),
-        Some("updated-secret")
+        Some("synthetic-updated-speech-key")
     );
-    assert!(matches!(
-        observed.get_password(),
-        Err(keyring_core::Error::NoEntry)
-    ));
+    assert_eq!(
+        restarted.load(&service, &text_account).unwrap().as_deref(),
+        Some(text_value.as_str())
+    );
+    for native in native_entries {
+        assert!(matches!(
+            native.get_password(),
+            Err(keyring_core::Error::NoEntry)
+        ));
+    }
 }
 
 #[test]
