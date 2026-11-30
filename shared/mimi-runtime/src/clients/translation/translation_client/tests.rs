@@ -596,3 +596,43 @@ fn provider_factory_selects_baidu_with_structured_credentials() {
         TranslationClient::BaiduTranslate(_)
     ));
 }
+
+#[test]
+fn tencent_setup_rejections_preserve_fixed_labels_without_transport_retries() {
+    use crate::core::lifecycle::recovery::provider_error_is_retryable;
+    let contract: serde_json::Value = serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../translation-contracts.json"
+    )))
+    .unwrap();
+    for case in contract["tencentSpeechTranslation"]["errors"]
+        .as_array()
+        .unwrap()
+    {
+        let status = case["code"].as_i64().unwrap();
+        let label = case["label"].as_str().unwrap();
+        let error =
+            ConnectError::TencentCloud(TencentCloudClientError::ProviderRejected { code: status });
+        assert_eq!(error.recognition_failure_label(), Some(label));
+        assert_eq!(error.safe_code(), label);
+        assert!(!provider_error_is_retryable(error.safe_code()));
+    }
+    for (error, code) in [
+        (
+            TencentCloudClientError::AuthenticationFailed,
+            "credential_authentication_failed",
+        ),
+        (
+            TencentCloudClientError::SessionSetupRejected,
+            "transport_error",
+        ),
+        (TencentCloudClientError::TransportFailure, "transport_error"),
+    ] {
+        let error = ConnectError::TencentCloud(error);
+        assert_eq!(error.safe_code(), code);
+        assert_eq!(
+            provider_error_is_retryable(error.safe_code()),
+            code == "transport_error"
+        );
+    }
+}

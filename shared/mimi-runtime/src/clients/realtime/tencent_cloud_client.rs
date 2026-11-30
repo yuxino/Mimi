@@ -4,7 +4,8 @@ use crate::clients::transport::provider_events::ProviderEventSender;
 use crate::core::models::{SourceLanguage, TargetLanguage};
 use crate::core::protocols::realtime::live_translate::LiveTranslateServerEvent;
 use crate::core::protocols::realtime::tencent_cloud::{
-    TencentCloudEndpoint, TencentCloudRequestEncoder, TencentCloudSentence, TencentCloudServerEvent,
+    provider_rejection_label, TencentCloudEndpoint, TencentCloudRequestEncoder,
+    TencentCloudSentence, TencentCloudServerEvent,
 };
 use futures_util::{SinkExt, StreamExt};
 use std::collections::VecDeque;
@@ -52,6 +53,17 @@ pub enum TencentCloudClientError {
     ProviderRejected { code: i64 },
     #[error("Tencent Cloud realtime translation did not confirm the session in time.")]
     SessionSetupTimedOut,
+}
+
+impl TencentCloudClientError {
+    pub fn recognition_failure_label(&self) -> Option<&'static str> {
+        // A setup close without a provider status still uses transport recovery.
+        match self {
+            Self::AuthenticationFailed => Some("credential_authentication_failed"),
+            Self::ProviderRejected { code } => Some(provider_rejection_label(*code)),
+            _ => None,
+        }
+    }
 }
 
 type Sink = futures_util::stream::SplitSink<WebSocketStream<MaybeTlsStream<TcpStream>>, Message>;
@@ -630,19 +642,6 @@ fn map_protocol_configuration_error(
         | ProtocolError::InvalidSessionIdentity => TencentCloudClientError::MissingCredentials,
         ProtocolError::InvalidTargetLanguage => TencentCloudClientError::InvalidTargetLanguage,
         _ => TencentCloudClientError::TransportFailure,
-    }
-}
-
-/// Fixed labels from the speech-translation API's status table. Never expose
-/// its free-form message: it can include request details or user content.
-fn provider_rejection_label(code: i64) -> &'static str {
-    match code {
-        6001 => "tencent_configuration_rejected",
-        6002 => "credential_authentication_failed",
-        6003 => "tencent_service_activation_required",
-        6004 | 6005 => "tencent_quota_exhausted",
-        6006 => "tencent_capacity_exceeded",
-        _ => "tencent_provider_rejected",
     }
 }
 

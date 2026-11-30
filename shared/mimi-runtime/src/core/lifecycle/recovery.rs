@@ -10,6 +10,18 @@ pub const RECOVERY_ATTEMPTS: usize = 4;
 /// Never forward arbitrary vendor strings as adapter error codes. Both native
 /// drivers use the same authentication aliases and finite recovery codes.
 pub fn normalize_provider_error_code(code: &str) -> &'static str {
+    // Tencent events retain a typed numeric status for desktop diagnostics.
+    // Accept only its canonical i64 formatting, never appended vendor text.
+    if let Some(status) = code
+        .strip_prefix("tencent_provider_")
+        .filter(|status| status.len() <= 20)
+        .and_then(|status| {
+            let parsed = status.parse::<i64>().ok()?;
+            (parsed.to_string() == status).then_some(parsed)
+        })
+    {
+        return crate::core::protocols::realtime::tencent_cloud::provider_rejection_label(status);
+    }
     match code {
         "transport_error"
         | "custom_speech_unreachable"
@@ -35,6 +47,11 @@ pub fn normalize_provider_error_code(code: &str) -> &'static str {
         "openai_realtime_invalid_request" => "openai_realtime_invalid_request",
         "openai_realtime_service_error" => "openai_realtime_service_error",
         "openai_realtime_service_unavailable" => "openai_realtime_service_unavailable",
+        "tencent_configuration_rejected" => "tencent_configuration_rejected",
+        "tencent_service_activation_required" => "tencent_service_activation_required",
+        "tencent_quota_exhausted" => "tencent_quota_exhausted",
+        "tencent_capacity_exceeded" => "tencent_capacity_exceeded",
+        "tencent_provider_rejected" => "tencent_provider_rejected",
         "translation_backlog_overflow" => "translation_backlog_overflow",
         "translation_rate_limited" => "translation_rate_limited",
         "translation_temporarily_unavailable" => "translation_temporarily_unavailable",

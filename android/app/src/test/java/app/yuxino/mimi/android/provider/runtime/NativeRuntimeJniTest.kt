@@ -911,6 +911,21 @@ class NativeRuntimeJniTest {
         verifyBuiltinRealtimeRecovery(ServiceProvider.GEMINI)
     }
 
+    @Test fun tencentSetupAndActiveRejectionsPreserveLocalizedLabelsAcrossActualJni() {
+        val errors = JSONObject(requireNotNull(javaClass.getResourceAsStream("/translation-contracts.json"))
+            .bufferedReader().use { it.readText() }).getJSONObject("tencentSpeechTranslation").getJSONArray("errors")
+        val cases = (0 until errors.length()).flatMap { index ->
+            val error = errors.getJSONObject(index)
+            listOf(true, false).map { duringSetup ->
+                JSONObject().put("id", "tencent-${error.getInt("code")}-${if (duringSetup) "setup" else "active"}")
+                    .put("provider", ServiceProvider.TENCENT.id).put("duringSetup", duringSetup)
+                    .put("failureFrame", JSONObject().put("code", error.getInt("code")).put("message", "synthetic-private-detail"))
+                    .put("expectedConnections", 1).put("expectedErrorCode", error.getString("label"))
+            }
+        }
+        verifyBuiltinRealtimeRecovery(ServiceProvider.TENCENT, cases)
+    }
+
     @Test fun geminiTranscribeBinarySetupAndFinalCrossActualJni() {
         val wire = JSONObject(requireNotNull(javaClass.getResourceAsStream("/translation-contracts.json"))
             .bufferedReader().use { it.readText() }).getJSONObject("geminiTranscribeTransport")
@@ -1020,7 +1035,7 @@ class NativeRuntimeJniTest {
             val id = case.getString("id")
             RealtimeLoopback(provider, builtinRecovery = case).use { fixture ->
                 val config = configuration(provider)
-                    .put("sourceLanguage", if (provider == ServiceProvider.XAI || provider == ServiceProvider.DASHSCOPE || provider == ServiceProvider.BAIDU) "en" else "auto")
+                    .put("sourceLanguage", if (provider == ServiceProvider.XAI || provider == ServiceProvider.DASHSCOPE || provider == ServiceProvider.BAIDU || provider == ServiceProvider.TENCENT) "en" else "auto")
                     .put("targetLanguage", if (provider == ServiceProvider.DASHSCOPE) "original" else "zh")
                 val handle = NativeRuntimeConfiguration.exchange(JSONObject().put("operation", "create")
                     .put("configuration", config).put("network", fixture.network)).getLong("handle")
@@ -1626,6 +1641,7 @@ class NativeRuntimeJniTest {
             ServiceProvider.GEMINI -> "generativelanguage.googleapis.com"
             ServiceProvider.DASHSCOPE -> "dashscope.aliyuncs.com"
             ServiceProvider.BAIDU -> "aip.baidubce.com"
+            ServiceProvider.TENCENT -> "asr.cloud.tencent.com"
             else -> error("Unsupported builtin recovery fixture")
         } else if (xaiRecovery != null) "api.x.ai"
             else if (liveTranslate) "synthetic-workspace.cn-beijing.maas.aliyuncs.com"
@@ -1898,6 +1914,7 @@ class NativeRuntimeJniTest {
                 ServiceProvider.GEMINI -> "GET /ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent HTTP/1.1\r\n"
                 ServiceProvider.DASHSCOPE -> "GET /api-ws/v1/inference HTTP/1.1\r\n"
                 ServiceProvider.BAIDU -> "GET /ws/realtime_speech_trans HTTP/1.1\r\n"
+                ServiceProvider.TENCENT -> "GET /asr/speech_translate/123456789?"
                 else -> error("Unsupported builtin recovery fixture")
             } else if (xaiRecovery != null) "GET /v1/stt?model=grok-voice-transcribe-2.0&sample_rate=16000&encoding=pcm&interim_results=true&language=en HTTP/1.1\r\n"
                 else if (liveTranslate) "GET /api-ws/v1/realtime?model=qwen3.8-livetranslate-flash-realtime HTTP/1.1\r\n"
@@ -1953,17 +1970,20 @@ class NativeRuntimeJniTest {
                 acceptWebSocket(tls).use { secure ->
                     val input = DataInputStream(secure.inputStream)
                     val output = secure.outputStream
-                    val setup = JSONObject(readText(input, output, connection))
-                    when (provider) {
-                        ServiceProvider.GEMINI -> check(setup.getJSONObject("setup").getJSONObject("generationConfig")
-                            .getJSONObject("translationConfig").getString("targetLanguageCode") == "zh-Hans")
-                        ServiceProvider.DASHSCOPE -> check(setup.getJSONObject("header").getString("action") == "run-task")
-                        ServiceProvider.BAIDU -> {
-                            check(setup.getString("type") == "START")
-                            check(setup.getString("from") == "en" && setup.getString("to") == "zh")
-                            check(setup.getInt("sampling_rate") == 16_000)
+                    // Tencent confirms readiness immediately after the signed URL handshake.
+                    if (provider != ServiceProvider.TENCENT) {
+                        val setup = JSONObject(readText(input, output, connection))
+                        when (provider) {
+                            ServiceProvider.GEMINI -> check(setup.getJSONObject("setup").getJSONObject("generationConfig")
+                                .getJSONObject("translationConfig").getString("targetLanguageCode") == "zh-Hans")
+                            ServiceProvider.DASHSCOPE -> check(setup.getJSONObject("header").getString("action") == "run-task")
+                            ServiceProvider.BAIDU -> {
+                                check(setup.getString("type") == "START")
+                                check(setup.getString("from") == "en" && setup.getString("to") == "zh")
+                                check(setup.getInt("sampling_rate") == 16_000)
+                            }
+                            else -> check(setup.getString("type") == "session.update")
                         }
-                        else -> check(setup.getString("type") == "session.update")
                     }
                     if (index > 0 || !recovery.getBoolean("duringSetup")) send(output, builtinReadyFrame())
                     if (recovery.optBoolean("repeatFailures")) {
@@ -2093,6 +2113,7 @@ class NativeRuntimeJniTest {
             ServiceProvider.GEMINI -> """{"setupComplete":{}}"""
             ServiceProvider.DASHSCOPE -> """{"header":{"event":"task-started"}}"""
             ServiceProvider.BAIDU -> """{"code":0,"data":{"status":"STA"}}"""
+            ServiceProvider.TENCENT -> """{"code":0}"""
             else -> error("Unsupported builtin ready fixture")
         }
 
