@@ -138,6 +138,13 @@ pub(super) fn capabilities_or_normalize(value: &Value) -> Result<Value, &'static
         .transpose()
         .map_err(|_| "invalid_configuration")?
         .unwrap_or_default();
+    let qwen_mt_model: mimi_runtime::core::protocols::translation::qwen_mt::QwenMTModel = value
+        .get("qwenMtModel")
+        .cloned()
+        .map(serde_json::from_value)
+        .transpose()
+        .map_err(|_| "invalid_configuration")?
+        .unwrap_or_default();
     if speech_mode != SpeechTranslationMode::Simultaneous
         && !provider.supports_speech_translation_mode()
     {
@@ -155,7 +162,7 @@ pub(super) fn capabilities_or_normalize(value: &Value) -> Result<Value, &'static
         } else if provider == ProviderKind::XAIRealtime {
             xai_mode.capabilities()
         } else {
-            provider.capabilities_for_route(route, target)
+            provider.capabilities_for_route_with_model(route, target, qwen_mt_model)
         }
     };
     let capabilities = capabilities_for_target(target);

@@ -23,8 +23,12 @@ provider validation, session/probe model propagation, stream selection, stopped
 and active UI states, failed saves and signed native visibility. Live translation
 quality remains a user trial; opening the app is not provider acceptance.
 
-This is a desktop configuration feature. Android retains its Lite default and
-has no model picker; existing shared provider wire contracts remain unchanged.
+The original model-selection change was desktop-only. Android later added the
+same per-profile model choice, so capability queries and language normalization
+must use the saved model too; otherwise Flash and Plus users see Lite's smaller
+catalog. Keep the language catalog in shared Rust rather than duplicating it in
+Kotlin. The follow-up is recorded in
+[Android model-aware language catalogs](2026-11-30-android-model-language-catalog.md).
 
 For the requested model comparison, show concise parenthetical model positioning
 and return style in all seven UI languages. Positioning follows Alibaba's model

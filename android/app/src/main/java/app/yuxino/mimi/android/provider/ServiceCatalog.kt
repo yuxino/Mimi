@@ -51,29 +51,29 @@ enum class ServiceProvider(
     private fun runtimeTarget(target: String, translation: TextTranslationProvider, alibabaRealtimeMode: String, xaiSpeechMode: String, speechTranslationMode: String): String =
         if (originalOnly(translation, alibabaRealtimeMode, xaiSpeechMode, speechTranslationMode)) "original" else target
 
-    private fun capabilities(translation: TextTranslationProvider, alibabaRealtimeMode: String, xaiSpeechMode: String, speechTranslationMode: String): JSONObject =
+    private fun capabilities(translation: TextTranslationProvider, alibabaRealtimeMode: String, xaiSpeechMode: String, speechTranslationMode: String, qwenMtModel: String): JSONObject =
         NativeRuntimeConfiguration.capabilities(wireProvider, route(translation, alibabaRealtimeMode, xaiSpeechMode, speechTranslationMode),
-            runtimeTarget("zh", translation, alibabaRealtimeMode, xaiSpeechMode, speechTranslationMode), alibabaRealtimeMode, xaiSpeechMode, speechTranslationMode)
+            runtimeTarget("zh", translation, alibabaRealtimeMode, xaiSpeechMode, speechTranslationMode), alibabaRealtimeMode, xaiSpeechMode, speechTranslationMode, qwenMtModel)
 
-    fun sourcesForTranslation(translation: TextTranslationProvider, alibabaRealtimeMode: String = "asrMt", xaiSpeechMode: String = "voice", speechTranslationMode: String = "simultaneous"): List<String> =
-        capabilities(translation, alibabaRealtimeMode, xaiSpeechMode, speechTranslationMode).strings("sourceLanguages")
+    fun sourcesForTranslation(translation: TextTranslationProvider, alibabaRealtimeMode: String = "asrMt", xaiSpeechMode: String = "voice", speechTranslationMode: String = "simultaneous", qwenMtModel: String = "lite"): List<String> =
+        capabilities(translation, alibabaRealtimeMode, xaiSpeechMode, speechTranslationMode, qwenMtModel).strings("sourceLanguages")
 
-    fun targetsForTranslation(translation: TextTranslationProvider, alibabaRealtimeMode: String = "asrMt", xaiSpeechMode: String = "voice", speechTranslationMode: String = "simultaneous"): List<String> =
-        capabilities(translation, alibabaRealtimeMode, xaiSpeechMode, speechTranslationMode).strings("targetLanguages")
+    fun targetsForTranslation(translation: TextTranslationProvider, alibabaRealtimeMode: String = "asrMt", xaiSpeechMode: String = "voice", speechTranslationMode: String = "simultaneous", qwenMtModel: String = "lite"): List<String> =
+        capabilities(translation, alibabaRealtimeMode, xaiSpeechMode, speechTranslationMode, qwenMtModel).strings("targetLanguages")
 
     fun supportsPair(source: String, target: String, translation: TextTranslationProvider = TextTranslationProvider.BUILTIN,
-        alibabaRealtimeMode: String = "asrMt", xaiSpeechMode: String = "voice", speechTranslationMode: String = "simultaneous"): Boolean {
+        alibabaRealtimeMode: String = "asrMt", xaiSpeechMode: String = "voice", speechTranslationMode: String = "simultaneous", qwenMtModel: String = "lite"): Boolean {
         val effectiveTarget = runtimeTarget(target, translation, alibabaRealtimeMode, xaiSpeechMode, speechTranslationMode)
         val normalized = try { NativeRuntimeConfiguration.normalize(wireProvider, route(translation, alibabaRealtimeMode, xaiSpeechMode, speechTranslationMode),
-            source, effectiveTarget, alibabaRealtimeMode, xaiSpeechMode, speechTranslationMode) }
+            source, effectiveTarget, alibabaRealtimeMode, xaiSpeechMode, speechTranslationMode, qwenMtModel) }
             catch (_: IllegalArgumentException) { return false }
         return normalized.getString("sourceLanguage") == source && normalized.getString("targetLanguage") == effectiveTarget
     }
 
     fun normalize(source: String, target: String, translation: TextTranslationProvider = TextTranslationProvider.BUILTIN,
-        alibabaRealtimeMode: String = "asrMt", xaiSpeechMode: String = "voice", speechTranslationMode: String = "simultaneous"): Pair<String, String> {
+        alibabaRealtimeMode: String = "asrMt", xaiSpeechMode: String = "voice", speechTranslationMode: String = "simultaneous", qwenMtModel: String = "lite"): Pair<String, String> {
         val normalized = NativeRuntimeConfiguration.normalize(wireProvider, route(translation, alibabaRealtimeMode, xaiSpeechMode, speechTranslationMode), source,
-            runtimeTarget(target, translation, alibabaRealtimeMode, xaiSpeechMode, speechTranslationMode), alibabaRealtimeMode, xaiSpeechMode, speechTranslationMode)
+            runtimeTarget(target, translation, alibabaRealtimeMode, xaiSpeechMode, speechTranslationMode), alibabaRealtimeMode, xaiSpeechMode, speechTranslationMode, qwenMtModel)
         return normalized.getString("sourceLanguage") to
             if (originalOnly(translation, alibabaRealtimeMode, xaiSpeechMode, speechTranslationMode)) target
             else normalized.getString("targetLanguage")
