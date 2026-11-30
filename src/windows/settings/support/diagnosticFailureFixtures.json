@@ -1,0 +1,97 @@
+[
+  {
+    "label": "unclassified synthetic failure",
+    "category": "unknown",
+    "nextStep": null
+  },
+  {
+    "label": "apple_speech_recognition_failed",
+    "category": "recognition",
+    "nextStep": null
+  },
+  {
+    "label": "tencent_quota_exhausted",
+    "category": "configuration",
+    "nextStep": "services"
+  },
+  {
+    "label": "credential_authentication_failed",
+    "category": "authentication",
+    "nextStep": "services"
+  },
+  {
+    "label": "credential_store_unavailable",
+    "category": "credential_storage",
+    "nextStep": "services"
+  },
+  {
+    "label": "No default microphone is available.",
+    "category": "device_unavailable",
+    "nextStep": "audio"
+  },
+  {
+    "label": "openai_realtime_session_expired",
+    "category": "timeout",
+    "nextStep": null
+  },
+  {
+    "label": "baidu_provider_6001",
+    "category": "request_rejected",
+    "nextStep": "services"
+  },
+  {
+    "label": "baidu_protocol_error",
+    "category": "service_error",
+    "nextStep": null
+  },
+  {
+    "label": "deeplx.response",
+    "category": "service_error",
+    "nextStep": null
+  },
+  {
+    "label": "translation_rate_limited",
+    "category": "rate_limit",
+    "nextStep": null
+  },
+  {
+    "label": "translation_backlog_overflow",
+    "category": "backlog",
+    "nextStep": null
+  },
+  {
+    "label": "transport_error",
+    "category": "transport",
+    "nextStep": null
+  },
+  {
+    "label": "capture.native_stopped",
+    "category": "stopped",
+    "nextStep": "audio"
+  },
+  {
+    "label": "capture.audio_processing_failed",
+    "category": "processing",
+    "nextStep": "audio"
+  },
+  {
+    "label": "subtitle_text_too_large",
+    "category": "size_limit",
+    "nextStep": null
+  },
+  {
+    "label": "capture.permission_denied",
+    "category": "permission",
+    "nextStep": "audio"
+  },
+  {
+    "label": "capture.user_stopped",
+    "category": "user_stopped",
+    "nextStep": null
+  },
+  {
+    "label": "Microphone capture could not be started.",
+    "category": "start",
+    "nextStep": "audio"
+  }
+]

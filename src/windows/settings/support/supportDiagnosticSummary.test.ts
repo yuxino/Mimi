@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import diagnosticFailureFixturesJson from "./diagnosticFailureFixtures.json?raw";
 import { diagnosticAudioState, diagnosticNextStep, supportDiagnosticSummary } from "./supportDiagnosticSummary";
 
 const report = (changes: Record<string, unknown> = {}) => JSON.stringify({
@@ -167,4 +168,19 @@ it("preserves recognition failures after listening without inventing a startup f
   ]);
   expect(JSON.stringify(result)).not.toContain("private-native-detail");
   expect(JSON.stringify(result)).not.toContain("asr_setup");
+});
+
+// Rust classifies these same inputs and verifies both serialized report locations.
+const diagnosticFailureFixtures: { label: string; category: string; nextStep: "audio" | "services" | null }[] = JSON.parse(diagnosticFailureFixturesJson);
+it.each(diagnosticFailureFixtures)("preserves the backend category and next step for $label", ({ category, nextStep }) => {
+  const classification = { category };
+  const result = supportDiagnosticSummary(report({
+    session_status: "error",
+    last_error: { classification, observed_ago_ms: 0 },
+    journal: { recent_events: [{ sequence: 1, elapsed_since_app_start_ms: 1, kind: "failure", classification }] },
+  }))!;
+  expect(result.lastError).toBe(category);
+  expect(result.allEvents).toEqual([{ sequence: 1, elapsedMs: 1, kind: "failure", category }]);
+  expect(result.recentEvents).toEqual(result.allEvents);
+  expect(diagnosticNextStep(result)).toBe(nextStep);
 });
