@@ -622,10 +622,8 @@ impl SessionHistory {
     }
 
     pub fn audio_from(&self, id: &str, source: AudioSource) -> io::Result<Vec<u8>> {
-        self.read_metadata(id)?;
-        if self.disabled {
-            return Err(io::Error::new(io::ErrorKind::NotFound, "history disabled"));
-        }
+        let _io = self.io.lock().unwrap();
+        reader::scan(&mut io::BufReader::new(self.open_transcript(id)?), id, None)?;
         // Until finalization consumes the journal, it is the authoritative
         // track. A failed conversion may leave an invalid or stale WAV beside
         // it; only an absent journal permits reading the finalized output.
@@ -635,35 +633,19 @@ impl SessionHistory {
             Err(error) => return Err(error),
         };
         if let Some(mut file) = pcm {
-            if file.metadata()?.len() > AUDIO_BYTE_LIMIT as u64 + 4 {
-                return Err(io::Error::new(
-                    io::ErrorKind::InvalidData,
-                    "audio file too large",
-                ));
-            }
-            let mut rate = [0_u8; 4];
-            file.read_exact(&mut rate)?;
-            let rate = u32::from_le_bytes(rate);
-            let length = file.metadata()?.len().saturating_sub(4);
-            if !matches!(rate, 16_000 | 24_000) || !length.is_multiple_of(2) {
-                return Err(io::Error::new(io::ErrorKind::InvalidData, "invalid audio"));
-            }
-            let mut audio = Vec::with_capacity(length as usize + 44);
-            audio.extend_from_slice(&wav_header(rate, length as u32));
-            file.read_to_end(&mut audio)?;
-            return Ok(audio);
+            let length = file.metadata()?.len();
+            return read_pcm_wav(&mut file, length);
         }
         let mut file = fs::File::open(self.audio_path(id, source, "wav")?)?;
-        if file.metadata()?.len()
-            > crate::core::lifecycle::session_archive::AUDIO_BYTE_LIMIT as u64 + 44
-        {
+        let length = file.metadata()?.len();
+        if length > AUDIO_BYTE_LIMIT as u64 + 44 {
             return Err(io::Error::new(
                 io::ErrorKind::InvalidData,
                 "audio file too large",
             ));
         }
-        let mut audio = Vec::new();
-        file.read_to_end(&mut audio)?;
+        let mut audio = vec![0; length as usize];
+        file.read_exact(&mut audio)?;
         Ok(audio)
     }
 
@@ -745,6 +727,32 @@ impl SessionHistory {
         }
         Ok(())
     }
+}
+
+// The journal length is sampled once while app-owned mutations are locked.
+// External growth must not extend this snapshot; truncation must fail instead
+// of returning a WAV whose header describes bytes that were not read.
+fn read_pcm_wav(input: &mut impl Read, total_length: u64) -> io::Result<Vec<u8>> {
+    if total_length > AUDIO_BYTE_LIMIT as u64 + 4 {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            "audio file too large",
+        ));
+    }
+    let length = total_length
+        .checked_sub(4)
+        .ok_or_else(|| io::Error::new(io::ErrorKind::UnexpectedEof, "truncated audio header"))?;
+    let mut rate = [0_u8; 4];
+    input.read_exact(&mut rate)?;
+    let rate = u32::from_le_bytes(rate);
+    if !matches!(rate, 16_000 | 24_000) || !length.is_multiple_of(2) {
+        return Err(io::Error::new(io::ErrorKind::InvalidData, "invalid audio"));
+    }
+    let mut audio = Vec::with_capacity(length as usize + 44);
+    audio.extend_from_slice(&wav_header(rate, length as u32));
+    audio.resize(length as usize + 44, 0);
+    input.read_exact(&mut audio[44..])?;
+    Ok(audio)
 }
 
 fn normalized_title(title: &str) -> io::Result<Option<String>> {

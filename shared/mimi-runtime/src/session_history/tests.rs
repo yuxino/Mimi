@@ -926,6 +926,83 @@ fn assert_pending_audio(history: &SessionHistory, id: &str, source: AudioSource,
 }
 
 #[test]
+fn pending_audio_snapshot_is_bounded_when_the_journal_grows_after_sampling() {
+    let directory = tempfile::tempdir().unwrap();
+    let history = SessionHistory::new(directory.path().join("history"), false);
+    for source in [AudioSource::System, AudioSource::Microphone] {
+        let id = pending_audio(&history, source, 16_000);
+        let path = history.audio_path(&id, source, "pcm").unwrap();
+        let mut input = fs::File::open(&path).unwrap();
+        let length = input.metadata().unwrap().len();
+        fs::OpenOptions::new()
+            .append(true)
+            .open(&path)
+            .unwrap()
+            .write_all(&[3, 0, 4, 0])
+            .unwrap();
+
+        let wav = read_pcm_wav(&mut input, length).unwrap();
+        assert_eq!(wav, synthetic_wav(16_000));
+        assert_eq!(
+            u32::from_le_bytes(wav[40..44].try_into().unwrap()) as usize,
+            wav.len() - 44
+        );
+        // A later export includes the appended samples in its own valid snapshot.
+        assert_eq!(
+            &history.audio_from(&id, source).unwrap()[44..],
+            &[1, 0, 2, 0, 3, 0, 4, 0]
+        );
+    }
+}
+
+#[test]
+fn pending_audio_snapshot_rejects_truncation_after_sampling() {
+    let directory = tempfile::tempdir().unwrap();
+    let history = SessionHistory::new(directory.path().join("history"), false);
+    for source in [AudioSource::System, AudioSource::Microphone] {
+        let id = pending_audio(&history, source, 24_000);
+        let path = history.audio_path(&id, source, "pcm").unwrap();
+        let mut input = fs::File::open(&path).unwrap();
+        let length = input.metadata().unwrap().len();
+        fs::OpenOptions::new()
+            .write(true)
+            .open(&path)
+            .unwrap()
+            .set_len(length - 2)
+            .unwrap();
+        assert_eq!(
+            read_pcm_wav(&mut input, length).unwrap_err().kind(),
+            io::ErrorKind::UnexpectedEof
+        );
+    }
+}
+
+#[test]
+fn audio_snapshots_reject_oversized_pcm_and_finalized_wav() {
+    let directory = tempfile::tempdir().unwrap();
+    let history = SessionHistory::new(directory.path().join("history"), false);
+    for source in [AudioSource::System, AudioSource::Microphone] {
+        for finalized in [false, true] {
+            let id = pending_audio(&history, source, 16_000);
+            if finalized {
+                history.finalize(&id, 200, false).unwrap();
+            }
+            let (extension, header_length) = if finalized { ("wav", 44) } else { ("pcm", 4) };
+            fs::OpenOptions::new()
+                .write(true)
+                .open(history.audio_path(&id, source, extension).unwrap())
+                .unwrap()
+                .set_len(AUDIO_BYTE_LIMIT as u64 + header_length + 2)
+                .unwrap();
+            assert_eq!(
+                history.audio_from(&id, source).unwrap_err().kind(),
+                io::ErrorKind::InvalidData
+            );
+        }
+    }
+}
+
+#[test]
 fn pending_audio_export_uses_pcm_after_a_failed_wav_finalization() {
     let directory = tempfile::tempdir().unwrap();
     let history = SessionHistory::new(directory.path().join("history"), false);
