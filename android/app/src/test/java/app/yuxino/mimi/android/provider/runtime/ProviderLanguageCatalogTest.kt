@@ -53,21 +53,23 @@ class ProviderLanguageCatalogTest {
         for (provider in listOf(ServiceProvider.DASHSCOPE, ServiceProvider.XAI, ServiceProvider.OPENAI, ServiceProvider.AZURE, ServiceProvider.GEMINI)) {
             val xaiMode = if (provider == ServiceProvider.XAI) "asrMt" else "voice"
             val speechMode = if (provider.supportsSpeechTranslationMode) "asrMt" else "simultaneous"
+            // OpenAI and Azure expose yue, not th, in their conservative realtime hint catalog.
+            val recognizerOnlySource = if (provider in listOf(ServiceProvider.OPENAI, ServiceProvider.AZURE)) "yue" else "th"
             val translated = provider.sourcesForTranslation(TextTranslationProvider.DEEPLX,
                 xaiSpeechMode = xaiMode, speechTranslationMode = speechMode, target = "zh")
             val original = provider.sourcesForTranslation(TextTranslationProvider.DEEPLX,
                 xaiSpeechMode = xaiMode, speechTranslationMode = speechMode, target = "original")
             assertEquals(provider.sourcesForTranslation(TextTranslationProvider.NONE,
                 xaiSpeechMode = xaiMode, speechTranslationMode = speechMode), original)
-            assertFalse("${provider.id}: translated catalog unexpectedly accepts th", "th" in translated)
-            assertTrue("${provider.id}: original catalog must retain th", "th" in original)
-            assertEquals("th" to "original", provider.normalize("th", "original", TextTranslationProvider.DEEPLX,
+            assertFalse("${provider.id}: translated catalog unexpectedly accepts $recognizerOnlySource", recognizerOnlySource in translated)
+            assertTrue("${provider.id}: original catalog must retain $recognizerOnlySource", recognizerOnlySource in original)
+            assertEquals(recognizerOnlySource to "original", provider.normalize(recognizerOnlySource, "original", TextTranslationProvider.DEEPLX,
                 xaiSpeechMode = xaiMode, speechTranslationMode = speechMode))
-            val targets = provider.targetsForLanguageSelection("th", TextTranslationProvider.DEEPLX,
+            val targets = provider.targetsForLanguageSelection(recognizerOnlySource, TextTranslationProvider.DEEPLX,
                 xaiSpeechMode = xaiMode, speechTranslationMode = speechMode)
             assertTrue("original" in targets)
             assertTrue("zh" in targets)
-            val normalized = provider.normalize("th", "zh", TextTranslationProvider.DEEPLX,
+            val normalized = provider.normalize(recognizerOnlySource, "zh", TextTranslationProvider.DEEPLX,
                 xaiSpeechMode = xaiMode, speechTranslationMode = speechMode)
             assertEquals("zh", normalized.second)
             assertTrue(provider.supportsPair(normalized.first, normalized.second, TextTranslationProvider.DEEPLX,
