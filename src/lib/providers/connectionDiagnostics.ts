@@ -350,6 +350,13 @@ export function credentialErrorMessage(error: unknown, platform?: DiagnosticPlat
   if (error === "apple_speech_resources_unavailable") return I18N.settings.appleSpeechResourcesUnavailable;
   if (error === "apple_speech_preparing") return I18N.settings.appleSpeechPreparationInProgress;
   if (["apple_speech_setup_timeout", "apple_speech_start_failed", "apple_speech_recognition_failed", "apple_speech_runtime_timeout", "apple_speech_stream_closed", "apple_speech_audio_failed", "apple_speech_not_connected", "apple_speech_result_backlog", "apple_speech_invalid_result", "apple_speech_finalize_timeout"].includes(error)) return I18N.settings.appleSpeechRecognitionFailed;
+  if (error === "gemini_transcribe_credentials_missing") return diagnosticCopy().missing;
+  if (error === "gemini_transcribe_authentication_failed") return diagnosticCopy().auth;
+  if (error === "gemini_transcribe_language_unsupported") return diagnosticCopy().reasons.unsupportedLanguage;
+  if (error === "gemini_transcribe_unreachable" || error === "gemini_transcribe_not_connected") return diagnosticCopy().speechUnreachable;
+  if (error === "gemini_transcribe_setup_timeout" || error === "gemini_transcribe_health_timeout") return diagnosticCopy().speechTimeout;
+  if (error === "gemini_transcribe_session_rejected") return diagnosticCopy().reasons.serviceRejected;
+  if (error === "gemini_transcribe_protocol_invalid" || error === "gemini_transcribe_audio_invalid") return diagnosticCopy().checkFailed;
   if (error === "xai_stt_credentials_missing") return diagnosticCopy().missing;
   if (error === "xai_stt_authentication_failed") return diagnosticCopy().auth;
   if (error === "xai_stt_language_unsupported") return diagnosticCopy().reasons.unsupportedLanguage;
@@ -434,6 +441,7 @@ export function sessionErrorSettingsTarget(error: unknown): SettingsNavigationTa
   if (["apple_speech_language_unsupported", "apple_speech_translation_language_unsupported",
     "apple_translation_source_required", "apple_translation_language_unsupported",
     "source_switch_unsupported", "target_switch_unsupported", "translation_source_unsupported",
+    "gemini_transcribe_language_unsupported",
     "audio3_error.setup.unsupported_language.UNSUPPORTED_LANGUAGE"].includes(label) ||
     builtinServiceErrors.unsupportedLanguage.has(label)) return "voice";
   if ([
@@ -447,6 +455,8 @@ export function sessionErrorSettingsTarget(error: unknown): SettingsNavigationTa
     "custom_speech_endpoint_invalid",
     "custom_speech_model_invalid",
     "text_translation_credentials_missing",
+    "gemini_transcribe_credentials_missing",
+    "gemini_transcribe_authentication_failed",
     "xai_stt_credentials_missing",
     "xai_stt_authentication_failed",
     "xai_stt_language_unsupported",
