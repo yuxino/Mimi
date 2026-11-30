@@ -1376,3 +1376,120 @@ fn complete_text_route_cannot_replace_an_unread_multi_route_import() {
         .join("credentials-file-mode-complete")
         .exists());
 }
+
+#[test]
+fn app_import_preserves_independent_text_slots_including_inactive_routes() {
+    use crate::core::services::provider::{ProviderKind, ServiceProfile};
+    let directory = tempfile::tempdir().unwrap();
+    let legacy = Legacy::default();
+    let providers = [
+        ProviderKind::AppleSpeech,
+        ProviderKind::XAIRealtime,
+        ProviderKind::OpenAIRealtime,
+        ProviderKind::AzureOpenAIRealtime,
+        ProviderKind::GoogleGeminiLive,
+    ];
+    let mut profiles: Vec<_> = providers
+        .into_iter()
+        .map(|provider| {
+            ServiceProfile::new(provider.wire_value(), "Synthetic import", provider).unwrap()
+        })
+        .collect();
+    // Realtime profiles retain text destinations even while integrated mode is selected.
+    profiles[1].xai_speech_mode = crate::core::services::provider::XAISpeechMode::Voice;
+    let catalog = ProfileCatalog {
+        active_profile_id: profiles[0].id.clone(),
+        profiles: profiles.clone(),
+        ..ProfileCatalog::default()
+    };
+    fs::write(
+        directory.path().join(PROFILE_CATALOG_FILE),
+        serde_json::to_vec(&catalog).unwrap(),
+    )
+    .unwrap();
+    let expected: Vec<_> = profiles
+        .iter()
+        .flat_map(|profile| {
+            let text = SettingsStore::destination_account(profile);
+            if profile.provider == ProviderKind::AppleSpeech {
+                vec![text]
+            } else {
+                vec![credential_account(profile), text]
+            }
+        })
+        .collect();
+    for account in &expected {
+        legacy_value(&legacy, account, &format!("synthetic-{account}"));
+    }
+    let apple_speech = credential_account(&profiles[0]);
+    legacy_value(&legacy, &apple_speech, "synthetic-unused-apple-speech");
+    let mut store = FileCredentialStore::for_app(directory.path(), "test.service", false);
+    store.legacy = Box::new(legacy.clone());
+    for account in &expected {
+        assert_eq!(
+            store.load("test.service", account),
+            Err(SecretStoreError::MigrationRequired)
+        );
+    }
+    assert_eq!(reads(&legacy), 0);
+    store.migrate_legacy().unwrap();
+    for account in &expected {
+        assert_eq!(
+            store.load("test.service", account).unwrap(),
+            Some(format!("synthetic-{account}"))
+        );
+    }
+    assert_eq!(reads(&legacy), expected.len());
+    assert_eq!(legacy.0.lock().unwrap().deletes, expected.len());
+    assert!(legacy
+        .0
+        .lock()
+        .unwrap()
+        .values
+        .contains_key(&("test.service".into(), apple_speech)));
+    assert!(store.complete_path.is_file());
+    drop(store);
+    let mut restarted = FileCredentialStore::for_app(directory.path(), "test.service", false);
+    restarted.legacy = Box::new(legacy.clone());
+    restarted.migrate_legacy().unwrap();
+    assert_eq!(reads(&legacy), expected.len());
+    for account in &expected {
+        assert_eq!(
+            restarted.load("test.service", account).unwrap(),
+            Some(format!("synthetic-{account}"))
+        );
+    }
+}
+
+#[test]
+fn expanded_app_slots_do_not_reopen_a_completed_import() {
+    use crate::core::services::provider::{ProviderKind, ServiceProfile};
+    let directory = tempfile::tempdir().unwrap();
+    let legacy = Legacy::default();
+    let profile =
+        ServiceProfile::new("apple", "Synthetic Apple", ProviderKind::AppleSpeech).unwrap();
+    let text = SettingsStore::destination_account(&profile);
+    let catalog = ProfileCatalog {
+        active_profile_id: profile.id.clone(),
+        profiles: vec![profile],
+        ..ProfileCatalog::default()
+    };
+    fs::write(
+        directory.path().join(PROFILE_CATALOG_FILE),
+        serde_json::to_vec(&catalog).unwrap(),
+    )
+    .unwrap();
+    fs::write(
+        directory.path().join("credentials-file-mode-complete"),
+        b"1\n",
+    )
+    .unwrap();
+    legacy_value(&legacy, &text, "synthetic-not-automatically-reimported");
+    let mut store = FileCredentialStore::for_app(directory.path(), "test.service", false);
+    store.legacy = Box::new(legacy.clone());
+    assert_eq!(store.pending_imports().unwrap(), 0);
+    store.migrate_legacy().unwrap();
+    assert_eq!(store.load("test.service", &text).unwrap(), None);
+    assert_eq!(reads(&legacy), 0);
+    assert_eq!(legacy.0.lock().unwrap().deletes, 0);
+}
