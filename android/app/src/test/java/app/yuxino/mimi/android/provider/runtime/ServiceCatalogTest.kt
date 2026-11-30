@@ -51,6 +51,17 @@ class ServiceCatalogTest {
 
     }
 
+    @Test fun selectedQwenModelControlsAndroidLanguageChoicesAndNormalization() {
+        val provider = ServiceProvider.DASHSCOPE
+        assertFalse("ro" in provider.targetsForTranslation(TextTranslationProvider.BUILTIN, qwenMtModel = "lite"))
+        for (model in listOf("flash", "plus")) {
+            assertTrue("ro" in provider.targetsForTranslation(TextTranslationProvider.BUILTIN, qwenMtModel = model))
+            assertTrue("no" in provider.sourcesForTranslation(TextTranslationProvider.BUILTIN, qwenMtModel = model))
+            assertEquals("auto" to "ro", provider.normalize("auto", "ro", qwenMtModel = model))
+            assertTrue(provider.supportsPair("auto", "ro", qwenMtModel = model))
+        }
+    }
+
     @Test fun credentialsDoNotLeakThroughObjectDiagnostics() {
         assertFalse(config(ServiceProvider.GEMINI,"apiKey" to "do-not-print").toString().contains("do-not-print"))
     }

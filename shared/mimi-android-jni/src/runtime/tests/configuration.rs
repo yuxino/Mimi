@@ -228,3 +228,79 @@ fn alibaba_mode_capabilities_and_normalization_use_shared_catalog() {
         "invalid_configuration"
     );
 }
+
+#[test]
+fn alibaba_selected_qwen_model_controls_capabilities_and_normalization() {
+    let capabilities = |model: &str| -> Value {
+        serde_json::from_str(
+            &exchange(
+                &json!({
+                    "operation":"capabilities", "provider":"alibabaCloud",
+                    "route":"followService", "target":"zh", "qwenMtModel":model
+                })
+                .to_string(),
+            )
+            .unwrap(),
+        )
+        .unwrap()
+    };
+    let normalize = |model: &str, target: &str| -> Value {
+        serde_json::from_str(
+            &exchange(
+                &json!({
+                    "operation":"normalize", "provider":"alibabaCloud",
+                    "route":"followService", "source":"auto", "target":target,
+                    "qwenMtModel":model
+                })
+                .to_string(),
+            )
+            .unwrap(),
+        )
+        .unwrap()
+    };
+
+    let lite = capabilities("lite");
+    assert_eq!(lite["targetLanguages"].as_array().unwrap().len(), 32);
+    assert!(!lite["targetLanguages"]
+        .as_array()
+        .unwrap()
+        .contains(&json!("ro")));
+    assert!(!lite["sourceLanguages"]
+        .as_array()
+        .unwrap()
+        .contains(&json!("no")));
+    assert_ne!(normalize("lite", "ro")["targetLanguage"], "ro");
+
+    for model in ["flash", "plus"] {
+        let selected = capabilities(model);
+        assert_eq!(selected["targetLanguages"].as_array().unwrap().len(), 81);
+        assert!(selected["targetLanguages"]
+            .as_array()
+            .unwrap()
+            .contains(&json!("ro")));
+        assert!(selected["sourceLanguages"]
+            .as_array()
+            .unwrap()
+            .contains(&json!("no")));
+        assert_eq!(normalize(model, "ro")["targetLanguage"], "ro");
+    }
+
+    let legacy: Value = serde_json::from_str(
+        &exchange(
+            &json!({"operation":"capabilities", "provider":"alibabaCloud", "route":"followService", "target":"zh"}).to_string(),
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    assert_eq!(legacy["targetLanguages"], lite["targetLanguages"]);
+    assert_eq!(
+        exchange(
+            &json!({
+                "operation":"capabilities", "provider":"alibabaCloud",
+                "route":"followService", "target":"zh", "qwenMtModel":"unknown"
+            })
+            .to_string()
+        ),
+        Err("invalid_configuration")
+    );
+}

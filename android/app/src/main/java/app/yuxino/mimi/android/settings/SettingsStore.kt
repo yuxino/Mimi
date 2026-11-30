@@ -240,7 +240,8 @@ object SettingsStore {
         val translation = if (speech.usesIndependentTextTranslation)
             contents.translations[contents.effectiveTranslation] ?: TranslationConfiguration(provider = contents.effectiveTranslation)
             else TranslationConfiguration(provider = TextTranslationProvider.BUILTIN)
-        val (source, target) = speech.provider.normalize(sourceLang(context), targetLang(context), translation.provider, speech.alibabaRealtimeMode, speech.xaiSpeechMode, speech.speechTranslationMode)
+        val (source, target) = speech.provider.normalize(sourceLang(context), targetLang(context), translation.provider,
+            speech.alibabaRealtimeMode, speech.xaiSpeechMode, speech.speechTranslationMode, contents.qwenMtModel)
         return buildRuntimeConfiguration(speech, translation, source, target, contents.qwenMtModel)
     }
 

@@ -625,6 +625,27 @@ class NativeRuntimeJniTest {
         assertEquals("invalid_configuration", assertThrows(IllegalArgumentException::class.java) { create(lite) }.message)
     }
 
+    @Test fun selectedQwenModelsControlAndroidLanguageCapabilitiesAcrossJni() {
+        val lite = NativeRuntimeConfiguration.capabilities("alibabaCloud", "followService", "zh", qwenMtModel = "lite")
+        assertEquals(32, lite.getJSONArray("targetLanguages").length())
+        assertFalse((0 until lite.getJSONArray("targetLanguages").length()).any {
+            lite.getJSONArray("targetLanguages").getString(it) == "ro"
+        })
+
+        for (model in listOf("flash", "plus")) {
+            val capabilities = NativeRuntimeConfiguration.capabilities("alibabaCloud", "followService", "zh", qwenMtModel = model)
+            val targets = capabilities.getJSONArray("targetLanguages")
+            val sources = capabilities.getJSONArray("sourceLanguages")
+            assertEquals(81, targets.length())
+            assertTrue((0 until targets.length()).any { targets.getString(it) == "ro" })
+            assertTrue((0 until sources.length()).any { sources.getString(it) == "no" })
+            val normalized = NativeRuntimeConfiguration.normalize(
+                "alibabaCloud", "followService", "auto", "ro", qwenMtModel = model,
+            )
+            assertEquals("ro", normalized.getString("targetLanguage"))
+        }
+    }
+
     @Test fun handlesAreDistinctBoundedAndRejectLatePollsAfterStop() {
         val first = create(configuration())
         var second: Long? = null

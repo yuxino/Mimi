@@ -443,8 +443,11 @@ class MainActivity : AppCompatActivity() {
         val translation = SettingsStore.textTranslationProvider(this)
         val speech = SettingsStore.configuration(this)
         val mode = speech.alibabaRealtimeMode
-        val choices = if (source) provider.sourcesForTranslation(translation, mode, speech.xaiSpeechMode, speech.speechTranslationMode)
-            else provider.targetsForTranslation(translation, mode, speech.xaiSpeechMode, speech.speechTranslationMode).filter { provider.supportsPair(effectiveSource, it, translation, mode, speech.xaiSpeechMode, speech.speechTranslationMode) }
+        val qwenMtModel = SettingsStore.qwenMtModel(this)
+        val choices = if (source) provider.sourcesForTranslation(translation, mode, speech.xaiSpeechMode, speech.speechTranslationMode, qwenMtModel)
+            else provider.targetsForTranslation(translation, mode, speech.xaiSpeechMode, speech.speechTranslationMode, qwenMtModel).filter {
+                provider.supportsPair(effectiveSource, it, translation, mode, speech.xaiSpeechMode, speech.speechTranslationMode, qwenMtModel)
+            }
         val dialog = BottomSheetDialog(this)
         val content = layoutInflater.inflate(R.layout.language_sheet, FrameLayout(this), false)
         content.findViewById<LinearLayout>(R.id.language_help_heading).addView(HelpUi.heading(this,

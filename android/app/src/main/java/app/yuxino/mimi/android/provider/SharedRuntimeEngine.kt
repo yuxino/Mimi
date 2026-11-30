@@ -16,6 +16,7 @@ internal class SharedRuntimeEngine(
         configuration.optString("alibabaRealtimeMode", "disabled"),
         configuration.optString("xaiSpeechMode", "voice"),
         configuration.optString("speechTranslationMode", "simultaneous"),
+        configuration.optString("qwenMtModel", "lite"),
     ).getInt("sampleRateHz")
 
     private val isActive = AtomicBoolean(false)
