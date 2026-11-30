@@ -43,6 +43,8 @@ function headingLanguage(heading: string): ReleaseNotesLanguage | undefined {
     case "français": case "french": case "fr": return "fr";
     case "한국어": case "korean": case "ko": return "ko";
     case "日本語": case "japanese": case "ja": return "ja";
+    case "русский": case "russian": case "ru": return "ru";
+    case "ภาษาไทย": case "ไทย": case "thai": case "th": return "th";
     default: return undefined;
   }
 }

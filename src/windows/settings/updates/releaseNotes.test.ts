@@ -1,6 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { UI_LANGUAGES, UI_LANGUAGE_OPTIONS } from "../../../lib/i18n";
 import { ReleaseNotes } from "./ReleaseNotes";
 import { normalizeReleaseNotes } from "./softwareUpdateModel";
 import { parseReleaseNotes, parseReleaseNotesInline, selectLocalizedReleaseNotes } from "./releaseNotesModel";
@@ -13,6 +14,39 @@ import release159 from "../../../../docs/releases/v1.5.9.md?raw";
 const bilingual = "## English\n### Changes\n- **Fixed** startup.\n\n## 中文\n### 改进\n- **修复**启动问题。";
 
 describe("localized release notes", () => {
+  it.each([
+    ["en", "English fixes."],
+    ["ru", "Русские исправления."],
+    ["th", "แก้ไขภาษาไทย"],
+  ] as const)("selects %s from English/Russian/Thai notes without section leakage", (language, expected) => {
+    const notes = "## English\nEnglish fixes.\n\n## Русский\nРусские исправления.\n\n## ภาษาไทย\nแก้ไขภาษาไทย";
+    expect(selectLocalizedReleaseNotes(notes, language)).toBe(expected);
+  });
+
+  it.each(UI_LANGUAGES)("selects only the %s section across the complete UI language catalog", language => {
+    const notes = UI_LANGUAGE_OPTIONS
+      .map(({ value, label }) => `## ${label}\n${value} notes.`)
+      .join("\n\n");
+    expect(selectLocalizedReleaseNotes(notes, language)).toBe(`${language} notes.`);
+  });
+
+  it.each([
+    ["ru", ["Русский", "Russian", "RU"]],
+    ["th", ["ภาษาไทย", "ไทย", "Thai", "TH"]],
+  ] as const)("recognizes native, English and code headings for %s as section boundaries", (language, headings) => {
+    for (const heading of headings) {
+      const notes = `## English\nEnglish fallback.\n\n## ${heading}\n${language} notes.\n\n## 日本語\n日本語の更新。`;
+      expect(selectLocalizedReleaseNotes(notes, language), heading).toBe(`${language} notes.`);
+      expect(selectLocalizedReleaseNotes(notes, "en"), heading).toBe("English fallback.");
+    }
+  });
+
+  it.each([["ru", "Русский"], ["th", "ภาษาไทย"]] as const)("falls back cleanly for an empty %s section", (language, heading) => {
+    const notes = `## English\nEnglish fallback.\n\n## ${heading}\n  \n\n## 日本語\n日本語の更新。`;
+    expect(selectLocalizedReleaseNotes(notes, language)).toBe("English fallback.");
+    expect(selectLocalizedReleaseNotes(notes, "en")).toBe("English fallback.");
+  });
+
   it.each([
     ["en", "### Changes\n- **Fixed** startup."],
     ["zh", "### 改进\n- **修复**启动问题。"],
