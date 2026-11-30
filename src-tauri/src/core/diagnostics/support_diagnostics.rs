@@ -506,9 +506,21 @@ impl SafeFailure {
         ] {
             if let Some(value) = error.strip_prefix(prefix) {
                 if let Some(status) = Self::canonical_status_code(value) {
+                    let (category, code) = if prefix == "tencent_provider_" {
+                        match status {
+                            6001 => ("configuration", "TENCENT_CONFIGURATION_REJECTED"),
+                            6002 => ("authentication", "AUTHENTICATION_FAILED"),
+                            6003 => ("configuration", "TENCENT_SERVICE_ACTIVATION_REQUIRED"),
+                            6004 | 6005 => ("configuration", "TENCENT_QUOTA_EXHAUSTED"),
+                            6006 => ("rate_limit", "TENCENT_CAPACITY_EXCEEDED"),
+                            _ => ("request_rejected", code),
+                        }
+                    } else {
+                        ("request_rejected", code)
+                    };
                     return Some(Self {
                         phase: "websocket_connection",
-                        category: "request_rejected",
+                        category,
                         code,
                         provider_status_code: Some(status),
                     });

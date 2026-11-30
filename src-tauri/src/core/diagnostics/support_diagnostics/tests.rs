@@ -7,7 +7,7 @@ fn signed_provider_status_diagnostics_retain_only_canonical_numeric_codes() {
         ("baidu_provider_", "BAIDU_PROVIDER_ERROR"),
         ("tencent_provider_", "TENCENT_PROVIDER_ERROR"),
     ] {
-        for status in [i64::MIN, -1, 0, 6_004, 31_003, i64::MAX] {
+        for status in [i64::MIN, -1, 0, 9_999, 31_003, i64::MAX] {
             let label = format!("{prefix}{status}");
             let failure = SafeFailure::from_provider_error(&label, marker);
             assert_eq!(failure, SafeFailure::from_error(&label));
@@ -122,6 +122,30 @@ fn tencent_rejection_display_diagnostics_never_invent_ambiguous_status() {
             SafeFailure::from_error(&format!("{message} private")).code,
             "OTHER"
         );
+    }
+}
+
+#[test]
+fn tencent_typed_status_diagnostics_match_fixed_display_categories() {
+    for (status, category, code) in [
+        (6001, "configuration", "TENCENT_CONFIGURATION_REJECTED"),
+        (6002, "authentication", "AUTHENTICATION_FAILED"),
+        (6003, "configuration", "TENCENT_SERVICE_ACTIVATION_REQUIRED"),
+        (6004, "configuration", "TENCENT_QUOTA_EXHAUSTED"),
+        (6005, "configuration", "TENCENT_QUOTA_EXHAUSTED"),
+        (6006, "rate_limit", "TENCENT_CAPACITY_EXCEEDED"),
+        (9999, "request_rejected", "TENCENT_PROVIDER_ERROR"),
+    ] {
+        let label = format!("tencent_provider_{status}");
+        let failure = SafeFailure::from_provider_error(&label, "synthetic-private-detail");
+        assert_eq!(failure, SafeFailure::from_error(&label));
+        assert_eq!(failure.phase, "websocket_connection");
+        assert_eq!(failure.category, category, "{label}");
+        assert_eq!(failure.code, code, "{label}");
+        assert_eq!(failure.provider_status_code, Some(status), "{label}");
+        assert!(!serde_json::to_string(&failure)
+            .unwrap()
+            .contains("synthetic-private-detail"));
     }
 }
 

@@ -15,6 +15,11 @@
     "nextStep": "services"
   },
   {
+    "label": "tencent_provider_6004",
+    "category": "configuration",
+    "nextStep": "services"
+  },
+  {
     "label": "credential_authentication_failed",
     "category": "authentication",
     "nextStep": "services"
