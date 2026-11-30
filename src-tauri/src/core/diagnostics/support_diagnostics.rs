@@ -517,13 +517,13 @@ impl SafeFailure {
         }
         let (category, code) = match error {
             "baidu_protocol_error" | "Baidu realtime translation returned an invalid response." => {
-                ("protocol", "BAIDU_PROTOCOL_ERROR")
+                ("service_error", "BAIDU_PROTOCOL_ERROR")
             }
             "tencent_configuration_rejected" => ("configuration", "TENCENT_CONFIGURATION_REJECTED"),
             "tencent_service_activation_required" => {
                 ("configuration", "TENCENT_SERVICE_ACTIVATION_REQUIRED")
             }
-            "tencent_quota_exhausted" => ("quota", "TENCENT_QUOTA_EXHAUSTED"),
+            "tencent_quota_exhausted" => ("configuration", "TENCENT_QUOTA_EXHAUSTED"),
             "tencent_capacity_exceeded" => ("rate_limit", "TENCENT_CAPACITY_EXCEEDED"),
             "tencent_provider_rejected" => ("request_rejected", "TENCENT_PROVIDER_REJECTED"),
             _ => return None,
@@ -566,7 +566,7 @@ impl SafeFailure {
             }
             "deeplx.response"
             | "DeepLX returned an invalid or empty translation. Check that the endpoint supports the DeepLX /translate JSON API." => {
-                ("protocol", "DEEPLX_INVALID_RESPONSE")
+                ("service_error", "DEEPLX_INVALID_RESPONSE")
             }
             "deeplx.too_large"
             | "DeepLX returned too much data. Check the server's /translate response." => {

@@ -90,7 +90,7 @@ fn baidu_protocol_diagnostics_recognize_only_client_owned_labels() {
         SafeFailure::from_provider_error("unknown", message)
     );
     assert_eq!(failure.phase, "websocket_connection");
-    assert_eq!(failure.category, "protocol");
+    assert_eq!(failure.category, "service_error");
     assert_eq!(failure.code, "BAIDU_PROTOCOL_ERROR");
     assert_eq!(failure.provider_status_code, None);
     for unsafe_value in [format!("{label}.private"), format!("{message} private")] {
@@ -104,8 +104,8 @@ fn tencent_rejection_display_diagnostics_never_invent_ambiguous_status() {
     for (status, category, code) in [
         (6001, "configuration", "TENCENT_CONFIGURATION_REJECTED"),
         (6003, "configuration", "TENCENT_SERVICE_ACTIVATION_REQUIRED"),
-        (6004, "quota", "TENCENT_QUOTA_EXHAUSTED"),
-        (6005, "quota", "TENCENT_QUOTA_EXHAUSTED"),
+        (6004, "configuration", "TENCENT_QUOTA_EXHAUSTED"),
+        (6005, "configuration", "TENCENT_QUOTA_EXHAUSTED"),
         (6006, "rate_limit", "TENCENT_CAPACITY_EXCEEDED"),
         (9999, "request_rejected", "TENCENT_PROVIDER_REJECTED"),
     ] {
@@ -140,7 +140,11 @@ fn deeplx_diagnostics_keep_fixed_display_categories_and_typed_rejection_status()
             "transport",
             "DEEPLX_CONNECTION_FAILED",
         ),
-        (DeepLXError::Response, "protocol", "DEEPLX_INVALID_RESPONSE"),
+        (
+            DeepLXError::Response,
+            "service_error",
+            "DEEPLX_INVALID_RESPONSE",
+        ),
         (
             DeepLXError::TooLarge,
             "size_limit",
@@ -1117,4 +1121,43 @@ fn full_journal_report_fits_the_byte_bound_and_uses_the_fixed_paste_fallback() {
     let body = url.query_pairs().find(|(key, _)| key == "body").unwrap().1;
     assert!(body.contains("Paste the diagnostic snapshot"));
     assert!(!body.contains("translation_backoff"));
+}
+
+#[test]
+fn failure_classification_matches_the_frontend_summary_fixtures() {
+    let cases: Vec<serde_json::Value> = serde_json::from_str(include_str!(
+        "../../../../../src/windows/settings/support/diagnosticFailureFixtures.json"
+    ))
+    .unwrap();
+    for case in cases {
+        let label = case["label"].as_str().unwrap();
+        let failure = SafeFailure::from_error(label);
+        assert_eq!(
+            failure.category,
+            case["category"].as_str().unwrap(),
+            "{label}"
+        );
+        let mut journal = DiagnosticJournal::default();
+        journal.record(
+            DiagnosticEvent::Failure {
+                audio_source: None,
+                classification: failure,
+            },
+            1,
+        );
+        let report = render(DiagnosticFacts {
+            last_error: Some((failure, 0)),
+            journal: journal.snapshot(),
+            ..Default::default()
+        });
+        let value: serde_json::Value = serde_json::from_str(&report).unwrap();
+        assert_eq!(
+            value["last_error"]["classification"]["category"],
+            case["category"]
+        );
+        assert_eq!(
+            value["journal"]["recent_events"][0]["classification"]["category"],
+            case["category"]
+        );
+    }
 }
