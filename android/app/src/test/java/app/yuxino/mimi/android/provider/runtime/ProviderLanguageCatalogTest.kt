@@ -48,4 +48,56 @@ class ProviderLanguageCatalogTest {
         assertEquals("fr" to "fr", provider.normalize("fr", "fr", TextTranslationProvider.OPENAI_COMPATIBLE))
         assertFalse(provider.supportsPair("yue", "unused", TextTranslationProvider.NONE))
     }
+
+    @Test fun selectedOriginalTargetRetainsTheCompleteRecognizerCatalogWithATranslatorConfigured() {
+        for (provider in listOf(ServiceProvider.DASHSCOPE, ServiceProvider.XAI, ServiceProvider.OPENAI, ServiceProvider.AZURE, ServiceProvider.GEMINI)) {
+            val xaiMode = if (provider == ServiceProvider.XAI) "asrMt" else "voice"
+            val speechMode = if (provider.supportsSpeechTranslationMode) "asrMt" else "simultaneous"
+            // OpenAI and Azure expose yue, not th, in their conservative realtime hint catalog.
+            val recognizerOnlySource = if (provider in listOf(ServiceProvider.OPENAI, ServiceProvider.AZURE)) "yue" else "th"
+            val translated = provider.sourcesForTranslation(TextTranslationProvider.DEEPLX,
+                xaiSpeechMode = xaiMode, speechTranslationMode = speechMode, target = "zh")
+            val original = provider.sourcesForTranslation(TextTranslationProvider.DEEPLX,
+                xaiSpeechMode = xaiMode, speechTranslationMode = speechMode, target = "original")
+            assertEquals(provider.sourcesForTranslation(TextTranslationProvider.NONE,
+                xaiSpeechMode = xaiMode, speechTranslationMode = speechMode), original)
+            assertFalse("${provider.id}: translated catalog unexpectedly accepts $recognizerOnlySource", recognizerOnlySource in translated)
+            assertTrue("${provider.id}: original catalog must retain $recognizerOnlySource", recognizerOnlySource in original)
+            assertEquals(recognizerOnlySource to "original", provider.normalize(recognizerOnlySource, "original", TextTranslationProvider.DEEPLX,
+                xaiSpeechMode = xaiMode, speechTranslationMode = speechMode))
+            val targets = provider.targetsForLanguageSelection(recognizerOnlySource, TextTranslationProvider.DEEPLX,
+                xaiSpeechMode = xaiMode, speechTranslationMode = speechMode)
+            assertTrue("original" in targets)
+            assertTrue("zh" in targets)
+            val normalized = provider.normalize(recognizerOnlySource, "zh", TextTranslationProvider.DEEPLX,
+                xaiSpeechMode = xaiMode, speechTranslationMode = speechMode)
+            assertEquals("zh", normalized.second)
+            assertTrue(provider.supportsPair(normalized.first, normalized.second, TextTranslationProvider.DEEPLX,
+                xaiSpeechMode = xaiMode, speechTranslationMode = speechMode))
+        }
+    }
+
+    @Test fun originalLiteSourceCanReturnToTranslationAndRetainsTheSelectedQwenModel() {
+        val provider = ServiceProvider.DASHSCOPE
+        assertFalse("no" in provider.sourcesForTranslation(TextTranslationProvider.BUILTIN, target = "zh"))
+        assertTrue("no" in provider.sourcesForTranslation(TextTranslationProvider.BUILTIN, target = "original"))
+        assertEquals("no" to "original", provider.normalize("no", "original"))
+        assertTrue("en" in provider.targetsForLanguageSelection("no", TextTranslationProvider.BUILTIN))
+        val normalized = provider.normalize("no", "en")
+        assertEquals("en", normalized.second)
+        assertTrue(provider.supportsPair(normalized.first, normalized.second))
+        for (model in listOf("flash", "plus")) {
+            assertTrue("ro" in provider.targetsForLanguageSelection("no", TextTranslationProvider.BUILTIN, qwenMtModel = model))
+            assertEquals("no" to "ro", provider.normalize("no", "ro", qwenMtModel = model))
+        }
+    }
+
+    @Test fun sourceDependentTranslationDirectionsRemainFiltered() {
+        val volcano = ServiceProvider.VOLCANO.targetsForLanguageSelection("ko", TextTranslationProvider.BUILTIN)
+        assertTrue("zh" in volcano)
+        assertFalse("ja" in volcano)
+        val tencent = ServiceProvider.TENCENT.targetsForLanguageSelection("ru", TextTranslationProvider.BUILTIN)
+        assertTrue("zh" in tencent)
+        assertFalse("ja" in tencent)
+    }
 }

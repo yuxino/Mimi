@@ -51,15 +51,24 @@ enum class ServiceProvider(
     private fun runtimeTarget(target: String, translation: TextTranslationProvider, alibabaRealtimeMode: String, xaiSpeechMode: String, speechTranslationMode: String): String =
         if (originalOnly(translation, alibabaRealtimeMode, xaiSpeechMode, speechTranslationMode)) "original" else target
 
-    private fun capabilities(translation: TextTranslationProvider, alibabaRealtimeMode: String, xaiSpeechMode: String, speechTranslationMode: String, qwenMtModel: String): JSONObject =
+    private fun capabilities(translation: TextTranslationProvider, alibabaRealtimeMode: String, xaiSpeechMode: String, speechTranslationMode: String, qwenMtModel: String, target: String = "zh"): JSONObject =
         NativeRuntimeConfiguration.capabilities(wireProvider, route(translation, alibabaRealtimeMode, xaiSpeechMode, speechTranslationMode),
-            runtimeTarget("zh", translation, alibabaRealtimeMode, xaiSpeechMode, speechTranslationMode), alibabaRealtimeMode, xaiSpeechMode, speechTranslationMode, qwenMtModel)
+            runtimeTarget(target, translation, alibabaRealtimeMode, xaiSpeechMode, speechTranslationMode), alibabaRealtimeMode, xaiSpeechMode, speechTranslationMode, qwenMtModel)
 
-    fun sourcesForTranslation(translation: TextTranslationProvider, alibabaRealtimeMode: String = "asrMt", xaiSpeechMode: String = "voice", speechTranslationMode: String = "simultaneous", qwenMtModel: String = "lite"): List<String> =
-        capabilities(translation, alibabaRealtimeMode, xaiSpeechMode, speechTranslationMode, qwenMtModel).strings("sourceLanguages")
+    fun sourcesForTranslation(translation: TextTranslationProvider, alibabaRealtimeMode: String = "asrMt", xaiSpeechMode: String = "voice", speechTranslationMode: String = "simultaneous", qwenMtModel: String = "lite", target: String = "zh"): List<String> =
+        capabilities(translation, alibabaRealtimeMode, xaiSpeechMode, speechTranslationMode, qwenMtModel, target).strings("sourceLanguages")
 
     fun targetsForTranslation(translation: TextTranslationProvider, alibabaRealtimeMode: String = "asrMt", xaiSpeechMode: String = "voice", speechTranslationMode: String = "simultaneous", qwenMtModel: String = "lite"): List<String> =
         capabilities(translation, alibabaRealtimeMode, xaiSpeechMode, speechTranslationMode, qwenMtModel).strings("targetLanguages")
+
+    /** Original-capable routes let a target choice normalize an ASR-only source. */
+    fun targetsForLanguageSelection(source: String, translation: TextTranslationProvider,
+        alibabaRealtimeMode: String = "asrMt", xaiSpeechMode: String = "voice", speechTranslationMode: String = "simultaneous", qwenMtModel: String = "lite"): List<String> {
+        val targets = targetsForTranslation(translation, alibabaRealtimeMode, xaiSpeechMode, speechTranslationMode, qwenMtModel)
+        return if ("original" in targets) targets else targets.filter {
+            supportsPair(source, it, translation, alibabaRealtimeMode, xaiSpeechMode, speechTranslationMode, qwenMtModel)
+        }
+    }
 
     fun supportsPair(source: String, target: String, translation: TextTranslationProvider = TextTranslationProvider.BUILTIN,
         alibabaRealtimeMode: String = "asrMt", xaiSpeechMode: String = "voice", speechTranslationMode: String = "simultaneous", qwenMtModel: String = "lite"): Boolean {

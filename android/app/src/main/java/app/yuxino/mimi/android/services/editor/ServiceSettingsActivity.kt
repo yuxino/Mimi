@@ -343,7 +343,7 @@ class ServiceSettingsActivity : AppCompatActivity() {
             xaiTextModel = saved.xaiTextModel,
             speechTranslationMode = if (provider.supportsSpeechTranslationMode) speechSettings?.speechMode ?: saved.speechTranslationMode else saved.speechTranslationMode)
         val (source, target) = runCatching {
-            provider.normalize(SettingsStore.sourceLang(this), SettingsStore.targetLang(this), textTranslation?.provider ?: TextTranslationProvider.BUILTIN, config.alibabaRealtimeMode, config.xaiSpeechMode, config.speechTranslationMode)
+            provider.normalize(SettingsStore.sourceLang(this), SettingsStore.targetLang(this), textTranslation?.provider ?: TextTranslationProvider.BUILTIN, config.alibabaRealtimeMode, config.xaiSpeechMode, config.speechTranslationMode, translationSettings?.qwenMtModel ?: "lite")
         }.getOrElse { status.text = getString(R.string.guide_storage_unavailable); return }
         // Construct the same factory as PC locally, without connecting or logging secrets.
         try {
