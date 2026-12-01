@@ -2,6 +2,7 @@ import { Switch } from "../../../components/inputs/Switch";
 import { SessionErrorFeedback } from "../../../components/feedback/session/SessionErrorFeedback";
 import { I18N } from "../../../lib/i18n";
 import type { DesktopShortcutCommands } from "../../../lib/ipc";
+import { SettingsHelp } from "../feedback/SettingsHelp";
 import type { SettingsSessionVisibleStatus } from "./settingsSessionControlModel";
 
 interface SettingsSessionControlsProps {
@@ -27,6 +28,9 @@ interface SettingsSessionControlsProps {
   onSessionChange: (enabled: boolean) => void;
   onResume: () => void;
   onImmersiveChange: (enabled: boolean) => void;
+  /** Present on the default subtitles page, above the appearance preview. */
+  locked?: boolean;
+  onLockChange?: (locked: boolean) => void;
   onConfigure: () => void;
   configureLabel?: string;
 }
@@ -67,6 +71,16 @@ export function SettingsSessionControls(props: SettingsSessionControlsProps) {
         <p id="settings-immersive-help">{immersiveDisabled && !props.isActive ? I18N.settings.immersiveStartFirst : I18N.settings.blendBackgroundHelp}</p>
       </div>
       <Switch checked={props.immersive} disabled={immersiveDisabled} aria-label={I18N.settings.blendBackground} aria-describedby="settings-immersive-help" onChange={props.onImmersiveChange} />
+    </div>}
+    {!props.compact && props.onLockChange && <div className="settings-session-control">
+      <div className="settings-session-control__copy">
+        <div className="settings-session-control__heading">
+          <h3>{I18N.settings.lockPosition}</h3>
+          <SettingsHelp id="subtitle-position-lock-help" text={I18N.settings.lockHelp} label={I18N.settings.helpLabel} />
+          {props.nativeShortcuts && <kbd id="subtitle-position-lock-shortcut">{isMac ? "⌘⇧L" : "Ctrl+Shift+L"}</kbd>}
+        </div>
+      </div>
+      <Switch checked={props.locked ?? false} aria-label={I18N.settings.lockPosition} aria-describedby={props.nativeShortcuts ? "subtitle-position-lock-help subtitle-position-lock-shortcut" : "subtitle-position-lock-help"} onChange={props.onLockChange} />
     </div>}
     {props.desktopShortcuts && <details className="settings-session-help settings-desktop-shortcuts">
       <summary>{I18N.settings.systemShortcutSetup}</summary>

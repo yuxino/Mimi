@@ -131,6 +131,28 @@ it("switches to bilingual at the latest sentence's start rather than hiding its 
   expect(scrollTop).toBe(220); // source and actual translated line fit; unused compact budget extends below
 });
 
+it("opens the current sentence from its first line when switching to original and translation", async () => {
+  const sentence = "Synthetic earlier words stay readable and end with warm.";
+  const history: SubtitleBlock[] = [
+    { id: "old", createdAt: 1, presentation: "history", source: "Older source", translation: "较早译文" },
+    { id: "latest", createdAt: 2, presentation: "latestCommitted", source: sentence, translation: "请保暖。" },
+  ];
+  await mount(history);
+  scrollHeight = 640;
+  await render("bilingual", history);
+  const latest = timeline.querySelector<HTMLElement>('[data-utterance-id="latest"]')!;
+  expect(latest.querySelector("[aria-label]")).toBeNull();
+  expect(latest.textContent).toContain("Synthetic earlier words");
+  expect(latest.textContent).toContain("warm.");
+  expect(scrollTop).toBe(220);
+  expect(timeline.querySelector('[data-utterance-id="old"] [aria-label]')).not.toBeNull();
+
+  scrollHeight = 700;
+  await render("bilingual", [history[0], { ...history[1], translation: "请保暖。继续" }]);
+  expect(timeline.querySelector('[data-utterance-id="latest"] [aria-label]')).not.toBeNull();
+  expect(scrollTop).toBe(620);
+});
+
 it.each(["original", "translation", "bilingual"] as const)("reaches the beginning on the first Home after compact %s rows expand", async mode => {
   await mount();
   const reading = vi.fn();

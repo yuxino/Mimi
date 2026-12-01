@@ -25,3 +25,14 @@ html[data-platform="linux"] :is(
 html[data-platform="linux"] :is(button, input, select, textarea) {
   font-family: inherit;
 }
+
+/* The shared 6px thumb is too faint on a dark subtitle card. Raise only its
+   contrast. Leave width and scrollbar-width alone so the thumb's hit target
+   keeps the existing track geometry. */
+html[data-platform="linux"] .overlay-timeline:not(.overlay-timeline--immersive)::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.82);
+}
+
+html[data-platform="linux"] .overlay-timeline:not(.overlay-timeline--immersive)::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.16);
+}

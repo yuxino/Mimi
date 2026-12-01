@@ -314,15 +314,18 @@ it.each(["original", "translation", "bilingual"] as const)("previews the actual 
   }
 });
 
-it("saves background transparency, previews it and preserves it in immersive mode", async () => {
+it("saves background opacity with the same percent the overlay reports and preserves it in immersive mode", async () => {
   saveSettings.mockImplementation(async (draft: SettingsDraft) => {
     useStore.setState({ settings: { ...useStore.getState().settings, ...draft } });
   });
   await mount();
-  const slider = host.querySelector<HTMLInputElement>(`input[aria-label="${I18N.settings.backgroundTransparency}"]`)!;
-  expect(slider.value).toBe("20");
+  const slider = host.querySelector<HTMLInputElement>(`input[aria-label="${I18N.overlay.backgroundOpacity}"]`)!;
+  const readout = slider.parentElement?.querySelector("output");
+  expect(slider.value).toBe("80");
+  expect(readout?.textContent).toBe("80%");
+  expect(host.querySelector(`[aria-label="${I18N.overlay.backgroundOpacity}"]`)?.closest(".settings-row")?.textContent).toContain(I18N.overlay.backgroundOpacity);
   await act(async () => {
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(slider, "65");
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(slider, "35");
     slider.dispatchEvent(new Event("input", { bubbles: true }));
   });
   expect(saveSettings).toHaveBeenCalledExactlyOnceWith({ subtitleBackgroundOpacity: 35 });
@@ -332,7 +335,8 @@ it("saves background transparency, previews it and preserves it in immersive mod
   expect(host.querySelector<HTMLElement>(".subtitle-preview__text")!.style.background).toBe("transparent");
   await act(() => useStore.setState(state => ({ settings: { ...state.settings, subtitleBlendsWithBackground: false } })));
   expect(slider.disabled).toBe(false);
-  expect(slider.value).toBe("65");
+  expect(slider.value).toBe("35");
+  expect(readout?.textContent).toBe("35%");
 });
 
 it("restores subtitle opening and immersion controls and configures microphone color independently", async () => {
@@ -340,8 +344,13 @@ it("restores subtitle opening and immersion controls and configures microphone c
   useStore.setState({ start, session: { ...initial.session, status: { kind: "idle" }, isActive: false } });
   await mount();
   const switches = () => host.querySelectorAll<HTMLButtonElement>('.settings-session-card [role="switch"]');
-  expect(switches()).toHaveLength(2);
+  expect(switches()).toHaveLength(3);
+  expect(switches()[1].getAttribute("aria-label")).toBe(I18N.settings.blendBackground);
   expect(switches()[1].disabled).toBe(true);
+  expect(switches()[2].getAttribute("aria-label")).toBe(I18N.settings.lockPosition);
+  expect(switches()[2].disabled).toBe(false);
+  const preview = host.querySelector(".subtitle-preview")!;
+  expect(switches()[2].compareDocumentPosition(preview) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   await act(async () => switches()[0].click());
   expect(start).toHaveBeenCalledOnce();
   await act(async () => useStore.setState({ session: { ...initial.session, status: { kind: "listening" }, isActive: true } }));

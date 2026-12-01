@@ -415,7 +415,6 @@ export const SETTINGS = {
   subtitleFontsLoadFailed: "Impossible de charger les polices installées. Rouvrez la liste pour réessayer.",
   subtitleFontHelp: "Choisissez une police installée pour les sous-titres originaux et traduits. Rouvrez la liste pour l’actualiser. Les caractères manquants et les polices supprimées sont remplacés par des polices du système.",
   fontSize: "Taille des sous-titres",
-  backgroundTransparency: "Transparence de l’arrière-plan",
   subtitleColor: "Couleur des sous-titres",
   customSubtitleColor: "Couleur personnalisée",
   colorWhite: "Blanc",

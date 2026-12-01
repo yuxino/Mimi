@@ -166,7 +166,7 @@ it.each([
     const lock = host.querySelector<HTMLButtonElement>(`[role="switch"][aria-label="${I18N.settings.lockPosition}"]`)!;
     const descriptions = lock.getAttribute("aria-describedby")!.split(/\s+/).map(id => document.getElementById(id)!);
     expect(descriptions[0].textContent).toContain(I18N.settings.lockHelp);
-    const lockKey = lock.closest(".settings-row")!.querySelector("kbd");
+    const lockKey = lock.closest(".settings-session-control")!.querySelector("kbd");
     const display = host.querySelector(`[role="combobox"][aria-label="${I18N.settings.subtitleDisplay}"]`)!;
     expect(display.closest(".settings-row")!.querySelector("kbd")?.textContent ?? null).toBe(displayShortcut);
     if (shortcut) {

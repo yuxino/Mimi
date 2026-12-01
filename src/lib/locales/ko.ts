@@ -415,7 +415,6 @@ export const SETTINGS = {
   subtitleFontsLoadFailed: "설치된 글꼴을 불러올 수 없습니다. 글꼴 목록을 다시 열어 시도하세요.",
   subtitleFontHelp: "원문과 번역 자막에 사용할 설치된 글꼴을 선택하세요. 목록을 다시 열면 새로고침됩니다. 없는 문자나 삭제된 글꼴은 시스템 글꼴로 표시합니다.",
   fontSize: "자막 크기",
-  backgroundTransparency: "배경 투명도",
   subtitleColor: "자막 색상",
   customSubtitleColor: "사용자 지정 색상",
   colorWhite: "흰색",

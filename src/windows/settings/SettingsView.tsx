@@ -61,7 +61,6 @@ const CATEGORY_SECTION_IDS: Record<SettingsCategory, string> = {
 /** Compact settings surface shared by the macOS and Windows shells. */
 export function SettingsView() {
   const { nativeShortcuts, commands: desktopShortcutCommands } = useDesktopShortcuts();
-  const isMac = /Mac|iPhone|iPad|iPod/i.test(navigator.userAgent);
   const [showShortcutSetup, setShowShortcutSetup] = useState(false);
   const [subtitleFontPreview, setSubtitleFontPreview] = useState<string | undefined>();
   const { theme, resolvedTheme, changeTheme } = useSettingsTheme();
@@ -80,7 +79,6 @@ export function SettingsView() {
   const pulseOn = useResolvedMotion(settings.pulseAnimation);
   const motionOn = useResolvedMotion(settings.subtitleAnimation);
   const saveSettings = useStore((state) => state.saveSettings);
-  const setOverlayLocked = useStore((state) => state.setOverlayLocked);
   const quit = useStore((state) => state.quit);
   const { runWithToast } = useSettingsToast();
   const savePreference = (draft: SettingsDraft, label: string) =>
@@ -447,21 +445,21 @@ export function SettingsView() {
                         />
                       </SettingsRow>
 
-                      <SettingsRow label={I18N.settings.backgroundTransparency}>
+                      <SettingsRow label={I18N.overlay.backgroundOpacity}>
                         <div className="font-size-control background-transparency-control">
                           <input
                             type="range"
                             min={0}
                             max={100}
                             step={1}
-                            value={100 - (settings.subtitleBackgroundOpacity ?? 80)}
-                            aria-label={I18N.settings.backgroundTransparency}
+                            value={settings.subtitleBackgroundOpacity ?? 80}
+                            aria-label={I18N.overlay.backgroundOpacity}
                             disabled={settings.subtitleBlendsWithBackground}
                             onChange={(event) => void savePreference({
-                              subtitleBackgroundOpacity: 100 - Number(event.target.value),
-                            }, I18N.settings.backgroundTransparency)}
+                              subtitleBackgroundOpacity: Number(event.target.value),
+                            }, I18N.overlay.backgroundOpacity)}
                           />
-                          <output aria-live="polite">{100 - (settings.subtitleBackgroundOpacity ?? 80)}%</output>
+                          <output aria-live="polite">{settings.subtitleBackgroundOpacity ?? 80}%</output>
                         </div>
                       </SettingsRow>
 
@@ -469,22 +467,6 @@ export function SettingsView() {
                         <SubtitleAlignmentControl
                           value={settings.subtitleAlignment}
                           onChange={(subtitleAlignment) => void savePreference({ subtitleAlignment }, I18N.settings.subtitleAlignment)}
-                        />
-                      </SettingsRow>
-                      <SettingsRow
-                        label={I18N.settings.lockPosition}
-                        description={I18N.settings.lockHelp}
-                        descriptionId="subtitle-position-lock-help"
-                        shortcut={nativeShortcuts ? isMac ? "⌘⇧L" : "Ctrl+Shift+L" : undefined}
-                        shortcutId="subtitle-position-lock-shortcut"
-                      >
-                        <Switch
-                          checked={settings.isOverlayLocked}
-                          aria-label={I18N.settings.lockPosition}
-                          aria-describedby={nativeShortcuts ? "subtitle-position-lock-help subtitle-position-lock-shortcut" : "subtitle-position-lock-help"}
-                          onChange={(checked) => {
-                            void runWithToast(() => setOverlayLocked(checked), I18N.settings.settingSaveFailed(I18N.settings.lockPosition));
-                          }}
                         />
                       </SettingsRow>
                     </div>
