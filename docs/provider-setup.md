@@ -36,9 +36,7 @@ Cloud recognition receives audio from the selected source, and remote text trans
 
 ## Find your service
 
-Services are grouped in Mimi by region and capability. Global services and on-device options appear first in non-Simplified-Chinese interfaces; China mainland services appear in their own group because they connect to China mainland regional endpoints and usually require a China mainland account with real-name verification.
-
-### Global and on-device services
+### Cloud and on-device services
 
 | Service in Mimi | Setup / management | What you need |
 | --- | --- | --- |
@@ -48,9 +46,9 @@ Services are grouped in Mimi by region and capability. Global services and on-de
 | [Azure OpenAI](#azure-openai) | [Azure Portal](https://portal.azure.com/) / [Microsoft Foundry](https://ai.azure.com/) | Resource endpoint, transcription deployment name, and API key; simultaneous translation also needs a translation deployment |
 | [Apple Speech](#apple-speech) | Choose and download a language inside Mimi | A supported Mac; no key is needed for recognition |
 
-### China mainland services
+### More cloud services
 
-These services use China mainland regional endpoints and usually require a China mainland account with real-name verification.
+These services connect to China mainland regional endpoints and usually require a China mainland account with real-name verification.
 
 | Service in Mimi | Setup / management | What you need |
 | --- | --- | --- |
@@ -151,7 +149,7 @@ Automatic language detection is not supported. The settings list shows this Mac�
 
 <a id="alibaba-cloud"></a>
 
-## Alibaba Cloud (Model Studio — China mainland)
+## Alibaba Cloud (Model Studio)
 
 **LiveTranslate** returns original and translated text from one service. **ASR + MT** lets you choose a separate text translator. New configurations start with LiveTranslate; existing ones keep their mode.
 
@@ -188,7 +186,7 @@ Official references: [LiveTranslate setup and protocol](https://help.aliyun.com/
 
 <a id="volcano-engine"></a>
 
-## Volcano Engine (Doubao Speech — China mainland)
+## Volcano Engine (Doubao Speech)
 
 Links: [New Doubao Speech console](https://console.volcengine.com/speech/new/overview?projectName=default) · [API Key management](https://console.volcengine.com/speech/new/setting/apikeys?projectName=default) · [Official new-console guide](https://docs.volcengine.com/docs/DoubaoVoice/QuickStartNewConsole?lang=zh)
 
@@ -205,7 +203,7 @@ Billing: check the project's remaining trial allowance, resource packages, and p
 
 <a id="tencent-cloud"></a>
 
-## Tencent Cloud (China mainland)
+## Tencent Cloud
 
 Links: [ASR console](https://console.cloud.tencent.com/asr) · [Account Information / AppID](https://console.cloud.tencent.com/developer) · [CAM API Keys](https://console.cloud.tencent.com/cam/capi)
 
@@ -220,7 +218,7 @@ Billing: as of the check date, [Tencent Cloud's billing documentation](https://c
 
 <a id="baidu-translate"></a>
 
-## Baidu Translate (Baidu AI Cloud — China mainland)
+## Baidu Translate (Baidu AI Cloud)
 
 Links: [Machine Translation console](https://console.bce.baidu.com/ai-engine/machinetranslation/overview/index) · [Official setup process](https://ai.baidu.com/ai-doc/MT/2l317egif) · [Realtime speech translation API](https://ai.baidu.com/ai-doc/MT/Sl9p2h5k9)
 

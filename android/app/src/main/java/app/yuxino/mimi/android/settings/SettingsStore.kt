@@ -10,9 +10,9 @@ import app.yuxino.mimi.android.captions.CaptionDisplayMode
 import app.yuxino.mimi.android.capture.CaptureInput
 import app.yuxino.mimi.android.capture.MimiService
 import app.yuxino.mimi.android.localization.InterfaceLanguage
+import app.yuxino.mimi.android.provider.DEFAULT_SERVICE_PROVIDER
 import app.yuxino.mimi.android.provider.ServiceConfiguration
 import app.yuxino.mimi.android.provider.ServiceProvider
-import app.yuxino.mimi.android.provider.defaultServiceProvider
 import app.yuxino.mimi.android.provider.TextTranslationProvider
 import app.yuxino.mimi.android.provider.TranslationConfiguration
 import app.yuxino.mimi.android.provider.buildRuntimeConfiguration
@@ -198,12 +198,12 @@ object SettingsStore {
         activeProfile(context)?.takeIf { it.provider == provider } ?: profiles(context).firstOrNull { it.provider == provider }
 
     fun provider(context: Context): String =
-        activeProfile(context)?.provider?.id ?: defaultServiceProvider(InterfaceLanguage.isSimplifiedChinese(context)).id
+        activeProfile(context)?.provider?.id ?: DEFAULT_SERVICE_PROVIDER.id
 
     fun configuration(context: Context, provider: ServiceProvider? = null): ServiceConfiguration {
         val profile = if (provider == null) activeProfile(context) else matchingProfile(context, provider)
         return profile?.let { profileConfiguration(context, it.id) }
-            ?: ServiceConfiguration(provider ?: defaultServiceProvider(InterfaceLanguage.isSimplifiedChinese(context)), emptyMap())
+            ?: ServiceConfiguration(provider ?: DEFAULT_SERVICE_PROVIDER, emptyMap())
     }
 
     fun isConfigured(context: Context, provider: ServiceProvider? = null): Boolean {

@@ -1,13 +1,12 @@
 package app.yuxino.mimi.android.provider.runtime
 
+import app.yuxino.mimi.android.provider.DEFAULT_SERVICE_PROVIDER
+import app.yuxino.mimi.android.provider.ORDERED_SERVICE_PROVIDERS
+import app.yuxino.mimi.android.provider.SERVICE_PROVIDER_GROUPS
 import app.yuxino.mimi.android.provider.ServiceConfiguration
 import app.yuxino.mimi.android.provider.ServiceProvider
 import app.yuxino.mimi.android.provider.TextTranslationProvider
-import app.yuxino.mimi.android.provider.defaultServiceProvider
-import app.yuxino.mimi.android.provider.orderedServiceProviders
-import app.yuxino.mimi.android.provider.serviceProviderGroups
 import app.yuxino.mimi.android.services.setup.TextTranslationPresets
-import app.yuxino.mimi.android.services.setup.orderedTextTranslationPresets
 import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Test
@@ -71,24 +70,18 @@ class ServiceCatalogTest {
         assertFalse(config(ServiceProvider.GEMINI,"apiKey" to "do-not-print").toString().contains("do-not-print"))
     }
 
-    @Test fun providerGroupsAndPresetsFollowUiLanguageWithoutDroppingAnyService() {
-        val globalGroups = serviceProviderGroups(simplifiedChinese = false)
-        assertEquals(listOf("global", "chinaMainland"), globalGroups.map { it.id })
-        assertEquals(ServiceProvider.OPENAI, defaultServiceProvider(simplifiedChinese = false))
-        assertEquals(ServiceProvider.entries.toSet(), orderedServiceProviders(simplifiedChinese = false).toSet())
-        assertEquals(ServiceProvider.entries.size, orderedServiceProviders(simplifiedChinese = false).size)
-
-        val zhGroups = serviceProviderGroups(simplifiedChinese = true)
-        assertEquals(listOf("chinaMainland", "global"), zhGroups.map { it.id })
-        assertEquals(ServiceProvider.DASHSCOPE, defaultServiceProvider(simplifiedChinese = true))
-        assertEquals(ServiceProvider.entries.toSet(), orderedServiceProviders(simplifiedChinese = true).toSet())
-        assertEquals(ServiceProvider.entries.size, orderedServiceProviders(simplifiedChinese = true).size)
-
-        val globalPresets = orderedTextTranslationPresets(simplifiedChinese = false).map { it.id }
-        val zhPresets = orderedTextTranslationPresets(simplifiedChinese = true).map { it.id }
-        assertEquals(listOf("openai", "gemini", "openrouter", "deepseek", "ollama", "lmStudio"), globalPresets.take(6))
-        assertEquals(listOf("deepseek", "qwen", "openai", "gemini"), zhPresets.take(4))
-        assertEquals(TextTranslationPresets.entries.map { it.id }.toSet(), zhPresets.toSet())
-        assertEquals(TextTranslationPresets.entries.size, zhPresets.size)
+    @Test fun providerGroupsAndPresetsUseOneInternationalFirstOrderWithoutDroppingAnyService() {
+        assertEquals(listOf("cloud", "moreCloud"), SERVICE_PROVIDER_GROUPS.map { it.id })
+        assertEquals(ServiceProvider.OPENAI, DEFAULT_SERVICE_PROVIDER)
+        assertEquals(ServiceProvider.entries.toSet(), ORDERED_SERVICE_PROVIDERS.toSet())
+        assertEquals(ServiceProvider.entries.size, ORDERED_SERVICE_PROVIDERS.size)
+        assertEquals(
+            listOf(ServiceProvider.OPENAI, ServiceProvider.GEMINI, ServiceProvider.XAI, ServiceProvider.AZURE),
+            ORDERED_SERVICE_PROVIDERS.take(4),
+        )
+        assertEquals(
+            listOf("openai", "gemini", "openrouter", "deepseek", "ollama", "lmStudio"),
+            TextTranslationPresets.entries.map { it.id }.take(6),
+        )
     }
 }

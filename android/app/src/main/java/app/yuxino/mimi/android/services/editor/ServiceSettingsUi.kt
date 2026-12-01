@@ -11,9 +11,8 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import app.yuxino.mimi.android.R
 import app.yuxino.mimi.android.capture.MimiService
-import app.yuxino.mimi.android.localization.InterfaceLanguage
+import app.yuxino.mimi.android.provider.SERVICE_PROVIDER_GROUPS
 import app.yuxino.mimi.android.provider.ServiceProvider
-import app.yuxino.mimi.android.provider.serviceProviderGroups
 import app.yuxino.mimi.android.services.presentation.serviceProviderIcon
 import app.yuxino.mimi.android.services.profiles.ServiceProfile
 import app.yuxino.mimi.android.services.setup.speechProviderName
@@ -198,21 +197,20 @@ internal object ServiceSettingsUi {
     }
 
     private fun addProviderPicker(activity: AppCompatActivity, container: LinearLayout, onChoose: (() -> Unit)? = null) {
-        val groups = serviceProviderGroups(InterfaceLanguage.isSimplifiedChinese(activity))
-        groups.forEachIndexed { index, group ->
-            val headingView: View = if (group.id == "chinaMainland") {
+        SERVICE_PROVIDER_GROUPS.forEachIndexed { index, group ->
+            val headingView: View = if (group.id == "moreCloud") {
                 HelpUi.heading(
                     activity,
-                    activity.getString(R.string.provider_group_china_mainland),
-                    activity.getString(R.string.provider_group_china_mainland_help),
+                    activity.getString(R.string.provider_group_more_cloud),
+                    activity.getString(R.string.provider_group_more_cloud_help),
                     14f,
-                    "provider-group-china-help",
+                    "provider-group-more-cloud-help",
                 ).also { row ->
                     ((row as? android.view.ViewGroup)?.getChildAt(0) as? TextView)
                         ?.setTextColor(ContextCompat.getColor(activity, R.color.mimi_muted))
                 }
             } else {
-                label(activity, activity.getString(R.string.provider_group_global), 14f, true)
+                label(activity, activity.getString(R.string.provider_group_cloud), 14f, true)
             }
             container.addView(
                 headingView,

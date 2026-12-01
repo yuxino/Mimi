@@ -46,8 +46,8 @@
     <string name="translation_setup_baidu_help">In Baidu AI Cloud, open Security authentication → API Key and create a key with Qianfan access. Paste it here and enter an enabled Qianfan model ID. Baidu speech-translation AppID/AppKey credentials cannot be used here.</string>
     <string name="translation_setup_volcano_help">Choose a project in Volcano Ark, create an API key and paste it here. Enter an enabled model or inference endpoint ID. The preset uses the ordinary Beijing API; Coding-plan or Doubao Speech keys are not substitutes.</string>
     <string name="translation_setup_ollama_help">Install Ollama, download a local model and run it first. Enter its complete local model name here. The default local server needs no API key; you do not need to create an Ollama cloud key.</string>
-    <string name="provider_group_global">Global</string>
-    <string name="provider_group_china_mainland">China mainland</string>
-    <string name="provider_group_china_mainland_help">Uses China mainland regional endpoints and usually requires a China mainland account with real-name verification.</string>
+    <string name="provider_group_cloud">Cloud services</string>
+    <string name="provider_group_more_cloud">More cloud services</string>
+    <string name="provider_group_more_cloud_help">These services connect to China mainland regional endpoints and usually require a China mainland account with real-name verification.</string>
     <string name="translation_setup_lmstudio_help">Download and load a model in LM Studio, start the server on its Developer page and copy the model identifier here. No API key is needed by default. If server authentication is enabled, enter that server’s token.</string>
 </resources>

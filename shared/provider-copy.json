@@ -941,23 +941,23 @@
         "ru": "Сначала установите Ollama, загрузите локальную модель и запустите её. Укажите здесь полное имя локальной модели. Локальному серверу по умолчанию API-ключ не требуется; создавать облачный ключ Ollama не нужно."
       }
     },
-    "providerGroupGlobal": {
+    "providerGroupCloud": {
       "scope": [
         "desktop",
         "android"
       ],
-      "androidResource": "provider_group_global",
+      "androidResource": "provider_group_cloud",
       "desktopSetting": null,
       "translations": {
-        "zh": "国际服务",
-        "zh-TW": "國際服務",
-        "en": "Global",
-        "ja": "グローバル",
-        "de": "Global",
-        "ko": "글로벌",
-        "fr": "Internationaux",
-        "th": "สากล",
-        "ru": "Международные"
+        "zh": "云服务",
+        "zh-TW": "雲端服務",
+        "en": "Cloud services",
+        "ja": "クラウドサービス",
+        "de": "Cloud-Dienste",
+        "ko": "클라우드 서비스",
+        "fr": "Services cloud",
+        "th": "บริการคลาวด์",
+        "ru": "Облачные сервисы"
       }
     },
     "providerGroupLocal": {
@@ -978,42 +978,42 @@
         "ru": "Локально на устройстве"
       }
     },
-    "providerGroupChinaMainland": {
+    "providerGroupMoreCloud": {
       "scope": [
         "desktop",
         "android"
       ],
-      "androidResource": "provider_group_china_mainland",
+      "androidResource": "provider_group_more_cloud",
       "desktopSetting": null,
       "translations": {
-        "zh": "中国大陆服务",
-        "zh-TW": "中國大陸服務",
-        "en": "China mainland",
-        "ja": "中国本土サービス",
-        "de": "Festlandchina",
-        "ko": "중국 본토 서비스",
-        "fr": "Chine continentale",
-        "th": "บริการในจีนแผ่นดินใหญ่",
-        "ru": "Материковый Китай"
+        "zh": "更多云服务",
+        "zh-TW": "更多雲端服務",
+        "en": "More cloud services",
+        "ja": "その他のクラウドサービス",
+        "de": "Weitere Cloud-Dienste",
+        "ko": "기타 클라우드 서비스",
+        "fr": "Autres services cloud",
+        "th": "บริการคลาวด์เพิ่มเติม",
+        "ru": "Другие облачные сервисы"
       }
     },
-    "providerGroupChinaMainlandHelp": {
+    "providerGroupMoreCloudHelp": {
       "scope": [
         "desktop",
         "android"
       ],
-      "androidResource": "provider_group_china_mainland_help",
+      "androidResource": "provider_group_more_cloud_help",
       "desktopSetting": null,
       "translations": {
-        "zh": "使用中国大陆区域接口，通常需要中国大陆账号并完成实名认证。",
-        "zh-TW": "使用中國大陸區域介面，通常需要中國大陸帳號並完成實名認證。",
-        "en": "Uses China mainland regional endpoints and usually requires a China mainland account with real-name verification.",
-        "ja": "中国本土リージョンのエンドポイントを使用します。通常、中国本土アカウントと本人確認が必要です。",
-        "de": "Nutzt regionale Endpunkte in Festlandchina und erfordert in der Regel ein dortiges Konto mit Klarnamen-Verifizierung.",
-        "ko": "중국 본토 리전 엔드포인트를 사용하며 일반적으로 중국 본토 계정과 실명 인증이 필요합니다.",
-        "fr": "Utilise des points de terminaison en Chine continentale et nécessite généralement un compte local avec vérification d’identité.",
-        "th": "ใช้ปลายทางในภูมิภาคจีนแผ่นดินใหญ่ โดยทั่วไปต้องใช้บัญชีจีนแผ่นดินใหญ่และยืนยันตัวตน",
-        "ru": "Использует региональные серверы в материковом Китае и обычно требует учётную запись с проверкой личности."
+        "zh": "以下服务使用中国大陆区域接口，通常需要中国大陆账号并完成实名认证。",
+        "zh-TW": "以下服務使用中國大陸區域介面，通常需要中國大陸帳號並完成實名認證。",
+        "en": "These services connect to China mainland regional endpoints and usually require a China mainland account with real-name verification.",
+        "ja": "これらのサービスは中国本土リージョンのエンドポイントを使用するため、通常は中国本土アカウントと本人確認が必要です。",
+        "de": "Diese Dienste nutzen regionale Endpunkte in Festlandchina und erfordern in der Regel ein dortiges Konto mit Klarnamen-Verifizierung.",
+        "ko": "이 서비스들은 중국 본토 리전 엔드포인트를 사용하며 일반적으로 중국 본토 계정과 실명 인증이 필요합니다.",
+        "fr": "Ces services utilisent des points de terminaison en Chine continentale et nécessitent généralement un compte local avec vérification d’identité.",
+        "th": "บริการเหล่านี้เชื่อมต่อกับปลายทางในภูมิภาคจีนแผ่นดินใหญ่ โดยทั่วไปต้องใช้บัญชีจีนแผ่นดินใหญ่และยืนยันตัวตน",
+        "ru": "Эти сервисы используют региональные серверы в материковом Китае и обычно требуют учётную запись с проверкой личности."
       }
     },
     "providerGroupCustom": {

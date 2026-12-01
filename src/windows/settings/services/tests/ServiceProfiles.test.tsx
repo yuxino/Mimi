@@ -654,13 +654,13 @@ it.each(["zh", "en", "ja"] as const)("previews a provider and leaves settings un
   setStoredUiLanguage(language);
   await render();
   await click(I18N.settings.addProfile);
-  const expectedGroups = serviceProviderGroups(language, { includeAppleSpeech: false });
+  const expectedGroups = serviceProviderGroups({ includeAppleSpeech: false });
   const renderedGroups = [...host.querySelectorAll<HTMLElement>(".provider-picker__group")];
   expect(renderedGroups.map(group => group.dataset.providerGroup)).toEqual(expectedGroups.map(group => group.id));
-  expect(host.querySelector('[data-provider-group="chinaMainland"] .settings-help-control__description')?.textContent).toBe(I18N.provider.providerGroupChinaMainlandHelp);
+  expect(host.querySelector('[data-provider-group="moreCloud"] .settings-help-control__description')?.textContent).toBe(I18N.provider.providerGroupMoreCloudHelp);
   const options = [...host.querySelectorAll<HTMLButtonElement>(".provider-option")];
   expect(options.map(option => option.dataset.provider)).toEqual(expectedGroups.flatMap(group => group.providers));
-  expect(options.slice(-2).map(option => option.dataset.provider)).toEqual(language === "zh" ? ["customDashScopeASR", "customOpenAIASR"] : ["customOpenAIASR", "customDashScopeASR"]);
+  expect(options.slice(-2).map(option => option.dataset.provider)).toEqual(["customOpenAIASR", "customDashScopeASR"]);
   expect(host.querySelector(".provider-picker small, .provider-picker p")).toBeNull();
   expect(host.querySelector(".provider-picker__heading .settings-help-control")).toBeNull();
   expect(host.querySelector('.provider-option[data-provider="customOpenAIASR"]')?.parentElement?.querySelector(".settings-help-control__description")?.textContent).toBe(I18N.settings.customSpeechDescription);

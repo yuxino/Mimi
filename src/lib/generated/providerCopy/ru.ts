@@ -42,10 +42,10 @@ export const PROVIDER_COPY = {
   "compatibleSetupBaiduHelp": "В Baidu AI Cloud откройте Security authentication → API Key и создайте ключ с доступом к Qianfan. Вставьте его сюда и укажите ID активированной модели Qianfan. AppID/AppKey сервиса перевода речи Baidu здесь не подходят.",
   "compatibleSetupVolcanoHelp": "Выберите проект в Volcano Ark, создайте API-ключ и вставьте его сюда. Укажите ID активированной модели или конечной точки логического вывода. Предустановленный адрес использует обычный API в Пекине; ключи Coding-plan или Doubao Speech не подходят.",
   "compatibleSetupOllamaHelp": "Сначала установите Ollama, загрузите локальную модель и запустите её. Укажите здесь полное имя локальной модели. Локальному серверу по умолчанию API-ключ не требуется; создавать облачный ключ Ollama не нужно.",
-  "providerGroupGlobal": "Международные",
+  "providerGroupCloud": "Облачные сервисы",
   "providerGroupLocal": "Локально на устройстве",
-  "providerGroupChinaMainland": "Материковый Китай",
-  "providerGroupChinaMainlandHelp": "Использует региональные серверы в материковом Китае и обычно требует учётную запись с проверкой личности.",
+  "providerGroupMoreCloud": "Другие облачные сервисы",
+  "providerGroupMoreCloudHelp": "Эти сервисы используют региональные серверы в материковом Китае и обычно требуют учётную запись с проверкой личности.",
   "providerGroupCustom": "Пользовательское распознавание",
   "compatibleSetupLMStudioHelp": "Скачайте и загрузите модель в LM Studio, запустите сервер на странице Developer, затем скопируйте сюда идентификатор модели. По умолчанию API-ключ не требуется. Если на сервере включена аутентификация, введите его токен."
 } as const;

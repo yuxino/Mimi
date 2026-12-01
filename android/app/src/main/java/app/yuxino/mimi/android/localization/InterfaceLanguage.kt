@@ -71,13 +71,6 @@ internal object InterfaceLanguage {
         return if (index > 0) tags[index] else "en"
     }
 
-    fun effectiveTag(context: Context): String {
-        val resolved = context(context).resources.configuration.locales
-        return effectiveTagForLocale(if (resolved.isEmpty) Locale.getDefault() else resolved[0])
-    }
-
-    fun isSimplifiedChinese(context: Context): Boolean = effectiveTag(context) == "zh-Hans"
-
     fun defaultTargetLanguageForLocale(locale: Locale?): String = when (effectiveTagForLocale(locale)) {
         "zh-Hans" -> "zh"
         "zh-Hant" -> "zh_tw"

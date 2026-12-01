@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Icon } from "../../../../components/Icon";
 import { ProviderIcon } from "../../../../components/providers/ProviderIcon";
-import { effectiveUiLanguage, I18N, providerDisplayName } from "../../../../lib/i18n";
+import { I18N, providerDisplayName } from "../../../../lib/i18n";
 import {
   isCustomSpeechProvider,
   serviceProviderGroups,
@@ -16,14 +16,14 @@ import { providerDescription } from "./serviceProfilePresentation";
 
 function groupHeading(id: ServiceProviderGroupId): { label: string; help?: string } {
   switch (id) {
-    case "global":
-      return { label: I18N.provider.providerGroupGlobal };
+    case "cloud":
+      return { label: I18N.provider.providerGroupCloud };
     case "local":
       return { label: I18N.provider.providerGroupLocal };
-    case "chinaMainland":
+    case "moreCloud":
       return {
-        label: I18N.provider.providerGroupChinaMainland,
-        help: I18N.provider.providerGroupChinaMainlandHelp,
+        label: I18N.provider.providerGroupMoreCloud,
+        help: I18N.provider.providerGroupMoreCloudHelp,
       };
     case "custom":
       return { label: I18N.provider.providerGroupCustom };
@@ -53,7 +53,7 @@ export function ProviderPicker(
   }
 ) {
   const [selectedProvider, setSelectedProvider] = useState<ServiceProvider | null>(null);
-  const groups = serviceProviderGroups(effectiveUiLanguage(), {
+  const groups = serviceProviderGroups({
     includeAppleSpeech: Boolean(apple.support?.available),
   });
   return (
