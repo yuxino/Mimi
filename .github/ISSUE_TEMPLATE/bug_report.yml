@@ -2,6 +2,7 @@ name: Bug report
 description: 报告可复现的问题 / Report a reproducible problem
 title: "[Bug] "
 labels: ["bug"]
+type: Bug
 body:
   - type: markdown
     attributes:
@@ -12,16 +13,19 @@ body:
     id: platform
     attributes:
       label: 平台 / Platform
+      description: 选择后会加上对应的平台标签。This also adds the matching platform label.
       options:
         - macOS
         - Windows
+        - Linux
+        - Android
     validations:
       required: true
   - type: input
     id: os_version
     attributes:
       label: 系统版本 / OS version
-      placeholder: 例如 macOS 15.5 或 Windows 11 24H2 / e.g. macOS 15.5 or Windows 11 24H2
+      placeholder: 例如 macOS 15.5、Windows 11 24H2、Ubuntu 24.04 或 Android 14 / e.g. macOS 15.5, Windows 11 24H2, Ubuntu 24.04, or Android 14
     validations:
       required: true
   - type: textarea

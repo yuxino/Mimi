@@ -2,6 +2,7 @@ name: Feature request
 description: 提议新的使用体验 / Propose a product improvement
 title: "[Feature] "
 labels: ["enhancement"]
+type: Feature
 body:
   - type: textarea
     id: scenario
