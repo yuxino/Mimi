@@ -417,7 +417,6 @@ export const SETTINGS = {
   subtitleFontsLoadFailed: "无法读取已安装字体，请重新打开字体列表重试。",
   subtitleFontHelp: "使用电脑已安装的字体，同时应用于原文和译文。重新打开列表可刷新字体；缺少字符或字体被卸载时会自动回退到系统字体。",
   fontSize: "字幕字号",
-  backgroundTransparency: "背景透明度",
   subtitleColor: "字幕颜色",
   customSubtitleColor: "自定义颜色",
   colorWhite: "白色",

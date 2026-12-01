@@ -167,8 +167,9 @@ export class TimelineScroll {
       return;
     }
     if (this.pointerInterruptedGlide || this.userScrolling?.kind === "scrollbar") return;
-    // Keep the newest sentence's original in view after a display-mode change.
-    // New content resumes ordinary tail following.
+    // Keep the newest sentence's first line in view after a display-mode
+    // change. The timeline opens that sentence in full for the same switch;
+    // new content resumes ordinary tail following.
     const latest = element.lastElementChild as HTMLElement | null;
     const top = this.modeAnchor && latest ? this.top(element, latest) : element.scrollHeight;
     // Wrapping and lane-budget changes can resize rows during a glide.

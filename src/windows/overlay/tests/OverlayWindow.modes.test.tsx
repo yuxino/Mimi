@@ -83,12 +83,21 @@ async function mode(value: SubtitleDisplayMode) {
 }
 
 function visibleLanes(): string[] {
-  return Array.from(host.querySelectorAll<HTMLElement>("[data-utterance-id] [aria-label]:not([role])"))
-    .filter(lane => !lane.hidden && lane.getAttribute("aria-hidden") !== "true" && lane.style.display !== "none")
-    .map(lane => {
-      expect(Number.parseFloat(lane.style.height)).toBeGreaterThan(0);
-      return lane.firstElementChild?.textContent ?? "";
-    });
+  return Array.from(host.querySelectorAll<HTMLElement>("[data-utterance-id]")).flatMap(row => {
+    const compact = Array.from(row.querySelectorAll<HTMLElement>("[aria-label]:not([role])"))
+      .filter(lane => !lane.hidden && lane.getAttribute("aria-hidden") !== "true" && lane.style.display !== "none");
+    if (compact.length > 0) {
+      return compact.map(lane => {
+        expect(Number.parseFloat(lane.style.height)).toBeGreaterThan(0);
+        return lane.firstElementChild?.textContent ?? "";
+      });
+    }
+    // A display-mode change opens the current sentence in full, so its text
+    // is the lane itself rather than a bottom-clipped compact viewport.
+    return Array.from(row.querySelectorAll<HTMLElement>("span.block"))
+      .filter(lane => !lane.hidden && lane.style.display !== "none")
+      .map(lane => lane.textContent ?? "");
+  });
 }
 
 it("pairs streamed OpenAI translation activity with the existing API time until the draft finishes", async () => {

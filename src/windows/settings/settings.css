@@ -3122,6 +3122,10 @@
   font-weight: 620;
 }
 
+.settings-session-control__heading:has(.settings-help-control) {
+  align-items: center;
+}
+
 .settings-session-control__heading kbd {
   color: var(--settings-text-faint);
   font: 11px/1.5 ui-monospace, monospace;

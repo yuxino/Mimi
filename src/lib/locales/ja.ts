@@ -426,7 +426,6 @@ export const SETTINGS = {
   subtitleFontsLoadFailed: "フォントを読み込めませんでした。一覧を開き直して再試行してください。",
   subtitleFontHelp: "インストール済みのフォントを原文と訳文に適用します。一覧を開き直すと更新されます。表示できない文字や削除されたフォントはシステムフォントに置き換わります。",
   fontSize: "字幕サイズ",
-  backgroundTransparency: "背景の透明度",
   subtitleColor: "字幕の色",
   customSubtitleColor: "カスタムカラー",
   colorWhite: "白",

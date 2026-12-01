@@ -423,7 +423,6 @@ export const SETTINGS = {
   subtitleFontsLoadFailed: "Could not load installed fonts. Reopen the font list to try again.",
   subtitleFontHelp: "Choose an installed font for both original and translated subtitles. Reopen the list to refresh it. Missing characters or removed fonts fall back to system fonts.",
   fontSize: "Subtitle Size",
-  backgroundTransparency: "Background transparency",
   subtitleColor: "Subtitle color",
   customSubtitleColor: "Custom color",
   colorWhite: "White",

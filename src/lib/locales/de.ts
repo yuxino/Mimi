@@ -415,7 +415,6 @@ export const SETTINGS = {
   subtitleFontsLoadFailed: "Installierte Schriften konnten nicht geladen werden. Öffne die Schriftliste erneut, um es noch einmal zu versuchen.",
   subtitleFontHelp: "Wähle eine installierte Schrift für Original und Übersetzung. Öffne die Liste zum Aktualisieren erneut. Bei fehlenden Zeichen oder entfernten Schriften werden Systemschriften verwendet.",
   fontSize: "Untertitelgröße",
-  backgroundTransparency: "Hintergrundtransparenz",
   subtitleColor: "Untertitelfarbe",
   customSubtitleColor: "Eigene Farbe",
   colorWhite: "Weiß",

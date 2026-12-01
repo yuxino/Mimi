@@ -418,7 +418,6 @@ export const SETTINGS = {
   subtitleFontsLoadFailed: "無法讀取已安裝字型，請重新開啟字型清單再試一次。",
   subtitleFontHelp: "使用電腦已安裝的字型，同時套用至原文和譯文。重新開啟清單可更新字型；缺少字元或字型被移除時，會自動使用系統字型。",
   fontSize: "字幕字型大小",
-  backgroundTransparency: "背景透明度",
   subtitleColor: "字幕顏色",
   customSubtitleColor: "自訂顏色",
   colorWhite: "白色",

@@ -26,6 +26,7 @@ export function SubtitleSessionControls({ visible = true, compact = false, onCon
   const start = useStore(state => state.start), stop = useStore(state => state.stop);
   const togglePaused = useStore(state => state.togglePaused);
   const saveSettings = useStore(state => state.saveSettings);
+  const setOverlayLocked = useStore(state => state.setOverlayLocked);
   const { runWithToast } = useSettingsToast();
   const activeProfile = settings.profiles.find(profile => profile.id === settings.activeProfileId);
   const [sessionPendingAction, setSessionPendingAction] = useState<SettingsSessionPendingAction>(null);
@@ -126,6 +127,11 @@ export function SubtitleSessionControls({ visible = true, compact = false, onCon
             onImmersiveChange={(subtitleBlendsWithBackground) => void runWithToast(
               () => saveSettings({ subtitleBlendsWithBackground }),
               I18N.settings.settingSaveFailed(I18N.settings.blendBackground),
+            )}
+            locked={settings.isOverlayLocked}
+            onLockChange={(checked) => void runWithToast(
+              () => setOverlayLocked(checked),
+              I18N.settings.settingSaveFailed(I18N.settings.lockPosition),
             )}
             configureLabel={errorSettingsTarget === "appleSpeechResources" ? I18N.settings.appleSpeechOpenResources : undefined}
             onConfigure={() => onConfigure(errorSettingsTarget ?? "service")}

@@ -98,8 +98,37 @@ export const Timeline = memo(function Timeline({
   const previousModeRef = useRef(displayMode);
   const modeChangedRef = useRef(false);
   const [scroll] = useState(() => new TimelineScroll());
+  const contentSignature = `${blocks.length}:${lastTextLength}`;
+  // A mode switch reveals text that was already spoken. Compact lanes keep the
+  // newest words by clipping earlier lines off the top, which leaves only the
+  // tail of the current original (for example the last word) in view. Open
+  // that sentence from its first line until the next caption arrives. An
+  // explicit return to the live tail wins over the same render's mode change.
+  const [showLatestFromStart, setShowLatestFromStart] = useState(false);
+  const [seenMode, setSeenMode] = useState(displayMode);
+  const [seenContent, setSeenContent] = useState(contentSignature);
+  const [seenFollowRequest, setSeenFollowRequest] = useState(followTailRequest);
   const [reading, setReading] = useState({ active: false, request: followTailRequest });
   const readingHistory = reading.active && reading.request === followTailRequest;
+  const [seenReading, setSeenReading] = useState(readingHistory);
+  const modeChanged = seenMode !== displayMode;
+  const followRequested = seenFollowRequest !== followTailRequest;
+  const captionChanged = seenContent !== contentSignature;
+  const resumedFollowing = seenReading && !readingHistory;
+  if (modeChanged || followRequested || captionChanged || resumedFollowing || seenReading !== readingHistory) {
+    if (modeChanged) setSeenMode(displayMode);
+    if (followRequested) setSeenFollowRequest(followTailRequest);
+    if (modeChanged || captionChanged) setSeenContent(contentSignature);
+    if (seenReading !== readingHistory) setSeenReading(readingHistory);
+    if (followRequested || resumedFollowing) {
+      if (showLatestFromStart) setShowLatestFromStart(false);
+    } else if (modeChanged) {
+      const reveal = scroll.isFollowing();
+      if (reveal !== showLatestFromStart) setShowLatestFromStart(reveal);
+    } else if (captionChanged && showLatestFromStart) {
+      setShowLatestFromStart(false);
+    }
+  }
   const previousFollowRequest = useRef(followTailRequest);
   const setReadingHistory = useCallback((active: boolean) => setReading(previous =>
     previous.active === active && previous.request === followTailRequest
@@ -279,8 +308,11 @@ export const Timeline = memo(function Timeline({
         const isLast = index === blocks.length - 1;
         // Following keeps completed long utterances in the same bounded tail
         // as the live sentence. Deliberate reading opens either kind of row;
-        // it does not confirm or retain a replaceable live draft.
+        // it does not confirm or retain a replaceable live draft. A display
+        // mode change also opens the current sentence so its first line is
+        // not clipped off the top of a bottom-aligned lane.
         const compact = !readingHistory;
+        const openFromStart = showLatestFromStart && isLast;
         // Only a sentence that appears for the first time animates in. A
         // committed utterance replaces the live row it was already visible as,
         // so animating it again would blink the text the user is reading.
@@ -368,7 +400,7 @@ export const Timeline = memo(function Timeline({
                 <Lane
                   text={block.source}
                   kind="source"
-                  lines={compact && budget.source > 0 ? budget.source : null}
+                  lines={compact && !openFromStart && budget.source > 0 ? budget.source : null}
                   fontFamily={resolvedFontFamily}
                   fontSize={fontSize}
                   alignment={alignment}
@@ -389,7 +421,7 @@ export const Timeline = memo(function Timeline({
                 <Lane
                   text={block.translation}
                   kind="translation"
-                  lines={compact && budget.translation > 0 ? budget.translation : null}
+                  lines={compact && !openFromStart && budget.translation > 0 ? budget.translation : null}
                   fontFamily={resolvedFontFamily}
                   fontSize={fontSize}
                   alignment={alignment}
