@@ -10,8 +10,9 @@ returns to ordinary tail following. Readers who have already scrolled up keep
 their existing anchor. An explicit return to the live tail in the same render
 still wins.
 
-On Linux, the non-immersive timeline uses a visible classic scrollbar. Immersive
-mode still hides it. macOS and Windows keep the existing thin thumb.
+On Linux, the non-immersive timeline keeps the existing 6px scrollbar and uses
+a higher-contrast thumb and track. Immersive mode still hides it. macOS and
+Windows keep the existing thumb.
 
 The subtitle-position lock stays the same command (`Ctrl+Shift+L` /
 `mimi --toggle-lock`). Its switch sits with the other window controls at the

@@ -26,21 +26,11 @@ html[data-platform="linux"] :is(button, input, select, textarea) {
   font-family: inherit;
 }
 
-/* WebKitGTK overlay scrollbars fade until the pointer is over the timeline,
-   and the shared 6px thumb is too faint on a dark subtitle card. Keep a
-   classic track so overflow after a display-mode change is visible. */
-html[data-platform="linux"] .overlay-timeline:not(.overlay-timeline--immersive) {
-  scrollbar-color: rgba(255, 255, 255, 0.82) rgba(255, 255, 255, 0.16);
-  scrollbar-width: auto;
-}
-
-html[data-platform="linux"] .overlay-timeline:not(.overlay-timeline--immersive)::-webkit-scrollbar {
-  width: 10px;
-}
-
+/* The shared 6px thumb is too faint on a dark subtitle card. Raise only its
+   contrast. Leave width and scrollbar-width alone so the thumb's hit target
+   keeps the existing track geometry. */
 html[data-platform="linux"] .overlay-timeline:not(.overlay-timeline--immersive)::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, 0.82);
-  border-radius: 5px;
 }
 
 html[data-platform="linux"] .overlay-timeline:not(.overlay-timeline--immersive)::-webkit-scrollbar-track {
