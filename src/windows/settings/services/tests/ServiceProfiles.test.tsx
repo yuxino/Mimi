@@ -9,7 +9,7 @@ import { diagnosticCopy, profileErrorMessage } from "../../../../lib/providers/c
 import { speechLanguageGuidance, targetLanguageOptionLabel } from "../../../../lib/providers/speechLanguageGuidance";
 import { I18N, UI_LANGUAGES, providerDisplayName, setStoredUiLanguage } from "../../../../lib/i18n";
 import { openAlibabaSetupPage, openTextTranslationSetupPage, openServiceSetupPage, getAppleSpeechSupport, prepareAppleSpeechLanguage, profileCredentialEditorState, profileRevealCredential, testProfileConnection } from "../../../../lib/ipc";
-import { SERVICE_PROVIDERS, sourceLanguagesForSettings, targetLanguagesForSettings } from "../../../../lib/providers/providerCapabilities";
+import { SERVICE_PROVIDERS, serviceProviderGroups, sourceLanguagesForSettings, targetLanguagesForSettings } from "../../../../lib/providers/providerCapabilities";
 import { SOURCE_LANGUAGE_DISPLAY_NAMES, TARGET_LANGUAGE_DISPLAY_NAMES } from "../../../../lib/types";
 import type { AppleSpeechSupport, ServiceProfile, SettingsSnapshot } from "../../../../lib/types";
 import { textTranslationDisplayName } from "../../../../lib/providers/textTranslationName";
@@ -654,9 +654,13 @@ it.each(["zh", "en", "ja"] as const)("previews a provider and leaves settings un
   setStoredUiLanguage(language);
   await render();
   await click(I18N.settings.addProfile);
+  const expectedGroups = serviceProviderGroups(language, { includeAppleSpeech: false });
+  const renderedGroups = [...host.querySelectorAll<HTMLElement>(".provider-picker__group")];
+  expect(renderedGroups.map(group => group.dataset.providerGroup)).toEqual(expectedGroups.map(group => group.id));
+  expect(host.querySelector('[data-provider-group="chinaMainland"] .settings-help-control__description')?.textContent).toBe(I18N.provider.providerGroupChinaMainlandHelp);
   const options = [...host.querySelectorAll<HTMLButtonElement>(".provider-option")];
-  expect(options.map(option => option.dataset.provider)).toEqual(SERVICE_PROVIDERS.filter(provider => provider !== "appleSpeech"));
-  expect(options.slice(-2).map(option => option.dataset.provider)).toEqual(["customDashScopeASR", "customOpenAIASR"]);
+  expect(options.map(option => option.dataset.provider)).toEqual(expectedGroups.flatMap(group => group.providers));
+  expect(options.slice(-2).map(option => option.dataset.provider)).toEqual(language === "zh" ? ["customDashScopeASR", "customOpenAIASR"] : ["customOpenAIASR", "customDashScopeASR"]);
   expect(host.querySelector(".provider-picker small, .provider-picker p")).toBeNull();
   expect(host.querySelector(".provider-picker__heading .settings-help-control")).toBeNull();
   expect(host.querySelector('.provider-option[data-provider="customOpenAIASR"]')?.parentElement?.querySelector(".settings-help-control__description")?.textContent).toBe(I18N.settings.customSpeechDescription);

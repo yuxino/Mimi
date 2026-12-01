@@ -9,8 +9,10 @@ import app.yuxino.mimi.android.captions.CaptionColorMath
 import app.yuxino.mimi.android.captions.CaptionDisplayMode
 import app.yuxino.mimi.android.capture.CaptureInput
 import app.yuxino.mimi.android.capture.MimiService
+import app.yuxino.mimi.android.localization.InterfaceLanguage
 import app.yuxino.mimi.android.provider.ServiceConfiguration
 import app.yuxino.mimi.android.provider.ServiceProvider
+import app.yuxino.mimi.android.provider.defaultServiceProvider
 import app.yuxino.mimi.android.provider.TextTranslationProvider
 import app.yuxino.mimi.android.provider.TranslationConfiguration
 import app.yuxino.mimi.android.provider.buildRuntimeConfiguration
@@ -195,12 +197,13 @@ object SettingsStore {
     private fun matchingProfile(context: Context, provider: ServiceProvider): ServiceProfile? =
         activeProfile(context)?.takeIf { it.provider == provider } ?: profiles(context).firstOrNull { it.provider == provider }
 
-    fun provider(context: Context): String = activeProfile(context)?.provider?.id ?: PROVIDER_DASHSCOPE
+    fun provider(context: Context): String =
+        activeProfile(context)?.provider?.id ?: defaultServiceProvider(InterfaceLanguage.isSimplifiedChinese(context)).id
 
     fun configuration(context: Context, provider: ServiceProvider? = null): ServiceConfiguration {
         val profile = if (provider == null) activeProfile(context) else matchingProfile(context, provider)
         return profile?.let { profileConfiguration(context, it.id) }
-            ?: ServiceConfiguration(provider ?: ServiceProvider.DASHSCOPE, emptyMap())
+            ?: ServiceConfiguration(provider ?: defaultServiceProvider(InterfaceLanguage.isSimplifiedChinese(context)), emptyMap())
     }
 
     fun isConfigured(context: Context, provider: ServiceProvider? = null): Boolean {
@@ -464,7 +467,7 @@ object SettingsStore {
         get(context).edit().putString(KEY_SOURCE_LANG, value).apply()
 
     fun targetLang(context: Context): String =
-        get(context).getString(KEY_TARGET_LANG, "zh") ?: "zh"
+        get(context).getString(KEY_TARGET_LANG, null) ?: InterfaceLanguage.defaultTargetLanguage(context)
 
     fun setTargetLang(context: Context, value: String) =
         get(context).edit().putString(KEY_TARGET_LANG, value).apply()

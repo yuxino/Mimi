@@ -10,16 +10,17 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.doOnLayout
 import app.yuxino.mimi.android.R
+import app.yuxino.mimi.android.localization.InterfaceLanguage
 import app.yuxino.mimi.android.provider.*
 import app.yuxino.mimi.android.services.editor.ServiceSettingsActivity
 import app.yuxino.mimi.android.services.editor.ServiceSettingsUi
 import app.yuxino.mimi.android.services.editor.TextTranslationEditorDraft
 import app.yuxino.mimi.android.services.editor.TextTranslationRouteDraft
 import app.yuxino.mimi.android.services.setup.ServiceSetups
-import app.yuxino.mimi.android.services.setup.TextTranslationPresets
 import app.yuxino.mimi.android.services.setup.TextTranslationSetupPage
 import app.yuxino.mimi.android.services.setup.openServiceSetup
 import app.yuxino.mimi.android.services.setup.openTextTranslationSetup
+import app.yuxino.mimi.android.services.setup.orderedTextTranslationPresets
 import app.yuxino.mimi.android.services.setup.textTranslationServiceSetupId
 import app.yuxino.mimi.android.settings.SettingsStore
 import app.yuxino.mimi.android.ui.HelpUi
@@ -56,6 +57,7 @@ internal class TextTranslationSettings(private val activity: AppCompatActivity, 
     private var rendering = false
     private val root = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
     private val fields = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
+    private val orderedPresets = orderedTextTranslationPresets(InterfaceLanguage.isSimplifiedChinese(activity))
     private val mode = Spinner(activity).apply { tag = "translation-mode"; background = null; setPadding(0, 0, 0, 0); minimumHeight = dp(56) }
     private val preset = Spinner(activity).apply { tag = "translation-preset"; background = null; setPadding(0, 0, 0, 0); minimumHeight = dp(56); isSaveEnabled = false }
     private val presetRow = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL; tag = "translation-preset-row" }
@@ -131,7 +133,7 @@ internal class TextTranslationSettings(private val activity: AppCompatActivity, 
             activity.getString(R.string.translation_preset_help), 16f, "translation-preset-help")
         presetHelp = presetHeading.findViewWithTag("translation-preset-help")
         presetRow.addView(presetHeading)
-        preset.adapter = TextTranslationPresetAdapter(activity)
+        preset.adapter = TextTranslationPresetAdapter(activity, orderedPresets)
         preset.contentDescription = activity.getString(R.string.translation_preset)
         presetRow.addView(preset, LinearLayout.LayoutParams(-1, -2))
         presetRow.addView(setupNoKey, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
@@ -241,9 +243,9 @@ internal class TextTranslationSettings(private val activity: AppCompatActivity, 
 
     private fun syncPresetSelection() {
         val id = if (selected == TextTranslationProvider.OPENAI_COMPATIBLE && !customPreset) drafts.getValue(selected).presetId() else null
-        presetSelection = TextTranslationPresets.entries.indexOfFirst { it.id == id } + 1
+        presetSelection = orderedPresets.indexOfFirst { it.id == id } + 1
         if (preset.selectedItemPosition != presetSelection) preset.setSelection(presetSelection)
-        val setup = TextTranslationPresets.entries.firstOrNull { it.id == id }
+        val setup = orderedPresets.firstOrNull { it.id == id }
         HelpUi.setMessage(presetHelp, activity.getString(setup?.setupHelpResource ?: R.string.translation_preset_help))
         setupKey.visibility = if (setup?.let { it.setupKind == "cloud" && it.apiKeyUrl.isNotBlank() } == true) View.VISIBLE else View.GONE
         setupGuide.visibility = if (setup?.guideUrl?.isNotBlank() == true) View.VISIBLE else View.GONE
@@ -273,7 +275,7 @@ internal class TextTranslationSettings(private val activity: AppCompatActivity, 
         if (position == presetSelection) return
         presetSelection = position
         // Explicit Custom stays selected while this editor's fields are edited.
-        val choice = TextTranslationPresets.entries.getOrNull(position - 1)
+        val choice = orderedPresets.getOrNull(position - 1)
         customPreset = choice == null
         if (choice == null) { syncPresetSelection(); updateKeyLabel(); return }
         rememberDraft()
@@ -310,7 +312,7 @@ internal class TextTranslationSettings(private val activity: AppCompatActivity, 
         val state = drafts.getValue(selected)
         val hasSavedKey = state.reusesSavedKey()
         val cloudPreset = selected == TextTranslationProvider.OPENAI_COMPATIBLE && !customPreset &&
-            TextTranslationPresets.entries.getOrNull(presetSelection - 1)?.setupKind == "cloud"
+            orderedPresets.getOrNull(presetSelection - 1)?.setupKind == "cloud"
         val label = activity.getString(when (selected) {
             TextTranslationProvider.DEEPL -> R.string.translation_deepl_key
             TextTranslationProvider.DEEPLX -> R.string.translation_token

@@ -42,5 +42,10 @@ export const PROVIDER_COPY = {
   "compatibleSetupBaiduHelp": "ใน Baidu AI Cloud เปิดการยืนยันตัวตนด้านความปลอดภัย → API Key แล้วสร้างคีย์ที่เรียก Qianfan ได้ วางที่นี่และกรอก ID โมเดล Qianfan ที่เปิดใช้ ใช้ AppID/AppKey ของบริการแปลเสียง Baidu ไม่ได้",
   "compatibleSetupVolcanoHelp": "เลือกโปรเจกต์ใน Volcano Ark สร้าง API key แล้ววางที่นี่ กรอก ID โมเดลหรือจุดเชื่อมต่อการอนุมานที่เปิดใช้ ค่าเริ่มต้นเป็น API ปกติในปักกิ่ง ใช้คีย์แพ็กเกจ Coding หรือ Doubao Speech แทนไม่ได้",
   "compatibleSetupOllamaHelp": "ติดตั้ง Ollama ดาวน์โหลดโมเดลในเครื่องและเรียกใช้ก่อน กรอกชื่อโมเดลในเครื่องแบบเต็มที่นี่ เซิร์ฟเวอร์ในเครื่องค่าเริ่มต้นไม่ต้องใช้ API key และไม่ต้องสร้างคีย์ Ollama Cloud",
+  "providerGroupGlobal": "สากล",
+  "providerGroupLocal": "บนอุปกรณ์",
+  "providerGroupChinaMainland": "บริการในจีนแผ่นดินใหญ่",
+  "providerGroupChinaMainlandHelp": "ใช้ปลายทางในภูมิภาคจีนแผ่นดินใหญ่ โดยทั่วไปต้องใช้บัญชีจีนแผ่นดินใหญ่และยืนยันตัวตน",
+  "providerGroupCustom": "การรู้จำเสียงแบบกำหนดเอง",
   "compatibleSetupLMStudioHelp": "ดาวน์โหลดและโหลดโมเดลใน LM Studio เริ่มเซิร์ฟเวอร์ในหน้า Developer แล้วคัดลอกตัวระบุโมเดลมาที่นี่ ค่าเริ่มต้นไม่ต้องใช้ API key หากเปิดการยืนยันตัวตนของเซิร์ฟเวอร์ ให้กรอกโทเค็นของเซิร์ฟเวอร์นั้น"
 } as const;

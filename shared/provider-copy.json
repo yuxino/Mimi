@@ -941,6 +941,99 @@
         "ru": "Сначала установите Ollama, загрузите локальную модель и запустите её. Укажите здесь полное имя локальной модели. Локальному серверу по умолчанию API-ключ не требуется; создавать облачный ключ Ollama не нужно."
       }
     },
+    "providerGroupGlobal": {
+      "scope": [
+        "desktop",
+        "android"
+      ],
+      "androidResource": "provider_group_global",
+      "desktopSetting": null,
+      "translations": {
+        "zh": "国际服务",
+        "zh-TW": "國際服務",
+        "en": "Global",
+        "ja": "グローバル",
+        "de": "Global",
+        "ko": "글로벌",
+        "fr": "Internationaux",
+        "th": "สากล",
+        "ru": "Международные"
+      }
+    },
+    "providerGroupLocal": {
+      "scope": [
+        "desktop"
+      ],
+      "androidResource": null,
+      "desktopSetting": null,
+      "translations": {
+        "zh": "本地服务",
+        "zh-TW": "本機服務",
+        "en": "On-device",
+        "ja": "オンデバイス",
+        "de": "Lokal auf dem Gerät",
+        "ko": "기기 내 처리",
+        "fr": "Sur l’appareil",
+        "th": "บนอุปกรณ์",
+        "ru": "Локально на устройстве"
+      }
+    },
+    "providerGroupChinaMainland": {
+      "scope": [
+        "desktop",
+        "android"
+      ],
+      "androidResource": "provider_group_china_mainland",
+      "desktopSetting": null,
+      "translations": {
+        "zh": "中国大陆服务",
+        "zh-TW": "中國大陸服務",
+        "en": "China mainland",
+        "ja": "中国本土サービス",
+        "de": "Festlandchina",
+        "ko": "중국 본토 서비스",
+        "fr": "Chine continentale",
+        "th": "บริการในจีนแผ่นดินใหญ่",
+        "ru": "Материковый Китай"
+      }
+    },
+    "providerGroupChinaMainlandHelp": {
+      "scope": [
+        "desktop",
+        "android"
+      ],
+      "androidResource": "provider_group_china_mainland_help",
+      "desktopSetting": null,
+      "translations": {
+        "zh": "使用中国大陆区域接口，通常需要中国大陆账号并完成实名认证。",
+        "zh-TW": "使用中國大陸區域介面，通常需要中國大陸帳號並完成實名認證。",
+        "en": "Uses China mainland regional endpoints and usually requires a China mainland account with real-name verification.",
+        "ja": "中国本土リージョンのエンドポイントを使用します。通常、中国本土アカウントと本人確認が必要です。",
+        "de": "Nutzt regionale Endpunkte in Festlandchina und erfordert in der Regel ein dortiges Konto mit Klarnamen-Verifizierung.",
+        "ko": "중국 본토 리전 엔드포인트를 사용하며 일반적으로 중국 본토 계정과 실명 인증이 필요합니다.",
+        "fr": "Utilise des points de terminaison en Chine continentale et nécessite généralement un compte local avec vérification d’identité.",
+        "th": "ใช้ปลายทางในภูมิภาคจีนแผ่นดินใหญ่ โดยทั่วไปต้องใช้บัญชีจีนแผ่นดินใหญ่และยืนยันตัวตน",
+        "ru": "Использует региональные серверы в материковом Китае и обычно требует учётную запись с проверкой личности."
+      }
+    },
+    "providerGroupCustom": {
+      "scope": [
+        "desktop"
+      ],
+      "androidResource": null,
+      "desktopSetting": null,
+      "translations": {
+        "zh": "自定义识别",
+        "zh-TW": "自訂辨識",
+        "en": "Custom recognition",
+        "ja": "カスタム音声認識",
+        "de": "Eigene Spracherkennung",
+        "ko": "사용자 지정 음성 인식",
+        "fr": "Reconnaissance personnalisée",
+        "th": "การรู้จำเสียงแบบกำหนดเอง",
+        "ru": "Пользовательское распознавание"
+      }
+    },
     "compatibleSetupLMStudioHelp": {
       "scope": [
         "desktop",
@@ -973,6 +1066,26 @@
       "setupHelpKey": "compatibleSetupOpenAIHelp"
     },
     {
+      "id": "gemini",
+      "label": "Google Gemini",
+      "endpoint": "https://generativelanguage.googleapis.com/v1beta/openai",
+      "model": "",
+      "apiKeyUrl": "https://aistudio.google.com/apikey",
+      "guideUrl": "https://ai.google.dev/gemini-api/docs/api-key",
+      "setupKind": "cloud",
+      "setupHelpKey": "compatibleSetupGeminiHelp"
+    },
+    {
+      "id": "openrouter",
+      "label": "OpenRouter",
+      "endpoint": "https://openrouter.ai/api/v1",
+      "model": "",
+      "apiKeyUrl": "https://openrouter.ai/settings/keys",
+      "guideUrl": "https://openrouter.ai/docs/quickstart",
+      "setupKind": "cloud",
+      "setupHelpKey": "compatibleSetupOpenRouterHelp"
+    },
+    {
       "id": "deepseek",
       "label": "DeepSeek",
       "endpoint": "https://api.deepseek.com",
@@ -983,6 +1096,26 @@
       "setupHelpKey": "compatibleSetupDeepSeekHelp"
     },
     {
+      "id": "ollama",
+      "label": "Ollama",
+      "endpoint": "http://127.0.0.1:11434/v1",
+      "model": "",
+      "apiKeyUrl": "",
+      "guideUrl": "https://docs.ollama.com/quickstart",
+      "setupKind": "local",
+      "setupHelpKey": "compatibleSetupOllamaHelp"
+    },
+    {
+      "id": "lmStudio",
+      "label": "LM Studio",
+      "endpoint": "http://127.0.0.1:1234/v1",
+      "model": "",
+      "apiKeyUrl": "",
+      "guideUrl": "https://lmstudio.ai/docs/developer/core/server",
+      "setupKind": "local",
+      "setupHelpKey": "compatibleSetupLMStudioHelp"
+    },
+    {
       "id": "qwen",
       "label": "Qwen (Alibaba Cloud)",
       "endpoint": "https://dashscope.aliyuncs.com/compatible-mode/v1",
@@ -991,16 +1124,6 @@
       "guideUrl": "https://help.aliyun.com/zh/model-studio/first-api-call-to-qwen",
       "setupKind": "cloud",
       "setupHelpKey": "compatibleSetupQwenHelp"
-    },
-    {
-      "id": "gemini",
-      "label": "Google Gemini",
-      "endpoint": "https://generativelanguage.googleapis.com/v1beta/openai",
-      "model": "",
-      "apiKeyUrl": "https://aistudio.google.com/apikey",
-      "guideUrl": "https://ai.google.dev/gemini-api/docs/api-key",
-      "setupKind": "cloud",
-      "setupHelpKey": "compatibleSetupGeminiHelp"
     },
     {
       "id": "kimi",
@@ -1023,24 +1146,14 @@
       "setupHelpKey": "compatibleSetupSiliconFlowHelp"
     },
     {
-      "id": "openrouter",
-      "label": "OpenRouter",
-      "endpoint": "https://openrouter.ai/api/v1",
+      "id": "volcanoArk",
+      "label": "Volcano Ark / Doubao",
+      "endpoint": "https://ark.cn-beijing.volces.com/api/v3",
       "model": "",
-      "apiKeyUrl": "https://openrouter.ai/settings/keys",
-      "guideUrl": "https://openrouter.ai/docs/quickstart",
+      "apiKeyUrl": "https://ark.volcengine.com/region:cn-beijing/apikey",
+      "guideUrl": "https://docs.volcengine.com/docs/ark/quick-start?lang=zh",
       "setupKind": "cloud",
-      "setupHelpKey": "compatibleSetupOpenRouterHelp"
-    },
-    {
-      "id": "indexTranslate",
-      "label": "Index-Translate",
-      "endpoint": "https://index-translate.bilibili.com/v1",
-      "model": "Index-Translate-35B-A3B",
-      "apiKeyUrl": "",
-      "guideUrl": "https://github.com/bilibili/Index-Translate",
-      "setupKind": "keyless",
-      "setupHelpKey": "compatibleSetupIndexHelp"
+      "setupHelpKey": "compatibleSetupVolcanoHelp"
     },
     {
       "id": "tencentTokenHub",
@@ -1063,34 +1176,14 @@
       "setupHelpKey": "compatibleSetupBaiduHelp"
     },
     {
-      "id": "volcanoArk",
-      "label": "Volcano Ark / Doubao",
-      "endpoint": "https://ark.cn-beijing.volces.com/api/v3",
-      "model": "",
-      "apiKeyUrl": "https://ark.volcengine.com/region:cn-beijing/apikey",
-      "guideUrl": "https://docs.volcengine.com/docs/ark/quick-start?lang=zh",
-      "setupKind": "cloud",
-      "setupHelpKey": "compatibleSetupVolcanoHelp"
-    },
-    {
-      "id": "ollama",
-      "label": "Ollama",
-      "endpoint": "http://127.0.0.1:11434/v1",
-      "model": "",
+      "id": "indexTranslate",
+      "label": "Index-Translate",
+      "endpoint": "https://index-translate.bilibili.com/v1",
+      "model": "Index-Translate-35B-A3B",
       "apiKeyUrl": "",
-      "guideUrl": "https://docs.ollama.com/quickstart",
-      "setupKind": "local",
-      "setupHelpKey": "compatibleSetupOllamaHelp"
-    },
-    {
-      "id": "lmStudio",
-      "label": "LM Studio",
-      "endpoint": "http://127.0.0.1:1234/v1",
-      "model": "",
-      "apiKeyUrl": "",
-      "guideUrl": "https://lmstudio.ai/docs/developer/core/server",
-      "setupKind": "local",
-      "setupHelpKey": "compatibleSetupLMStudioHelp"
+      "guideUrl": "https://github.com/bilibili/Index-Translate",
+      "setupKind": "keyless",
+      "setupHelpKey": "compatibleSetupIndexHelp"
     }
   ],
   "serviceSetups": [

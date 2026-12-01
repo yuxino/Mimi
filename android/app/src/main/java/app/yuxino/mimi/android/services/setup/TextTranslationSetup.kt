@@ -10,6 +10,34 @@ import app.yuxino.mimi.android.provider.TextTranslationProvider
 
 internal enum class TextTranslationSetupPage { API_KEY, GUIDE }
 
+private val ZH_PRESET_PRIORITY = listOf(
+    "deepseek",
+    "qwen",
+    "openai",
+    "gemini",
+    "kimi",
+    "siliconflow",
+    "openrouter",
+    "volcanoArk",
+    "tencentTokenHub",
+    "baiduQianfan",
+    "indexTranslate",
+    "ollama",
+    "lmStudio",
+)
+
+/** Order editable quick-setup presets for the active UI language without dropping any entry. */
+internal fun orderedTextTranslationPresets(simplifiedChinese: Boolean): List<TextTranslationPreset> {
+    if (!simplifiedChinese) return TextTranslationPresets.entries
+    val remaining = TextTranslationPresets.entries.associateBy { it.id }.toMutableMap()
+    val ordered = mutableListOf<TextTranslationPreset>()
+    for (id in ZH_PRESET_PRIORITY) {
+        remaining.remove(id)?.let(ordered::add)
+    }
+    ordered.addAll(remaining.values)
+    return ordered
+}
+
 /** Only catalog-owned public URLs may leave the editor; editable addresses are never browser targets. */
 internal fun textTranslationSetupUrl(presetId: String, page: TextTranslationSetupPage): String? {
     val preset = TextTranslationPresets.entries.firstOrNull { it.id == presetId } ?: return null

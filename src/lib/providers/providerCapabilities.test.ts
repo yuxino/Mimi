@@ -14,12 +14,15 @@ import {
   activeServiceProfile,
   capabilitiesForProfile,
   credentialStateForTarget,
+  serviceProviderGroups,
   sourceLanguagesForSettings,
   subtitlePreferencesChanged,
   targetLanguageAfterSourceSwitch,
   targetLanguagesForSettings,
   translationModesForSettings,
 } from "./providerCapabilities";
+import { orderedCompatiblePresets } from "./textTranslationPresets";
+import { OPENAI_COMPATIBLE_PRESETS } from "../generated/providerCopy";
 
 it("treats no selected profile as setup required and preserves genuine storage failures", () => {
   expect(credentialStateForTarget(undefined, "zh")).toBe("missing");
@@ -177,18 +180,48 @@ describe("provider capabilities", () => {
   it("lists every provider exactly once with custom recognition protocols after built-in services", () => {
     expect(new Set(SERVICE_PROVIDERS).size).toBe(11);
     expect(SERVICE_PROVIDERS).toEqual([
-      "alibabaCloud",
+      "openAIRealtime",
       "googleGeminiLive",
+      "xAIRealtime",
+      "azureOpenAIRealtime",
+      "appleSpeech",
+      "alibabaCloud",
       "volcanoEngine",
       "tencentCloud",
       "baiduTranslate",
-      "openAIRealtime",
-      "azureOpenAIRealtime",
-      "xAIRealtime",
-      "appleSpeech",
-      "customDashScopeASR",
       "customOpenAIASR",
+      "customDashScopeASR",
     ]);
+  });
+
+  it("groups and orders speech services for global vs Simplified Chinese UI languages", () => {
+    const enGroups = serviceProviderGroups("en", { includeAppleSpeech: true });
+    expect(enGroups.map(group => group.id)).toEqual(["global", "local", "chinaMainland", "custom"]);
+    expect(enGroups.flatMap(group => group.providers)).toEqual(SERVICE_PROVIDERS);
+
+    const enWithoutApple = serviceProviderGroups("en", { includeAppleSpeech: false });
+    expect(enWithoutApple.map(group => group.id)).toEqual(["global", "chinaMainland", "custom"]);
+    expect(enWithoutApple.flatMap(group => group.providers)).not.toContain("appleSpeech");
+
+    const zhGroups = serviceProviderGroups("zh", { includeAppleSpeech: true });
+    expect(zhGroups.map(group => group.id)).toEqual(["chinaMainland", "global", "local", "custom"]);
+    expect(zhGroups[0].providers).toEqual(["alibabaCloud", "volcanoEngine", "tencentCloud", "baiduTranslate"]);
+    expect(zhGroups[3].providers).toEqual(["customDashScopeASR", "customOpenAIASR"]);
+    expect(new Set(zhGroups.flatMap(group => group.providers))).toEqual(new Set(SERVICE_PROVIDERS));
+
+    const zhTwGroups = serviceProviderGroups("zh-TW", { includeAppleSpeech: false });
+    expect(zhTwGroups[0].id).toBe("global");
+  });
+
+  it("orders OpenAI-compatible text presets for global vs Simplified Chinese UI without dropping any preset", () => {
+    const enPresets = orderedCompatiblePresets("en").map(preset => preset.id);
+    const zhPresets = orderedCompatiblePresets("zh").map(preset => preset.id);
+    const allIds = OPENAI_COMPATIBLE_PRESETS.map(preset => preset.id);
+    expect(enPresets).toEqual(allIds);
+    expect(enPresets.slice(0, 6)).toEqual(["openai", "gemini", "openrouter", "deepseek", "ollama", "lmStudio"]);
+    expect(zhPresets.slice(0, 4)).toEqual(["deepseek", "qwen", "openai", "gemini"]);
+    expect(new Set(zhPresets)).toEqual(new Set(allIds));
+    expect(zhPresets).toHaveLength(allIds.length);
   });
 
   it("uses automatic recognition only where the official protocol supports it", () => {

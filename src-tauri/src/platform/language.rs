@@ -13,6 +13,23 @@ pub(crate) enum NativeUiLanguage {
     Russian,
 }
 
+impl NativeUiLanguage {
+    pub(crate) const fn default_target_language(self) -> crate::core::models::TargetLanguage {
+        use crate::core::models::TargetLanguage;
+        match self {
+            Self::Chinese => TargetLanguage::SimplifiedChinese,
+            Self::TraditionalChinese => TargetLanguage::TraditionalChinese,
+            Self::English => TargetLanguage::English,
+            Self::Japanese => TargetLanguage::Japanese,
+            Self::German => TargetLanguage::German,
+            Self::French => TargetLanguage::French,
+            Self::Korean => TargetLanguage::Korean,
+            Self::Thai => TargetLanguage::Thai,
+            Self::Russian => TargetLanguage::Russian,
+        }
+    }
+}
+
 pub(crate) fn effective_native_ui_language(
     override_language: Option<&str>,
     system_language: Option<&str>,

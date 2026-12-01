@@ -46,5 +46,8 @@
     <string name="translation_setup_baidu_help">ใน Baidu AI Cloud เปิดการยืนยันตัวตนด้านความปลอดภัย → API Key แล้วสร้างคีย์ที่เรียก Qianfan ได้ วางที่นี่และกรอก ID โมเดล Qianfan ที่เปิดใช้ ใช้ AppID/AppKey ของบริการแปลเสียง Baidu ไม่ได้</string>
     <string name="translation_setup_volcano_help">เลือกโปรเจกต์ใน Volcano Ark สร้าง API key แล้ววางที่นี่ กรอก ID โมเดลหรือจุดเชื่อมต่อการอนุมานที่เปิดใช้ ค่าเริ่มต้นเป็น API ปกติในปักกิ่ง ใช้คีย์แพ็กเกจ Coding หรือ Doubao Speech แทนไม่ได้</string>
     <string name="translation_setup_ollama_help">ติดตั้ง Ollama ดาวน์โหลดโมเดลในเครื่องและเรียกใช้ก่อน กรอกชื่อโมเดลในเครื่องแบบเต็มที่นี่ เซิร์ฟเวอร์ในเครื่องค่าเริ่มต้นไม่ต้องใช้ API key และไม่ต้องสร้างคีย์ Ollama Cloud</string>
+    <string name="provider_group_global">สากล</string>
+    <string name="provider_group_china_mainland">บริการในจีนแผ่นดินใหญ่</string>
+    <string name="provider_group_china_mainland_help">ใช้ปลายทางในภูมิภาคจีนแผ่นดินใหญ่ โดยทั่วไปต้องใช้บัญชีจีนแผ่นดินใหญ่และยืนยันตัวตน</string>
     <string name="translation_setup_lmstudio_help">ดาวน์โหลดและโหลดโมเดลใน LM Studio เริ่มเซิร์ฟเวอร์ในหน้า Developer แล้วคัดลอกตัวระบุโมเดลมาที่นี่ ค่าเริ่มต้นไม่ต้องใช้ API key หากเปิดการยืนยันตัวตนของเซิร์ฟเวอร์ ให้กรอกโทเค็นของเซิร์ฟเวอร์นั้น</string>
 </resources>

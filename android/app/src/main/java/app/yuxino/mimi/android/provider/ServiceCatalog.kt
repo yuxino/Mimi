@@ -95,6 +95,45 @@ enum class ServiceProvider(
     }
 }
 
+internal data class ServiceProviderGroup(val id: String, val providers: List<ServiceProvider>)
+
+private val GLOBAL_SERVICE_PROVIDERS = listOf(
+    ServiceProvider.OPENAI,
+    ServiceProvider.GEMINI,
+    ServiceProvider.XAI,
+    ServiceProvider.AZURE,
+)
+
+private val ZH_GLOBAL_SERVICE_PROVIDERS = listOf(
+    ServiceProvider.GEMINI,
+    ServiceProvider.OPENAI,
+    ServiceProvider.XAI,
+    ServiceProvider.AZURE,
+)
+
+private val CHINA_MAINLAND_SERVICE_PROVIDERS = listOf(
+    ServiceProvider.DASHSCOPE,
+    ServiceProvider.VOLCANO,
+    ServiceProvider.TENCENT,
+    ServiceProvider.BAIDU,
+)
+
+/** Mirror desktop's locale-aware provider grouping without hiding any built-in service. */
+internal fun serviceProviderGroups(simplifiedChinese: Boolean): List<ServiceProviderGroup> =
+    if (simplifiedChinese) listOf(
+        ServiceProviderGroup("chinaMainland", CHINA_MAINLAND_SERVICE_PROVIDERS),
+        ServiceProviderGroup("global", ZH_GLOBAL_SERVICE_PROVIDERS),
+    ) else listOf(
+        ServiceProviderGroup("global", GLOBAL_SERVICE_PROVIDERS),
+        ServiceProviderGroup("chinaMainland", CHINA_MAINLAND_SERVICE_PROVIDERS),
+    )
+
+internal fun orderedServiceProviders(simplifiedChinese: Boolean): List<ServiceProvider> =
+    serviceProviderGroups(simplifiedChinese).flatMap { it.providers }
+
+internal fun defaultServiceProvider(simplifiedChinese: Boolean): ServiceProvider =
+    if (simplifiedChinese) ServiceProvider.DASHSCOPE else ServiceProvider.OPENAI
+
 private fun JSONObject.strings(key: String): List<String> = getJSONArray(key).let { values ->
     (0 until values.length()).map(values::getString)
 }

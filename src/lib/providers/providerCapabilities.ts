@@ -1,4 +1,5 @@
 import languageCatalogs from "../../../shared/provider-language-catalogs.json";
+import type { ResolvedUiLanguage } from "../i18n";
 import {
   AUDIO3_RECOGNITION_LANGUAGE_CODES,
   QWEN_MT_LITE_TRANSLATION_LANGUAGE_CODES,
@@ -50,19 +51,75 @@ function intersectTranslationSources(sources: readonly SourceLanguage[], route: 
   return sources.filter(source => supported.includes(source));
 }
 
-export const SERVICE_PROVIDERS: readonly ServiceProvider[] = [
-  "alibabaCloud",
+export type ServiceProviderGroupId = "global" | "local" | "chinaMainland" | "custom";
+
+export interface ServiceProviderGroup {
+  readonly id: ServiceProviderGroupId;
+  readonly providers: readonly ServiceProvider[];
+}
+
+const GLOBAL_SERVICE_PROVIDERS: readonly ServiceProvider[] = [
+  "openAIRealtime",
   "googleGeminiLive",
+  "xAIRealtime",
+  "azureOpenAIRealtime",
+];
+
+const ZH_GLOBAL_SERVICE_PROVIDERS: readonly ServiceProvider[] = [
+  "googleGeminiLive",
+  "openAIRealtime",
+  "xAIRealtime",
+  "azureOpenAIRealtime",
+];
+
+const CHINA_MAINLAND_SERVICE_PROVIDERS: readonly ServiceProvider[] = [
+  "alibabaCloud",
   "volcanoEngine",
   "tencentCloud",
   "baiduTranslate",
-  "openAIRealtime",
-  "azureOpenAIRealtime",
-  "xAIRealtime",
-  "appleSpeech",
+];
+
+const GLOBAL_CUSTOM_SERVICE_PROVIDERS: readonly ServiceProvider[] = [
+  "customOpenAIASR",
+  "customDashScopeASR",
+];
+
+const ZH_CUSTOM_SERVICE_PROVIDERS: readonly ServiceProvider[] = [
   "customDashScopeASR",
   "customOpenAIASR",
 ];
+
+export const SERVICE_PROVIDERS: readonly ServiceProvider[] = [
+  ...GLOBAL_SERVICE_PROVIDERS,
+  "appleSpeech",
+  ...CHINA_MAINLAND_SERVICE_PROVIDERS,
+  ...GLOBAL_CUSTOM_SERVICE_PROVIDERS,
+];
+
+/** Present region-bound services separately and order built-ins for the active UI language. */
+export function serviceProviderGroups(
+  language: ResolvedUiLanguage,
+  options?: { includeAppleSpeech?: boolean },
+): readonly ServiceProviderGroup[] {
+  const includeApple = options?.includeAppleSpeech ?? false;
+  const local: ServiceProviderGroup[] = includeApple
+    ? [{ id: "local", providers: ["appleSpeech"] }]
+    : [];
+  if (language === "zh") {
+    return [
+      { id: "chinaMainland", providers: CHINA_MAINLAND_SERVICE_PROVIDERS },
+      { id: "global", providers: ZH_GLOBAL_SERVICE_PROVIDERS },
+      ...local,
+      { id: "custom", providers: ZH_CUSTOM_SERVICE_PROVIDERS },
+    ];
+  }
+  return [
+    { id: "global", providers: GLOBAL_SERVICE_PROVIDERS },
+    ...local,
+    { id: "chinaMainland", providers: CHINA_MAINLAND_SERVICE_PROVIDERS },
+    { id: "custom", providers: GLOBAL_CUSTOM_SERVICE_PROVIDERS },
+  ];
+}
 
 const PROVIDER_CAPABILITIES: Readonly<
   Record<ServiceProvider, ProviderCapabilities>

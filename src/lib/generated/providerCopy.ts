@@ -11,6 +11,26 @@ export const OPENAI_COMPATIBLE_PRESETS = [
     "setupHelpKey": "compatibleSetupOpenAIHelp"
   },
   {
+    "id": "gemini",
+    "label": "Google Gemini",
+    "endpoint": "https://generativelanguage.googleapis.com/v1beta/openai",
+    "model": "",
+    "apiKeyUrl": "https://aistudio.google.com/apikey",
+    "guideUrl": "https://ai.google.dev/gemini-api/docs/api-key",
+    "setupKind": "cloud",
+    "setupHelpKey": "compatibleSetupGeminiHelp"
+  },
+  {
+    "id": "openrouter",
+    "label": "OpenRouter",
+    "endpoint": "https://openrouter.ai/api/v1",
+    "model": "",
+    "apiKeyUrl": "https://openrouter.ai/settings/keys",
+    "guideUrl": "https://openrouter.ai/docs/quickstart",
+    "setupKind": "cloud",
+    "setupHelpKey": "compatibleSetupOpenRouterHelp"
+  },
+  {
     "id": "deepseek",
     "label": "DeepSeek",
     "endpoint": "https://api.deepseek.com",
@@ -21,6 +41,26 @@ export const OPENAI_COMPATIBLE_PRESETS = [
     "setupHelpKey": "compatibleSetupDeepSeekHelp"
   },
   {
+    "id": "ollama",
+    "label": "Ollama",
+    "endpoint": "http://127.0.0.1:11434/v1",
+    "model": "",
+    "apiKeyUrl": "",
+    "guideUrl": "https://docs.ollama.com/quickstart",
+    "setupKind": "local",
+    "setupHelpKey": "compatibleSetupOllamaHelp"
+  },
+  {
+    "id": "lmStudio",
+    "label": "LM Studio",
+    "endpoint": "http://127.0.0.1:1234/v1",
+    "model": "",
+    "apiKeyUrl": "",
+    "guideUrl": "https://lmstudio.ai/docs/developer/core/server",
+    "setupKind": "local",
+    "setupHelpKey": "compatibleSetupLMStudioHelp"
+  },
+  {
     "id": "qwen",
     "label": "Qwen (Alibaba Cloud)",
     "endpoint": "https://dashscope.aliyuncs.com/compatible-mode/v1",
@@ -29,16 +69,6 @@ export const OPENAI_COMPATIBLE_PRESETS = [
     "guideUrl": "https://help.aliyun.com/zh/model-studio/first-api-call-to-qwen",
     "setupKind": "cloud",
     "setupHelpKey": "compatibleSetupQwenHelp"
-  },
-  {
-    "id": "gemini",
-    "label": "Google Gemini",
-    "endpoint": "https://generativelanguage.googleapis.com/v1beta/openai",
-    "model": "",
-    "apiKeyUrl": "https://aistudio.google.com/apikey",
-    "guideUrl": "https://ai.google.dev/gemini-api/docs/api-key",
-    "setupKind": "cloud",
-    "setupHelpKey": "compatibleSetupGeminiHelp"
   },
   {
     "id": "kimi",
@@ -61,24 +91,14 @@ export const OPENAI_COMPATIBLE_PRESETS = [
     "setupHelpKey": "compatibleSetupSiliconFlowHelp"
   },
   {
-    "id": "openrouter",
-    "label": "OpenRouter",
-    "endpoint": "https://openrouter.ai/api/v1",
+    "id": "volcanoArk",
+    "label": "Volcano Ark / Doubao",
+    "endpoint": "https://ark.cn-beijing.volces.com/api/v3",
     "model": "",
-    "apiKeyUrl": "https://openrouter.ai/settings/keys",
-    "guideUrl": "https://openrouter.ai/docs/quickstart",
+    "apiKeyUrl": "https://ark.volcengine.com/region:cn-beijing/apikey",
+    "guideUrl": "https://docs.volcengine.com/docs/ark/quick-start?lang=zh",
     "setupKind": "cloud",
-    "setupHelpKey": "compatibleSetupOpenRouterHelp"
-  },
-  {
-    "id": "indexTranslate",
-    "label": "Index-Translate",
-    "endpoint": "https://index-translate.bilibili.com/v1",
-    "model": "Index-Translate-35B-A3B",
-    "apiKeyUrl": "",
-    "guideUrl": "https://github.com/bilibili/Index-Translate",
-    "setupKind": "keyless",
-    "setupHelpKey": "compatibleSetupIndexHelp"
+    "setupHelpKey": "compatibleSetupVolcanoHelp"
   },
   {
     "id": "tencentTokenHub",
@@ -101,34 +121,14 @@ export const OPENAI_COMPATIBLE_PRESETS = [
     "setupHelpKey": "compatibleSetupBaiduHelp"
   },
   {
-    "id": "volcanoArk",
-    "label": "Volcano Ark / Doubao",
-    "endpoint": "https://ark.cn-beijing.volces.com/api/v3",
-    "model": "",
-    "apiKeyUrl": "https://ark.volcengine.com/region:cn-beijing/apikey",
-    "guideUrl": "https://docs.volcengine.com/docs/ark/quick-start?lang=zh",
-    "setupKind": "cloud",
-    "setupHelpKey": "compatibleSetupVolcanoHelp"
-  },
-  {
-    "id": "ollama",
-    "label": "Ollama",
-    "endpoint": "http://127.0.0.1:11434/v1",
-    "model": "",
+    "id": "indexTranslate",
+    "label": "Index-Translate",
+    "endpoint": "https://index-translate.bilibili.com/v1",
+    "model": "Index-Translate-35B-A3B",
     "apiKeyUrl": "",
-    "guideUrl": "https://docs.ollama.com/quickstart",
-    "setupKind": "local",
-    "setupHelpKey": "compatibleSetupOllamaHelp"
-  },
-  {
-    "id": "lmStudio",
-    "label": "LM Studio",
-    "endpoint": "http://127.0.0.1:1234/v1",
-    "model": "",
-    "apiKeyUrl": "",
-    "guideUrl": "https://lmstudio.ai/docs/developer/core/server",
-    "setupKind": "local",
-    "setupHelpKey": "compatibleSetupLMStudioHelp"
+    "guideUrl": "https://github.com/bilibili/Index-Translate",
+    "setupKind": "keyless",
+    "setupHelpKey": "compatibleSetupIndexHelp"
   }
 ] as const;
 

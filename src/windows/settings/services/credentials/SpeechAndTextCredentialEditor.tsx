@@ -21,7 +21,7 @@ import { useCredentialEditorState } from "./useCredentialEditorState";
 import { useAppleTranslationSupport } from "../providers/apple/useAppleTranslationSupport";
 import { AppleTranslationSettings } from "../providers/apple/AppleTranslationSettings";
 import { OPENAI_COMPATIBLE_PRESETS } from "../../../../lib/generated/providerCopy";
-import { compatiblePresetForEndpoint } from "../../../../lib/providers/textTranslationPresets";
+import { compatiblePresetForEndpoint, orderedCompatiblePresets } from "../../../../lib/providers/textTranslationPresets";
 import { TextTranslationSetupLink } from "../providers/TextTranslationSetupLink";
 import { ServiceSetupLink } from "../providers/ServiceSetupLink";
 
@@ -280,7 +280,7 @@ export function SpeechAndTextCredentialEditor({ profile, inputId, disabled, busy
         {translation === "openAICompatible" && <div className="settings-field service-stage__selector translation-preset-field">
           <span className="service-stage__name-help">{presetCopy.compatiblePresetLabel}<SettingsHelp text={setupPreset ? presetCopy[setupPreset.setupHelpKey] : presetCopy.compatiblePresetHelp} label={I18N.settings.helpLabel} /></span>
           <SettingsSelect label={presetCopy.compatiblePresetLabel} disabled={disabled || awaitingSavedDestination} value={customPreset ? "custom" : preset?.id ?? "custom"}
-            options={[{ value: "custom", label: presetCopy.compatiblePresetCustom, icon: <ProviderIcon provider="openAICompatible" size={32} /> }, ...OPENAI_COMPATIBLE_PRESETS.map(item => ({ value: item.id, label: item.label, icon: <TextTranslationPresetIcon presetId={item.id} /> }))]}
+            options={[{ value: "custom", label: presetCopy.compatiblePresetCustom, icon: <ProviderIcon provider="openAICompatible" size={32} /> }, ...orderedCompatiblePresets(effectiveUiLanguage()).map(item => ({ value: item.id, label: item.label, icon: <TextTranslationPresetIcon presetId={item.id} /> }))]}
             onChange={choosePreset} />
         </div>}
         {(translation === "deepLX" || compatible) && <label className="settings-field" htmlFor={endpointId}>

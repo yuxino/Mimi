@@ -1,14 +1,34 @@
 import { useState } from "react";
 import { Icon } from "../../../../components/Icon";
 import { ProviderIcon } from "../../../../components/providers/ProviderIcon";
-import { I18N, providerDisplayName } from "../../../../lib/i18n";
-import { SERVICE_PROVIDERS, isCustomSpeechProvider } from "../../../../lib/providers/providerCapabilities";
+import { effectiveUiLanguage, I18N, providerDisplayName } from "../../../../lib/i18n";
+import {
+  isCustomSpeechProvider,
+  serviceProviderGroups,
+  type ServiceProviderGroupId,
+} from "../../../../lib/providers/providerCapabilities";
 import type { ServiceProvider } from "../../../../lib/types";
 import { SettingsConfirmation } from "../../controls/SettingsConfirmation";
 import { SettingsHelp } from "../../feedback/SettingsHelp";
 import { InlineFeedback } from "../../controls/SettingsPrimitives";
 import type { useAppleSpeechSupport } from "../providers/apple/useAppleSpeechSupport";
 import { providerDescription } from "./serviceProfilePresentation";
+
+function groupHeading(id: ServiceProviderGroupId): { label: string; help?: string } {
+  switch (id) {
+    case "global":
+      return { label: I18N.provider.providerGroupGlobal };
+    case "local":
+      return { label: I18N.provider.providerGroupLocal };
+    case "chinaMainland":
+      return {
+        label: I18N.provider.providerGroupChinaMainland,
+        help: I18N.provider.providerGroupChinaMainlandHelp,
+      };
+    case "custom":
+      return { label: I18N.provider.providerGroupCustom };
+  }
+}
 
 /** A chosen provider stays local until the explicit Add confirmation. */
 export function ProviderPicker(
@@ -33,6 +53,9 @@ export function ProviderPicker(
   }
 ) {
   const [selectedProvider, setSelectedProvider] = useState<ServiceProvider | null>(null);
+  const groups = serviceProviderGroups(effectiveUiLanguage(), {
+    includeAppleSpeech: Boolean(apple.support?.available),
+  });
   return (
     <div className="provider-picker settings-panel" data-initial-setup={initialSetup}>
       <div className="provider-picker__heading">
@@ -58,30 +81,42 @@ export function ProviderPicker(
           disabled={disabled || apple.loading}
           onClick={() => void apple.refresh()}
         >{I18N.settings.retryLoadingSettings}</button></InlineFeedback>}
-      <div className="provider-picker__options">
-        {SERVICE_PROVIDERS.filter(provider => provider !== "appleSpeech" || apple.support?.available).map(
-          (provider) => (
-            <div className="provider-picker__option-row" key={provider}>
-              <button
-                type="button"
-                className="provider-option"
-                data-provider={provider}
-                disabled={disabled}
-                onClick={() => setSelectedProvider(provider)}
-              >
-                <ProviderIcon provider={provider} size={24} />
-                <span><strong>{providerDisplayName(provider)}</strong></span>
-                <Icon name="chevron-right" />
-              </button>
-              <SettingsHelp
-                text={isCustomSpeechProvider(provider)
-                  ? I18N.settings.customSpeechDescription
-                  : providerDescription(provider)}
-                label={`${providerDisplayName(provider)}: ${I18N.settings.helpLabel}`}
-              />
-            </div>
-          )
-        )}
+      <div className="provider-picker__groups">
+        {groups.map((group) => {
+          const { label, help } = groupHeading(group.id);
+          const headingId = `provider-group-${group.id}`;
+          return (
+            <section className="provider-picker__group" key={group.id} data-provider-group={group.id} aria-labelledby={headingId}>
+              <div className="provider-picker__group-heading">
+                <h3 id={headingId}>{label}</h3>
+                {help && <SettingsHelp text={help} label={`${label}: ${I18N.settings.helpLabel}`} />}
+              </div>
+              <div className="provider-picker__options">
+                {group.providers.map((provider) => (
+                  <div className="provider-picker__option-row" key={provider}>
+                    <button
+                      type="button"
+                      className="provider-option"
+                      data-provider={provider}
+                      disabled={disabled}
+                      onClick={() => setSelectedProvider(provider)}
+                    >
+                      <ProviderIcon provider={provider} size={24} />
+                      <span><strong>{providerDisplayName(provider)}</strong></span>
+                      <Icon name="chevron-right" />
+                    </button>
+                    <SettingsHelp
+                      text={isCustomSpeechProvider(provider)
+                        ? I18N.settings.customSpeechDescription
+                        : providerDescription(provider)}
+                      label={`${providerDisplayName(provider)}: ${I18N.settings.helpLabel}`}
+                    />
+                  </div>
+                ))}
+              </div>
+            </section>
+          );
+        })}
       </div>
       {selectedProvider
         && <SettingsConfirmation

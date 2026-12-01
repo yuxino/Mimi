@@ -46,5 +46,8 @@
     <string name="translation_setup_baidu_help">В Baidu AI Cloud откройте Security authentication → API Key и создайте ключ с доступом к Qianfan. Вставьте его сюда и укажите ID активированной модели Qianfan. AppID/AppKey сервиса перевода речи Baidu здесь не подходят.</string>
     <string name="translation_setup_volcano_help">Выберите проект в Volcano Ark, создайте API-ключ и вставьте его сюда. Укажите ID активированной модели или конечной точки логического вывода. Предустановленный адрес использует обычный API в Пекине; ключи Coding-plan или Doubao Speech не подходят.</string>
     <string name="translation_setup_ollama_help">Сначала установите Ollama, загрузите локальную модель и запустите её. Укажите здесь полное имя локальной модели. Локальному серверу по умолчанию API-ключ не требуется; создавать облачный ключ Ollama не нужно.</string>
+    <string name="provider_group_global">Международные</string>
+    <string name="provider_group_china_mainland">Материковый Китай</string>
+    <string name="provider_group_china_mainland_help">Использует региональные серверы в материковом Китае и обычно требует учётную запись с проверкой личности.</string>
     <string name="translation_setup_lmstudio_help">Скачайте и загрузите модель в LM Studio, запустите сервер на странице Developer, затем скопируйте сюда идентификатор модели. По умолчанию API-ключ не требуется. Если на сервере включена аутентификация, введите его токен.</string>
 </resources>
