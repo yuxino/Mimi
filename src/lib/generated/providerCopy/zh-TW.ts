@@ -42,5 +42,10 @@ export const PROVIDER_COPY = {
   "compatibleSetupBaiduHelp": "在百度智慧雲「安全認證 → API Key」建立可呼叫千帆的 Key，貼到此處。模型填寫千帆已開通的模型 ID；請勿使用百度語音翻譯的 AppID/AppKey。",
   "compatibleSetupVolcanoHelp": "在火山方舟選擇專案並建立 API Key，貼到此處。模型填寫已開通的模型或推論接入點 ID；預設使用北京一般 API，請勿混用 Coding 套餐或豆包語音的 Key。",
   "compatibleSetupOllamaHelp": "先安裝 Ollama 並下載、執行要使用的本機模型，模型名稱填寫完整的本機模型名稱。預設本機服務不需要 API Key；無須建立 Ollama 雲端 Key。",
+  "providerGroupCloud": "雲端服務",
+  "providerGroupLocal": "本機服務",
+  "providerGroupMoreCloud": "更多雲端服務",
+  "providerGroupMoreCloudHelp": "以下服務使用中國大陸區域介面，通常需要中國大陸帳號並完成實名認證。",
+  "providerGroupCustom": "自訂辨識",
   "compatibleSetupLMStudioHelp": "先在 LM Studio 下載並載入模型，在 Developer 頁面啟動伺服器，複製模型識別碼到此處。預設不需要 API Key；若伺服器啟用驗證，則填寫該伺服器的 Token。"
 } as const;

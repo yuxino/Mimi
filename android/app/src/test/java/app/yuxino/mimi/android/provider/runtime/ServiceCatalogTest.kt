@@ -1,8 +1,12 @@
 package app.yuxino.mimi.android.provider.runtime
 
+import app.yuxino.mimi.android.provider.DEFAULT_SERVICE_PROVIDER
+import app.yuxino.mimi.android.provider.ORDERED_SERVICE_PROVIDERS
+import app.yuxino.mimi.android.provider.SERVICE_PROVIDER_GROUPS
 import app.yuxino.mimi.android.provider.ServiceConfiguration
 import app.yuxino.mimi.android.provider.ServiceProvider
 import app.yuxino.mimi.android.provider.TextTranslationProvider
+import app.yuxino.mimi.android.services.setup.TextTranslationPresets
 import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Test
@@ -64,5 +68,20 @@ class ServiceCatalogTest {
 
     @Test fun credentialsDoNotLeakThroughObjectDiagnostics() {
         assertFalse(config(ServiceProvider.GEMINI,"apiKey" to "do-not-print").toString().contains("do-not-print"))
+    }
+
+    @Test fun providerGroupsAndPresetsUseOneInternationalFirstOrderWithoutDroppingAnyService() {
+        assertEquals(listOf("cloud", "moreCloud"), SERVICE_PROVIDER_GROUPS.map { it.id })
+        assertEquals(ServiceProvider.OPENAI, DEFAULT_SERVICE_PROVIDER)
+        assertEquals(ServiceProvider.entries.toSet(), ORDERED_SERVICE_PROVIDERS.toSet())
+        assertEquals(ServiceProvider.entries.size, ORDERED_SERVICE_PROVIDERS.size)
+        assertEquals(
+            listOf(ServiceProvider.OPENAI, ServiceProvider.GEMINI, ServiceProvider.XAI, ServiceProvider.AZURE),
+            ORDERED_SERVICE_PROVIDERS.take(4),
+        )
+        assertEquals(
+            listOf("openai", "gemini", "openrouter", "deepseek", "ollama", "lmStudio"),
+            TextTranslationPresets.entries.map { it.id }.take(6),
+        )
     }
 }

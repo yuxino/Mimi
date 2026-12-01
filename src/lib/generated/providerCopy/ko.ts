@@ -42,5 +42,10 @@ export const PROVIDER_COPY = {
   "compatibleSetupBaiduHelp": "Baidu AI Cloud의 보안 인증 → API Key에서 Qianfan을 호출할 수 있는 키를 만들어 여기에 붙여넣으세요. 활성화한 Qianfan 모델 ID를 입력하세요. Baidu 음성 번역의 AppID/AppKey는 사용할 수 없습니다.",
   "compatibleSetupVolcanoHelp": "Volcano Ark에서 프로젝트를 선택하고 API 키를 만들어 여기에 붙여넣으세요. 활성화한 모델 또는 추론 엔드포인트 ID를 입력하세요. 기본값은 베이징 일반 API이며 Coding 요금제나 Doubao 음성 키는 사용할 수 없습니다.",
   "compatibleSetupOllamaHelp": "Ollama를 설치하고 사용할 로컬 모델을 다운로드한 뒤 먼저 실행하세요. 전체 로컬 모델 이름을 여기에 입력하세요. 기본 로컬 서버에는 API 키가 필요 없으며 Ollama 클라우드 키를 만들 필요도 없습니다.",
+  "providerGroupCloud": "클라우드 서비스",
+  "providerGroupLocal": "기기 내 처리",
+  "providerGroupMoreCloud": "기타 클라우드 서비스",
+  "providerGroupMoreCloudHelp": "이 서비스들은 중국 본토 리전 엔드포인트를 사용하며 일반적으로 중국 본토 계정과 실명 인증이 필요합니다.",
+  "providerGroupCustom": "사용자 지정 음성 인식",
   "compatibleSetupLMStudioHelp": "LM Studio에서 모델을 다운로드하고 로드한 뒤 Developer 페이지에서 서버를 시작하고 모델 식별자를 여기에 복사하세요. 기본적으로 API 키는 필요 없습니다. 서버 인증을 켰다면 해당 서버의 토큰을 입력하세요."
 } as const;

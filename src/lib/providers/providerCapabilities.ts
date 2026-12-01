@@ -50,19 +50,53 @@ function intersectTranslationSources(sources: readonly SourceLanguage[], route: 
   return sources.filter(source => supported.includes(source));
 }
 
-export const SERVICE_PROVIDERS: readonly ServiceProvider[] = [
-  "alibabaCloud",
+export type ServiceProviderGroupId = "cloud" | "local" | "moreCloud" | "custom";
+
+export interface ServiceProviderGroup {
+  readonly id: ServiceProviderGroupId;
+  readonly providers: readonly ServiceProvider[];
+}
+
+const CLOUD_SERVICE_PROVIDERS: readonly ServiceProvider[] = [
+  "openAIRealtime",
   "googleGeminiLive",
+  "xAIRealtime",
+  "azureOpenAIRealtime",
+];
+
+const MORE_CLOUD_SERVICE_PROVIDERS: readonly ServiceProvider[] = [
+  "alibabaCloud",
   "volcanoEngine",
   "tencentCloud",
   "baiduTranslate",
-  "openAIRealtime",
-  "azureOpenAIRealtime",
-  "xAIRealtime",
-  "appleSpeech",
-  "customDashScopeASR",
-  "customOpenAIASR",
 ];
+
+const CUSTOM_SERVICE_PROVIDERS: readonly ServiceProvider[] = [
+  "customOpenAIASR",
+  "customDashScopeASR",
+];
+
+export const SERVICE_PROVIDERS: readonly ServiceProvider[] = [
+  ...CLOUD_SERVICE_PROVIDERS,
+  "appleSpeech",
+  ...MORE_CLOUD_SERVICE_PROVIDERS,
+  ...CUSTOM_SERVICE_PROVIDERS,
+];
+
+/** Present services in one international-first order across every UI language. */
+export function serviceProviderGroups(
+  options?: { includeAppleSpeech?: boolean },
+): readonly ServiceProviderGroup[] {
+  const local: ServiceProviderGroup[] = options?.includeAppleSpeech
+    ? [{ id: "local", providers: ["appleSpeech"] }]
+    : [];
+  return [
+    { id: "cloud", providers: CLOUD_SERVICE_PROVIDERS },
+    ...local,
+    { id: "moreCloud", providers: MORE_CLOUD_SERVICE_PROVIDERS },
+    { id: "custom", providers: CUSTOM_SERVICE_PROVIDERS },
+  ];
+}
 
 const PROVIDER_CAPABILITIES: Readonly<
   Record<ServiceProvider, ProviderCapabilities>

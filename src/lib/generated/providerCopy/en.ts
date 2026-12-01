@@ -42,5 +42,10 @@ export const PROVIDER_COPY = {
   "compatibleSetupBaiduHelp": "In Baidu AI Cloud, open Security authentication → API Key and create a key with Qianfan access. Paste it here and enter an enabled Qianfan model ID. Baidu speech-translation AppID/AppKey credentials cannot be used here.",
   "compatibleSetupVolcanoHelp": "Choose a project in Volcano Ark, create an API key and paste it here. Enter an enabled model or inference endpoint ID. The preset uses the ordinary Beijing API; Coding-plan or Doubao Speech keys are not substitutes.",
   "compatibleSetupOllamaHelp": "Install Ollama, download a local model and run it first. Enter its complete local model name here. The default local server needs no API key; you do not need to create an Ollama cloud key.",
+  "providerGroupCloud": "Cloud services",
+  "providerGroupLocal": "On-device",
+  "providerGroupMoreCloud": "More cloud services",
+  "providerGroupMoreCloudHelp": "These services connect to China mainland regional endpoints and usually require a China mainland account with real-name verification.",
+  "providerGroupCustom": "Custom recognition",
   "compatibleSetupLMStudioHelp": "Download and load a model in LM Studio, start the server on its Developer page and copy the model identifier here. No API key is needed by default. If server authentication is enabled, enter that server’s token."
 } as const;

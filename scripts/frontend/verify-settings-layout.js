@@ -218,9 +218,9 @@ export default async function verifySettingsLayout(page, baseUrl = "http://127.0
             const brand = document.querySelector(".settings-brand");
             if (brand.scrollWidth > brand.clientWidth + 1) issues.push("sidebar title overflow");
             if (document.querySelector(".services-hint, .settings-diagnostic-privacy")) issues.push("detached help footer");
-            for (const group of document.querySelectorAll(".credential-storage-help, .service-detail__name-help, .provider-picker__name-help, .service-stage__name-help")) {
+            for (const group of document.querySelectorAll(".credential-storage-help, .service-detail__name-help, .provider-picker__name-help, .provider-picker__group-heading, .service-stage__name-help")) {
               const context = group.firstElementChild, help = group.querySelector(".settings-help-control__button");
-              if (rect(group).width > 0 && rect(help).left - rect(context).right > 8) issues.push("detached contextual help");
+              if (help && rect(group).width > 0 && rect(help).left - rect(context).right > 8) issues.push("detached contextual help");
             }
             for (const dialog of document.querySelectorAll('[role="dialog"], [role="alertdialog"]')) {
               if (dialog.scrollWidth > dialog.clientWidth + 1 || rect(dialog).left < 0 || rect(dialog).right > innerWidth + 1) issues.push("dialog overflow");

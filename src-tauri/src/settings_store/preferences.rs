@@ -139,6 +139,17 @@ impl Default for Preferences {
 }
 
 impl Preferences {
+    pub(super) fn for_first_run(system_language: Option<&str>) -> Self {
+        Self {
+            target_language: crate::platform::language::effective_native_ui_language(
+                None,
+                system_language,
+            )
+            .default_target_language(),
+            ..Self::default()
+        }
+    }
+
     pub fn apply_windows_audio_source(&mut self, source: String) {
         if self.windows_audio_source != source {
             self.record_session_audio = false;

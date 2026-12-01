@@ -66,6 +66,28 @@ internal object InterfaceLanguage {
         return tags.indexOf(tag).coerceAtLeast(0)
     }
 
+    fun effectiveTagForLocale(locale: Locale?): String {
+        val index = indexOf(locale)
+        return if (index > 0) tags[index] else "en"
+    }
+
+    fun defaultTargetLanguageForLocale(locale: Locale?): String = when (effectiveTagForLocale(locale)) {
+        "zh-Hans" -> "zh"
+        "zh-Hant" -> "zh_tw"
+        "ja" -> "ja"
+        "de" -> "de"
+        "ko" -> "ko"
+        "fr" -> "fr"
+        "th" -> "th"
+        "ru" -> "ru"
+        else -> "en"
+    }
+
+    fun defaultTargetLanguage(context: Context): String {
+        val resolved = context(context).resources.configuration.locales
+        return defaultTargetLanguageForLocale(if (resolved.isEmpty) Locale.getDefault() else resolved[0])
+    }
+
     /** Window/service resources can diverge from activity locales on every API level. */
     fun context(context: Context): Context {
         val applicationLocales = if (Build.VERSION.SDK_INT >= 33)

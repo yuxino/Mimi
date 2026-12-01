@@ -95,6 +95,24 @@ enum class ServiceProvider(
     }
 }
 
+internal data class ServiceProviderGroup(val id: String, val providers: List<ServiceProvider>)
+
+internal val DEFAULT_SERVICE_PROVIDER: ServiceProvider = ServiceProvider.OPENAI
+
+internal val SERVICE_PROVIDER_GROUPS: List<ServiceProviderGroup> = listOf(
+    ServiceProviderGroup(
+        "cloud",
+        listOf(ServiceProvider.OPENAI, ServiceProvider.GEMINI, ServiceProvider.XAI, ServiceProvider.AZURE),
+    ),
+    ServiceProviderGroup(
+        "moreCloud",
+        listOf(ServiceProvider.DASHSCOPE, ServiceProvider.VOLCANO, ServiceProvider.TENCENT, ServiceProvider.BAIDU),
+    ),
+)
+
+internal val ORDERED_SERVICE_PROVIDERS: List<ServiceProvider> =
+    SERVICE_PROVIDER_GROUPS.flatMap { it.providers }
+
 private fun JSONObject.strings(key: String): List<String> = getJSONArray(key).let { values ->
     (0 until values.length()).map(values::getString)
 }

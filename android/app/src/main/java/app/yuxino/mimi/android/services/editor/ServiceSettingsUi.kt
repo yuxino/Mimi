@@ -11,6 +11,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import app.yuxino.mimi.android.R
 import app.yuxino.mimi.android.capture.MimiService
+import app.yuxino.mimi.android.provider.SERVICE_PROVIDER_GROUPS
 import app.yuxino.mimi.android.provider.ServiceProvider
 import app.yuxino.mimi.android.services.presentation.serviceProviderIcon
 import app.yuxino.mimi.android.services.profiles.ServiceProfile
@@ -196,28 +197,51 @@ internal object ServiceSettingsUi {
     }
 
     private fun addProviderPicker(activity: AppCompatActivity, container: LinearLayout, onChoose: (() -> Unit)? = null) {
-        for (provider in ServiceProvider.entries) {
-            val choice = LinearLayout(activity).apply {
-                tag = "add-${provider.id}"; gravity = Gravity.CENTER_VERTICAL; minimumHeight = dp(activity, 72)
-                isClickable = true; isFocusable = true; isEnabled = !MimiService.isSessionBusy
-                val typed = android.util.TypedValue()
-                activity.theme.resolveAttribute(android.R.attr.selectableItemBackground, typed, true)
-                setBackgroundResource(typed.resourceId)
-                contentDescription = speechProviderName(activity, provider)
+        SERVICE_PROVIDER_GROUPS.forEachIndexed { index, group ->
+            val headingView: View = if (group.id == "moreCloud") {
+                HelpUi.heading(
+                    activity,
+                    activity.getString(R.string.provider_group_more_cloud),
+                    activity.getString(R.string.provider_group_more_cloud_help),
+                    14f,
+                    "provider-group-more-cloud-help",
+                ).also { row ->
+                    ((row as? android.view.ViewGroup)?.getChildAt(0) as? TextView)
+                        ?.setTextColor(ContextCompat.getColor(activity, R.color.mimi_muted))
+                }
+            } else {
+                label(activity, activity.getString(R.string.provider_group_cloud), 14f, true)
             }
-            choice.addView(mark(activity, provider).apply { setPadding(dp(activity, 4), dp(activity, 4), dp(activity, 4), dp(activity, 4)) },
-                LinearLayout.LayoutParams(dp(activity, 40), dp(activity, 40)).apply { marginEnd = dp(activity, 12) })
-            choice.addView(label(activity, speechProviderName(activity, provider), 16f), LinearLayout.LayoutParams(0, -2, 1f))
-            choice.addView(android.widget.ImageView(activity).apply {
-                setImageResource(R.drawable.ic_chevron); imageTintList = ContextCompat.getColorStateList(activity, R.color.mimi_muted)
-                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-            }, LinearLayout.LayoutParams(dp(activity, 20), dp(activity, 20)))
-            choice.setOnClickListener {
-                if (MimiService.isSessionBusy) return@setOnClickListener
-                onChoose?.invoke()
-                activity.startActivity(Intent(activity, ServiceSettingsActivity::class.java).putExtra("provider", provider.id))
+            container.addView(
+                headingView,
+                LinearLayout.LayoutParams(-1, -2).apply {
+                    topMargin = if (index == 0) 0 else dp(activity, 16)
+                    bottomMargin = dp(activity, 4)
+                },
+            )
+            for (provider in group.providers) {
+                val choice = LinearLayout(activity).apply {
+                    tag = "add-${provider.id}"; gravity = Gravity.CENTER_VERTICAL; minimumHeight = dp(activity, 72)
+                    isClickable = true; isFocusable = true; isEnabled = !MimiService.isSessionBusy
+                    val typed = android.util.TypedValue()
+                    activity.theme.resolveAttribute(android.R.attr.selectableItemBackground, typed, true)
+                    setBackgroundResource(typed.resourceId)
+                    contentDescription = speechProviderName(activity, provider)
+                }
+                choice.addView(mark(activity, provider).apply { setPadding(dp(activity, 4), dp(activity, 4), dp(activity, 4), dp(activity, 4)) },
+                    LinearLayout.LayoutParams(dp(activity, 40), dp(activity, 40)).apply { marginEnd = dp(activity, 12) })
+                choice.addView(label(activity, speechProviderName(activity, provider), 16f), LinearLayout.LayoutParams(0, -2, 1f))
+                choice.addView(android.widget.ImageView(activity).apply {
+                    setImageResource(R.drawable.ic_chevron); imageTintList = ContextCompat.getColorStateList(activity, R.color.mimi_muted)
+                    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                }, LinearLayout.LayoutParams(dp(activity, 20), dp(activity, 20)))
+                choice.setOnClickListener {
+                    if (MimiService.isSessionBusy) return@setOnClickListener
+                    onChoose?.invoke()
+                    activity.startActivity(Intent(activity, ServiceSettingsActivity::class.java).putExtra("provider", provider.id))
+                }
+                container.addView(choice, LinearLayout.LayoutParams(-1, -2))
             }
-            container.addView(choice, LinearLayout.LayoutParams(-1, -2))
         }
     }
 

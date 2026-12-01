@@ -46,5 +46,8 @@
     <string name="translation_setup_baidu_help">Dans Baidu AI Cloud, ouvrez Authentification de sécurité → API Key et créez une clé donnant accès à Qianfan. Collez-la ici et saisissez un modèle Qianfan activé. Les identifiants AppID/AppKey de traduction vocale Baidu ne conviennent pas.</string>
     <string name="translation_setup_volcano_help">Choisissez un projet dans Volcano Ark, créez une clé API et collez-la ici. Saisissez un modèle ou un point d’inférence activé. Le préréglage utilise l’API ordinaire de Pékin ; les clés Coding ou Doubao Speech ne conviennent pas.</string>
     <string name="translation_setup_ollama_help">Installez Ollama, téléchargez un modèle local et lancez-le d’abord. Saisissez son nom local complet ici. Le serveur local par défaut ne nécessite aucune clé API ; inutile de créer une clé cloud Ollama.</string>
+    <string name="provider_group_cloud">Services cloud</string>
+    <string name="provider_group_more_cloud">Autres services cloud</string>
+    <string name="provider_group_more_cloud_help">Ces services utilisent des points de terminaison en Chine continentale et nécessitent généralement un compte local avec vérification d’identité.</string>
     <string name="translation_setup_lmstudio_help">Téléchargez et chargez un modèle dans LM Studio, démarrez le serveur dans Developer et copiez son identifiant ici. Aucune clé API n’est nécessaire par défaut. Si l’authentification du serveur est activée, saisissez son jeton.</string>
 </resources>

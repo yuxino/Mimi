@@ -880,3 +880,60 @@ fn explicit_ui_fixture_rejects_symlinks_and_shared_directories() {
     assert!(SettingsStore::load_ui_test_preferences(directory.clone()).is_err());
     std::fs::remove_dir_all(directory).unwrap();
 }
+
+#[test]
+fn fresh_install_derives_default_target_language_from_system_locale_without_overwriting_saved() {
+    for (system_locale, expected) in [
+        (Some("en-US"), TargetLanguage::English),
+        (Some("ja-JP"), TargetLanguage::Japanese),
+        (Some("zh-Hant-TW"), TargetLanguage::TraditionalChinese),
+        (Some("zh-HK"), TargetLanguage::TraditionalChinese),
+        (Some("zh-CN"), TargetLanguage::SimplifiedChinese),
+        (Some("de-DE"), TargetLanguage::German),
+        (Some("fr-FR"), TargetLanguage::French),
+        (Some("ko-KR"), TargetLanguage::Korean),
+        (Some("th-TH"), TargetLanguage::Thai),
+        (Some("ru-RU"), TargetLanguage::Russian),
+        (Some("es-ES"), TargetLanguage::English),
+        (None, TargetLanguage::English),
+    ] {
+        let directory = tempfile::tempdir().unwrap();
+        let fake = FakeSecretStore::default();
+        let store = SettingsStore::load_with_secret_and_system_language(
+            directory.path().to_path_buf(),
+            false,
+            Box::new(fake),
+            PROFILE_KEYCHAIN_SERVICE,
+            system_locale.map(str::to_owned),
+        );
+        assert_eq!(
+            store.preferences().target_language,
+            expected,
+            "locale={system_locale:?}"
+        );
+    }
+
+    // An existing installation's saved preferences must never be overridden by OS locale.
+    let directory = tempfile::tempdir().unwrap();
+    let saved = Preferences {
+        target_language: TargetLanguage::SimplifiedChinese,
+        ..Preferences::default()
+    };
+    std::fs::write(
+        directory.path().join("preferences.json"),
+        serde_json::to_vec_pretty(&saved).unwrap(),
+    )
+    .unwrap();
+    let fake = FakeSecretStore::default();
+    let store = SettingsStore::load_with_secret_and_system_language(
+        directory.path().to_path_buf(),
+        false,
+        Box::new(fake),
+        PROFILE_KEYCHAIN_SERVICE,
+        Some("en-US".to_owned()),
+    );
+    assert_eq!(
+        store.preferences().target_language,
+        TargetLanguage::SimplifiedChinese
+    );
+}

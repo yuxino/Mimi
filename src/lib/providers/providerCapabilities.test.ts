@@ -14,12 +14,14 @@ import {
   activeServiceProfile,
   capabilitiesForProfile,
   credentialStateForTarget,
+  serviceProviderGroups,
   sourceLanguagesForSettings,
   subtitlePreferencesChanged,
   targetLanguageAfterSourceSwitch,
   targetLanguagesForSettings,
   translationModesForSettings,
 } from "./providerCapabilities";
+import { OPENAI_COMPATIBLE_PRESETS } from "../generated/providerCopy";
 
 it("treats no selected profile as setup required and preserves genuine storage failures", () => {
   expect(credentialStateForTarget(undefined, "zh")).toBe("missing");
@@ -177,18 +179,33 @@ describe("provider capabilities", () => {
   it("lists every provider exactly once with custom recognition protocols after built-in services", () => {
     expect(new Set(SERVICE_PROVIDERS).size).toBe(11);
     expect(SERVICE_PROVIDERS).toEqual([
-      "alibabaCloud",
+      "openAIRealtime",
       "googleGeminiLive",
+      "xAIRealtime",
+      "azureOpenAIRealtime",
+      "appleSpeech",
+      "alibabaCloud",
       "volcanoEngine",
       "tencentCloud",
       "baiduTranslate",
-      "openAIRealtime",
-      "azureOpenAIRealtime",
-      "xAIRealtime",
-      "appleSpeech",
-      "customDashScopeASR",
       "customOpenAIASR",
+      "customDashScopeASR",
     ]);
+  });
+
+  it("groups speech services in one international-first order across every UI language", () => {
+    const withApple = serviceProviderGroups({ includeAppleSpeech: true });
+    expect(withApple.map(group => group.id)).toEqual(["cloud", "local", "moreCloud", "custom"]);
+    expect(withApple.flatMap(group => group.providers)).toEqual(SERVICE_PROVIDERS);
+
+    const withoutApple = serviceProviderGroups({ includeAppleSpeech: false });
+    expect(withoutApple.map(group => group.id)).toEqual(["cloud", "moreCloud", "custom"]);
+    expect(withoutApple.flatMap(group => group.providers)).not.toContain("appleSpeech");
+  });
+
+  it("orders OpenAI-compatible text presets international-first", () => {
+    const ids = OPENAI_COMPATIBLE_PRESETS.map(preset => preset.id);
+    expect(ids.slice(0, 6)).toEqual(["openai", "gemini", "openrouter", "deepseek", "ollama", "lmStudio"]);
   });
 
   it("uses automatic recognition only where the official protocol supports it", () => {

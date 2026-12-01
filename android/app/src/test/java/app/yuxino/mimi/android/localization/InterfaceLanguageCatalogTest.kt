@@ -80,4 +80,24 @@ class InterfaceLanguageCatalogTest {
             assertEquals("ru", InterfaceLanguage.tags[InterfaceLanguage.indexOf(Locale.forLanguageTag(it))])
         }
     }
+
+    @Test fun defaultTargetLanguageMatchesResolvedInterfaceLocale() {
+        mapOf(
+            "en-US" to "en",
+            "ja-JP" to "ja",
+            "zh-CN" to "zh",
+            "zh-Hans" to "zh",
+            "zh-TW" to "zh_tw",
+            "zh-HK" to "zh_tw",
+            "de-DE" to "de",
+            "ko-KR" to "ko",
+            "fr-FR" to "fr",
+            "th-TH" to "th",
+            "ru-RU" to "ru",
+            "es-ES" to "en",
+        ).forEach { (tag, expected) ->
+            assertEquals(tag, expected, InterfaceLanguage.defaultTargetLanguageForLocale(Locale.forLanguageTag(tag)))
+        }
+        assertEquals("en", InterfaceLanguage.defaultTargetLanguageForLocale(null))
+    }
 }

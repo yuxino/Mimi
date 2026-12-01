@@ -1265,10 +1265,31 @@
   line-height: 1.5;
 }
 .provider-picker[data-initial-setup="true"] .provider-picker__heading {
-  margin-bottom: 8px;
+  margin-bottom: 16px;
 }
 .provider-picker[data-initial-setup="true"] .provider-picker__heading h2 {
   font-size: 20px;
+}
+.provider-picker__groups {
+  display: grid;
+  gap: 20px;
+}
+.provider-picker__group {
+  display: grid;
+  gap: 6px;
+}
+.provider-picker__group-heading {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.provider-picker__group-heading h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--settings-text-muted);
 }
 .provider-picker__options {
   display: grid;

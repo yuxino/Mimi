@@ -258,6 +258,22 @@ impl SettingsStore {
         secret: Box<dyn SecretStore>,
         profile_keychain_service: &'static str,
     ) -> Self {
+        Self::load_with_secret_and_system_language(
+            app_config_dir,
+            is_ui_test,
+            secret,
+            profile_keychain_service,
+            crate::platform::language::system_language_code(),
+        )
+    }
+
+    pub(super) fn load_with_secret_and_system_language(
+        app_config_dir: PathBuf,
+        is_ui_test: bool,
+        secret: Box<dyn SecretStore>,
+        profile_keychain_service: &'static str,
+        system_language: Option<String>,
+    ) -> Self {
         if is_ui_test {
             // UI fixtures never inspect the user's preferences, catalog or keychain.
             let store = Self::in_memory_with_scope(secret, true, profile_keychain_service);
@@ -265,10 +281,18 @@ impl SettingsStore {
             return store;
         }
         let prefs_path = app_config_dir.join("preferences.json");
+        let catalog_path = app_config_dir.join(PROFILE_CATALOG_FILE);
+        let fresh_install = !prefs_path.is_file() && !catalog_path.is_file();
         let prefs = std::fs::read_to_string(&prefs_path)
             .ok()
             .and_then(|text| serde_json::from_str::<Preferences>(&text).ok())
-            .unwrap_or_default();
+            .unwrap_or_else(|| {
+                if fresh_install {
+                    Preferences::for_first_run(system_language.as_deref())
+                } else {
+                    Preferences::default()
+                }
+            });
         let font_size = normalize_font_size(prefs.font_size);
         let prefs = Preferences {
             font_size,
@@ -280,7 +304,6 @@ impl SettingsStore {
             ..prefs
         };
 
-        let catalog_path = app_config_dir.join(PROFILE_CATALOG_FILE);
         let (catalog, catalog_write_blocked, should_create_catalog) =
             match std::fs::read_to_string(&catalog_path) {
                 Ok(text) => match serde_json::from_str::<ProfileCatalog>(&text)

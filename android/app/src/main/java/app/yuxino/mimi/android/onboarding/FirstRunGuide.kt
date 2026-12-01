@@ -12,6 +12,8 @@ import androidx.core.content.ContextCompat
 import app.yuxino.mimi.android.R
 import app.yuxino.mimi.android.capture.CaptureInput
 import app.yuxino.mimi.android.capture.MimiService
+import app.yuxino.mimi.android.provider.DEFAULT_SERVICE_PROVIDER
+import app.yuxino.mimi.android.provider.ORDERED_SERVICE_PROVIDERS
 import app.yuxino.mimi.android.provider.ServiceProvider
 import app.yuxino.mimi.android.services.editor.ServiceSettingsActivity
 import app.yuxino.mimi.android.services.editor.ServiceSettingsUi
@@ -27,7 +29,9 @@ import com.google.android.material.button.MaterialButton
 internal class FirstRunGuide(private val activity: AppCompatActivity, private val start: () -> Unit) {
     private var dialog: BottomSheetDialog? = null
     var step = 0
-    private var selected = ServiceProvider.fromId(runCatching { SettingsStore.provider(activity) }.getOrDefault("dashscope"))
+    private var selected = ServiceProvider.fromId(
+        runCatching { SettingsStore.provider(activity) }.getOrElse { DEFAULT_SERVICE_PROVIDER.id },
+    )
     var profileId: String? = null
         private set
     val providerId get() = selected.id
@@ -52,7 +56,9 @@ internal class FirstRunGuide(private val activity: AppCompatActivity, private va
         if (showing) dialog?.dismiss()
         step = page.coerceIn(0, 4)
         prefs.edit().putBoolean("seen", true).apply()
-        selected = ServiceProvider.fromId(providerId ?: runCatching { SettingsStore.provider(activity) }.getOrDefault("dashscope"))
+        selected = ServiceProvider.fromId(
+            providerId ?: runCatching { SettingsStore.provider(activity) }.getOrElse { DEFAULT_SERVICE_PROVIDER.id },
+        )
         profileId = runCatching {
             SettingsStore.profiles(activity).firstOrNull { it.id == (savedProfileId ?: SettingsStore.activeProfileId(activity)) }
                 ?.takeIf { providerId == null || it.provider == selected }?.id
@@ -137,13 +143,13 @@ internal class FirstRunGuide(private val activity: AppCompatActivity, private va
                 body.addView(android.widget.Spinner(activity).apply {
                     tag = "guide-provider"
                     adapter = android.widget.ArrayAdapter(activity, R.layout.guide_spinner_item,
-                        profiles.map { it.name } + ServiceProvider.entries.map { activity.getString(R.string.guide_add_provider, providerTitle(activity, it)) }).apply { setDropDownViewResource(R.layout.mimi_spinner_dropdown) }
-                    setSelection(profiles.indexOfFirst { it.id == profileId }.takeIf { it >= 0 } ?: (profiles.size + ServiceProvider.entries.indexOf(selected)))
+                        profiles.map { it.name } + ORDERED_SERVICE_PROVIDERS.map { activity.getString(R.string.guide_add_provider, providerTitle(activity, it)) }).apply { setDropDownViewResource(R.layout.mimi_spinner_dropdown) }
+                    setSelection(profiles.indexOfFirst { it.id == profileId }.takeIf { it >= 0 } ?: (profiles.size + ORDERED_SERVICE_PROVIDERS.indexOf(selected).coerceAtLeast(0)))
                     onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
                         override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
                         override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: android.view.View?, position: Int, id: Long) {
                             val profile = profiles.getOrNull(position)
-                            val next = profile?.provider ?: ServiceProvider.entries[position - profiles.size]
+                            val next = profile?.provider ?: ORDERED_SERVICE_PROVIDERS[position - profiles.size]
                             if (next != selected || profileId != profile?.id) {
                                 selected = next; profileId = profile?.id; render()
                             }
