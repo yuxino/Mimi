@@ -98,6 +98,8 @@ macOS 和 Windows build 20348+ 可通过应用选择器，选择要翻译的应�
 macOS 使用 ⌘⇧B，Windows/Linux X11 使用 Ctrl+Shift+B 快速切换，不会中断翻译。Wayland 请在系统设置中为 `mimi --cycle-subtitle-display` 绑定快捷键。
 双语模式成对显示已确认的原文与译文，等待翻译时先预览识别到的原文。
 
+锁定或解锁字幕浮窗位置时，macOS 使用 ⌘⇧L，Windows/Linux X11 使用 Ctrl+Shift+L。Wayland 请在系统设置中为 `mimi --toggle-lock` 绑定快捷键。
+
 开启「更早显示字幕」时，浮窗会显示仍可能修改的草稿；关闭后等待确认结果，
 连续讲话可能需要等更久。这个显示选项不会把草稿变成已保存的历史。
 

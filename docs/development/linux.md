@@ -44,7 +44,8 @@ not establish GNOME/wlroots placement, always-on-top or all-workspace support.
 ## Keyboard shortcuts
 
 On X11, Mimi registers Ctrl+Shift+Space (start/stop), Ctrl+Shift+M (Immersive
-Mode), and Ctrl+Shift+B (subtitle display). On Wayland, assign commands in
+Mode), Ctrl+Shift+L (lock or unlock the subtitle overlay position), and
+Ctrl+Shift+B (subtitle display). On Wayland, assign commands in
 your desktop's keyboard settings. Mimi does not install desktop bindings or
 claim that an XWayland key grab is a working Wayland shortcut.
 
@@ -54,6 +55,7 @@ For a `.deb` installation:
 | --- | --- |
 | Start or stop subtitles | `mimi --toggle-session` |
 | Toggle Immersive Mode | `mimi --toggle-immersive` |
+| Lock or unlock the subtitle overlay position | `mimi --toggle-lock` |
 | Cycle translation, bilingual, and original subtitles | `mimi --cycle-subtitle-display` |
 
 On GNOME, open Settings → Keyboard → View and Customize Shortcuts → Custom
