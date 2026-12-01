@@ -2,8 +2,10 @@
 """Regression checks for issue-template types, labels, and platform mapping."""
 
 import importlib.util
+import json
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import yaml
 
@@ -88,6 +90,43 @@ class PlatformLabelTest(unittest.TestCase):
             MODULE.platform_label_changes({"bug", "platform: Windows"}, "platform: Windows"),
             (set(), set()),
         )
+
+    def test_apply_adds_and_replaces_labels_through_the_issue_api(self):
+        issue = {
+            "body": "### 平台 / Platform\n\nAndroid\n",
+            "labels": [{"name": "bug"}, {"name": "platform: macOS"}],
+        }
+        calls = []
+
+        def fake_api(method, path, payload=None):
+            calls.append((method, path, payload))
+            if method == "GET":
+                return json.dumps(issue)
+            return ""
+
+        with patch.object(MODULE, "_api", fake_api):
+            add, remove = MODULE.apply_platform_label("yuxino/Mimi", "427")
+        self.assertEqual(add, {"platform: Android"})
+        self.assertEqual(remove, {"platform: macOS"})
+        self.assertEqual(calls[0][0], "GET")
+        self.assertEqual(calls[1], (
+            "DELETE",
+            "repos/yuxino/Mimi/issues/427/labels/platform%3A%20macOS",
+            None,
+        ))
+        self.assertEqual(calls[2], (
+            "POST",
+            "repos/yuxino/Mimi/issues/427/labels",
+            {"labels": ["platform: Android"]},
+        ))
+
+    def test_apply_skips_pull_requests_and_feature_requests(self):
+        with patch.object(MODULE, "_api", return_value=json.dumps({"pull_request": {}, "labels": []})):
+            self.assertEqual(MODULE.apply_platform_label("yuxino/Mimi", "1"), (set(), set()))
+        feature = json.dumps({"body": "### 使用场景 / Use case\n\n翻译\n", "labels": [{"name": "enhancement"}]})
+        with patch.object(MODULE, "_api", return_value=feature) as api:
+            self.assertEqual(MODULE.apply_platform_label("yuxino/Mimi", "313"), (set(), set()))
+        api.assert_called_once()
 
 
 if __name__ == "__main__":
