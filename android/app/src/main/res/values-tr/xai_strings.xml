@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="xai_mode">Konuşma ve çeviri</string>
+    <string name="xai_asr_mt">Akış tanıma + metin çevirisi</string>
+    <string name="xai_voice">Grok Voice</string>
+    <string name="xai_help">Akış tanıma aşağıdaki herhangi bir metin çeviri hizmetini kullanabilir. Grok Voice konuşmadaki duraklamalardan sonra çeviri yapar.</string>
+    <string name="xai_check_speech">Tanımayı kontrol et</string>
+    <string name="translation_xai">xAI Grok</string>
+    <string name="translation_help_xai">Bir Grok metin modeli seçin ve kendi xAI API anahtarını girin. Desteklenen herhangi bir tanıma hizmetiyle kullanabilirsiniz.</string>
+    <string name="translation_help_xai_original">Bir metin çeviri hizmetini çağırmadan tanınan konuşmayı gösterir.</string>
+    <string name="translation_xai_original">xAI (yalnızca orijinal)</string>
+</resources>

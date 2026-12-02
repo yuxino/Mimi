@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Mimi</string>
+    <string name="start_capture">Iniciar legendas</string>
+    <string name="stop_capture">Parar legendas</string>
+    <string name="need_overlay_permission">Permita Sobrepor a outros apps nas configurações do sistema.</string>
+    <string name="need_audio_permission">O Android exige permissão de gravação de áudio para capturar a reprodução dos apps.</string>
+    <string name="capture_failed">Sessão de legendas interrompida. Verifique as permissões, as configurações do serviço e a rede e tente novamente.</string>
+    <string name="service_authentication_failed">Falha na autenticação do serviço. Verifique as credenciais atuais e as permissões de acesso nas Configurações e inicie as legendas novamente.</string>
+    <string name="openai_realtime_session_expired">A sessão OpenAI Realtime expirou.</string>
+    <string name="openai_realtime_permission_denied">A OpenAI negou o acesso. Verifique as permissões do projeto e a região.</string>
+    <string name="openai_realtime_quota_exhausted">A cota ou o saldo de créditos da OpenAI acabou. Verifique o faturamento e o uso.</string>
+    <string name="openai_realtime_rate_limited">A OpenAI limitou as solicitações. Aguarde e verifique os limites de uso.</string>
+    <string name="openai_realtime_model_unavailable">O modelo ou endpoint solicitado da OpenAI não está disponível.</string>
+    <string name="openai_realtime_invalid_request">A OpenAI rejeitou os parâmetros da sessão.</string>
+    <string name="openai_realtime_service_error">A OpenAI relatou um erro de serviço. Tente novamente em breve.</string>
+    <string name="need_api_key">Adicione primeiro uma chave de API nas Configurações.</string>
+    <string name="notification_channel">Serviço de legendas</string>
+    <string name="notification_title">Legendas ativadas</string>
+    <string name="notification_text">Capturando áudio de outros apps</string>
+    <string name="start_action">Iniciar</string>
+    <string name="stop_action">Parar</string>
+    <string name="overlay_exit_immersive">Sair das legendas imersivas</string>
+    <string name="overlay_adjust">Ajustar legendas</string>
+    <string name="lang_auto">Detecção automática</string>
+    <string name="lang_zh">中文</string>
+    <string name="lang_en">English</string>
+    <string name="lang_ja">日本語</string>
+    <string name="lang_ko">한국어</string>
+    <string name="tencent_configuration_rejected">A Tencent Cloud rejeitou a configuração da sessão. Verifique o AppID e os idiomas selecionados.</string>
+    <string name="tencent_service_activation_required">Ative a tradução de fala em tempo real no console do Tencent Cloud ASR.</string>
+    <string name="tencent_quota_exhausted">A cota da Tencent Cloud acabou ou há pagamento pendente. Verifique pacotes, saldo e status de faturamento no console.</string>
+    <string name="tencent_capacity_exceeded">As sessões simultâneas da Tencent Cloud atingiram o limite. Feche outras sessões e tente novamente ou ajuste sua cota de concorrência no console.</string>
+    <string name="tencent_provider_rejected">A Tencent Cloud rejeitou a sessão. Verifique o status do serviço no console e tente novamente.</string>
+    <string name="lang_shanghainese">Xangainês</string>
+    <string name="lang_chinese_english">Chinês e inglês (misto)</string>
+    <string name="help_description">Ajuda: %1$s</string>
+    <string name="settings_height">Altura da janela</string>
+    <string name="settings_alignment">Alinhamento das legendas</string>
+    <string name="settings_align_left">Esquerda</string>
+    <string name="settings_align_center">Centro</string>
+    <string name="settings_align_right">Direita</string>
+    <string name="settings_dividers">Divisores de frases</string>
+    <string name="settings_dividers_help">Linhas sutis entre frases, ocultas no Modo imersivo.</string>
+    <string name="settings_timestamps">Mostrar horário</string>
+    <string name="settings_timestamps_help">Mostra o horário local de confirmação (HH:mm:ss) ao lado das legendas confirmadas. Não é o início exato da fala. Também se aplica no Modo imersivo.</string>
+</resources>

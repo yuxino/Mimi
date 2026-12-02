@@ -174,7 +174,8 @@ export interface NetworkProxyConfig {
   url: string | null;
 }
 
-export type UiLanguage = "system" | "zh" | "zh-TW" | "en" | "ja" | "de" | "fr" | "ko" | "th" | "ru";
+export type UiLanguage = "system" | "zh" | "zh-TW" | "en" | "ja" | "de" | "fr" | "ko" | "th" | "ru"
+  | "es" | "pt-BR" | "it" | "vi" | "id" | "tr" | "pl" | "nl" | "uk";
 export type AudioSource = "system" | "microphone";
 export type AudioInput = AudioSource | "both";
 export type SystemAudioTarget = { kind: "system" } | { kind: "application"; id: string; name: string };
@@ -528,16 +529,44 @@ function languageNamesForCodes<Code extends LanguageDisplayCode>(
 
 export function sourceLanguageDisplayName(language: SourceLanguage, locale = languageDisplayLocale()): string {
   return language === "auto"
-    ? { "zh-TW": "自動辨識", zh: "自动识别", en: "Auto Detect", ja: "自動認識", de: "Automatisch", fr: "Détection auto", ko: "자동 감지", th: "ตรวจจับอัตโนมัติ", ru: "Автоопределение" }[locale]
+    ? {
+      "zh-TW": "自動辨識", zh: "自动识别", en: "Auto Detect", ja: "自動認識",
+      de: "Automatisch", fr: "Détection auto", ko: "자동 감지", th: "ตรวจจับอัตโนมัติ", ru: "Автоопределение",
+      es: "Detección automática", "pt-BR": "Detecção automática", it: "Rilevamento automatico",
+      vi: "Tự động nhận diện", id: "Deteksi otomatis", tr: "Otomatik algıla",
+      pl: "Wykryj automatycznie", nl: "Automatisch detecteren", uk: "Автовизначення",
+    }[locale]
     : languageDisplayNames(locale)[language];
 }
 
 export function targetLanguageDisplayName(language: TargetLanguage, locale = languageDisplayLocale()): string {
   if (language === "original") {
-    return { "zh-TW": "只顯示原文", zh: "只显示原文", en: "Original only", ja: "原文のみ", de: "Nur Original", fr: "Original uniquement", ko: "원문만", th: "แสดงต้นฉบับเท่านั้น", ru: "Только оригинал" }[locale];
+    return {
+      "zh-TW": "只顯示原文", zh: "只显示原文", en: "Original only", ja: "原文のみ",
+      de: "Nur Original", fr: "Original uniquement", ko: "원문만", th: "แสดงต้นฉบับเท่านั้น", ru: "Только оригинал",
+      es: "Solo original", "pt-BR": "Somente original", it: "Solo originale",
+      vi: "Chỉ nguyên bản", id: "Asli saja", tr: "Yalnızca orijinal",
+      pl: "Tylko oryginał", nl: "Alleen origineel", uk: "Лише оригінал",
+    }[locale];
   }
-  if (language === "zh") return { "zh-TW": "簡體中文", zh: "简体中文", en: "Simplified Chinese", ja: "簡体中国語", de: "Chinesisch (vereinfacht)", fr: "Chinois simplifié", ko: "중국어 간체", th: "จีนตัวย่อ", ru: "Китайский (упрощённый)" }[locale];
-  if (language === "tl") return { "zh-TW": "塔加洛語", zh: "塔加洛语", en: "Tagalog", ja: "タガログ語", de: "Tagalog", fr: "Tagalog", ko: "타갈로그어", th: "ตากาล็อก", ru: "Тагальский" }[locale];
+  if (language === "zh") {
+    return {
+      "zh-TW": "簡體中文", zh: "简体中文", en: "Simplified Chinese", ja: "簡体中国語",
+      de: "Chinesisch (vereinfacht)", fr: "Chinois simplifié", ko: "중국어 간체", th: "จีนตัวย่อ", ru: "Китайский (упрощённый)",
+      es: "Chino simplificado", "pt-BR": "Chinês simplificado", it: "Cinese semplificato",
+      vi: "Tiếng Trung giản thể", id: "Bahasa Tionghoa Sederhana", tr: "Basitleştirilmiş Çince",
+      pl: "Chiński uproszczony", nl: "Vereenvoudigd Chinees", uk: "Китайська (спрощена)",
+    }[locale];
+  }
+  if (language === "tl") {
+    return {
+      "zh-TW": "塔加洛語", zh: "塔加洛语", en: "Tagalog", ja: "タガログ語",
+      de: "Tagalog", fr: "Tagalog", ko: "타갈로그어", th: "ตากาล็อก", ru: "Тагальский",
+      es: "Tagalo", "pt-BR": "Tagalo", it: "Tagalog",
+      vi: "Tiếng Tagalog", id: "Tagalog", tr: "Tagalogca",
+      pl: "Tagalski", nl: "Tagalog", uk: "Тагальська",
+    }[locale];
+  }
   return languageDisplayNames(locale)[language];
 }
 
@@ -578,7 +607,9 @@ const DETECTED_LANGUAGE_DISPLAY_NAMES: Record<string, string> = {
   fr: "Français",
   es: "Español",
   pt: "Português",
+  "pt-br": "Português (Brasil)",
   it: "Italiano",
+  nl: "Nederlands",
   ru: "Русский",
   ar: "العربية",
   hi: "हिन्दी",

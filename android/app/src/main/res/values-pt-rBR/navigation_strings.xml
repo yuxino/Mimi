@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="navigation_captions">Legendas</string>
+    <string name="navigation_services">Serviços</string>
+    <string name="navigation_more">Mais</string>
+    <string name="overlay_listening_empty">Ouvindo — as traduções aparecerão aqui</string>
+    <string name="caption_style_controls">Estilo das legendas</string>
+</resources>

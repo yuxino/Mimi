@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="runtime_connecting">Łączenie…</string>
+    <string name="runtime_rate_retry">Ograniczono tempo tłumaczenia · oczekiwanie na ponowienie</string>
+    <string name="runtime_rate_wait">Ograniczono tempo tłumaczenia · oczekiwanie na nową mowę</string>
+    <string name="runtime_unavailable_retry">Tłumaczenie niedostępne · oczekiwanie na ponowienie</string>
+    <string name="runtime_unavailable_wait">Tłumaczenie niedostępne · oczekiwanie na nową mowę</string>
+    <string name="runtime_translation_delayed">Opóźnienie tłumaczenia · nasłuchiwanie trwa</string>
+</resources>

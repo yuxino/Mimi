@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="brand_description">Ícone da personagem Mimi</string>
+    <string name="home_title">Legendas ao vivo</string>
+    <string name="home_description">Exibe legendas para o áudio reproduzido em outros apps. Alguns apps restringem a captura de áudio.</string>
+    <string name="home_source">Idioma falado</string>
+    <string name="home_target">Traduzir para</string>
+    <string name="home_service">Serviço de tradução</string>
+    <string name="home_setup_action">Configurar serviço de tradução</string>
+    <string name="home_setup_status">Primeira vez aqui</string>
+    <string name="home_setup_hint">Escolha um serviço e adicione suas próprias credenciais.</string>
+    <string name="home_ready_status">Pronto para iniciar</string>
+    <string name="home_ready_hint">As legendas aparecerão sobre outros apps após iniciar.</string>
+    <string name="home_overlay_hint">Em seguida, permita sobreposições nas configurações do sistema.</string>
+    <string name="home_starting_status">Aguardando permissão</string>
+    <string name="preview_label">Prévia das legendas</string>
+    <string name="preview_example">Conteúdo de exemplo</string>
+    <string name="preview_source">Esta é uma legenda de exemplo.</string>
+    <string name="preview_zh">这是一条示例字幕。</string>
+    <string name="preview_en">This is a sample subtitle.</string>
+    <string name="preview_ja">字幕の表示例です。</string>
+    <string name="language_source_title">Qual idioma está sendo falado?</string>
+    <string name="language_target_title">Em qual idioma você deseja as legendas?</string>
+    <string name="language_sheet_hint">Salvo automaticamente e usado na próxima vez que as legendas iniciarem.</string>
+    <string name="language_saved">Definido para %1$s</string>
+    <string name="language_saved_next_session">%1$s será usado na próxima sessão</string>
+    <string name="undo">Desfazer</string>
+    <string name="capture_audio_detected">Áudio de reprodução detectado</string>
+    <string name="capture_waiting">Aguardando áudio de reprodução</string>
+    <string name="capture_no_pcm">Nenhum quadro de áudio recebido ainda</string>
+    <string name="capture_silent">Nenhum som utilizável detectado</string>
+    <string name="capture_no_sound_hint">Nenhum som utilizável. Verifique a reprodução; o app de origem pode restringir a captura.</string>
+    <string name="capture_source_hint">Origem: reprodução do app. Detectar som não garante o reconhecimento de fala.</string>
+    <string name="copy_capture_diagnostics">Copiar diagnóstico de captura</string>
+    <string name="capture_diagnostics_copied">Copiado sem áudio, legendas nem credenciais</string>
+    <string name="capture_diagnostics_copy_failed">Não foi possível copiar o diagnóstico. Tente novamente.</string>
+</resources>

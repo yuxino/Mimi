@@ -894,7 +894,16 @@ fn fresh_install_derives_default_target_language_from_system_locale_without_over
         (Some("ko-KR"), TargetLanguage::Korean),
         (Some("th-TH"), TargetLanguage::Thai),
         (Some("ru-RU"), TargetLanguage::Russian),
-        (Some("es-ES"), TargetLanguage::English),
+        (Some("es-ES"), TargetLanguage::Spanish),
+        (Some("pt-BR"), TargetLanguage::Portuguese),
+        (Some("it-IT"), TargetLanguage::Italian),
+        (Some("vi-VN"), TargetLanguage::Vietnamese),
+        (Some("id-ID"), TargetLanguage::Indonesian),
+        (Some("tr-TR"), TargetLanguage::Turkish),
+        (Some("pl-PL"), TargetLanguage::Polish),
+        (Some("nl-NL"), TargetLanguage::Dutch),
+        (Some("uk-UA"), TargetLanguage::Ukrainian),
+        (Some("ar-SA"), TargetLanguage::English),
         (None, TargetLanguage::English),
     ] {
         let directory = tempfile::tempdir().unwrap();

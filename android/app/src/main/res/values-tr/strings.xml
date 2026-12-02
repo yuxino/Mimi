@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Mimi</string>
+    <string name="start_capture">Altyazıları başlat</string>
+    <string name="stop_capture">Altyazıları durdur</string>
+    <string name="need_overlay_permission">Sistem ayarlarından Diğer uygulamaların üzerinde gösterme iznini verin.</string>
+    <string name="need_audio_permission">Android, uygulama sesini yakalamak için ses kaydı izni gerektirir.</string>
+    <string name="capture_failed">Altyazı oturumu durduruldu. İzinleri, hizmet ayarlarını ve ağı kontrol edip yeniden deneyin.</string>
+    <string name="service_authentication_failed">Hizmet kimlik doğrulaması başarısız oldu. Ayarlar’dan mevcut hizmetin kimlik bilgilerini ve erişim izinlerini kontrol edip altyazıları yeniden başlatın.</string>
+    <string name="openai_realtime_session_expired">OpenAI Realtime oturumunun süresi doldu.</string>
+    <string name="openai_realtime_permission_denied">OpenAI erişimi reddetti. Proje izinlerini ve bölgeyi kontrol edin.</string>
+    <string name="openai_realtime_quota_exhausted">OpenAI kotası veya kredi bakiyesi tükendi. Faturalandırma ve kullanımı kontrol edin.</string>
+    <string name="openai_realtime_rate_limited">OpenAI istekleri sınırlandırdı. Bekleyin ve kullanım sınırlarını kontrol edin.</string>
+    <string name="openai_realtime_model_unavailable">İstenen OpenAI modeli veya uç noktası kullanılamıyor.</string>
+    <string name="openai_realtime_invalid_request">OpenAI oturum parametrelerini reddetti.</string>
+    <string name="openai_realtime_service_error">OpenAI bir hizmet hatası bildirdi. Kısa süre sonra yeniden deneyin.</string>
+    <string name="need_api_key">Önce Ayarlar’dan bir API anahtarı ekleyin.</string>
+    <string name="notification_channel">Altyazı hizmeti</string>
+    <string name="notification_title">Altyazılar açık</string>
+    <string name="notification_text">Diğer uygulamalardan ses yakalanıyor</string>
+    <string name="start_action">Başlat</string>
+    <string name="stop_action">Durdur</string>
+    <string name="overlay_exit_immersive">Sürükleyici altyazılardan çık</string>
+    <string name="overlay_adjust">Altyazıları ayarla</string>
+    <string name="lang_auto">Otomatik algıla</string>
+    <string name="lang_zh">中文</string>
+    <string name="lang_en">English</string>
+    <string name="lang_ja">日本語</string>
+    <string name="lang_ko">한국어</string>
+    <string name="tencent_configuration_rejected">Tencent Cloud oturum yapılandırmasını reddetti. AppID’yi ve seçili dilleri kontrol edin.</string>
+    <string name="tencent_service_activation_required">Tencent Cloud ASR konsolunda gerçek zamanlı konuşma çevirisini etkinleştirin.</string>
+    <string name="tencent_quota_exhausted">Tencent Cloud kotası tükendi veya ödeme gecikti. Konsolda paketleri, bakiyeyi ve faturalandırma durumunu kontrol edin.</string>
+    <string name="tencent_capacity_exceeded">Tencent Cloud eşzamanlı oturum sınırına ulaşıldı. Diğer oturumları kapatıp yeniden deneyin veya konsolda eşzamanlılık kotanızı artırın.</string>
+    <string name="tencent_provider_rejected">Tencent Cloud oturumu reddetti. Konsolda hizmet durumunu kontrol edip yeniden deneyin.</string>
+    <string name="lang_shanghainese">Şanghayca</string>
+    <string name="lang_chinese_english">Çince ve İngilizce (karışık)</string>
+    <string name="help_description">Yardım: %1$s</string>
+    <string name="settings_height">Pencere yüksekliği</string>
+    <string name="settings_alignment">Altyazı hizalaması</string>
+    <string name="settings_align_left">Sol</string>
+    <string name="settings_align_center">Orta</string>
+    <string name="settings_align_right">Sağ</string>
+    <string name="settings_dividers">Cümle ayırıcılar</string>
+    <string name="settings_dividers_help">Cümleler arasında soluk çizgiler; Sürükleyici Mod’da gizlenir.</string>
+    <string name="settings_timestamps">Saati göster</string>
+    <string name="settings_timestamps_help">Onaylanan altyazıların yanında yerel onay saatini (HH:mm:ss) gösterir. Bu, konuşmanın tam başlangıç zamanı değildir. Sürükleyici Mod’da da geçerlidir.</string>
+</resources>

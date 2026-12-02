@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_update_version">Версія %1$s</string>
+    <string name="app_update_check">Перевірити оновлення</string>
+    <string name="app_update_checking">Перевірка…</string>
+    <string name="app_update_download">Завантажити APK</string>
+    <string name="app_update_current">У вас остання версія.</string>
+    <string name="app_update_available">Доступна версія %1$s</string>
+    <string name="app_update_failed">Не вдалося перевірити оновлення. Спробуйте ще раз.</string>
+    <string name="app_update_open_failed">Не вдалося відкрити завантаження. Установіть або ввімкніть браузер і спробуйте ще раз.</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="navigation_captions">Subtitle</string>
+    <string name="navigation_services">Layanan</string>
+    <string name="navigation_more">Lainnya</string>
+    <string name="overlay_listening_empty">Mendengarkan — terjemahan akan muncul di sini</string>
+    <string name="caption_style_controls">Gaya subtitle</string>
+</resources>

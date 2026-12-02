@@ -11,6 +11,15 @@ pub(crate) enum NativeUiLanguage {
     Korean,
     Thai,
     Russian,
+    Spanish,
+    PortugueseBrazil,
+    Italian,
+    Vietnamese,
+    Indonesian,
+    Turkish,
+    Polish,
+    Dutch,
+    Ukrainian,
 }
 
 impl NativeUiLanguage {
@@ -26,6 +35,15 @@ impl NativeUiLanguage {
             Self::Korean => TargetLanguage::Korean,
             Self::Thai => TargetLanguage::Thai,
             Self::Russian => TargetLanguage::Russian,
+            Self::Spanish => TargetLanguage::Spanish,
+            Self::PortugueseBrazil => TargetLanguage::Portuguese,
+            Self::Italian => TargetLanguage::Italian,
+            Self::Vietnamese => TargetLanguage::Vietnamese,
+            Self::Indonesian => TargetLanguage::Indonesian,
+            Self::Turkish => TargetLanguage::Turkish,
+            Self::Polish => TargetLanguage::Polish,
+            Self::Dutch => TargetLanguage::Dutch,
+            Self::Ukrainian => TargetLanguage::Ukrainian,
         }
     }
 }
@@ -36,7 +54,10 @@ pub(crate) fn effective_native_ui_language(
 ) -> NativeUiLanguage {
     let language = match override_language {
         Some("zh") | Some("zh-TW") | Some("en") | Some("ja") | Some("de") | Some("fr")
-        | Some("ko") | Some("th") | Some("ru") => override_language,
+        | Some("ko") | Some("th") | Some("ru") | Some("es") | Some("pt-BR") | Some("it")
+        | Some("vi") | Some("id") | Some("tr") | Some("pl") | Some("nl") | Some("uk") => {
+            override_language
+        }
         _ => system_language,
     }
     .unwrap_or("en")
@@ -45,36 +66,41 @@ pub(crate) fn effective_native_ui_language(
     .unwrap_or("en")
     .to_ascii_lowercase()
     .replace('_', "-");
-    if language.starts_with("zh") {
-        let subtags: Vec<_> = language.split('-').skip(1).collect();
-        let traditional = if subtags.contains(&"hant") {
-            true
-        } else if subtags.contains(&"hans") {
-            false
-        } else {
-            subtags
-                .iter()
-                .any(|subtag| matches!(*subtag, "tw" | "hk" | "mo"))
-        };
-        if traditional {
-            NativeUiLanguage::TraditionalChinese
-        } else {
-            NativeUiLanguage::Chinese
+    let base = language.split('-').next().unwrap_or("en");
+    match base {
+        "zh" => {
+            let subtags: Vec<_> = language.split('-').skip(1).collect();
+            let traditional = if subtags.contains(&"hant") {
+                true
+            } else if subtags.contains(&"hans") {
+                false
+            } else {
+                subtags
+                    .iter()
+                    .any(|subtag| matches!(*subtag, "tw" | "hk" | "mo"))
+            };
+            if traditional {
+                NativeUiLanguage::TraditionalChinese
+            } else {
+                NativeUiLanguage::Chinese
+            }
         }
-    } else if language.starts_with("ja") {
-        NativeUiLanguage::Japanese
-    } else if language.starts_with("de") {
-        NativeUiLanguage::German
-    } else if language.starts_with("fr") {
-        NativeUiLanguage::French
-    } else if language.starts_with("ko") {
-        NativeUiLanguage::Korean
-    } else if language.starts_with("th") {
-        NativeUiLanguage::Thai
-    } else if language.starts_with("ru") {
-        NativeUiLanguage::Russian
-    } else {
-        NativeUiLanguage::English
+        "ja" => NativeUiLanguage::Japanese,
+        "de" => NativeUiLanguage::German,
+        "fr" => NativeUiLanguage::French,
+        "ko" => NativeUiLanguage::Korean,
+        "th" => NativeUiLanguage::Thai,
+        "ru" => NativeUiLanguage::Russian,
+        "es" => NativeUiLanguage::Spanish,
+        "pt" => NativeUiLanguage::PortugueseBrazil,
+        "it" => NativeUiLanguage::Italian,
+        "vi" => NativeUiLanguage::Vietnamese,
+        "id" | "in" => NativeUiLanguage::Indonesian,
+        "tr" => NativeUiLanguage::Turkish,
+        "pl" => NativeUiLanguage::Polish,
+        "nl" => NativeUiLanguage::Dutch,
+        "uk" => NativeUiLanguage::Ukrainian,
+        _ => NativeUiLanguage::English,
     }
 }
 

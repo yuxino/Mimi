@@ -225,6 +225,121 @@ fn native_menu_labels(language: NativeUiLanguage) -> NativeMenuLabels {
             #[cfg(any(target_os = "macos", test))]
             show_in_dock: "Показывать в Dock",
         },
+        NativeUiLanguage::Spanish => NativeMenuLabels {
+            start_subtitles: "Iniciar subtítulos",
+            stop_subtitles: "Detener subtítulos",
+            toggle_devtools: "Abrir herramientas de desarrollo",
+            settings: "Ajustes…",
+            quit: "Salir de Mimi",
+            subtitle_display: "Visualización de subtítulos",
+            display_modes: ["Solo traducción", "Original y traducción", "Solo original"],
+            #[cfg(any(target_os = "macos", test))]
+            show_in_dock: "Mostrar en el Dock",
+        },
+        NativeUiLanguage::PortugueseBrazil => NativeMenuLabels {
+            start_subtitles: "Iniciar legendas",
+            stop_subtitles: "Parar legendas",
+            toggle_devtools: "Abrir ferramentas de desenvolvedor",
+            settings: "Configurações…",
+            quit: "Sair do Mimi",
+            subtitle_display: "Exibição de legendas",
+            display_modes: [
+                "Somente tradução",
+                "Original e tradução",
+                "Somente original",
+            ],
+            #[cfg(any(target_os = "macos", test))]
+            show_in_dock: "Mostrar no Dock",
+        },
+        NativeUiLanguage::Italian => NativeMenuLabels {
+            start_subtitles: "Avvia sottotitoli",
+            stop_subtitles: "Ferma sottotitoli",
+            toggle_devtools: "Apri strumenti di sviluppo",
+            settings: "Impostazioni…",
+            quit: "Esci da Mimi",
+            subtitle_display: "Visualizzazione sottotitoli",
+            display_modes: [
+                "Solo traduzione",
+                "Originale e traduzione",
+                "Solo originale",
+            ],
+            #[cfg(any(target_os = "macos", test))]
+            show_in_dock: "Mostra nel Dock",
+        },
+        NativeUiLanguage::Vietnamese => NativeMenuLabels {
+            start_subtitles: "Bắt đầu phụ đề",
+            stop_subtitles: "Dừng phụ đề",
+            toggle_devtools: "Mở công cụ phát triển",
+            settings: "Cài đặt…",
+            quit: "Thoát Mimi",
+            subtitle_display: "Hiển thị phụ đề",
+            display_modes: ["Chỉ bản dịch", "Nguyên bản và bản dịch", "Chỉ nguyên bản"],
+            #[cfg(any(target_os = "macos", test))]
+            show_in_dock: "Hiển thị trong Dock",
+        },
+        NativeUiLanguage::Indonesian => NativeMenuLabels {
+            start_subtitles: "Mulai subtitel",
+            stop_subtitles: "Hentikan subtitel",
+            toggle_devtools: "Buka alat pengembang",
+            settings: "Pengaturan…",
+            quit: "Keluar dari Mimi",
+            subtitle_display: "Tampilan subtitel",
+            display_modes: ["Terjemahan saja", "Asli dan terjemahan", "Asli saja"],
+            #[cfg(any(target_os = "macos", test))]
+            show_in_dock: "Tampilkan di Dock",
+        },
+        NativeUiLanguage::Turkish => NativeMenuLabels {
+            start_subtitles: "Altyazıları başlat",
+            stop_subtitles: "Altyazıları durdur",
+            toggle_devtools: "Geliştirici araçlarını aç",
+            settings: "Ayarlar…",
+            quit: "Mimi’den çık",
+            subtitle_display: "Altyazı görünümü",
+            display_modes: ["Yalnızca çeviri", "Orijinal ve çeviri", "Yalnızca orijinal"],
+            #[cfg(any(target_os = "macos", test))]
+            show_in_dock: "Dock’ta göster",
+        },
+        NativeUiLanguage::Polish => NativeMenuLabels {
+            start_subtitles: "Uruchom napisy",
+            stop_subtitles: "Zatrzymaj napisy",
+            toggle_devtools: "Otwórz narzędzia deweloperskie",
+            settings: "Ustawienia…",
+            quit: "Zakończ Mimi",
+            subtitle_display: "Wyświetlanie napisów",
+            display_modes: [
+                "Tylko tłumaczenie",
+                "Oryginał i tłumaczenie",
+                "Tylko oryginał",
+            ],
+            #[cfg(any(target_os = "macos", test))]
+            show_in_dock: "Pokazuj w Docku",
+        },
+        NativeUiLanguage::Dutch => NativeMenuLabels {
+            start_subtitles: "Ondertitels starten",
+            stop_subtitles: "Ondertitels stoppen",
+            toggle_devtools: "Ontwikkelhulpmiddelen openen",
+            settings: "Instellingen…",
+            quit: "Mimi afsluiten",
+            subtitle_display: "Ondertitelweergave",
+            display_modes: [
+                "Alleen vertaling",
+                "Origineel en vertaling",
+                "Alleen origineel",
+            ],
+            #[cfg(any(target_os = "macos", test))]
+            show_in_dock: "Tonen in Dock",
+        },
+        NativeUiLanguage::Ukrainian => NativeMenuLabels {
+            start_subtitles: "Запустити субтитри",
+            stop_subtitles: "Зупинити субтитри",
+            toggle_devtools: "Відкрити інструменти розробника",
+            settings: "Налаштування…",
+            quit: "Вийти з Mimi",
+            subtitle_display: "Відображення субтитрів",
+            display_modes: ["Лише переклад", "Оригінал і переклад", "Лише оригінал"],
+            #[cfg(any(target_os = "macos", test))]
+            show_in_dock: "Показувати в Dock",
+        },
         NativeUiLanguage::English => NativeMenuLabels {
             start_subtitles: "Start Subtitles",
             stop_subtitles: "Stop Subtitles",

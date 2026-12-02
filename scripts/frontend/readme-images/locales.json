@@ -79,5 +79,86 @@
     "alt": "Mimi — английские диалоги с русскими субтитрами",
     "source": ["You kept the ticket?", "Of course. You said we’d go together.", "I thought you’d forgotten."],
     "translation": ["Ты сохранил билет?", "Конечно. Ты же сказала, что мы пойдём вместе.", "Я думала, ты забыл."]
+  },
+  "es": {
+    "uiLanguage": "es",
+    "sourceLanguage": "en",
+    "targetLanguage": "es",
+    "readmes": ["docs/readme/es.md"],
+    "alt": "Mimi — diálogo en inglés con subtítulos en español",
+    "source": ["You kept the ticket?", "Of course. You said we’d go together.", "I thought you’d forgotten."],
+    "translation": ["¿Aún guardabas la entrada?", "Claro. Dijiste que iríamos juntos.", "Pensé que lo habías olvidado."]
+  },
+  "pt-BR": {
+    "uiLanguage": "pt-BR",
+    "sourceLanguage": "en",
+    "targetLanguage": "pt",
+    "readmes": ["docs/readme/pt-BR.md"],
+    "alt": "Mimi — diálogo em inglês com legendas em português",
+    "source": ["You kept the ticket?", "Of course. You said we’d go together.", "I thought you’d forgotten."],
+    "translation": ["Você guardou o ingresso?", "Claro. Você disse que iríamos juntos.", "Achei que tivesse esquecido."]
+  },
+  "it": {
+    "uiLanguage": "it",
+    "sourceLanguage": "en",
+    "targetLanguage": "it",
+    "readmes": ["docs/readme/it.md"],
+    "alt": "Mimi — dialogo in inglese con sottotitoli in italiano",
+    "source": ["You kept the ticket?", "Of course. You said we’d go together.", "I thought you’d forgotten."],
+    "translation": ["Hai tenuto il biglietto?", "Certo. Avevi detto che saremmo andati insieme.", "Pensavo te ne fossi dimenticato."]
+  },
+  "vi": {
+    "uiLanguage": "vi",
+    "sourceLanguage": "en",
+    "targetLanguage": "vi",
+    "readmes": ["docs/readme/vi.md"],
+    "alt": "Mimi — hội thoại tiếng Anh kèm phụ đề tiếng Việt",
+    "source": ["You kept the ticket?", "Of course. You said we’d go together.", "I thought you’d forgotten."],
+    "translation": ["Cậu vẫn giữ tấm vé à?", "Tất nhiên rồi. Cậu đã nói chúng ta sẽ đi cùng nhau mà.", "Tớ tưởng cậu quên rồi chứ."]
+  },
+  "id": {
+    "uiLanguage": "id",
+    "sourceLanguage": "en",
+    "targetLanguage": "id",
+    "readmes": ["docs/readme/id.md"],
+    "alt": "Mimi — dialog bahasa Inggris dengan subtitel bahasa Indonesia",
+    "source": ["You kept the ticket?", "Of course. You said we’d go together.", "I thought you’d forgotten."],
+    "translation": ["Kamu masih simpan tiketnya?", "Tentu saja. Kamu bilang kita akan pergi bersama.", "Kukira kamu sudah lupa."]
+  },
+  "tr": {
+    "uiLanguage": "tr",
+    "sourceLanguage": "en",
+    "targetLanguage": "tr",
+    "readmes": ["docs/readme/tr.md"],
+    "alt": "Mimi — Türkçe altyazılı İngilizce diyalog",
+    "source": ["You kept the ticket?", "Of course. You said we’d go together.", "I thought you’d forgotten."],
+    "translation": ["Bileti hâlâ saklıyor musun?", "Elbette. Birlikte gideceğimizi söylemiştin.", "Unuttuğunu sanmıştım."]
+  },
+  "pl": {
+    "uiLanguage": "pl",
+    "sourceLanguage": "en",
+    "targetLanguage": "pl",
+    "readmes": ["docs/readme/pl.md"],
+    "alt": "Mimi — dialog po angielsku z polskimi napisami",
+    "source": ["You kept the ticket?", "Of course. You said we’d go together.", "I thought you’d forgotten."],
+    "translation": ["Zachowałeś ten bilet?", "Oczywiście. Mówiłaś, że pójdziemy razem.", "Myślałam, że zapomniałeś."]
+  },
+  "nl": {
+    "uiLanguage": "nl",
+    "sourceLanguage": "en",
+    "targetLanguage": "nl",
+    "readmes": ["docs/readme/nl.md"],
+    "alt": "Mimi — Engelse dialoog met Nederlandse ondertitels",
+    "source": ["You kept the ticket?", "Of course. You said we’d go together.", "I thought you’d forgotten."],
+    "translation": ["Heb je het kaartje bewaard?", "Natuurlijk. Je zei dat we samen zouden gaan.", "Ik dacht dat je het vergeten was."]
+  },
+  "uk": {
+    "uiLanguage": "uk",
+    "sourceLanguage": "en",
+    "targetLanguage": "uk",
+    "readmes": ["docs/readme/uk.md"],
+    "alt": "Mimi — англійський діалог з українськими субтитрами",
+    "source": ["You kept the ticket?", "Of course. You said we’d go together.", "I thought you’d forgotten."],
+    "translation": ["Ти зберіг квиток?", "Звісно. Ти ж казала, що підемо разом.", "Я думала, ти забув."]
   }
 }

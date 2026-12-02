@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Mimi</string>
+    <string name="start_capture">Iniciar subtítulos</string>
+    <string name="stop_capture">Detener subtítulos</string>
+    <string name="need_overlay_permission">Permite Mostrar sobre otras aplicaciones en los ajustes del sistema.</string>
+    <string name="need_audio_permission">Android requiere el permiso de grabación de audio para capturar la reproducción de las aplicaciones.</string>
+    <string name="capture_failed">Se detuvo la sesión de subtítulos. Comprueba los permisos, los ajustes del servicio y la red, y vuelve a intentarlo.</string>
+    <string name="service_authentication_failed">Error de autenticación del servicio. Comprueba las credenciales actuales del servicio y los permisos de acceso en Ajustes, y vuelve a iniciar los subtítulos.</string>
+    <string name="openai_realtime_session_expired">La sesión de OpenAI Realtime ha caducado.</string>
+    <string name="openai_realtime_permission_denied">OpenAI denegó el acceso. Comprueba los permisos del proyecto y la región.</string>
+    <string name="openai_realtime_quota_exhausted">Se agotó la cuota o el saldo de crédito de OpenAI. Comprueba la facturación y el uso.</string>
+    <string name="openai_realtime_rate_limited">OpenAI ha limitado las solicitudes. Espera y revisa los límites de uso.</string>
+    <string name="openai_realtime_model_unavailable">El modelo o punto de conexión de OpenAI solicitado no está disponible.</string>
+    <string name="openai_realtime_invalid_request">OpenAI rechazó los parámetros de la sesión.</string>
+    <string name="openai_realtime_service_error">OpenAI informó de un error del servicio. Inténtalo de nuevo en breve.</string>
+    <string name="need_api_key">Primero añade una clave de API en Ajustes.</string>
+    <string name="notification_channel">Servicio de subtítulos</string>
+    <string name="notification_title">Los subtítulos están activados</string>
+    <string name="notification_text">Capturando audio de otras aplicaciones</string>
+    <string name="start_action">Iniciar</string>
+    <string name="stop_action">Detener</string>
+    <string name="overlay_exit_immersive">Salir de subtítulos inmersivos</string>
+    <string name="overlay_adjust">Ajustar subtítulos</string>
+    <string name="lang_auto">Detección automática</string>
+    <string name="lang_zh">中文</string>
+    <string name="lang_en">English</string>
+    <string name="lang_ja">日本語</string>
+    <string name="lang_ko">한국어</string>
+    <string name="tencent_configuration_rejected">Tencent Cloud rechazó la configuración de la sesión. Comprueba el AppID y los idiomas seleccionados.</string>
+    <string name="tencent_service_activation_required">Activa la traducción de voz en tiempo real en la consola de Tencent Cloud ASR.</string>
+    <string name="tencent_quota_exhausted">Se agotó la cuota de Tencent Cloud o hay un pago vencido. Comprueba los paquetes, el saldo y el estado de facturación en la consola.</string>
+    <string name="tencent_capacity_exceeded">Las sesiones simultáneas de Tencent Cloud han alcanzado el límite. Cierra otras sesiones y vuelve a intentarlo, o ajusta tu cuota de concurrencia en la consola.</string>
+    <string name="tencent_provider_rejected">Tencent Cloud rechazó la sesión. Comprueba el estado del servicio en la consola y vuelve a intentarlo.</string>
+    <string name="lang_shanghainese">Shanghainés</string>
+    <string name="lang_chinese_english">Chino e inglés (mixto)</string>
+    <string name="help_description">Ayuda: %1$s</string>
+    <string name="settings_height">Altura de la ventana</string>
+    <string name="settings_alignment">Alineación de subtítulos</string>
+    <string name="settings_align_left">Izquierda</string>
+    <string name="settings_align_center">Centro</string>
+    <string name="settings_align_right">Derecha</string>
+    <string name="settings_dividers">Separadores de frases</string>
+    <string name="settings_dividers_help">Líneas tenues entre frases, ocultas en el Modo inmersivo.</string>
+    <string name="settings_timestamps">Mostrar hora</string>
+    <string name="settings_timestamps_help">Muestra la hora local de confirmación (HH:mm:ss) junto a los subtítulos confirmados. No es el inicio exacto del habla. También se aplica en el Modo inmersivo.</string>
+</resources>

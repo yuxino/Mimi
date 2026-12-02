@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="services_heading">Servicios de traducción</string>
+    <string name="services_key_note">Usa tus propias credenciales. El proveedor cobra según el uso. Las credenciales permanecen en el almacenamiento cifrado de este dispositivo.</string>
+    <string name="service_missing">Requiere configuración</string>
+    <string name="service_edit">Ajustes</string>
+    <string name="service_edit_named">Configurar %1$s</string>
+    <string name="service_stop_first">Detén los subtítulos antes de cambiar de servicio o de credenciales.</string>
+    <string name="service_secret_saved">Guardado · déjalo vacío para mantener el valor actual</string>
+    <string name="service_required">Obligatorio</string>
+    <string name="service_invalid">Configuración no válida. Revisa el punto de conexión y los campos de credenciales.</string>
+    <string name="service_save_failed">No se pudo guardar. Inténtalo de nuevo.</string>
+</resources>

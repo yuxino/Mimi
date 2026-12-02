@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profiles_add">Dodaj konfigurację</string>
+    <string name="profiles_empty">Wybierz usługę, aby utworzyć pierwszą konfigurację.</string>
+    <string name="profiles_name">Nazwa konfiguracji</string>
+    <string name="profiles_save">Zapisz</string>
+    <string name="profiles_duplicate">Duplikuj</string>
+    <string name="profiles_delete">Usuń</string>
+    <string name="profiles_delete_title">Usunąć „%1$s”?</string>
+    <string name="profiles_delete_message">Spowoduje to usunięcie tej konfiguracji i jej danych uwierzytelniających. Pozostałe konfiguracje zostaną zachowane.</string>
+    <string name="profiles_copy_name">%1$s (kopia)</string>
+    <string name="profiles_limit">Możesz zachować maksymalnie 20 konfiguracji.</string>
+    <string name="profiles_retry">Ponów</string>
+    <string name="profile_none">Nie wybrano konfiguracji</string>
+    <string name="profiles_list_help">Zapisuj wiele konfiguracji, w tym więcej niż jedną dla tej samej usługi. Stuknij konfigurację, aby jej użyć; Ustawienia otwierają edytor. Duplikowanie i usuwanie znajdziesz w menu edytora.</string>
+    <string name="profiles_translation_help_save">Testy wysyłają stały przykład i nie zapisują zmian. Zmiana usługi zachowuje wersje robocze w tym edytorze. Zapisz zatwierdza wybraną usługę. Klucze są przechowywane w zaszyfrowanej pamięci na tym urządzeniu.</string>
+    <string name="guide_add_provider">Dodaj %1$s</string>
+    <string name="profiles_load_failed">Nie udało się wczytać tej konfiguracji. Spróbuj ponownie w Ustawieniach.</string>
+    <string name="profiles_add_short">Dodaj</string>
+    <string name="profiles_use_named">Użyj %1$s</string>
+    <string name="profiles_duplicated">Zduplikowano konfigurację</string>
+</resources>

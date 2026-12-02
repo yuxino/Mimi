@@ -7,7 +7,7 @@ export default async function verifyOverlayTooltip(page, baseUrl = "http://127.0
   let checked = 0;
   for (const [width, compact] of [[280, true], [360, true], [360, false]]) {
     await page.cdp("Emulation.setDeviceMetricsOverride", { width, height: compact ? 54 : 136, deviceScaleFactor: 1, mobile: false });
-    for (const language of ["zh", "zh-TW", "en", "ja", "de", "fr", "ko", "th", "ru"]) for (const audioInput of ["system", "microphone", "both"]) {
+    for (const language of ["zh", "zh-TW", "en", "ja", "de", "fr", "ko", "th", "ru", "es", "pt-BR", "it", "vi", "id", "tr", "pl", "nl", "uk"]) for (const audioInput of ["system", "microphone", "both"]) {
       await page.evaluate(({ language, compact, audioInput }) => window.renderTooltipFixture(language, compact, audioInput), { language, compact, audioInput });
       const drag = '[data-testid="overlay-drag-area"]';
       const action = compact ? '[data-testid="expand-subtitles"]' : '.overlay-action-strip > span:last-child button';

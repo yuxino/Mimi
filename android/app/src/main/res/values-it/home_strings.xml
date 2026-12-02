@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="brand_description">Icona del personaggio Mimi</string>
+    <string name="home_title">Sottotitoli in tempo reale</string>
+    <string name="home_description">Mostra i sottotitoli per l’audio riprodotto in altre app. Alcune app limitano l’acquisizione audio.</string>
+    <string name="home_source">Lingua parlata</string>
+    <string name="home_target">Traduci in</string>
+    <string name="home_service">Servizio di traduzione</string>
+    <string name="home_setup_action">Configura servizio di traduzione</string>
+    <string name="home_setup_status">Prima volta qui</string>
+    <string name="home_setup_hint">Scegli un servizio e aggiungi le tue credenziali.</string>
+    <string name="home_ready_status">Pronto all’avvio</string>
+    <string name="home_ready_hint">I sottotitoli appariranno sopra le altre app una volta avviati.</string>
+    <string name="home_overlay_hint">Poi consenti la sovrapposizione nelle impostazioni di sistema.</string>
+    <string name="home_starting_status">In attesa di autorizzazione</string>
+    <string name="preview_label">Anteprima sottotitoli</string>
+    <string name="preview_example">Contenuto di esempio</string>
+    <string name="preview_source">Questo è un sottotitolo di esempio.</string>
+    <string name="preview_zh">这是一条示例字幕。</string>
+    <string name="preview_en">This is a sample subtitle.</string>
+    <string name="preview_ja">字幕の表示例です。</string>
+    <string name="language_source_title">Quale lingua viene parlata?</string>
+    <string name="language_target_title">In quale lingua vuoi i sottotitoli?</string>
+    <string name="language_sheet_hint">Salvata automaticamente e usata al prossimo avvio dei sottotitoli.</string>
+    <string name="language_saved">Impostato su %1$s</string>
+    <string name="language_saved_next_session">%1$s verrà usata nella prossima sessione</string>
+    <string name="undo">Annulla</string>
+    <string name="capture_audio_detected">Audio di riproduzione rilevato</string>
+    <string name="capture_waiting">In attesa di audio di riproduzione</string>
+    <string name="capture_no_pcm">Nessun fotogramma audio ancora ricevuto</string>
+    <string name="capture_silent">Nessun suono utilizzabile rilevato</string>
+    <string name="capture_no_sound_hint">Nessun suono utilizzabile. Controlla la riproduzione; l’app di origine potrebbe limitare l’acquisizione.</string>
+    <string name="capture_source_hint">Sorgente: riproduzione dell’app. Il rilevamento del suono non garantisce il riconoscimento vocale.</string>
+    <string name="copy_capture_diagnostics">Copia diagnostica acquisizione</string>
+    <string name="capture_diagnostics_copied">Copiata senza audio, sottotitoli o credenziali</string>
+    <string name="capture_diagnostics_copy_failed">Impossibile copiare la diagnostica. Riprova.</string>
+</resources>

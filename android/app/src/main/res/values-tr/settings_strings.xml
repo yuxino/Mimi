@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_interface_language">Arayüz dili</string>
+    <string name="settings_language_system">Sistemi izle</string>
+    <string name="settings_language_failed">Arayüz dili değiştirilemedi. Tekrar deneyin.</string>
+    <string name="settings_back">Geri</string>
+    <string name="more_help_and_about">Yardım ve hakkında</string>
+    <string name="settings_font">Altyazı boyutu</string>
+    <string name="settings_color">Altyazı rengi</string>
+    <string name="settings_opacity">Altyazı opaklığı</string>
+    <string name="settings_background">Arka plan opaklığı</string>
+    <string name="settings_immersive">Sürükleyici altyazılar</string>
+    <string name="settings_immersive_help">Yalnızca metin gösterilir, video kontrolleri erişilebilir kalır. Değişiklikler anında uygulanır. Altyazıların yanından çıkın veya Ana ekrandan kapatın.</string>
+    <string name="settings_history">Altyazı geçmişini tut</string>
+    <string name="settings_history_help">Varsayılan olarak kapalıdır. Geçmiş yalnızca bu oturum için saklanır ve kapatıldığında veya durdurulduğunda temizlenir.</string>
+    <string name="settings_reset">Altyazı konumunu sıfırla</string>
+    <string name="settings_reset_done">Alt orta konuma sıfırlandı</string>
+    <string name="settings_saved">Kaydedildi</string>
+    <string name="settings_font_value">%1$d sp</string>
+    <string name="settings_percent_value">%1$d%%</string>
+    <string name="settings_history_off">Kapalı</string>
+    <string name="settings_history_value">%1$d satır</string>
+    <string name="settings_color_white">Beyaz (varsayılan)</string>
+    <string name="settings_color_teal">Deniz mavisi</string>
+    <string name="settings_color_yellow">Sarı</string>
+    <string name="settings_color_green">Yeşil</string>
+    <string name="settings_color_pink">Pembe</string>
+    <string name="settings_color_custom">Özel renk</string>
+    <string name="settings_bg_color">Arka plan rengi</string>
+    <string name="settings_bg_color_black">Siyah (varsayılan)</string>
+    <string name="settings_bg_color_charcoal">Kömür</string>
+    <string name="settings_bg_color_slate">Arduvaz</string>
+    <string name="settings_bg_color_warm">Sıcak koyu</string>
+    <string name="settings_bg_color_white">Beyaz</string>
+    <string name="settings_hex_color">HEX rengi</string>
+    <string name="settings_hex_invalid">6 haneli bir HEX rengi girin, ör. #1E293B.</string>
+    <string name="settings_display_mode">Görünüm</string>
+    <string name="display_translation">Yalnızca çeviri</string>
+    <string name="display_original">Yalnızca orijinal</string>
+    <string name="display_bilingual">Orijinal + çeviri</string>
+    <string name="settings_width">Altyazı genişliği</string>
+    <string name="overlay_drag">Altyazıları sürükle</string>
+    <string name="overlay_resize">Altyazıları yeniden boyutlandır</string>
+    <string name="stopping_capture">Altyazılar durduruluyor…</string>
+    <string name="service_stop_failed">Altyazılar durdurulamadı. Tekrar deneyin.</string>
+    <string name="settings_display_mode_help">Yalnızca neyin gösterileceğini değiştirir. Tanıma ve çeviri seçili hizmetle devam eder.</string>
+</resources>

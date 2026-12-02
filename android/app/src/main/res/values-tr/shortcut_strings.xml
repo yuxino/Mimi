@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_heading">Altyazı kısayolları</string>
+    <string name="shortcut_help">Kenar düğmesi üç saniye sonra ekran kenarına gizlenir. Geri getirmek için dokunun. Bildirim, altyazılar kapalıyken onları başlatmanızı sağlar. Android, yeni bir sistem sesi oturumundan önce onay ister.</string>
+    <string name="shortcut_edge_label">Yüzen kenar düğmesi</string>
+    <string name="shortcut_notification_label">Altyazılar kapalıyken bildirim</string>
+    <string name="shortcut_add_tile">Hızlı Ayarlar’a ekle</string>
+    <string name="shortcut_tile_label">Mimi altyazıları</string>
+    <string name="shortcut_tile_manual">Hızlı Ayarlar’ı açın, Düzenle’ye dokunun ve Mimi altyazıları kutucuğunu ekleyin.</string>
+    <string name="shortcut_tile_already_added">Kutucuk zaten Hızlı Ayarlar’da.</string>
+    <string name="shortcut_captions_off">Altyazılar kapalı</string>
+    <string name="shortcut_notifications_blocked">Bu kısayolu kullanmak için bildirimlere izin verin.</string>
+    <string name="shortcut_open_settings">Ayarlar</string>
+    <string name="shortcut_settings_unavailable">Sistem ayarları kullanılamıyor.</string>
+    <string name="caption_edge_move">Karşı kenara taşı</string>
+    <string name="shortcut_reveal_edge">Altyazı düğmesini göster</string>
+    <string name="shortcut_resume_captions">Altyazılara devam et</string>
+    <string name="shortcut_captions_paused">Altyazılar duraklatıldı</string>
+    <string name="shortcut_resume_after_unlock">Telefonunuzu kilitlemek ekran paylaşımını durdurdu.</string>
+</resources>

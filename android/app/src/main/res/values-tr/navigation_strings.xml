@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="navigation_captions">Altyazılar</string>
+    <string name="navigation_services">Hizmetler</string>
+    <string name="navigation_more">Diğer</string>
+    <string name="overlay_listening_empty">Dinleniyor — çeviriler burada kalacak</string>
+    <string name="caption_style_controls">Altyazı stili</string>
+</resources>

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Mimi</string>
+    <string name="start_capture">Bắt đầu phụ đề</string>
+    <string name="stop_capture">Dừng phụ đề</string>
+    <string name="need_overlay_permission">Cho phép Hiển thị trên các ứng dụng khác trong cài đặt hệ thống.</string>
+    <string name="need_audio_permission">Android yêu cầu quyền ghi âm để thu âm thanh phát từ các ứng dụng.</string>
+    <string name="capture_failed">Phiên phụ đề đã dừng. Kiểm tra quyền, cài đặt dịch vụ và mạng rồi thử lại.</string>
+    <string name="service_authentication_failed">Xác thực dịch vụ thất bại. Kiểm tra thông tin xác thực và quyền truy cập của dịch vụ hiện tại trong Cài đặt rồi bắt đầu lại phụ đề.</string>
+    <string name="openai_realtime_session_expired">Phiên OpenAI Realtime đã hết hạn.</string>
+    <string name="openai_realtime_permission_denied">OpenAI từ chối truy cập. Kiểm tra quyền dự án và khu vực.</string>
+    <string name="openai_realtime_quota_exhausted">Hạn mức hoặc số dư tín dụng OpenAI đã hết. Kiểm tra thanh toán và mức sử dụng.</string>
+    <string name="openai_realtime_rate_limited">OpenAI đã giới hạn yêu cầu. Hãy chờ và kiểm tra giới hạn sử dụng.</string>
+    <string name="openai_realtime_model_unavailable">Mô hình hoặc điểm cuối OpenAI được yêu cầu không khả dụng.</string>
+    <string name="openai_realtime_invalid_request">OpenAI từ chối tham số của phiên.</string>
+    <string name="openai_realtime_service_error">OpenAI báo lỗi dịch vụ. Vui lòng thử lại sau ít phút.</string>
+    <string name="need_api_key">Trước tiên hãy thêm khóa API trong Cài đặt.</string>
+    <string name="notification_channel">Dịch vụ phụ đề</string>
+    <string name="notification_title">Phụ đề đang bật</string>
+    <string name="notification_text">Đang thu âm thanh từ các ứng dụng khác</string>
+    <string name="start_action">Bắt đầu</string>
+    <string name="stop_action">Dừng</string>
+    <string name="overlay_exit_immersive">Thoát phụ đề đắm chìm</string>
+    <string name="overlay_adjust">Điều chỉnh phụ đề</string>
+    <string name="lang_auto">Tự động phát hiện</string>
+    <string name="lang_zh">中文</string>
+    <string name="lang_en">English</string>
+    <string name="lang_ja">日本語</string>
+    <string name="lang_ko">한국어</string>
+    <string name="tencent_configuration_rejected">Tencent Cloud từ chối cấu hình phiên. Kiểm tra AppID và các ngôn ngữ đã chọn.</string>
+    <string name="tencent_service_activation_required">Bật dịch giọng nói thời gian thực trong bảng điều khiển Tencent Cloud ASR.</string>
+    <string name="tencent_quota_exhausted">Hạn mức Tencent Cloud đã hết hoặc quá hạn thanh toán. Kiểm tra gói dịch vụ, số dư và trạng thái thanh toán trong bảng điều khiển.</string>
+    <string name="tencent_capacity_exceeded">Số phiên đồng thời của Tencent Cloud đã đạt giới hạn. Đóng các phiên khác rồi thử lại, hoặc điều chỉnh hạn mức đồng thời trong bảng điều khiển.</string>
+    <string name="tencent_provider_rejected">Tencent Cloud từ chối phiên. Kiểm tra trạng thái dịch vụ trong bảng điều khiển và thử lại.</string>
+    <string name="lang_shanghainese">Tiếng Thượng Hải</string>
+    <string name="lang_chinese_english">Tiếng Trung và tiếng Anh (hỗn hợp)</string>
+    <string name="help_description">Trợ giúp: %1$s</string>
+    <string name="settings_height">Chiều cao cửa sổ</string>
+    <string name="settings_alignment">Căn chỉnh phụ đề</string>
+    <string name="settings_align_left">Trái</string>
+    <string name="settings_align_center">Giữa</string>
+    <string name="settings_align_right">Phải</string>
+    <string name="settings_dividers">Đường phân cách câu</string>
+    <string name="settings_dividers_help">Đường kẻ mờ giữa các câu, ẩn trong Chế độ đắm chìm.</string>
+    <string name="settings_timestamps">Hiển thị thời gian</string>
+    <string name="settings_timestamps_help">Hiển thị thời gian xác nhận cục bộ (HH:mm:ss) bên cạnh phụ đề đã xác nhận. Đây không phải thời điểm bắt đầu lời nói chính xác. Cũng áp dụng trong Chế độ đắm chìm.</string>
+</resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="services_heading">Usługi tłumaczenia</string>
+    <string name="services_key_note">Użyj własnych danych uwierzytelniających. Opłaty za korzystanie pobiera dostawca. Dane uwierzytelniające są przechowywane w zaszyfrowanej pamięci na tym urządzeniu.</string>
+    <string name="service_missing">Wymaga konfiguracji</string>
+    <string name="service_edit">Ustawienia</string>
+    <string name="service_edit_named">Skonfiguruj %1$s</string>
+    <string name="service_stop_first">Zatrzymaj napisy przed zmianą usług lub danych uwierzytelniających.</string>
+    <string name="service_secret_saved">Zapisano · pozostaw puste, aby zachować istniejącą wartość</string>
+    <string name="service_required">Wymagane</string>
+    <string name="service_invalid">Nieprawidłowa konfiguracja. Sprawdź punkt końcowy i pola danych uwierzytelniających.</string>
+    <string name="service_save_failed">Nie udało się zapisać. Spróbuj ponownie.</string>
+</resources>

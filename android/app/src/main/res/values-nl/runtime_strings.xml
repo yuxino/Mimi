@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="runtime_connecting">Verbinden…</string>
+    <string name="runtime_rate_retry">Vertaallimiet bereikt · wachten op nieuwe poging</string>
+    <string name="runtime_rate_wait">Vertaallimiet bereikt · wachten op nieuwe spraak</string>
+    <string name="runtime_unavailable_retry">Vertaling niet beschikbaar · wachten op nieuwe poging</string>
+    <string name="runtime_unavailable_wait">Vertaling niet beschikbaar · wachten op nieuwe spraak</string>
+    <string name="runtime_translation_delayed">Vertaling vertraagd · luisteren gaat door</string>
+</resources>

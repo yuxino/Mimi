@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Mimi</string>
+    <string name="start_capture">Mulai subtitle</string>
+    <string name="stop_capture">Hentikan subtitle</string>
+    <string name="need_overlay_permission">Izinkan Tampilkan di atas aplikasi lain di setelan sistem.</string>
+    <string name="need_audio_permission">Android memerlukan izin perekaman audio untuk menangkap pemutaran aplikasi.</string>
+    <string name="capture_failed">Sesi subtitle dihentikan. Periksa izin, setelan layanan, dan jaringan, lalu coba lagi.</string>
+    <string name="service_authentication_failed">Autentikasi layanan gagal. Periksa kredensial layanan saat ini dan izin akses di Setelan, lalu mulai subtitle lagi.</string>
+    <string name="openai_realtime_session_expired">Sesi OpenAI Realtime telah kedaluwarsa.</string>
+    <string name="openai_realtime_permission_denied">OpenAI menolak akses. Periksa izin proyek dan wilayah.</string>
+    <string name="openai_realtime_quota_exhausted">Kuota atau saldo kredit OpenAI telah habis. Periksa penagihan dan penggunaan.</string>
+    <string name="openai_realtime_rate_limited">OpenAI membatasi permintaan. Tunggu dan periksa batas penggunaan.</string>
+    <string name="openai_realtime_model_unavailable">Model atau endpoint OpenAI yang diminta tidak tersedia.</string>
+    <string name="openai_realtime_invalid_request">OpenAI menolak parameter sesi.</string>
+    <string name="openai_realtime_service_error">OpenAI melaporkan kesalahan layanan. Coba lagi sebentar lagi.</string>
+    <string name="need_api_key">Tambahkan kunci API di Setelan terlebih dahulu.</string>
+    <string name="notification_channel">Layanan subtitle</string>
+    <string name="notification_title">Subtitle aktif</string>
+    <string name="notification_text">Menangkap audio dari aplikasi lain</string>
+    <string name="start_action">Mulai</string>
+    <string name="stop_action">Hentikan</string>
+    <string name="overlay_exit_immersive">Keluar dari subtitle imersif</string>
+    <string name="overlay_adjust">Sesuaikan subtitle</string>
+    <string name="lang_auto">Deteksi otomatis</string>
+    <string name="lang_zh">中文</string>
+    <string name="lang_en">English</string>
+    <string name="lang_ja">日本語</string>
+    <string name="lang_ko">한국어</string>
+    <string name="tencent_configuration_rejected">Tencent Cloud menolak konfigurasi sesi. Periksa AppID dan bahasa yang dipilih.</string>
+    <string name="tencent_service_activation_required">Aktifkan terjemahan ucapan real-time di konsol Tencent Cloud ASR.</string>
+    <string name="tencent_quota_exhausted">Kuota Tencent Cloud habis atau pembayaran tertunggak. Periksa paket, saldo, dan status tagihan di konsol.</string>
+    <string name="tencent_capacity_exceeded">Sesi serentak Tencent Cloud telah mencapai batas. Tutup sesi lain dan coba lagi, atau sesuaikan kuota konkurensi Anda di konsol.</string>
+    <string name="tencent_provider_rejected">Tencent Cloud menolak sesi. Periksa status layanan di konsol dan coba lagi.</string>
+    <string name="lang_shanghainese">Bahasa Shanghai</string>
+    <string name="lang_chinese_english">Mandarin dan Inggris (campuran)</string>
+    <string name="help_description">Bantuan: %1$s</string>
+    <string name="settings_height">Tinggi jendela</string>
+    <string name="settings_alignment">Perataan subtitle</string>
+    <string name="settings_align_left">Kiri</string>
+    <string name="settings_align_center">Tengah</string>
+    <string name="settings_align_right">Kanan</string>
+    <string name="settings_dividers">Pemisah kalimat</string>
+    <string name="settings_dividers_help">Garis tipis di antara kalimat, disembunyikan dalam Mode Imersif.</string>
+    <string name="settings_timestamps">Tampilkan waktu</string>
+    <string name="settings_timestamps_help">Tampilkan waktu konfirmasi lokal (HH:mm:ss) di samping subtitle yang terkonfirmasi. Ini bukan waktu mulai ucapan yang tepat. Juga berlaku dalam Mode Imersif.</string>
+</resources>

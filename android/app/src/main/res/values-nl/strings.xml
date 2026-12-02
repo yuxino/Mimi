@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Mimi</string>
+    <string name="start_capture">Ondertiteling starten</string>
+    <string name="stop_capture">Ondertiteling stoppen</string>
+    <string name="need_overlay_permission">Sta Weergeven boven andere apps toe in de systeeminstellingen.</string>
+    <string name="need_audio_permission">Android vereist toestemming voor audio-opname om app-audio op te vangen.</string>
+    <string name="capture_failed">Ondertitelsessie gestopt. Controleer machtigingen, service-instellingen en netwerk en probeer het opnieuw.</string>
+    <string name="service_authentication_failed">Service-authenticatie mislukt. Controleer de toegangsgegevens en toegangsrechten van de huidige service in Instellingen en start ondertiteling opnieuw.</string>
+    <string name="openai_realtime_session_expired">OpenAI Realtime-sessie is verlopen.</string>
+    <string name="openai_realtime_permission_denied">OpenAI heeft de toegang geweigerd. Controleer projectmachtigingen en regio.</string>
+    <string name="openai_realtime_quota_exhausted">OpenAI-quotum of tegoed is opgebruikt. Controleer facturering en verbruik.</string>
+    <string name="openai_realtime_rate_limited">OpenAI heeft verzoeken beperkt. Wacht even en controleer de gebruikslimieten.</string>
+    <string name="openai_realtime_model_unavailable">Het gevraagde OpenAI-model of eindpunt is niet beschikbaar.</string>
+    <string name="openai_realtime_invalid_request">OpenAI heeft de sessieparameters geweigerd.</string>
+    <string name="openai_realtime_service_error">OpenAI meldde een servicefout. Probeer het zo meteen opnieuw.</string>
+    <string name="need_api_key">Voeg eerst een API-sleutel toe in Instellingen.</string>
+    <string name="notification_channel">Ondertitelservice</string>
+    <string name="notification_title">Ondertiteling staat aan</string>
+    <string name="notification_text">Audio van andere apps wordt opgevangen</string>
+    <string name="start_action">Starten</string>
+    <string name="stop_action">Stoppen</string>
+    <string name="overlay_exit_immersive">Immersieve ondertiteling afsluiten</string>
+    <string name="overlay_adjust">Ondertiteling aanpassen</string>
+    <string name="lang_auto">Automatisch herkennen</string>
+    <string name="lang_zh">中文</string>
+    <string name="lang_en">English</string>
+    <string name="lang_ja">日本語</string>
+    <string name="lang_ko">한국어</string>
+    <string name="tencent_configuration_rejected">Tencent Cloud heeft de sessieconfiguratie geweigerd. Controleer de AppID en geselecteerde talen.</string>
+    <string name="tencent_service_activation_required">Schakel realtime spraakvertaling in via de Tencent Cloud ASR-console.</string>
+    <string name="tencent_quota_exhausted">Tencent Cloud-quotum is opgebruikt of een betaling is achterstallig. Controleer pakketten, saldo en factureringsstatus in de console.</string>
+    <string name="tencent_capacity_exceeded">Limiet voor gelijktijdige Tencent Cloud-sessies bereikt. Sluit andere sessies en probeer het opnieuw, of pas je gelijktijdigheidsquotum aan in de console.</string>
+    <string name="tencent_provider_rejected">Tencent Cloud heeft de sessie geweigerd. Controleer de servicestatus in de console en probeer het opnieuw.</string>
+    <string name="lang_shanghainese">Shanghainees</string>
+    <string name="lang_chinese_english">Chinees en Engels (gemengd)</string>
+    <string name="help_description">Hulp: %1$s</string>
+    <string name="settings_height">Vensterhoogte</string>
+    <string name="settings_alignment">Uitlijning ondertiteling</string>
+    <string name="settings_align_left">Links</string>
+    <string name="settings_align_center">Midden</string>
+    <string name="settings_align_right">Rechts</string>
+    <string name="settings_dividers">Zinsscheidingen</string>
+    <string name="settings_dividers_help">Subtiele lijnen tussen zinnen, verborgen in de immersieve modus.</string>
+    <string name="settings_timestamps">Tijd tonen</string>
+    <string name="settings_timestamps_help">Toont de lokale bevestigingstijd (HH:mm:ss) naast bevestigde ondertitels. Dit is niet het exacte begin van de spraak. Geldt ook in de immersieve modus.</string>
+</resources>

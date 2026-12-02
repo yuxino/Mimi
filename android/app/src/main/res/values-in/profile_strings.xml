@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profiles_add">Tambah konfigurasi</string>
+    <string name="profiles_empty">Pilih layanan untuk membuat konfigurasi pertama Anda.</string>
+    <string name="profiles_name">Nama konfigurasi</string>
+    <string name="profiles_save">Simpan</string>
+    <string name="profiles_duplicate">Duplikat</string>
+    <string name="profiles_delete">Hapus</string>
+    <string name="profiles_delete_title">Hapus “%1$s”?</string>
+    <string name="profiles_delete_message">Tindakan ini menghapus konfigurasi ini beserta kredensialnya. Konfigurasi lain tetap disimpan.</string>
+    <string name="profiles_copy_name">%1$s (salinan)</string>
+    <string name="profiles_limit">Anda dapat menyimpan hingga 20 konfigurasi.</string>
+    <string name="profiles_retry">Coba lagi</string>
+    <string name="profile_none">Tidak ada konfigurasi dipilih</string>
+    <string name="profiles_list_help">Simpan beberapa konfigurasi, termasuk lebih dari satu untuk layanan yang sama. Ketuk konfigurasi untuk menggunakannya; Setelan membuka editornya. Duplikat dan hapus ada di menu editor.</string>
+    <string name="profiles_translation_help_save">Pengujian mengirim contoh tetap dan tidak menyimpan perubahan. Mengganti layanan tetap menyimpan draf di editor ini. Simpan menerapkan layanan yang dipilih. Kunci tetap berada di penyimpanan terenkripsi di perangkat ini.</string>
+    <string name="guide_add_provider">Tambah %1$s</string>
+    <string name="profiles_load_failed">Tidak dapat memuat konfigurasi ini. Coba lagi dari Setelan.</string>
+    <string name="profiles_add_short">Tambah</string>
+    <string name="profiles_use_named">Gunakan %1$s</string>
+    <string name="profiles_duplicated">Konfigurasi diduplikasi</string>
+</resources>

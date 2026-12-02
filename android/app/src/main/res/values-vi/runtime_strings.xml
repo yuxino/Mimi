@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="runtime_connecting">Đang kết nối…</string>
+    <string name="runtime_rate_retry">Dịch bị giới hạn tần suất · đang chờ thử lại</string>
+    <string name="runtime_rate_wait">Dịch bị giới hạn tần suất · đang chờ lời nói mới</string>
+    <string name="runtime_unavailable_retry">Dịch không khả dụng · đang chờ thử lại</string>
+    <string name="runtime_unavailable_wait">Dịch không khả dụng · đang chờ lời nói mới</string>
+    <string name="runtime_translation_delayed">Bản dịch bị trễ · vẫn tiếp tục nghe</string>
+</resources>

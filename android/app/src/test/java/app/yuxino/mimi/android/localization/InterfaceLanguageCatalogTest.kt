@@ -14,6 +14,9 @@ class InterfaceLanguageCatalogTest {
         "zh-Hans" to "values-b+zh+Hans", "zh-Hant" to "values-b+zh+Hant",
         "en" to "values", "ja" to "values-ja", "de" to "values-de",
         "ko" to "values-ko", "fr" to "values-fr", "th" to "values-th", "ru" to "values-ru",
+        "es" to "values-es", "pt-BR" to "values-pt-rBR", "it" to "values-it",
+        "vi" to "values-vi", "id" to "values-in", "tr" to "values-tr",
+        "pl" to "values-pl", "nl" to "values-nl", "uk" to "values-uk",
     )
     private fun strings(directory: String): Map<String, String> = buildMap {
         resources.resolve(directory).listFiles()!!.filter { it.name.endsWith("strings.xml") }.forEach { file ->
@@ -81,6 +84,22 @@ class InterfaceLanguageCatalogTest {
         }
     }
 
+    @Test fun addedRegionalLocalesSelectMatchingInterfaces() {
+        mapOf(
+            "es" to "es", "es-MX" to "es",
+            "pt" to "pt-BR", "pt-BR" to "pt-BR", "pt-PT" to "pt-BR",
+            "it" to "it", "it-IT" to "it",
+            "vi" to "vi", "vi-VN" to "vi",
+            "id" to "id", "id-ID" to "id", "in-ID" to "id",
+            "tr" to "tr", "tr-TR" to "tr",
+            "pl" to "pl", "pl-PL" to "pl",
+            "nl" to "nl", "nl-BE" to "nl",
+            "uk" to "uk", "uk-UA" to "uk",
+        ).forEach { (tag, expected) ->
+            assertEquals(tag, expected, InterfaceLanguage.tags[InterfaceLanguage.indexOf(Locale.forLanguageTag(tag))])
+        }
+    }
+
     @Test fun defaultTargetLanguageMatchesResolvedInterfaceLocale() {
         mapOf(
             "en-US" to "en",
@@ -94,7 +113,16 @@ class InterfaceLanguageCatalogTest {
             "fr-FR" to "fr",
             "th-TH" to "th",
             "ru-RU" to "ru",
-            "es-ES" to "en",
+            "es-ES" to "es",
+            "pt-BR" to "pt",
+            "it-IT" to "it",
+            "vi-VN" to "vi",
+            "id-ID" to "id",
+            "tr-TR" to "tr",
+            "pl-PL" to "pl",
+            "nl-NL" to "nl",
+            "uk-UA" to "uk",
+            "ar-SA" to "en",
         ).forEach { (tag, expected) ->
             assertEquals(tag, expected, InterfaceLanguage.defaultTargetLanguageForLocale(Locale.forLanguageTag(tag)))
         }

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profiles_add">Thêm cấu hình</string>
+    <string name="profiles_empty">Chọn một dịch vụ để tạo cấu hình đầu tiên của bạn.</string>
+    <string name="profiles_name">Tên cấu hình</string>
+    <string name="profiles_save">Lưu</string>
+    <string name="profiles_duplicate">Nhân bản</string>
+    <string name="profiles_delete">Xóa</string>
+    <string name="profiles_delete_title">Xóa “%1$s”?</string>
+    <string name="profiles_delete_message">Thao tác này sẽ xóa cấu hình này cùng thông tin xác thực của nó. Các cấu hình khác vẫn được giữ lại.</string>
+    <string name="profiles_copy_name">%1$s (bản sao)</string>
+    <string name="profiles_limit">Bạn có thể lưu tối đa 20 cấu hình.</string>
+    <string name="profiles_retry">Thử lại</string>
+    <string name="profile_none">Chưa chọn cấu hình nào</string>
+    <string name="profiles_list_help">Lưu nhiều cấu hình, kể cả nhiều cấu hình cho cùng một dịch vụ. Chạm vào cấu hình để sử dụng; Cài đặt mở trình chỉnh sửa. Nhân bản và xóa nằm trong menu của trình chỉnh sửa.</string>
+    <string name="profiles_translation_help_save">Bài kiểm tra gửi một ví dụ cố định và không lưu thay đổi. Chuyển đổi dịch vụ vẫn giữ bản nháp trong trình chỉnh sửa này. Lưu sẽ xác nhận dịch vụ đã chọn. Khóa được lưu trong bộ nhớ mã hóa trên thiết bị này.</string>
+    <string name="guide_add_provider">Thêm %1$s</string>
+    <string name="profiles_load_failed">Không thể tải cấu hình này. Hãy thử lại từ Cài đặt.</string>
+    <string name="profiles_add_short">Thêm</string>
+    <string name="profiles_use_named">Dùng %1$s</string>
+    <string name="profiles_duplicated">Đã nhân bản cấu hình</string>
+</resources>

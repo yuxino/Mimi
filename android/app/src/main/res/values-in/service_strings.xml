@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="services_heading">Layanan terjemahan</string>
+    <string name="services_key_note">Gunakan kredensial Anda sendiri. Penyedia menagih sesuai penggunaan. Kredensial tetap berada di penyimpanan terenkripsi di perangkat ini.</string>
+    <string name="service_missing">Perlu disiapkan</string>
+    <string name="service_edit">Setelan</string>
+    <string name="service_edit_named">Konfigurasi %1$s</string>
+    <string name="service_stop_first">Hentikan subtitle sebelum mengubah layanan atau kredensial.</string>
+    <string name="service_secret_saved">Tersimpan · kosongkan untuk mempertahankan nilai saat ini</string>
+    <string name="service_required">Wajib diisi</string>
+    <string name="service_invalid">Konfigurasi tidak valid. Periksa endpoint dan kolom kredensial.</string>
+    <string name="service_save_failed">Tidak dapat menyimpan. Silakan coba lagi.</string>
+</resources>

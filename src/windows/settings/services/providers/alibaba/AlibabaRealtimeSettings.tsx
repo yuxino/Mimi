@@ -17,6 +17,15 @@ const copy = {
   fr: { saved: "Enregistré.", save: "Enregistrer", failed: "Échec de l’enregistrement. Vérifiez l’ID d’espace et réessayez." },
   th: { saved: "บันทึกแล้ว", save: "บันทึก", failed: "บันทึกไม่ได้ ตรวจสอบ ID เวิร์กสเปซแล้วลองอีกครั้ง" },
   ru: { saved: "Сохранено.", save: "Сохранить", failed: "Не удалось сохранить. Проверьте ID рабочей области и повторите попытку." },
+  es: { saved: "Guardado.", save: "Guardar", failed: "No se pudo guardar. Comprueba el ID de espacio de trabajo y vuelve a intentarlo." },
+  "pt-BR": { saved: "Salvo.", save: "Salvar", failed: "Não foi possível salvar. Verifique o ID do workspace e tente novamente." },
+  it: { saved: "Salvato.", save: "Salva", failed: "Impossibile salvare. Controlla l’ID workspace e riprova." },
+  vi: { saved: "Đã lưu.", save: "Lưu", failed: "Không thể lưu. Hãy kiểm tra ID không gian làm việc rồi thử lại." },
+  id: { saved: "Tersimpan.", save: "Simpan", failed: "Gagal menyimpan. Periksa ID workspace lalu coba lagi." },
+  tr: { saved: "Kaydedildi.", save: "Kaydet", failed: "Kaydedilemedi. Çalışma alanı kimliğini kontrol edip tekrar deneyin." },
+  pl: { saved: "Zapisano.", save: "Zapisz", failed: "Nie udało się zapisać. Sprawdź ID obszaru roboczego i spróbuj ponownie." },
+  nl: { saved: "Opgeslagen.", save: "Opslaan", failed: "Kan niet opslaan. Controleer de werkruimte-ID en probeer het opnieuw." },
+  uk: { saved: "Збережено.", save: "Зберегти", failed: "Не вдалося зберегти. Перевірте ID робочої області й спробуйте ще раз." },
 };
 
 export function AlibabaRealtimeSettings({ profile, disabled, onSave }: {

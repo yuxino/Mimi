@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="services_heading">Dịch vụ dịch</string>
+    <string name="services_key_note">Sử dụng thông tin xác thực của riêng bạn. Nhà cung cấp tính phí theo mức sử dụng. Thông tin xác thực được lưu trong bộ nhớ mã hóa trên thiết bị này.</string>
+    <string name="service_missing">Cần thiết lập</string>
+    <string name="service_edit">Cài đặt</string>
+    <string name="service_edit_named">Thiết lập %1$s</string>
+    <string name="service_stop_first">Hãy dừng phụ đề trước khi thay đổi dịch vụ hoặc thông tin xác thực.</string>
+    <string name="service_secret_saved">Đã lưu · để trống để giữ giá trị hiện tại</string>
+    <string name="service_required">Bắt buộc</string>
+    <string name="service_invalid">Cấu hình không hợp lệ. Hãy kiểm tra điểm cuối và các trường thông tin xác thực.</string>
+    <string name="service_save_failed">Không thể lưu. Vui lòng thử lại.</string>
+</resources>

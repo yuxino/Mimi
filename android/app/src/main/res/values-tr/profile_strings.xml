@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profiles_add">Yapılandırma ekle</string>
+    <string name="profiles_empty">İlk yapılandırmanızı oluşturmak için bir hizmet seçin.</string>
+    <string name="profiles_name">Yapılandırma adı</string>
+    <string name="profiles_save">Kaydet</string>
+    <string name="profiles_duplicate">Çoğalt</string>
+    <string name="profiles_delete">Sil</string>
+    <string name="profiles_delete_title">“%1$s” silinsin mi?</string>
+    <string name="profiles_delete_message">Bu işlem bu yapılandırmayı ve kimlik bilgilerini kaldırır. Diğer yapılandırmalar korunur.</string>
+    <string name="profiles_copy_name">%1$s (kopya)</string>
+    <string name="profiles_limit">En fazla 20 yapılandırma saklayabilirsiniz.</string>
+    <string name="profiles_retry">Yeniden dene</string>
+    <string name="profile_none">Yapılandırma seçilmedi</string>
+    <string name="profiles_list_help">Aynı hizmet için birden fazla dahil olmak üzere birden çok yapılandırma kaydedebilirsiniz. Kullanmak için bir yapılandırmaya dokunun; Ayarlar düzenleyicisini açar. Çoğaltma ve silme işlemleri düzenleyici menüsündedir.</string>
+    <string name="profiles_translation_help_save">Testler sabit bir örnek gönderir ve değişiklikleri kaydetmez. Hizmet değiştirmek bu düzenleyicideki taslakları korur. Kaydet seçili hizmeti uygular. Anahtarlar bu cihazda şifreli depolamada saklanır.</string>
+    <string name="guide_add_provider">%1$s ekle</string>
+    <string name="profiles_load_failed">Bu yapılandırma yüklenemedi. Ayarlar’dan yeniden deneyin.</string>
+    <string name="profiles_add_short">Ekle</string>
+    <string name="profiles_use_named">%1$s kullan</string>
+    <string name="profiles_duplicated">Yapılandırma çoğaltıldı</string>
+</resources>

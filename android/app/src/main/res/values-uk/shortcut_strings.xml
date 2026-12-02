@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_heading">Ярлики субтитрів</string>
+    <string name="shortcut_help">Кнопка біля краю ховається до краю екрана через три секунди. Торкніться її, щоб повернути. Сповіщення дає змогу запускати субтитри, коли вони вимкнені. Android запитує дозвіл перед кожним новим сеансом системного звуку.</string>
+    <string name="shortcut_edge_label">Плаваюча кнопка біля краю</string>
+    <string name="shortcut_notification_label">Сповіщення, коли субтитри вимкнено</string>
+    <string name="shortcut_add_tile">Додати у Швидкі налаштування</string>
+    <string name="shortcut_tile_label">Субтитри Mimi</string>
+    <string name="shortcut_tile_manual">Відкрийте Швидкі налаштування, торкніться «Редагувати», а потім додайте плитку «Субтитри Mimi».</string>
+    <string name="shortcut_tile_already_added">Плитку вже додано у Швидкі налаштування.</string>
+    <string name="shortcut_captions_off">Субтитри вимкнено</string>
+    <string name="shortcut_notifications_blocked">Дозвольте сповіщення, щоб користуватися цим ярликом.</string>
+    <string name="shortcut_open_settings">Налаштування</string>
+    <string name="shortcut_settings_unavailable">Системні налаштування недоступні.</string>
+    <string name="caption_edge_move">Перемістити до протилежного краю</string>
+    <string name="shortcut_reveal_edge">Показати кнопку субтитрів</string>
+    <string name="shortcut_resume_captions">Продовжити субтитри</string>
+    <string name="shortcut_captions_paused">Субтитри призупинено</string>
+    <string name="shortcut_resume_after_unlock">Блокування телефону зупинило спільний доступ до екрана.</string>
+</resources>

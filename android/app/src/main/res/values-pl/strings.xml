@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Mimi</string>
+    <string name="start_capture">Uruchom napisy</string>
+    <string name="stop_capture">Zatrzymaj napisy</string>
+    <string name="need_overlay_permission">Zezwól na Wyświetlanie nad innymi aplikacjami w ustawieniach systemu.</string>
+    <string name="need_audio_permission">Android wymaga uprawnienia do nagrywania dźwięku, aby przechwytywać dźwięk z aplikacji.</string>
+    <string name="capture_failed">Sesja napisów została zatrzymana. Sprawdź uprawnienia, ustawienia usługi oraz sieć i spróbuj ponownie.</string>
+    <string name="service_authentication_failed">Uwierzytelnianie usługi nie powiodło się. Sprawdź dane uwierzytelniające i uprawnienia dostępu bieżącej usługi w Ustawieniach, a następnie ponownie uruchom napisy.</string>
+    <string name="openai_realtime_session_expired">Sesja OpenAI Realtime wygasła.</string>
+    <string name="openai_realtime_permission_denied">OpenAI odmówiło dostępu. Sprawdź uprawnienia projektu i region.</string>
+    <string name="openai_realtime_quota_exhausted">Limit lub saldo środków OpenAI zostały wyczerpane. Sprawdź rozliczenia i zużycie.</string>
+    <string name="openai_realtime_rate_limited">OpenAI ograniczyło liczbę żądań. Poczekaj i sprawdź limity użycia.</string>
+    <string name="openai_realtime_model_unavailable">Żądany model lub punkt końcowy OpenAI jest niedostępny.</string>
+    <string name="openai_realtime_invalid_request">OpenAI odrzuciło parametry sesji.</string>
+    <string name="openai_realtime_service_error">OpenAI zgłosiło błąd usługi. Spróbuj ponownie za chwilę.</string>
+    <string name="need_api_key">Najpierw dodaj klucz API w Ustawieniach.</string>
+    <string name="notification_channel">Usługa napisów</string>
+    <string name="notification_title">Napisy są włączone</string>
+    <string name="notification_text">Przechwytywanie dźwięku z innych aplikacji</string>
+    <string name="start_action">Start</string>
+    <string name="stop_action">Stop</string>
+    <string name="overlay_exit_immersive">Wyjdź z napisów immersyjnych</string>
+    <string name="overlay_adjust">Dostosuj napisy</string>
+    <string name="lang_auto">Wykryj automatycznie</string>
+    <string name="lang_zh">中文</string>
+    <string name="lang_en">English</string>
+    <string name="lang_ja">日本語</string>
+    <string name="lang_ko">한국어</string>
+    <string name="tencent_configuration_rejected">Tencent Cloud odrzuciło konfigurację sesji. Sprawdź AppID oraz wybrane języki.</string>
+    <string name="tencent_service_activation_required">Włącz tłumaczenie mowy w czasie rzeczywistym w konsoli Tencent Cloud ASR.</string>
+    <string name="tencent_quota_exhausted">Limit Tencent Cloud został wyczerpany lub płatność jest zaległa. Sprawdź pakiety, saldo i stan rozliczeń w konsoli.</string>
+    <string name="tencent_capacity_exceeded">Osiągnięto limit równoczesnych sesji Tencent Cloud. Zamknij inne sesje i spróbuj ponownie lub zmień limit współbieżności w konsoli.</string>
+    <string name="tencent_provider_rejected">Tencent Cloud odrzuciło sesję. Sprawdź stan usługi w konsoli i spróbuj ponownie.</string>
+    <string name="lang_shanghainese">Szanghajski</string>
+    <string name="lang_chinese_english">Chiński i angielski (mieszany)</string>
+    <string name="help_description">Pomoc: %1$s</string>
+    <string name="settings_height">Wysokość okna</string>
+    <string name="settings_alignment">Wyrównanie napisów</string>
+    <string name="settings_align_left">Do lewej</string>
+    <string name="settings_align_center">Wyśrodkowane</string>
+    <string name="settings_align_right">Do prawej</string>
+    <string name="settings_dividers">Separatory zdań</string>
+    <string name="settings_dividers_help">Delikatne linie między zdaniami, ukryte w trybie immersyjnym.</string>
+    <string name="settings_timestamps">Pokaż godzinę</string>
+    <string name="settings_timestamps_help">Pokazuje lokalny czas potwierdzenia (HH:mm:ss) obok potwierdzonych napisów. Nie jest to dokładny początek wypowiedzi. Działa również w trybie immersyjnym.</string>
+</resources>

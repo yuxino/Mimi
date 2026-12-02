@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_interface_language">Мова інтерфейсу</string>
+    <string name="settings_language_system">Як у системі</string>
+    <string name="settings_language_failed">Не вдалося змінити мову інтерфейсу. Спробуйте ще раз.</string>
+    <string name="settings_back">Назад</string>
+    <string name="more_help_and_about">Довідка та про застосунок</string>
+    <string name="settings_font">Розмір субтитрів</string>
+    <string name="settings_color">Колір субтитрів</string>
+    <string name="settings_opacity">Непрозорість субтитрів</string>
+    <string name="settings_background">Непрозорість фону</string>
+    <string name="settings_immersive">Імерсивні субтитри</string>
+    <string name="settings_immersive_help">Лише текст, елементи керування відео залишаються доступними. Зміни застосовуються миттєво. Натисніть «Вийти» біля субтитрів або вимкніть на Головній.</string>
+    <string name="settings_history">Зберігати історію субтитрів</string>
+    <string name="settings_history_help">За замовчуванням вимкнено. Історія зберігається лише протягом цього сеансу та очищається після вимкнення або зупинки.</string>
+    <string name="settings_reset">Скинути положення субтитрів</string>
+    <string name="settings_reset_done">Відновлено внизу по центру</string>
+    <string name="settings_saved">Збережено</string>
+    <string name="settings_font_value">%1$d sp</string>
+    <string name="settings_percent_value">%1$d%%</string>
+    <string name="settings_history_off">Вимк.</string>
+    <string name="settings_history_value">Рядків: %1$d</string>
+    <string name="settings_color_white">Білий (за замовчуванням)</string>
+    <string name="settings_color_teal">Бірюзовий</string>
+    <string name="settings_color_yellow">Жовтий</string>
+    <string name="settings_color_green">Зелений</string>
+    <string name="settings_color_pink">Рожевий</string>
+    <string name="settings_color_custom">Власний колір</string>
+    <string name="settings_bg_color">Колір фону</string>
+    <string name="settings_bg_color_black">Чорний (за замовчуванням)</string>
+    <string name="settings_bg_color_charcoal">Вугільний</string>
+    <string name="settings_bg_color_slate">Сланцевий</string>
+    <string name="settings_bg_color_warm">Теплий темний</string>
+    <string name="settings_bg_color_white">Білий</string>
+    <string name="settings_hex_color">Колір HEX</string>
+    <string name="settings_hex_invalid">Введіть 6-значний HEX-колір, напр. #1E293B.</string>
+    <string name="settings_display_mode">Відображення</string>
+    <string name="display_translation">Лише переклад</string>
+    <string name="display_original">Лише оригінал</string>
+    <string name="display_bilingual">Оригінал + переклад</string>
+    <string name="settings_width">Ширина субтитрів</string>
+    <string name="overlay_drag">Перетягнути субтитри</string>
+    <string name="overlay_resize">Змінити розмір субтитрів</string>
+    <string name="stopping_capture">Зупинка субтитрів…</string>
+    <string name="service_stop_failed">Не вдалося зупинити субтитри. Спробуйте ще раз.</string>
+    <string name="settings_display_mode_help">Змінює лише те, що показується. Розпізнавання та переклад продовжують працювати з вибраною службою.</string>
+</resources>

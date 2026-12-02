@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="xai_mode">Spraak en vertaling</string>
+    <string name="xai_asr_mt">Streamingherkenning + tekstvertaling</string>
+    <string name="xai_voice">Grok Voice</string>
+    <string name="xai_help">Streamingherkenning kan elke tekstvertaalservice hieronder gebruiken. Grok Voice vertaalt na pauzes in de spraak.</string>
+    <string name="xai_check_speech">Herkenning controleren</string>
+    <string name="translation_xai">xAI Grok</string>
+    <string name="translation_help_xai">Kies een Grok-tekstmodel en voer de bijbehorende xAI API-sleutel in. Je kunt dit gebruiken met elke ondersteunde herkenningsservice.</string>
+    <string name="translation_help_xai_original">Toont herkende spraak zonder een tekstvertaalservice aan te roepen.</string>
+    <string name="translation_xai_original">xAI (alleen origineel)</string>
+</resources>

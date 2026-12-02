@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_interface_language">Ngôn ngữ giao diện</string>
+    <string name="settings_language_system">Theo hệ thống</string>
+    <string name="settings_language_failed">Không thể đổi ngôn ngữ giao diện. Hãy thử lại.</string>
+    <string name="settings_back">Quay lại</string>
+    <string name="more_help_and_about">Trợ giúp và giới thiệu</string>
+    <string name="settings_font">Cỡ chữ phụ đề</string>
+    <string name="settings_color">Màu phụ đề</string>
+    <string name="settings_opacity">Độ mờ phụ đề</string>
+    <string name="settings_background">Độ mờ nền</string>
+    <string name="settings_immersive">Phụ đề đắm chìm</string>
+    <string name="settings_immersive_help">Chỉ hiển thị văn bản, giữ nút điều khiển video có thể thao tác. Thay đổi có hiệu lực ngay lập tức. Thoát bên cạnh phụ đề hoặc tắt ở Trang chủ.</string>
+    <string name="settings_history">Giữ lịch sử phụ đề</string>
+    <string name="settings_history_help">Tắt theo mặc định. Lịch sử chỉ lưu trong phiên hiện tại và sẽ bị xóa khi tắt hoặc dừng.</string>
+    <string name="settings_reset">Đặt lại vị trí phụ đề</string>
+    <string name="settings_reset_done">Đã khôi phục về giữa phía dưới</string>
+    <string name="settings_saved">Đã lưu</string>
+    <string name="settings_font_value">%1$d sp</string>
+    <string name="settings_percent_value">%1$d%%</string>
+    <string name="settings_history_off">Tắt</string>
+    <string name="settings_history_value">%1$d dòng</string>
+    <string name="settings_color_white">Trắng (mặc định)</string>
+    <string name="settings_color_teal">Xanh mòng két</string>
+    <string name="settings_color_yellow">Vàng</string>
+    <string name="settings_color_green">Xanh lá</string>
+    <string name="settings_color_pink">Hồng</string>
+    <string name="settings_color_custom">Màu tùy chỉnh</string>
+    <string name="settings_bg_color">Màu nền</string>
+    <string name="settings_bg_color_black">Đen (mặc định)</string>
+    <string name="settings_bg_color_charcoal">Xám than</string>
+    <string name="settings_bg_color_slate">Xám đá phiến</string>
+    <string name="settings_bg_color_warm">Tối ấm</string>
+    <string name="settings_bg_color_white">Trắng</string>
+    <string name="settings_hex_color">Màu HEX</string>
+    <string name="settings_hex_invalid">Nhập mã màu HEX gồm 6 ký tự, ví dụ #1E293B.</string>
+    <string name="settings_display_mode">Hiển thị</string>
+    <string name="display_translation">Chỉ bản dịch</string>
+    <string name="display_original">Chỉ bản gốc</string>
+    <string name="display_bilingual">Bản gốc + bản dịch</string>
+    <string name="settings_width">Chiều rộng phụ đề</string>
+    <string name="overlay_drag">Kéo phụ đề</string>
+    <string name="overlay_resize">Đổi kích thước phụ đề</string>
+    <string name="stopping_capture">Đang dừng phụ đề…</string>
+    <string name="service_stop_failed">Không thể dừng phụ đề. Hãy thử lại.</string>
+    <string name="settings_display_mode_help">Chỉ thay đổi nội dung hiển thị. Việc nhận dạng và dịch vẫn tiếp tục với dịch vụ đã chọn.</string>
+</resources>

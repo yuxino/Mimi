@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="runtime_connecting">Bağlanıyor…</string>
+    <string name="runtime_rate_retry">Çeviri hız sınırına takıldı · yeniden deneme bekleniyor</string>
+    <string name="runtime_rate_wait">Çeviri hız sınırına takıldı · yeni konuşma bekleniyor</string>
+    <string name="runtime_unavailable_retry">Çeviri kullanılamıyor · yeniden deneme bekleniyor</string>
+    <string name="runtime_unavailable_wait">Çeviri kullanılamıyor · yeni konuşma bekleniyor</string>
+    <string name="runtime_translation_delayed">Çeviri gecikti · dinleme sürüyor</string>
+</resources>

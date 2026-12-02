@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="services_heading">Serviços de tradução</string>
+    <string name="services_key_note">Use suas próprias credenciais. O provedor cobra pelo uso. As credenciais permanecem no armazenamento criptografado deste dispositivo.</string>
+    <string name="service_missing">Precisa configurar</string>
+    <string name="service_edit">Configurações</string>
+    <string name="service_edit_named">Configurar %1$s</string>
+    <string name="service_stop_first">Pare as legendas antes de alterar serviços ou credenciais.</string>
+    <string name="service_secret_saved">Salvo · deixe em branco para manter o valor atual</string>
+    <string name="service_required">Obrigatório</string>
+    <string name="service_invalid">Configuração inválida. Verifique o endpoint e os campos de credenciais.</string>
+    <string name="service_save_failed">Não foi possível salvar. Tente novamente.</string>
+</resources>

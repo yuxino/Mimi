@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="services_heading">Vertaalservices</string>
+    <string name="services_key_note">Gebruik je eigen toegangsgegevens. De aanbieder brengt kosten in rekening voor gebruik. Toegangsgegevens blijven in versleutelde opslag op dit apparaat.</string>
+    <string name="service_missing">Instellen vereist</string>
+    <string name="service_edit">Instellingen</string>
+    <string name="service_edit_named">%1$s configureren</string>
+    <string name="service_stop_first">Stop de ondertiteling voordat je services of toegangsgegevens wijzigt.</string>
+    <string name="service_secret_saved">Opgeslagen · laat leeg om de bestaande waarde te behouden</string>
+    <string name="service_required">Vereist</string>
+    <string name="service_invalid">Ongeldige configuratie. Controleer het eindpunt en de toegangsgegevens.</string>
+    <string name="service_save_failed">Opslaan mislukt. Probeer het opnieuw.</string>
+</resources>

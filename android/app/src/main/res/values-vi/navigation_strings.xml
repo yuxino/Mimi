@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="navigation_captions">Phụ đề</string>
+    <string name="navigation_services">Dịch vụ</string>
+    <string name="navigation_more">Thêm</string>
+    <string name="overlay_listening_empty">Đang nghe — bản dịch sẽ hiển thị tại đây</string>
+    <string name="caption_style_controls">Kiểu phụ đề</string>
+</resources>

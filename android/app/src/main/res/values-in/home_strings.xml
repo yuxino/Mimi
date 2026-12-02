@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="brand_description">Ikon karakter Mimi</string>
+    <string name="home_title">Subtitle langsung</string>
+    <string name="home_description">Tampilkan subtitle untuk audio yang diputar di aplikasi lain. Beberapa aplikasi membatasi penangkapan audio.</string>
+    <string name="home_source">Bahasa yang diucapkan</string>
+    <string name="home_target">Terjemahkan ke</string>
+    <string name="home_service">Layanan terjemahan</string>
+    <string name="home_setup_action">Siapkan layanan terjemahan</string>
+    <string name="home_setup_status">Pertama kali di sini</string>
+    <string name="home_setup_hint">Pilih layanan dan tambahkan kredensial Anda sendiri.</string>
+    <string name="home_ready_status">Siap dimulai</string>
+    <string name="home_ready_hint">Subtitle akan muncul di atas aplikasi lain setelah dimulai.</string>
+    <string name="home_overlay_hint">Selanjutnya, izinkan hamparan di setelan sistem.</string>
+    <string name="home_starting_status">Menunggu izin</string>
+    <string name="preview_label">Pratinjau subtitle</string>
+    <string name="preview_example">Konten contoh</string>
+    <string name="preview_source">Ini adalah contoh subtitle.</string>
+    <string name="preview_zh">这是一条示例字幕。</string>
+    <string name="preview_en">This is a sample subtitle.</string>
+    <string name="preview_ja">字幕の表示例です。</string>
+    <string name="language_source_title">Bahasa apa yang sedang diucapkan?</string>
+    <string name="language_target_title">Bahasa subtitle mana yang Anda inginkan?</string>
+    <string name="language_sheet_hint">Disimpan otomatis dan digunakan saat subtitle dimulai berikutnya.</string>
+    <string name="language_saved">Diatur ke %1$s</string>
+    <string name="language_saved_next_session">%1$s akan digunakan pada sesi berikutnya</string>
+    <string name="undo">Urungkan</string>
+    <string name="capture_audio_detected">Audio pemutaran terdeteksi</string>
+    <string name="capture_waiting">Menunggu audio pemutaran</string>
+    <string name="capture_no_pcm">Belum ada bingkai audio yang diterima</string>
+    <string name="capture_silent">Tidak ada suara yang dapat digunakan terdeteksi</string>
+    <string name="capture_no_sound_hint">Tidak ada suara yang dapat digunakan. Periksa pemutaran; aplikasi sumber mungkin membatasi penangkapan.</string>
+    <string name="capture_source_hint">Sumber: pemutaran aplikasi. Deteksi suara tidak menjamin pengenalan ucapan.</string>
+    <string name="copy_capture_diagnostics">Salin diagnostik penangkapan</string>
+    <string name="capture_diagnostics_copied">Disalin tanpa audio, subtitle, atau kredensial</string>
+    <string name="capture_diagnostics_copy_failed">Tidak dapat menyalin diagnostik. Coba lagi.</string>
+</resources>

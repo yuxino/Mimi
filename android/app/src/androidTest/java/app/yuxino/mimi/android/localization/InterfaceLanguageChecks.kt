@@ -84,7 +84,10 @@ internal class InterfaceLanguageChecks(private val instrumentation: Instrumentat
                 capture("persisted-$expected-$theme")
             } else {
                 // Check every self-name, including rows below a narrow popup's viewport.
-                val names = listOf("简体中文", "繁體中文", "English", "日本語", "Deutsch", "한국어", "Français", "ภาษาไทย", "Русский")
+                val names = listOf(
+                    "简体中文", "繁體中文", "English", "日本語", "Deutsch", "한국어", "Français", "ภาษาไทย", "Русский",
+                    "Español", "Português (Brasil)", "Italiano", "Tiếng Việt", "Bahasa Indonesia", "Türkçe", "Polski", "Nederlands", "Українська",
+                )
                 onUi { check((1 until picker().adapter.count).map { picker().adapter.getItem(it).toString() } == names) }
                 stage = "language_picker"
                 onUi { settings!!.findViewById<View>(R.id.tab_general).performClick(); picker().performClick() }
@@ -95,7 +98,7 @@ internal class InterfaceLanguageChecks(private val instrumentation: Instrumentat
                     list.setSelection(list.adapter.count - 1)
                 }
                 instrumentation.waitForIdleSync()
-                onUi { check(WindowInspector.getGlobalWindowViews().any { containsText(it, "Русский") }) }
+                onUi { check(WindowInspector.getGlobalWindowViews().any { containsText(it, "Українська") }) }
                 capture("picker-$theme")
                 instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
                 if (Build.VERSION.SDK_INT >= 33) checkSystemLanguageChange()
@@ -316,6 +319,15 @@ internal class InterfaceLanguageChecks(private val instrumentation: Instrumentat
                 "fr" -> "Langue de l’interface"
                 "th" -> "ภาษาอินเทอร์เฟซ"
                 "ru" -> "Язык интерфейса"
+                "es" -> "Idioma de la interfaz"
+                "pt-BR" -> "Idioma da interface"
+                "it" -> "Lingua interfaccia"
+                "vi" -> "Ngôn ngữ giao diện"
+                "id" -> "Bahasa antarmuka"
+                "tr" -> "Arayüz dili"
+                "pl" -> "Język interfejsu"
+                "nl" -> "Interfacetaal"
+                "uk" -> "Мова інтерфейсу"
                 else -> "Interface language"
             }
             check(containsText(settings!!.window.decorView, label)) { "Interface copy did not follow the chosen language" }

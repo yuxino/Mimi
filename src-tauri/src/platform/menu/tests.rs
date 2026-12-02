@@ -57,6 +57,20 @@ fn added_interface_languages_localize_native_menus() {
         ("ko", "ko-KR", NativeUiLanguage::Korean, "설정…"),
         ("th", "TH_th", NativeUiLanguage::Thai, "การตั้งค่า…"),
         ("ru", "RU_ru", NativeUiLanguage::Russian, "Настройки…"),
+        ("es", "es-ES", NativeUiLanguage::Spanish, "Ajustes…"),
+        (
+            "pt-BR",
+            "pt-PT",
+            NativeUiLanguage::PortugueseBrazil,
+            "Configurações…",
+        ),
+        ("it", "it-IT", NativeUiLanguage::Italian, "Impostazioni…"),
+        ("vi", "vi-VN", NativeUiLanguage::Vietnamese, "Cài đặt…"),
+        ("id", "in_ID", NativeUiLanguage::Indonesian, "Pengaturan…"),
+        ("tr", "tr-TR", NativeUiLanguage::Turkish, "Ayarlar…"),
+        ("pl", "pl-PL", NativeUiLanguage::Polish, "Ustawienia…"),
+        ("nl", "nl-NL", NativeUiLanguage::Dutch, "Instellingen…"),
+        ("uk", "uk-UA", NativeUiLanguage::Ukrainian, "Налаштування…"),
     ] {
         assert_eq!(
             effective_native_ui_language(Some(code), Some("en-US")),

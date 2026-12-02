@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_heading">Accesos directos de subtítulos</string>
+    <string name="shortcut_help">El botón lateral se repliega contra el borde de la pantalla tras tres segundos. Tócalo para mostrarlo de nuevo. La notificación te permite iniciar subtítulos cuando están desactivados. Android solicita permiso antes de cada nueva sesión de audio del sistema.</string>
+    <string name="shortcut_edge_label">Botón lateral flotante</string>
+    <string name="shortcut_notification_label">Notificación cuando los subtítulos están desactivados</string>
+    <string name="shortcut_add_tile">Añadir a Ajustes rápidos</string>
+    <string name="shortcut_tile_label">Subtítulos de Mimi</string>
+    <string name="shortcut_tile_manual">Abre Ajustes rápidos, toca Editar y añade Subtítulos de Mimi.</string>
+    <string name="shortcut_tile_already_added">El mosaico ya está en Ajustes rápidos.</string>
+    <string name="shortcut_captions_off">Los subtítulos están desactivados</string>
+    <string name="shortcut_notifications_blocked">Permite las notificaciones para usar este acceso directo.</string>
+    <string name="shortcut_open_settings">Ajustes</string>
+    <string name="shortcut_settings_unavailable">Los ajustes del sistema no están disponibles.</string>
+    <string name="caption_edge_move">Mover al borde opuesto</string>
+    <string name="shortcut_reveal_edge">Mostrar botón de subtítulos</string>
+    <string name="shortcut_resume_captions">Continuar subtítulos</string>
+    <string name="shortcut_captions_paused">Subtítulos en pausa</string>
+    <string name="shortcut_resume_after_unlock">Bloquear el teléfono detuvo el uso compartido de pantalla.</string>
+</resources>

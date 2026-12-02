@@ -10,7 +10,7 @@ import { recordingStatusLabel } from "../../../lib/audio/recordingStatus";
 import { capsuleLabels } from "./capsuleLabels";
 import { OVERLAY_ACTIVITY_PHASES } from "../../../lib/types";
 
-it.each(["zh", "zh-TW", "en", "ja", "ko", "fr", "de", "ru", "th"] as const)("names the expanded %s controls without repeating the language choices and retains status and collapse", async language => {
+it.each(["zh", "zh-TW", "en", "ja", "ko", "fr", "de", "ru", "th", "es", "pt-BR", "it", "vi", "id", "tr", "pl", "nl", "uk"] as const)("names the expanded %s controls without repeating the language choices and retains status and collapse", async language => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
   setStoredUiLanguage(language);
@@ -93,7 +93,7 @@ it("keeps actual recording feedback in the existing control and replaces duplica
   }
 });
 
-it.each(["zh", "zh-TW", "en", "ja", "ko", "fr", "de", "ru", "th"] as const)("keeps the %s language entry free of duplicate translation progress and retains the opening cue", async language => {
+it.each(["zh", "zh-TW", "en", "ja", "ko", "fr", "de", "ru", "th", "es", "pt-BR", "it", "vi", "id", "tr", "pl", "nl", "uk"] as const)("keeps the %s language entry free of duplicate translation progress and retains the opening cue", async language => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
   setStoredUiLanguage(language);

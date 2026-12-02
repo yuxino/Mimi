@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profiles_add">Aggiungi configurazione</string>
+    <string name="profiles_empty">Scegli un servizio per creare la tua prima configurazione.</string>
+    <string name="profiles_name">Nome configurazione</string>
+    <string name="profiles_save">Salva</string>
+    <string name="profiles_duplicate">Duplica</string>
+    <string name="profiles_delete">Elimina</string>
+    <string name="profiles_delete_title">Eliminare “%1$s”?</string>
+    <string name="profiles_delete_message">Questa operazione rimuove la configurazione e le sue credenziali. Le altre configurazioni vengono mantenute.</string>
+    <string name="profiles_copy_name">%1$s (copia)</string>
+    <string name="profiles_limit">Puoi conservare fino a 20 configurazioni.</string>
+    <string name="profiles_retry">Riprova</string>
+    <string name="profile_none">Nessuna configurazione selezionata</string>
+    <string name="profiles_list_help">Salva più configurazioni, anche più di una per lo stesso servizio. Tocca una configurazione per usarla; Impostazioni apre il suo editor. Duplica ed elimina si trovano nel menu dell’editor.</string>
+    <string name="profiles_translation_help_save">I test inviano un esempio fisso e non salvano le modifiche. Cambiare servizio mantiene le bozze in questo editor. Salva conferma il servizio selezionato. Le chiavi restano nello spazio di archiviazione crittografato di questo dispositivo.</string>
+    <string name="guide_add_provider">Aggiungi %1$s</string>
+    <string name="profiles_load_failed">Impossibile caricare questa configurazione. Riprova dalle Impostazioni.</string>
+    <string name="profiles_add_short">Aggiungi</string>
+    <string name="profiles_use_named">Usa %1$s</string>
+    <string name="profiles_duplicated">Configurazione duplicata</string>
+</resources>

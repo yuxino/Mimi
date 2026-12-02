@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_heading">Atalhos de legendas</string>
+    <string name="shortcut_help">O botão lateral recolhe para a borda da tela após três segundos. Toque nele para trazê-lo de volta. A notificação permite iniciar legendas enquanto estiverem desativadas. O Android pede permissão antes de cada nova sessão de áudio do sistema.</string>
+    <string name="shortcut_edge_label">Botão flutuante na borda</string>
+    <string name="shortcut_notification_label">Notificação quando as legendas estiverem desativadas</string>
+    <string name="shortcut_add_tile">Adicionar às Configurações rápidas</string>
+    <string name="shortcut_tile_label">Legendas do Mimi</string>
+    <string name="shortcut_tile_manual">Abra as Configurações rápidas, toque em Editar e adicione Legendas do Mimi.</string>
+    <string name="shortcut_tile_already_added">O bloco já está nas Configurações rápidas.</string>
+    <string name="shortcut_captions_off">As legendas estão desativadas</string>
+    <string name="shortcut_notifications_blocked">Permita notificações para usar este atalho.</string>
+    <string name="shortcut_open_settings">Configurações</string>
+    <string name="shortcut_settings_unavailable">As configurações do sistema estão indisponíveis.</string>
+    <string name="caption_edge_move">Mover para a borda oposta</string>
+    <string name="shortcut_reveal_edge">Mostrar botão de legendas</string>
+    <string name="shortcut_resume_captions">Continuar legendas</string>
+    <string name="shortcut_captions_paused">Legendas pausadas</string>
+    <string name="shortcut_resume_after_unlock">Bloquear o celular interrompeu o compartilhamento de tela.</string>
+</resources>

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_interface_language">Idioma da interface</string>
+    <string name="settings_language_system">Seguir o sistema</string>
+    <string name="settings_language_failed">Não foi possível alterar o idioma da interface. Tente novamente.</string>
+    <string name="settings_back">Voltar</string>
+    <string name="more_help_and_about">Ajuda e sobre</string>
+    <string name="settings_font">Tamanho da legenda</string>
+    <string name="settings_color">Cor da legenda</string>
+    <string name="settings_opacity">Opacidade da legenda</string>
+    <string name="settings_background">Opacidade do fundo</string>
+    <string name="settings_immersive">Legendas imersivas</string>
+    <string name="settings_immersive_help">Apenas texto, mantendo os controles de vídeo acessíveis. As alterações valem imediatamente. Saia ao lado das legendas ou desative em Início.</string>
+    <string name="settings_history">Manter histórico de legendas</string>
+    <string name="settings_history_help">Desativado por padrão. O histórico fica disponível apenas nesta sessão e é apagado ao desativar ou parar.</string>
+    <string name="settings_reset">Redefinir posição da legenda</string>
+    <string name="settings_reset_done">Restaurado para o centro inferior</string>
+    <string name="settings_saved">Salvo</string>
+    <string name="settings_font_value">%1$d sp</string>
+    <string name="settings_percent_value">%1$d%%</string>
+    <string name="settings_history_off">Desativado</string>
+    <string name="settings_history_value">%1$d linhas</string>
+    <string name="settings_color_white">Branco (padrão)</string>
+    <string name="settings_color_teal">Verde-azulado</string>
+    <string name="settings_color_yellow">Amarelo</string>
+    <string name="settings_color_green">Verde</string>
+    <string name="settings_color_pink">Rosa</string>
+    <string name="settings_color_custom">Cor personalizada</string>
+    <string name="settings_bg_color">Cor de fundo</string>
+    <string name="settings_bg_color_black">Preto (padrão)</string>
+    <string name="settings_bg_color_charcoal">Carvão</string>
+    <string name="settings_bg_color_slate">Ardósia</string>
+    <string name="settings_bg_color_warm">Escuro quente</string>
+    <string name="settings_bg_color_white">Branco</string>
+    <string name="settings_hex_color">Cor HEX</string>
+    <string name="settings_hex_invalid">Informe uma cor HEX de 6 dígitos, ex.: #1E293B.</string>
+    <string name="settings_display_mode">Exibição</string>
+    <string name="display_translation">Somente tradução</string>
+    <string name="display_original">Somente original</string>
+    <string name="display_bilingual">Original + tradução</string>
+    <string name="settings_width">Largura da legenda</string>
+    <string name="overlay_drag">Arrastar legendas</string>
+    <string name="overlay_resize">Redimensionar legendas</string>
+    <string name="stopping_capture">Parando legendas…</string>
+    <string name="service_stop_failed">Não foi possível parar as legendas. Tente novamente.</string>
+    <string name="settings_display_mode_help">Altera apenas o que é exibido. O reconhecimento e a tradução continuam com o serviço selecionado.</string>
+</resources>

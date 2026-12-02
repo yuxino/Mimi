@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="navigation_captions">Субтитри</string>
+    <string name="navigation_services">Служби</string>
+    <string name="navigation_more">Більше</string>
+    <string name="overlay_listening_empty">Прослуховування — переклади залишатимуться тут</string>
+    <string name="caption_style_controls">Стиль субтитрів</string>
+</resources>

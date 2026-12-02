@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profiles_add">Configuratie toevoegen</string>
+    <string name="profiles_empty">Kies een service om je eerste configuratie te maken.</string>
+    <string name="profiles_name">Configuratienaam</string>
+    <string name="profiles_save">Opslaan</string>
+    <string name="profiles_duplicate">Dupliceren</string>
+    <string name="profiles_delete">Verwijderen</string>
+    <string name="profiles_delete_title">“%1$s” verwijderen?</string>
+    <string name="profiles_delete_message">Hiermee verwijder je deze configuratie en bijbehorende toegangsgegevens. Andere configuraties blijven behouden.</string>
+    <string name="profiles_copy_name">%1$s (kopie)</string>
+    <string name="profiles_limit">Je kunt maximaal 20 configuraties bewaren.</string>
+    <string name="profiles_retry">Opnieuw proberen</string>
+    <string name="profile_none">Geen configuratie geselecteerd</string>
+    <string name="profiles_list_help">Sla meerdere configuraties op, ook meerdere voor dezelfde service. Tik op een configuratie om deze te gebruiken; Instellingen opent de editor. Dupliceren en verwijderen vind je in het editormenu.</string>
+    <string name="profiles_translation_help_save">Tests sturen een vast voorbeeld en slaan geen wijzigingen op. Bij het wisselen van service blijven concepten in deze editor bewaard. Opslaan bevestigt de geselecteerde service. Sleutels blijven in versleutelde opslag op dit apparaat.</string>
+    <string name="guide_add_provider">%1$s toevoegen</string>
+    <string name="profiles_load_failed">Kan deze configuratie niet laden. Probeer het opnieuw via Instellingen.</string>
+    <string name="profiles_add_short">Toevoegen</string>
+    <string name="profiles_use_named">%1$s gebruiken</string>
+    <string name="profiles_duplicated">Configuratie gedupliceerd</string>
+</resources>

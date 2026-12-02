@@ -182,7 +182,7 @@ it("leaves the chevron usable while movement is unavailable or a display choice 
   expect(props.onDismiss).toHaveBeenCalledOnce();
 });
 
-it.each(["zh", "zh-TW", "en", "ja", "ko", "fr", "de", "ru", "th"] as const)("groups %s language, audio and subtitle controls in reading order", async (language) => {
+it.each(["zh", "zh-TW", "en", "ja", "ko", "fr", "de", "ru", "th", "es", "pt-BR", "it", "vi", "id", "tr", "pl", "nl", "uk"] as const)("groups %s language, audio and subtitle controls in reading order", async (language) => {
   setStoredUiLanguage(language);
   await mount();
   const [languageSection, audioSection, subtitleSection] = host.querySelectorAll("section.overlay-control-section");

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Mimi</string>
+    <string name="start_capture">Увімкнути субтитри</string>
+    <string name="stop_capture">Зупинити субтитри</string>
+    <string name="need_overlay_permission">Дозвольте Показ поверх інших застосунків у налаштуваннях системи.</string>
+    <string name="need_audio_permission">Для захоплення звуку з застосунків Android потребує дозвіл на запис аудіо.</string>
+    <string name="capture_failed">Сеанс субтитрів зупинено. Перевірте дозволи, налаштування служби та мережу, а потім повторіть спробу.</string>
+    <string name="service_authentication_failed">Помилка автентифікації служби. Перевірте облікові дані та права доступу поточної служби в Налаштуваннях, а потім знову запустіть субтитри.</string>
+    <string name="openai_realtime_session_expired">Термін дії сеансу OpenAI Realtime минув.</string>
+    <string name="openai_realtime_permission_denied">OpenAI заборонила доступ. Перевірте права проєкту та регіон.</string>
+    <string name="openai_realtime_quota_exhausted">Квоту або баланс OpenAI вичерпано. Перевірте оплату та використання.</string>
+    <string name="openai_realtime_rate_limited">OpenAI обмежила кількість запитів. Зачекайте та перевірте ліміти використання.</string>
+    <string name="openai_realtime_model_unavailable">Запитана модель або кінцева точка OpenAI недоступна.</string>
+    <string name="openai_realtime_invalid_request">OpenAI відхилила параметри сеансу.</string>
+    <string name="openai_realtime_service_error">OpenAI повідомила про помилку служби. Спробуйте знову трохи пізніше.</string>
+    <string name="need_api_key">Спочатку додайте ключ API в Налаштуваннях.</string>
+    <string name="notification_channel">Служба субтитрів</string>
+    <string name="notification_title">Субтитри ввімкнено</string>
+    <string name="notification_text">Захоплення звуку з інших застосунків</string>
+    <string name="start_action">Почати</string>
+    <string name="stop_action">Зупинити</string>
+    <string name="overlay_exit_immersive">Вийти з імерсивних субтитрів</string>
+    <string name="overlay_adjust">Налаштувати субтитри</string>
+    <string name="lang_auto">Автовизначення</string>
+    <string name="lang_zh">中文</string>
+    <string name="lang_en">English</string>
+    <string name="lang_ja">日本語</string>
+    <string name="lang_ko">한국어</string>
+    <string name="tencent_configuration_rejected">Tencent Cloud відхилила конфігурацію сеансу. Перевірте AppID і вибрані мови.</string>
+    <string name="tencent_service_activation_required">Увімкніть переклад мовлення в реальному часі в консолі Tencent Cloud ASR.</string>
+    <string name="tencent_quota_exhausted">Квоту Tencent Cloud вичерпано або платіж прострочено. Перевірте пакети, баланс і стан оплати в консолі.</string>
+    <string name="tencent_capacity_exceeded">Досягнуто ліміту одночасних сеансів Tencent Cloud. Закрийте інші сеанси й повторіть спробу або змініть квоту паралельних сеансів у консолі.</string>
+    <string name="tencent_provider_rejected">Tencent Cloud відхилила сеанс. Перевірте стан служби в консолі та повторіть спробу.</string>
+    <string name="lang_shanghainese">Шанхайська</string>
+    <string name="lang_chinese_english">Китайська й англійська (змішана)</string>
+    <string name="help_description">Довідка: %1$s</string>
+    <string name="settings_height">Висота вікна</string>
+    <string name="settings_alignment">Вирівнювання субтитрів</string>
+    <string name="settings_align_left">Ліворуч</string>
+    <string name="settings_align_center">По центру</string>
+    <string name="settings_align_right">Праворуч</string>
+    <string name="settings_dividers">Роздільники речень</string>
+    <string name="settings_dividers_help">Ледь помітні лінії між реченнями, приховані в імерсивному режимі.</string>
+    <string name="settings_timestamps">Показувати час</string>
+    <string name="settings_timestamps_help">Показує місцевий час підтвердження (HH:mm:ss) поруч із підтвердженими субтитрами. Це не точний початок мовлення. Також діє в імерсивному режимі.</string>
+</resources>

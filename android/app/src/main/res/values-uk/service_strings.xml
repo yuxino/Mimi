@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="services_heading">Служби перекладу</string>
+    <string name="services_key_note">Використовуйте власні облікові дані. Оплату за користування стягує постачальник. Облікові дані зберігаються в зашифрованому сховищі на цьому пристрої.</string>
+    <string name="service_missing">Потрібне налаштування</string>
+    <string name="service_edit">Налаштування</string>
+    <string name="service_edit_named">Налаштувати %1$s</string>
+    <string name="service_stop_first">Зупиніть субтитри перед зміною служб або облікових даних.</string>
+    <string name="service_secret_saved">Збережено · залиште порожнім, щоб зберегти наявне значення</string>
+    <string name="service_required">Обов’язково</string>
+    <string name="service_invalid">Неприпустима конфігурація. Перевірте кінцеву точку та поля облікових даних.</string>
+    <string name="service_save_failed">Не вдалося зберегти. Повторіть спробу.</string>
+</resources>

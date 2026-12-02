@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_update_version">Phiên bản %1$s</string>
+    <string name="app_update_check">Kiểm tra cập nhật</string>
+    <string name="app_update_checking">Đang kiểm tra…</string>
+    <string name="app_update_download">Tải xuống APK</string>
+    <string name="app_update_current">Bạn đang dùng phiên bản mới nhất.</string>
+    <string name="app_update_available">Đã có phiên bản %1$s</string>
+    <string name="app_update_failed">Không thể kiểm tra cập nhật. Hãy thử lại.</string>
+    <string name="app_update_open_failed">Không thể mở liên kết tải xuống. Hãy cài đặt hoặc bật trình duyệt rồi thử lại.</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="xai_mode">Мовлення та переклад</string>
+    <string name="xai_asr_mt">Потокове розпізнавання + переклад тексту</string>
+    <string name="xai_voice">Grok Voice</string>
+    <string name="xai_help">Потокове розпізнавання може використовувати будь-яку службу перекладу тексту нижче. Grok Voice перекладає після пауз у мовленні.</string>
+    <string name="xai_check_speech">Перевірити розпізнавання</string>
+    <string name="translation_xai">xAI Grok</string>
+    <string name="translation_help_xai">Виберіть текстову модель Grok і введіть її власний ключ API xAI. Її можна використовувати з будь-якою підтримуваною службою розпізнавання.</string>
+    <string name="translation_help_xai_original">Показує розпізнане мовлення без звернення до служби перекладу тексту.</string>
+    <string name="translation_xai_original">xAI (лише оригінал)</string>
+</resources>
