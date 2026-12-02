@@ -480,6 +480,13 @@ export function OverlayWindow() {
                   busy={pendingControl === "lock"}
                   disabled={sessionActionDisabled || hasSessionError}
                 />
+                {topChromeLayout.showSettingsAction && <ControlButton
+                  icon="gear"
+                  label={I18N.overlay.openSettings}
+                  onClick={() => runControlAction("settings", () => showSettings())}
+                  busy={pendingControl === "settings"}
+                  disabled={controlAction.pending}
+                />}
               </div>}
               <ControlButton
                 icon="close"

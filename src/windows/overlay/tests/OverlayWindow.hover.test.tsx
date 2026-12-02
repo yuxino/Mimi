@@ -127,7 +127,7 @@ it("keeps the same toolbar buttons and hover target when another surface clears 
   const buttons = Array.from(host.querySelectorAll<HTMLButtonElement>(".overlay-control-button"));
   expect(buttons.map(button => button.getAttribute("aria-label"))).toEqual([
     I18N.overlay.pause, I18N.overlay.collapseSubtitle, I18N.overlay.clearSubtitles,
-    I18N.overlay.enterImmersiveMode, I18N.overlay.lockPosition, I18N.overlay.closeSubtitles,
+    I18N.overlay.enterImmersiveMode, I18N.overlay.lockPosition, I18N.overlay.openSettings, I18N.overlay.closeSubtitles,
   ]);
   const pause = buttons[0];
   Object.defineProperty(document, "elementFromPoint", { configurable: true, value: () => pause.querySelector("svg") });

@@ -365,3 +365,30 @@ it("retains all six direct actions at the minimum width", async () => {
   ]);
   expect(host.querySelector(".overlay-action-strip > span:last-child button")).toBe(button(I18N.overlay.closeSubtitles));
 });
+
+it("shows the settings button between lock and close on wider overlays and guards its action", async () => {
+  let reject!: (error: Error) => void;
+  const showSettings = vi.fn()
+    .mockImplementationOnce(() => new Promise<void>((_resolve, fail) => { reject = fail; }))
+    .mockResolvedValueOnce(undefined);
+  useStore.setState({ showSettings });
+  await act(async () => root.render(<OverlayWindow />));
+  expect(Array.from(host.querySelectorAll(".overlay-control-button"), btn => btn.getAttribute("aria-label"))).toEqual([
+    I18N.overlay.pause, I18N.overlay.collapseSubtitle, I18N.overlay.clearSubtitles,
+    I18N.overlay.enterImmersiveMode, I18N.overlay.lockPosition, I18N.overlay.openSettings, I18N.overlay.closeSubtitles,
+  ]);
+  expect(host.querySelector(".overlay-action-strip > span:last-child button")).toBe(button(I18N.overlay.closeSubtitles));
+
+  const settingsButton = button(I18N.overlay.openSettings);
+  await act(async () => { settingsButton.click(); settingsButton.click(); });
+  expect(showSettings).toHaveBeenCalledTimes(1);
+  expect(showSettings).toHaveBeenCalledWith();
+  expect(settingsButton.disabled).toBe(true);
+  await act(async () => reject(new Error("private settings error")));
+  expect(settingsButton.disabled).toBe(false);
+  expect(host.querySelector('[role="alert"]')?.textContent).toBe(I18N.overlay.controlActionFailed);
+  expect(host.textContent).not.toContain("private settings error");
+
+  await act(async () => settingsButton.click());
+  expect(showSettings).toHaveBeenCalledTimes(2);
+});
