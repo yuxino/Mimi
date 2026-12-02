@@ -5,6 +5,15 @@ import { DEVELOPMENT as DEVELOPMENT_FR } from "../../../lib/locales/fr-developme
 import { DEVELOPMENT as DEVELOPMENT_KO } from "../../../lib/locales/ko-development";
 import { DEVELOPMENT as DEVELOPMENT_RU, DEVELOPMENT_EXTRAS as DEVELOPMENT_EXTRAS_RU } from "../../../lib/locales/ru-development";
 import { DEVELOPMENT as DEVELOPMENT_TH, DEVELOPMENT_EXTRAS as DEVELOPMENT_EXTRAS_TH } from "../../../lib/locales/th-development";
+import { DEVELOPMENT as DEVELOPMENT_ES, DEVELOPMENT_EXTRAS as DEVELOPMENT_EXTRAS_ES } from "../../../lib/locales/es-development";
+import { DEVELOPMENT as DEVELOPMENT_PT_BR, DEVELOPMENT_EXTRAS as DEVELOPMENT_EXTRAS_PT_BR } from "../../../lib/locales/pt-BR-development";
+import { DEVELOPMENT as DEVELOPMENT_IT, DEVELOPMENT_EXTRAS as DEVELOPMENT_EXTRAS_IT } from "../../../lib/locales/it-development";
+import { DEVELOPMENT as DEVELOPMENT_VI, DEVELOPMENT_EXTRAS as DEVELOPMENT_EXTRAS_VI } from "../../../lib/locales/vi-development";
+import { DEVELOPMENT as DEVELOPMENT_ID, DEVELOPMENT_EXTRAS as DEVELOPMENT_EXTRAS_ID } from "../../../lib/locales/id-development";
+import { DEVELOPMENT as DEVELOPMENT_TR, DEVELOPMENT_EXTRAS as DEVELOPMENT_EXTRAS_TR } from "../../../lib/locales/tr-development";
+import { DEVELOPMENT as DEVELOPMENT_PL, DEVELOPMENT_EXTRAS as DEVELOPMENT_EXTRAS_PL } from "../../../lib/locales/pl-development";
+import { DEVELOPMENT as DEVELOPMENT_NL, DEVELOPMENT_EXTRAS as DEVELOPMENT_EXTRAS_NL } from "../../../lib/locales/nl-development";
+import { DEVELOPMENT as DEVELOPMENT_UK, DEVELOPMENT_EXTRAS as DEVELOPMENT_EXTRAS_UK } from "../../../lib/locales/uk-development";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { Icon } from "../../../components/Icon";
@@ -33,6 +42,15 @@ const additionalDebuggerCopy = {
   "zh-TW": DEVELOPMENT_EXTRAS,
   th: DEVELOPMENT_EXTRAS_TH,
   ru: DEVELOPMENT_EXTRAS_RU,
+  es: DEVELOPMENT_EXTRAS_ES,
+  "pt-BR": DEVELOPMENT_EXTRAS_PT_BR,
+  it: DEVELOPMENT_EXTRAS_IT,
+  vi: DEVELOPMENT_EXTRAS_VI,
+  id: DEVELOPMENT_EXTRAS_ID,
+  tr: DEVELOPMENT_EXTRAS_TR,
+  pl: DEVELOPMENT_EXTRAS_PL,
+  nl: DEVELOPMENT_EXTRAS_NL,
+  uk: DEVELOPMENT_EXTRAS_UK,
   de: {
     errors: ["Der lokale Fallspeicher ist voll. Exportiere und entferne nicht mehr benötigte Fälle.", "Ein anderer Debugvorgang läuft. Versuche es gleich erneut.", "Ereignisse werden noch gespeichert; der Fall bleibt erhalten. Versuche das Beenden der Aufzeichnung gleich erneut.", "Stoppe die Untertitel und beende die Aufzeichnung vor diesem Vorgang.", "Der Fall wurde gewechselt oder seine Dateien sind ungültig. Öffne ihn erneut.", "Falldateien konnten nicht gespeichert werden. Prüfe Speicherplatz und Dateiberechtigungen und versuche es erneut."],
     trace: { saved: "Gespeicherte Ereignisse", load: "Ereignisse laden", recent: "Letzte Ereignisse", help: "Im Speicher bleiben nur die letzten Ereignisse. Entfernte Einträge fehlen deshalb nicht im gespeicherten Fall. Seiten werden nach Dateiposition geladen und nach Ereignis-ID sortiert; die vollständige Analyse ordnet alle IDs. Fehlende Ereignisse, Grenzen und Speicherfehler werden separat gemeldet." },
@@ -54,7 +72,9 @@ const additionalDebuggerCopy = {
 };
 function debuggerExtras() {
   const language = effectiveUiLanguage();
-  return language === "zh-TW" || language === "de" || language === "fr" || language === "ko" || language === "th" || language === "ru" ? additionalDebuggerCopy[language] : undefined;
+  return language in additionalDebuggerCopy
+    ? additionalDebuggerCopy[language as keyof typeof additionalDebuggerCopy]
+    : undefined;
 }
 
 function failureMessage(error: unknown, fallback: string): string {
@@ -75,6 +95,8 @@ const copy = {
   en: DEVELOPMENT_EN,
   ja: { title: "開発デバッガー", start: "追跡を開始", evidence: "音声と字幕を記録", stop: "追跡を停止", export: "ケースをエクスポート", help: "dev 専用。追跡に本文は含みません。記録では選択入力から送信した音声と字幕をローカルに保存します。再起動後は無効です。", live: "現在の認識と翻訳", timeline: "イベント時系列", all: "全段階", provider: "サービスイベント", reduced: "字幕処理", frontend: "フロントエンド", pipeline: "音声とリクエスト", snapshot: "スナップショット", loss: "欠落した証拠", audio: "サービスへ送信した音声", listen: "音声を読み込む", audioHelp: "ローカル socket の送信が完了した音声メッセージから PCM を復元します。サーバーの受信を証明するものではありません。失敗、取消、記録の欠落を確認してください。再取得を防ぐため字幕を停止してから試聴します。", system: "システム音声", microphone: "マイク", stopFirst: "試聴するには字幕を停止", replay: "字幕の再生", previous: "前へ", next: "次へ", raw: "原文", translated: "翻訳", empty: "記録なし", idle: "停止", active: "追跡中", saved: "エクスポート完了", failed: "操作に失敗しました。再試行してください。", details: "イベント詳細", workspace: "ワークスペース", route: "記録時の設定", recordHelp: "音声と字幕の記録は初期状態で無効です。個人の内容を含み、自動共有しません。毎回別のファイルを作成し、以前のケースを保持します。", replayHelp: "記録済みの状態を同じ字幕選択とレイアウトで表示します。ステップ操作では当時の安定化時間を再現しません。元の描画と切り取りは時系列で確認してください。", final: "確定字幕", clear: "消去", pause: "一時停止", pending: "翻訳待ち", events: "イベント", noSubtitles: "認識・翻訳はまだありません" },
   de: DEVELOPMENT_DE, fr: DEVELOPMENT_FR, ko: DEVELOPMENT_KO, th: DEVELOPMENT_TH, ru: DEVELOPMENT_RU, "zh-TW": DEVELOPMENT_ZH_TW,
+  es: DEVELOPMENT_ES, "pt-BR": DEVELOPMENT_PT_BR, it: DEVELOPMENT_IT, vi: DEVELOPMENT_VI, id: DEVELOPMENT_ID,
+  tr: DEVELOPMENT_TR, pl: DEVELOPMENT_PL, nl: DEVELOPMENT_NL, uk: DEVELOPMENT_UK,
 };
 
 function traceEntryLabel(entry: DebugEntry): string {

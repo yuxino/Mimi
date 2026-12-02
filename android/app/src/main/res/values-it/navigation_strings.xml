@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="navigation_captions">Sottotitoli</string>
+    <string name="navigation_services">Servizi</string>
+    <string name="navigation_more">Altro</string>
+    <string name="overlay_listening_empty">In ascolto — le traduzioni rimarranno qui</string>
+    <string name="caption_style_controls">Stile sottotitoli</string>
+</resources>

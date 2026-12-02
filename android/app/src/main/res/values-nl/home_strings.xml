@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="brand_description">Mimi-personagepictogram</string>
+    <string name="home_title">Live ondertiteling</string>
+    <string name="home_description">Toon ondertiteling voor audio die in andere apps wordt afgespeeld. Sommige apps beperken audio-opname.</string>
+    <string name="home_source">Gesproken taal</string>
+    <string name="home_target">Vertalen naar</string>
+    <string name="home_service">Vertaalservice</string>
+    <string name="home_setup_action">Vertaalservice instellen</string>
+    <string name="home_setup_status">Eerste keer hier</string>
+    <string name="home_setup_hint">Kies een service en voeg je eigen toegangsgegevens toe.</string>
+    <string name="home_ready_status">Klaar om te starten</string>
+    <string name="home_ready_hint">Zodra je start, verschijnt ondertiteling boven andere apps.</string>
+    <string name="home_overlay_hint">Sta vervolgens overlays toe in de systeeminstellingen.</string>
+    <string name="home_starting_status">Wachten op machtiging</string>
+    <string name="preview_label">Voorbeeld van ondertiteling</string>
+    <string name="preview_example">Voorbeeldinhoud</string>
+    <string name="preview_source">Dit is een voorbeeldondertitel.</string>
+    <string name="preview_zh">这是一条示例字幕。</string>
+    <string name="preview_en">This is a sample subtitle.</string>
+    <string name="preview_ja">字幕の表示例です。</string>
+    <string name="language_source_title">Welke taal wordt er gesproken?</string>
+    <string name="language_target_title">Welke taal wil je voor ondertiteling?</string>
+    <string name="language_sheet_hint">Wordt automatisch opgeslagen en gebruikt wanneer ondertiteling de volgende keer start.</string>
+    <string name="language_saved">Ingesteld op %1$s</string>
+    <string name="language_saved_next_session">%1$s wordt gebruikt in de volgende sessie</string>
+    <string name="undo">Ongedaan maken</string>
+    <string name="capture_audio_detected">Afspeelaudio gedetecteerd</string>
+    <string name="capture_waiting">Wachten op afspeelaudio</string>
+    <string name="capture_no_pcm">Nog geen audioframes ontvangen</string>
+    <string name="capture_silent">Geen bruikbaar geluid gedetecteerd</string>
+    <string name="capture_no_sound_hint">Geen bruikbaar geluid. Controleer het afspelen; de bron-app beperkt mogelijk opname.</string>
+    <string name="capture_source_hint">Bron: app-audio. Geluidsdetectie bewijst geen spraakherkenning.</string>
+    <string name="copy_capture_diagnostics">Opnamediagnostiek kopiëren</string>
+    <string name="capture_diagnostics_copied">Gekopieerd zonder audio, ondertiteling of toegangsgegevens</string>
+    <string name="capture_diagnostics_copy_failed">Kan diagnostiek niet kopiëren. Probeer het opnieuw.</string>
+</resources>

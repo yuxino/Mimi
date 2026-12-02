@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_interface_language">Interfacetaal</string>
+    <string name="settings_language_system">Systeem volgen</string>
+    <string name="settings_language_failed">Kan de interfacetaal niet wijzigen. Probeer het opnieuw.</string>
+    <string name="settings_back">Terug</string>
+    <string name="more_help_and_about">Hulp en info</string>
+    <string name="settings_font">Tekstgrootte ondertiteling</string>
+    <string name="settings_color">Kleur ondertiteling</string>
+    <string name="settings_opacity">Ondoorzichtigheid ondertiteling</string>
+    <string name="settings_background">Ondoorzichtigheid achtergrond</string>
+    <string name="settings_immersive">Immersieve ondertiteling</string>
+    <string name="settings_immersive_help">Alleen tekst, zodat videobediening bruikbaar blijft. Wijzigingen worden direct toegepast. Sluit af naast de ondertiteling of schakel dit uit op Start.</string>
+    <string name="settings_history">Ondertitelgeschiedenis bewaren</string>
+    <string name="settings_history_help">Standaard uit. Geschiedenis blijft alleen voor deze sessie behouden en wordt gewist bij uitschakelen of stoppen.</string>
+    <string name="settings_reset">Ondertitelpositie herstellen</string>
+    <string name="settings_reset_done">Hersteld naar onderaan in het midden</string>
+    <string name="settings_saved">Opgeslagen</string>
+    <string name="settings_font_value">%1$d sp</string>
+    <string name="settings_percent_value">%1$d%%</string>
+    <string name="settings_history_off">Uit</string>
+    <string name="settings_history_value">%1$d regels</string>
+    <string name="settings_color_white">Wit (standaard)</string>
+    <string name="settings_color_teal">Blauwgroen</string>
+    <string name="settings_color_yellow">Geel</string>
+    <string name="settings_color_green">Groen</string>
+    <string name="settings_color_pink">Roze</string>
+    <string name="settings_color_custom">Aangepaste kleur</string>
+    <string name="settings_bg_color">Achtergrondkleur</string>
+    <string name="settings_bg_color_black">Zwart (standaard)</string>
+    <string name="settings_bg_color_charcoal">Antraciet</string>
+    <string name="settings_bg_color_slate">Leigrijs</string>
+    <string name="settings_bg_color_warm">Warm donker</string>
+    <string name="settings_bg_color_white">Wit</string>
+    <string name="settings_hex_color">HEX-kleur</string>
+    <string name="settings_hex_invalid">Voer een 6-cijferige HEX-kleur in, bijv. #1E293B.</string>
+    <string name="settings_display_mode">Weergave</string>
+    <string name="display_translation">Alleen vertaling</string>
+    <string name="display_original">Alleen origineel</string>
+    <string name="display_bilingual">Origineel + vertaling</string>
+    <string name="settings_width">Breedte ondertiteling</string>
+    <string name="overlay_drag">Ondertiteling verslepen</string>
+    <string name="overlay_resize">Grootte van ondertiteling aanpassen</string>
+    <string name="stopping_capture">Ondertiteling stoppen…</string>
+    <string name="service_stop_failed">Kan ondertiteling niet stoppen. Probeer het opnieuw.</string>
+    <string name="settings_display_mode_help">Wijzigt alleen wat wordt weergegeven. Herkenning en vertaling gaan door met de geselecteerde service.</string>
+</resources>

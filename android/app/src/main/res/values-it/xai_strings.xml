@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="xai_mode">Voce e traduzione</string>
+    <string name="xai_asr_mt">Riconoscimento in streaming + traduzione testo</string>
+    <string name="xai_voice">Grok Voice</string>
+    <string name="xai_help">Il riconoscimento in streaming può usare qualsiasi servizio di traduzione testo qui sotto. Grok Voice traduce dopo le pause nel parlato.</string>
+    <string name="xai_check_speech">Verifica riconoscimento</string>
+    <string name="translation_xai">xAI Grok</string>
+    <string name="translation_help_xai">Scegli un modello di testo Grok e inserisci la relativa chiave API xAI. Puoi usarlo con qualsiasi servizio di riconoscimento supportato.</string>
+    <string name="translation_help_xai_original">Mostra il parlato riconosciuto senza chiamare un servizio di traduzione testo.</string>
+    <string name="translation_xai_original">xAI (solo originale)</string>
+</resources>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="brand_description">Biểu tượng nhân vật Mimi</string>
+    <string name="home_title">Phụ đề trực tiếp</string>
+    <string name="home_description">Hiển thị phụ đề cho âm thanh phát trong các ứng dụng khác. Một số ứng dụng hạn chế việc thu âm thanh.</string>
+    <string name="home_source">Ngôn ngữ nói</string>
+    <string name="home_target">Dịch sang</string>
+    <string name="home_service">Dịch vụ dịch</string>
+    <string name="home_setup_action">Thiết lập dịch vụ dịch</string>
+    <string name="home_setup_status">Lần đầu sử dụng</string>
+    <string name="home_setup_hint">Chọn một dịch vụ và thêm thông tin xác thực của bạn.</string>
+    <string name="home_ready_status">Sẵn sàng bắt đầu</string>
+    <string name="home_ready_hint">Phụ đề sẽ hiển thị trên các ứng dụng khác sau khi bắt đầu.</string>
+    <string name="home_overlay_hint">Tiếp theo, hãy cho phép lớp phủ trong cài đặt hệ thống.</string>
+    <string name="home_starting_status">Đang chờ cấp quyền</string>
+    <string name="preview_label">Xem trước phụ đề</string>
+    <string name="preview_example">Nội dung mẫu</string>
+    <string name="preview_source">Đây là một phụ đề mẫu.</string>
+    <string name="preview_zh">这是一条示例字幕。</string>
+    <string name="preview_en">This is a sample subtitle.</string>
+    <string name="preview_ja">字幕の表示例です。</string>
+    <string name="language_source_title">Đang nói ngôn ngữ nào?</string>
+    <string name="language_target_title">Bạn muốn phụ đề bằng ngôn ngữ nào?</string>
+    <string name="language_sheet_hint">Tự động lưu và áp dụng cho lần bắt đầu phụ đề tiếp theo.</string>
+    <string name="language_saved">Đã đặt thành %1$s</string>
+    <string name="language_saved_next_session">%1$s sẽ được dùng trong phiên tiếp theo</string>
+    <string name="undo">Hoàn tác</string>
+    <string name="capture_audio_detected">Đã phát hiện âm thanh phát lại</string>
+    <string name="capture_waiting">Đang chờ âm thanh phát lại</string>
+    <string name="capture_no_pcm">Chưa nhận được khung âm thanh nào</string>
+    <string name="capture_silent">Không phát hiện âm thanh dùng được</string>
+    <string name="capture_no_sound_hint">Không có âm thanh dùng được. Kiểm tra phát lại; ứng dụng nguồn có thể hạn chế thu âm.</string>
+    <string name="capture_source_hint">Nguồn: âm thanh phát của ứng dụng. Phát hiện âm thanh không đảm bảo nhận dạng được lời nói.</string>
+    <string name="copy_capture_diagnostics">Sao chép chẩn đoán thu âm</string>
+    <string name="capture_diagnostics_copied">Đã sao chép không kèm âm thanh, phụ đề hay thông tin xác thực</string>
+    <string name="capture_diagnostics_copy_failed">Không thể sao chép chẩn đoán. Hãy thử lại.</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="xai_mode">Giọng nói và dịch</string>
+    <string name="xai_asr_mt">Nhận dạng theo luồng + dịch văn bản</string>
+    <string name="xai_voice">Grok Voice</string>
+    <string name="xai_help">Nhận dạng theo luồng có thể dùng bất kỳ dịch vụ dịch văn bản nào bên dưới. Grok Voice dịch sau những khoảng dừng trong lời nói.</string>
+    <string name="xai_check_speech">Kiểm tra nhận dạng</string>
+    <string name="translation_xai">xAI Grok</string>
+    <string name="translation_help_xai">Chọn một mô hình văn bản Grok và nhập khóa API xAI riêng của mô hình đó. Bạn có thể dùng với bất kỳ dịch vụ nhận dạng nào được hỗ trợ.</string>
+    <string name="translation_help_xai_original">Hiển thị lời nói đã nhận dạng mà không gọi dịch vụ dịch văn bản.</string>
+    <string name="translation_xai_original">xAI (chỉ bản gốc)</string>
+</resources>

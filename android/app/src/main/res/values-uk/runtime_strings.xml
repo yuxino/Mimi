@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="runtime_connecting">Підключення…</string>
+    <string name="runtime_rate_retry">Обмеження частоти перекладу · очікування повтору</string>
+    <string name="runtime_rate_wait">Обмеження частоти перекладу · очікування нового мовлення</string>
+    <string name="runtime_unavailable_retry">Переклад недоступний · очікування повтору</string>
+    <string name="runtime_unavailable_wait">Переклад недоступний · очікування нового мовлення</string>
+    <string name="runtime_translation_delayed">Переклад затримується · прослуховування триває</string>
+</resources>

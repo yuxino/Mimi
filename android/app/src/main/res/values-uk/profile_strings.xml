@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profiles_add">Додати конфігурацію</string>
+    <string name="profiles_empty">Виберіть службу, щоб створити першу конфігурацію.</string>
+    <string name="profiles_name">Назва конфігурації</string>
+    <string name="profiles_save">Зберегти</string>
+    <string name="profiles_duplicate">Дублювати</string>
+    <string name="profiles_delete">Видалити</string>
+    <string name="profiles_delete_title">Видалити «%1$s»?</string>
+    <string name="profiles_delete_message">Це видалить цю конфігурацію та її облікові дані. Інші конфігурації буде збережено.</string>
+    <string name="profiles_copy_name">%1$s (копія)</string>
+    <string name="profiles_limit">Ви можете зберігати до 20 конфігурацій.</string>
+    <string name="profiles_retry">Повторити</string>
+    <string name="profile_none">Конфігурацію не вибрано</string>
+    <string name="profiles_list_help">Зберігайте кілька конфігурацій, зокрема більше однієї для тієї самої служби. Торкніться конфігурації, щоб використати її; «Налаштування» відкриває її редактор. Дублювання та видалення доступні в меню редактора.</string>
+    <string name="profiles_translation_help_save">Перевірки надсилають фіксований приклад і не зберігають змін. Перемикання служб зберігає чернетки в цьому редакторі. «Зберегти» застосовує вибрану службу. Ключі зберігаються в зашифрованому сховищі на цьому пристрої.</string>
+    <string name="guide_add_provider">Додати %1$s</string>
+    <string name="profiles_load_failed">Не вдалося завантажити цю конфігурацію. Повторіть спробу в Налаштуваннях.</string>
+    <string name="profiles_add_short">Додати</string>
+    <string name="profiles_use_named">Використати %1$s</string>
+    <string name="profiles_duplicated">Конфігурацію дубльовано</string>
+</resources>

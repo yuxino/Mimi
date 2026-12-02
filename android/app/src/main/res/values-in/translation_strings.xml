@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="translation_title">Terjemahan teks</string>
+    <string name="translation_builtin">Alibaba Cloud (bawaan)</string>
+    <string name="translation_chatmock">ChatMock</string>
+    <string name="translation_openai_compatible">API kompatibel OpenAI</string>
+    <string name="translation_endpoint">URL terjemahan</string>
+    <string name="translation_model">Model terjemahan</string>
+    <string name="translation_key">Kunci API terjemahan</string>
+    <string name="translation_key_optional">Kosongkan jika autentikasi tidak diperlukan</string>
+    <string name="translation_local_http">Izinkan HTTP lokal (tanpa enkripsi)</string>
+    <string name="translation_remove_key">Hapus kunci</string>
+    <string name="translation_check">Uji terjemahan</string>
+    <string name="translation_checking">Menguji…</string>
+    <string name="translation_check_success">Pengujian berhasil · %1$d ms</string>
+    <string name="translation_check_failure">Pengujian gagal · %1$d ms. Periksa URL, model, kunci, dan status server.</string>
+    <string name="translation_required">Masukkan URL terjemahan dan model.</string>
+    <string name="translation_invalid">URL atau model tidak valid. Gunakan HTTPS, atau izinkan HTTP secara eksplisit untuk alamat loopback yang didukung. URL tidak boleh berisi kredensial, parameter kueri, atau fragmen.</string>
+    <string name="translation_help">Hubungkan ke layanan teks yang kompatibel dengan OpenAI Chat Completions. Masukkan URL dasar /v1 atau URL lengkap /v1/chat/completions serta ID model. Layanan harus menerima model, messages, dan stream: false, serta mengembalikan choices[0].message.content secara lengkap. Kosongkan kunci API jika autentikasi tidak diperlukan.\n\nKonfigurasi dari entri gabungan sebelumnya tetap ada di sini. ChatMock kini memiliki entrinya sendiri dengan URL, model, dan kunci terpisah.</string>
+    <string name="translation_help_chatmock" tools:ignore="TypographyDashes">Jalankan layanan ChatMock Anda, lalu masukkan ID model yang dikembalikan oleh /v1/models. Nilai default http://127.0.0.1:8000/v1 merujuk ke ponsel atau emulator ini, bukan komputer Anda. Untuk menggunakan ChatMock di komputer, masukkan alamat HTTPS-nya. Untuk pengembangan, gunakan adb reverse tcp:8000 tcp:8000, atau http://10.0.2.2:8000/v1 di emulator Android. HTTP lokal tetap memerlukan izin eksplisit.\n\n“Lokal” hanya menjelaskan endpoint ChatMock. Model terjemahan berjalan secara online melalui akun yang masuk ke ChatMock, bukan di ponsel atau komputer. Opsi server yang disarankan: --reasoning-compat legacy --reasoning-summary none. Kosongkan kunci API kecuali autentikasi diperlukan. Jangan masukkan kata sandi atau token login ChatGPT; masuklah melalui ChatMock.</string>
+    <string name="translation_service_name">%1$s + %2$s</string>
+    <string name="translation_check_auth">Autentikasi gagal · %1$d ms. Periksa kunci API dan akses layanan.</string>
+    <string name="translation_check_not_found">Endpoint atau model tidak ditemukan · %1$d ms. Periksa URL dan nama model.</string>
+    <string name="translation_check_busy">Permintaan dibatasi · %1$d ms. Periksa kuota Anda atau coba lagi nanti.</string>
+    <string name="translation_check_timeout">Waktu permintaan habis · %1$d ms. Periksa jaringan atau waktu respons server.</string>
+    <string name="translation_check_response">Respons tidak kompatibel · %1$d ms. Periksa jenis layanan dan data terjemahan yang dikembalikan.</string>
+    <string name="translation_saved_field">%1$s (tersimpan)</string>
+    <string name="translation_none">Tanpa terjemahan (hanya asli)</string>
+    <string name="translation_deepl">DeepL</string>
+    <string name="translation_deeplx">DeepLX</string>
+    <string name="translation_deepl_key">Kunci API DeepL</string>
+    <string name="translation_token">Token Bearer</string>
+    <string name="translation_deeplx_endpoint">URL layanan DeepLX</string>
+    <string name="translation_endpoint_required">Masukkan URL terjemahan.</string>
+    <string name="translation_key_required">Masukkan kunci API terjemahan.</string>
+    <string name="translation_key_invalid">Format kunci tidak valid. Masukkan kembali kunci.</string>
+    <string name="translation_help_builtin">Alibaba Cloud Audio 3.0 mengenali ucapan; Qwen-MT menerjemahkan teks menggunakan kunci API ucapan di atas. Lite dan Flash mengalirkan terjemahan secara streaming; Plus mengembalikan teks lengkap. Simpan dan gunakan akan menerapkan konfigurasi.</string>
+    <string name="translation_help_none">Hanya tampilkan teks asli yang dikenali, tanpa memanggil layanan terjemahan teks. Simpan untuk menerapkan pilihan ini.</string>
+    <string name="translation_help_speech">Layanan ucapan yang dipilih mengenali audio; layanan terjemahan teks hanya menerima teks yang dikenali. Pengenalan ucapan dan setiap layanan teks menyimpan kunci terpisah.</string>
+    <string name="translation_help_deepl">Gunakan API terjemahan resmi DeepL dengan kunci API DeepL terpisah. Kunci gratis yang berakhiran :fx menggunakan api-free.deepl.com; kunci lainnya menggunakan api.deepl.com. Mimi memilih URL resmi secara otomatis, sehingga tidak perlu URL atau model. Kunci ucapan tidak pernah digunakan untuk DeepL.</string>
+    <string name="translation_help_deeplx">Hubungkan ke layanan DeepLX Anda sendiri. Masukkan endpoint terjemahan yang berakhiran /translate; akhiran ini ditambahkan jika tidak ada. Tidak perlu model. Masukkan token hanya jika layanan memerlukan autentikasi Bearer.\n\nLayanan harus menerima text, source_lang, dan target_lang, serta mengembalikan code: 200 dengan teks terjemahan di data. DeepLX dan API resmi DeepL menggunakan endpoint serta autentikasi yang berbeda.</string>
+    <string name="translation_help_network">Gunakan HTTPS untuk layanan jarak jauh. 127.0.0.1 dan localhost merujuk ke ponsel atau emulator ini sendiri. HTTP lokal tanpa enkripsi memerlukan izin dan dibatasi pada localhost, 127.0.0.1, [::1], serta host emulator 10.0.2.2. Pengembang dapat meneruskan port komputer dengan adb reverse. Mengganti layanan atau URL tidak pernah meminjam kunci layanan lain atau menggunakan kembali kunci tujuan sebelumnya.</string>
+    <string name="translation_service_custom">Terjemahan kustom</string>
+    <string name="translation_service_original">%1$s (hanya asli)</string>
+</resources>

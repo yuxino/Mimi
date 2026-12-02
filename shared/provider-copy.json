@@ -9,7 +9,16 @@
     "ko": "values-ko",
     "fr": "values-fr",
     "th": "values-th",
-    "ru": "values-ru"
+    "ru": "values-ru",
+    "es": "values-es",
+    "pt-BR": "values-pt-rBR",
+    "it": "values-it",
+    "vi": "values-vi",
+    "id": "values-in",
+    "tr": "values-tr",
+    "pl": "values-pl",
+    "nl": "values-nl",
+    "uk": "values-uk"
   },
   "scope": "Shared built-in service capabilities and setup prerequisites. Desktop-only Apple/custom speech and platform capture, permissions, navigation, storage and feedback remain in their platform resources. Each entry's scope controls its platform outputs; Android-only setup instructions are not emitted to the desktop catalog.",
   "entries": {
@@ -29,7 +38,16 @@
         "ko": "동시통역을 지원하며,\n음성을 먼저 인식한 뒤 원하는 번역 서비스로 번역할 수도 있습니다.",
         "fr": "Traduction simultanée,\nou reconnaissance vocale suivie d’une traduction avec le service de votre choix.",
         "th": "รองรับการแปลพร้อมเสียง\nหรือรู้จำเสียงก่อนแล้วแปลด้วยบริการที่คุณเลือก",
-        "ru": "Поддерживает синхронный перевод.\nТакже можно сначала распознать речь, а затем перевести её через выбранный вами сервис."
+        "ru": "Поддерживает синхронный перевод.\nТакже можно сначала распознать речь, а затем перевести её через выбранный вами сервис.",
+        "es": "Admite traducción simultánea,\no reconocimiento de voz seguido de traducción con el servicio que elijas.",
+        "pt-BR": "Oferece suporte à tradução simultânea,\nou ao reconhecimento de fala seguido de tradução com o serviço de sua escolha.",
+        "it": "Supporta la traduzione simultanea,\noppure il riconoscimento vocale seguito dalla traduzione con un servizio a tua scelta.",
+        "vi": "Hỗ trợ dịch đồng thời,\nhoặc nhận dạng giọng nói trước rồi dịch bằng dịch vụ bạn chọn.",
+        "id": "Mendukung terjemahan simultan,\natau pengenalan suara lalu diterjemahkan dengan layanan pilihan Anda.",
+        "tr": "Eşzamanlı çeviriyi destekler\nveya konuşma tanıma sonrasında seçtiğiniz bir hizmetle çeviri yapabilirsiniz.",
+        "pl": "Obsługuje tłumaczenie symultaniczne\nlub rozpoznawanie mowy, a następnie tłumaczenie przez wybraną usługę.",
+        "nl": "Ondersteunt simultane vertaling,\nof spraakherkenning gevolgd door vertaling met een dienst naar keuze.",
+        "uk": "Підтримує синхронний переклад.\nТакож можна спочатку розпізнати мовлення, а потім перекласти його через обраний сервіс."
       }
     },
     "providerOpenAIDescription": {
@@ -48,7 +66,16 @@
         "ko": "동시통역을 지원합니다.\n실시간 음성 인식과 원하는 텍스트 번역 서비스를 조합할 수도 있습니다.",
         "fr": "Prend en charge la traduction simultanée.\nVous pouvez aussi combiner la reconnaissance vocale en temps réel avec le service de traduction de texte de votre choix.",
         "th": "รองรับการแปลพร้อมเสียง\nหรือใช้การรู้จำเสียงแบบเรียลไทม์ร่วมกับบริการแปลข้อความที่คุณเลือก",
-        "ru": "Поддерживает синхронный перевод.\nВы также можете использовать распознавание речи в реальном времени и выбрать отдельный сервис перевода текста."
+        "ru": "Поддерживает синхронный перевод.\nВы также можете использовать распознавание речи в реальном времени и выбрать отдельный сервис перевода текста.",
+        "es": "Admite traducción simultánea.\nTambién puedes usar el reconocimiento de voz en tiempo real con el servicio de traducción de texto que elijas.",
+        "pt-BR": "Oferece suporte à tradução simultânea.\nVocê também pode usar o reconhecimento de fala em tempo real com o serviço de tradução de texto de sua escolha.",
+        "it": "Supporta la traduzione simultanea.\nPuoi anche usare il riconoscimento vocale in tempo reale con un servizio di traduzione testo a tua scelta.",
+        "vi": "Hỗ trợ dịch đồng thời.\nBạn cũng có thể dùng nhận dạng giọng nói theo thời gian thực cùng dịch vụ dịch văn bản tùy chọn.",
+        "id": "Mendukung terjemahan simultan.\nAnda juga dapat menggunakan pengenalan suara real-time dengan layanan terjemahan teks pilihan Anda.",
+        "tr": "Eşzamanlı çeviriyi destekler.\nGerçek zamanlı konuşma tanımayı seçtiğiniz bir metin çeviri hizmetiyle birlikte de kullanabilirsiniz.",
+        "pl": "Obsługuje tłumaczenie symultaniczne.\nMożesz też użyć rozpoznawania mowy w czasie rzeczywistym z wybraną usługą tłumaczenia tekstu.",
+        "nl": "Ondersteunt simultane vertaling.\nJe kunt ook realtime spraakherkenning combineren met een tekstvertaaldienst naar keuze.",
+        "uk": "Підтримує синхронний переклад.\nВи також можете використовувати розпізнавання мовлення в реальному часі з обраним сервісом перекладу тексту."
       }
     },
     "providerGoogleGeminiDescription": {
@@ -67,7 +94,16 @@
         "ko": "동시통역을 지원합니다.\n실시간 음성 인식과 원하는 텍스트 번역 서비스를 조합할 수도 있습니다.",
         "fr": "Prend en charge la traduction simultanée.\nVous pouvez aussi combiner la reconnaissance vocale en temps réel avec le service de traduction de texte de votre choix.",
         "th": "รองรับการแปลพร้อมเสียง\nหรือใช้การรู้จำเสียงแบบเรียลไทม์ร่วมกับบริการแปลข้อความที่คุณเลือก",
-        "ru": "Поддерживает синхронный перевод.\nВы также можете использовать распознавание речи в реальном времени и выбрать отдельный сервис перевода текста."
+        "ru": "Поддерживает синхронный перевод.\nВы также можете использовать распознавание речи в реальном времени и выбрать отдельный сервис перевода текста.",
+        "es": "Admite traducción simultánea.\nTambién puedes usar el reconocimiento de voz en tiempo real con el servicio de traducción de texto que elijas.",
+        "pt-BR": "Oferece suporte à tradução simultânea.\nVocê também pode usar o reconhecimento de fala em tempo real com o serviço de tradução de texto de sua escolha.",
+        "it": "Supporta la traduzione simultanea.\nPuoi anche usare il riconoscimento vocale in tempo reale con un servizio di traduzione testo a tua scelta.",
+        "vi": "Hỗ trợ dịch đồng thời.\nBạn cũng có thể dùng nhận dạng giọng nói theo thời gian thực cùng dịch vụ dịch văn bản tùy chọn.",
+        "id": "Mendukung terjemahan simultan.\nAnda juga dapat menggunakan pengenalan suara real-time dengan layanan terjemahan teks pilihan Anda.",
+        "tr": "Eşzamanlı çeviriyi destekler.\nGerçek zamanlı konuşma tanımayı seçtiğiniz bir metin çeviri hizmetiyle birlikte de kullanabilirsiniz.",
+        "pl": "Obsługuje tłumaczenie symultaniczne.\nMożesz też użyć rozpoznawania mowy w czasie rzeczywistym z wybraną usługą tłumaczenia tekstu.",
+        "nl": "Ondersteunt simultane vertaling.\nJe kunt ook realtime spraakherkenning combineren met een tekstvertaaldienst naar keuze.",
+        "uk": "Підтримує синхронний переклад.\nВи також можете використовувати розпізнавання мовлення в реальному часі з обраним сервісом перекладу тексту."
       }
     },
     "providerAzureOpenAIDescription": {
@@ -86,7 +122,16 @@
         "ko": "동시통역을 지원합니다.\n실시간 음성 인식과 원하는 텍스트 번역 서비스를 조합할 수도 있습니다.",
         "fr": "Prend en charge la traduction simultanée.\nVous pouvez aussi combiner la reconnaissance vocale en temps réel avec le service de traduction de texte de votre choix.",
         "th": "รองรับการแปลพร้อมเสียง\nหรือใช้การรู้จำเสียงแบบเรียลไทม์ร่วมกับบริการแปลข้อความที่คุณเลือก",
-        "ru": "Поддерживает синхронный перевод.\nВы также можете использовать распознавание речи в реальном времени и выбрать отдельный сервис перевода текста."
+        "ru": "Поддерживает синхронный перевод.\nВы также можете использовать распознавание речи в реальном времени и выбрать отдельный сервис перевода текста.",
+        "es": "Admite traducción simultánea.\nTambién puedes usar el reconocimiento de voz en tiempo real con el servicio de traducción de texto que elijas.",
+        "pt-BR": "Oferece suporte à tradução simultânea.\nVocê também pode usar o reconhecimento de fala em tempo real com o serviço de tradução de texto de sua escolha.",
+        "it": "Supporta la traduzione simultanea.\nPuoi anche usare il riconoscimento vocale in tempo reale con un servizio di traduzione testo a tua scelta.",
+        "vi": "Hỗ trợ dịch đồng thời.\nBạn cũng có thể dùng nhận dạng giọng nói theo thời gian thực cùng dịch vụ dịch văn bản tùy chọn.",
+        "id": "Mendukung terjemahan simultan.\nAnda juga dapat menggunakan pengenalan suara real-time dengan layanan terjemahan teks pilihan Anda.",
+        "tr": "Eşzamanlı çeviriyi destekler.\nGerçek zamanlı konuşma tanımayı seçtiğiniz bir metin çeviri hizmetiyle birlikte de kullanabilirsiniz.",
+        "pl": "Obsługuje tłumaczenie symultaniczne.\nMożesz też użyć rozpoznawania mowy w czasie rzeczywistym z wybraną usługą tłumaczenia tekstu.",
+        "nl": "Ondersteunt simultane vertaling.\nJe kunt ook realtime spraakherkenning combineren met een tekstvertaaldienst naar keuze.",
+        "uk": "Підтримує синхронний переклад.\nВи також можете використовувати розпізнавання мовлення в реальному часі з обраним сервісом перекладу тексту."
       }
     },
     "providerVolcanoEngineDescription": {
@@ -105,7 +150,16 @@
         "ko": "豆包 동시통역 2.0으로 원문과 번역문을 실시간 출력합니다.\n번역 서비스만 별도로 변경할 수 없습니다.",
         "fr": "Doubao Simultaneous Interpretation 2.0 fournit le texte original et la traduction en temps réel.\nLe service de traduction ne peut pas être remplacé séparément.",
         "th": "ใช้ Doubao Simultaneous Interpretation 2.0 แสดงต้นฉบับและคำแปลแบบเรียลไทม์\nไม่สามารถเปลี่ยนเฉพาะบริการแปลได้",
-        "ru": "Doubao Simultaneous Interpretation 2.0 выводит исходный текст и перевод в реальном времени.\nСервис перевода нельзя заменить отдельно."
+        "ru": "Doubao Simultaneous Interpretation 2.0 выводит исходный текст и перевод в реальном времени.\nСервис перевода нельзя заменить отдельно.",
+        "es": "Usa Doubao Simultaneous Interpretation 2.0 para devolver el texto original y la traducción en tiempo real.\nEl servicio de traducción no se puede cambiar por separado.",
+        "pt-BR": "Usa o Doubao Simultaneous Interpretation 2.0 para retornar o texto original e a tradução em tempo real.\nO serviço de tradução não pode ser alterado separadamente.",
+        "it": "Usa Doubao Simultaneous Interpretation 2.0 per restituire testo originale e traduzione in tempo reale.\nIl servizio di traduzione non può essere cambiato separatamente.",
+        "vi": "Dùng Doubao Simultaneous Interpretation 2.0 để trả về văn bản gốc và bản dịch theo thời gian thực.\nKhông thể thay đổi riêng dịch vụ dịch.",
+        "id": "Menggunakan Doubao Simultaneous Interpretation 2.0 untuk menampilkan teks asli dan terjemahan secara real-time.\nLayanan terjemahan tidak dapat diganti secara terpisah.",
+        "tr": "Doubao Simultaneous Interpretation 2.0 ile özgün metni ve çeviriyi gerçek zamanlı döndürür.\nÇeviri hizmeti ayrı olarak değiştirilemez.",
+        "pl": "Korzysta z Doubao Simultaneous Interpretation 2.0, aby zwracać tekst źródłowy i tłumaczenie w czasie rzeczywistym.\nUsługi tłumaczenia nie można zmienić osobno.",
+        "nl": "Gebruikt Doubao Simultaneous Interpretation 2.0 om originele tekst en vertaling in realtime terug te geven.\nDe vertaaldienst kan niet afzonderlijk worden gewijzigd.",
+        "uk": "Використовує Doubao Simultaneous Interpretation 2.0 для виведення оригіналу й перекладу в реальному часі.\nСервіс перекладу не можна змінити окремо."
       }
     },
     "providerTencentCloudDescription": {
@@ -124,7 +178,16 @@
         "ko": "Tencent Cloud가 음성을 실시간으로 인식하고 번역합니다.\n번역 서비스만 별도로 변경할 수 없습니다.",
         "fr": "Tencent Cloud reconnaît et traduit la parole en temps réel.\nLe service de traduction ne peut pas être remplacé séparément.",
         "th": "Tencent Cloud รู้จำเสียงและแปลแบบเรียลไทม์\nไม่สามารถเปลี่ยนเฉพาะบริการแปลได้",
-        "ru": "Tencent Cloud распознаёт и переводит речь в реальном времени.\nСервис перевода нельзя заменить отдельно."
+        "ru": "Tencent Cloud распознаёт и переводит речь в реальном времени.\nСервис перевода нельзя заменить отдельно.",
+        "es": "Tencent Cloud reconoce y traduce la voz en tiempo real.\nEl servicio de traducción no se puede cambiar por separado.",
+        "pt-BR": "A Tencent Cloud reconhece e traduz a fala em tempo real.\nO serviço de tradução não pode ser alterado separadamente.",
+        "it": "Tencent Cloud riconosce e traduce il parlato in tempo reale.\nIl servizio di traduzione non può essere cambiato separatamente.",
+        "vi": "Tencent Cloud nhận dạng và dịch giọng nói theo thời gian thực.\nKhông thể thay đổi riêng dịch vụ dịch.",
+        "id": "Tencent Cloud mengenali dan menerjemahkan suara secara real-time.\nLayanan terjemahan tidak dapat diganti secara terpisah.",
+        "tr": "Tencent Cloud konuşmayı gerçek zamanlı tanır ve çevirir.\nÇeviri hizmeti ayrı olarak değiştirilemez.",
+        "pl": "Tencent Cloud rozpoznaje i tłumaczy mowę w czasie rzeczywistym.\nUsługi tłumaczenia nie można zmienić osobno.",
+        "nl": "Tencent Cloud herkent en vertaalt spraak in realtime.\nDe vertaaldienst kan niet afzonderlijk worden gewijzigd.",
+        "uk": "Tencent Cloud розпізнає та перекладає мовлення в реальному часі.\nСервіс перекладу не можна змінити окремо."
       }
     },
     "providerBaiduTranslateDescription": {
@@ -143,7 +206,16 @@
         "ko": "Baidu가 음성을 실시간으로 인식하고 번역합니다.\n번역 서비스만 별도로 변경할 수 없습니다.",
         "fr": "Baidu reconnaît et traduit la parole en temps réel.\nLe service de traduction ne peut pas être remplacé séparément.",
         "th": "Baidu รู้จำเสียงและแปลแบบเรียลไทม์\nไม่สามารถเปลี่ยนเฉพาะบริการแปลได้",
-        "ru": "Baidu распознаёт и переводит речь в реальном времени.\nСервис перевода нельзя заменить отдельно."
+        "ru": "Baidu распознаёт и переводит речь в реальном времени.\nСервис перевода нельзя заменить отдельно.",
+        "es": "Baidu reconoce y traduce la voz en tiempo real.\nEl servicio de traducción no se puede cambiar por separado.",
+        "pt-BR": "O Baidu reconhece e traduz a fala em tempo real.\nO serviço de tradução não pode ser alterado separadamente.",
+        "it": "Baidu riconosce e traduce il parlato in tempo reale.\nIl servizio di traduzione non può essere cambiato separatamente.",
+        "vi": "Baidu nhận dạng và dịch giọng nói theo thời gian thực.\nKhông thể thay đổi riêng dịch vụ dịch.",
+        "id": "Baidu mengenali dan menerjemahkan suara secara real-time.\nLayanan terjemahan tidak dapat diganti secara terpisah.",
+        "tr": "Baidu konuşmayı gerçek zamanlı tanır ve çevirir.\nÇeviri hizmeti ayrı olarak değiştirilemez.",
+        "pl": "Baidu rozpoznaje i tłumaczy mowę w czasie rzeczywistym.\nUsługi tłumaczenia nie można zmienić osobno.",
+        "nl": "Baidu herkent en vertaalt spraak in realtime.\nDe vertaaldienst kan niet afzonderlijk worden gewijzigd.",
+        "uk": "Baidu розпізнає та перекладає мовлення в реальному часі.\nСервіс перекладу не можна змінити окремо."
       }
     },
     "providerXAIDescription": {
@@ -162,7 +234,16 @@
         "ko": "xAI 스트리밍 음성 인식에 원하는 텍스트 번역 서비스를 별도로 선택할 수 있습니다.\n말이 멈춘 뒤 번역하는 Grok Voice도 선택할 수 있습니다.",
         "fr": "Reconnaissance vocale xAI en continu avec un service de traduction de texte au choix.\nGrok Voice peut aussi traduire après les pauses de parole.",
         "th": "ใช้การรู้จำเสียงสตรีมมิงของ xAI กับบริการแปลข้อความที่เลือกแยกกันได้\nหรือเลือก Grok Voice ที่แปลหลังช่วงหยุดพูด",
-        "ru": "Используйте потоковое распознавание речи xAI с отдельным сервисом перевода текста на ваш выбор.\nGrok Voice также может переводить после пауз в речи."
+        "ru": "Используйте потоковое распознавание речи xAI с отдельным сервисом перевода текста на ваш выбор.\nGrok Voice также может переводить после пауз в речи.",
+        "es": "Usa el reconocimiento en streaming de xAI con el servicio de traducción de texto que elijas.\nTambién está disponible Grok Voice para traducir tras pausas al hablar.",
+        "pt-BR": "Use o reconhecimento por streaming da xAI com o serviço de tradução de texto de sua escolha.\nO Grok Voice também está disponível para traduzir após pausas na fala.",
+        "it": "Usa il riconoscimento vocale in streaming di xAI con un servizio di traduzione testo a tua scelta.\nÈ disponibile anche Grok Voice per tradurre dopo le pause nel parlato.",
+        "vi": "Dùng nhận dạng giọng nói trực tuyến của xAI với dịch vụ dịch văn bản riêng bạn chọn.\nGrok Voice cũng hỗ trợ dịch sau mỗi khoảng dừng khi nói.",
+        "id": "Gunakan pengenalan suara streaming xAI dengan layanan terjemahan teks terpisah pilihan Anda.\nGrok Voice juga tersedia untuk menerjemahkan setelah jeda bicara.",
+        "tr": "xAI akışlı konuşma tanımayı seçtiğiniz ayrı bir metin çeviri hizmetiyle kullanın.\nKonuşma duraklamalarından sonra çeviri için Grok Voice da kullanılabilir.",
+        "pl": "Korzystaj ze strumieniowego rozpoznawania mowy xAI z wybraną usługą tłumaczenia tekstu.\nDostępny jest też Grok Voice, tłumaczący po pauzach w mowie.",
+        "nl": "Gebruik xAI-streamingherkenning met een aparte tekstvertaaldienst naar keuze.\nGrok Voice is ook beschikbaar om na spreekpauzes te vertalen.",
+        "uk": "Використовуйте потокове розпізнавання мовлення xAI з окремим сервісом перекладу тексту на ваш вибір.\nТакож доступний Grok Voice для перекладу після пауз у мовленні."
       }
     },
     "providerAlibabaSetup": {
@@ -180,7 +261,16 @@
         "ko": "Model Studio를 활성화하고 API 키를 만드세요. 동시통역에는 베이징 워크스페이스 ID도 필요합니다.",
         "fr": "Activez Model Studio et créez une clé API. La traduction simultanée nécessite aussi un ID d’espace Beijing.",
         "th": "เปิดใช้ Model Studio และสร้าง API Key การแปลพร้อมเสียงต้องใช้ ID เวิร์กสเปซปักกิ่งด้วย",
-        "ru": "Включите Model Studio и создайте API-ключ. Для синхронного перевода также требуется ID рабочей области в Пекине."
+        "ru": "Включите Model Studio и создайте API-ключ. Для синхронного перевода также требуется ID рабочей области в Пекине.",
+        "es": "Activa Model Studio y crea una clave API. La traducción simultánea también requiere un ID de espacio de trabajo de Pekín.",
+        "pt-BR": "Ative o Model Studio e crie uma chave de API. A tradução simultânea também exige um ID do workspace de Pequim.",
+        "it": "Attiva Model Studio e crea una chiave API. La traduzione simultanea richiede anche un ID workspace di Pechino.",
+        "vi": "Bật Model Studio và tạo khóa API. Dịch đồng thời cũng yêu cầu ID không gian làm việc tại Bắc Kinh.",
+        "id": "Aktifkan Model Studio dan buat kunci API. Terjemahan simultan juga memerlukan ID workspace Beijing.",
+        "tr": "Model Studio’yu etkinleştirin ve bir API anahtarı oluşturun. Eşzamanlı çeviri için Pekin çalışma alanı kimliği de gerekir.",
+        "pl": "Włącz Model Studio i utwórz klucz API. Tłumaczenie symultaniczne wymaga również ID obszaru roboczego w Pekinie.",
+        "nl": "Schakel Model Studio in en maak een API-sleutel aan. Voor simultane vertaling is ook een werkruimte-ID in Peking vereist.",
+        "uk": "Увімкніть Model Studio та створіть API-ключ. Для синхронного перекладу також потрібен ID робочої області в Пекіні."
       }
     },
     "providerOpenAISetup": {
@@ -198,7 +288,16 @@
         "ko": "Realtime 접근 권한이 있는 OpenAI API 프로젝트와 키를 생성하세요. ChatGPT 구독에는 API 사용량이 포함되지 않습니다.",
         "fr": "Créez un projet API OpenAI et une clé avec accès Realtime. Les abonnements ChatGPT n’incluent pas l’utilisation de l’API.",
         "th": "สร้างโปรเจ็กต์และ API key ของ OpenAI ที่เข้าถึง Realtime ได้ การสมัคร ChatGPT ไม่รวมการใช้ API",
-        "ru": "Создайте проект и API-ключ на платформе OpenAI API с доступом к Realtime. Подписка ChatGPT не включает использование API."
+        "ru": "Создайте проект и API-ключ на платформе OpenAI API с доступом к Realtime. Подписка ChatGPT не включает использование API.",
+        "es": "Crea un proyecto y una clave en la plataforma OpenAI API con acceso a Realtime. Las suscripciones de ChatGPT no incluyen el uso de la API.",
+        "pt-BR": "Crie um projeto e uma chave de API da OpenAI com acesso ao Realtime. Assinaturas do ChatGPT não incluem o uso da API.",
+        "it": "Crea un progetto e una chiave API OpenAI con accesso a Realtime. Gli abbonamenti a ChatGPT non includono l’uso dell’API.",
+        "vi": "Tạo dự án và khóa OpenAI API có quyền truy cập Realtime. Gói đăng ký ChatGPT không bao gồm lưu lượng API.",
+        "id": "Buat proyek dan kunci OpenAI API dengan akses Realtime. Langganan ChatGPT tidak mencakup penggunaan API.",
+        "tr": "Realtime erişimine sahip bir OpenAI API projesi ve anahtarı oluşturun. ChatGPT abonelikleri API kullanımını içermez.",
+        "pl": "Utwórz projekt i klucz OpenAI API z dostępem do Realtime. Subskrypcja ChatGPT nie obejmuje korzystania z API.",
+        "nl": "Maak een OpenAI API-project en -sleutel met toegang tot Realtime. ChatGPT-abonnementen bevatten geen API-gebruik.",
+        "uk": "Створіть проєкт і ключ OpenAI API із доступом до Realtime. Підписка ChatGPT не включає використання API."
       }
     },
     "providerGoogleGeminiSetup": {
@@ -216,7 +315,16 @@
         "ko": "Google AI Studio에서 Gemini API 키를 생성하고 프로젝트에서 Live API를 사용할 수 있는지 확인하세요.",
         "fr": "Créez une clé API Gemini dans Google AI Studio et vérifiez la disponibilité de l’API Live pour votre projet.",
         "th": "สร้าง Gemini API key ใน Google AI Studio และตรวจสอบว่าโปรเจ็กต์ใช้ Live API ได้",
-        "ru": "Создайте API-ключ Gemini в Google AI Studio и убедитесь, что Live API доступен для вашего проекта."
+        "ru": "Создайте API-ключ Gemini в Google AI Studio и убедитесь, что Live API доступен для вашего проекта.",
+        "es": "Crea una clave API de Gemini en Google AI Studio y comprueba que tu proyecto tenga acceso a Live API.",
+        "pt-BR": "Crie uma chave de API do Gemini no Google AI Studio e verifique a disponibilidade da Live API para seu projeto.",
+        "it": "Crea una chiave API Gemini in Google AI Studio e verifica la disponibilità della Live API per il tuo progetto.",
+        "vi": "Tạo khóa API Gemini trong Google AI Studio và kiểm tra xem dự án của bạn có dùng được Live API không.",
+        "id": "Buat kunci API Gemini di Google AI Studio dan pastikan Live API tersedia untuk proyek Anda.",
+        "tr": "Google AI Studio’da bir Gemini API anahtarı oluşturun ve projenizde Live API erişimini kontrol edin.",
+        "pl": "Utwórz klucz API Gemini w Google AI Studio i sprawdź dostępność Live API dla swojego projektu.",
+        "nl": "Maak een Gemini API-sleutel in Google AI Studio en controleer of de Live API beschikbaar is voor je project.",
+        "uk": "Створіть API-ключ Gemini у Google AI Studio та перевірте доступність Live API для вашого проєкту."
       }
     },
     "providerAzureOpenAISetup": {
@@ -234,7 +342,16 @@
         "ko": "Realtime을 지원하는 Azure OpenAI 리소스를 생성하세요. 동시통역에는 번역 및 전사 배포가 필요합니다. ASR + MT는 전사 배포만 필요하며 텍스트 번역은 별도로 설정합니다. 실제 배포 이름을 입력하세요.",
         "fr": "Créez une ressource Azure OpenAI prenant en charge Realtime. La traduction simultanée nécessite des déploiements de traduction et de transcription. ASR + MT utilise uniquement le déploiement de transcription, avec une traduction de texte configurée séparément. Indiquez vos noms de déploiement réels.",
         "th": "สร้างทรัพยากร Azure OpenAI ที่รองรับ Realtime การแปลพร้อมเสียงต้องมี deployment สำหรับแปลและถอดเสียง ส่วน ASR + MT ใช้เฉพาะ deployment ถอดเสียงและตั้งค่าการแปลข้อความแยกต่างหาก กรอกชื่อ deployment ที่คุณใช้งานจริง",
-        "ru": "Создайте ресурс Azure OpenAI с поддержкой Realtime. Для синхронного перевода нужны развёртывания перевода и транскрибирования. Для ASR + MT достаточно развёртывания транскрибирования, а перевод текста настраивается отдельно. Укажите фактические имена своих развёртываний."
+        "ru": "Создайте ресурс Azure OpenAI с поддержкой Realtime. Для синхронного перевода нужны развёртывания перевода и транскрибирования. Для ASR + MT достаточно развёртывания транскрибирования, а перевод текста настраивается отдельно. Укажите фактические имена своих развёртываний.",
+        "es": "Crea un recurso de Azure OpenAI compatible con Realtime. La traducción simultánea requiere implementaciones de traducción y transcripción. ASR + MT solo requiere una implementación de transcripción, configurando la traducción de texto aparte. Usa los nombres reales de tus implementaciones.",
+        "pt-BR": "Crie um recurso do Azure OpenAI compatível com Realtime. A tradução simultânea exige implantações de tradução e transcrição. O modo ASR + MT precisa apenas de uma implantação de transcrição, com a tradução de texto configurada separadamente. Use os nomes reais das suas implantações.",
+        "it": "Crea una risorsa Azure OpenAI che supporti Realtime. La traduzione simultanea richiede distribuzioni per traduzione e trascrizione. ASR + MT richiede solo una distribuzione di trascrizione, con la traduzione testo configurata separatamente. Usa i nomi effettivi delle tue distribuzioni.",
+        "vi": "Tạo tài nguyên Azure OpenAI hỗ trợ Realtime. Dịch đồng thời cần cả triển khai dịch và phiên âm. ASR + MT chỉ cần triển khai phiên âm, còn dịch văn bản được cấu hình riêng. Hãy nhập đúng tên triển khai thực tế của bạn.",
+        "id": "Buat sumber daya Azure OpenAI yang mendukung Realtime. Terjemahan simultan memerlukan deployment terjemahan dan transkripsi. ASR + MT hanya memerlukan deployment transkripsi, dengan terjemahan teks diatur terpisah. Gunakan nama deployment Anda yang sebenarnya.",
+        "tr": "Realtime destekleyen bir Azure OpenAI kaynağı oluşturun. Eşzamanlı çeviri için çeviri ve transkripsiyon dağıtımları gerekir. ASR + MT yalnızca transkripsiyon dağıtımı gerektirir; metin çevirisi ayrı yapılandırılır. Gerçek dağıtım adlarınızı girin.",
+        "pl": "Utwórz zasób Azure OpenAI obsługujący Realtime. Tłumaczenie symultaniczne wymaga wdrożeń tłumaczenia i transkrypcji. ASR + MT wymaga tylko wdrożenia transkrypcji, a tłumaczenie tekstu konfiguruje się osobno. Wpisz rzeczywiste nazwy swoich wdrożeń.",
+        "nl": "Maak een Azure OpenAI-resource aan die Realtime ondersteunt. Simultane vertaling vereist een vertaal- en transcriptie-implementatie. ASR + MT vereist alleen een transcriptie-implementatie, terwijl tekstvertaling apart wordt ingesteld. Gebruik je daadwerkelijke implementatienamen.",
+        "uk": "Створіть ресурс Azure OpenAI із підтримкою Realtime. Для синхронного перекладу потрібні розгортання перекладу та транскрибування. Для ASR + MT потрібне лише розгортання транскрибування, а переклад тексту налаштовується окремо. Укажіть фактичні назви своїх розгортань."
       }
     },
     "providerVolcanoEngineSetup": {
@@ -252,7 +369,16 @@
         "ko": "계정을 인증하고 새 Doubao Voice 콘솔에서 동시통역 2.0을 활성화하세요. Mimi는 기존 AppID/액세스 토큰이 아닌 새 API 키를 사용합니다.",
         "fr": "Vérifiez votre compte et activez l’interprétation simultanée 2.0 dans la nouvelle console Doubao Voice. Mimi utilise la nouvelle clé API, pas l’ancien couple AppID/jeton d’accès.",
         "th": "ยืนยันบัญชีและเปิดใช้การแปลพร้อมกัน 2.0 ในคอนโซล Doubao Voice ใหม่ Mimi ใช้ API key ใหม่ ไม่ใช้ AppID/access token แบบเดิม",
-        "ru": "Подтвердите аккаунт и включите Simultaneous Interpretation 2.0 в новой консоли Doubao Voice. Mimi использует новый API-ключ, а не устаревшие AppID / Access Token."
+        "ru": "Подтвердите аккаунт и включите Simultaneous Interpretation 2.0 в новой консоли Doubao Voice. Mimi использует новый API-ключ, а не устаревшие AppID / Access Token.",
+        "es": "Verifica tu cuenta y activa Simultaneous Interpretation 2.0 en la nueva consola de Doubao Voice. Mimi usa la nueva clave API, no el antiguo par AppID/Access Token.",
+        "pt-BR": "Verifique sua conta e ative o Simultaneous Interpretation 2.0 no novo console do Doubao Voice. O Mimi usa a nova chave de API, não o antigo AppID/Access Token.",
+        "it": "Verifica il tuo account e attiva Simultaneous Interpretation 2.0 nella nuova console Doubao Voice. Mimi usa la nuova chiave API, non la vecchia coppia AppID/Access Token.",
+        "vi": "Xác minh tài khoản và bật Simultaneous Interpretation 2.0 trong bảng điều khiển Doubao Voice mới. Mimi dùng khóa API mới, không dùng AppID/Access Token cũ.",
+        "id": "Verifikasi akun Anda dan aktifkan Simultaneous Interpretation 2.0 di konsol Doubao Voice baru. Mimi menggunakan kunci API baru, bukan AppID/Access Token lama.",
+        "tr": "Hesabınızı doğrulayın ve yeni Doubao Voice konsolunda Simultaneous Interpretation 2.0 özelliğini etkinleştirin. Mimi eski AppID/Access Token yerine yeni API anahtarını kullanır.",
+        "pl": "Zweryfikuj konto i włącz Simultaneous Interpretation 2.0 w nowej konsoli Doubao Voice. Mimi używa nowego klucza API, a nie starszej pary AppID/Access Token.",
+        "nl": "Verifieer je account en schakel Simultaneous Interpretation 2.0 in via de nieuwe Doubao Voice-console. Mimi gebruikt de nieuwe API-sleutel, niet de oude AppID/Access Token.",
+        "uk": "Підтвердьте обліковий запис і ввімкніть Simultaneous Interpretation 2.0 у новій консолі Doubao Voice. Mimi використовує новий API-ключ, а не застарілі AppID / Access Token."
       }
     },
     "providerTencentCloudSetup": {
@@ -271,7 +397,16 @@
         "ko": "실시간 음성 번역에는 계정의 AppID와 같은 계정에서 발급한 SecretID / SecretKey가 필요합니다. AppID는 계정 정보에서 확인하며 UIN과 다릅니다. 키 쌍은 CAM API 키에서 확인하세요. ASR 콘솔에서 서비스를 활성화하세요. Hunyuan 모델 API 키 하나로는 이 API를 인증할 수 없습니다. 종량제도 직접 활성화해야 합니다.",
         "fr": "La traduction vocale en temps réel exige l’AppID du compte et une paire SecretID / SecretKey issue du même compte. Trouvez l’AppID dans les informations du compte, pas l’UIN, et la paire dans les clés API CAM. Activez le service dans la console ASR. Une seule clé de modèle Hunyuan ne suffit pas pour cette API. La facturation à l’usage doit être activée explicitement.",
         "th": "การแปลเสียงแบบเรียลไทม์ต้องใช้ AppID และคู่ SecretID / SecretKey จากบัญชีเดียวกัน หา AppID ที่ข้อมูลบัญชี ไม่ใช่ UIN และหาคู่คีย์ที่ CAM API Keys เปิดบริการในคอนโซล ASR API key ของโมเดล Hunyuan เพียงคีย์เดียวใช้ยืนยันตัวตนกับ API นี้ไม่ได้ ต้องเปิดการชำระเงินตามการใช้งานเอง",
-        "ru": "Для перевода речи в реальном времени требуются AppID аккаунта и пара SecretID / SecretKey из того же аккаунта. AppID указан на странице Account Information — это не UIN; пара ключей находится на странице CAM API Keys. Включите сервис в консоли ASR. Один API-ключ модели Hunyuan не подходит для аутентификации в этом API. Оплату по мере использования необходимо включить отдельно."
+        "ru": "Для перевода речи в реальном времени требуются AppID аккаунта и пара SecretID / SecretKey из того же аккаунта. AppID указан на странице Account Information — это не UIN; пара ключей находится на странице CAM API Keys. Включите сервис в консоли ASR. Один API-ключ модели Hunyuan не подходит для аутентификации в этом API. Оплату по мере использования необходимо включить отдельно.",
+        "es": "La traducción de voz en tiempo real requiere el AppID de tu cuenta y un par SecretID / SecretKey de la misma cuenta. Busca el AppID en Account Information, no el UIN; encuentra el par de claves en CAM API Keys. Activa el servicio en la consola ASR. Una sola clave API del modelo Hunyuan no sirve para autenticar esta API. El pago por uso debe activarse explícitamente.",
+        "pt-BR": "A tradução de fala em tempo real exige o AppID da sua conta e um par SecretID / SecretKey da mesma conta. Encontre o AppID em Account Information (não o UIN) e o par de chaves em CAM API Keys. Ative o serviço no console ASR. Uma chave de API única do modelo Hunyuan não autentica esta API. A cobrança por uso precisa ser ativada explicitamente.",
+        "it": "La traduzione vocale in tempo reale richiede l’AppID dell’account e una coppia SecretID / SecretKey dello stesso account. Trovi l’AppID in Account Information, non l’UIN; trovi la coppia in CAM API Keys. Attiva il servizio nella console ASR. Una singola chiave API del modello Hunyuan non può autenticare questa API. Il pagamento a consumo va attivato esplicitamente.",
+        "vi": "Dịch giọng nói theo thời gian thực cần AppID tài khoản và cặp SecretID / SecretKey từ cùng một tài khoản. Tìm AppID ở trang Account Information (không phải UIN) và cặp khóa ở trang CAM API Keys. Bật dịch vụ trong bảng điều khiển ASR. Một khóa API đơn của mô hình Hunyuan không thể xác thực cho API này. Cần tự bật thanh toán trả sau theo mức sử dụng.",
+        "id": "Terjemahan suara real-time memerlukan AppID akun dan pasangan SecretID / SecretKey dari akun yang sama. Temukan AppID di Account Information, bukan UIN; temukan pasangan kunci di CAM API Keys. Aktifkan layanan di konsol ASR. Satu kunci API model Hunyuan tidak dapat mengautentikasi API ini. Pembayaran sesuai pemakaian harus diaktifkan secara eksplisit.",
+        "tr": "Gerçek zamanlı konuşma çevirisi, hesabınızın AppID bilgisini ve aynı hesaba ait bir SecretID / SecretKey çiftini gerektirir. AppID’yi UIN değil, Account Information sayfasında; anahtar çiftini CAM API Keys sayfasında bulabilirsiniz. Hizmeti ASR konsolunda etkinleştirin. Tek bir Hunyuan model API anahtarı bu API’yi doğrulayamaz. Kullandıkça öde açıkça etkinleştirilmelidir.",
+        "pl": "Tłumaczenie mowy w czasie rzeczywistym wymaga AppID konta oraz pary SecretID / SecretKey z tego samego konta. AppID znajdziesz na stronie Account Information (to nie jest UIN), a parę kluczy w CAM API Keys. Włącz usługę w konsoli ASR. Pojedynczy klucz API modelu Hunyuan nie uwierzytelni tego API. Płatność zgodnie z użyciem trzeba włączyć ręcznie.",
+        "nl": "Realtime spraakvertaling vereist de AppID van je account en een SecretID / SecretKey-paar van hetzelfde account. Je vindt AppID onder Account Information (niet UIN) en het sleutelpaar onder CAM API Keys. Schakel de dienst in via de ASR-console. Een enkele API-sleutel van het Hunyuan-model werkt niet voor deze API. Betalen naar gebruik moet expliciet worden ingeschakeld.",
+        "uk": "Для перекладу мовлення в реальному часі потрібні AppID облікового запису та пара SecretID / SecretKey з того самого облікового запису. AppID міститься на сторінці Account Information (це не UIN), а пара ключів — у CAM API Keys. Увімкніть сервіс у консолі ASR. Один API-ключ моделі Hunyuan не підходить для автентифікації в цьому API. Оплату за фактом використання потрібно ввімкнути окремо."
       }
     },
     "providerBaiduTranslateSetup": {
@@ -289,7 +424,16 @@
         "ko": "Baidu AI Cloud에서 실시간 음성 번역 권한이 있는 기계 번역 앱을 생성하세요. AppKey는 앱의 API Key이며 Secret Key가 아닙니다.",
         "fr": "Créez une application de traduction automatique dans Baidu AI Cloud avec accès à la traduction vocale en temps réel. AppKey désigne l’API Key de l’application, pas la Secret Key.",
         "th": "สร้างแอป Machine Translation ใน Baidu AI Cloud ที่เข้าถึงการแปลเสียงเรียลไทม์ได้ AppKey หมายถึง API Key ของแอป ไม่ใช่ Secret Key",
-        "ru": "Создайте приложение Machine Translation в Baidu AI Cloud с доступом к переводу речи в реальном времени. В поле AppKey укажите API Key приложения, а не Secret Key."
+        "ru": "Создайте приложение Machine Translation в Baidu AI Cloud с доступом к переводу речи в реальном времени. В поле AppKey укажите API Key приложения, а не Secret Key.",
+        "es": "Crea una aplicación de Machine Translation en Baidu AI Cloud con acceso a traducción de voz en tiempo real. AppKey corresponde a la API Key de la aplicación, no a la Secret Key.",
+        "pt-BR": "Crie um aplicativo de Machine Translation no Baidu AI Cloud com acesso à tradução de fala em tempo real. AppKey significa a API Key do aplicativo, não a Secret Key.",
+        "it": "Crea un’app Machine Translation in Baidu AI Cloud con accesso alla traduzione vocale in tempo reale. AppKey indica la API Key dell’app, non la Secret Key.",
+        "vi": "Tạo ứng dụng Machine Translation trên Baidu AI Cloud có quyền dịch giọng nói theo thời gian thực. AppKey là API Key của ứng dụng, không phải Secret Key.",
+        "id": "Buat aplikasi Machine Translation di Baidu AI Cloud dengan akses terjemahan suara real-time. AppKey berarti API Key aplikasi, bukan Secret Key.",
+        "tr": "Baidu AI Cloud’da gerçek zamanlı konuşma çevirisi erişimine sahip bir Machine Translation uygulaması oluşturun. AppKey, uygulamanın Secret Key’i değil, API Key değeridir.",
+        "pl": "Utwórz aplikację Machine Translation w Baidu AI Cloud z dostępem do tłumaczenia mowy w czasie rzeczywistym. AppKey oznacza API Key aplikacji, a nie Secret Key.",
+        "nl": "Maak een Machine Translation-app in Baidu AI Cloud met toegang tot realtime spraakvertaling. AppKey verwijst naar de API Key van de app, niet naar de Secret Key.",
+        "uk": "Створіть застосунок Machine Translation у Baidu AI Cloud із доступом до перекладу мовлення в реальному часі. AppKey — це API Key застосунку, а не Secret Key."
       }
     },
     "providerXAISetup": {
@@ -307,7 +451,16 @@
         "ko": "xAI 콘솔에서 API 키를 얻고 사용할 xAI 모델의 권한과 잔액을 확인하세요. Grok 텍스트 번역 키는 별도로 저장하며, 인식과 같은 기존 키 또는 서로 다른 키를 사용할 수 있습니다.",
         "fr": "Obtenez une clé API dans la console xAI et vérifiez l’accès et les crédits des modèles xAI utilisés. Enregistrez séparément la clé de traduction de texte Grok ; vous pouvez réutiliser la clé existante de reconnaissance ou utiliser des clés différentes.",
         "th": "รับ API key ในคอนโซล xAI และตรวจสอบสิทธิ์กับเครดิตของโมเดล xAI ที่ใช้ บันทึกคีย์สำหรับการแปลข้อความ Grok แยกต่างหาก โดยกรอกคีย์เดิมที่ใช้รู้จำเสียงซ้ำได้ หรือใช้คนละคีย์ก็ได้",
-        "ru": "Получите API-ключ в xAI Console и проверьте доступ и кредиты для используемых моделей xAI. Сохраните ключ для перевода текста Grok отдельно: можно использовать тот же ключ, что и для распознавания, или разные ключи."
+        "ru": "Получите API-ключ в xAI Console и проверьте доступ и кредиты для используемых моделей xAI. Сохраните ключ для перевода текста Grok отдельно: можно использовать тот же ключ, что и для распознавания, или разные ключи.",
+        "es": "Obtén una clave API en xAI Console y comprueba el acceso y los créditos de los modelos de xAI que uses. Guarda aparte la clave de traducción de texto de Grok; puedes usar la misma clave existente del reconocimiento o claves distintas.",
+        "pt-BR": "Obtenha uma chave de API no xAI Console e verifique o acesso e os créditos dos modelos da xAI que você usa. Salve a chave de tradução de texto do Grok separadamente; você pode usar a mesma chave existente do reconhecimento ou chaves diferentes.",
+        "it": "Ottieni una chiave API nella xAI Console e verifica accesso e crediti dei modelli xAI utilizzati. Salva separatamente la chiave per la traduzione testo di Grok: puoi usare la stessa chiave del riconoscimento o chiavi diverse.",
+        "vi": "Lấy khóa API trong xAI Console và kiểm tra quyền truy cập cùng số dư cho các mô hình xAI bạn dùng. Lưu riêng khóa dịch văn bản Grok; bạn có thể dùng cùng khóa với nhận dạng giọng nói hoặc dùng khóa khác.",
+        "id": "Dapatkan kunci API di xAI Console dan periksa akses serta kredit untuk model xAI yang Anda gunakan. Simpan kunci terjemahan teks Grok secara terpisah; Anda dapat memasukkan kunci yang sama dengan pengenalan suara atau menggunakan kunci berbeda.",
+        "tr": "xAI Console’dan bir API anahtarı alın ve kullandığınız xAI modellerinin erişim ve kredi durumunu kontrol edin. Grok metin çeviri anahtarını ayrı kaydedin; konuşma tanımayla aynı mevcut anahtarı veya farklı anahtarları kullanabilirsiniz.",
+        "pl": "Uzyskaj klucz API w xAI Console i sprawdź dostęp oraz środki dla używanych modeli xAI. Klucz do tłumaczenia tekstu Grok zapisz osobno — możesz użyć tego samego klucza co do rozpoznawania lub osobnych kluczy.",
+        "nl": "Haal een API-sleutel op in xAI Console en controleer de toegang en tegoeden voor de gebruikte xAI-modellen. Sla de Grok-sleutel voor tekstvertaling apart op; je kunt dezelfde sleutel als voor herkenning gebruiken of verschillende sleutels.",
+        "uk": "Отримайте API-ключ у xAI Console та перевірте доступ і баланс для моделей xAI, які використовуєте. Ключ для перекладу тексту Grok збережіть окремо: можна використати той самий ключ, що й для розпізнавання, або різні ключі."
       }
     },
     "alibabaModeLabel": {
@@ -326,7 +479,16 @@
         "ko": "인식 및 번역",
         "fr": "Reconnaissance et traduction",
         "th": "การรู้จำและแปล",
-        "ru": "Распознавание и перевод"
+        "ru": "Распознавание и перевод",
+        "es": "Reconocimiento y traducción",
+        "pt-BR": "Reconhecimento e tradução",
+        "it": "Riconoscimento e traduzione",
+        "vi": "Nhận dạng và dịch",
+        "id": "Pengenalan dan terjemahan",
+        "tr": "Tanıma ve çeviri",
+        "pl": "Rozpoznawanie i tłumaczenie",
+        "nl": "Herkenning en vertaling",
+        "uk": "Розпізнавання та переклад"
       },
       "desktopModeField": "label"
     },
@@ -346,7 +508,16 @@
         "ko": "ASR + MT",
         "fr": "ASR + MT",
         "th": "ASR + MT",
-        "ru": "ASR + MT"
+        "ru": "ASR + MT",
+        "es": "ASR + MT",
+        "pt-BR": "ASR + MT",
+        "it": "ASR + MT",
+        "vi": "ASR + MT",
+        "id": "ASR + MT",
+        "tr": "ASR + MT",
+        "pl": "ASR + MT",
+        "nl": "ASR + MT",
+        "uk": "ASR + MT"
       },
       "desktopModeField": "chain"
     },
@@ -366,7 +537,16 @@
         "ko": "동시통역",
         "fr": "Traduction simultanée",
         "th": "แปลพร้อมเสียง",
-        "ru": "Синхронный перевод"
+        "ru": "Синхронный перевод",
+        "es": "Traducción simultánea",
+        "pt-BR": "Tradução simultânea",
+        "it": "Traduzione simultanea",
+        "vi": "Dịch đồng thời",
+        "id": "Terjemahan simultan",
+        "tr": "Eşzamanlı çeviri",
+        "pl": "Tłumaczenie symultaniczne",
+        "nl": "Simultane vertaling",
+        "uk": "Синхронний переклад"
       },
       "desktopModeField": "simultaneous"
     },
@@ -386,7 +566,16 @@
         "ko": "Model Studio 베이징 워크스페이스 ID",
         "fr": "ID d’espace Model Studio Beijing",
         "th": "ID เวิร์กสเปซ Model Studio ปักกิ่ง",
-        "ru": "ID рабочей области Model Studio в Пекине"
+        "ru": "ID рабочей области Model Studio в Пекине",
+        "es": "ID de espacio de trabajo de Model Studio (Pekín)",
+        "pt-BR": "ID do workspace do Model Studio (Pequim)",
+        "it": "ID workspace Model Studio (Pechino)",
+        "vi": "ID không gian làm việc Model Studio Bắc Kinh",
+        "id": "ID workspace Model Studio Beijing",
+        "tr": "Model Studio Pekin çalışma alanı kimliği",
+        "pl": "ID obszaru roboczego Model Studio (Pekin)",
+        "nl": "Model Studio-werkruimte-ID (Peking)",
+        "uk": "ID робочої області Model Studio (Пекін)"
       },
       "desktopModeField": "workspace"
     },
@@ -405,7 +594,16 @@
         "ko": "워크스페이스 ID를 복사하세요. API Host는 llm-xxx 부분만 입력하세요.",
         "fr": "Copiez l’ID d’espace ; pour API Host, utilisez seulement llm-xxx.",
         "th": "คัดลอก ID เวิร์กสเปซ หากเป็น API Host ให้ใช้เฉพาะส่วน llm-xxx",
-        "ru": "Скопируйте ID рабочей области; в поле API Host укажите только часть llm-xxx."
+        "ru": "Скопируйте ID рабочей области; в поле API Host укажите только часть llm-xxx.",
+        "es": "Copia el ID de espacio de trabajo; en API Host usa solo la parte llm-xxx.",
+        "pt-BR": "Copie o ID do workspace; em API Host, use apenas a parte llm-xxx.",
+        "it": "Copia l’ID workspace; per API Host usa solo la parte llm-xxx.",
+        "vi": "Sao chép ID không gian làm việc; với API Host, chỉ nhập phần llm-xxx.",
+        "id": "Salin ID workspace; untuk API Host, gunakan bagian llm-xxx saja.",
+        "tr": "Çalışma alanı kimliğini kopyalayın; API Host için yalnızca llm-xxx kısmını girin.",
+        "pl": "Skopiuj ID obszaru roboczego; w polu API Host wpisz tylko część llm-xxx.",
+        "nl": "Kopieer de werkruimte-ID; gebruik voor API Host alleen het gedeelte llm-xxx.",
+        "uk": "Скопіюйте ID робочої області; для API Host укажіть лише частину llm-xxx."
       },
       "desktopModeField": "workspaceHelp"
     },
@@ -424,7 +622,16 @@
         "ko": "번역 서비스 변경 가능",
         "fr": "Service de traduction modifiable",
         "th": "เปลี่ยนบริการแปลได้",
-        "ru": "Можно выбрать другой сервис перевода"
+        "ru": "Можно выбрать другой сервис перевода",
+        "es": "Elige otro servicio de traducción",
+        "pt-BR": "Escolha outro serviço de tradução",
+        "it": "Scegli un altro servizio di traduzione",
+        "vi": "Chọn dịch vụ dịch khác",
+        "id": "Pilih layanan terjemahan lain",
+        "tr": "Farklı bir çeviri hizmeti seçin",
+        "pl": "Wybierz inną usługę tłumaczenia",
+        "nl": "Kies een andere vertaaldienst",
+        "uk": "Можна обрати інший сервіс перекладу"
       },
       "desktopModeField": "chainDescription"
     },
@@ -443,7 +650,16 @@
         "ko": "들으면서 번역하고 원문과 번역문을 함께 출력.",
         "fr": "Traduit l’audio en continu, avec original et traduction ensemble.",
         "th": "ฟังและแปล พร้อมส่งต้นฉบับและคำแปล",
-        "ru": "Переводит входящий звук и одновременно выводит исходный текст и перевод."
+        "ru": "Переводит входящий звук и одновременно выводит исходный текст и перевод.",
+        "es": "Traduce el audio entrante devolviendo a la vez el texto original y la traducción.",
+        "pt-BR": "Traduz o áudio recebido, retornando o texto original e a tradução juntos.",
+        "it": "Traduce l’audio in ingresso, restituendo insieme testo originale e traduzione.",
+        "vi": "Dịch âm thanh đầu vào, trả về đồng thời văn bản gốc và bản dịch.",
+        "id": "Menerjemahkan audio masuk, menampilkan teks asli dan terjemahan bersamaan.",
+        "tr": "Gelen sesi çevirerek özgün metni ve çeviriyi birlikte döndürür.",
+        "pl": "Tłumaczy dźwięk na bieżąco, zwracając jednocześnie tekst źródłowy i tłumaczenie.",
+        "nl": "Vertaalt inkomende audio en toont originele tekst en vertaling samen.",
+        "uk": "Перекладає вхідний звук і водночас виводить оригінал та переклад."
       },
       "desktopModeField": "liveTranslateDescription"
     },
@@ -463,7 +679,16 @@
         "ko": "동시통역은 들으면서 원문과 번역문을 출력합니다. 베이징 워크스페이스 ID와 API 키가 필요하며, 음성을 자동 인식하고 {liveLanguageCount}개 언어로 번역합니다.\nASR + MT는 음성을 텍스트로 인식한 뒤 선택한 서비스로 번역합니다. 전환 전에 자막을 중지하세요.",
         "fr": "La traduction simultanée affiche le texte original et sa traduction pendant l’écoute. Elle nécessite un ID d’espace Beijing et une clé API, reconnaît automatiquement la parole et traduit vers {liveLanguageCount} langues.\nASR + MT transcrit d’abord la parole, puis utilise le service de traduction choisi. Arrêtez les sous-titres avant de changer.",
         "th": "การแปลพร้อมเสียงจะแสดงต้นฉบับและคำแปลขณะฟัง ต้องใช้ ID เวิร์กสเปซปักกิ่งและ API Key รู้จำเสียงอัตโนมัติและแปลได้ {liveLanguageCount} ภาษา\nASR + MT รู้จำเสียงเป็นข้อความก่อน แล้วแปลด้วยบริการที่เลือก หยุดคำบรรยายก่อนเปลี่ยนโหมด",
-        "ru": "Синхронный перевод выводит исходный текст и перевод во время прослушивания. Требуются ID рабочей области в Пекине и API-ключ; речь распознаётся автоматически, поддерживается перевод на {liveLanguageCount} языков.\nASR + MT сначала распознаёт речь в текст, а затем переводит его через выбранный сервис. Остановите субтитры перед переключением."
+        "ru": "Синхронный перевод выводит исходный текст и перевод во время прослушивания. Требуются ID рабочей области в Пекине и API-ключ; речь распознаётся автоматически, поддерживается перевод на {liveLanguageCount} языков.\nASR + MT сначала распознаёт речь в текст, а затем переводит его через выбранный сервис. Остановите субтитры перед переключением.",
+        "es": "La traducción simultánea devuelve el texto original y la traducción mientras escuchas. Necesita un ID de espacio de trabajo de Pekín y una clave API, reconoce el habla automáticamente y admite {liveLanguageCount} idiomas de traducción.\nASR + MT reconoce primero el texto y luego traduce con el servicio que elijas. Detén los subtítulos antes de cambiar.",
+        "pt-BR": "A tradução simultânea retorna o texto original e a tradução enquanto você ouve. Ela exige um ID do workspace de Pequim e uma chave de API, reconhece a fala automaticamente e oferece suporte a {liveLanguageCount} idiomas de tradução.\nASR + MT reconhece o texto primeiro e depois traduz com o serviço escolhido. Pare as legendas antes de alternar.",
+        "it": "La traduzione simultanea restituisce testo originale e traduzione mentre ascolti. Richiede un ID workspace di Pechino e una chiave API, riconosce automaticamente il parlato e supporta {liveLanguageCount} lingue di traduzione.\nASR + MT trascrive prima il testo, poi traduce con il servizio scelto. Interrompi i sottotitoli prima di cambiare.",
+        "vi": "Dịch đồng thời trả về cả văn bản gốc và bản dịch ngay khi bạn nghe. Chế độ này cần ID không gian làm việc tại Bắc Kinh và khóa API, tự động nhận dạng giọng nói và hỗ trợ {liveLanguageCount} ngôn ngữ dịch.\nASR + MT nhận dạng thành văn bản trước rồi dịch bằng dịch vụ bạn chọn. Hãy dừng phụ đề trước khi chuyển.",
+        "id": "Terjemahan simultan menampilkan teks asli dan terjemahan saat Anda mendengarkan. Fitur ini memerlukan ID workspace Beijing dan kunci API, mengenali suara secara otomatis, serta mendukung {liveLanguageCount} bahasa terjemahan.\nASR + MT mengenali teks lebih dulu, lalu menerjemahkan dengan layanan pilihan Anda. Hentikan subtitel sebelum beralih.",
+        "tr": "Eşzamanlı çeviri, siz dinlerken özgün metni ve çeviriyi birlikte döndürür. Pekin çalışma alanı kimliği ve API anahtarı gerektirir, konuşmayı otomatik tanır ve {liveLanguageCount} çeviri dilini destekler.\nASR + MT önce metni tanır, ardından seçtiğiniz hizmetle çevirir. Değiştirmeden önce altyazıları durdurun.",
+        "pl": "Tłumaczenie symultaniczne zwraca tekst źródłowy i tłumaczenie na bieżąco. Wymaga ID obszaru roboczego w Pekinie i klucza API, automatycznie rozpoznaje mowę i obsługuje {liveLanguageCount} języków tłumaczenia.\nASR + MT najpierw rozpoznaje tekst, a potem tłumaczy go wybraną usługą. Zatrzymaj napisy przed przełączeniem.",
+        "nl": "Simultane vertaling toont originele tekst en vertaling tijdens het luisteren. Hiervoor zijn een werkruimte-ID in Peking en een API-sleutel nodig; spraak wordt automatisch herkend met ondersteuning voor {liveLanguageCount} vertaaltalen.\nASR + MT herkent eerst tekst en vertaalt daarna met de gekozen dienst. Stop ondertitels voordat je wisselt.",
+        "uk": "Синхронний переклад виводить оригінал і переклад під час прослуховування. Потрібні ID робочої області в Пекіні та API-ключ; мовлення розпізнається автоматично, підтримується переклад на {liveLanguageCount} мов.\nASR + MT спочатку розпізнає текст, а потім перекладає його обраним сервісом. Зупиніть субтитри перед перемиканням."
       },
       "desktopModeField": "help"
     },
@@ -482,7 +707,16 @@
         "ko": "번역 모드",
         "fr": "Mode de traduction",
         "th": "โหมดการแปล",
-        "ru": "Режим перевода"
+        "ru": "Режим перевода",
+        "es": "Modo de traducción",
+        "pt-BR": "Modo de tradução",
+        "it": "Modalità di traduzione",
+        "vi": "Chế độ dịch",
+        "id": "Mode terjemahan",
+        "tr": "Çeviri modu",
+        "pl": "Tryb tłumaczenia",
+        "nl": "Vertaalmodus",
+        "uk": "Режим перекладу"
       },
       "desktopSetting": null
     },
@@ -501,7 +735,16 @@
         "ko": "동시통역",
         "fr": "Traduction simultanée",
         "th": "การแปลพร้อมเสียง",
-        "ru": "Синхронный перевод"
+        "ru": "Синхронный перевод",
+        "es": "Traducción simultánea",
+        "pt-BR": "Tradução simultânea",
+        "it": "Traduzione simultanea",
+        "vi": "Dịch đồng thời",
+        "id": "Terjemahan simultan",
+        "tr": "Eşzamanlı çeviri",
+        "pl": "Tłumaczenie symultaniczne",
+        "nl": "Simultane vertaling",
+        "uk": "Синхронний переклад"
       },
       "desktopSetting": null
     },
@@ -520,7 +763,16 @@
         "ko": "ASR + MT",
         "fr": "ASR + MT",
         "th": "ASR + MT",
-        "ru": "ASR + MT"
+        "ru": "ASR + MT",
+        "es": "ASR + MT",
+        "pt-BR": "ASR + MT",
+        "it": "ASR + MT",
+        "vi": "ASR + MT",
+        "id": "ASR + MT",
+        "tr": "ASR + MT",
+        "pl": "ASR + MT",
+        "nl": "ASR + MT",
+        "uk": "ASR + MT"
       },
       "desktopSetting": null
     },
@@ -539,7 +791,16 @@
         "ko": "동시통역은 원문과 번역문을 바로 출력합니다. ASR + MT는 음성을 인식한 뒤 선택한 텍스트 번역 서비스로 번역합니다. 두 모드의 설정은 유지됩니다. 자막을 중지한 후 변경하세요.",
         "fr": "La traduction simultanée fournit directement le texte original et sa traduction. ASR + MT reconnaît la parole, puis la traduit avec le service de texte choisi. Les deux configurations sont conservées. Arrêtez les sous-titres pour changer.",
         "th": "การแปลพร้อมเสียงแสดงต้นฉบับและคำแปลโดยตรง ส่วน ASR + MT รู้จำเสียงก่อนแล้วแปลด้วยบริการข้อความที่เลือก ระบบเก็บการตั้งค่าทั้งสองโหมดไว้ หยุดคำบรรยายก่อนเปลี่ยนโหมด",
-        "ru": "Синхронный перевод напрямую выводит исходный текст и перевод. ASR + MT сначала распознаёт речь, а затем переводит её через выбранный сервис перевода текста. Настройки обоих режимов сохраняются. Остановите субтитры, чтобы переключить режим."
+        "ru": "Синхронный перевод напрямую выводит исходный текст и перевод. ASR + MT сначала распознаёт речь, а затем переводит её через выбранный сервис перевода текста. Настройки обоих режимов сохраняются. Остановите субтитры, чтобы переключить режим.",
+        "es": "La traducción simultánea devuelve directamente el texto original y la traducción. ASR + MT reconoce la voz y luego la traduce con el servicio de texto que elijas. Ambas configuraciones se conservan. Detén los subtítulos para cambiar.",
+        "pt-BR": "A tradução simultânea retorna diretamente o texto original e a tradução. ASR + MT reconhece a fala e a traduz com o serviço de texto escolhido. Ambas as configurações são mantidas. Pare as legendas para alternar.",
+        "it": "La traduzione simultanea restituisce direttamente testo originale e traduzione. ASR + MT riconosce il parlato e lo traduce con il servizio testo scelto. Entrambe le configurazioni vengono conservate. Interrompi i sottotitoli per cambiare.",
+        "vi": "Dịch đồng thời trả về trực tiếp văn bản gốc và bản dịch. ASR + MT nhận dạng giọng nói trước rồi dịch bằng dịch vụ dịch văn bản bạn chọn. Cả hai cấu hình đều được giữ nguyên. Dừng phụ đề để chuyển.",
+        "id": "Terjemahan simultan menampilkan teks asli dan terjemahan secara langsung. ASR + MT mengenali suara lalu menerjemahkannya dengan layanan teks pilihan Anda. Kedua konfigurasi tetap tersimpan. Hentikan subtitel untuk beralih.",
+        "tr": "Eşzamanlı çeviri özgün metni ve çeviriyi doğrudan döndürür. ASR + MT konuşmayı tanır, ardından seçtiğiniz metin hizmetiyle çevirir. Her iki yapılandırma da saklanır. Değiştirmek için altyazıları durdurun.",
+        "pl": "Tłumaczenie symultaniczne bezpośrednio zwraca tekst źródłowy i tłumaczenie. ASR + MT rozpoznaje mowę, a następnie tłumaczy ją wybraną usługą tekstową. Obie konfiguracje są zachowywane. Zatrzymaj napisy, aby przełączyć.",
+        "nl": "Simultane vertaling levert originele tekst en vertaling rechtstreeks terug. ASR + MT herkent spraak en vertaalt die daarna met je gekozen tekstdienst. Beide configuraties blijven bewaard. Stop ondertitels om te wisselen.",
+        "uk": "Синхронний переклад напряму виводить оригінал і переклад. ASR + MT спочатку розпізнає мовлення, а потім перекладає його обраним сервісом перекладу тексту. Налаштування обох режимів зберігаються. Зупиніть субтитри, щоб перемкнути режим."
       },
       "desktopSetting": null
     },
@@ -557,7 +818,16 @@
         "ko": "번역 모드를 저장하지 못했습니다. 다시 시도하세요.",
         "fr": "Impossible d’enregistrer le mode de traduction. Réessayez.",
         "th": "บันทึกโหมดการแปลไม่สำเร็จ ลองอีกครั้ง",
-        "ru": "Не удалось сохранить режим перевода. Повторите попытку."
+        "ru": "Не удалось сохранить режим перевода. Повторите попытку.",
+        "es": "No se pudo guardar el modo de traducción. Inténtalo de nuevo.",
+        "pt-BR": "Não foi possível salvar o modo de tradução. Tente novamente.",
+        "it": "Impossibile salvare la modalità di traduzione. Riprova.",
+        "vi": "Không thể lưu chế độ dịch. Vui lòng thử lại.",
+        "id": "Tidak dapat menyimpan mode terjemahan. Coba lagi.",
+        "tr": "Çeviri modu kaydedilemedi. Tekrar deneyin.",
+        "pl": "Nie udało się zapisać trybu tłumaczenia. Spróbuj ponownie.",
+        "nl": "Kan de vertaalmodus niet opslaan. Probeer het opnieuw.",
+        "uk": "Не вдалося зберегти режим перекладу. Спробуйте ще раз."
       },
       "desktopSetting": null
     },
@@ -577,7 +847,16 @@
         "ko": "빠른 설정",
         "fr": "Configuration rapide",
         "th": "ตั้งค่าด่วน",
-        "ru": "Быстрая настройка"
+        "ru": "Быстрая настройка",
+        "es": "Configuración rápida",
+        "pt-BR": "Configuração rápida",
+        "it": "Configurazione rapida",
+        "vi": "Thiết lập nhanh",
+        "id": "Pengaturan cepat",
+        "tr": "Hızlı kurulum",
+        "pl": "Szybka konfiguracja",
+        "nl": "Snel instellen",
+        "uk": "Швидке налаштування"
       }
     },
     "compatiblePresetCustom": {
@@ -596,7 +875,16 @@
         "ko": "사용자 지정",
         "fr": "Personnalisé",
         "th": "กำหนดเอง",
-        "ru": "Пользовательский"
+        "ru": "Пользовательский",
+        "es": "Personalizado",
+        "pt-BR": "Personalizado",
+        "it": "Personalizzato",
+        "vi": "Tùy chỉnh",
+        "id": "Kustom",
+        "tr": "Özel",
+        "pl": "Niestandardowy",
+        "nl": "Aangepast",
+        "uk": "Власний"
       }
     },
     "compatiblePresetHelp": {
@@ -615,7 +903,16 @@
         "ko": "수정 가능한 서비스 주소를 채웁니다. 일부 모델 ID는 직접 입력해야 합니다. 활성화했거나 로컬에 다운로드한 모델을 선택하고 계정 리전, 제품, API 키에 맞는 주소를 사용하세요. 텍스트 번역과 음성 인식의 인증 정보는 별도로 설정합니다.",
         "fr": "Préremplit une adresse modifiable ; certains identifiants de modèle restent à saisir. Choisissez un modèle activé ou téléchargé localement. L’adresse doit correspondre à la région du compte, au produit et à la clé API. Traduction et reconnaissance vocale ont des identifiants distincts.",
         "th": "กรอกที่อยู่บริการให้โดยยังแก้ไขได้ บางโมเดลต้องกรอก ID เอง เลือกโมเดลที่เปิดใช้หรือดาวน์โหลดไว้ในเครื่อง และใช้ที่อยู่ที่ตรงกับภูมิภาคบัญชี ผลิตภัณฑ์ และ API key ตั้งค่าข้อมูลรับรองการแปลข้อความแยกจากการรู้จำเสียง",
-        "ru": "Подставляет адрес сервиса, который можно изменить; ID некоторых моделей нужно ввести вручную. Выберите модель, которая активирована или загружена локально. Адрес должен соответствовать региону аккаунта, продукту и API-ключу. Для перевода текста и распознавания речи используются отдельные учётные данные."
+        "ru": "Подставляет адрес сервиса, который можно изменить; ID некоторых моделей нужно ввести вручную. Выберите модель, которая активирована или загружена локально. Адрес должен соответствовать региону аккаунта, продукту и API-ключу. Для перевода текста и распознавания речи используются отдельные учётные данные.",
+        "es": "Rellena automáticamente una dirección de servicio editable; algunos ID de modelo deben introducirse manualmente. Elige un modelo habilitado o descargado en local. La dirección debe coincidir con la región de tu cuenta, el producto y la clave API. La traducción de texto y el reconocimiento de voz usan credenciales separadas.",
+        "pt-BR": "Preenche um endereço de serviço editável; alguns IDs de modelo precisam ser inseridos manualmente. Escolha um modelo ativado ou baixado localmente. O endereço deve corresponder à região da conta, ao produto e à chave de API. Tradução de texto e reconhecimento de fala usam credenciais separadas.",
+        "it": "Precompila un indirizzo di servizio modificabile; alcuni ID modello vanno inseriti manualmente. Scegli un modello abilitato o scaricato in locale. L’indirizzo deve corrispondere a regione dell’account, prodotto e chiave API. Traduzione testo e riconoscimento vocale usano credenziali separate.",
+        "vi": "Tự điền địa chỉ dịch vụ có thể chỉnh sửa; một số ID mô hình cần tự nhập. Hãy chọn mô hình đã bật hoặc đã tải về máy. Địa chỉ phải khớp với khu vực tài khoản, sản phẩm và khóa API của bạn. Dịch văn bản và nhận dạng giọng nói dùng thông tin xác thực riêng.",
+        "id": "Mengisi alamat layanan yang masih dapat diubah; beberapa ID model harus dimasukkan sendiri. Pilih model yang sudah diaktifkan atau diunduh secara lokal. Pastikan alamat sesuai dengan wilayah akun, produk, dan kunci API Anda. Terjemahan teks dan pengenalan suara menggunakan kredensial terpisah.",
+        "tr": "Düzenlenebilir bir hizmet adresini önceden doldurur; bazı model kimliklerinin elle girilmesi gerekir. Etkinleştirilmiş veya yerel olarak indirilmiş bir model seçin. Adres; hesap bölgesi, ürün ve API anahtarıyla eşleşmelidir. Metin çevirisi ve konuşma tanıma ayrı kimlik bilgileri kullanır.",
+        "pl": "Wstępnie wypełnia edytowalny adres usługi; niektóre ID modeli trzeba wpisać ręcznie. Wybierz włączony lub pobrany lokalnie model. Adres musi odpowiadać regionowi konta, produktowi i kluczowi API. Tłumaczenie tekstu i rozpoznawanie mowy korzystają z oddzielnych danych uwierzytelniających.",
+        "nl": "Vult een bewerkbaar serviceadres in; sommige model-ID’s moeten handmatig worden ingevuld. Kies een ingeschakeld of lokaal gedownload model. Zorg dat het adres overeenkomt met je accountregio, product en API-sleutel. Tekstvertaling en spraakherkenning gebruiken aparte inloggegevens.",
+        "uk": "Підставляє адресу сервісу, яку можна змінити; ID деяких моделей потрібно ввести вручну. Оберіть активовану або локально завантажену модель. Адреса має відповідати регіону облікового запису, продукту та API-ключу. Для перекладу тексту й розпізнавання мовлення використовуються окремі облікові дані."
       }
     },
     "compatibleSetupGetKey": {
@@ -634,7 +931,16 @@
         "ko": "API 키 가져오기",
         "fr": "Obtenir une clé API",
         "th": "รับ API Key",
-        "ru": "Получить API-ключ"
+        "ru": "Получить API-ключ",
+        "es": "Obtener clave API",
+        "pt-BR": "Obter chave de API",
+        "it": "Ottieni chiave API",
+        "vi": "Lấy khóa API",
+        "id": "Dapatkan kunci API",
+        "tr": "API anahtarı al",
+        "pl": "Uzyskaj klucz API",
+        "nl": "API-sleutel ophalen",
+        "uk": "Отримати API-ключ"
       }
     },
     "compatibleSetupGuide": {
@@ -653,7 +959,16 @@
         "ko": "설정 안내",
         "fr": "Guide de configuration",
         "th": "คู่มือการตั้งค่า",
-        "ru": "Руководство по настройке"
+        "ru": "Руководство по настройке",
+        "es": "Guía de configuración",
+        "pt-BR": "Guia de configuração",
+        "it": "Guida alla configurazione",
+        "vi": "Hướng dẫn thiết lập",
+        "id": "Panduan pengaturan",
+        "tr": "Kurulum kılavuzu",
+        "pl": "Przewodnik konfiguracji",
+        "nl": "Configuratiehandleiding",
+        "uk": "Посібник із налаштування"
       }
     },
     "compatibleSetupLocalGuide": {
@@ -672,7 +987,16 @@
         "ko": "설치 및 설정",
         "fr": "Installation et configuration",
         "th": "ติดตั้งและตั้งค่า",
-        "ru": "Установка и настройка"
+        "ru": "Установка и настройка",
+        "es": "Instalar y configurar",
+        "pt-BR": "Instalar e configurar",
+        "it": "Installa e configura",
+        "vi": "Cài đặt và thiết lập",
+        "id": "Instal dan atur",
+        "tr": "Yükle ve kur",
+        "pl": "Zainstaluj i skonfiguruj",
+        "nl": "Installeren en instellen",
+        "uk": "Встановлення та налаштування"
       }
     },
     "compatibleSetupNoKey": {
@@ -691,7 +1015,16 @@
         "ko": "API 키 불필요",
         "fr": "Aucune clé API nécessaire",
         "th": "ไม่ต้องใช้ API Key",
-        "ru": "API-ключ не требуется"
+        "ru": "API-ключ не требуется",
+        "es": "No se necesita clave API",
+        "pt-BR": "Nenhuma chave de API necessária",
+        "it": "Nessuna chiave API necessaria",
+        "vi": "Không cần khóa API",
+        "id": "Tidak perlu kunci API",
+        "tr": "API anahtarı gerekmez",
+        "pl": "Klucz API nie jest wymagany",
+        "nl": "Geen API-sleutel nodig",
+        "uk": "API-ключ не потрібен"
       }
     },
     "compatibleSetupOpenFailed": {
@@ -710,7 +1043,16 @@
         "ko": "공식 설정 페이지를 열지 못했습니다. 다시 시도하세요.",
         "fr": "Impossible d’ouvrir la page officielle de configuration. Réessayez.",
         "th": "เปิดหน้าตั้งค่าอย่างเป็นทางการไม่ได้ ลองอีกครั้ง",
-        "ru": "Не удалось открыть официальную страницу настройки. Повторите попытку."
+        "ru": "Не удалось открыть официальную страницу настройки. Повторите попытку.",
+        "es": "No se pudo abrir la página oficial de configuración. Inténtalo de nuevo.",
+        "pt-BR": "Não foi possível abrir a página oficial de configuração. Tente novamente.",
+        "it": "Impossibile aprire la pagina ufficiale di configurazione. Riprova.",
+        "vi": "Không thể mở trang thiết lập chính thức. Vui lòng thử lại.",
+        "id": "Tidak dapat membuka halaman pengaturan resmi. Coba lagi.",
+        "tr": "Resmi kurulum sayfası açılamadı. Tekrar deneyin.",
+        "pl": "Nie udało się otworzyć oficjalnej strony konfiguracji. Spróbuj ponownie.",
+        "nl": "Kan de officiële configuratiepagina niet openen. Probeer het opnieuw.",
+        "uk": "Не вдалося відкрити офіційну сторінку налаштування. Спробуйте ще раз."
       }
     },
     "compatibleSetupOpenAIHelp": {
@@ -729,7 +1071,16 @@
         "ko": "OpenAI API 플랫폼에서 프로젝트를 선택하고 API 키를 만들어 여기에 붙여넣으세요. 해당 프로젝트에서 사용할 수 있는 모델 ID를 입력하세요. ChatGPT 구독은 API 키를 대신하지 않습니다.",
         "fr": "Choisissez un projet sur la plateforme API OpenAI, créez une clé API et collez-la ici. Saisissez un identifiant de modèle accessible à ce projet ; un abonnement ChatGPT ne remplace pas une clé API.",
         "th": "เลือกโปรเจกต์ในแพลตฟอร์ม OpenAI API สร้าง API key แล้ววางที่นี่ กรอก ID โมเดลที่โปรเจกต์ใช้งานได้ การสมัคร ChatGPT ใช้แทน API key ไม่ได้",
-        "ru": "Выберите проект на платформе OpenAI API, создайте API-ключ и вставьте его сюда. Укажите ID модели, доступной этому проекту; подписка ChatGPT не заменяет API-ключ."
+        "ru": "Выберите проект на платформе OpenAI API, создайте API-ключ и вставьте его сюда. Укажите ID модели, доступной этому проекту; подписка ChatGPT не заменяет API-ключ.",
+        "es": "Elige un proyecto en la plataforma OpenAI API, crea una clave API y pégala aquí. Introduce un ID de modelo disponible para ese proyecto; una suscripción de ChatGPT no es una clave API.",
+        "pt-BR": "Escolha um projeto na plataforma OpenAI API, crie uma chave de API e cole-a aqui. Informe um ID de modelo disponível para esse projeto; uma assinatura do ChatGPT não é uma chave de API.",
+        "it": "Scegli un progetto sulla piattaforma OpenAI API, crea una chiave API e incollala qui. Inserisci un ID modello disponibile per quel progetto; un abbonamento a ChatGPT non sostituisce una chiave API.",
+        "vi": "Chọn một dự án trên nền tảng OpenAI API, tạo khóa API rồi dán vào đây. Nhập ID mô hình mà dự án đó có thể gọi; gói đăng ký ChatGPT không thay thế cho khóa API.",
+        "id": "Pilih proyek di platform OpenAI API, buat kunci API, lalu tempel di sini. Masukkan ID model yang tersedia untuk proyek tersebut; langganan ChatGPT bukan kunci API.",
+        "tr": "OpenAI API platformunda bir proje seçin, bir API anahtarı oluşturup buraya yapıştırın. Bu proje için kullanılabilir bir model kimliği girin; ChatGPT aboneliği API anahtarı yerine geçmez.",
+        "pl": "Wybierz projekt na platformie OpenAI API, utwórz klucz API i wklej go tutaj. Wpisz ID modelu dostępnego w tym projekcie; subskrypcja ChatGPT nie zastępuje klucza API.",
+        "nl": "Kies een project op het OpenAI API-platform, maak een API-sleutel aan en plak deze hier. Vul een model-ID in die voor dat project beschikbaar is; een ChatGPT-abonnement is geen API-sleutel.",
+        "uk": "Оберіть проєкт на платформі OpenAI API, створіть API-ключ і вставте його сюди. Укажіть ID моделі, доступної для цього проєкту; підписка ChatGPT не замінює API-ключ."
       }
     },
     "compatibleSetupDeepSeekHelp": {
@@ -748,7 +1099,16 @@
         "ko": "DeepSeek 플랫폼의 API keys에서 키를 만들어 여기에 붙여넣으세요. 공식 모델 목록이나 API 예제에서 사용 가능한 모델 이름을 복사한 뒤 저장하고 번역을 확인하세요.",
         "fr": "Créez une clé dans API keys sur la plateforme DeepSeek et collez-la ici. Copiez un nom de modèle disponible depuis la liste officielle ou un exemple API, puis enregistrez et vérifiez la traduction.",
         "th": "สร้างคีย์ในหน้า API keys ของแพลตฟอร์ม DeepSeek แล้ววางที่นี่ คัดลอกชื่อโมเดลที่ใช้ได้จากรายการโมเดลหรือ API ตัวอย่างอย่างเป็นทางการ จากนั้นบันทึกและตรวจสอบการแปล",
-        "ru": "Создайте ключ в разделе API keys платформы DeepSeek и вставьте его сюда. Скопируйте доступное имя модели из официального списка моделей или примера API, затем сохраните настройки и проверьте перевод."
+        "ru": "Создайте ключ в разделе API keys платформы DeepSeek и вставьте его сюда. Скопируйте доступное имя модели из официального списка моделей или примера API, затем сохраните настройки и проверьте перевод.",
+        "es": "Crea una clave en API keys en la plataforma DeepSeek y pégala aquí. Copia un nombre de modelo disponible de la lista oficial o de un ejemplo de API, luego guarda y comprueba la traducción.",
+        "pt-BR": "Crie uma chave em API keys na plataforma DeepSeek e cole-a aqui. Copie um nome de modelo disponível na lista oficial ou em um exemplo de API, depois salve e teste a tradução.",
+        "it": "Crea una chiave nella sezione API keys della piattaforma DeepSeek e incollala qui. Copia un nome modello disponibile dall’elenco ufficiale o da un esempio API, poi salva e verifica la traduzione.",
+        "vi": "Tạo khóa trong mục API keys trên nền tảng DeepSeek rồi dán vào đây. Sao chép tên mô hình khả dụng từ danh sách chính thức hoặc ví dụ API, sau đó lưu và kiểm tra bản dịch.",
+        "id": "Buat kunci di bagian API keys pada platform DeepSeek lalu tempel di sini. Salin nama model yang tersedia dari daftar resmi atau contoh API, lalu simpan dan periksa terjemahan.",
+        "tr": "DeepSeek platformundaki API keys bölümünde bir anahtar oluşturup buraya yapıştırın. Resmi model listesinden veya API örneğinden kullanılabilir bir model adı kopyalayın, ardından kaydedip çeviriyi kontrol edin.",
+        "pl": "Utwórz klucz w sekcji API keys na platformie DeepSeek i wklej go tutaj. Skopiuj dostępną nazwę modelu z oficjalnej listy lub przykładu API, a następnie zapisz i sprawdź tłumaczenie.",
+        "nl": "Maak een sleutel aan onder API keys op het DeepSeek-platform en plak deze hier. Kopieer een beschikbare modelnaam uit de officiële modellijst of een API-voorbeeld, sla op en controleer de vertaling.",
+        "uk": "Створіть ключ у розділі API keys платформи DeepSeek і вставте його сюди. Скопіюйте доступну назву моделі з офіційного списку моделей або прикладу API, потім збережіть і перевірте переклад."
       }
     },
     "compatibleSetupQwenHelp": {
@@ -767,7 +1127,16 @@
         "ko": "Model Studio에서 리전과 워크스페이스를 선택하고 API 키를 만들어 여기에 붙여넣으세요. 해당 워크스페이스에서 활성화한 모델 ID를 입력하세요. 기본 주소는 베이징이므로 다른 리전의 키라면 주소도 바꾸세요.",
         "fr": "Choisissez une région et un espace dans Model Studio, créez une clé API et collez-la ici. Saisissez un modèle activé dans cet espace. L’adresse prédéfinie utilise Pékin ; modifiez-la si votre clé appartient à une autre région.",
         "th": "เลือกภูมิภาคและเวิร์กสเปซใน Model Studio สร้าง API key แล้ววางที่นี่ กรอก ID โมเดลที่เปิดใช้ในเวิร์กสเปซนั้น ค่าที่ตั้งไว้ใช้ปักกิ่ง หากคีย์เป็นภูมิภาคอื่นต้องเปลี่ยนที่อยู่ด้วย",
-        "ru": "Выберите регион и рабочую область в Model Studio, создайте API-ключ и вставьте его сюда. Укажите ID модели, активированной в этой рабочей области. Предустановленный адрес использует регион Пекин; если ключ относится к другому региону, измените адрес."
+        "ru": "Выберите регион и рабочую область в Model Studio, создайте API-ключ и вставьте его сюда. Укажите ID модели, активированной в этой рабочей области. Предустановленный адрес использует регион Пекин; если ключ относится к другому региону, измените адрес.",
+        "es": "Elige una región y un espacio de trabajo en Model Studio, crea una clave API y pégala aquí. Introduce un ID de modelo habilitado en ese espacio. El ajuste preestablecido usa Pekín; cambia la dirección si tu clave pertenece a otra región.",
+        "pt-BR": "Escolha uma região e um workspace no Model Studio, crie uma chave de API e cole-a aqui. Informe um ID de modelo ativado nesse workspace. A predefinição usa Pequim; altere o endereço se a sua chave for de outra região.",
+        "it": "Scegli una regione e un workspace in Model Studio, crea una chiave API e incollala qui. Inserisci un ID modello abilitato in quel workspace. Il preset usa Pechino; modifica l’indirizzo se la chiave appartiene a un’altra regione.",
+        "vi": "Chọn khu vực và không gian làm việc trong Model Studio, tạo khóa API rồi dán vào đây. Nhập ID mô hình đã bật trong không gian đó. Cấu hình sẵn dùng khu vực Bắc Kinh; hãy đổi địa chỉ nếu khóa thuộc khu vực khác.",
+        "id": "Pilih wilayah dan workspace di Model Studio, buat kunci API, lalu tempel di sini. Masukkan ID model yang diaktifkan di workspace tersebut. Preset menggunakan Beijing; ubah alamat jika kunci Anda berasal dari wilayah lain.",
+        "tr": "Model Studio’da bir bölge ve çalışma alanı seçin, bir API anahtarı oluşturup buraya yapıştırın. Bu çalışma alanında etkin olan bir model kimliği girin. Ön ayar Pekin’i kullanır; anahtarınız başka bir bölgeye aitse adresi değiştirin.",
+        "pl": "Wybierz region i obszar roboczy w Model Studio, utwórz klucz API i wklej go tutaj. Wpisz ID modelu włączonego w tym obszarze roboczym. Ustawienie domyślne korzysta z Pekinu; zmień adres, jeśli klucz należy do innego regionu.",
+        "nl": "Kies een regio en werkruimte in Model Studio, maak een API-sleutel aan en plak deze hier. Vul een model-ID in die in die werkruimte is ingeschakeld. De voorinstelling gebruikt Peking; wijzig het adres als je sleutel bij een andere regio hoort.",
+        "uk": "Оберіть регіон і робочу область у Model Studio, створіть API-ключ і вставте його сюди. Укажіть ID моделі, активованої в цій робочій області. Стандартне налаштування використовує регіон Пекін; змініть адресу, якщо ключ належить іншому регіону."
       }
     },
     "compatibleSetupGeminiHelp": {
@@ -786,7 +1155,16 @@
         "ko": "Google AI Studio에서 프로젝트를 선택하고 Gemini API 키를 만들어 여기에 붙여넣으세요. 해당 키로 사용할 수 있는 모델 ID를 입력하세요. Gemini 구독은 API 키를 대신하지 않습니다.",
         "fr": "Choisissez un projet dans Google AI Studio, créez une clé API Gemini et collez-la ici. Saisissez un modèle accessible avec cette clé ; un abonnement Gemini ne remplace pas une clé API.",
         "th": "เลือกโปรเจกต์ใน Google AI Studio สร้าง Gemini API key แล้ววางที่นี่ กรอก ID โมเดลที่คีย์เรียกใช้ได้ การสมัคร Gemini ใช้แทน API key ไม่ได้",
-        "ru": "Выберите проект в Google AI Studio, создайте API-ключ Gemini и вставьте его сюда. Укажите ID модели, доступной с этим ключом; подписка Gemini не заменяет API-ключ."
+        "ru": "Выберите проект в Google AI Studio, создайте API-ключ Gemini и вставьте его сюда. Укажите ID модели, доступной с этим ключом; подписка Gemini не заменяет API-ключ.",
+        "es": "Elige un proyecto en Google AI Studio, crea una clave API de Gemini y pégala aquí. Introduce un ID de modelo disponible para esa clave; una suscripción de Gemini no es una clave API.",
+        "pt-BR": "Escolha um projeto no Google AI Studio, crie uma chave de API do Gemini e cole-a aqui. Informe um ID de modelo disponível para essa chave; uma assinatura do Gemini não é uma chave de API.",
+        "it": "Scegli un progetto in Google AI Studio, crea una chiave API Gemini e incollala qui. Inserisci un ID modello disponibile per quella chiave; un abbonamento a Gemini non sostituisce una chiave API.",
+        "vi": "Chọn một dự án trong Google AI Studio, tạo khóa API Gemini rồi dán vào đây. Nhập ID mô hình mà khóa đó có thể gọi; gói đăng ký Gemini không thay thế cho khóa API.",
+        "id": "Pilih proyek di Google AI Studio, buat kunci API Gemini, lalu tempel di sini. Masukkan ID model yang tersedia untuk kunci tersebut; langganan Gemini bukan kunci API.",
+        "tr": "Google AI Studio’da bir proje seçin, bir Gemini API anahtarı oluşturup buraya yapıştırın. Bu anahtarla kullanılabilen bir model kimliği girin; Gemini aboneliği API anahtarı yerine geçmez.",
+        "pl": "Wybierz projekt w Google AI Studio, utwórz klucz API Gemini i wklej go tutaj. Wpisz ID modelu dostępnego dla tego klucza; subskrypcja Gemini nie zastępuje klucza API.",
+        "nl": "Kies een project in Google AI Studio, maak een Gemini API-sleutel aan en plak deze hier. Vul een model-ID in die voor die sleutel beschikbaar is; een Gemini-abonnement is geen API-sleutel.",
+        "uk": "Оберіть проєкт у Google AI Studio, створіть API-ключ Gemini і вставте його сюди. Укажіть ID моделі, доступної для цього ключа; підписка Gemini не замінює API-ключ."
       }
     },
     "compatibleSetupKimiHelp": {
@@ -805,7 +1183,16 @@
         "ko": "Kimi API 플랫폼의 API 키 관리에서 키를 만들고 해당 계정의 모델 ID를 입력하세요. Kimi Code 키는 사용하지 마세요. 국제 계정은 국제 서비스 주소와 키 관리 페이지를 사용해야 합니다.",
         "fr": "Créez une clé dans la gestion des clés de la plateforme API Kimi et saisissez un modèle accessible à ce compte. N’utilisez pas une clé Kimi Code. Les comptes internationaux nécessitent l’adresse et la console de clés internationales correspondantes.",
         "th": "สร้างคีย์ในหน้าจัดการ API Key ของแพลตฟอร์ม Kimi API แล้วกรอก ID โมเดลที่บัญชีใช้ได้ อย่าใช้คีย์ Kimi Code บัญชีสากลต้องใช้ที่อยู่และหน้าจัดการคีย์ของบริการสากลให้ตรงกัน",
-        "ru": "Создайте ключ в разделе API Key management платформы Kimi API и укажите ID модели, доступной этому аккаунту. Не используйте ключ Kimi Code. Для международных аккаунтов нужны соответствующий международный адрес и консоль управления ключами."
+        "ru": "Создайте ключ в разделе API Key management платформы Kimi API и укажите ID модели, доступной этому аккаунту. Не используйте ключ Kimi Code. Для международных аккаунтов нужны соответствующий международный адрес и консоль управления ключами.",
+        "es": "Crea una clave en API Key management de la plataforma Kimi API e introduce un ID de modelo disponible para esa cuenta. No uses una clave de Kimi Code. Las cuentas internacionales necesitan la dirección y la consola de claves internacionales correspondientes.",
+        "pt-BR": "Crie uma chave em API Key management na plataforma Kimi API e informe um ID de modelo disponível para essa conta. Não use uma chave do Kimi Code. Contas internacionais exigem o endereço e o console de chaves internacionais correspondentes.",
+        "it": "Crea una chiave in API Key management sulla piattaforma Kimi API e inserisci un ID modello disponibile per quell’account. Non usare una chiave Kimi Code. Gli account internazionali richiedono l’indirizzo e la console chiavi internazionali corrispondenti.",
+        "vi": "Tạo khóa trong mục API Key management của nền tảng Kimi API và nhập ID mô hình tài khoản đó dùng được. Không dùng khóa Kimi Code. Tài khoản quốc tế cần địa chỉ và trang quản lý khóa quốc tế tương ứng.",
+        "id": "Buat kunci di API Key management pada platform Kimi API lalu masukkan ID model yang tersedia untuk akun tersebut. Jangan gunakan kunci Kimi Code. Akun internasional memerlukan alamat dan konsol kunci internasional yang sesuai.",
+        "tr": "Kimi API platformundaki API Key management bölümünden bir anahtar oluşturun ve bu hesapta kullanılabilir bir model kimliği girin. Kimi Code anahtarı kullanmayın. Uluslararası hesaplar için ilgili uluslararası adres ve anahtar konsolu gerekir.",
+        "pl": "Utwórz klucz w sekcji API Key management na platformie Kimi API i wpisz ID modelu dostępnego dla tego konta. Nie używaj klucza Kimi Code. Konta międzynarodowe wymagają odpowiedniego adresu międzynarodowego i międzynarodowej konsoli kluczy.",
+        "nl": "Maak een sleutel aan onder API Key management op het Kimi API-platform en vul een model-ID in die voor dat account beschikbaar is. Gebruik geen Kimi Code-sleutel. Internationale accounts vereisen het bijbehorende internationale adres en de internationale sleutelconsole.",
+        "uk": "Створіть ключ у розділі API Key management платформи Kimi API та вкажіть ID моделі, доступної для цього облікового запису. Не використовуйте ключ Kimi Code. Для міжнародних облікових записів потрібні відповідна міжнародна адреса та консоль ключів."
       }
     },
     "compatibleSetupSiliconFlowHelp": {
@@ -824,7 +1211,16 @@
         "ko": "SiliconFlow 콘솔의 API 키에서 키를 만들어 여기에 붙여넣으세요. 모델 목록에서 제공업체 접두사가 포함된 전체 모델 ID를 복사하세요. 주소와 키는 같은 지역 사이트의 것이어야 합니다.",
         "fr": "Créez une clé dans API keys de la console SiliconFlow et collez-la ici. Copiez l’identifiant complet du modèle, préfixe du fournisseur inclus, depuis le catalogue. L’adresse et la clé doivent appartenir au même site régional.",
         "th": "สร้างคีย์ในหน้า API keys ของคอนโซล SiliconFlow แล้ววางที่นี่ คัดลอก ID โมเดลแบบเต็มจากรายการโมเดล รวมชื่อผู้ให้บริการด้านหน้า ที่อยู่และคีย์ต้องเป็นของเว็บไซต์ภูมิภาคเดียวกัน",
-        "ru": "Создайте ключ в разделе API keys консоли SiliconFlow и вставьте его сюда. Скопируйте полный ID модели из каталога, включая префикс поставщика. Адрес и ключ должны принадлежать одному региональному сайту."
+        "ru": "Создайте ключ в разделе API keys консоли SiliconFlow и вставьте его сюда. Скопируйте полный ID модели из каталога, включая префикс поставщика. Адрес и ключ должны принадлежать одному региональному сайту.",
+        "es": "Crea una clave en API keys en la consola de SiliconFlow y pégala aquí. Copia el ID completo del modelo desde el catálogo, incluido el prefijo del proveedor. Usa una dirección y una clave del mismo sitio regional.",
+        "pt-BR": "Crie uma chave em API keys no console da SiliconFlow e cole-a aqui. Copie o ID completo do modelo no catálogo, incluindo o prefixo do provedor. Use o endereço e a chave do mesmo site regional.",
+        "it": "Crea una chiave in API keys nella console SiliconFlow e incollala qui. Copia l’ID completo del modello dal catalogo, incluso il prefisso del provider. Usa un indirizzo e una chiave dello stesso sito regionale.",
+        "vi": "Tạo khóa trong mục API keys trên bảng điều khiển SiliconFlow rồi dán vào đây. Sao chép ID mô hình đầy đủ từ danh mục mô hình, bao gồm cả tiền tố nhà cung cấp. Địa chỉ và khóa phải thuộc cùng một trang khu vực.",
+        "id": "Buat kunci di bagian API keys pada konsol SiliconFlow lalu tempel di sini. Salin ID model lengkap dari katalog model, termasuk awalan penyedianya. Gunakan alamat dan kunci dari situs regional yang sama.",
+        "tr": "SiliconFlow konsolundaki API keys bölümünde bir anahtar oluşturup buraya yapıştırın. Model kataloğundan sağlayıcı ön eki dahil tam model kimliğini kopyalayın. Adres ve anahtar aynı bölgesel siteden olmalıdır.",
+        "pl": "Utwórz klucz w sekcji API keys w konsoli SiliconFlow i wklej go tutaj. Skopiuj pełne ID modelu z katalogu, łącznie z prefiksem dostawcy. Adres i klucz muszą pochodzić z tej samej witryny regionalnej.",
+        "nl": "Maak een sleutel aan onder API keys in de SiliconFlow-console en plak deze hier. Kopieer de volledige model-ID uit de modelcatalogus, inclusief het voorvoegsel van de aanbieder. Gebruik een adres en sleutel van dezelfde regionale site.",
+        "uk": "Створіть ключ у розділі API keys консолі SiliconFlow і вставте його сюди. Скопіюйте повний ID моделі з каталогу разом із префіксом постачальника. Адреса та ключ мають належати одному регіональному сайту."
       }
     },
     "compatibleSetupOpenRouterHelp": {
@@ -843,7 +1239,16 @@
         "ko": "OpenRouter 키 설정에서 API 키를 만들어 여기에 붙여넣으세요. 모델 페이지에서 제공업체/모델 형식의 전체 이름을 복사하고 계정에서 호출할 수 있는지 확인하세요.",
         "fr": "Créez une clé API dans les paramètres de clés OpenRouter et collez-la ici. Copiez le nom complet fournisseur/modèle depuis sa page et vérifiez que votre compte peut l’utiliser.",
         "th": "สร้าง API key ในหน้าตั้งค่าคีย์ของ OpenRouter แล้ววางที่นี่ คัดลอกชื่อแบบเต็มในรูปแบบผู้ให้บริการ/โมเดลจากหน้าโมเดล และตรวจสอบว่าบัญชีเรียกใช้ได้",
-        "ru": "Создайте API-ключ в настройках ключей OpenRouter и вставьте его сюда. Скопируйте со страницы модели полный идентификатор в формате provider/model и убедитесь, что ваш аккаунт может её вызывать."
+        "ru": "Создайте API-ключ в настройках ключей OpenRouter и вставьте его сюда. Скопируйте со страницы модели полный идентификатор в формате provider/model и убедитесь, что ваш аккаунт может её вызывать.",
+        "es": "Crea una clave API en los ajustes de claves de OpenRouter y pégala aquí. Copia el identificador completo provider/model desde la página del modelo y confirma que tu cuenta puede llamarlo.",
+        "pt-BR": "Crie uma chave de API nas configurações de chaves do OpenRouter e cole-a aqui. Copie o identificador completo provider/model da página do modelo e confirme que sua conta pode chamá-lo.",
+        "it": "Crea una chiave API nelle impostazioni delle chiavi di OpenRouter e incollala qui. Copia l’identificativo completo provider/model dalla pagina del modello e verifica che il tuo account possa usarlo.",
+        "vi": "Tạo khóa API trong trang cài đặt khóa của OpenRouter rồi dán vào đây. Sao chép tên đầy đủ dạng provider/model từ trang mô hình và xác nhận tài khoản của bạn có thể gọi được.",
+        "id": "Buat kunci API di pengaturan kunci OpenRouter lalu tempel di sini. Salin nama lengkap provider/model dari halaman model dan pastikan akun Anda dapat memanggilnya.",
+        "tr": "OpenRouter anahtar ayarlarından bir API anahtarı oluşturup buraya yapıştırın. Model sayfasından tam provider/model adını kopyalayın ve hesabınızın bunu çağırabildiğini doğrulayın.",
+        "pl": "Utwórz klucz API w ustawieniach kluczy OpenRouter i wklej go tutaj. Skopiuj pełny identyfikator provider/model ze strony modelu i upewnij się, że Twoje konto ma do niego dostęp.",
+        "nl": "Maak een API-sleutel aan in de sleutelinstellingen van OpenRouter en plak deze hier. Kopieer de volledige provider/model-naam van de modelpagina en controleer of je account dit model kan aanroepen.",
+        "uk": "Створіть API-ключ у налаштуваннях ключів OpenRouter і вставте його сюди. Скопіюйте зі сторінки моделі повний ідентифікатор у форматі provider/model і переконайтеся, що ваш обліковий запис може її викликати."
       }
     },
     "compatibleSetupIndexHelp": {
@@ -862,7 +1267,16 @@
         "ko": "공식 공개 API는 API 키가 필요하지 않습니다. 미리 채운 주소와 모델을 유지하고 다른 서비스의 키를 입력하지 마세요. 저장 후 번역을 확인하세요. 공개 서비스의 가용성은 운영 측에 따릅니다.",
         "fr": "L’API publique officielle ne nécessite aucune clé. Gardez l’adresse et le modèle préremplis ; n’entrez pas la clé d’un autre service. Enregistrez et vérifiez la traduction. La disponibilité dépend du service public en amont.",
         "th": "API สาธารณะอย่างเป็นทางการไม่ต้องใช้คีย์ ใช้ที่อยู่และโมเดลที่กรอกไว้ และอย่าใส่คีย์ของบริการอื่น บันทึกแล้วตรวจสอบการแปล ความพร้อมใช้งานขึ้นอยู่กับผู้ให้บริการสาธารณะ",
-        "ru": "Официальная общедоступная конечная точка не требует API-ключа. Оставьте предзаполненные адрес и модель; не вводите ключ от другого сервиса. Сохраните настройки и проверьте перевод. Доступность зависит от общедоступного сервиса поставщика."
+        "ru": "Официальная общедоступная конечная точка не требует API-ключа. Оставьте предзаполненные адрес и модель; не вводите ключ от другого сервиса. Сохраните настройки и проверьте перевод. Доступность зависит от общедоступного сервиса поставщика.",
+        "es": "El punto de conexión público oficial no requiere clave API. Mantén la dirección y el modelo predefinidos; no introduzcas la clave de otro servicio. Guarda y comprueba la traducción. La disponibilidad depende del servicio público original.",
+        "pt-BR": "O endpoint público oficial não precisa de chave de API. Mantenha o endereço e o modelo preenchidos; não insira uma chave de outro serviço. Salve e teste a tradução. A disponibilidade depende do serviço público original.",
+        "it": "L’endpoint pubblico ufficiale non richiede una chiave API. Mantieni l’indirizzo e il modello precompilati; non inserire chiavi di altri servizi. Salva e verifica la traduzione. La disponibilità dipende dal servizio pubblico a monte.",
+        "vi": "Điểm cuối công khai chính thức không cần khóa API. Giữ nguyên địa chỉ và mô hình đã điền sẵn; không nhập khóa của dịch vụ khác. Lưu rồi kiểm tra bản dịch. Mức độ sẵn sàng phụ thuộc vào dịch vụ công khai gốc.",
+        "id": "Endpoint publik resmi tidak memerlukan kunci API. Pertahankan alamat dan model yang sudah terisi; jangan masukkan kunci dari layanan lain. Simpan lalu periksa terjemahan. Ketersediaan bergantung pada layanan publik penyedia.",
+        "tr": "Resmi genel uç nokta için API anahtarı gerekmez. Önceden doldurulan adresi ve modeli koruyun; başka bir hizmetin anahtarını girmeyin. Kaydedip çeviriyi kontrol edin. Kullanılabilirlik genel hizmet sağlayıcısına bağlıdır.",
+        "pl": "Oficjalny publiczny punkt końcowy nie wymaga klucza API. Zachowaj wstępnie wypełniony adres i model; nie wpisuj klucza z innej usługi. Zapisz i sprawdź tłumaczenie. Dostępność zależy od publicznej usługi źródłowej.",
+        "nl": "Het officiële openbare eindpunt heeft geen API-sleutel nodig. Behoud het vooraf ingevulde adres en model en vul geen sleutel van een andere dienst in. Sla op en controleer de vertaling. De beschikbaarheid hangt af van de openbare dienst zelf.",
+        "uk": "Офіційна публічна кінцева точка не потребує API-ключа. Залиште заповнені адресу й модель і не вводьте ключ іншого сервісу. Збережіть і перевірте переклад. Доступність залежить від зовнішнього публічного сервісу."
       }
     },
     "compatibleSetupTencentHelp": {
@@ -881,7 +1295,16 @@
         "ko": "Tencent TokenHub의 API Key 페이지에서 키를 만들고 모델 목록에서 활성화한 모델 ID를 복사하세요. 기본 주소는 광저우입니다. 리전, 제품, 키를 맞춰야 하며 Tencent 음성 서비스의 SecretID/SecretKey는 사용할 수 없습니다.",
         "fr": "Créez une clé sur la page API Key de Tencent TokenHub et copiez un modèle activé depuis sa liste. L’adresse prédéfinie utilise Guangzhou. Région, produit et clé doivent correspondre ; les identifiants SecretID/SecretKey du service vocal Tencent ne conviennent pas.",
         "th": "สร้างคีย์ในหน้า API Key ของ Tencent TokenHub แล้วคัดลอก ID โมเดลที่เปิดใช้จากรายการ ค่าเริ่มต้นใช้กว่างโจว ภูมิภาค ผลิตภัณฑ์ และคีย์ต้องตรงกัน ใช้ SecretID/SecretKey ของบริการเสียง Tencent ไม่ได้",
-        "ru": "Создайте ключ на странице Tencent TokenHub API Key и скопируйте ID активированной модели из списка моделей. Предустановленный адрес использует регион Гуанчжоу. Регион, продукт и ключ должны соответствовать друг другу; SecretID/SecretKey сервиса Tencent Speech здесь не подходят."
+        "ru": "Создайте ключ на странице Tencent TokenHub API Key и скопируйте ID активированной модели из списка моделей. Предустановленный адрес использует регион Гуанчжоу. Регион, продукт и ключ должны соответствовать друг другу; SecretID/SecretKey сервиса Tencent Speech здесь не подходят.",
+        "es": "Crea una clave en la página API Key de Tencent TokenHub y copia un ID de modelo habilitado de su lista. El ajuste preestablecido usa Cantón. Región, producto y clave deben coincidir; aquí no sirven las credenciales SecretID/SecretKey de voz de Tencent.",
+        "pt-BR": "Crie uma chave na página API Key do Tencent TokenHub e copie um ID de modelo ativado da lista. A predefinição usa Guangzhou. Região, produto e chave devem corresponder; credenciais SecretID/SecretKey de fala da Tencent não podem ser usadas aqui.",
+        "it": "Crea una chiave nella pagina API Key di Tencent TokenHub e copia un ID modello abilitato dall’elenco. Il preset usa Guangzhou. Regione, prodotto e chiave devono corrispondere; qui non si possono usare le credenziali SecretID/SecretKey del servizio vocale Tencent.",
+        "vi": "Tạo khóa tại trang API Key của Tencent TokenHub và sao chép ID mô hình đã bật từ danh sách. Cấu hình sẵn dùng Quảng Châu. Khu vực, sản phẩm và khóa phải khớp nhau; không dùng được SecretID/SecretKey của dịch vụ giọng nói Tencent.",
+        "id": "Buat kunci di halaman API Key Tencent TokenHub lalu salin ID model yang diaktifkan dari daftarnya. Preset menggunakan Guangzhou. Wilayah, produk, dan kunci harus cocok; kredensial SecretID/SecretKey suara Tencent tidak dapat digunakan di sini.",
+        "tr": "Tencent TokenHub API Key sayfasında bir anahtar oluşturun ve model listesinden etkin bir model kimliği kopyalayın. Ön ayar Guangzhou’yu kullanır. Bölge, ürün ve anahtar uyumlu olmalıdır; Tencent konuşma hizmetinin SecretID/SecretKey bilgileri burada kullanılamaz.",
+        "pl": "Utwórz klucz na stronie API Key w Tencent TokenHub i skopiuj ID włączonego modelu z listy. Ustawienie domyślne korzysta z Kantonu. Region, produkt i klucz muszą być zgodne; dane SecretID/SecretKey usługi głosowej Tencent nie działają w tym miejscu.",
+        "nl": "Maak een sleutel aan op de API Key-pagina van Tencent TokenHub en kopieer een ingeschakelde model-ID uit de lijst. De voorinstelling gebruikt Guangzhou. Regio, product en sleutel moeten overeenkomen; SecretID/SecretKey van Tencent-spraakdiensten werken hier niet.",
+        "uk": "Створіть ключ на сторінці API Key сервісу Tencent TokenHub і скопіюйте ID активованої моделі зі списку. Стандартне налаштування використовує регіон Гуанчжоу. Регіон, продукт і ключ мають збігатися; SecretID/SecretKey голосового сервісу Tencent тут не підходять."
       }
     },
     "compatibleSetupBaiduHelp": {
@@ -900,7 +1323,16 @@
         "ko": "Baidu AI Cloud의 보안 인증 → API Key에서 Qianfan을 호출할 수 있는 키를 만들어 여기에 붙여넣으세요. 활성화한 Qianfan 모델 ID를 입력하세요. Baidu 음성 번역의 AppID/AppKey는 사용할 수 없습니다.",
         "fr": "Dans Baidu AI Cloud, ouvrez Authentification de sécurité → API Key et créez une clé donnant accès à Qianfan. Collez-la ici et saisissez un modèle Qianfan activé. Les identifiants AppID/AppKey de traduction vocale Baidu ne conviennent pas.",
         "th": "ใน Baidu AI Cloud เปิดการยืนยันตัวตนด้านความปลอดภัย → API Key แล้วสร้างคีย์ที่เรียก Qianfan ได้ วางที่นี่และกรอก ID โมเดล Qianfan ที่เปิดใช้ ใช้ AppID/AppKey ของบริการแปลเสียง Baidu ไม่ได้",
-        "ru": "В Baidu AI Cloud откройте Security authentication → API Key и создайте ключ с доступом к Qianfan. Вставьте его сюда и укажите ID активированной модели Qianfan. AppID/AppKey сервиса перевода речи Baidu здесь не подходят."
+        "ru": "В Baidu AI Cloud откройте Security authentication → API Key и создайте ключ с доступом к Qianfan. Вставьте его сюда и укажите ID активированной модели Qianfan. AppID/AppKey сервиса перевода речи Baidu здесь не подходят.",
+        "es": "En Baidu AI Cloud, abre Security authentication → API Key y crea una clave con acceso a Qianfan. Pégala aquí e introduce un ID de modelo de Qianfan habilitado. Aquí no sirven las credenciales AppID/AppKey de traducción de voz de Baidu.",
+        "pt-BR": "No Baidu AI Cloud, abra Security authentication → API Key e crie uma chave com acesso ao Qianfan. Cole-a aqui e informe um ID de modelo Qianfan ativado. Credenciais AppID/AppKey da tradução de fala do Baidu não podem ser usadas aqui.",
+        "it": "In Baidu AI Cloud apri Security authentication → API Key e crea una chiave con accesso a Qianfan. Incollala qui e inserisci un ID modello Qianfan abilitato. Qui non sono utilizzabili le credenziali AppID/AppKey della traduzione vocale Baidu.",
+        "vi": "Trong Baidu AI Cloud, mở Security authentication → API Key và tạo khóa có quyền truy cập Qianfan. Dán vào đây và nhập ID mô hình Qianfan đã bật. Không dùng được AppID/AppKey của dịch vụ dịch giọng nói Baidu.",
+        "id": "Di Baidu AI Cloud, buka Security authentication → API Key dan buat kunci dengan akses Qianfan. Tempel di sini lalu masukkan ID model Qianfan yang diaktifkan. Kredensial AppID/AppKey terjemahan suara Baidu tidak dapat digunakan di sini.",
+        "tr": "Baidu AI Cloud’da Security authentication → API Key bölümünü açıp Qianfan erişimli bir anahtar oluşturun. Buraya yapıştırın ve etkin bir Qianfan model kimliği girin. Baidu konuşma çevirisi AppID/AppKey bilgileri burada kullanılamaz.",
+        "pl": "W Baidu AI Cloud otwórz Security authentication → API Key i utwórz klucz z dostępem do Qianfan. Wklej go tutaj i wpisz ID włączonego modelu Qianfan. Dane AppID/AppKey usługi tłumaczenia mowy Baidu nie działają w tym miejscu.",
+        "nl": "Open in Baidu AI Cloud Security authentication → API Key en maak een sleutel met toegang tot Qianfan. Plak deze hier en vul een ingeschakelde Qianfan-model-ID in. AppID/AppKey-gegevens van Baidu-spraakvertaling kunnen hier niet worden gebruikt.",
+        "uk": "У Baidu AI Cloud відкрийте Security authentication → API Key і створіть ключ із доступом до Qianfan. Вставте його сюди й укажіть ID активованої моделі Qianfan. Облікові дані AppID/AppKey сервісу перекладу мовлення Baidu тут не підходять."
       }
     },
     "compatibleSetupVolcanoHelp": {
@@ -919,7 +1351,16 @@
         "ko": "Volcano Ark에서 프로젝트를 선택하고 API 키를 만들어 여기에 붙여넣으세요. 활성화한 모델 또는 추론 엔드포인트 ID를 입력하세요. 기본값은 베이징 일반 API이며 Coding 요금제나 Doubao 음성 키는 사용할 수 없습니다.",
         "fr": "Choisissez un projet dans Volcano Ark, créez une clé API et collez-la ici. Saisissez un modèle ou un point d’inférence activé. Le préréglage utilise l’API ordinaire de Pékin ; les clés Coding ou Doubao Speech ne conviennent pas.",
         "th": "เลือกโปรเจกต์ใน Volcano Ark สร้าง API key แล้ววางที่นี่ กรอก ID โมเดลหรือจุดเชื่อมต่อการอนุมานที่เปิดใช้ ค่าเริ่มต้นเป็น API ปกติในปักกิ่ง ใช้คีย์แพ็กเกจ Coding หรือ Doubao Speech แทนไม่ได้",
-        "ru": "Выберите проект в Volcano Ark, создайте API-ключ и вставьте его сюда. Укажите ID активированной модели или конечной точки логического вывода. Предустановленный адрес использует обычный API в Пекине; ключи Coding-plan или Doubao Speech не подходят."
+        "ru": "Выберите проект в Volcano Ark, создайте API-ключ и вставьте его сюда. Укажите ID активированной модели или конечной точки логического вывода. Предустановленный адрес использует обычный API в Пекине; ключи Coding-plan или Doubao Speech не подходят.",
+        "es": "Elige un proyecto en Volcano Ark, crea una clave API y pégala aquí. Introduce un ID de modelo o punto de inferencia habilitado. El ajuste preestablecido usa la API estándar de Pekín; las claves de Coding o Doubao Speech no sirven como sustituto.",
+        "pt-BR": "Escolha um projeto no Volcano Ark, crie uma chave de API e cole-a aqui. Informe um ID de modelo ou endpoint de inferência ativado. A predefinição usa a API padrão de Pequim; chaves do plano Coding ou do Doubao Speech não servem como substitutas.",
+        "it": "Scegli un progetto in Volcano Ark, crea una chiave API e incollala qui. Inserisci un ID modello o un endpoint di inferenza abilitato. Il preset usa la normale API di Pechino; le chiavi del piano Coding o di Doubao Speech non sono sostituibili.",
+        "vi": "Chọn một dự án trong Volcano Ark, tạo khóa API rồi dán vào đây. Nhập ID mô hình hoặc điểm cuối suy luận đã bật. Cấu hình sẵn dùng API thông thường tại Bắc Kinh; không thể thay thế bằng khóa gói Coding hoặc Doubao Speech.",
+        "id": "Pilih proyek di Volcano Ark, buat kunci API, lalu tempel di sini. Masukkan ID model atau endpoint inferensi yang diaktifkan. Preset menggunakan API biasa Beijing; kunci paket Coding atau Doubao Speech tidak dapat digunakan sebagai pengganti.",
+        "tr": "Volcano Ark’ta bir proje seçin, bir API anahtarı oluşturup buraya yapıştırın. Etkin bir model veya çıkarım uç noktası kimliği girin. Ön ayar standart Pekin API’sini kullanır; Coding paketi veya Doubao Speech anahtarları yerine geçmez.",
+        "pl": "Wybierz projekt w Volcano Ark, utwórz klucz API i wklej go tutaj. Wpisz ID włączonego modelu lub punktu końcowego wnioskowania. Ustawienie domyślne korzysta ze standardowego API w Pekinie; klucze planu Coding ani Doubao Speech nie są zamiennikiem.",
+        "nl": "Kies een project in Volcano Ark, maak een API-sleutel aan en plak deze hier. Vul een ingeschakelde model-ID of inferentie-eindpunt-ID in. De voorinstelling gebruikt de reguliere API in Peking; sleutels van het Coding-abonnement of Doubao Speech werken hier niet.",
+        "uk": "Оберіть проєкт у Volcano Ark, створіть API-ключ і вставте його сюди. Укажіть ID активованої моделі або кінцевої точки висновування. Стандартне налаштування використовує звичайний API у Пекіні; ключі тарифу Coding або Doubao Speech не підходять."
       }
     },
     "compatibleSetupOllamaHelp": {
@@ -938,7 +1379,16 @@
         "ko": "Ollama를 설치하고 사용할 로컬 모델을 다운로드한 뒤 먼저 실행하세요. 전체 로컬 모델 이름을 여기에 입력하세요. 기본 로컬 서버에는 API 키가 필요 없으며 Ollama 클라우드 키를 만들 필요도 없습니다.",
         "fr": "Installez Ollama, téléchargez un modèle local et lancez-le d’abord. Saisissez son nom local complet ici. Le serveur local par défaut ne nécessite aucune clé API ; inutile de créer une clé cloud Ollama.",
         "th": "ติดตั้ง Ollama ดาวน์โหลดโมเดลในเครื่องและเรียกใช้ก่อน กรอกชื่อโมเดลในเครื่องแบบเต็มที่นี่ เซิร์ฟเวอร์ในเครื่องค่าเริ่มต้นไม่ต้องใช้ API key และไม่ต้องสร้างคีย์ Ollama Cloud",
-        "ru": "Сначала установите Ollama, загрузите локальную модель и запустите её. Укажите здесь полное имя локальной модели. Локальному серверу по умолчанию API-ключ не требуется; создавать облачный ключ Ollama не нужно."
+        "ru": "Сначала установите Ollama, загрузите локальную модель и запустите её. Укажите здесь полное имя локальной модели. Локальному серверу по умолчанию API-ключ не требуется; создавать облачный ключ Ollama не нужно.",
+        "es": "Instala Ollama, descarga un modelo local y ejecútalo primero. Introduce aquí el nombre completo del modelo local. El servidor local predeterminado no requiere clave API; no necesitas crear una clave de Ollama en la nube.",
+        "pt-BR": "Instale o Ollama, baixe um modelo local e execute-o primeiro. Informe aqui o nome completo do modelo local. O servidor local padrão não exige chave de API; você não precisa criar uma chave na nuvem do Ollama.",
+        "it": "Installa Ollama, scarica un modello locale e avvialo prima. Inserisci qui il nome completo del modello locale. Il server locale predefinito non richiede una chiave API; non occorre creare una chiave cloud Ollama.",
+        "vi": "Cài đặt Ollama, tải mô hình cục bộ và chạy trước. Nhập tên đầy đủ của mô hình cục bộ vào đây. Máy chủ cục bộ mặc định không cần khóa API; bạn không cần tạo khóa đám mây Ollama.",
+        "id": "Instal Ollama, unduh model lokal, lalu jalankan terlebih dahulu. Masukkan nama lengkap model lokal di sini. Server lokal bawaan tidak memerlukan kunci API; Anda tidak perlu membuat kunci cloud Ollama.",
+        "tr": "Önce Ollama’yı kurun, yerel bir model indirin ve çalıştırın. Tam yerel model adını buraya girin. Varsayılan yerel sunucu için API anahtarı gerekmez; Ollama bulut anahtarı oluşturmanıza gerek yoktur.",
+        "pl": "Najpierw zainstaluj Ollama, pobierz lokalny model i uruchom go. Wpisz tutaj pełną nazwę lokalnego modelu. Domyślny serwer lokalny nie wymaga klucza API; nie trzeba tworzyć klucza chmurowego Ollama.",
+        "nl": "Installeer Ollama, download een lokaal model en start het eerst. Vul hier de volledige lokale modelnaam in. De standaard lokale server heeft geen API-sleutel nodig; je hoeft geen Ollama-cloudsleutel aan te maken.",
+        "uk": "Спочатку встановіть Ollama, завантажте локальну модель і запустіть її. Укажіть тут повну назву локальної моделі. Стандартному локальному серверу API-ключ не потрібен; створювати хмарний ключ Ollama не треба."
       }
     },
     "providerGroupCloud": {
@@ -957,7 +1407,16 @@
         "ko": "클라우드 서비스",
         "fr": "Services cloud",
         "th": "บริการคลาวด์",
-        "ru": "Облачные сервисы"
+        "ru": "Облачные сервисы",
+        "es": "Servicios en la nube",
+        "pt-BR": "Serviços na nuvem",
+        "it": "Servizi cloud",
+        "vi": "Dịch vụ đám mây",
+        "id": "Layanan cloud",
+        "tr": "Bulut hizmetleri",
+        "pl": "Usługi w chmurze",
+        "nl": "Clouddiensten",
+        "uk": "Хмарні сервіси"
       }
     },
     "providerGroupLocal": {
@@ -975,7 +1434,16 @@
         "ko": "기기 내 처리",
         "fr": "Sur l’appareil",
         "th": "บนอุปกรณ์",
-        "ru": "Локально на устройстве"
+        "ru": "Локально на устройстве",
+        "es": "En el dispositivo",
+        "pt-BR": "No dispositivo",
+        "it": "Sul dispositivo",
+        "vi": "Trên thiết bị",
+        "id": "Di perangkat",
+        "tr": "Cihaz üzerinde",
+        "pl": "Na urządzeniu",
+        "nl": "Op het apparaat",
+        "uk": "Локально на пристрої"
       }
     },
     "providerGroupMoreCloud": {
@@ -994,7 +1462,16 @@
         "ko": "기타 클라우드 서비스",
         "fr": "Autres services cloud",
         "th": "บริการคลาวด์เพิ่มเติม",
-        "ru": "Другие облачные сервисы"
+        "ru": "Другие облачные сервисы",
+        "es": "Más servicios en la nube",
+        "pt-BR": "Mais serviços na nuvem",
+        "it": "Altri servizi cloud",
+        "vi": "Thêm dịch vụ đám mây",
+        "id": "Layanan cloud lainnya",
+        "tr": "Diğer bulut hizmetleri",
+        "pl": "Więcej usług w chmurze",
+        "nl": "Meer clouddiensten",
+        "uk": "Інші хмарні сервіси"
       }
     },
     "providerGroupMoreCloudHelp": {
@@ -1013,7 +1490,16 @@
         "ko": "이 서비스들은 중국 본토 리전 엔드포인트를 사용하며 일반적으로 중국 본토 계정과 실명 인증이 필요합니다.",
         "fr": "Ces services utilisent des points de terminaison en Chine continentale et nécessitent généralement un compte local avec vérification d’identité.",
         "th": "บริการเหล่านี้เชื่อมต่อกับปลายทางในภูมิภาคจีนแผ่นดินใหญ่ โดยทั่วไปต้องใช้บัญชีจีนแผ่นดินใหญ่และยืนยันตัวตน",
-        "ru": "Эти сервисы используют региональные серверы в материковом Китае и обычно требуют учётную запись с проверкой личности."
+        "ru": "Эти сервисы используют региональные серверы в материковом Китае и обычно требуют учётную запись с проверкой личности.",
+        "es": "Estos servicios se conectan a puntos de conexión regionales de China continental y suelen requerir una cuenta de China continental con verificación de identidad real.",
+        "pt-BR": "Estes serviços conectam-se a endpoints regionais da China continental e geralmente exigem uma conta da China continental com verificação de identidade real.",
+        "it": "Questi servizi usano endpoint regionali della Cina continentale e di solito richiedono un account della Cina continentale con verifica dell’identità.",
+        "vi": "Các dịch vụ này kết nối đến điểm cuối khu vực Trung Quốc đại lục và thường yêu cầu tài khoản Trung Quốc đại lục đã xác minh danh tính thật.",
+        "id": "Layanan ini terhubung ke endpoint regional Tiongkok daratan dan biasanya memerlukan akun Tiongkok daratan dengan verifikasi identitas asli.",
+        "tr": "Bu hizmetler Çin anakarası bölgesel uç noktalarına bağlanır ve genellikle gerçek ad doğrulaması yapılmış bir Çin anakarası hesabı gerektirir.",
+        "pl": "Te usługi łączą się z regionalnymi punktami końcowymi w Chinach kontynentalnych i zwykle wymagają tamtejszego konta z weryfikacją tożsamości.",
+        "nl": "Deze diensten maken verbinding met regionale eindpunten op het Chinese vasteland en vereisen meestal een lokaal account met identiteitsverificatie.",
+        "uk": "Ці сервіси підключаються до регіональних кінцевих точок у материковому Китаї та зазвичай потребують тамтешнього облікового запису з підтвердженням особи."
       }
     },
     "providerGroupCustom": {
@@ -1031,7 +1517,16 @@
         "ko": "사용자 지정 음성 인식",
         "fr": "Reconnaissance personnalisée",
         "th": "การรู้จำเสียงแบบกำหนดเอง",
-        "ru": "Пользовательское распознавание"
+        "ru": "Пользовательское распознавание",
+        "es": "Reconocimiento personalizado",
+        "pt-BR": "Reconhecimento personalizado",
+        "it": "Riconoscimento personalizzato",
+        "vi": "Nhận dạng tùy chỉnh",
+        "id": "Pengenalan kustom",
+        "tr": "Özel tanıma",
+        "pl": "Własne rozpoznawanie",
+        "nl": "Aangepaste herkenning",
+        "uk": "Власне розпізнавання"
       }
     },
     "compatibleSetupLMStudioHelp": {
@@ -1050,7 +1545,16 @@
         "ko": "LM Studio에서 모델을 다운로드하고 로드한 뒤 Developer 페이지에서 서버를 시작하고 모델 식별자를 여기에 복사하세요. 기본적으로 API 키는 필요 없습니다. 서버 인증을 켰다면 해당 서버의 토큰을 입력하세요.",
         "fr": "Téléchargez et chargez un modèle dans LM Studio, démarrez le serveur dans Developer et copiez son identifiant ici. Aucune clé API n’est nécessaire par défaut. Si l’authentification du serveur est activée, saisissez son jeton.",
         "th": "ดาวน์โหลดและโหลดโมเดลใน LM Studio เริ่มเซิร์ฟเวอร์ในหน้า Developer แล้วคัดลอกตัวระบุโมเดลมาที่นี่ ค่าเริ่มต้นไม่ต้องใช้ API key หากเปิดการยืนยันตัวตนของเซิร์ฟเวอร์ ให้กรอกโทเค็นของเซิร์ฟเวอร์นั้น",
-        "ru": "Скачайте и загрузите модель в LM Studio, запустите сервер на странице Developer, затем скопируйте сюда идентификатор модели. По умолчанию API-ключ не требуется. Если на сервере включена аутентификация, введите его токен."
+        "ru": "Скачайте и загрузите модель в LM Studio, запустите сервер на странице Developer, затем скопируйте сюда идентификатор модели. По умолчанию API-ключ не требуется. Если на сервере включена аутентификация, введите его токен.",
+        "es": "Descarga y carga un modelo en LM Studio, inicia el servidor en la página Developer y copia aquí el identificador del modelo. Por defecto no se necesita clave API. Si la autenticación del servidor está activada, introduce su token.",
+        "pt-BR": "Baixe e carregue um modelo no LM Studio, inicie o servidor na página Developer e copie o identificador do modelo aqui. Nenhuma chave de API é necessária por padrão. Se a autenticação do servidor estiver ativada, informe o token desse servidor.",
+        "it": "Scarica e carica un modello in LM Studio, avvia il server nella pagina Developer e copia qui l’identificativo del modello. Per impostazione predefinita non serve alcuna chiave API. Se l’autenticazione del server è attiva, inserisci il relativo token.",
+        "vi": "Tải xuống và nạp mô hình trong LM Studio, khởi động máy chủ trên trang Developer rồi sao chép mã định danh mô hình vào đây. Mặc định không cần khóa API. Nếu bật xác thực máy chủ, hãy nhập token của máy chủ đó.",
+        "id": "Unduh dan muat model di LM Studio, mulai server di halaman Developer, lalu salin pengenal modelnya di sini. Secara default tidak perlu kunci API. Jika autentikasi server diaktifkan, masukkan token server tersebut.",
+        "tr": "LM Studio’da bir model indirip yükleyin, Developer sayfasında sunucuyu başlatın ve model kimliğini buraya kopyalayın. Varsayılan olarak API anahtarı gerekmez. Sunucu kimlik doğrulaması açıksa o sunucunun token bilgisini girin.",
+        "pl": "Pobierz i załaduj model w LM Studio, uruchom serwer na stronie Developer i skopiuj tutaj identyfikator modelu. Domyślnie klucz API nie jest wymagany. Jeśli uwierzytelnianie serwera jest włączone, wpisz token tego serwera.",
+        "nl": "Download en laad een model in LM Studio, start de server op de Developer-pagina en kopieer de model-ID hierheen. Standaard is geen API-sleutel nodig. Als serverauthenticatie is ingeschakeld, vul dan het token van die server in.",
+        "uk": "Завантажте модель у LM Studio, запустіть сервер на сторінці Developer і скопіюйте сюди ідентифікатор моделі. За замовчуванням API-ключ не потрібен. Якщо на сервері ввімкнено автентифікацію, введіть його токен."
       }
     }
   },

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="translation_title">Tekstvertaling</string>
+    <string name="translation_builtin">Alibaba Cloud (ingebouwd)</string>
+    <string name="translation_chatmock">ChatMock</string>
+    <string name="translation_openai_compatible">OpenAI-compatibele API</string>
+    <string name="translation_endpoint">Vertaal-URL</string>
+    <string name="translation_model">Vertaalmodel</string>
+    <string name="translation_key">API-sleutel voor vertaling</string>
+    <string name="translation_key_optional">Laat leeg als authenticatie niet vereist is</string>
+    <string name="translation_local_http">Lokale HTTP toestaan (onversleuteld)</string>
+    <string name="translation_remove_key">Sleutel verwijderen</string>
+    <string name="translation_check">Vertaling testen</string>
+    <string name="translation_checking">Testen…</string>
+    <string name="translation_check_success">Test geslaagd · %1$d ms</string>
+    <string name="translation_check_failure">Test mislukt · %1$d ms. Controleer de URL, het model, de sleutel en de serverstatus.</string>
+    <string name="translation_required">Voer de vertaal-URL en het model in.</string>
+    <string name="translation_invalid">Ongeldige URL of model. Gebruik HTTPS of sta HTTP expliciet toe voor een ondersteund loopback-adres. De URL mag geen toegangsgegevens, queryparameters of fragmenten bevatten.</string>
+    <string name="translation_help">Maak verbinding met een tekstservice die compatibel is met OpenAI Chat Completions. Voer de basis-URL /v1 of de volledige URL /v1/chat/completions en een model-ID in. De service moet model, messages en stream: false accepteren en volledige choices[0].message.content retourneren. Laat de API-sleutel leeg als authenticatie niet vereist is.\n\nConfiguraties uit de vorige gecombineerde vermelding blijven hier bewaard. ChatMock heeft nu een eigen vermelding met een aparte URL, model en sleutel.</string>
+    <string name="translation_help_chatmock" tools:ignore="TypographyDashes">Start je ChatMock-service en voer daarna een model-ID in die wordt teruggegeven door /v1/models. De standaard http://127.0.0.1:8000/v1 verwijst naar deze telefoon of emulator, niet naar je computer. Om ChatMock op een computer te gebruiken, voer je het HTTPS-adres in. Gebruik voor ontwikkeling adb reverse tcp:8000 tcp:8000, of http://10.0.2.2:8000/v1 in een Android-emulator. Lokale HTTP vereist nog steeds expliciete toestemming.\n\nLokaal verwijst alleen naar het ChatMock-eindpunt. Vertaalmodellen draaien online via het account waarmee je bij ChatMock bent ingelogd, niet op de telefoon of computer. Aanbevolen serveropties: --reasoning-compat legacy --reasoning-summary none. Laat de API-sleutel leeg tenzij authenticatie vereist is. Voer geen ChatGPT-wachtwoord of inlogtoken in; log in via ChatMock.</string>
+    <string name="translation_service_name">%1$s + %2$s</string>
+    <string name="translation_check_auth">Authenticatie mislukt · %1$d ms. Controleer de API-sleutel en servicetoegang.</string>
+    <string name="translation_check_not_found">Eindpunt of model niet gevonden · %1$d ms. Controleer de URL en modelnaam.</string>
+    <string name="translation_check_busy">Verzoek beperkt · %1$d ms. Controleer je quotum of probeer het later opnieuw.</string>
+    <string name="translation_check_timeout">Time-out van verzoek · %1$d ms. Controleer het netwerk of de reactietijd van de server.</string>
+    <string name="translation_check_response">Incompatibel antwoord · %1$d ms. Controleer het servicetype en de teruggegeven vertaalgegevens.</string>
+    <string name="translation_saved_field">%1$s (opgeslagen)</string>
+    <string name="translation_none">Geen vertaling (alleen origineel)</string>
+    <string name="translation_deepl">DeepL</string>
+    <string name="translation_deeplx">DeepLX</string>
+    <string name="translation_deepl_key">DeepL API-sleutel</string>
+    <string name="translation_token">Bearer-token</string>
+    <string name="translation_deeplx_endpoint">DeepLX-service-URL</string>
+    <string name="translation_endpoint_required">Voer de vertaal-URL in.</string>
+    <string name="translation_key_required">Voer de API-sleutel voor vertaling in.</string>
+    <string name="translation_key_invalid">Ongeldige sleutelindeling. Voer de sleutel opnieuw in.</string>
+    <string name="translation_help_builtin">Alibaba Cloud Audio 3.0 herkent spraak; Qwen-MT vertaalt de tekst met de bovenstaande API-sleutel voor spraak. Lite en Flash streamen vertalingen; Plus retourneert volledige tekst. Opslaan en gebruiken past de configuratie toe.</string>
+    <string name="translation_help_none">Toont alleen herkende brontekst zonder een tekstvertaalservice aan te roepen. Sla op om deze keuze toe te passen.</string>
+    <string name="translation_help_speech">De geselecteerde spraakservice herkent audio; de tekstvertaalservice ontvangt alleen herkende tekst. Spraakherkenning en elke tekstservice bewaren aparte sleutels.</string>
+    <string name="translation_help_deepl">Gebruik de officiële DeepL-vertaal-API met een aparte DeepL API-sleutel. Gratis sleutels die eindigen op :fx gebruiken api-free.deepl.com; andere sleutels gebruiken api.deepl.com. Mimi kiest automatisch de officiële URL, dus een URL of model is niet nodig. De spraaksleutel wordt nooit gebruikt voor DeepL.</string>
+    <string name="translation_help_deeplx">Maak verbinding met je eigen DeepLX-service. Voer een vertaaleindpunt in dat eindigt op /translate; dit achtervoegsel wordt toegevoegd als het ontbreekt. Een model is niet nodig. Voer alleen een token in als de service Bearer-authenticatie vereist.\n\nDe service moet text, source_lang en target_lang accepteren en code: 200 retourneren met de vertaalde tekst in data. DeepLX en de officiële DeepL-API gebruiken verschillende eindpunten en authenticatie.</string>
+    <string name="translation_help_network">Gebruik HTTPS voor externe services. 127.0.0.1 en localhost verwijzen naar deze telefoon of emulator zelf. Onversleutelde lokale HTTP vereist toestemming en is beperkt tot localhost, 127.0.0.1, [::1] en emulatorhost 10.0.2.2. Ontwikkelaars kunnen een computerpoort doorsturen met adb reverse. Het wijzigen van een service of URL leent nooit de sleutel van een andere service en hergebruikt nooit de oude doelsleutel.</string>
+    <string name="translation_service_custom">Aangepaste vertaling</string>
+    <string name="translation_service_original">%1$s (alleen origineel)</string>
+</resources>

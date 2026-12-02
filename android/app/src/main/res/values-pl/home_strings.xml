@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="brand_description">Ikona postaci Mimi</string>
+    <string name="home_title">Napisy na żywo</string>
+    <string name="home_description">Wyświetlaj napisy dla dźwięku odtwarzanego w innych aplikacjach. Niektóre aplikacje ograniczają przechwytywanie dźwięku.</string>
+    <string name="home_source">Język mowy</string>
+    <string name="home_target">Przetłumacz na</string>
+    <string name="home_service">Usługa tłumaczenia</string>
+    <string name="home_setup_action">Skonfiguruj usługę tłumaczenia</string>
+    <string name="home_setup_status">Pierwszy raz tutaj</string>
+    <string name="home_setup_hint">Wybierz usługę i dodaj własne dane uwierzytelniające.</string>
+    <string name="home_ready_status">Gotowe do uruchomienia</string>
+    <string name="home_ready_hint">Po uruchomieniu napisy pojawią się nad innymi aplikacjami.</string>
+    <string name="home_overlay_hint">Następnie zezwól na wyświetlanie nad innymi aplikacjami w ustawieniach systemu.</string>
+    <string name="home_starting_status">Oczekiwanie na uprawnienie</string>
+    <string name="preview_label">Podgląd napisów</string>
+    <string name="preview_example">Przykładowa treść</string>
+    <string name="preview_source">To jest przykładowy napis.</string>
+    <string name="preview_zh">这是一条示例字幕。</string>
+    <string name="preview_en">This is a sample subtitle.</string>
+    <string name="preview_ja">字幕の表示例です。</string>
+    <string name="language_source_title">Jaki język jest mówiony?</string>
+    <string name="language_target_title">Jaki język napisów wybrać?</string>
+    <string name="language_sheet_hint">Zapisywane automatycznie i używane przy następnym uruchomieniu napisów.</string>
+    <string name="language_saved">Ustawiono: %1$s</string>
+    <string name="language_saved_next_session">%1$s będzie używany w następnej sesji</string>
+    <string name="undo">Cofnij</string>
+    <string name="capture_audio_detected">Wykryto dźwięk odtwarzania</string>
+    <string name="capture_waiting">Oczekiwanie na dźwięk odtwarzania</string>
+    <string name="capture_no_pcm">Nie odebrano jeszcze ramek audio</string>
+    <string name="capture_silent">Nie wykryto użytecznego dźwięku</string>
+    <string name="capture_no_sound_hint">Brak użytecznego dźwięku. Sprawdź odtwarzanie; aplikacja źródłowa może ograniczać przechwytywanie.</string>
+    <string name="capture_source_hint">Źródło: dźwięk z aplikacji. Wykrycie dźwięku nie oznacza rozpoznania mowy.</string>
+    <string name="copy_capture_diagnostics">Kopiuj diagnostykę przechwytywania</string>
+    <string name="capture_diagnostics_copied">Skopiowano bez dźwięku, napisów i danych uwierzytelniających</string>
+    <string name="capture_diagnostics_copy_failed">Nie udało się skopiować diagnostyki. Spróbuj ponownie.</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="xai_mode">Ucapan dan terjemahan</string>
+    <string name="xai_asr_mt">Pengenalan streaming + terjemahan teks</string>
+    <string name="xai_voice">Grok Voice</string>
+    <string name="xai_help">Pengenalan streaming dapat menggunakan layanan terjemahan teks apa pun di bawah ini. Grok Voice menerjemahkan setelah jeda dalam ucapan.</string>
+    <string name="xai_check_speech">Periksa pengenalan</string>
+    <string name="translation_xai">xAI Grok</string>
+    <string name="translation_help_xai">Pilih model teks Grok dan masukkan kunci API xAI miliknya sendiri. Anda dapat menggunakannya dengan layanan pengenalan apa pun yang didukung.</string>
+    <string name="translation_help_xai_original">Tampilkan ucapan yang dikenali tanpa memanggil layanan terjemahan teks.</string>
+    <string name="translation_xai_original">xAI (hanya asli)</string>
+</resources>

@@ -19,12 +19,20 @@ import java.util.concurrent.CopyOnWriteArraySet
 
 /** AppCompat owns persistence before API 33; Android owns it from API 33 onward. */
 internal object InterfaceLanguage {
-    val tags = listOf("", "zh-Hans", "zh-Hant", "en", "ja", "de", "ko", "fr", "th", "ru")
+    val tags = listOf(
+        "", "zh-Hans", "zh-Hant", "en", "ja", "de", "ko", "fr", "th", "ru",
+        "es", "pt-BR", "it", "vi", "id", "tr", "pl", "nl", "uk",
+    )
     private val labelIds = listOf(
         R.string.settings_language_system, R.string.settings_language_chinese,
         R.string.settings_language_traditional, R.string.lang_en, R.string.lang_ja,
         R.string.settings_language_german, R.string.lang_ko, R.string.settings_language_french,
         R.string.settings_language_thai, R.string.settings_language_russian,
+        R.string.settings_language_spanish, R.string.settings_language_portuguese_br,
+        R.string.settings_language_italian, R.string.settings_language_vietnamese,
+        R.string.settings_language_indonesian, R.string.settings_language_turkish,
+        R.string.settings_language_polish, R.string.settings_language_dutch,
+        R.string.settings_language_ukrainian,
     )
     private val listeners = CopyOnWriteArraySet<() -> Unit>()
 
@@ -56,13 +64,16 @@ internal object InterfaceLanguage {
     fun addListener(listener: () -> Unit) { listeners.add(listener) }
     fun removeListener(listener: () -> Unit) { listeners.remove(listener) }
 
-    /** Match desktop's script/region rules for Chinese, including Hong Kong and Macau. */
+    /** Match desktop's script/region rules for Chinese, Portuguese and Indonesian. */
     fun indexOf(locale: Locale?): Int {
         if (locale == null) return 0
-        val tag = if (locale.language == "zh") {
-            if (locale.script == "Hant" || (locale.script != "Hans" && locale.country in setOf("TW", "HK", "MO")))
+        val tag = when (locale.language) {
+            "zh" -> if (locale.script == "Hant" || (locale.script != "Hans" && locale.country in setOf("TW", "HK", "MO")))
                 "zh-Hant" else "zh-Hans"
-        } else locale.language
+            "pt" -> "pt-BR"
+            "in" -> "id"
+            else -> locale.language
+        }
         return tags.indexOf(tag).coerceAtLeast(0)
     }
 
@@ -80,6 +91,15 @@ internal object InterfaceLanguage {
         "fr" -> "fr"
         "th" -> "th"
         "ru" -> "ru"
+        "es" -> "es"
+        "pt-BR" -> "pt"
+        "it" -> "it"
+        "vi" -> "vi"
+        "id" -> "id"
+        "tr" -> "tr"
+        "pl" -> "pl"
+        "nl" -> "nl"
+        "uk" -> "uk"
         else -> "en"
     }
 

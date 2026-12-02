@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_update_version">Wersja %1$s</string>
+    <string name="app_update_check">Sprawdź aktualizacje</string>
+    <string name="app_update_checking">Sprawdzanie…</string>
+    <string name="app_update_download">Pobierz APK</string>
+    <string name="app_update_current">Masz najnowszą wersję.</string>
+    <string name="app_update_available">Dostępna jest wersja %1$s</string>
+    <string name="app_update_failed">Nie udało się sprawdzić aktualizacji. Spróbuj ponownie.</string>
+    <string name="app_update_open_failed">Nie udało się otworzyć pobierania. Zainstaluj lub włącz przeglądarkę i spróbuj ponownie.</string>
+</resources>

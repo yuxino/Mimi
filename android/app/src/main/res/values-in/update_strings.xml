@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_update_version">Versi %1$s</string>
+    <string name="app_update_check">Periksa pembaruan</string>
+    <string name="app_update_checking">Memeriksa…</string>
+    <string name="app_update_download">Unduh APK</string>
+    <string name="app_update_current">Anda menggunakan versi terbaru.</string>
+    <string name="app_update_available">Versi %1$s tersedia</string>
+    <string name="app_update_failed">Tidak dapat memeriksa pembaruan. Coba lagi.</string>
+    <string name="app_update_open_failed">Tidak dapat membuka unduhan. Pasang atau aktifkan browser, lalu coba lagi.</string>
+</resources>

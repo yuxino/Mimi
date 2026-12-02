@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_heading">Skróty napisów</string>
+    <string name="shortcut_help">Przycisk krawędziowy chowa się przy krawędzi ekranu po trzech sekundach. Stuknij go, aby go przywrócić. Powiadomienie pozwala uruchomić napisy, gdy są wyłączone. Android pyta przed każdą nową sesją dźwięku systemu.</string>
+    <string name="shortcut_edge_label">Pływający przycisk krawędziowy</string>
+    <string name="shortcut_notification_label">Powiadomienie, gdy napisy są wyłączone</string>
+    <string name="shortcut_add_tile">Dodaj do Szybkich ustawień</string>
+    <string name="shortcut_tile_label">Napisy Mimi</string>
+    <string name="shortcut_tile_manual">Otwórz Szybkie ustawienia, stuknij Edytuj, a następnie dodaj kafelek Napisy Mimi.</string>
+    <string name="shortcut_tile_already_added">Kafelek jest już w Szybkich ustawieniach.</string>
+    <string name="shortcut_captions_off">Napisy są wyłączone</string>
+    <string name="shortcut_notifications_blocked">Zezwól na powiadomienia, aby korzystać z tego skrótu.</string>
+    <string name="shortcut_open_settings">Ustawienia</string>
+    <string name="shortcut_settings_unavailable">Ustawienia systemu są niedostępne.</string>
+    <string name="caption_edge_move">Przenieś na przeciwną krawędź</string>
+    <string name="shortcut_reveal_edge">Pokaż przycisk napisów</string>
+    <string name="shortcut_resume_captions">Wznów napisy</string>
+    <string name="shortcut_captions_paused">Napisy wstrzymane</string>
+    <string name="shortcut_resume_after_unlock">Zablokowanie telefonu zatrzymało udostępnianie ekranu.</string>
+</resources>

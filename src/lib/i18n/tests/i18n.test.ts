@@ -100,20 +100,29 @@ const localizedExamples = {
   ko: { english: "영어" },
   th: { english: "อังกฤษ" },
   ru: { english: "английский" },
+  es: { english: "inglés" },
+  "pt-BR": { english: "inglês" },
+  it: { english: "inglese" },
+  vi: { english: "Tiếng Anh" },
+  id: { english: "Inggris" },
+  tr: { english: "İngilizce" },
+  pl: { english: "angielski" },
+  nl: { english: "Engels" },
+  uk: { english: "англійська" },
 } as const;
 
-it.each(["zh-TW", "de", "fr", "ko", "th", "ru"] as const)("switches every surface and language labels to %s without reload", language => {
+it.each(["zh-TW", "de", "fr", "ko", "th", "ru", "es", "pt-BR", "it", "vi", "id", "tr", "pl", "nl", "uk"] as const)("switches every surface and language labels to %s without reload", language => {
   setStoredUiLanguage("en");
-  const english = { tray: I18N.tray.settings, settings: I18N.settings.applicationTitle, overlay: I18N.overlay.phaseIdle, modes: I18N.modes.lowLatencyHelp };
+  const english = { tray: I18N.tray.settings, settings: I18N.settings.installUpdate, overlay: I18N.overlay.phaseIdle, modes: I18N.modes.lowLatencyHelp };
   const listener = vi.fn();
   const unsubscribe = subscribeUiLanguage(listener);
   setStoredUiLanguage(language);
   expect(effectiveUiLanguage()).toBe(language);
   expect(I18N.tray.settings).not.toBe(english.tray);
-  expect(I18N.settings.applicationTitle).not.toBe(english.settings);
+  expect(I18N.settings.installUpdate).not.toBe(english.settings);
   expect(I18N.overlay.phaseIdle).not.toBe(english.overlay);
   expect(I18N.modes.lowLatencyHelp).not.toBe(english.modes);
-  expect(SOURCE_LANGUAGE_DISPLAY_NAMES.en.toLocaleLowerCase()).toBe(localizedExamples[language].english.toLocaleLowerCase());
+  expect(SOURCE_LANGUAGE_DISPLAY_NAMES.en.toLocaleLowerCase(language)).toBe(localizedExamples[language].english.toLocaleLowerCase(language));
   expect(TARGET_LANGUAGE_DISPLAY_NAMES.zh).not.toBe(TARGET_LANGUAGE_DISPLAY_NAMES.zh_tw);
   expect(listener).toHaveBeenCalledOnce();
   unsubscribe();
@@ -121,7 +130,9 @@ it.each(["zh-TW", "de", "fr", "ko", "th", "ru"] as const)("switches every surfac
 
 it.each([
   ["zh-TW", "zh-TW"], ["zh-HK", "zh-TW"], ["zh-MO", "zh-TW"], ["zh-Hant", "zh-TW"], ["zh_Hant_CN", "zh-TW"], ["zh-Hans-HK", "zh"], ["zh-CN", "zh"], ["zh-SG", "zh"], ["zh", "zh"],
-  ["de-DE", "de"], ["DE_at", "de"], ["fr-CA", "fr"], ["ko-KR", "ko"], ["th-TH", "th"], ["TH_th", "th"], ["ru-RU", "ru"], ["RU_ru", "ru"], ["es-ES", "en"],
+  ["de-DE", "de"], ["DE_at", "de"], ["fr-CA", "fr"], ["ko-KR", "ko"], ["th-TH", "th"], ["TH_th", "th"], ["ru-RU", "ru"], ["RU_ru", "ru"],
+  ["es-ES", "es"], ["es-MX", "es"], ["pt-BR", "pt-BR"], ["pt-PT", "pt-BR"], ["it-IT", "it"], ["vi-VN", "vi"], ["id-ID", "id"], ["in-ID", "id"],
+  ["tr-TR", "tr"], ["pl-PL", "pl"], ["nl-NL", "nl"], ["uk-UA", "uk"], ["ar-SA", "en"],
 ] as const)("resolves system locale %s to %s and honors the override", (system, expected) => {
   vi.stubGlobal("navigator", { language: system });
   setStoredUiLanguage("system");
@@ -131,7 +142,10 @@ it.each([
 });
 
 it("keeps language choices in their own native spelling", () => {
-  expect(UI_LANGUAGE_OPTIONS.map(option => option.label)).toEqual(["简体中文", "繁體中文", "English", "日本語", "Deutsch", "한국어", "Français", "ภาษาไทย", "Русский"]);
+  expect(UI_LANGUAGE_OPTIONS.map(option => option.label)).toEqual([
+    "简体中文", "繁體中文", "English", "日本語", "Deutsch", "한국어", "Français", "ภาษาไทย", "Русский",
+    "Español", "Português (Brasil)", "Italiano", "Tiếng Việt", "Bahasa Indonesia", "Türkçe", "Polski", "Nederlands", "Українська",
+  ]);
 });
 
 it("keeps all primary locale keys, functions and values complete", () => {

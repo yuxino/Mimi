@@ -35,6 +35,15 @@ const XAI_TRANSLATION_HELP = {
   fr: "Traduisez le texte reconnu avec un modèle de texte Grok de xAI. Cette clé API est enregistrée séparément pour la traduction, indépendamment de la reconnaissance vocale.",
   th: "แปลข้อความที่รู้จำด้วยโมเดลข้อความ Grok ของ xAI โดยบันทึก API key นี้สำหรับการแปลข้อความแยกจากการรู้จำเสียง",
   ru: "Переводите распознанный текст с помощью текстовой модели xAI Grok. Этот ключ API сохраняется отдельно для перевода текста, независимо от распознавания речи.",
+  es: "Traduce el texto reconocido con un modelo de texto xAI Grok. Esta clave API se guarda por separado para la traducción de texto, de forma independiente del reconocimiento de voz.",
+  "pt-BR": "Traduza o texto reconhecido com um modelo de texto xAI Grok. Esta chave de API é salva separadamente para tradução de texto, de forma independente do reconhecimento de fala.",
+  it: "Traduci il testo riconosciuto con un modello di testo xAI Grok. Questa chiave API viene salvata separatamente per la traduzione testuale, indipendentemente dal riconoscimento vocale.",
+  vi: "Dịch văn bản đã nhận diện bằng mô hình văn bản xAI Grok. Khóa API này được lưu riêng cho phần dịch văn bản, độc lập với nhận diện giọng nói.",
+  id: "Terjemahkan teks yang dikenali dengan model teks xAI Grok. Kunci API ini disimpan terpisah untuk terjemahan teks, terpisah dari pengenalan ucapan.",
+  tr: "Tanınan metni bir xAI Grok metin modeliyle çevirin. Bu API anahtarı, konuşma tanımadan bağımsız olarak metin çevirisi için ayrı kaydedilir.",
+  pl: "Tłumacz rozpoznany tekst za pomocą modelu tekstowego xAI Grok. Ten klucz API jest zapisywany osobno dla tłumaczenia tekstu, niezależnie od rozpoznawania mowy.",
+  nl: "Vertaal herkende tekst met een xAI Grok-tekstmodel. Deze API-sleutel wordt afzonderlijk opgeslagen voor tekstvertaling, los van spraakherkenning.",
+  uk: "Перекладайте розпізнаний текст за допомогою текстової моделі xAI Grok. Цей ключ API зберігається окремо для перекладу тексту, незалежно від розпізнавання мовлення.",
 };
 
 /** Shared speech/text editor. Independent text destinations own their credentials and drafts. */

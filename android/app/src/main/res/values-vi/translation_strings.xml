@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="translation_title">Dịch văn bản</string>
+    <string name="translation_builtin">Alibaba Cloud (tích hợp sẵn)</string>
+    <string name="translation_chatmock">ChatMock</string>
+    <string name="translation_openai_compatible">API tương thích OpenAI</string>
+    <string name="translation_endpoint">URL dịch</string>
+    <string name="translation_model">Mô hình dịch</string>
+    <string name="translation_key">Khóa API dịch</string>
+    <string name="translation_key_optional">Để trống nếu không yêu cầu xác thực</string>
+    <string name="translation_local_http">Cho phép HTTP cục bộ (không mã hóa)</string>
+    <string name="translation_remove_key">Xóa khóa</string>
+    <string name="translation_check">Kiểm tra bản dịch</string>
+    <string name="translation_checking">Đang kiểm tra…</string>
+    <string name="translation_check_success">Kiểm tra thành công · %1$d ms</string>
+    <string name="translation_check_failure">Kiểm tra thất bại · %1$d ms. Kiểm tra URL, mô hình, khóa và trạng thái máy chủ.</string>
+    <string name="translation_required">Nhập URL dịch và mô hình.</string>
+    <string name="translation_invalid">URL hoặc mô hình không hợp lệ. Dùng HTTPS hoặc cho phép rõ ràng HTTP cho địa chỉ loopback được hỗ trợ. URL không được chứa thông tin xác thực, tham số truy vấn hay phần đoạn.</string>
+    <string name="translation_help">Kết nối tới dịch vụ văn bản tương thích OpenAI Chat Completions. Nhập URL gốc /v1 hoặc URL đầy đủ /v1/chat/completions và ID mô hình. Dịch vụ phải chấp nhận model, messages và stream: false, đồng thời trả về đầy đủ choices[0].message.content. Để trống khóa API nếu không yêu cầu xác thực.\n\nCác cấu hình từ mục kết hợp trước đây vẫn còn tại đây. ChatMock hiện có mục riêng với URL, mô hình và khóa tách biệt.</string>
+    <string name="translation_help_chatmock" tools:ignore="TypographyDashes">Khởi động dịch vụ ChatMock của bạn, sau đó nhập ID mô hình trả về từ /v1/models. Địa chỉ mặc định http://127.0.0.1:8000/v1 trỏ tới chính điện thoại hoặc trình giả lập này, không phải máy tính của bạn. Để dùng ChatMock trên máy tính, hãy nhập địa chỉ HTTPS của nó. Khi phát triển, dùng adb reverse tcp:8000 tcp:8000 hoặc http://10.0.2.2:8000/v1 trên trình giả lập Android. HTTP cục bộ vẫn cần cấp phép rõ ràng.\n\n“Cục bộ” chỉ mô tả điểm cuối ChatMock. Các mô hình dịch chạy trực tuyến qua tài khoản đã đăng nhập trong ChatMock, không chạy trên điện thoại hay máy tính. Tùy chọn máy chủ khuyến nghị: --reasoning-compat legacy --reasoning-summary none. Để trống khóa API trừ khi yêu cầu xác thực. Không nhập mật khẩu hoặc mã đăng nhập ChatGPT; hãy đăng nhập thông qua ChatMock.</string>
+    <string name="translation_service_name">%1$s + %2$s</string>
+    <string name="translation_check_auth">Xác thực thất bại · %1$d ms. Kiểm tra khóa API và quyền truy cập dịch vụ.</string>
+    <string name="translation_check_not_found">Không tìm thấy điểm cuối hoặc mô hình · %1$d ms. Kiểm tra URL và tên mô hình.</string>
+    <string name="translation_check_busy">Yêu cầu bị giới hạn · %1$d ms. Kiểm tra hạn mức hoặc thử lại sau.</string>
+    <string name="translation_check_timeout">Yêu cầu hết thời gian chờ · %1$d ms. Kiểm tra mạng hoặc thời gian phản hồi của máy chủ.</string>
+    <string name="translation_check_response">Phản hồi không tương thích · %1$d ms. Kiểm tra loại dịch vụ và dữ liệu dịch trả về.</string>
+    <string name="translation_saved_field">%1$s (đã lưu)</string>
+    <string name="translation_none">Không dịch (chỉ bản gốc)</string>
+    <string name="translation_deepl">DeepL</string>
+    <string name="translation_deeplx">DeepLX</string>
+    <string name="translation_deepl_key">Khóa API DeepL</string>
+    <string name="translation_token">Mã thông báo Bearer</string>
+    <string name="translation_deeplx_endpoint">URL dịch vụ DeepLX</string>
+    <string name="translation_endpoint_required">Nhập URL dịch.</string>
+    <string name="translation_key_required">Nhập khóa API dịch.</string>
+    <string name="translation_key_invalid">Định dạng khóa không hợp lệ. Vui lòng nhập lại khóa.</string>
+    <string name="translation_help_builtin">Alibaba Cloud Audio 3.0 nhận dạng lời nói; Qwen-MT dịch văn bản bằng khóa API giọng nói ở trên. Lite và Flash truyền bản dịch theo luồng; Plus trả về toàn bộ văn bản. Lưu và dùng sẽ áp dụng cấu hình.</string>
+    <string name="translation_help_none">Chỉ hiển thị văn bản gốc đã nhận dạng mà không gọi dịch vụ dịch văn bản. Lưu để áp dụng lựa chọn này.</string>
+    <string name="translation_help_speech">Dịch vụ giọng nói đã chọn nhận dạng âm thanh; dịch vụ dịch văn bản chỉ nhận văn bản đã nhận dạng. Nhận dạng giọng nói và từng dịch vụ văn bản giữ các khóa riêng biệt.</string>
+    <string name="translation_help_deepl">Dùng API dịch chính thức của DeepL với khóa API DeepL riêng. Khóa miễn phí kết thúc bằng :fx dùng api-free.deepl.com; các khóa khác dùng api.deepl.com. Mimi tự động chọn URL chính thức nên không cần URL hay mô hình. Khóa giọng nói không bao giờ được dùng cho DeepL.</string>
+    <string name="translation_help_deeplx">Kết nối tới dịch vụ DeepLX của riêng bạn. Nhập điểm cuối dịch kết thúc bằng /translate; hậu tố này sẽ tự thêm nếu thiếu. Không cần mô hình. Chỉ nhập mã thông báo nếu dịch vụ yêu cầu xác thực Bearer.\n\nDịch vụ phải chấp nhận text, source_lang và target_lang, đồng thời trả về code: 200 cùng văn bản đã dịch trong data. DeepLX và API chính thức của DeepL sử dụng điểm cuối và cách xác thực khác nhau.</string>
+    <string name="translation_help_network">Dùng HTTPS cho các dịch vụ từ xa. 127.0.0.1 và localhost trỏ tới chính điện thoại hoặc trình giả lập hiện tại. HTTP cục bộ không mã hóa yêu cầu cấp phép và chỉ giới hạn cho localhost, 127.0.0.1, [::1] và máy chủ giả lập 10.0.2.2. Nhà phát triển có thể chuyển tiếp cổng máy tính bằng adb reverse. Đổi dịch vụ hoặc URL không bao giờ dùng chung khóa của dịch vụ khác hoặc tái sử dụng khóa của đích cũ.</string>
+    <string name="translation_service_custom">Dịch tùy chỉnh</string>
+    <string name="translation_service_original">%1$s (chỉ bản gốc)</string>
+</resources>

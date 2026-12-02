@@ -45,6 +45,15 @@ function headingLanguage(heading: string): ReleaseNotesLanguage | undefined {
     case "日本語": case "japanese": case "ja": return "ja";
     case "русский": case "russian": case "ru": return "ru";
     case "ภาษาไทย": case "ไทย": case "thai": case "th": return "th";
+    case "español": case "spanish": case "es": return "es";
+    case "português (brasil)": case "português": case "brazilian portuguese": case "portuguese": case "pt-br": case "pt": return "pt-BR";
+    case "italiano": case "italian": case "it": return "it";
+    case "tiếng việt": case "vietnamese": case "vi": return "vi";
+    case "bahasa indonesia": case "indonesian": case "id": return "id";
+    case "türkçe": case "turkish": case "tr": return "tr";
+    case "polski": case "polish": case "pl": return "pl";
+    case "nederlands": case "dutch": case "nl": return "nl";
+    case "українська": case "ukrainian": case "uk": return "uk";
     default: return undefined;
   }
 }

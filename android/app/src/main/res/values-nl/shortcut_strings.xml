@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_heading">Snelkoppelingen voor ondertiteling</string>
+    <string name="shortcut_help">De randknop schuift na drie seconden tegen de schermrand. Tik erop om hem terug te halen. Met de melding kun je ondertiteling starten wanneer die uit staat. Android vraagt om toestemming vóór elke nieuwe systeemaudiosessie.</string>
+    <string name="shortcut_edge_label">Zwevende randknop</string>
+    <string name="shortcut_notification_label">Melding wanneer ondertiteling uit staat</string>
+    <string name="shortcut_add_tile">Toevoegen aan Snelle instellingen</string>
+    <string name="shortcut_tile_label">Mimi-ondertiteling</string>
+    <string name="shortcut_tile_manual">Open Snelle instellingen, tik op Bewerken en voeg de tegel Mimi-ondertiteling toe.</string>
+    <string name="shortcut_tile_already_added">De tegel staat al in Snelle instellingen.</string>
+    <string name="shortcut_captions_off">Ondertiteling staat uit</string>
+    <string name="shortcut_notifications_blocked">Sta meldingen toe om deze snelkoppeling te gebruiken.</string>
+    <string name="shortcut_open_settings">Instellingen</string>
+    <string name="shortcut_settings_unavailable">Systeeminstellingen zijn niet beschikbaar.</string>
+    <string name="caption_edge_move">Naar tegenoverliggende rand verplaatsen</string>
+    <string name="shortcut_reveal_edge">Ondertitelknop tonen</string>
+    <string name="shortcut_resume_captions">Ondertiteling hervatten</string>
+    <string name="shortcut_captions_paused">Ondertiteling gepauzeerd</string>
+    <string name="shortcut_resume_after_unlock">Het vergrendelen van je telefoon heeft scherm delen gestopt.</string>
+</resources>

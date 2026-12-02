@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_interface_language">Język interfejsu</string>
+    <string name="settings_language_system">Zgodnie z systemem</string>
+    <string name="settings_language_failed">Nie udało się zmienić języka interfejsu. Spróbuj ponownie.</string>
+    <string name="settings_back">Wstecz</string>
+    <string name="more_help_and_about">Pomoc i informacje</string>
+    <string name="settings_font">Rozmiar napisów</string>
+    <string name="settings_color">Kolor napisów</string>
+    <string name="settings_opacity">Nieprzezroczystość napisów</string>
+    <string name="settings_background">Nieprzezroczystość tła</string>
+    <string name="settings_immersive">Napisy immersyjne</string>
+    <string name="settings_immersive_help">Sam tekst, z zachowaniem dostępu do sterowania wideo. Zmiany działają od razu. Stuknij Wyjdź obok napisów lub wyłącz na Ekranie głównym.</string>
+    <string name="settings_history">Zachowuj historię napisów</string>
+    <string name="settings_history_help">Domyślnie wyłączone. Historia jest przechowywana tylko podczas tej sesji i czyszczona po wyłączeniu lub zatrzymaniu.</string>
+    <string name="settings_reset">Resetuj położenie napisów</string>
+    <string name="settings_reset_done">Przywrócono na dole pośrodku</string>
+    <string name="settings_saved">Zapisano</string>
+    <string name="settings_font_value">%1$d sp</string>
+    <string name="settings_percent_value">%1$d%%</string>
+    <string name="settings_history_off">Wył.</string>
+    <string name="settings_history_value">Wiersze: %1$d</string>
+    <string name="settings_color_white">Biały (domyślny)</string>
+    <string name="settings_color_teal">Morski</string>
+    <string name="settings_color_yellow">Żółty</string>
+    <string name="settings_color_green">Zielony</string>
+    <string name="settings_color_pink">Różowy</string>
+    <string name="settings_color_custom">Własny kolor</string>
+    <string name="settings_bg_color">Kolor tła</string>
+    <string name="settings_bg_color_black">Czarny (domyślny)</string>
+    <string name="settings_bg_color_charcoal">Grafitowy</string>
+    <string name="settings_bg_color_slate">Łupkowy</string>
+    <string name="settings_bg_color_warm">Ciepły ciemny</string>
+    <string name="settings_bg_color_white">Biały</string>
+    <string name="settings_hex_color">Kolor HEX</string>
+    <string name="settings_hex_invalid">Wpisz 6-znakowy kolor HEX, np. #1E293B.</string>
+    <string name="settings_display_mode">Wyświetlanie</string>
+    <string name="display_translation">Tylko tłumaczenie</string>
+    <string name="display_original">Tylko oryginał</string>
+    <string name="display_bilingual">Oryginał + tłumaczenie</string>
+    <string name="settings_width">Szerokość napisów</string>
+    <string name="overlay_drag">Przeciągnij napisy</string>
+    <string name="overlay_resize">Zmień rozmiar napisów</string>
+    <string name="stopping_capture">Zatrzymywanie napisów…</string>
+    <string name="service_stop_failed">Nie udało się zatrzymać napisów. Spróbuj ponownie.</string>
+    <string name="settings_display_mode_help">Zmienia wyłącznie sposób wyświetlania. Rozpoznawanie i tłumaczenie nadal działają z wybraną usługą.</string>
+</resources>

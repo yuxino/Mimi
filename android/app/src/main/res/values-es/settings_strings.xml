@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_interface_language">Idioma de la interfaz</string>
+    <string name="settings_language_system">Seguir al sistema</string>
+    <string name="settings_language_failed">No se pudo cambiar el idioma de la interfaz. Inténtalo de nuevo.</string>
+    <string name="settings_back">Atrás</string>
+    <string name="more_help_and_about">Ayuda e información</string>
+    <string name="settings_font">Tamaño de subtítulos</string>
+    <string name="settings_color">Color de subtítulos</string>
+    <string name="settings_opacity">Opacidad de subtítulos</string>
+    <string name="settings_background">Opacidad del fondo</string>
+    <string name="settings_immersive">Subtítulos inmersivos</string>
+    <string name="settings_immersive_help">Solo texto, manteniendo accesibles los controles de video. Los cambios se aplican de inmediato. Sal junto a los subtítulos o desactívalo en Inicio.</string>
+    <string name="settings_history">Mantener historial de subtítulos</string>
+    <string name="settings_history_help">Desactivado de forma predeterminada. El historial solo se conserva durante esta sesión y se borra al desactivar o detener.</string>
+    <string name="settings_reset">Restablecer posición de subtítulos</string>
+    <string name="settings_reset_done">Restaurado a la parte inferior central</string>
+    <string name="settings_saved">Guardado</string>
+    <string name="settings_font_value">%1$d sp</string>
+    <string name="settings_percent_value">%1$d%%</string>
+    <string name="settings_history_off">Desactivado</string>
+    <string name="settings_history_value">%1$d líneas</string>
+    <string name="settings_color_white">Blanco (predeterminado)</string>
+    <string name="settings_color_teal">Verde azulado</string>
+    <string name="settings_color_yellow">Amarillo</string>
+    <string name="settings_color_green">Verde</string>
+    <string name="settings_color_pink">Rosa</string>
+    <string name="settings_color_custom">Color personalizado</string>
+    <string name="settings_bg_color">Color de fondo</string>
+    <string name="settings_bg_color_black">Negro (predeterminado)</string>
+    <string name="settings_bg_color_charcoal">Carbón</string>
+    <string name="settings_bg_color_slate">Pizarra</string>
+    <string name="settings_bg_color_warm">Oscuro cálido</string>
+    <string name="settings_bg_color_white">Blanco</string>
+    <string name="settings_hex_color">Color HEX</string>
+    <string name="settings_hex_invalid">Introduce un color HEX de 6 dígitos, p. ej. #1E293B.</string>
+    <string name="settings_display_mode">Visualización</string>
+    <string name="display_translation">Solo traducción</string>
+    <string name="display_original">Solo original</string>
+    <string name="display_bilingual">Original + traducción</string>
+    <string name="settings_width">Ancho de subtítulos</string>
+    <string name="overlay_drag">Arrastrar subtítulos</string>
+    <string name="overlay_resize">Cambiar tamaño de subtítulos</string>
+    <string name="stopping_capture">Deteniendo subtítulos…</string>
+    <string name="service_stop_failed">No se pudieron detener los subtítulos. Inténtalo de nuevo.</string>
+    <string name="settings_display_mode_help">Cambia solo lo que se muestra. El reconocimiento y la traducción continúan con el servicio seleccionado.</string>
+</resources>

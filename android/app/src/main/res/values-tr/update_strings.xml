@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_update_version">Sürüm %1$s</string>
+    <string name="app_update_check">Güncellemeleri kontrol et</string>
+    <string name="app_update_checking">Kontrol ediliyor…</string>
+    <string name="app_update_download">APK indir</string>
+    <string name="app_update_current">Güncel sürümü kullanıyorsunuz.</string>
+    <string name="app_update_available">Sürüm %1$s kullanılabilir</string>
+    <string name="app_update_failed">Güncellemeler kontrol edilemedi. Tekrar deneyin.</string>
+    <string name="app_update_open_failed">İndirme bağlantısı açılamadı. Bir tarayıcı yükleyin veya etkinleştirin, ardından tekrar deneyin.</string>
+</resources>

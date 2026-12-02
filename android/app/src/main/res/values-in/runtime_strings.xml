@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="runtime_connecting">Menghubungkan…</string>
+    <string name="runtime_rate_retry">Kecepatan terjemahan dibatasi · menunggu untuk mencoba lagi</string>
+    <string name="runtime_rate_wait">Kecepatan terjemahan dibatasi · menunggu ucapan baru</string>
+    <string name="runtime_unavailable_retry">Terjemahan tidak tersedia · menunggu untuk mencoba lagi</string>
+    <string name="runtime_unavailable_wait">Terjemahan tidak tersedia · menunggu ucapan baru</string>
+    <string name="runtime_translation_delayed">Terjemahan tertunda · terus mendengarkan</string>
+</resources>

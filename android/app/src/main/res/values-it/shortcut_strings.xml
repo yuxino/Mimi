@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_heading">Scorciatoie sottotitoli</string>
+    <string name="shortcut_help">Il pulsante laterale si ritira sul bordo dello schermo dopo tre secondi. Toccalo per riportarlo visibile. La notifica consente di avviare i sottotitoli mentre sono disattivati. Android chiede conferma prima di ogni nuova sessione audio di sistema.</string>
+    <string name="shortcut_edge_label">Pulsante laterale mobile</string>
+    <string name="shortcut_notification_label">Notifica quando i sottotitoli sono disattivati</string>
+    <string name="shortcut_add_tile">Aggiungi a Impostazioni rapide</string>
+    <string name="shortcut_tile_label">Sottotitoli Mimi</string>
+    <string name="shortcut_tile_manual">Apri Impostazioni rapide, tocca Modifica, quindi aggiungi Sottotitoli Mimi.</string>
+    <string name="shortcut_tile_already_added">Il riquadro è già in Impostazioni rapide.</string>
+    <string name="shortcut_captions_off">I sottotitoli sono disattivati</string>
+    <string name="shortcut_notifications_blocked">Consenti le notifiche per usare questa scorciatoia.</string>
+    <string name="shortcut_open_settings">Impostazioni</string>
+    <string name="shortcut_settings_unavailable">Le impostazioni di sistema non sono disponibili.</string>
+    <string name="caption_edge_move">Sposta sul bordo opposto</string>
+    <string name="shortcut_reveal_edge">Mostra pulsante sottotitoli</string>
+    <string name="shortcut_resume_captions">Continua sottotitoli</string>
+    <string name="shortcut_captions_paused">Sottotitoli in pausa</string>
+    <string name="shortcut_resume_after_unlock">Il blocco del telefono ha interrotto la condivisione schermo.</string>
+</resources>

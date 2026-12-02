@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_update_version">Versie %1$s</string>
+    <string name="app_update_check">Controleren op updates</string>
+    <string name="app_update_checking">Controleren…</string>
+    <string name="app_update_download">APK downloaden</string>
+    <string name="app_update_current">Je gebruikt de nieuwste versie.</string>
+    <string name="app_update_available">Versie %1$s is beschikbaar</string>
+    <string name="app_update_failed">Kan niet controleren op updates. Probeer het opnieuw.</string>
+    <string name="app_update_open_failed">Kan de download niet openen. Installeer of schakel een browser in en probeer het opnieuw.</string>
+</resources>

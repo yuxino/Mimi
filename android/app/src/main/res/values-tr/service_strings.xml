@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="services_heading">Çeviri hizmetleri</string>
+    <string name="services_key_note">Kendi kimlik bilgilerinizi kullanın. Kullanım ücreti sağlayıcı tarafından tahsil edilir. Kimlik bilgileri bu cihazda şifreli depolamada saklanır.</string>
+    <string name="service_missing">Kurulum gerekli</string>
+    <string name="service_edit">Ayarlar</string>
+    <string name="service_edit_named">%1$s yapılandır</string>
+    <string name="service_stop_first">Hizmetleri veya kimlik bilgilerini değiştirmeden önce altyazıları durdurun.</string>
+    <string name="service_secret_saved">Kaydedildi · mevcut değeri korumak için boş bırakın</string>
+    <string name="service_required">Gerekli</string>
+    <string name="service_invalid">Geçersiz yapılandırma. Uç nokta ve kimlik bilgisi alanlarını kontrol edin.</string>
+    <string name="service_save_failed">Kaydedilemedi. Lütfen yeniden deneyin.</string>
+</resources>

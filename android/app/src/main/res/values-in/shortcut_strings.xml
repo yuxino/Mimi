@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_heading">Pintasan subtitle</string>
+    <string name="shortcut_help">Tombol tepi akan melipat ke sisi layar setelah tiga detik. Ketuk untuk memunculkannya kembali. Notifikasi memungkinkan Anda memulai subtitle saat sedang nonaktif. Android akan meminta izin sebelum sesi audio sistem baru.</string>
+    <string name="shortcut_edge_label">Tombol tepi mengambang</string>
+    <string name="shortcut_notification_label">Notifikasi saat subtitle nonaktif</string>
+    <string name="shortcut_add_tile">Tambahkan ke Setelan Cepat</string>
+    <string name="shortcut_tile_label">Subtitle Mimi</string>
+    <string name="shortcut_tile_manual">Buka Setelan Cepat, ketuk Edit, lalu tambahkan Subtitle Mimi.</string>
+    <string name="shortcut_tile_already_added">Ubin sudah ada di Setelan Cepat.</string>
+    <string name="shortcut_captions_off">Subtitle nonaktif</string>
+    <string name="shortcut_notifications_blocked">Izinkan notifikasi untuk menggunakan pintasan ini.</string>
+    <string name="shortcut_open_settings">Setelan</string>
+    <string name="shortcut_settings_unavailable">Setelan sistem tidak tersedia.</string>
+    <string name="caption_edge_move">Pindahkan ke tepi berlawanan</string>
+    <string name="shortcut_reveal_edge">Tampilkan tombol subtitle</string>
+    <string name="shortcut_resume_captions">Lanjutkan subtitle</string>
+    <string name="shortcut_captions_paused">Subtitle dijeda</string>
+    <string name="shortcut_resume_after_unlock">Mengunci ponsel menghentikan berbagi layar.</string>
+</resources>

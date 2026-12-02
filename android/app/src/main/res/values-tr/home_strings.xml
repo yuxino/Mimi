@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="brand_description">Mimi karakter simgesi</string>
+    <string name="home_title">Canlı altyazılar</string>
+    <string name="home_description">Diğer uygulamalarda çalan sesler için altyazı gösterin. Bazı uygulamalar ses yakalamayı kısıtlar.</string>
+    <string name="home_source">Konuşulan dil</string>
+    <string name="home_target">Çeviri dili</string>
+    <string name="home_service">Çeviri hizmeti</string>
+    <string name="home_setup_action">Çeviri hizmetini ayarla</string>
+    <string name="home_setup_status">İlk kez burada</string>
+    <string name="home_setup_hint">Bir hizmet seçin ve kendi kimlik bilgilerinizi ekleyin.</string>
+    <string name="home_ready_status">Başlamaya hazır</string>
+    <string name="home_ready_hint">Başlatıldığında altyazılar diğer uygulamaların üzerinde görünür.</string>
+    <string name="home_overlay_hint">Ardından sistem ayarlarından diğer uygulamaların üzerinde gösterme iznini verin.</string>
+    <string name="home_starting_status">İzin bekleniyor</string>
+    <string name="preview_label">Altyazı önizlemesi</string>
+    <string name="preview_example">Örnek içerik</string>
+    <string name="preview_source">Bu bir örnek altyazıdır.</string>
+    <string name="preview_zh">这是一条示例字幕。</string>
+    <string name="preview_en">This is a sample subtitle.</string>
+    <string name="preview_ja">字幕の表示例です。</string>
+    <string name="language_source_title">Hangi dil konuşuluyor?</string>
+    <string name="language_target_title">Hangi altyazı dilini istersiniz?</string>
+    <string name="language_sheet_hint">Otomatik kaydedilir ve altyazılar bir sonraki başlatılışında kullanılır.</string>
+    <string name="language_saved">%1$s olarak ayarlandı</string>
+    <string name="language_saved_next_session">Sonraki oturumda %1$s kullanılacak</string>
+    <string name="undo">Geri al</string>
+    <string name="capture_audio_detected">Oynatma sesi algılandı</string>
+    <string name="capture_waiting">Oynatma sesi bekleniyor</string>
+    <string name="capture_no_pcm">Henüz ses karesi alınmadı</string>
+    <string name="capture_silent">Kullanılabilir ses algılanmadı</string>
+    <string name="capture_no_sound_hint">Kullanılabilir ses yok. Oynatmayı kontrol edin; kaynak uygulama yakalamayı kısıtlıyor olabilir.</string>
+    <string name="capture_source_hint">Kaynak: uygulama oynatma sesi. Ses algılanması konuşma tanımayı garanti etmez.</string>
+    <string name="copy_capture_diagnostics">Yakalama tanılarını kopyala</string>
+    <string name="capture_diagnostics_copied">Ses, altyazı veya kimlik bilgileri olmadan kopyalandı</string>
+    <string name="capture_diagnostics_copy_failed">Tanılar kopyalanamadı. Tekrar deneyin.</string>
+</resources>

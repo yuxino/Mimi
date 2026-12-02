@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_interface_language">Bahasa antarmuka</string>
+    <string name="settings_language_system">Ikuti sistem</string>
+    <string name="settings_language_failed">Tidak dapat mengubah bahasa antarmuka. Coba lagi.</string>
+    <string name="settings_back">Kembali</string>
+    <string name="more_help_and_about">Bantuan dan tentang</string>
+    <string name="settings_font">Ukuran subtitle</string>
+    <string name="settings_color">Warna subtitle</string>
+    <string name="settings_opacity">Opasitas subtitle</string>
+    <string name="settings_background">Opasitas latar belakang</string>
+    <string name="settings_immersive">Subtitle imersif</string>
+    <string name="settings_immersive_help">Hanya teks, sehingga kontrol video tetap dapat diakses. Perubahan langsung diterapkan. Keluar di samping subtitle, atau nonaktifkan di Beranda.</string>
+    <string name="settings_history">Simpan riwayat subtitle</string>
+    <string name="settings_history_help">Nonaktif secara default. Riwayat hanya disimpan selama sesi ini dan dihapus saat dinonaktifkan atau dihentikan.</string>
+    <string name="settings_reset">Setel ulang posisi subtitle</string>
+    <string name="settings_reset_done">Dipulihkan ke tengah bawah</string>
+    <string name="settings_saved">Tersimpan</string>
+    <string name="settings_font_value">%1$d sp</string>
+    <string name="settings_percent_value">%1$d%%</string>
+    <string name="settings_history_off">Nonaktif</string>
+    <string name="settings_history_value">%1$d baris</string>
+    <string name="settings_color_white">Putih (default)</string>
+    <string name="settings_color_teal">Hijau kebiruan</string>
+    <string name="settings_color_yellow">Kuning</string>
+    <string name="settings_color_green">Hijau</string>
+    <string name="settings_color_pink">Merah muda</string>
+    <string name="settings_color_custom">Warna kustom</string>
+    <string name="settings_bg_color">Warna latar belakang</string>
+    <string name="settings_bg_color_black">Hitam (default)</string>
+    <string name="settings_bg_color_charcoal">Arang</string>
+    <string name="settings_bg_color_slate">Abu-abu batu</string>
+    <string name="settings_bg_color_warm">Gelap hangat</string>
+    <string name="settings_bg_color_white">Putih</string>
+    <string name="settings_hex_color">Warna HEX</string>
+    <string name="settings_hex_invalid">Masukkan warna HEX 6 digit, mis. #1E293B.</string>
+    <string name="settings_display_mode">Tampilan</string>
+    <string name="display_translation">Hanya terjemahan</string>
+    <string name="display_original">Hanya asli</string>
+    <string name="display_bilingual">Asli + terjemahan</string>
+    <string name="settings_width">Lebar subtitle</string>
+    <string name="overlay_drag">Seret subtitle</string>
+    <string name="overlay_resize">Ubah ukuran subtitle</string>
+    <string name="stopping_capture">Menghentikan subtitle…</string>
+    <string name="service_stop_failed">Tidak dapat menghentikan subtitle. Coba lagi.</string>
+    <string name="settings_display_mode_help">Hanya mengubah yang ditampilkan. Pengenalan dan terjemahan tetap berjalan dengan layanan yang dipilih.</string>
+</resources>

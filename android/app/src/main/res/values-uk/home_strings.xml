@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="brand_description">Значок персонажа Mimi</string>
+    <string name="home_title">Субтитри в реальному часі</string>
+    <string name="home_description">Показуйте субтитри для звуку, що відтворюється в інших застосунках. Деякі застосунки обмежують захоплення аудіо.</string>
+    <string name="home_source">Мова мовлення</string>
+    <string name="home_target">Перекладати на</string>
+    <string name="home_service">Служба перекладу</string>
+    <string name="home_setup_action">Налаштувати службу перекладу</string>
+    <string name="home_setup_status">Ви тут уперше</string>
+    <string name="home_setup_hint">Виберіть службу та додайте власні облікові дані.</string>
+    <string name="home_ready_status">Готово до запуску</string>
+    <string name="home_ready_hint">Після запуску субтитри з’являться поверх інших застосунків.</string>
+    <string name="home_overlay_hint">Далі дозвольте накладання в налаштуваннях системи.</string>
+    <string name="home_starting_status">Очікування дозволу</string>
+    <string name="preview_label">Попередній перегляд субтитрів</string>
+    <string name="preview_example">Приклад тексту</string>
+    <string name="preview_source">Це приклад субтитра.</string>
+    <string name="preview_zh">这是一条示例字幕。</string>
+    <string name="preview_en">This is a sample subtitle.</string>
+    <string name="preview_ja">字幕の表示例です。</string>
+    <string name="language_source_title">Якою мовою говорять?</string>
+    <string name="language_target_title">Якою мовою показувати субтитри?</string>
+    <string name="language_sheet_hint">Зберігається автоматично та застосовується під час наступного запуску субтитрів.</string>
+    <string name="language_saved">Встановлено: %1$s</string>
+    <string name="language_saved_next_session">%1$s буде використано в наступному сеансі</string>
+    <string name="undo">Скасувати</string>
+    <string name="capture_audio_detected">Виявлено звук відтворення</string>
+    <string name="capture_waiting">Очікування звуку відтворення</string>
+    <string name="capture_no_pcm">Аудіокадри ще не отримано</string>
+    <string name="capture_silent">Корисний звук не виявлено</string>
+    <string name="capture_no_sound_hint">Немає корисного звуку. Перевірте відтворення; вихідний застосунок може обмежувати захоплення.</string>
+    <string name="capture_source_hint">Джерело: звук відтворення в застосунку. Виявлення звуку не підтверджує розпізнавання мовлення.</string>
+    <string name="copy_capture_diagnostics">Копіювати діагностику захоплення</string>
+    <string name="capture_diagnostics_copied">Скопійовано без аудіо, субтитрів та облікових даних</string>
+    <string name="capture_diagnostics_copy_failed">Не вдалося скопіювати діагностику. Спробуйте ще раз.</string>
+</resources>

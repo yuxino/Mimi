@@ -13,6 +13,15 @@ const copy = {
   fr: { guide: "Guide de configuration", apiKey: "Obtenir la clé API", workspace: "Obtenir l’ID d’espace", failed: "Impossible d’ouvrir la configuration Model Studio. Réessayez." },
   th: { guide: "คู่มือการตั้งค่า", apiKey: "รับ API Key", workspace: "รับ ID เวิร์กสเปซ", failed: "เปิดหน้าการตั้งค่า Model Studio ไม่ได้ ลองอีกครั้ง" },
   ru: { guide: "Руководство по настройке", apiKey: "Получить ключ API", workspace: "Получить ID рабочей области", failed: "Не удалось открыть страницу настройки Model Studio. Повторите попытку." },
+  es: { guide: "Guía de configuración", apiKey: "Obtener clave API", workspace: "Obtener ID de espacio", failed: "No se pudo abrir la página de configuración de Model Studio. Inténtalo de nuevo." },
+  "pt-BR": { guide: "Guia de configuração", apiKey: "Obter chave de API", workspace: "Obter ID do workspace", failed: "Não foi possível abrir a página de configuração do Model Studio. Tente novamente." },
+  it: { guide: "Guida alla configurazione", apiKey: "Ottieni chiave API", workspace: "Ottieni ID workspace", failed: "Impossibile aprire la pagina di configurazione di Model Studio. Riprova." },
+  vi: { guide: "Hướng dẫn thiết lập", apiKey: "Lấy API Key", workspace: "Lấy ID không gian làm việc", failed: "Không thể mở trang thiết lập Model Studio. Vui lòng thử lại." },
+  id: { guide: "Panduan pengaturan", apiKey: "Dapatkan kunci API", workspace: "Dapatkan ID workspace", failed: "Tidak dapat membuka halaman pengaturan Model Studio. Coba lagi." },
+  tr: { guide: "Kurulum kılavuzu", apiKey: "API anahtarı al", workspace: "Çalışma alanı kimliği al", failed: "Model Studio kurulum sayfası açılamadı. Tekrar deneyin." },
+  pl: { guide: "Instrukcja konfiguracji", apiKey: "Uzyskaj klucz API", workspace: "Uzyskaj ID obszaru roboczego", failed: "Nie udało się otworzyć strony konfiguracji Model Studio. Spróbuj ponownie." },
+  nl: { guide: "Installatiehandleiding", apiKey: "API-sleutel ophalen", workspace: "Werkruimte-ID ophalen", failed: "Kan de instellingenpagina van Model Studio niet openen. Probeer het opnieuw." },
+  uk: { guide: "Посібник із налаштування", apiKey: "Отримати ключ API", workspace: "Отримати ID робочої області", failed: "Не вдалося відкрити сторінку налаштування Model Studio. Спробуйте ще раз." },
 };
 
 /** Native code permits only these fixed public setup destinations. */

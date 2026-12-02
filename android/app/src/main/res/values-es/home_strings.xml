@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="brand_description">Icono del personaje de Mimi</string>
+    <string name="home_title">Subtítulos en vivo</string>
+    <string name="home_description">Muestra subtítulos para el audio que se reproduce en otras aplicaciones. Algunas aplicaciones restringen la captura de audio.</string>
+    <string name="home_source">Idioma hablado</string>
+    <string name="home_target">Traducir a</string>
+    <string name="home_service">Servicio de traducción</string>
+    <string name="home_setup_action">Configurar servicio de traducción</string>
+    <string name="home_setup_status">Primera vez aquí</string>
+    <string name="home_setup_hint">Elige un servicio y añade tus propias credenciales.</string>
+    <string name="home_ready_status">Listo para iniciar</string>
+    <string name="home_ready_hint">Los subtítulos aparecerán sobre otras aplicaciones al iniciar.</string>
+    <string name="home_overlay_hint">A continuación, permite las superposiciones en los ajustes del sistema.</string>
+    <string name="home_starting_status">Esperando permiso</string>
+    <string name="preview_label">Vista previa de subtítulos</string>
+    <string name="preview_example">Contenido de ejemplo</string>
+    <string name="preview_source">Este es un subtítulo de ejemplo.</string>
+    <string name="preview_zh">这是一条示例字幕。</string>
+    <string name="preview_en">This is a sample subtitle.</string>
+    <string name="preview_ja">字幕の表示例です。</string>
+    <string name="language_source_title">¿Qué idioma se está hablando?</string>
+    <string name="language_target_title">¿En qué idioma quieres los subtítulos?</string>
+    <string name="language_sheet_hint">Se guarda automáticamente y se usa la próxima vez que inicien los subtítulos.</string>
+    <string name="language_saved">Establecido en %1$s</string>
+    <string name="language_saved_next_session">Se usará %1$s en la próxima sesión</string>
+    <string name="undo">Deshacer</string>
+    <string name="capture_audio_detected">Audio de reproducción detectado</string>
+    <string name="capture_waiting">Esperando audio de reproducción</string>
+    <string name="capture_no_pcm">Aún no se reciben tramas de audio</string>
+    <string name="capture_silent">No se detectó sonido utilizable</string>
+    <string name="capture_no_sound_hint">Sin sonido utilizable. Comprueba la reproducción; la aplicación de origen puede restringir la captura.</string>
+    <string name="capture_source_hint">Origen: reproducción de la aplicación. Detectar sonido no garantiza el reconocimiento de voz.</string>
+    <string name="copy_capture_diagnostics">Copiar diagnóstico de captura</string>
+    <string name="capture_diagnostics_copied">Copiado sin audio, subtítulos ni credenciales</string>
+    <string name="capture_diagnostics_copy_failed">No se pudo copiar el diagnóstico. Inténtalo de nuevo.</string>
+</resources>

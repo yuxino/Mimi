@@ -138,6 +138,17 @@ fn placeholders(language: &str) -> (&'static str, &'static str) {
         NativeUiLanguage::French => ("Application inconnue", "Flux audio sans nom"),
         NativeUiLanguage::Thai => ("แอปที่ไม่รู้จัก", "สตรีมเสียงไม่มีชื่อ"),
         NativeUiLanguage::Russian => ("Неизвестное приложение", "Аудиопоток без названия"),
+        NativeUiLanguage::Spanish => ("Aplicación desconocida", "Flujo de audio sin nombre"),
+        NativeUiLanguage::PortugueseBrazil => {
+            ("Aplicativo desconhecido", "Fluxo de áudio sem nome")
+        }
+        NativeUiLanguage::Italian => ("Applicazione sconosciuta", "Flusso audio senza nome"),
+        NativeUiLanguage::Vietnamese => ("Ứng dụng không xác định", "Luồng âm thanh chưa đặt tên"),
+        NativeUiLanguage::Indonesian => ("Aplikasi tidak dikenal", "Aliran audio tanpa nama"),
+        NativeUiLanguage::Turkish => ("Bilinmeyen uygulama", "Adsız ses akışı"),
+        NativeUiLanguage::Polish => ("Nieznana aplikacja", "Nienazwany strumień audio"),
+        NativeUiLanguage::Dutch => ("Onbekende toepassing", "Naamloze audiostream"),
+        NativeUiLanguage::Ukrainian => ("Невідома програма", "Аудіопотік без назви"),
         _ => ("Unknown application", "Unnamed audio stream"),
     }
 }

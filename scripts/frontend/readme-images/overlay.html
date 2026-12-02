@@ -10,6 +10,7 @@ window.readmeReady = (async () => {
   const allowed = new Set([
     "plugin:event|listen", "plugin:event|unlisten", "plugin:event|emit",
     "overlay_control_set_island_width", "overlay_control_set_popup_bounds",
+    "app_desktop_shortcut_commands",
   ]);
   const commands = [];
   window.__TAURI_INTERNALS__ = {
@@ -63,6 +64,9 @@ window.readmeReady = (async () => {
     },
   });
   flushSync(() => createRoot(document.getElementById("root")).render(React.createElement(OverlayWindow)));
+  // Reveal the overlay's real hover chrome so localized UI labels (language capsule
+  // and controls) appear above the subtitles and are included in the clipping check.
+  document.querySelector(".overlay-surface")?.setAttribute("data-overlay-hover", "");
   await document.fonts.ready;
   // Let actual layout measurements and the control-island state settle.
   await new Promise(resolve => setTimeout(resolve, 500));

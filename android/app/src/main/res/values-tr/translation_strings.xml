@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="translation_title">Metin çevirisi</string>
+    <string name="translation_builtin">Alibaba Cloud (yerleşik)</string>
+    <string name="translation_chatmock">ChatMock</string>
+    <string name="translation_openai_compatible">OpenAI uyumlu API</string>
+    <string name="translation_endpoint">Çeviri URL’si</string>
+    <string name="translation_model">Çeviri modeli</string>
+    <string name="translation_key">Çeviri API anahtarı</string>
+    <string name="translation_key_optional">Kimlik doğrulama gerekmiyorsa boş bırakın</string>
+    <string name="translation_local_http">Yerel HTTP’ye izin ver (şifresiz)</string>
+    <string name="translation_remove_key">Anahtarı kaldır</string>
+    <string name="translation_check">Çeviriyi test et</string>
+    <string name="translation_checking">Test ediliyor…</string>
+    <string name="translation_check_success">Test başarılı · %1$d ms</string>
+    <string name="translation_check_failure">Test başarısız · %1$d ms. URL’yi, modeli, anahtarı ve sunucu durumunu kontrol edin.</string>
+    <string name="translation_required">Çeviri URL’sini ve modelini girin.</string>
+    <string name="translation_invalid">Geçersiz URL veya model. HTTPS kullanın ya da desteklenen bir geri döngü adresi için HTTP’ye açıkça izin verin. URL kimlik bilgileri, sorgu parametreleri veya parçalar içermemelidir.</string>
+    <string name="translation_help">OpenAI Chat Completions uyumlu bir metin hizmetine bağlanın. /v1 temel URL’sini veya tam /v1/chat/completions URL’sini ve model kimliğini girin. Hizmet model, messages ve stream: false parametrelerini kabul etmeli ve eksiksiz choices[0].message.content döndürmelidir. Kimlik doğrulama gerekmiyorsa API anahtarını boş bırakın.\n\nÖnceki birleşik girişten kalan yapılandırmalar burada durur. ChatMock artık ayrı URL, model ve anahtar içeren kendi girişine sahiptir.</string>
+    <string name="translation_help_chatmock" tools:ignore="TypographyDashes">ChatMock hizmetinizi başlatın, ardından /v1/models tarafından döndürülen bir model kimliği girin. Varsayılan http://127.0.0.1:8000/v1 adresi bilgisayarınızı değil, bu telefonu veya emülatörü ifade eder. ChatMock’u bir bilgisayarda kullanmak için HTTPS adresini girin. Geliştirme için adb reverse tcp:8000 tcp:8000 komutunu veya Android emülatöründe http://10.0.2.2:8000/v1 adresini kullanın. Yerel HTTP yine de açık izin gerektirir.\n\nYerel ifadesi yalnızca ChatMock uç noktasını tanımlar. Çeviri modelleri telefonda veya bilgisayarda değil, ChatMock’ta oturum açılan hesap üzerinden çevrimiçi çalışır. Önerilen sunucu seçenekleri: --reasoning-compat legacy --reasoning-summary none. Kimlik doğrulama gerekmedikçe API anahtarını boş bırakın. ChatGPT parolası veya giriş belirteci girmeyin; ChatMock üzerinden oturum açın.</string>
+    <string name="translation_service_name">%1$s + %2$s</string>
+    <string name="translation_check_auth">Kimlik doğrulama başarısız · %1$d ms. API anahtarını ve hizmet erişimini kontrol edin.</string>
+    <string name="translation_check_not_found">Uç nokta veya model bulunamadı · %1$d ms. URL’yi ve model adını kontrol edin.</string>
+    <string name="translation_check_busy">İstek sınırlandı · %1$d ms. Kotanızı kontrol edin veya daha sonra tekrar deneyin.</string>
+    <string name="translation_check_timeout">İstek zaman aşımına uğradı · %1$d ms. Ağı veya sunucu yanıt süresini kontrol edin.</string>
+    <string name="translation_check_response">Uyumsuz yanıt · %1$d ms. Hizmet türünü ve döndürülen çeviri verilerini kontrol edin.</string>
+    <string name="translation_saved_field">%1$s (kaydedildi)</string>
+    <string name="translation_none">Çeviri yok (yalnızca orijinal)</string>
+    <string name="translation_deepl">DeepL</string>
+    <string name="translation_deeplx">DeepLX</string>
+    <string name="translation_deepl_key">DeepL API anahtarı</string>
+    <string name="translation_token">Bearer belirteci</string>
+    <string name="translation_deeplx_endpoint">DeepLX hizmet URL’si</string>
+    <string name="translation_endpoint_required">Çeviri URL’sini girin.</string>
+    <string name="translation_key_required">Çeviri API anahtarını girin.</string>
+    <string name="translation_key_invalid">Geçersiz anahtar biçimi. Anahtarı tekrar girin.</string>
+    <string name="translation_help_builtin">Alibaba Cloud Audio 3.0 konuşmayı tanır; Qwen-MT, yukarıdaki konuşma API anahtarını kullanarak metni çevirir. Lite ve Flash çevirileri akış halinde verir; Plus eksiksiz metin döndürür. Kaydet ve kullan seçeneği yapılandırmayı uygular.</string>
+    <string name="translation_help_none">Bir metin çeviri hizmetini çağırmadan yalnızca tanınan orijinal metni gösterir. Bu seçimi uygulamak için kaydedin.</string>
+    <string name="translation_help_speech">Seçili konuşma hizmeti sesi tanır; metin çeviri hizmeti yalnızca tanınan metni alır. Konuşma tanıma ve her metin hizmeti ayrı anahtarlar tutar.</string>
+    <string name="translation_help_deepl">Ayrı bir DeepL API anahtarıyla resmî DeepL çeviri API’sini kullanın. :fx ile biten ücretsiz anahtarlar api-free.deepl.com adresini, diğer anahtarlar api.deepl.com adresini kullanır. Mimi resmî URL’yi otomatik seçtiğinden URL veya model gerekmez. Konuşma anahtarı hiçbir zaman DeepL için kullanılmaz.</string>
+    <string name="translation_help_deeplx">Kendi DeepLX hizmetinize bağlanın. /translate ile biten bir çeviri uç noktası girin; eksikse bu sonek otomatik eklenir. Model gerekmez. Yalnızca hizmet Bearer kimlik doğrulaması gerektiriyorsa belirteç girin.\n\nHizmet text, source_lang ve target_lang alanlarını kabul etmeli ve data içinde çevrilmiş metinle birlikte code: 200 döndürmelidir. DeepLX ve resmî DeepL API farklı uç noktalar ve kimlik doğrulama kullanır.</string>
+    <string name="translation_help_network">Uzak hizmetler için HTTPS kullanın. 127.0.0.1 ve localhost bu telefonun veya emülatörün kendisini ifade eder. Şifresiz yerel HTTP izin gerektirir ve yalnızca localhost, 127.0.0.1, [::1] ve emülatör ana bilgisayarı 10.0.2.2 ile sınırlıdır. Geliştiriciler adb reverse ile bir bilgisayar bağlantı noktasını yönlendirebilir. Bir hizmeti veya URL’yi değiştirmek başka bir hizmet anahtarını ödünç almaz veya eski hedef anahtarını yeniden kullanmaz.</string>
+    <string name="translation_service_custom">Özel çeviri</string>
+    <string name="translation_service_original">%1$s (yalnızca orijinal)</string>
+</resources>

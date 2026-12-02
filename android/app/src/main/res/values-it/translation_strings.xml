@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="translation_title">Traduzione testo</string>
+    <string name="translation_builtin">Alibaba Cloud (integrato)</string>
+    <string name="translation_chatmock">ChatMock</string>
+    <string name="translation_openai_compatible">API compatibile con OpenAI</string>
+    <string name="translation_endpoint">URL di traduzione</string>
+    <string name="translation_model">Modello di traduzione</string>
+    <string name="translation_key">Chiave API di traduzione</string>
+    <string name="translation_key_optional">Lascia vuoto se l’autenticazione non è richiesta</string>
+    <string name="translation_local_http">Consenti HTTP locale (non crittografato)</string>
+    <string name="translation_remove_key">Rimuovi chiave</string>
+    <string name="translation_check">Testa traduzione</string>
+    <string name="translation_checking">Test in corso…</string>
+    <string name="translation_check_success">Test riuscito · %1$d ms</string>
+    <string name="translation_check_failure">Test non riuscito · %1$d ms. Controlla URL, modello, chiave e stato del server.</string>
+    <string name="translation_required">Inserisci URL di traduzione e modello.</string>
+    <string name="translation_invalid">URL o modello non valido. Usa HTTPS oppure consenti esplicitamente HTTP per un indirizzo loopback supportato. L’URL non deve contenere credenziali, parametri di query o frammenti.</string>
+    <string name="translation_help">Connettiti a un servizio di testo compatibile con OpenAI Chat Completions. Inserisci l’URL base /v1 o l’URL completo /v1/chat/completions e l’ID modello. Il servizio deve accettare model, messages e stream: false e restituire choices[0].message.content completo. Lascia vuota la chiave API se l’autenticazione non è richiesta.\n\nLe configurazioni della precedente voce combinata restano qui. Ora ChatMock ha una propria voce con URL, modello e chiave separati.</string>
+    <string name="translation_help_chatmock" tools:ignore="TypographyDashes">Avvia il tuo servizio ChatMock, poi inserisci un ID modello restituito da /v1/models. Il valore predefinito http://127.0.0.1:8000/v1 si riferisce a questo telefono o emulatore, non al tuo computer. Per usare ChatMock su un computer, inserisci il suo indirizzo HTTPS. Per lo sviluppo, usa adb reverse tcp:8000 tcp:8000 oppure http://10.0.2.2:8000/v1 in un emulatore Android. L’HTTP locale richiede comunque un’autorizzazione esplicita.\n\n“Locale” descrive solo l’endpoint ChatMock. I modelli di traduzione vengono eseguiti online tramite l’account connesso a ChatMock, non sul telefono o sul computer. Opzioni server consigliate: --reasoning-compat legacy --reasoning-summary none. Lascia vuota la chiave API salvo che sia richiesta l’autenticazione. Non inserire una password o un token di accesso di ChatGPT; accedi tramite ChatMock.</string>
+    <string name="translation_service_name">%1$s + %2$s</string>
+    <string name="translation_check_auth">Autenticazione non riuscita · %1$d ms. Controlla la chiave API e l’accesso al servizio.</string>
+    <string name="translation_check_not_found">Endpoint o modello non trovato · %1$d ms. Controlla l’URL e il nome del modello.</string>
+    <string name="translation_check_busy">Richiesta limitata · %1$d ms. Controlla la tua quota o riprova più tardi.</string>
+    <string name="translation_check_timeout">Richiesta scaduta · %1$d ms. Controlla la rete o il tempo di risposta del server.</string>
+    <string name="translation_check_response">Risposta incompatibile · %1$d ms. Controlla il tipo di servizio e i dati di traduzione restituiti.</string>
+    <string name="translation_saved_field">%1$s (salvato)</string>
+    <string name="translation_none">Nessuna traduzione (solo originale)</string>
+    <string name="translation_deepl">DeepL</string>
+    <string name="translation_deeplx">DeepLX</string>
+    <string name="translation_deepl_key">Chiave API DeepL</string>
+    <string name="translation_token">Token Bearer</string>
+    <string name="translation_deeplx_endpoint">URL servizio DeepLX</string>
+    <string name="translation_endpoint_required">Inserisci l’URL di traduzione.</string>
+    <string name="translation_key_required">Inserisci la chiave API di traduzione.</string>
+    <string name="translation_key_invalid">Formato chiave non valido. Inserisci di nuovo la chiave.</string>
+    <string name="translation_help_builtin">Alibaba Cloud Audio 3.0 riconosce il parlato; Qwen-MT traduce il testo usando la chiave API vocale sopra. Lite e Flash inviano traduzioni in streaming; Plus restituisce il testo completo. Salva e usa applica la configurazione.</string>
+    <string name="translation_help_none">Mostra solo il testo originale riconosciuto, senza chiamare un servizio di traduzione testo. Salva per applicare questa scelta.</string>
+    <string name="translation_help_speech">Il servizio vocale selezionato riconosce l’audio; il servizio di traduzione testo riceve solo il testo riconosciuto. Il riconoscimento vocale e ciascun servizio di testo mantengono chiavi separate.</string>
+    <string name="translation_help_deepl">Usa l’API ufficiale di traduzione DeepL con una chiave API DeepL separata. Le chiavi gratuite che terminano con :fx usano api-free.deepl.com; le altre chiavi usano api.deepl.com. Mimi seleziona automaticamente l’URL ufficiale, quindi non servono URL né modello. La chiave vocale non viene mai usata per DeepL.</string>
+    <string name="translation_help_deeplx">Connettiti al tuo servizio DeepLX. Inserisci un endpoint di traduzione che termina con /translate; questo suffisso viene aggiunto se mancante. Non serve alcun modello. Inserisci un token solo se il servizio richiede autenticazione Bearer.\n\nIl servizio deve accettare text, source_lang e target_lang e restituire code: 200 con il testo tradotto in data. DeepLX e l’API ufficiale DeepL usano endpoint e autenticazione diversi.</string>
+    <string name="translation_help_network">Usa HTTPS per i servizi remoti. 127.0.0.1 e localhost si riferiscono a questo telefono o emulatore stesso. L’HTTP locale non crittografato richiede autorizzazione ed è limitato a localhost, 127.0.0.1, [::1] e all’host dell’emulatore 10.0.2.2. Gli sviluppatori possono inoltrare una porta del computer con adb reverse. Cambiare servizio o URL non utilizza mai la chiave di un altro servizio né riutilizza la chiave della destinazione precedente.</string>
+    <string name="translation_service_custom">Traduzione personalizzata</string>
+    <string name="translation_service_original">%1$s (solo originale)</string>
+</resources>

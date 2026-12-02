@@ -5,6 +5,15 @@
     <string name="settings_language_french" translatable="false">Français</string>
     <string name="settings_language_thai" translatable="false">ภาษาไทย</string>
     <string name="settings_language_russian" translatable="false">Русский</string>
+    <string name="settings_language_spanish" translatable="false">Español</string>
+    <string name="settings_language_portuguese_br" translatable="false">Português (Brasil)</string>
+    <string name="settings_language_italian" translatable="false">Italiano</string>
+    <string name="settings_language_vietnamese" translatable="false">Tiếng Việt</string>
+    <string name="settings_language_indonesian" translatable="false">Bahasa Indonesia</string>
+    <string name="settings_language_turkish" translatable="false">Türkçe</string>
+    <string name="settings_language_polish" translatable="false">Polski</string>
+    <string name="settings_language_dutch" translatable="false">Nederlands</string>
+    <string name="settings_language_ukrainian" translatable="false">Українська</string>
     <string name="settings_interface_language">Interface language</string>
     <string name="settings_language_system">Follow system</string>
     <string name="settings_language_failed">Could not change the interface language. Try again.</string>

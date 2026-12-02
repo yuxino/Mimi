@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="translation_title">Переклад тексту</string>
+    <string name="translation_builtin">Alibaba Cloud (вбудована)</string>
+    <string name="translation_chatmock">ChatMock</string>
+    <string name="translation_openai_compatible">API, сумісний з OpenAI</string>
+    <string name="translation_endpoint">URL перекладу</string>
+    <string name="translation_model">Модель перекладу</string>
+    <string name="translation_key">Ключ API для перекладу</string>
+    <string name="translation_key_optional">Залиште порожнім, якщо автентифікація не потрібна</string>
+    <string name="translation_local_http">Дозволити локальний HTTP (без шифрування)</string>
+    <string name="translation_remove_key">Видалити ключ</string>
+    <string name="translation_check">Перевірити переклад</string>
+    <string name="translation_checking">Перевірка…</string>
+    <string name="translation_check_success">Перевірка успішна · %1$d мс</string>
+    <string name="translation_check_failure">Перевірка не вдалася · %1$d мс. Перевірте URL, модель, ключ і стан сервера.</string>
+    <string name="translation_required">Введіть URL перекладу та модель.</string>
+    <string name="translation_invalid">Неприпустимий URL або модель. Використовуйте HTTPS або явно дозвольте HTTP для підтримуваної адреси loopback. URL не повинен містити облікових даних, параметрів запиту чи фрагментів.</string>
+    <string name="translation_help">Підключіть текстову службу, сумісну з OpenAI Chat Completions. Введіть її базовий URL /v1 або повний URL /v1/chat/completions та ідентифікатор моделі. Служба повинна приймати model, messages і stream: false та повертати повне choices[0].message.content. Залиште ключ API порожнім, якщо автентифікація не потрібна.\n\nКонфігурації з попереднього об’єднаного запису залишаються тут. ChatMock тепер має власний запис з окремими URL, моделлю та ключем.</string>
+    <string name="translation_help_chatmock" tools:ignore="TypographyDashes">Запустіть службу ChatMock, а потім введіть ідентифікатор моделі, який повертає /v1/models. Адреса за замовчуванням http://127.0.0.1:8000/v1 вказує на цей телефон або емулятор, а не на ваш комп’ютер. Щоб використовувати ChatMock на комп’ютері, введіть його HTTPS-адресу. Для розробки використовуйте adb reverse tcp:8000 tcp:8000 або http://10.0.2.2:8000/v1 в емуляторі Android. Локальний HTTP усе одно потребує явного дозволу.\n\n«Локальний» описує лише кінцеву точку ChatMock. Моделі перекладу працюють онлайн через обліковий запис, яким виконано вхід у ChatMock, а не на телефоні чи комп’ютері. Рекомендовані параметри сервера: --reasoning-compat legacy --reasoning-summary none. Залиште ключ API порожнім, якщо автентифікація не потрібна. Не вводьте пароль або токен входу ChatGPT; увійдіть через ChatMock.</string>
+    <string name="translation_service_name">%1$s + %2$s</string>
+    <string name="translation_check_auth">Помилка автентифікації · %1$d мс. Перевірте ключ API та доступ до служби.</string>
+    <string name="translation_check_not_found">Кінцеву точку або модель не знайдено · %1$d мс. Перевірте URL і назву моделі.</string>
+    <string name="translation_check_busy">Запит обмежено · %1$d мс. Перевірте квоту або повторіть спробу пізніше.</string>
+    <string name="translation_check_timeout">Час очікування запиту минув · %1$d мс. Перевірте мережу або час відповіді сервера.</string>
+    <string name="translation_check_response">Несумісна відповідь · %1$d мс. Перевірте тип служби та повернуті дані перекладу.</string>
+    <string name="translation_saved_field">%1$s (збережено)</string>
+    <string name="translation_none">Без перекладу (лише оригінал)</string>
+    <string name="translation_deepl">DeepL</string>
+    <string name="translation_deeplx">DeepLX</string>
+    <string name="translation_deepl_key">Ключ API DeepL</string>
+    <string name="translation_token">Токен Bearer</string>
+    <string name="translation_deeplx_endpoint">URL служби DeepLX</string>
+    <string name="translation_endpoint_required">Введіть URL перекладу.</string>
+    <string name="translation_key_required">Введіть ключ API для перекладу.</string>
+    <string name="translation_key_invalid">Неприпустимий формат ключа. Введіть ключ ще раз.</string>
+    <string name="translation_help_builtin">Alibaba Cloud Audio 3.0 розпізнає мовлення; Qwen-MT перекладає текст, використовуючи наведений вище ключ API мовленнєвої служби. Lite і Flash передають переклад потоково; Plus повертає повний текст. «Зберегти й використати» застосовує конфігурацію.</string>
+    <string name="translation_help_none">Показує лише розпізнаний вихідний текст без звернення до служби перекладу тексту. Збережіть, щоб застосувати цей вибір.</string>
+    <string name="translation_help_speech">Вибрана мовленнєва служба розпізнає аудіо; служба перекладу тексту отримує лише розпізнаний текст. Розпізнавання мовлення та кожна текстова служба зберігають окремі ключі.</string>
+    <string name="translation_help_deepl">Використовуйте офіційний API перекладу DeepL з окремим ключем API DeepL. Безкоштовні ключі, що закінчуються на :fx, використовують api-free.deepl.com; інші ключі використовують api.deepl.com. Mimi автоматично вибирає офіційний URL, тому URL або модель не потрібні. Ключ мовленнєвої служби ніколи не використовується для DeepL.</string>
+    <string name="translation_help_deeplx">Підключіться до власної служби DeepLX. Введіть кінцеву точку перекладу, що закінчується на /translate; якщо суфікса немає, його буде додано. Модель не потрібна. Вводьте токен, лише якщо служба потребує автентифікації Bearer.\n\nСлужба має приймати text, source_lang і target_lang та повертати code: 200 із перекладеним текстом у data. DeepLX і офіційний API DeepL використовують різні кінцеві точки та автентифікацію.</string>
+    <string name="translation_help_network">Використовуйте HTTPS для віддалених служб. 127.0.0.1 і localhost вказують на сам цей телефон або емулятор. Незашифрований локальний HTTP потребує дозволу та обмежений адресами localhost, 127.0.0.1, [::1] і хостом емулятора 10.0.2.2. Розробники можуть перенаправити порт комп’ютера за допомогою adb reverse. Зміна служби або URL ніколи не запозичує ключ іншої служби та не використовує повторно старий ключ призначення.</string>
+    <string name="translation_service_custom">Власний переклад</string>
+    <string name="translation_service_original">%1$s (лише оригінал)</string>
+</resources>

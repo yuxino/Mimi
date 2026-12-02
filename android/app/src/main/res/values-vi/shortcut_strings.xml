@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_heading">Lối tắt phụ đề</string>
+    <string name="shortcut_help">Nút cạnh màn hình sẽ thu gọn sát viền sau ba giây. Chạm vào nút để mở lại. Thông báo cho phép bạn bắt đầu phụ đề khi đang tắt. Android sẽ hỏi lại trước mỗi phiên âm thanh hệ thống mới.</string>
+    <string name="shortcut_edge_label">Nút nổi ở cạnh màn hình</string>
+    <string name="shortcut_notification_label">Thông báo khi phụ đề tắt</string>
+    <string name="shortcut_add_tile">Thêm vào Cài đặt nhanh</string>
+    <string name="shortcut_tile_label">Phụ đề Mimi</string>
+    <string name="shortcut_tile_manual">Mở Cài đặt nhanh, chạm Sửa rồi thêm Phụ đề Mimi.</string>
+    <string name="shortcut_tile_already_added">Ô này đã có trong Cài đặt nhanh.</string>
+    <string name="shortcut_captions_off">Phụ đề đang tắt</string>
+    <string name="shortcut_notifications_blocked">Hãy bật thông báo để dùng lối tắt này.</string>
+    <string name="shortcut_open_settings">Cài đặt</string>
+    <string name="shortcut_settings_unavailable">Không thể mở cài đặt hệ thống.</string>
+    <string name="caption_edge_move">Chuyển sang cạnh đối diện</string>
+    <string name="shortcut_reveal_edge">Hiện nút phụ đề</string>
+    <string name="shortcut_resume_captions">Tiếp tục phụ đề</string>
+    <string name="shortcut_captions_paused">Phụ đề đang tạm dừng</string>
+    <string name="shortcut_resume_after_unlock">Khóa điện thoại đã dừng chia sẻ màn hình.</string>
+</resources>
