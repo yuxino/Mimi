@@ -52,7 +52,7 @@
   padding: 3px;
 }
 
-/* Separators use the existing gaps, preserving the 160px toolbar reservation. */
+/* Separators use the existing gaps, preserving the 160px/186px toolbar reservation. */
 .overlay-action-strip:has(.overlay-action-group--presentation) { gap: 3px; }
 
 .overlay-action-group {

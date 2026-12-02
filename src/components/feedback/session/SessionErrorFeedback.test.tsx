@@ -208,9 +208,9 @@ it.each(["overlay", "history", "immersive", "collapsed", "locked"] as const)("ke
   const topActions = toolbarButtons();
   expect(topActions.map(button => button.getAttribute("aria-label"))).toEqual([
     I18N.overlay.collapseSubtitle, I18N.overlay.clearSubtitles, I18N.overlay.enterImmersiveMode,
-    I18N.overlay.lockPosition, I18N.overlay.closeSubtitles,
+    I18N.overlay.lockPosition, I18N.overlay.openSettings, I18N.overlay.closeSubtitles,
   ]);
-  expect(topActions.map(button => button.disabled)).toEqual([true, surface === "overlay", true, true, false]);
+  expect(topActions.map(button => button.disabled)).toEqual([true, surface === "overlay", true, true, false, false]);
   expect(configure().textContent).toBe(I18N.settings.openSpeechSettings);
   expect(configure().disabled).toBe(false);
   await act(async () => configure().click());
@@ -248,9 +248,9 @@ it.each(["zh", "en", "ja"] as const)("assigns detailed %s recovery to the open o
   const actions = toolbarButtons();
   expect(actions.map(button => button.getAttribute("aria-label"))).toEqual([
     I18N.overlay.retry, I18N.overlay.collapseSubtitle, I18N.overlay.clearSubtitles,
-    I18N.overlay.enterImmersiveMode, I18N.overlay.lockPosition, I18N.overlay.closeSubtitles,
+    I18N.overlay.enterImmersiveMode, I18N.overlay.lockPosition, I18N.overlay.openSettings, I18N.overlay.closeSubtitles,
   ]);
-  expect(actions.map(button => button.disabled)).toEqual([false, true, true, true, true, false]);
+  expect(actions.map(button => button.disabled)).toEqual([false, true, true, true, true, false, false]);
   expect(host.querySelector<HTMLButtonElement>('[data-testid="overlay-drag-area"]')?.disabled).toBe(false);
 
   await mount("control");
