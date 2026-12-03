@@ -1,6 +1,12 @@
 //! OpenAI Realtime Translation WebSocket client.
 
 use crate::clients::transport::provider_events::ProviderEventSender;
+#[cfg(test)]
+use crate::clients::transport::ws_session::take_complete_audio_frames;
+use crate::clients::transport::ws_session::{
+    close_task_and_sink, encode_base64_json_frame, impl_from_ws_transport_error, ping_ready_sink,
+    send_observed_text, take_padded_audio_frame, FramedAudioSender, WsSink,
+};
 use crate::core::models::TargetLanguage;
 use crate::core::protocols::realtime::live_translate::LiveTranslateServerEvent;
 use crate::core::protocols::realtime::openai_realtime::{
@@ -8,7 +14,7 @@ use crate::core::protocols::realtime::openai_realtime::{
     OpenAIRealtimeRequestEncoder, OpenAIRealtimeServerEvent,
 };
 use crate::core::subtitles::openai_transcript_committer::OpenAITranscriptPairCommitter;
-use futures_util::{SinkExt, StreamExt};
+use futures_util::StreamExt;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Arc;
 use std::time::Duration;
@@ -49,7 +55,20 @@ pub enum OpenAIRealtimeClientError {
     SessionSetupTimedOut,
 }
 
-type Sink = futures_util::stream::SplitSink<WebSocketStream<MaybeTlsStream<TcpStream>>, Message>;
+impl_from_ws_transport_error!(OpenAIRealtimeClientError);
+
+fn encode_audio_append_json(frame: &[u8]) -> Result<String, OpenAIRealtimeClientError> {
+    if frame.len() != OpenAIRealtimeEndpoint::AUDIO_FRAME_BYTE_COUNT {
+        return Err(OpenAIRealtimeClientError::TransportFailure);
+    }
+    Ok(encode_base64_json_frame(
+        "{\"audio\":\"",
+        frame,
+        "\",\"type\":\"session.input_audio_buffer.append\"}",
+    ))
+}
+
+type Sink = WsSink;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum SetupState {
@@ -317,69 +336,35 @@ impl OpenAIRealtimeClient {
 
     /// Accepts arbitrary PCM chunks and sends only exact 200 ms frames.
     pub async fn send_audio(&self, pcm_data: &[u8]) -> Result<(), OpenAIRealtimeClientError> {
-        if pcm_data.is_empty() {
-            return Ok(());
-        }
-        tokio::time::timeout(SEND_TIMEOUT, self.send_audio_operation(pcm_data))
-            .await
-            .map_err(|_| OpenAIRealtimeClientError::TransportFailure)?
-    }
-
-    async fn send_audio_operation(&self, pcm_data: &[u8]) -> Result<(), OpenAIRealtimeClientError> {
-        if !self.inner.ready.load(Ordering::SeqCst) || self.inner.is_closing.load(Ordering::SeqCst)
-        {
-            return Err(OpenAIRealtimeClientError::NotConnected);
-        }
-
-        let generation = self.inner.generation.load(Ordering::SeqCst);
-        let _send_guard = self.inner.audio_send_lock.lock().await;
-        if !self.is_current_generation(generation)
-            || !self.inner.ready.load(Ordering::SeqCst)
-            || self.inner.is_closing.load(Ordering::SeqCst)
-        {
-            return Err(OpenAIRealtimeClientError::NotConnected);
-        }
-        let messages = {
-            let mut pending = self.inner.pending_audio.lock().await;
-            pending.extend_from_slice(pcm_data);
-            take_complete_audio_messages(&mut pending)?
+        let sender = FramedAudioSender {
+            sink: &self.inner.sink,
+            audio_send_lock: &self.inner.audio_send_lock,
+            pending_audio: &self.inner.pending_audio,
+            ready: &self.inner.ready,
+            is_closing: &self.inner.is_closing,
+            generation: &self.inner.generation,
+            send_timeout: SEND_TIMEOUT,
+            frame_size: OpenAIRealtimeEndpoint::AUDIO_FRAME_BYTE_COUNT,
+            sample_rate_hz: OpenAIRealtimeEndpoint::SAMPLE_RATE_HZ,
         };
-        for message in messages {
-            if !self.is_current_generation(generation)
-                || !self.inner.ready.load(Ordering::SeqCst)
-                || self.inner.is_closing.load(Ordering::SeqCst)
-            {
-                return Err(OpenAIRealtimeClientError::NotConnected);
-            }
-            self.send_text(message).await?;
-        }
-        Ok(())
+        sender
+            .send_pcm(pcm_data, |frame| {
+                encode_audio_append_json(frame).map_err(|_| ())
+            })
+            .await
+            .map_err(Into::into)
     }
 
     pub async fn ping(&self, timeout: Duration) -> Result<(), OpenAIRealtimeClientError> {
-        if !self.inner.ready.load(Ordering::SeqCst) || self.inner.is_closing.load(Ordering::SeqCst)
-        {
-            return Err(OpenAIRealtimeClientError::NotConnected);
-        }
-        let operation = async {
-            let pong = self.inner.pong_notify.notified();
-            tokio::pin!(pong);
-            pong.as_mut().enable();
-            {
-                let mut sink = self.inner.sink.lock().await;
-                let Some(sink) = sink.as_mut() else {
-                    return Err(OpenAIRealtimeClientError::NotConnected);
-                };
-                sink.send(Message::Ping(tokio_tungstenite::tungstenite::Bytes::new()))
-                    .await
-                    .map_err(|_| OpenAIRealtimeClientError::TransportFailure)?;
-            }
-            pong.await;
-            Ok(())
-        };
-        tokio::time::timeout(timeout, operation)
-            .await
-            .map_err(|_| OpenAIRealtimeClientError::HealthCheckTimedOut)?
+        ping_ready_sink(
+            &self.inner.ready,
+            &self.inner.is_closing,
+            &self.inner.sink,
+            &self.inner.pong_notify,
+            timeout,
+        )
+        .await
+        .map_err(Into::into)
     }
 
     /// Drains queued audio, pads the final frame, and waits for a real
@@ -467,32 +452,26 @@ impl OpenAIRealtimeClient {
         self.inner
             .received_session_closed
             .store(false, Ordering::SeqCst);
-        if let Some(task) = self.inner.receive_task.lock().await.take() {
-            task.abort();
-        }
-        let sink = self.inner.sink.lock().await.take();
-        if let Some(mut sink) = sink {
-            let _ = tokio::time::timeout(Duration::from_millis(250), sink.close()).await;
-        }
+        close_task_and_sink(
+            &self.inner.receive_task,
+            &self.inner.sink,
+            Duration::from_millis(250),
+        )
+        .await;
         self.inner.pending_audio.lock().await.clear();
         self.inner.committer.lock().await.reset();
         self.inner.close_notify.notify_waiters();
     }
 
     async fn send_text(&self, text: String) -> Result<(), OpenAIRealtimeClientError> {
-        let mut sink = self.inner.sink.lock().await;
-        let Some(sink) = sink.as_mut() else {
-            return Err(OpenAIRealtimeClientError::NotConnected);
-        };
-        let evidence =
-            crate::development_audio::begin_json(&text, OpenAIRealtimeEndpoint::SAMPLE_RATE_HZ);
-        tokio::time::timeout(
+        send_observed_text(
+            &self.inner.sink,
+            text,
             SEND_TIMEOUT,
-            evidence.observe(sink.send(Message::Text(text.into()))),
+            OpenAIRealtimeEndpoint::SAMPLE_RATE_HZ,
         )
         .await
-        .map_err(|_| OpenAIRealtimeClientError::TransportFailure)?
-        .map_err(|_| OpenAIRealtimeClientError::TransportFailure)
+        .map_err(Into::into)
     }
 
     fn emit(&self, event: LiveTranslateServerEvent, generation: u64) {
@@ -512,37 +491,25 @@ impl OpenAIRealtimeClient {
     }
 }
 
+#[cfg(test)]
 fn take_complete_audio_messages(
     pending: &mut Vec<u8>,
 ) -> Result<Vec<String>, OpenAIRealtimeClientError> {
-    let frame_size = OpenAIRealtimeEndpoint::AUDIO_FRAME_BYTE_COUNT;
-    let complete_bytes = pending.len() / frame_size * frame_size;
-    let result = pending[..complete_bytes]
-        .chunks_exact(frame_size)
-        .map(|frame| {
-            OpenAIRealtimeRequestEncoder::audio_append(frame)
-                .map(|value| value.to_string())
-                .map_err(|_| OpenAIRealtimeClientError::TransportFailure)
-        })
-        .collect::<Result<Vec<_>, _>>();
-    // Preserve the existing failure semantics: a complete batch is consumed
-    // even if encoding one of its frames fails.
-    pending.drain(..complete_bytes);
-    result
+    take_complete_audio_frames(
+        pending,
+        OpenAIRealtimeEndpoint::AUDIO_FRAME_BYTE_COUNT,
+        encode_audio_append_json,
+    )
 }
 
 fn take_padded_audio_message(
     pending: &mut Vec<u8>,
 ) -> Result<Option<String>, OpenAIRealtimeClientError> {
-    if pending.is_empty() {
-        return Ok(None);
-    }
-    let frame_size = OpenAIRealtimeEndpoint::AUDIO_FRAME_BYTE_COUNT;
-    let mut frame = std::mem::take(pending);
-    frame.resize(frame_size, 0);
-    OpenAIRealtimeRequestEncoder::audio_append(&frame)
-        .map(|value| Some(value.to_string()))
-        .map_err(|_| OpenAIRealtimeClientError::TransportFailure)
+    take_padded_audio_frame(
+        pending,
+        OpenAIRealtimeEndpoint::AUDIO_FRAME_BYTE_COUNT,
+        encode_audio_append_json,
+    )
 }
 
 struct ReceiveContext {

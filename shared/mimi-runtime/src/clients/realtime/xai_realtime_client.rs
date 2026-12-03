@@ -3,6 +3,12 @@
 mod turn_state;
 
 use crate::clients::transport::provider_events::ProviderEventSender;
+#[cfg(test)]
+use crate::clients::transport::ws_session::take_complete_audio_frames;
+use crate::clients::transport::ws_session::{
+    close_task_and_sink, encode_base64_json_frame, impl_from_ws_transport_error, ping_ready_sink,
+    send_observed_text, take_padded_audio_frame, FramedAudioSender, WsSink,
+};
 use crate::core::models::TargetLanguage;
 #[cfg(test)]
 use crate::core::models::UtteranceRole;
@@ -10,7 +16,7 @@ use crate::core::protocols::realtime::live_translate::LiveTranslateServerEvent;
 use crate::core::protocols::realtime::xai_realtime::{
     XAIRealtimeEndpoint, XAIRealtimeRequestEncoder, XAIRealtimeServerEvent,
 };
-use futures_util::{SinkExt, StreamExt};
+use futures_util::StreamExt;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Arc;
 use std::time::Duration;
@@ -59,7 +65,20 @@ pub enum XAIRealtimeClientError {
     SessionSetupTimedOut,
 }
 
-type Sink = futures_util::stream::SplitSink<WebSocketStream<MaybeTlsStream<TcpStream>>, Message>;
+impl_from_ws_transport_error!(XAIRealtimeClientError);
+
+fn encode_audio_append_json(frame: &[u8]) -> Result<String, XAIRealtimeClientError> {
+    if frame.len() != XAIRealtimeEndpoint::AUDIO_FRAME_BYTE_COUNT {
+        return Err(XAIRealtimeClientError::TransportFailure);
+    }
+    Ok(encode_base64_json_frame(
+        "{\"audio\":\"",
+        frame,
+        "\",\"type\":\"input_audio_buffer.append\"}",
+    ))
+}
+
+type Sink = WsSink;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum SetupState {
@@ -283,68 +302,35 @@ impl XAIRealtimeClient {
 
     /// Accepts arbitrary PCM chunks and sends only exact 200 ms frames.
     pub async fn send_audio(&self, pcm_data: &[u8]) -> Result<(), XAIRealtimeClientError> {
-        if pcm_data.is_empty() {
-            return Ok(());
-        }
-        tokio::time::timeout(SEND_TIMEOUT, self.send_audio_operation(pcm_data))
-            .await
-            .map_err(|_| XAIRealtimeClientError::TransportFailure)?
-    }
-
-    async fn send_audio_operation(&self, pcm_data: &[u8]) -> Result<(), XAIRealtimeClientError> {
-        if !self.inner.ready.load(Ordering::SeqCst) || self.inner.is_closing.load(Ordering::SeqCst)
-        {
-            return Err(XAIRealtimeClientError::NotConnected);
-        }
-        let generation = self.inner.generation.load(Ordering::SeqCst);
-        let _guard = self.inner.audio_send_lock.lock().await;
-        if !self.is_current_generation(generation)
-            || !self.inner.ready.load(Ordering::SeqCst)
-            || self.inner.is_closing.load(Ordering::SeqCst)
-        {
-            return Err(XAIRealtimeClientError::NotConnected);
-        }
-        let messages = {
-            let mut pending = self.inner.pending_audio.lock().await;
-            pending.extend_from_slice(pcm_data);
-            take_complete_audio_messages(&mut pending)?
+        let sender = FramedAudioSender {
+            sink: &self.inner.sink,
+            audio_send_lock: &self.inner.audio_send_lock,
+            pending_audio: &self.inner.pending_audio,
+            ready: &self.inner.ready,
+            is_closing: &self.inner.is_closing,
+            generation: &self.inner.generation,
+            send_timeout: SEND_TIMEOUT,
+            frame_size: XAIRealtimeEndpoint::AUDIO_FRAME_BYTE_COUNT,
+            sample_rate_hz: XAIRealtimeEndpoint::SAMPLE_RATE_HZ,
         };
-        for message in messages {
-            if !self.is_current_generation(generation)
-                || !self.inner.ready.load(Ordering::SeqCst)
-                || self.inner.is_closing.load(Ordering::SeqCst)
-            {
-                return Err(XAIRealtimeClientError::NotConnected);
-            }
-            self.send_text(message).await?;
-        }
-        Ok(())
+        sender
+            .send_pcm(pcm_data, |frame| {
+                encode_audio_append_json(frame).map_err(|_| ())
+            })
+            .await
+            .map_err(Into::into)
     }
 
     pub async fn ping(&self, timeout: Duration) -> Result<(), XAIRealtimeClientError> {
-        if !self.inner.ready.load(Ordering::SeqCst) || self.inner.is_closing.load(Ordering::SeqCst)
-        {
-            return Err(XAIRealtimeClientError::NotConnected);
-        }
-        let operation = async {
-            let pong = self.inner.pong_notify.notified();
-            tokio::pin!(pong);
-            pong.as_mut().enable();
-            {
-                let mut sink = self.inner.sink.lock().await;
-                let Some(sink) = sink.as_mut() else {
-                    return Err(XAIRealtimeClientError::NotConnected);
-                };
-                sink.send(Message::Ping(tokio_tungstenite::tungstenite::Bytes::new()))
-                    .await
-                    .map_err(|_| XAIRealtimeClientError::TransportFailure)?;
-            }
-            pong.await;
-            Ok(())
-        };
-        tokio::time::timeout(timeout, operation)
-            .await
-            .map_err(|_| XAIRealtimeClientError::HealthCheckTimedOut)?
+        ping_ready_sink(
+            &self.inner.ready,
+            &self.inner.is_closing,
+            &self.inner.sink,
+            &self.inner.pong_notify,
+            timeout,
+        )
+        .await
+        .map_err(Into::into)
     }
 
     /// In server-VAD mode xAI explicitly disallows
@@ -447,31 +433,26 @@ impl XAIRealtimeClient {
         self.inner
             .finish_transport_failed
             .store(false, Ordering::SeqCst);
-        if let Some(task) = self.inner.receive_task.lock().await.take() {
-            task.abort();
-        }
-        if let Some(mut sink) = self.inner.sink.lock().await.take() {
-            let _ = tokio::time::timeout(Duration::from_millis(250), sink.close()).await;
-        }
+        close_task_and_sink(
+            &self.inner.receive_task,
+            &self.inner.sink,
+            Duration::from_millis(250),
+        )
+        .await;
         self.inner.pending_audio.lock().await.clear();
         self.inner.turn.lock().await.reset();
         self.inner.response_done_notify.notify_waiters();
     }
 
     async fn send_text(&self, text: String) -> Result<(), XAIRealtimeClientError> {
-        let mut sink = self.inner.sink.lock().await;
-        let Some(sink) = sink.as_mut() else {
-            return Err(XAIRealtimeClientError::NotConnected);
-        };
-        let evidence =
-            crate::development_audio::begin_json(&text, XAIRealtimeEndpoint::SAMPLE_RATE_HZ);
-        tokio::time::timeout(
+        send_observed_text(
+            &self.inner.sink,
+            text,
             SEND_TIMEOUT,
-            evidence.observe(sink.send(Message::Text(text.into()))),
+            XAIRealtimeEndpoint::SAMPLE_RATE_HZ,
         )
         .await
-        .map_err(|_| XAIRealtimeClientError::TransportFailure)?
-        .map_err(|_| XAIRealtimeClientError::TransportFailure)
+        .map_err(Into::into)
     }
 
     fn emit(&self, event: LiveTranslateServerEvent, generation: u64) {
@@ -491,36 +472,25 @@ impl XAIRealtimeClient {
     }
 }
 
+#[cfg(test)]
 fn take_complete_audio_messages(
     pending: &mut Vec<u8>,
 ) -> Result<Vec<String>, XAIRealtimeClientError> {
-    let frame_size = XAIRealtimeEndpoint::AUDIO_FRAME_BYTE_COUNT;
-    let complete_bytes = pending.len() / frame_size * frame_size;
-    let result = pending[..complete_bytes]
-        .chunks_exact(frame_size)
-        .map(|frame| {
-            XAIRealtimeRequestEncoder::audio_append(frame)
-                .map(|value| value.to_string())
-                .map_err(|_| XAIRealtimeClientError::TransportFailure)
-        })
-        .collect::<Result<Vec<_>, _>>();
-    // Preserve the existing failure semantics: a complete batch is consumed
-    // even if encoding one of its frames fails.
-    pending.drain(..complete_bytes);
-    result
+    take_complete_audio_frames(
+        pending,
+        XAIRealtimeEndpoint::AUDIO_FRAME_BYTE_COUNT,
+        encode_audio_append_json,
+    )
 }
 
 fn take_padded_audio_message(
     pending: &mut Vec<u8>,
 ) -> Result<Option<String>, XAIRealtimeClientError> {
-    if pending.is_empty() {
-        return Ok(None);
-    }
-    let mut frame = std::mem::take(pending);
-    frame.resize(XAIRealtimeEndpoint::AUDIO_FRAME_BYTE_COUNT, 0);
-    XAIRealtimeRequestEncoder::audio_append(&frame)
-        .map(|value| Some(value.to_string()))
-        .map_err(|_| XAIRealtimeClientError::TransportFailure)
+    take_padded_audio_frame(
+        pending,
+        XAIRealtimeEndpoint::AUDIO_FRAME_BYTE_COUNT,
+        encode_audio_append_json,
+    )
 }
 
 struct ReceiveContext {

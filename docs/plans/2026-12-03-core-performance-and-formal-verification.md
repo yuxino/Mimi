@@ -4,10 +4,10 @@ Date: 2026-12-03
 
 ## Dependency Trade-offs (`dev-dependencies` only)
 
-Added to `shared/mimi-core/Cargo.toml` under `[dev-dependencies]` (never linked into desktop or Android production binaries):
+Added under `[dev-dependencies]` (never linked into desktop or Android production binaries):
 
-- `criterion = { version = "0.5", default-features = false }`: statistically sound micro-benchmarking with before/after regression detection on shared hot paths.
-- `proptest = { version = "1", default-features = false, features = ["std"] }`: stateful randomized property testing with automatic minimal counterexample shrinking.
+- `shared/mimi-core/Cargo.toml`: `criterion = { version = "0.5", default-features = false }` for statistically sound micro-benchmarking with before/after regression detection on shared hot paths.
+- `shared/mimi-core/Cargo.toml` and `shared/mimi-runtime/Cargo.toml`: `proptest = { version = "1", default-features = false, features = ["std"] }` for stateful randomized property testing with automatic minimal counterexample shrinking.
 
 ## Counterexamples Found & Fixed
 
@@ -41,7 +41,10 @@ Measured with `cargo bench --bench core_hotpaths` on Apple Silicon (`release` pr
 | `openai_committer/gemini_cumulative_200_snapshots` | 100.9 µs | 50.1 µs | -50.4% (2.0×) |
 | `validate_state/aligner_full_64_ids` | 3.35 µs | 2.34 µs | -30.5% (1.44×, 4→0 heap allocs) |
 
-Additionally, `peak_pcm16_sample` in `shared/mimi-runtime/src/audio/send_pipeline.rs` tracks signed `i16` min/max extrema before a single final `i32` magnitude check for clean auto-vectorization while preserving exact `i16::MIN` handling.
+Additionally:
+- `peak_pcm16_sample` in `shared/mimi-runtime/src/audio/send_pipeline.rs` tracks signed `i16` min/max extrema before a single final `i32` magnitude check for clean auto-vectorization while preserving exact `i16::MIN` handling.
+- `shared/mimi-runtime/src/clients/transport/ws_session.rs` consolidates duplicated WebSocket transport primitives (`ping_sink`/`ping_ready_sink`, `send_observed_text`, `close_task_and_sink`, `take_complete_audio_frames`, `take_padded_audio_frame`, `FramedAudioSender`, and `impl_from_ws_transport_error!`) across 9 clients (`openai_realtime`, `azure_openai_realtime`, `xai_realtime`, `gemini_live`, `volcano_engine`, `baidu_translate`, `tencent_cloud`, `live_translate`, and `audio3`), and encodes 200 ms Base64 audio JSON frames directly in a single allocation (`encode_base64_json_frame`, byte-for-byte verified against `serde_json::Value::to_string()`).
+- `shared/mimi-runtime/tests/runtime_invariants.rs` adds property tests and boundary proofs for `core::lifecycle::recovery`, `core::lifecycle::mt_budget`, `core::audio::pending_pcm`, `audio::send_pipeline`, and `core::lifecycle::session`.
 
 ## Scope Honesty Notes
 

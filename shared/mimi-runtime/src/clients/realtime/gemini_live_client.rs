@@ -4,6 +4,10 @@ mod rotation;
 mod turn_boundary;
 
 use crate::clients::transport::provider_events::ProviderEventSender;
+use crate::clients::transport::ws_session::{
+    close_task_and_sink, encode_base64_json_frame, impl_from_ws_transport_error,
+    send_observed_text, take_complete_audio_frames, take_padded_audio_frame, WsSink,
+};
 use crate::core::models::TargetLanguage;
 use crate::core::protocols::realtime::gemini_live::{
     GeminiLiveEndpoint, GeminiLiveProtocolError, GeminiLiveRequestEncoder, GeminiLiveServerEvent,
@@ -81,7 +85,20 @@ pub enum GeminiLiveClientError {
     SessionSetupTimedOut,
 }
 
-type Sink = futures_util::stream::SplitSink<WebSocketStream<MaybeTlsStream<TcpStream>>, Message>;
+impl_from_ws_transport_error!(GeminiLiveClientError);
+
+fn encode_gemini_audio_json(frame: &[u8]) -> Result<String, GeminiLiveClientError> {
+    if frame.len() != GeminiLiveEndpoint::AUDIO_FRAME_BYTE_COUNT {
+        return Err(GeminiLiveClientError::TransportFailure);
+    }
+    Ok(encode_base64_json_frame(
+        "{\"realtimeInput\":{\"audio\":{\"data\":\"",
+        frame,
+        "\",\"mimeType\":\"audio/pcm;rate=16000\"}}}",
+    ))
+}
+
+type Sink = WsSink;
 type Stream = futures_util::stream::SplitStream<WebSocketStream<MaybeTlsStream<TcpStream>>>;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -728,13 +745,12 @@ impl GeminiLiveClient {
         self.inner
             .received_final_turn
             .store(false, Ordering::SeqCst);
-        if let Some(task) = self.inner.receive_task.lock().await.take() {
-            task.abort();
-        }
-        let sink = self.inner.sink.lock().await.take();
-        if let Some(mut sink) = sink {
-            let _ = tokio::time::timeout(Duration::from_millis(250), sink.close()).await;
-        }
+        close_task_and_sink(
+            &self.inner.receive_task,
+            &self.inner.sink,
+            Duration::from_millis(250),
+        )
+        .await;
         self.inner.pending_audio.lock().await.clear();
         self.inner.committer.lock().await.reset();
         self.inner.final_turn_notify.notify_waiters();
@@ -742,19 +758,14 @@ impl GeminiLiveClient {
     }
 
     async fn send_text(&self, text: String) -> Result<(), GeminiLiveClientError> {
-        let mut sink = self.inner.sink.lock().await;
-        let Some(sink) = sink.as_mut() else {
-            return Err(GeminiLiveClientError::NotConnected);
-        };
-        let evidence =
-            crate::development_audio::begin_json(&text, GeminiLiveEndpoint::SAMPLE_RATE_HZ);
-        tokio::time::timeout(
+        send_observed_text(
+            &self.inner.sink,
+            text,
             SEND_TIMEOUT,
-            evidence.observe(sink.send(Message::Text(text.into()))),
+            GeminiLiveEndpoint::SAMPLE_RATE_HZ,
         )
         .await
-        .map_err(|_| GeminiLiveClientError::TransportFailure)?
-        .map_err(|_| GeminiLiveClientError::TransportFailure)
+        .map_err(Into::into)
     }
 
     fn emit(&self, event: LiveTranslateServerEvent, generation: u64) {
@@ -777,34 +788,21 @@ impl GeminiLiveClient {
 fn take_complete_audio_messages(
     pending: &mut Vec<u8>,
 ) -> Result<Vec<String>, GeminiLiveClientError> {
-    let frame_size = GeminiLiveEndpoint::AUDIO_FRAME_BYTE_COUNT;
-    let complete_bytes = pending.len() / frame_size * frame_size;
-    let result = pending[..complete_bytes]
-        .chunks_exact(frame_size)
-        .map(|frame| {
-            GeminiLiveRequestEncoder::audio(frame)
-                .map(|value| value.to_string())
-                .map_err(|_| GeminiLiveClientError::TransportFailure)
-        })
-        .collect::<Result<Vec<_>, _>>();
-    // Preserve the existing failure semantics: a complete batch is consumed
-    // even if encoding one of its frames fails.
-    pending.drain(..complete_bytes);
-    result
+    take_complete_audio_frames(
+        pending,
+        GeminiLiveEndpoint::AUDIO_FRAME_BYTE_COUNT,
+        encode_gemini_audio_json,
+    )
 }
 
 fn take_padded_audio_message(
     pending: &mut Vec<u8>,
 ) -> Result<Option<String>, GeminiLiveClientError> {
-    if pending.is_empty() {
-        return Ok(None);
-    }
-    let frame_size = GeminiLiveEndpoint::AUDIO_FRAME_BYTE_COUNT;
-    let mut frame = std::mem::take(pending);
-    frame.resize(frame_size, 0);
-    GeminiLiveRequestEncoder::audio(&frame)
-        .map(|value| Some(value.to_string()))
-        .map_err(|_| GeminiLiveClientError::TransportFailure)
+    take_padded_audio_frame(
+        pending,
+        GeminiLiveEndpoint::AUDIO_FRAME_BYTE_COUNT,
+        encode_gemini_audio_json,
+    )
 }
 
 struct ReceiveContext {
