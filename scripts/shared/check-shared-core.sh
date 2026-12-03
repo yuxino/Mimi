@@ -10,13 +10,51 @@ python_command="${MIMI_PYTHON:-python3}"
 if [[ -z "${MIMI_PYTHON:-}" && "${OS:-}" == "Windows_NT" ]]; then
   python_command=python
 fi
+
+tmp_dir="$(mktemp -d)"
+trap 'rm -rf "$tmp_dir"' EXIT
+
+(
 "$python_command" -B scripts/providers/sync-provider-copy.py --check
 "$python_command" -B scripts/providers/sync-provider-copy-test.py
+) >"$tmp_dir/copy.log" 2>&1 &
+p_copy=$!
+
+(
 "$python_command" -B scripts/shared/check-shared-runtime.py
+) >"$tmp_dir/runtime.log" 2>&1 &
+p_runtime=$!
+
+(
 "$python_command" -B scripts/shared/check-shared-runtime-test.py
+) >"$tmp_dir/runtime-test.log" 2>&1 &
+p_runtime_test=$!
+
+(
 "$python_command" -B scripts/shared/shared-core-native-test.py
 for manifest in shared/mimi-core/Cargo.toml shared/mimi-runtime/Cargo.toml shared/mimi-android-jni/Cargo.toml scripts/updates/updater-signature-verifier/Cargo.toml; do
   cargo fmt --manifest-path "$manifest" -- --check
+done
+) >"$tmp_dir/native-fmt.log" 2>&1 &
+p_native_fmt=$!
+
+failed=0
+for entry in "copy:$p_copy" "runtime:$p_runtime" "runtime-test:$p_runtime_test" "native-fmt:$p_native_fmt"; do
+  name="${entry%%:*}"
+  pid="${entry##*:}"
+  if ! wait "$pid"; then
+    echo "FAILED shared precheck: $name" >&2
+    cat "$tmp_dir/$name.log" >&2
+    failed=1
+  else
+    cat "$tmp_dir/$name.log"
+  fi
+done
+if [[ "$failed" -ne 0 ]]; then
+  exit 1
+fi
+
+for manifest in shared/mimi-core/Cargo.toml shared/mimi-runtime/Cargo.toml shared/mimi-android-jni/Cargo.toml scripts/updates/updater-signature-verifier/Cargo.toml; do
   cargo clippy --locked --manifest-path "$manifest" --all-targets -- -D warnings
   cargo test --locked --manifest-path "$manifest"
 done

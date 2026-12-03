@@ -54,6 +54,7 @@ jobs:
           prefix-key: v1-line-tables
           workspaces: |
             shared/mimi-core -> ../target
+            shared/mimi-runtime -> ../target
             shared/mimi-android-jni -> ../target
       - name: Shared Rust core and native packaging invariants
         run: bash scripts/shared/check-shared-core.sh

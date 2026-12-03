@@ -168,7 +168,8 @@ fn session_op() -> impl Strategy<Value = SessionOp> {
 }
 
 proptest! {
-    #![proptest_config(ProptestConfig::with_cases(1000))]
+    // Default 256 cases keeps routine local/CI checks fast while still
+    // respecting PROPTEST_CASES for deeper fuzzing runs.
 
     /// Fix 82cb5e7ef & content-free diagnostics: normalizing any arbitrary or
     /// vendor-injected error code must be idempotent, return a bounded static

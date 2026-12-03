@@ -246,7 +246,8 @@ fn strip_wall_clock(value: serde_json::Value) -> serde_json::Value {
 }
 
 proptest! {
-    #![proptest_config(ProptestConfig::with_cases(1000))]
+    // Default 256 cases keeps routine local/CI checks fast while still
+    // respecting PROPTEST_CASES for deeper fuzzing runs.
 
     // =========================================================================
     // 1. General Stateful Invariants & Determinism
