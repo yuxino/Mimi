@@ -1,0 +1,49 @@
+# Shared Core Performance, Property Testing & Invariant Verification
+
+Date: 2026-12-03
+
+## Dependency Trade-offs (`dev-dependencies` only)
+
+Added to `shared/mimi-core/Cargo.toml` under `[dev-dependencies]` (never linked into desktop or Android production binaries):
+
+- `criterion = { version = "0.5", default-features = false }`: statistically sound micro-benchmarking with before/after regression detection on shared hot paths.
+- `proptest = { version = "1", default-features = false, features = ["std"] }`: stateful randomized property testing with automatic minimal counterexample shrinking.
+
+## Counterexamples Found & Fixed
+
+1. **`SubtitleReducer::register_source_order` frontier violation (CE-1)**:
+   - Minimal 3-step trace: `UtteranceText(id="a", Translation, is_final=true)` → `reset_transient()` → `register_source_order("a", 1)`.
+   - `reset_transient()` retained the confirmed `snapshot.translation` with `utterance_id = Some("a")` while clearing `realtime_preview` and `latest_known_source_order`. `register_source_order` set `translation_owner_order = Some(1)` without calling `note_live_identity`, violating `frontier_covers(visible_live_owner_order(), latest_known_source_order)`.
+   - Fix: call `note_live_identity` whenever the registered `id` owns the visible live translation view.
+
+2. **`SubtitleReducer::apply(SourceUtteranceDraft)` atomic-path frontier violation (CE-2)**:
+   - Minimal 4-step trace: `UtteranceText(id="d", Translation, is_final=false)` → `SourceDraft("a")` → `register_source_order("d", 1)` → `SourceUtteranceDraft(id=0, text="")`.
+   - Clearing `snapshot.source.text` on the `atomic` path skipped `refresh_realtime_preview()`, exposing `translation_owner_order = Some(1)` while `latest_known_source_order` stayed `None`.
+   - Fix: sync `latest_known_source_order` with `visible_live_owner_order()` on the `atomic` branch as well.
+
+3. **`OpenAITranscriptPairCommitter` character-vs-byte safety mismatch (CE-3)**:
+   - `exceeded_safety_limit()` checked character counts only, while `validate_state()` also requires `subtitle_text_within_limit()` (`<= 64 KiB` UTF-8 bytes). Large `maximum_pending_characters` with multi-byte UTF-8 could produce state rejected by `validate_state()`.
+   - Fix: include UTF-8 byte-limit checks in `exceeded_safety_limit()` and byte-aware trimming in `bound_isolated_translation()`.
+
+## Documented Boundary Counterexamples (Intentional Trade-offs)
+
+- **`LivePairAligner::clear_content` tombstone window**: `discarded_items` is bounded to `MAX_TRACKED_ITEMS` (64). Clearing >64 unique IDs across sources and responses evicts the earliest tombstones by FIFO.
+- **`LivePairAligner` direct Rust API size precondition**: `LivePairAligner::observe_at` / `discard_item` rely on callers (e.g. `bridge::exchange`) to enforce `MAX_SUBTITLE_TEXT_BYTES`, preserving existing `validate_state()` rejection tests.
+
+## Measured Performance Improvements
+
+Measured with `cargo bench --bench core_hotpaths` on Apple Silicon (`release` profile):
+
+| Benchmark | Before | After | Change |
+|---|---:|---:|---:|
+| `validate_state/reducer_full_64_ids` | 3.34 µs | 577 ns | -83.1% (5.8×, 4→0 heap allocs) |
+| `openai_committer/timed_stream_600_pairs_no_punct` | 545.5 µs | 119.5 µs | -78.1% (4.6×, O(N²)→O(N)) |
+| `openai_committer/gemini_cumulative_200_snapshots` | 100.9 µs | 50.1 µs | -50.4% (2.0×) |
+| `validate_state/aligner_full_64_ids` | 3.35 µs | 2.34 µs | -30.5% (1.44×, 4→0 heap allocs) |
+
+Additionally, `peak_pcm16_sample` in `shared/mimi-runtime/src/audio/send_pipeline.rs` tracks signed `i16` min/max extrema before a single final `i32` magnitude check for clean auto-vectorization while preserving exact `i16::MIN` handling.
+
+## Scope Honesty Notes
+
+- End-to-end subtitle latency is dominated by cloud ASR/MT network round-trip and provider segmentation (hundreds of ms to seconds); local CPU optimizations cannot deliver a 100× wall-clock reduction on network-bound sessions.
+- Codebase size audit (Git-tracked non-vendor, non-JSON): 165,776 prod lines + 122,997 test lines. The largest structural duplication is `shared/mimi-runtime/src/clients` (21,347 prod lines across ~20 provider clients repeating `connect`/`disconnect`/`ping`/`receive_loop`/`set_network`/`clear_content`). Without dropping platforms, languages, or providers, realistic structural consolidation is ~15–25% of prod LOC, not 50%.

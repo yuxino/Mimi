@@ -20,3 +20,7 @@ proptest = { version = "1", default-features = false, features = ["std"] }
 [[bench]]
 name = "subtitle_reducer"
 harness = false
+
+[[bench]]
+name = "core_hotpaths"
+harness = false
