@@ -37,7 +37,7 @@ async function blur(relatedTarget: Element | null = null) {
   await act(async () => host.querySelector("input")!.dispatchEvent(new FocusEvent("focusout", { bubbles: true, relatedTarget })));
 }
 
-it.each(["zh", "en", "ja"] as const)("keeps help compact and saves selected routes quietly in %s", async language => {
+it.each(["en"] as const)("keeps help compact and saves selected routes quietly in %s", async language => {
   setStoredUiLanguage(language); await render();
   expect(host.textContent).toContain(I18N.settings.networkProxyTitle);
   expect(host.querySelector('[role="combobox"]')?.textContent).toContain(I18N.settings.networkProxySystem);

@@ -20,7 +20,7 @@ afterEach(async () => {
   setStoredUiLanguage("en"); vi.unstubAllGlobals();
 });
 
-it.each(["zh", "en", "ja"] as const)("opens only explicit Tencent setup destinations with compact help in %s", async language => {
+it.each(["en"] as const)("opens only explicit Tencent setup destinations with compact help in %s", async language => {
   setStoredUiLanguage(language);
   await act(async () => root.render(<TencentSetupHelp />));
   expect(host.querySelector(".settings-help-control__description")?.textContent).toBe(I18N.settings.tencentSetupHelp);

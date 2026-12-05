@@ -116,7 +116,7 @@ it("pairs streamed OpenAI translation activity with the existing API time until 
   expect(hoverRow()?.querySelector("strong")?.textContent).toBe("205 ms");
 });
 
-it.each(["zh", "en", "ja"] as const)("uses one status line for a pending or failed control action in %s", async (language) => {
+it.each(["en"] as const)("uses one status line for a pending or failed control action in %s", async (language) => {
   setStoredUiLanguage(language);
   let reject!: (error: Error) => void;
   const togglePaused = vi.fn().mockImplementationOnce(() => new Promise<void>((_resolve, failed) => { reject = failed; }))

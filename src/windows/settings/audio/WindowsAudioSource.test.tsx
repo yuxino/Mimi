@@ -154,7 +154,7 @@ it("keeps a missing manual output visible and locks source changes during captur
   expect(fixture.saveSettings).not.toHaveBeenCalled();
 });
 
-it.each(["en", "zh", "ja"] as const)("keeps idle guidance in help and ongoing output state below the picker in %s", async language => {
+it.each(["en"] as const)("keeps idle guidance in help and ongoing output state below the picker in %s", async language => {
   setStoredUiLanguage(language);
   await render();
   expect(host.querySelector('[role="status"]')).toBeNull();

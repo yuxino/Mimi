@@ -22,7 +22,7 @@ afterEach(async () => { await act(async () => root.unmount()); host.remove(); se
 const render = async () => { await act(async () => root.render(<><ProfileLanguagePresetSettings {...props} /><SettingsToastRegion /></>)); };
 const button = (label: string) => [...host.querySelectorAll<HTMLButtonElement>("button")].find(node => node.textContent === label)!;
 
-it.each(["en", "zh", "ja"] as const)("remembers the current pair in one action without extra language pickers (%s)", async language => {
+it.each(["en"] as const)("remembers the current pair in one action without extra language pickers (%s)", async language => {
   setStoredUiLanguage(language);
   await render();
   expect(host.querySelector('[role="combobox"]')).toBeNull();

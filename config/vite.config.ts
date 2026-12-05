@@ -86,6 +86,7 @@ export default defineConfig(({ command, mode }) => {
     },
     test: {
       dir: "src",
+      pool: "threads",
       clearMocks: false,
     },
 

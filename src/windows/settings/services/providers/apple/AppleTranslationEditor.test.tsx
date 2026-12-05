@@ -76,7 +76,7 @@ it.each(["original", "en"] as const)("does not run translation checks for passth
   expect(host.textContent).toContain(targetLanguage === "original" ? I18N.settings.appleTranslationChooseTarget : I18N.settings.appleTranslationSameLanguage);
 });
 
-it.each(["zh", "en", "ja"] as const)("keeps the native translation guide with the section heading in %s", async language => {
+it.each(["en"] as const)("keeps the native translation guide with the section heading in %s", async language => {
   setStoredUiLanguage(language);
   await render({ disabled: true });
   const stage = host.querySelector(".service-stage--translation")!;

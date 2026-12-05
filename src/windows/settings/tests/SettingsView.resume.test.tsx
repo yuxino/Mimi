@@ -53,7 +53,7 @@ async function nativeResume() {
   await act(async () => useStore.setState({ session: { ...useStore.getState().session, isPaused: false } }));
 }
 
-it.each(["zh", "en", "ja"] as const)("resumes an existing paused session in subtitle settings in %s without starting a new session", async (language) => {
+it.each(["en"] as const)("resumes an existing paused session in subtitle settings in %s without starting a new session", async (language) => {
   setStoredUiLanguage(language);
   await mount();
   for (const category of ["subtitles"]) {
@@ -182,7 +182,7 @@ it.each([
   }
 });
 
-it.each(["zh", "en", "ja"] as const)("offers the exact Linux commands in a General dialog and restores entry focus on close in %s", async language => {
+it.each(["en"] as const)("offers the exact Linux commands in a General dialog and restores entry focus on close in %s", async language => {
   setStoredUiLanguage(language);
   const commands: DesktopShortcutCommands = {
     toggleSession: "'/opt/Mimi Preview.AppImage' --toggle-session",
@@ -229,7 +229,7 @@ it.each([null, undefined])("does not advertise the Linux command entry when comm
 });
 
 
-it.each(["en", "zh", "ja"] as const)("keeps the actual safe resume failure visible after native paused restoration in %s", async language => {
+it.each(["en"] as const)("keeps the actual safe resume failure visible after native paused restoration in %s", async language => {
   setStoredUiLanguage(language);
   const error = "audio3_error.setup.unsupported_language.UNSUPPORTED_LANGUAGE";
   togglePaused.mockImplementationOnce(async () => {

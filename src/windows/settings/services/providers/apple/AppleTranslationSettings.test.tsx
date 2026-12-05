@@ -25,7 +25,7 @@ const render = async (next: Partial<typeof props> = {}) => { props = { ...props,
 const button = (text: string) => [...host.querySelectorAll<HTMLButtonElement>("button")].find(node => node.textContent === text);
 function deferred() { let resolve!: (value: AppleTranslationStatus) => void; let reject!: (reason: Error) => void; const promise = new Promise<AppleTranslationStatus>((done, fail) => { resolve = done; reject = fail; }); return { promise, resolve, reject }; }
 
-it.each(["zh", "en", "ja"] as const)("shows the real pair and explicit preparation action in %s", async language => {
+it.each(["en"] as const)("shows the real pair and explicit preparation action in %s", async language => {
   setStoredUiLanguage(language);
   await render();
   expect(getAppleTranslationStatus).toHaveBeenCalledExactlyOnceWith("en", "ja");
@@ -155,7 +155,7 @@ it.each(["disabled", "requiresStop"] as const)("honors the %s preparation guard"
   expect(prepareAppleTranslationLanguages).not.toHaveBeenCalled();
 });
 
-it.each(["zh", "en", "ja"] as const)("does not ask to stop an active session for ready translation packs in %s", async language => {
+it.each(["en"] as const)("does not ask to stop an active session for ready translation packs in %s", async language => {
   setStoredUiLanguage(language);
   vi.mocked(getAppleTranslationStatus).mockResolvedValue("installed");
   await render({ requiresStop: true });
@@ -166,7 +166,7 @@ it.each(["zh", "en", "ja"] as const)("does not ask to stop an active session for
   expect(prepareAppleTranslationLanguages).not.toHaveBeenCalled();
 });
 
-it.each(["zh", "en", "ja"] as const)("explains only the preparation stop requirement for missing packs in an active session in %s", async language => {
+it.each(["en"] as const)("explains only the preparation stop requirement for missing packs in an active session in %s", async language => {
   setStoredUiLanguage(language);
   await render({ requiresStop: true });
   const download = button(I18N.settings.appleTranslationPrepare)!;

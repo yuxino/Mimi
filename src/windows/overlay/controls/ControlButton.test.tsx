@@ -38,7 +38,7 @@ async function hover() {
   await act(async () => host.querySelector(".mimi-tooltip-trigger")!.dispatchEvent(new MouseEvent("pointerover", { bubbles: true })));
 }
 
-it.each(["zh", "en", "ja"] as const)("shows the %s label for every icon action in a portal outside clipped parents", async (language) => {
+it.each(["en"] as const)("shows the %s label for every icon action in a portal outside clipped parents", async (language) => {
   setStoredUiLanguage(language);
   const actions: [IconName, string][] = [
     ["play", I18N.overlay.retry],

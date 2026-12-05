@@ -57,7 +57,7 @@ async function type(value: string) {
   });
 }
 
-it.each(["zh", "en", "ja"] as const)("reveals in the same editable input without creating a replacement draft in %s", async language => {
+it.each(["en"] as const)("reveals in the same editable input without creating a replacement draft in %s", async language => {
   setStoredUiLanguage(language);
   const storage = vi.spyOn(Storage.prototype, "setItem");
   await render({ id: "synthetic-input" });

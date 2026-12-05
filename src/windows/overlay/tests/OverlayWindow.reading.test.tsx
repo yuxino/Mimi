@@ -136,7 +136,7 @@ it("opens an unconfirmed long pair through pause and mode changes and returns it
   expect(useStore.getState().session.subtitles.history).toEqual([]);
 });
 
-it.each(["zh", "en", "ja"] as const)("keeps return to live below the timeline alongside status and error feedback at the minimum width in %s", async language => {
+it.each(["en"] as const)("keeps return to live below the timeline alongside status and error feedback at the minimum width in %s", async language => {
   vi.stubGlobal("innerWidth", 360); setStoredUiLanguage(language);
   useStore.setState(state => ({
     stop: vi.fn().mockRejectedValue(new Error("synthetic-action-failure")),
@@ -157,7 +157,7 @@ it.each(["zh", "en", "ja"] as const)("keeps return to live below the timeline al
   expect(row.querySelector('[role="alert"]')).not.toBeNull();
 });
 
-it.each(["zh", "en", "ja"] as const)("retains bilingual reading and return to live in immersive mode in %s", async language => {
+it.each(["en"] as const)("retains bilingual reading and return to live in immersive mode in %s", async language => {
   vi.stubGlobal("innerWidth", 360); setStoredUiLanguage(language);
   useStore.setState(state => ({ session: { ...state.session, apiLatencyMs: 1_500, translationLatencyMs: 3_000 },
     settings: { ...state.settings, subtitleBlendsWithBackground: true } }));

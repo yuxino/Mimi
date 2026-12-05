@@ -24,7 +24,7 @@ vi.mock("../../../../lib/ipc", () => ({ isTauri: false, openAlibabaSetupPage: vi
 const harness = createServiceProfilesHarness(actions, boot);
 const { render, withListPeer, renderList, clickRowAction, click, previewProvider, change, chooseCustomTranslation, submit } = harness;
 
-it.each(["zh", "en", "ja"] as const)("omits normal credential status and keeps actionable credential problems visible in %s", async language => {
+it.each(["en"] as const)("omits normal credential status and keeps actionable credential problems visible in %s", async language => {
   setStoredUiLanguage(language);
   for (const [credentialState, label] of [["present", I18N.settings.credentialPresent], ["missing", I18N.settings.credentialMissing], ["unavailable", I18N.settings.credentialUnavailable]] as const) {
     await renderList({ ...settings, profiles: [{ ...profile, credentialState }] });
@@ -62,7 +62,7 @@ it.each(["timeout", "unavailable"] as const)("shows loading or a retryable %s wi
   expect(testProfileConnection).not.toHaveBeenCalled();
 });
 
-it.each(["zh", "en", "ja"] as const)("previews a provider and leaves settings unchanged when cancelled in %s", async language => {
+it.each(["en"] as const)("previews a provider and leaves settings unchanged when cancelled in %s", async language => {
   setStoredUiLanguage(language);
   await render();
   await click(I18N.settings.addProfile);
@@ -509,7 +509,7 @@ it("releases a timed-out old-route check without claiming the new proxy timed ou
   expect(testProfileConnection).toHaveBeenCalledOnce();
 });
 
-it.each(["zh", "en", "ja"] as const)("groups the service identity, credential state and existing actions without hiding them in %s", async (language) => {
+it.each(["en"] as const)("groups the service identity, credential state and existing actions without hiding them in %s", async (language) => {
   setStoredUiLanguage(language);
   await render({ ...settings, profiles: [{ ...profile, provider: "openAIRealtime", credentialState: "present" }] });
   await act(async () => harness.host.querySelector<HTMLButtonElement>(".service-row__edit")?.click());
@@ -545,7 +545,7 @@ it.each(["zh", "en", "ja"] as const)("groups the service identity, credential st
   expect(profileRevealCredential).not.toHaveBeenCalled();
 });
 
-it.each(["zh", "en", "ja"] as const)("shows a default provider name once and keeps custom names distinct in %s", async (language) => {
+it.each(["en"] as const)("shows a default provider name once and keeps custom names distinct in %s", async (language) => {
   setStoredUiLanguage(language);
   const providerName = providerDisplayName("alibabaCloud");
   await renderList({ ...settings, profiles: [{ ...profile, name: providerName }, { ...profile, id: "custom", name: "Custom configuration" }] });

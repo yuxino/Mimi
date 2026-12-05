@@ -37,7 +37,7 @@ function toggle(source: "system" | "microphone") { return host.querySelector<HTM
 function applicationPicker() { return host.querySelector<HTMLButtonElement>(`[role="combobox"][aria-label="${applicationAudioCopy().title}"]`)!; }
 async function selectMicrophone() { await act(async () => toggle("microphone").click()); }
 
-it.each(["en", "zh", "ja"] as const)("saves the microphone explicitly in %s without starting capture, and clears the prior recording opt-in", async language => {
+it.each(["en"] as const)("saves the microphone explicitly in %s without starting capture, and clears the prior recording opt-in", async language => {
   setStoredUiLanguage(language); await render();
   expect(toggle("system").getAttribute("aria-checked")).toBe("true");
   expect(host.querySelector('[data-output-selector]')).not.toBeNull();

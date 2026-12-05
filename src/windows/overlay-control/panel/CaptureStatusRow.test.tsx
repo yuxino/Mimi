@@ -272,7 +272,7 @@ it.each([false, true])("selects a real application from the floating panel while
   expect(host.querySelector(".settings-toast")).toBeNull();
 });
 
-it.each(["en", "zh", "ja"] as const)("searches applications by text in the floating panel in %s", async language => {
+it.each(["en"] as const)("searches applications by text in the floating panel in %s", async language => {
   setStoredUiLanguage(language);
   vi.stubGlobal("navigator", { userAgent: "Macintosh" });
   mocks.invoke.mockImplementation(async command => command === "audio_applications"

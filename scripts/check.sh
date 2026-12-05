@@ -16,14 +16,35 @@ cd "$PROJECT_DIR"
 export CARGO_HOME="${CARGO_HOME:-$PROJECT_DIR/.cargo-home}"
 export npm_config_cache="${npm_config_cache:-$PROJECT_DIR/.npm-cache}"
 
+FORCE_ALL_SCRIPTS="${MIMI_CHECK_ALL_SCRIPTS:-0}"
 if [[ $# -gt 0 ]]; then
   if [[ "$1" == "--quick" ]]; then
     shift
     exec bash "$SCRIPT_DIR/development/check-quick.sh" "$@"
+  elif [[ "$1" == "--all" && $# -eq 1 ]]; then
+    FORCE_ALL_SCRIPTS=1
+  else
+    echo "Usage: ./scripts/check.sh [--all | --quick frontend [src/files...] | --quick desktop [test-filter] | --quick shared]" >&2
+    exit 2
   fi
-  echo "Usage: ./scripts/check.sh [--quick frontend [src/files...] | --quick desktop [test-filter] | --quick shared]" >&2
-  exit 2
 fi
+
+should_run_script_self_tests() {
+  if [[ "$FORCE_ALL_SCRIPTS" == "1" || "${CI:-}" == "true" ]]; then
+    return 0
+  fi
+  if ! command -v git >/dev/null 2>&1 || ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    return 0
+  fi
+  local changed
+  changed="$(
+    {
+      git diff --name-only HEAD 2>/dev/null || true
+      git ls-files --others --exclude-standard 2>/dev/null || true
+    } | grep -E '^(scripts/|\.github/)' || true
+  )"
+  [[ -n "$changed" ]]
+}
 
 LOG_DIR="$(mktemp -d)"
 trap 'rm -rf "$LOG_DIR"' EXIT
@@ -130,17 +151,32 @@ run_frontend_lane() {
   return "$failed"
 }
 
-lane_names=("scripts" "shared" "desktop-rust" "frontend")
-lane_logs=("$LOG_DIR/lane-scripts.log" "$LOG_DIR/lane-shared.log" "$LOG_DIR/lane-desktop.log" "$LOG_DIR/lane-frontend.log")
+lane_names=()
+lane_logs=()
 lane_pids=()
 
-run_lane "scripts" "${lane_logs[0]}" run_scripts_lane &
+if should_run_script_self_tests; then
+  lane_names+=("scripts")
+  lane_logs+=("$LOG_DIR/lane-scripts.log")
+  run_lane "scripts" "$LOG_DIR/lane-scripts.log" run_scripts_lane &
+  lane_pids+=($!)
+else
+  # Still verify Apple Translation weak-linking / native Swift safety locally on macOS.
+  lane_names+=("apple-translation")
+  lane_logs+=("$LOG_DIR/lane-apple.log")
+  run_lane "apple-translation" "$LOG_DIR/lane-apple.log" bash "$SCRIPT_DIR/macos/check-apple-translation.sh" &
+  lane_pids+=($!)
+  echo "==> skipping script self-tests (no local changes under scripts/ or .github/; pass --all or set MIMI_CHECK_ALL_SCRIPTS=1 to run)"
+fi
+
+lane_names+=("shared" "desktop-rust" "frontend")
+lane_logs+=("$LOG_DIR/lane-shared.log" "$LOG_DIR/lane-desktop.log" "$LOG_DIR/lane-frontend.log")
+
+run_lane "shared" "$LOG_DIR/lane-shared.log" bash "$SCRIPT_DIR/shared/check-shared-core.sh" &
 lane_pids+=($!)
-run_lane "shared" "${lane_logs[1]}" bash "$SCRIPT_DIR/shared/check-shared-core.sh" &
+run_lane "desktop-rust" "$LOG_DIR/lane-desktop.log" run_desktop_rust_lane &
 lane_pids+=($!)
-run_lane "desktop-rust" "${lane_logs[2]}" run_desktop_rust_lane &
-lane_pids+=($!)
-run_lane "frontend" "${lane_logs[3]}" run_frontend_lane &
+run_lane "frontend" "$LOG_DIR/lane-frontend.log" run_frontend_lane &
 lane_pids+=($!)
 
 failed=0

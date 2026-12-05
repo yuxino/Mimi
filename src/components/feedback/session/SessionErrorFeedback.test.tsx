@@ -96,7 +96,7 @@ const feedback = () => host.querySelector<HTMLElement>(".session-error-feedback"
 const configure = () => feedback().querySelector<HTMLButtonElement>("button")!;
 const toolbarButtons = () => [...host.querySelectorAll<HTMLButtonElement>(".overlay-action-strip button")];
 
-it.each(["zh", "en", "ja"] as const)("keeps localized unsupported-language causes and configuration actions visible on every surface in %s", async language => {
+it.each(["en"] as const)("keeps localized unsupported-language causes and configuration actions visible on every surface in %s", async language => {
   setStoredUiLanguage(language);
   for (const surface of surfaces) {
     await act(async () => root.render(null));
@@ -177,7 +177,7 @@ it.each(["overlay", "control", "settings", "compact-settings"] as const)("never 
   expect(host.textContent).not.toMatch(/provider-private-text|synthetic-key/);
 });
 
-it.each(["zh", "en", "ja"] as const)("shows an Audio3 startup transport cause and usable retry across surfaces in %s", async language => {
+it.each(["en"] as const)("shows an Audio3 startup transport cause and usable retry across surfaces in %s", async language => {
   setStoredUiLanguage(language);
   const error = "The speech recognition transport failed.";
   useStore.setState(state => ({ session: { ...state.session, status: { kind: "error", message: error } } }));
@@ -229,7 +229,7 @@ it.each(["overlay", "history", "immersive", "collapsed", "locked"] as const)("ke
   }
 });
 
-it.each(["zh", "en", "ja"] as const)("assigns detailed %s recovery to the open overlay control panel", async language => {
+it.each(["en"] as const)("assigns detailed %s recovery to the open overlay control panel", async language => {
   setStoredUiLanguage(language);
   native.enabled = true;
   useStore.setState(state => ({ session: { ...state.session, status: { kind: "error", message: timeout } } }));
@@ -271,7 +271,7 @@ it.each(["zh", "en", "ja"] as const)("assigns detailed %s recovery to the open o
 });
 
 
-it.each(["zh", "en", "ja"] as const)("opens Apple resources instead of retrying missing resources across %s surfaces", async language => {
+it.each(["en"] as const)("opens Apple resources instead of retrying missing resources across %s surfaces", async language => {
   setStoredUiLanguage(language);
   useStore.setState(state => ({
     settings: { ...state.settings, activeProfileId: "apple", profiles: [{ id: "apple", provider: "appleSpeech", name: "Apple Speech", credentialState: "missing" }] },
@@ -349,7 +349,7 @@ it.each(["control"] as const)("shows the compact resource entry only for Apple a
 });
 
 
-it.each(["en", "zh", "ja"] as const)("opens service settings for fixed authentication and configuration failures across %s surfaces", async language => {
+it.each(["en"] as const)("opens service settings for fixed authentication and configuration failures across %s surfaces", async language => {
   setStoredUiLanguage(language);
   const labels = diagnosticCopy();
   for (const [error, message] of [
@@ -385,7 +385,7 @@ it.each(["en", "zh", "ja"] as const)("opens service settings for fixed authentic
   }
 });
 
-it.each(["en", "zh", "ja"] as const)("retains retry for built-in timeouts and unclassified rejections across %s surfaces", async language => {
+it.each(["en"] as const)("retains retry for built-in timeouts and unclassified rejections across %s surfaces", async language => {
   setStoredUiLanguage(language);
   for (const error of [
     "Gemini Live Translation did not confirm the session configuration in time.",

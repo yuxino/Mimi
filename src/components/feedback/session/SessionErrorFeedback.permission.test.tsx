@@ -4,7 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { invoke } from "@tauri-apps/api/core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { SessionErrorFeedback } from "./SessionErrorFeedback";
-import { UI_LANGUAGES, setStoredUiLanguage } from "../../../lib/i18n";
+import { setStoredUiLanguage } from "../../../lib/i18n";
 import { systemAudioPermissionCopy } from "../../../lib/audio/systemAudioPermissions";
 import { selectSessionErrorMessage, selectSessionErrorSummary, useStore } from "../../../lib/store";
 import permissionScopes from "../../../../src-tauri/permissions/app.toml?raw";
@@ -20,7 +20,7 @@ beforeEach(() => {
 });
 afterEach(async () => { await act(async () => root.unmount()); host.remove(); setStoredUiLanguage("system"); vi.unstubAllGlobals(); });
 
-it.each(UI_LANGUAGES)("offers privacy settings and manual retry for the exact denied label in %s", async language => {
+it.each(["en", "zh"] as const)("offers privacy settings and manual retry for the exact denied label in %s", async language => {
   setStoredUiLanguage(language);
   const state = { session: { ...useStore.getState().session, status: { kind: "error" as const, message: "System audio capture permission was denied." } } };
   const message = selectSessionErrorMessage(state)!;

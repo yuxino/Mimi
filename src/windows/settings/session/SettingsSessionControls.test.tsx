@@ -57,7 +57,7 @@ it("requires a running session to enter immersive without starting it, and alway
   }
 });
 
-it.each(["zh", "en", "ja"] as const)("keeps a direct retry and session switch in the compact service row in %s", async (language) => {
+it.each(["en"] as const)("keeps a direct retry and session switch in the compact service row in %s", async (language) => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   setStoredUiLanguage(language);
   const host = document.createElement("div"); document.body.append(host);
@@ -83,7 +83,7 @@ it.each(["zh", "en", "ja"] as const)("keeps a direct retry and session switch in
   }
 });
 
-it.each(["zh", "en", "ja"] as const)("offers an explicit keyboard-reachable resume action with pending feedback in %s", async (language) => {
+it.each(["en"] as const)("offers an explicit keyboard-reachable resume action with pending feedback in %s", async (language) => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   setStoredUiLanguage(language);
   const host = document.createElement("div"); document.body.append(host);

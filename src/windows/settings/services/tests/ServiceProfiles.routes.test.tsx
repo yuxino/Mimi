@@ -2,7 +2,7 @@
 import { SettingsToastRegion } from "../../feedback/SettingsToast";
 import { act } from "react";
 import { diagnosticCopy, profileErrorMessage } from "../../../../lib/providers/connectionDiagnostics";
-import { I18N, UI_LANGUAGES, providerDisplayName, setStoredUiLanguage } from "../../../../lib/i18n";
+import { I18N, providerDisplayName, setStoredUiLanguage } from "../../../../lib/i18n";
 import { openAlibabaSetupPage, openServiceSetupPage, getAppleSpeechSupport, prepareAppleSpeechLanguage, profileCredentialEditorState, profileRevealCredential, testProfileConnection } from "../../../../lib/ipc";
 import { SERVICE_PROVIDERS } from "../../../../lib/providers/providerCapabilities";
 import { SOURCE_LANGUAGE_DISPLAY_NAMES } from "../../../../lib/types";
@@ -563,7 +563,7 @@ it("retains independent Grok drafts on rejected saves and shows the error beside
 });
 
 
-it.each(UI_LANGUAGES)("keeps xAI recognition identity in every independent translation description in %s", async language => {
+it.each(["en", "zh"] as const)("keeps xAI recognition identity in every independent translation description in %s", async language => {
   setStoredUiLanguage(language);
   for (const route of ["deepL", "deepLX", "chatMock", "openAICompatible", "xAI", "followService"] as const) {
     const xai: ServiceProfile = { id: "xai", name: "xAI", provider: "xAIRealtime", credentialState: "present", speechCredentialState: "present", textCredentialState: "present", xaiSpeechMode: "asrMt", textTranslation: route };

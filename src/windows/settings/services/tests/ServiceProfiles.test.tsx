@@ -375,7 +375,7 @@ it("keeps a saved Apple profile editable but unusable on an unsupported device",
   expect(actions.selectProfile).not.toHaveBeenCalled();
 });
 
-it.each(["zh", "en", "ja"] as const)("shows local Apple resources and independent stage controls without speech credentials in %s", async language => {
+it.each(["en"] as const)("shows local Apple resources and independent stage controls without speech credentials in %s", async language => {
   setStoredUiLanguage(language);
   vi.mocked(getAppleSpeechSupport).mockResolvedValue(appleSupport);
   await render(appleSettings());

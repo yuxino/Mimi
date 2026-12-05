@@ -16,6 +16,7 @@
     "preview": "vite preview --config config/vite.config.ts",
     "lint": "eslint --config config/eslint.config.js . --cache --cache-strategy content --cache-location node_modules/.cache/eslint",
     "test": "vitest --config config/vite.config.ts run",
+    "test:changed": "vitest --config config/vite.config.ts run --changed",
     "test:watch": "vitest --config config/vite.config.ts",
     "tauri": "tauri",
     "tauri:dev": "tauri dev --config src-tauri/config/development.json",

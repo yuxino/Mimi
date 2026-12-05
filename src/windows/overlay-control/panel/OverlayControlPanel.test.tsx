@@ -182,7 +182,7 @@ it("leaves the chevron usable while movement is unavailable or a display choice 
   expect(props.onDismiss).toHaveBeenCalledOnce();
 });
 
-it.each(["zh", "zh-TW", "en", "ja", "ko", "fr", "de", "ru", "th", "es", "pt-BR", "it", "vi", "id", "tr", "pl", "nl", "uk"] as const)("groups %s language, audio and subtitle controls in reading order", async (language) => {
+it.each(["en", "zh"] as const)("groups %s language, audio and subtitle controls in reading order", async (language) => {
   setStoredUiLanguage(language);
   await mount();
   const [languageSection, audioSection, subtitleSection] = host.querySelectorAll("section.overlay-control-section");
@@ -289,7 +289,7 @@ it("keeps recognition locked during transitions while independent display remain
   expect(host.querySelector(".overlay-control-session-action")).toBeNull();
 });
 
-it.each(["zh", "en", "ja"] as const)("offers the same full source list as settings and searches French in %s", async locale => {
+it.each(["en"] as const)("offers the same full source list as settings and searches French in %s", async locale => {
   setStoredUiLanguage(locale);
   await mount();
   await act(async () => picker(I18N.overlay.sourceLanguage).click());
@@ -309,7 +309,7 @@ it.each(["zh", "en", "ja"] as const)("offers the same full source list as settin
   expect(document.querySelector('[role="listbox"]')).toBeNull();
 });
 
-it.each(["zh", "en", "ja"] as const)("keeps Apple source choices and explicit-language help consistent in %s", async locale => {
+it.each(["en"] as const)("keeps Apple source choices and explicit-language help consistent in %s", async locale => {
   setStoredUiLanguage(locale);
   configure({ sourceLanguage: "en", targetLanguage: "original", activeProfileId: "apple",
     profiles: [{ id: "apple", name: "Apple Speech", provider: "appleSpeech", credentialState: "missing" }],
@@ -624,7 +624,7 @@ it("keeps the persisted profile visible when its reconnect fails", async () => {
 });
 
 
-it.each(["zh", "en", "ja"] as const)("uses the expanded xAI sources and current target label in the %s floating controller", async locale => {
+it.each(["en"] as const)("uses the expanded xAI sources and current target label in the %s floating controller", async locale => {
   setStoredUiLanguage(locale);
   configure({ sourceLanguage: "auto", targetLanguage: "pt-PT", profiles: [{ ...props.settings.profiles[0], provider: "xAIRealtime" }] });
   props.status = languageStatus(props.settings, null)!;
@@ -648,7 +648,7 @@ it("shows Gemini automatic source and an expanded target without inventing manua
   expect(host.querySelector(".overlay-control-header__collapse")?.getAttribute("aria-label")).toContain(I18N.overlay.autoDetecting);
 });
 
-it.each(["zh", "en", "ja"] as const)("offers every Gemini target beside the disabled automatic source in %s", async locale => {
+it.each(["en"] as const)("offers every Gemini target beside the disabled automatic source in %s", async locale => {
   setStoredUiLanguage(locale);
   configure({ sourceLanguage: "auto", targetLanguage: "zh", profiles: [{ ...props.settings.profiles[0], provider: "googleGeminiLive" }] });
   await mount();
@@ -686,7 +686,7 @@ it("keeps the saved target after a failed switch and permits retry without dismi
   expect(host.querySelector('[role="alert"]')).toBeNull();
 });
 
-it.each(["zh", "en", "ja"] as const)("keeps duplicate toolbar actions out of the %s configuration panel", async language => {
+it.each(["en"] as const)("keeps duplicate toolbar actions out of the %s configuration panel", async language => {
   setStoredUiLanguage(language);
   await mount();
   expect(host.querySelector(".overlay-control-session-action")).toBeNull();

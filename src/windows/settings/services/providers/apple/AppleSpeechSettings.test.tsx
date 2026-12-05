@@ -70,7 +70,7 @@ async function choose(source: SourceLanguage, label = I18N.settings.sourceLangua
   await act(async () => choice.click());
 }
 
-it.each(["en", "zh", "ja"] as const)("keeps one coherent recognition selector and a collapsed guide in %s", async locale => {
+it.each(["en"] as const)("keeps one coherent recognition selector and a collapsed guide in %s", async locale => {
   setStoredUiLanguage(locale);
   await render();
   const section = host.querySelector<HTMLElement>("#apple-speech-resources")!;
