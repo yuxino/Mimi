@@ -54,7 +54,38 @@ if [[ "$failed" -ne 0 ]]; then
   exit 1
 fi
 
-for manifest in shared/mimi-core/Cargo.toml shared/mimi-runtime/Cargo.toml shared/mimi-android-jni/Cargo.toml scripts/updates/updater-signature-verifier/Cargo.toml; do
+manifests=(
+  shared/mimi-core/Cargo.toml
+  shared/mimi-runtime/Cargo.toml
+  shared/mimi-android-jni/Cargo.toml
+  scripts/updates/updater-signature-verifier/Cargo.toml
+)
+for manifest in "${manifests[@]}"; do
   cargo clippy --locked --manifest-path "$manifest" --all-targets -- -D warnings
-  cargo test --locked --manifest-path "$manifest"
+  cargo test --locked --manifest-path "$manifest" --no-run
 done
+
+test_pids=()
+test_names=()
+test_logs=()
+for i in "${!manifests[@]}"; do
+  manifest="${manifests[$i]}"
+  log="$tmp_dir/test-$i.log"
+  test_names+=("$manifest")
+  test_logs+=("$log")
+  cargo test --locked --manifest-path "$manifest" >"$log" 2>&1 &
+  test_pids+=($!)
+done
+
+for i in "${!test_pids[@]}"; do
+  if ! wait "${test_pids[$i]}"; then
+    echo "FAILED shared tests: ${test_names[$i]}" >&2
+    cat "${test_logs[$i]}" >&2
+    failed=1
+  else
+    cat "${test_logs[$i]}"
+  fi
+done
+if [[ "$failed" -ne 0 ]]; then
+  exit 1
+fi

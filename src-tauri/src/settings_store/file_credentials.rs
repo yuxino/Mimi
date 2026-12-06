@@ -347,7 +347,7 @@ impl FileCredentialStore {
             .map_err(|_| SecretStoreError::Unavailable)?;
         private_file(file.path()).map_err(|_| SecretStoreError::Unavailable)?;
         file.write_all(b"1\n")
-            .and_then(|_| file.as_file().sync_all())
+            .and_then(|_| super::persistence::sync_file(file.as_file()))
             .map_err(|_| SecretStoreError::Unavailable)?;
         super::persistence::replace_file(file.path(), &self.complete_path)
             .map_err(|_| SecretStoreError::Unavailable)?;
@@ -372,7 +372,7 @@ impl FileCredentialStore {
             .map_err(|_| SecretStoreError::Unavailable)?;
         private_file(file.path()).map_err(|_| SecretStoreError::Unavailable)?;
         file.write_all(&bytes)
-            .and_then(|_| file.as_file().sync_all())
+            .and_then(|_| super::persistence::sync_file(file.as_file()))
             .map_err(|_| SecretStoreError::Unavailable)?;
         super::persistence::replace_file(file.path(), &self.path)
             .map_err(|_| SecretStoreError::Unavailable)?;

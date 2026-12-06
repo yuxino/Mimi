@@ -1,7 +1,7 @@
 //! Atomic non-secret JSON file replacement and unchanged-file checks.
 
 use super::PROFILE_CATALOG_FILE;
-#[cfg(unix)]
+#[cfg(all(unix, not(test)))]
 use std::fs::File;
 use std::fs::OpenOptions;
 use std::io::{ErrorKind, Read, Write};
@@ -43,7 +43,7 @@ pub(super) fn atomic_write(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
             .write(true)
             .open(&temporary)?;
         file.write_all(bytes)?;
-        file.sync_all()?;
+        sync_file(&file)?;
         replace_file(&temporary, path)?;
         sync_directory(parent);
         Ok(())
@@ -98,12 +98,25 @@ pub(super) fn replace_file(source: &Path, destination: &Path) -> std::io::Result
     std::fs::rename(source, destination)
 }
 
-#[cfg(unix)]
+#[cfg(not(test))]
+pub(super) fn sync_file(file: &std::fs::File) -> std::io::Result<()> {
+    file.sync_all()
+}
+
+// Unit tests exercise atomic write/rename/read-back semantics in ephemeral temp
+// directories; skipping hardware-level fsync (APFS F_FULLFSYNC) removes seconds
+// of disk barrier contention without changing production durability.
+#[cfg(test)]
+pub(super) fn sync_file(_file: &std::fs::File) -> std::io::Result<()> {
+    Ok(())
+}
+
+#[cfg(all(unix, not(test)))]
 pub(super) fn sync_directory(path: &Path) {
     if let Ok(directory) = File::open(path) {
         let _ = directory.sync_all();
     }
 }
 
-#[cfg(not(unix))]
+#[cfg(any(not(unix), test))]
 pub(super) fn sync_directory(_path: &Path) {}

@@ -16,6 +16,15 @@ cd "$PROJECT_DIR"
 export CARGO_HOME="${CARGO_HOME:-$PROJECT_DIR/.cargo-home}"
 export npm_config_cache="${npm_config_cache:-$PROJECT_DIR/.npm-cache}"
 
+# Bound per-lane concurrency when all four lanes run in parallel so cold Rust
+# builds do not starve Vitest workers past their 5s per-test timeout.
+detect_cpu_count() {
+  sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 4
+}
+CPU_COUNT="$(detect_cpu_count)"
+LANE_CARGO_JOBS="${CARGO_BUILD_JOBS:-$(( CPU_COUNT > 2 ? (CPU_COUNT + 1) / 2 : 1 ))}"
+LANE_VITEST_WORKERS="${MIMI_VITEST_WORKERS:-$(( CPU_COUNT > 4 ? (CPU_COUNT + 1) / 2 : CPU_COUNT ))}"
+
 FORCE_ALL_SCRIPTS="${MIMI_CHECK_ALL_SCRIPTS:-0}"
 if [[ $# -gt 0 ]]; then
   if [[ "$1" == "--quick" ]]; then
@@ -136,7 +145,7 @@ run_frontend_lane() {
   local build_log="$LOG_DIR/fe-build.log"
   (npm run lint) >"$lint_log" 2>&1 &
   local lint_pid=$!
-  (npm run test) >"$test_log" 2>&1 &
+  (npm run test -- --maxWorkers="$LANE_VITEST_WORKERS") >"$test_log" 2>&1 &
   local test_pid=$!
   (
     npm run build
@@ -172,9 +181,9 @@ fi
 lane_names+=("shared" "desktop-rust" "frontend")
 lane_logs+=("$LOG_DIR/lane-shared.log" "$LOG_DIR/lane-desktop.log" "$LOG_DIR/lane-frontend.log")
 
-run_lane "shared" "$LOG_DIR/lane-shared.log" bash "$SCRIPT_DIR/shared/check-shared-core.sh" &
+(export CARGO_BUILD_JOBS="$LANE_CARGO_JOBS"; run_lane "shared" "$LOG_DIR/lane-shared.log" bash "$SCRIPT_DIR/shared/check-shared-core.sh") &
 lane_pids+=($!)
-run_lane "desktop-rust" "$LOG_DIR/lane-desktop.log" run_desktop_rust_lane &
+(export CARGO_BUILD_JOBS="$LANE_CARGO_JOBS"; run_lane "desktop-rust" "$LOG_DIR/lane-desktop.log" run_desktop_rust_lane) &
 lane_pids+=($!)
 run_lane "frontend" "$LOG_DIR/lane-frontend.log" run_frontend_lane &
 lane_pids+=($!)

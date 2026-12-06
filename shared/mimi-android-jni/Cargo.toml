@@ -23,6 +23,11 @@ base64 = "0.23"
 [profile.dev]
 debug = "line-tables-only"
 
+# Keep third-party JSON profile aligned with mimi-core and mimi-runtime so
+# shared/target caches are reused without recompiling across crates.
+[profile.dev.package.serde_json]
+opt-level = 2
+
 [profile.release]
 codegen-units = 1
 lto = true
