@@ -123,11 +123,51 @@ jobs:
       - name: Release unit tests, lint and shared-core APK verification
         working-directory: android
         run: ./gradlew --no-daemon testReleaseUnitTest lintRelease verifySharedCoreReleaseApk
-      - name: Verify signing and rejection checks with a disposable test key
+      - name: Upload unsigned release for signing
         if: ${{ github.ref_type == 'tag' || inputs.packages == true }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: mimi-android-unsigned-release
+          path: android/app/build/outputs/apk/release/app-release-unsigned.apk
+          if-no-files-found: error
+      - name: Upload matching release mapping
+        if: ${{ github.ref_type == 'tag' || inputs.packages == true }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: mimi-android-release-mapping
+          path: android/app/build/outputs/mapping/release/mapping.txt
+          if-no-files-found: error
+
+  android-signing-check:
+    if: ${{ github.ref_type == 'tag' || inputs.packages == true }}
+    needs: [android-debug, android-release]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Android build-tools for signing checks
         run: |
-          # Build debug APK only when verifying that signing rejects debuggable APKs.
-          (cd android && ./gradlew --no-daemon assembleDebug)
+          "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" "build-tools;36.0.0"
+      - name: Download built debug APK
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: mimi-android-debug
+          path: android/app/build/outputs/apk/debug
+      - name: Download built unsigned release APK
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: mimi-android-unsigned-release
+          path: android/app/build/outputs/apk/release
+      - name: Download release mapping
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: mimi-android-release-mapping
+          path: android/app/build/outputs/mapping/release
+      - name: Verify signing and rejection checks with a disposable test key
+        run: |
           # This key is only a CI test fixture, never a release identity.
           signing_dir="$(mktemp -d)"
           trap 'rm -rf "$signing_dir" android/release' EXIT
@@ -151,34 +191,24 @@ jobs:
             echo '::error::Signing accepted a different certificate.'
             exit 1
           fi
-      - name: Upload unsigned release for signing
-        if: ${{ github.ref_type == 'tag' || inputs.packages == true }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: mimi-android-unsigned-release
-          path: android/app/build/outputs/apk/release/app-release-unsigned.apk
-          if-no-files-found: error
-      - name: Upload matching release mapping
-        if: ${{ github.ref_type == 'tag' || inputs.packages == true }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: mimi-android-release-mapping
-          path: android/app/build/outputs/mapping/release/mapping.txt
-          if-no-files-found: error
 
   check:
     if: ${{ always() }}
-    needs: [shared-core, android-debug, android-release]
+    needs: [shared-core, android-debug, android-release, android-signing-check]
     runs-on: ubuntu-latest
     steps:
       - name: Require all Android checks to succeed
         env:
           RESULTS: ${{ toJSON(needs) }}
+          REQUIRE_SIGNING: ${{ github.ref_type == 'tag' || inputs.packages == true }}
         run: |
           python3 - <<'PY'
           import json, os
           results = json.loads(os.environ["RESULTS"])
-          failed = [name for name, job in results.items() if job["result"] != "success"]
+          required = ["shared-core", "android-debug", "android-release"]
+          if os.environ.get("REQUIRE_SIGNING") == "true":
+              required.append("android-signing-check")
+          failed = [name for name in required if results[name]["result"] != "success"]
           if failed:
               raise SystemExit("Android checks did not pass: " + ", ".join(failed))
           PY
