@@ -166,6 +166,7 @@ try {
   // debugging TCP listener. The documentation renderer uses the same fd3/fd4.
   browser = spawn(executable, ["--remote-debugging-pipe",
     `--user-data-dir=${temporary}`, "--disable-background-networking", "--disable-component-update", "--disable-sync",
+    "--disable-background-timer-throttling", "--disable-renderer-backgrounding", "--disable-backgrounding-occluded-windows",
     "--disable-gpu", "--disable-dev-shm-usage", "--disable-extensions", "--disable-features=Translate,MediaRouter",
     "--no-first-run", "--no-default-browser-check", "--password-store=basic", "--use-mock-keychain", "about:blank"],
   { env: browserEnv, stdio: ["ignore", "ignore", "pipe", "pipe", "pipe"] });
@@ -180,26 +181,39 @@ try {
   devtools = new DevTools(browser, diagnostic);
   const version = await devtools.command("Browser.getVersion", {}, undefined, Math.max(1, 15000 - (Date.now() - started)));
   console.log(JSON.stringify({ stage: "chromium-ready", transport: "pipe", browser: version.product, elapsedMs: Date.now() - started }));
-  const { targetId } = await devtools.command("Target.createTarget", { url: "about:blank" });
-  const { sessionId } = await devtools.command("Target.attachToTarget", { targetId, flatten: true });
-  const page = captionPage(devtools, sessionId);
   const errors = [];
+  const sessionHandlers = new Map();
   devtools.onEvent = message => {
-    if (message.sessionId !== sessionId) return;
-    if (message.method === "Runtime.exceptionThrown") errors.push(message.params.exceptionDetails.text);
-    if (message.method === "Fetch.requestPaused") {
-      const { requestId, request } = message.params;
-      const local = request.url.startsWith(baseUrl + "/") || request.url.startsWith("data:");
-      if (!local) errors.push("Non-fixture network request blocked");
-      void page.cdp(local ? "Fetch.continueRequest" : "Fetch.failRequest", local ? { requestId } : { requestId, errorReason: "BlockedByClient" })
-        .catch(error => errors.push(error.message));
-    }
+    const handler = sessionHandlers.get(message.sessionId);
+    if (handler) handler(message);
   };
-  await page.cdp("Page.enable");
-  await page.cdp("Runtime.enable");
-  await page.cdp("Fetch.enable", { patterns: [{ urlPattern: "*" }] });
-  await page.cdp("Emulation.setDeviceMetricsOverride", { width: 1000, height: 700, deviceScaleFactor: 1, mobile: false });
-  const pointer = await page.evaluate(() => ({
+  async function openCaptionPage() {
+    const { targetId } = await devtools.command("Target.createTarget", { url: "about:blank", newWindow: true });
+    const { sessionId } = await devtools.command("Target.attachToTarget", { targetId, flatten: true });
+    const page = captionPage(devtools, sessionId);
+    sessionHandlers.set(sessionId, message => {
+      if (message.method === "Runtime.exceptionThrown") errors.push(message.params.exceptionDetails.text);
+      if (message.method === "Fetch.requestPaused") {
+        const { requestId, request } = message.params;
+        const local = request.url.startsWith(baseUrl + "/") || request.url.startsWith("data:");
+        if (!local) errors.push("Non-fixture network request blocked");
+        void page.cdp(local ? "Fetch.continueRequest" : "Fetch.failRequest", local ? { requestId } : { requestId, errorReason: "BlockedByClient" })
+          .catch(error => errors.push(error.message));
+      }
+    });
+    await page.cdp("Page.enable");
+    await page.cdp("Runtime.enable");
+    await page.cdp("Fetch.enable", { patterns: [{ urlPattern: "*" }] });
+    await page.cdp("Emulation.setDeviceMetricsOverride", { width: 1000, height: 700, deviceScaleFactor: 1, mobile: false });
+    return page;
+  }
+  const [motionPage, readoutPageA, readoutPageB, modesPage] = await Promise.all([
+    openCaptionPage(),
+    openCaptionPage(),
+    openCaptionPage(),
+    openCaptionPage(),
+  ]);
+  const pointer = await motionPage.evaluate(() => ({
     hover: matchMedia("(hover: hover)").matches,
     fine: matchMedia("(pointer: fine)").matches,
   }));
@@ -207,7 +221,22 @@ try {
   assert.ok(pointer.hover && pointer.fine, "Run the desktop hover checks with a mouse-capable display (xvfb-run on Linux)");
   const script = await readFile(path.join(root, "scripts/frontend/verify-overlay-service-layout.js"), "utf8");
   const verify = new Function(`return (${script}\n);`)();
-  const result = await verify(page, { baseUrl, subtitleMotionOnly: true });
+  const allLocales = ["zh", "zh-TW", "en", "ja", "de", "fr", "ko", "th", "ru", "es", "pt-BR", "it", "vi", "id", "tr", "pl", "nl", "uk"];
+  const [result, readoutsA, readoutsB, modesAndHistory] = await Promise.all([
+    verify(motionPage, { baseUrl, subtitleMotionOnly: true }),
+    verify(readoutPageA, { baseUrl, readoutLayoutOnly: true, widths: [360, 580], languages: allLocales.slice(0, 9), themes: ["dark"] }),
+    verify(readoutPageB, { baseUrl, readoutLayoutOnly: true, widths: [360, 580], languages: allLocales.slice(9), themes: ["dark"] }),
+    (async () => {
+      const modes = await verify(modesPage, { baseUrl, subtitleModesOnly: true });
+      const history = await verify(modesPage, { baseUrl, subtitleHistoryOnly: true });
+      return { modes, history };
+    })(),
+  ]);
+  const readouts = {
+    checked: readoutsA.checked + readoutsB.checked,
+    readoutLayout: [...readoutsA.readoutLayout, ...readoutsB.readoutLayout],
+  };
+  const { modes, history } = modesAndHistory;
   assert.equal(result.checked, 4, "Expected quiet/hover × motion off/on");
   for (const hovered of [false, true]) for (const motion of [false, true]) {
     const cases = result.subtitleMotion.filter(item => item.hovered === hovered && item.motion === motion);
@@ -217,9 +246,8 @@ try {
     assert.ok(cases[0].latencyVisibility.every(state => state.ready && state.frames > 0 && state.maxShift <= 2),
       "Latency/status visibility or caption geometry was not verified");
   }
-  const readouts = await verify(page, { baseUrl, readoutLayoutOnly: true, widths: [360, 580], themes: ["dark"] });
   assert.equal(readouts.checked, 36, "Expected eighteen locales at narrow and ordinary overlay widths");
-  for (const width of [360, 580]) for (const language of ["zh", "zh-TW", "en", "ja", "de", "fr", "ko", "th", "ru", "es", "pt-BR", "it", "vi", "id", "tr", "pl", "nl", "uk"]) {
+  for (const width of [360, 580]) for (const language of allLocales) {
     const cases = readouts.readoutLayout.filter(item => item.width === width && item.language === language);
     assert.equal(cases.length, 1, "Missing or duplicate localized readout layout");
     assert.deepEqual(cases[0].exposures.map(item => item.hovered), [false, true, false], "Missing physical hover/leave sequence");
@@ -230,7 +258,6 @@ try {
         "Readout did not use the expected toolbar placement");
     }
   }
-  const modes = await verify(page, { baseUrl, subtitleModesOnly: true });
   assert.equal(modes.checked, 24, "Expected four representative routes, each switching all three modes twice");
   for (const route of ["caption-doubao", "caption-alibaba", "caption-gemini", "caption-independent"]) {
     const cases = modes.subtitleModes.filter(item => item.route === route);
@@ -238,7 +265,6 @@ try {
     assert.ok(cases.every(item => item.frames > 0 && item.pendingShift <= 2 && item.historyShift <= 2
       && item.targetLanguage === "zh" && !/openai/i.test(item.provider)), "Unverified route or caption geometry");
   }
-  const history = await verify(page, { baseUrl, subtitleHistoryOnly: true });
   assert.equal(history.checked, 1, "Expected one real scrollbar last-move/release case");
   assert.ok(history.subtitleHistory.release?.trusted && history.subtitleHistory.released.ready
     && history.subtitleHistory.appended.ready && history.subtitleHistory.newContent,

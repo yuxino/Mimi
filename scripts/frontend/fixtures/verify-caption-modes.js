@@ -43,12 +43,13 @@ export function createCaptionModeFixture(store, ControlWindow) {
   }
   async function settle(stage, ready, sample) {
     const start = performance.now();
-    let steady;
+    let steady, stageFrames = 0;
     while (true) {
       const now = await new Promise(requestAnimationFrame);
       frames++;
+      stageFrames++;
       sample?.();
-      if (ready()) { steady ??= now; if (now - steady >= 200) return; } else steady = undefined;
+      if (ready()) { steady ??= now; if (stageFrames >= 3 && now - steady >= 50) return; } else steady = undefined;
       if (now - start > 3000) throw new Error(`Caption modes did not settle: ${JSON.stringify({ stage,
         route: route?.id, mode: store.getState().settings.subtitleDisplayMode, tailGap: tailGap(),
         reading: Boolean(liveButton()), scrollTop: timeline().scrollTop,

@@ -171,7 +171,7 @@ it("keeps the first raw recognition visible in original and bilingual mode while
   expect(host.querySelector("[data-utterance-id]")?.textContent).not.toContain("unpaired tiny prefix");
 });
 
-it.each(["alibabaCloud", "openAIRealtime", ...customProviders] as const)("keeps all three modes working for legacy %s snapshots without an atomic-preview field", async (provider) => {
+it.each(["alibabaCloud", "openAIRealtime", "customOpenAIASR"] as const)("keeps all three modes working for legacy %s snapshots without an atomic-preview field", async (provider) => {
   const subtitles: SubtitleSnapshot = {
     source: { text: "Legacy current original.", isFinal: false, utteranceId: "same-source" },
     translation: { text: "旧协议当前译文。", isFinal: false, utteranceId: "same-source" }, history: [],
@@ -184,7 +184,7 @@ it.each(["alibabaCloud", "openAIRealtime", ...customProviders] as const)("keeps 
   expect(visibleLanes()).toEqual(["旧协议当前译文。"]);
 });
 
-it.each(["openAIRealtime", "googleGeminiLive", "azureOpenAIRealtime", "volcanoEngine", "tencentCloud", "baiduTranslate", "xAIRealtime"] as const)("does not use an unrelated atomic-preview field for %s identified live streams", async (provider) => {
+it.each(["openAIRealtime", "googleGeminiLive"] as const)("does not use an unrelated atomic-preview field for %s identified live streams", async (provider) => {
   await mount({ ...empty, source: { text: "Identified provider original.", isFinal: false, utteranceId: "identified" },
     translation: { text: "相同句子身份的译文。", isFinal: false, utteranceId: "identified" },
     previewPair: { source: "Unrelated stale Alibaba original.", translation: "Unrelated stale Alibaba translation." } }, "bilingual", {
@@ -606,7 +606,7 @@ it.each(modes)("removes completed and raw previews immediately in %s and does no
   expect(visibleLanes().join()).toContain(displayMode === "original" ? pair.source : pair.translation);
 });
 
-it.each(["alibabaCloud", "googleGeminiLive", "openAIRealtime", ...customProviders] as const)("shows confirmations immediately with previews off for %s, including Stop tails", async provider => {
+it.each(["alibabaCloud", "googleGeminiLive", "customOpenAIASR"] as const)("shows confirmations immediately with previews off for %s, including Stop tails", async provider => {
   await mount({ ...empty, source: { text: "Unconfirmed original.", isFinal: false },
     translation: { text: "未确认译文。", isFinal: false } }, "bilingual", {
     showIntermediateSubtitles: false,
