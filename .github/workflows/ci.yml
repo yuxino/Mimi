@@ -364,9 +364,31 @@ jobs:
 
       - run: npm ci --prefer-offline --no-audit --no-fund
 
-      - name: Caption motion geometry in Chromium
+      - name: Caption motion geometry in Chromium (4 isolated Xvfb suites in parallel)
         timeout-minutes: 3
-        run: xvfb-run -a node scripts/frontend/check-caption-motion.mjs
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp_dir="$(mktemp -d)"
+          trap 'rm -rf "$tmp_dir"' EXIT
+          pids=()
+          suites=(motion readout-a readout-b modes)
+          for s in "${suites[@]}"; do
+            (xvfb-run -a node scripts/frontend/check-caption-motion.mjs --suite="$s") >"$tmp_dir/$s.log" 2>&1 &
+            pids+=($!)
+          done
+          failed=0
+          for i in "${!suites[@]}"; do
+            s="${suites[$i]}"
+            if ! wait "${pids[$i]}"; then
+              echo "=== FAILED chromium suite: $s ===" >&2
+              cat "$tmp_dir/$s.log" >&2
+              failed=1
+            else
+              echo "==> chromium suite passed: $s"
+            fi
+          done
+          exit "$failed"
 
   # Compile macOS without producing an extra branch artifact. Tag builds below
   # verify maintainer-signed macOS assets and build Windows/Linux packages.

@@ -181,99 +181,92 @@ try {
   devtools = new DevTools(browser, diagnostic);
   const version = await devtools.command("Browser.getVersion", {}, undefined, Math.max(1, 15000 - (Date.now() - started)));
   console.log(JSON.stringify({ stage: "chromium-ready", transport: "pipe", browser: version.product, elapsedMs: Date.now() - started }));
+  const suiteArg = process.argv.find(arg => arg.startsWith("--suite="));
+  const suite = suiteArg ? suiteArg.slice("--suite=".length) : "all";
+  const validSuites = new Set(["all", "motion", "readout-a", "readout-b", "modes"]);
+  if (!validSuites.has(suite)) throw new Error(`Unknown caption motion suite: ${suite}`);
+  const { targetId } = await devtools.command("Target.createTarget", { url: "about:blank" });
+  const { sessionId } = await devtools.command("Target.attachToTarget", { targetId, flatten: true });
+  const page = captionPage(devtools, sessionId);
   const errors = [];
-  const sessionHandlers = new Map();
   devtools.onEvent = message => {
-    const handler = sessionHandlers.get(message.sessionId);
-    if (handler) handler(message);
+    if (message.sessionId !== sessionId) return;
+    if (message.method === "Runtime.exceptionThrown") errors.push(message.params.exceptionDetails.text);
+    if (message.method === "Fetch.requestPaused") {
+      const { requestId, request } = message.params;
+      const local = request.url.startsWith(baseUrl + "/") || request.url.startsWith("data:");
+      if (!local) errors.push("Non-fixture network request blocked");
+      void page.cdp(local ? "Fetch.continueRequest" : "Fetch.failRequest", local ? { requestId } : { requestId, errorReason: "BlockedByClient" })
+        .catch(error => errors.push(error.message));
+    }
   };
-  async function openCaptionPage() {
-    const { targetId } = await devtools.command("Target.createTarget", { url: "about:blank", newWindow: true });
-    const { sessionId } = await devtools.command("Target.attachToTarget", { targetId, flatten: true });
-    const page = captionPage(devtools, sessionId);
-    sessionHandlers.set(sessionId, message => {
-      if (message.method === "Runtime.exceptionThrown") errors.push(message.params.exceptionDetails.text);
-      if (message.method === "Fetch.requestPaused") {
-        const { requestId, request } = message.params;
-        const local = request.url.startsWith(baseUrl + "/") || request.url.startsWith("data:");
-        if (!local) errors.push("Non-fixture network request blocked");
-        void page.cdp(local ? "Fetch.continueRequest" : "Fetch.failRequest", local ? { requestId } : { requestId, errorReason: "BlockedByClient" })
-          .catch(error => errors.push(error.message));
-      }
-    });
-    await page.cdp("Page.enable");
-    await page.cdp("Runtime.enable");
-    await page.cdp("Fetch.enable", { patterns: [{ urlPattern: "*" }] });
-    await page.cdp("Emulation.setDeviceMetricsOverride", { width: 1000, height: 700, deviceScaleFactor: 1, mobile: false });
-    return page;
-  }
-  const [motionPage, readoutPageA, readoutPageB, modesPage] = await Promise.all([
-    openCaptionPage(),
-    openCaptionPage(),
-    openCaptionPage(),
-    openCaptionPage(),
-  ]);
-  const pointer = await motionPage.evaluate(() => ({
+  await page.cdp("Page.enable");
+  await page.cdp("Runtime.enable");
+  await page.cdp("Fetch.enable", { patterns: [{ urlPattern: "*" }] });
+  await page.cdp("Emulation.setDeviceMetricsOverride", { width: 1000, height: 700, deviceScaleFactor: 1, mobile: false });
+  const pointer = await page.evaluate(() => ({
     hover: matchMedia("(hover: hover)").matches,
     fine: matchMedia("(pointer: fine)").matches,
   }));
-  console.log(JSON.stringify({ stage: "input-capabilities", ...pointer }));
+  console.log(JSON.stringify({ stage: "input-capabilities", suite, ...pointer }));
   assert.ok(pointer.hover && pointer.fine, "Run the desktop hover checks with a mouse-capable display (xvfb-run on Linux)");
   const script = await readFile(path.join(root, "scripts/frontend/verify-overlay-service-layout.js"), "utf8");
   const verify = new Function(`return (${script}\n);`)();
   const allLocales = ["zh", "zh-TW", "en", "ja", "de", "fr", "ko", "th", "ru", "es", "pt-BR", "it", "vi", "id", "tr", "pl", "nl", "uk"];
-  const [result, readoutsA, readoutsB, modesAndHistory] = await Promise.all([
-    verify(motionPage, { baseUrl, subtitleMotionOnly: true }),
-    verify(readoutPageA, { baseUrl, readoutLayoutOnly: true, widths: [360, 580], languages: allLocales.slice(0, 9), themes: ["dark"] }),
-    verify(readoutPageB, { baseUrl, readoutLayoutOnly: true, widths: [360, 580], languages: allLocales.slice(9), themes: ["dark"] }),
-    (async () => {
-      const modes = await verify(modesPage, { baseUrl, subtitleModesOnly: true });
-      const history = await verify(modesPage, { baseUrl, subtitleHistoryOnly: true });
-      return { modes, history };
-    })(),
-  ]);
-  const readouts = {
-    checked: readoutsA.checked + readoutsB.checked,
-    readoutLayout: [...readoutsA.readoutLayout, ...readoutsB.readoutLayout],
-  };
-  const { modes, history } = modesAndHistory;
-  assert.equal(result.checked, 4, "Expected quiet/hover × motion off/on");
-  for (const hovered of [false, true]) for (const motion of [false, true]) {
-    const cases = result.subtitleMotion.filter(item => item.hovered === hovered && item.motion === motion);
-    assert.equal(cases.length, 1, "Missing or duplicate caption motion case");
-    assert.ok(cases[0].frames > 0, "Caption geometry was not sampled");
-    assert.equal(cases[0].latencyVisibility.length, 14, "Missing actual latency/status states");
-    assert.ok(cases[0].latencyVisibility.every(state => state.ready && state.frames > 0 && state.maxShift <= 2),
-      "Latency/status visibility or caption geometry was not verified");
-  }
-  assert.equal(readouts.checked, 36, "Expected eighteen locales at narrow and ordinary overlay widths");
-  for (const width of [360, 580]) for (const language of allLocales) {
-    const cases = readouts.readoutLayout.filter(item => item.width === width && item.language === language);
-    assert.equal(cases.length, 1, "Missing or duplicate localized readout layout");
-    assert.deepEqual(cases[0].exposures.map(item => item.hovered), [false, true, false], "Missing physical hover/leave sequence");
-    for (const exposure of cases[0].exposures) {
-      assert.deepEqual(exposure.states.map(state => state.pending), [true, false], "Pending/clear was not exercised");
-      assert.ok(exposure.states.every(state => state.ready && state.frames > 0 && state.maxShift <= 2), "Localized readout moved captions or was not visible");
-      if (exposure.hovered) assert.ok(exposure.states.every(state => state.placement?.placement === (width === 580 ? "beside" : "below")),
-        "Readout did not use the expected toolbar placement");
+  const output = { browser: version.product, suite };
+
+  if (suite === "all" || suite === "motion") {
+    const result = await verify(page, { baseUrl, subtitleMotionOnly: true });
+    assert.equal(result.checked, 4, "Expected quiet/hover × motion off/on");
+    for (const hovered of [false, true]) for (const motion of [false, true]) {
+      const cases = result.subtitleMotion.filter(item => item.hovered === hovered && item.motion === motion);
+      assert.equal(cases.length, 1, "Missing or duplicate caption motion case");
+      assert.ok(cases[0].frames > 0, "Caption geometry was not sampled");
+      assert.equal(cases[0].latencyVisibility.length, 14, "Missing actual latency/status states");
+      assert.ok(cases[0].latencyVisibility.every(state => state.ready && state.frames > 0 && state.maxShift <= 2),
+        "Latency/status visibility or caption geometry was not verified");
     }
+    Object.assign(output, result);
   }
-  assert.equal(modes.checked, 24, "Expected four representative routes, each switching all three modes twice");
-  for (const route of ["caption-doubao", "caption-alibaba", "caption-gemini", "caption-independent"]) {
-    const cases = modes.subtitleModes.filter(item => item.route === route);
-    assert.deepEqual(cases.map(item => item.mode), ["original", "translation", "bilingual", "original", "translation", "bilingual"]);
-    assert.ok(cases.every(item => item.frames > 0 && item.pendingShift <= 2 && item.historyShift <= 2
-      && item.targetLanguage === "zh" && !/openai/i.test(item.provider)), "Unverified route or caption geometry");
+  if (suite === "all" || suite === "readout-a" || suite === "readout-b") {
+    const locales = suite === "readout-a" ? allLocales.slice(0, 9) : suite === "readout-b" ? allLocales.slice(9) : allLocales;
+    const readouts = await verify(page, { baseUrl, readoutLayoutOnly: true, widths: [360, 580], languages: locales, themes: ["dark"] });
+    assert.equal(readouts.checked, locales.length * 2, "Expected locales at narrow and ordinary overlay widths");
+    for (const width of [360, 580]) for (const language of locales) {
+      const cases = readouts.readoutLayout.filter(item => item.width === width && item.language === language);
+      assert.equal(cases.length, 1, "Missing or duplicate localized readout layout");
+      assert.deepEqual(cases[0].exposures.map(item => item.hovered), [false, true, false], "Missing physical hover/leave sequence");
+      for (const exposure of cases[0].exposures) {
+        assert.deepEqual(exposure.states.map(state => state.pending), [true, false], "Pending/clear was not exercised");
+        assert.ok(exposure.states.every(state => state.ready && state.frames > 0 && state.maxShift <= 2), "Localized readout moved captions or was not visible");
+        if (exposure.hovered) assert.ok(exposure.states.every(state => state.placement?.placement === (width === 580 ? "beside" : "below")),
+          "Readout did not use the expected toolbar placement");
+      }
+    }
+    output.readoutChecked = readouts.checked;
+    output.readoutLayout = readouts.readoutLayout;
   }
-  assert.equal(history.checked, 1, "Expected one real scrollbar last-move/release case");
-  assert.ok(history.subtitleHistory.release?.trusted && history.subtitleHistory.released.ready
-    && history.subtitleHistory.appended.ready && history.subtitleHistory.newContent,
-  "Scrollbar release or the next complete caption did not restore following");
+  if (suite === "all" || suite === "modes") {
+    const modes = await verify(page, { baseUrl, subtitleModesOnly: true });
+    assert.equal(modes.checked, 24, "Expected four representative routes, each switching all three modes twice");
+    for (const route of ["caption-doubao", "caption-alibaba", "caption-gemini", "caption-independent"]) {
+      const cases = modes.subtitleModes.filter(item => item.route === route);
+      assert.deepEqual(cases.map(item => item.mode), ["original", "translation", "bilingual", "original", "translation", "bilingual"]);
+      assert.ok(cases.every(item => item.frames > 0 && item.pendingShift <= 2 && item.historyShift <= 2
+        && item.targetLanguage === "zh" && !/openai/i.test(item.provider)), "Unverified route or caption geometry");
+    }
+    const history = await verify(page, { baseUrl, subtitleHistoryOnly: true });
+    assert.equal(history.checked, 1, "Expected one real scrollbar last-move/release case");
+    assert.ok(history.subtitleHistory.release?.trusted && history.subtitleHistory.released.ready
+      && history.subtitleHistory.appended.ready && history.subtitleHistory.newContent,
+    "Scrollbar release or the next complete caption did not restore following");
+    output.modeChecked = modes.checked;
+    output.subtitleModes = modes.subtitleModes;
+    output.historyChecked = history.checked;
+    output.subtitleHistory = history.subtitleHistory;
+  }
   assert.deepEqual(errors, [], "Unexpected browser errors");
-  console.log(JSON.stringify({ browser: (await devtools.command("Browser.getVersion")).product, ...result,
-    readoutChecked: readouts.checked, readoutLayout: readouts.readoutLayout,
-    modeChecked: modes.checked, subtitleModes: modes.subtitleModes,
-    historyChecked: history.checked, subtitleHistory: history.subtitleHistory }));
+  console.log(JSON.stringify(output));
 } catch (error) {
   // Preserve the assertion or launch error even if cleanup also fails.
   console.error(error);
