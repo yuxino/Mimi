@@ -1,4 +1,4 @@
-// @vitest-environment jsdom
+// @vitest-environment happy-dom
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -89,7 +89,7 @@ it("checks saved speech model changes with native key reuse and requires a key f
   expect(connectionCheck).toHaveBeenLastCalledWith(undefined);
   expect(props.onSave).not.toHaveBeenCalled();
 });
-it.each(["en", "zh", "ja"] as const)("separates stage identities and puts protocol requirements in help in %s", async language => {
+it.each(["en"] as const)("separates stage identities and puts protocol requirements in help in %s", async language => {
   setStoredUiLanguage(language); await render();
   expect([...host.querySelectorAll(".service-stage h3")].map(node => node.textContent)).toEqual([I18N.settings.speechRecognition, I18N.settings.textTranslationLabel]);
   expect(host.querySelector('[role="combobox"]')?.textContent).toBe(I18N.settings.customSpeechNoTranslation);

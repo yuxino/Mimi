@@ -390,13 +390,17 @@ impl Drop for AudioSendPipeline {
 }
 
 /// Absolute peak of a little-endian i16 PCM buffer.
+/// Track signed i16 extrema first so LLVM can auto-vectorize the loop cleanly
+/// and still compute the exact magnitude for `i16::MIN` (-32768 -> 32768).
 fn peak_pcm16_sample(data: &[u8]) -> i32 {
-    let mut peak = 0i32;
+    let mut min_sample = 0i16;
+    let mut max_sample = 0i16;
     for chunk in data.as_chunks::<2>().0 {
-        let sample = i16::from_le_bytes(*chunk) as i32;
-        peak = peak.max(sample.abs());
+        let sample = i16::from_le_bytes(*chunk);
+        min_sample = min_sample.min(sample);
+        max_sample = max_sample.max(sample);
     }
-    peak
+    (max_sample as i32).max(-(min_sample as i32))
 }
 
 fn decibels_full_scale(peak: i32) -> i32 {

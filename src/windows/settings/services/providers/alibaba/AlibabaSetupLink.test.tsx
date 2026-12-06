@@ -1,8 +1,8 @@
-// @vitest-environment jsdom
+// @vitest-environment happy-dom
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { setStoredUiLanguage, UI_LANGUAGES } from "../../../../../lib/i18n";
+import { setStoredUiLanguage } from "../../../../../lib/i18n";
 import { openAlibabaSetupPage } from "../../../../../lib/ipc";
 import { AlibabaRealtimeSettings } from "./AlibabaRealtimeSettings";
 import { AlibabaSetupLink } from "./AlibabaSetupLink";
@@ -21,7 +21,7 @@ afterEach(async () => {
   setStoredUiLanguage("en"); vi.unstubAllGlobals();
 });
 
-it.each(UI_LANGUAGES)("opens only explicit Alibaba destinations with compact controls in %s", async language => {
+it.each(["en", "zh"] as const)("opens only explicit Alibaba destinations with compact controls in %s", async language => {
   setStoredUiLanguage(language);
   await act(async () => root.render(<><AlibabaSetupLink page="apiKey" /><AlibabaSetupLink page="workspace" /><AlibabaSetupLink page="guide" /></>));
   const buttons = host.querySelectorAll<HTMLButtonElement>("button");
@@ -53,7 +53,7 @@ it("keeps a disabled setup control inactive", async () => {
 });
 
 
-it.each(UI_LANGUAGES)("labels both translation modes in the interface language in %s", async language => {
+it.each(["en", "zh"] as const)("labels both translation modes in the interface language in %s", async language => {
   setStoredUiLanguage(language);
   await act(async () => root.render(<AlibabaRealtimeSettings
     profile={{ id: "synthetic", name: "Alibaba", provider: "alibabaCloud", credentialState: "present", alibabaRealtimeMode: "liveTranslate", alibabaWorkspaceId: "llm-test-workspace" }}

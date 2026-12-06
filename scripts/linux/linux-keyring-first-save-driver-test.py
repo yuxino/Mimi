@@ -74,6 +74,34 @@ elif name == "xdotool":
 '''
 
 
+XDOTOOL_STUB = r'''#!/bin/sh
+set -eu
+root="$MIMI_TEST_PRIVATE_KEYRING_DIRECTORY"
+action="${1:-}"
+visible="$root/visible"
+if [ "$action" = "search" ]; then
+  [ -f "$visible" ] || exit 1
+  cat "$visible"
+  exit 0
+fi
+last=""
+for arg in "$@"; do last="$arg"; done
+if [ "$action" = "key" ] && [ "$last" = "Escape" ]; then
+  : > "$root/escape"
+elif [ "$action" = "type" ] || { [ "$action" = "key" ] && [ "$last" = "Return" ]; }; then
+  if [ ! -f "$visible" ] || [ "$(cat "$visible")" != "22" ]; then
+    echo "input reached the cancelled prompt" >&2
+    exit 97
+  fi
+  if [ "$action" = "type" ]; then
+    printf 'password field\n' >> "$root/typed"
+  else
+    : > "$root/accepted"
+  fi
+fi
+'''
+
+
 class FirstSaveDriverTests(unittest.TestCase):
     def run_scenario(self, scenario):
         with tempfile.TemporaryDirectory(prefix="mimi-prompt-driver-") as directory:
@@ -83,9 +111,20 @@ class FirstSaveDriverTests(unittest.TestCase):
             for name in ("uname", "gdbus", "sleep", "openbox", "gnome-keyring-daemon",
                          "timeout", "cargo", "xdotool"):
                 executable = binaries / name
-                # The polling sleep must not start a Python interpreter 240 times.
+                # Polling commands must not start a Python interpreter 240 times.
                 # Preserve the same delay and driver assertions under slow CI hosts.
-                stub = "#!/usr/bin/env bash\nexec /bin/sleep .002\n" if name == "sleep" else STUB
+                if name == "sleep":
+                    stub = "#!/bin/sh\nexec /bin/sleep .002\n"
+                elif name == "xdotool":
+                    stub = XDOTOOL_STUB
+                elif name == "uname":
+                    stub = "#!/bin/sh\necho Linux\n"
+                elif name == "gdbus":
+                    stub = "#!/bin/sh\necho '(true,)'\n"
+                elif name in ("openbox", "gnome-keyring-daemon"):
+                    stub = "#!/bin/sh\nexec /bin/sleep 60\n"
+                else:
+                    stub = STUB
                 executable.write_bytes(stub.encode("utf-8"))
                 executable.chmod(0o700)
             env = dict(os.environ, PATH=f"{binaries}{os.pathsep}{os.environ['PATH']}",

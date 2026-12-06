@@ -4,6 +4,10 @@ mod committer;
 mod receive;
 
 use crate::clients::transport::provider_events::ProviderEventSender;
+use crate::clients::transport::ws_session::{
+    close_task_and_sink, impl_from_ws_transport_error, ping_ready_sink, take_complete_audio_frames,
+    take_padded_audio_frame, WsSink,
+};
 #[cfg(test)]
 use crate::core::models::UtteranceRole;
 use crate::core::models::{SourceLanguage, TargetLanguage};
@@ -81,7 +85,9 @@ enum SetupState {
     Rejected,
 }
 
-type Sink = futures_util::stream::SplitSink<WebSocketStream<MaybeTlsStream<TcpStream>>, Message>;
+impl_from_ws_transport_error!(VolcanoEngineClientError);
+
+type Sink = WsSink;
 type Stream = futures_util::stream::SplitStream<WebSocketStream<MaybeTlsStream<TcpStream>>>;
 
 struct Inner {
@@ -323,29 +329,15 @@ impl VolcanoEngineClient {
     }
 
     pub async fn ping(&self, timeout: Duration) -> Result<(), VolcanoEngineClientError> {
-        if !self.inner.ready.load(Ordering::SeqCst) || self.inner.is_closing.load(Ordering::SeqCst)
-        {
-            return Err(VolcanoEngineClientError::NotConnected);
-        }
-        let operation = async {
-            let pong = self.inner.pong_notify.notified();
-            tokio::pin!(pong);
-            pong.as_mut().enable();
-            {
-                let mut sink = self.inner.sink.lock().await;
-                let Some(sink) = sink.as_mut() else {
-                    return Err(VolcanoEngineClientError::NotConnected);
-                };
-                sink.send(Message::Ping(tokio_tungstenite::tungstenite::Bytes::new()))
-                    .await
-                    .map_err(|_| VolcanoEngineClientError::TransportFailure)?;
-            }
-            pong.await;
-            Ok(())
-        };
-        tokio::time::timeout(timeout, operation)
-            .await
-            .map_err(|_| VolcanoEngineClientError::HealthCheckTimedOut)?
+        ping_ready_sink(
+            &self.inner.ready,
+            &self.inner.is_closing,
+            &self.inner.sink,
+            &self.inner.pong_notify,
+            timeout,
+        )
+        .await
+        .map_err(Into::into)
     }
 
     /// Flushes a final zero-padded 80 ms frame, sends FinishSession, waits for
@@ -435,13 +427,7 @@ impl VolcanoEngineClient {
         self.inner
             .received_session_finished
             .store(false, Ordering::SeqCst);
-        if let Some(task) = self.inner.receive_task.lock().await.take() {
-            task.abort();
-        }
-        let sink = self.inner.sink.lock().await.take();
-        if let Some(mut sink) = sink {
-            let _ = tokio::time::timeout(CLOSE_TIMEOUT, sink.close()).await;
-        }
+        close_task_and_sink(&self.inner.receive_task, &self.inner.sink, CLOSE_TIMEOUT).await;
         self.inner.pending_audio.lock().await.clear();
         self.inner.committer.lock().await.reset();
         *self.inner.session_id.lock().await = None;
@@ -507,33 +493,28 @@ fn take_complete_audio_messages(
     session_id: &str,
     pending: &mut Vec<u8>,
 ) -> Result<Vec<Vec<u8>>, VolcanoEngineClientError> {
-    let frame_size = VolcanoEngineEndpoint::AUDIO_FRAME_BYTE_COUNT;
-    let complete_bytes = pending.len() / frame_size * frame_size;
-    let result = pending[..complete_bytes]
-        .chunks_exact(frame_size)
-        .map(|frame| {
+    take_complete_audio_frames(
+        pending,
+        VolcanoEngineEndpoint::AUDIO_FRAME_BYTE_COUNT,
+        |frame| {
             VolcanoEngineRequestEncoder::audio(session_id, frame)
                 .map_err(|_| VolcanoEngineClientError::TransportFailure)
-        })
-        .collect::<Result<Vec<_>, _>>();
-    // Preserve the existing failure semantics: a complete batch is consumed
-    // even if encoding one of its frames fails.
-    pending.drain(..complete_bytes);
-    result
+        },
+    )
 }
 
 fn take_padded_audio_message(
     session_id: &str,
     pending: &mut Vec<u8>,
 ) -> Result<Option<Vec<u8>>, VolcanoEngineClientError> {
-    if pending.is_empty() {
-        return Ok(None);
-    }
-    let mut frame = std::mem::take(pending);
-    frame.resize(VolcanoEngineEndpoint::AUDIO_FRAME_BYTE_COUNT, 0);
-    VolcanoEngineRequestEncoder::audio(session_id, &frame)
-        .map(Some)
-        .map_err(|_| VolcanoEngineClientError::TransportFailure)
+    take_padded_audio_frame(
+        pending,
+        VolcanoEngineEndpoint::AUDIO_FRAME_BYTE_COUNT,
+        |frame| {
+            VolcanoEngineRequestEncoder::audio(session_id, frame)
+                .map_err(|_| VolcanoEngineClientError::TransportFailure)
+        },
+    )
 }
 
 async fn wait_for_setup(

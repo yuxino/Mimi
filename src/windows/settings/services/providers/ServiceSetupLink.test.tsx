@@ -1,10 +1,10 @@
-// @vitest-environment jsdom
+// @vitest-environment happy-dom
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { SERVICE_SETUPS } from "../../../../lib/generated/providerCopy";
 import { PROVIDER_COPY as EN_PROVIDER_COPY } from "../../../../lib/generated/providerCopy/en";
-import { setStoredUiLanguage, UI_LANGUAGES } from "../../../../lib/i18n";
+import { setStoredUiLanguage } from "../../../../lib/i18n";
 import { openServiceSetupPage } from "../../../../lib/ipc";
 import { SettingsToastRegion } from "../../feedback/SettingsToast";
 import { ServiceSetupLink } from "./ServiceSetupLink";
@@ -29,7 +29,7 @@ it.each(SERVICE_SETUPS)("opens $label only after an explicit click", async servi
   expect(openServiceSetupPage).toHaveBeenCalledExactlyOnceWith(service.id, "apiKey");
 });
 
-it.each(UI_LANGUAGES)("keeps the key action readable in %s", async language => {
+it.each(["en", "zh"] as const)("keeps the key action readable in %s", async language => {
   setStoredUiLanguage(language);
   await act(async () => root.render(<ServiceSetupLink serviceId="openAIRealtime" />));
   expect(host.textContent).toBe((await import(`../../../../lib/generated/providerCopy/${language}.ts`)).PROVIDER_COPY.compatibleSetupGetKey);

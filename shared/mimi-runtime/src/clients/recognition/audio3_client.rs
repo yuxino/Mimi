@@ -1,6 +1,7 @@
 //! Audio 3.0 high-quality ASR WebSocket client.
 
 use crate::clients::transport::provider_events::ProviderEventSender;
+use crate::clients::transport::ws_session::{impl_from_ws_transport_error, ping_sink, WsSink};
 use crate::core::audio::pending_pcm::PendingPcmGate;
 use crate::core::models::SourceLanguage;
 use crate::core::protocols::realtime::live_translate::{
@@ -14,13 +15,13 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Arc;
 use std::time::Duration;
 use thiserror::Error;
-use tokio::net::TcpStream;
 use tokio::sync::{Mutex, Notify};
 use tokio::task::JoinHandle;
 use tokio_tungstenite::tungstenite::client::IntoClientRequest;
 use tokio_tungstenite::tungstenite::http::HeaderValue;
 use tokio_tungstenite::tungstenite::Message;
-use tokio_tungstenite::{MaybeTlsStream, WebSocketStream};
+#[cfg(test)]
+use tokio_tungstenite::WebSocketStream;
 
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(15);
 const SEND_TIMEOUT: Duration = Duration::from_secs(5);
@@ -59,7 +60,9 @@ impl Audio3ASRClientError {
     }
 }
 
-type Sink = futures_util::stream::SplitSink<WebSocketStream<MaybeTlsStream<TcpStream>>, Message>;
+impl_from_ws_transport_error!(Audio3ASRClientError);
+
+type Sink = WsSink;
 
 /// Clear follows the recognizer's real sentence boundary; it never subtracts
 /// a guessed text prefix. An unseen server sentence cannot be classified by
@@ -611,25 +614,9 @@ impl Audio3ASRClient {
     }
 
     pub async fn ping(&self, timeout: Duration) -> Result<(), Audio3ASRClientError> {
-        let operation = async {
-            let pong = self.inner.pong_notify.notified();
-            tokio::pin!(pong);
-            pong.as_mut().enable();
-            {
-                let mut sink = self.inner.sink.lock().await;
-                let Some(sink) = sink.as_mut() else {
-                    return Err(Audio3ASRClientError::NotConnected);
-                };
-                sink.send(Message::Ping(tokio_tungstenite::tungstenite::Bytes::new()))
-                    .await
-                    .map_err(|_| Audio3ASRClientError::TransportFailure)?;
-            }
-            pong.await;
-            Ok(())
-        };
-        tokio::time::timeout(timeout, operation)
+        ping_sink(&self.inner.sink, &self.inner.pong_notify, timeout)
             .await
-            .map_err(|_| Audio3ASRClientError::HealthCheckTimedOut)?
+            .map_err(Into::into)
     }
 
     /// Sends `finish-task`, waits briefly for `task-finished`, then

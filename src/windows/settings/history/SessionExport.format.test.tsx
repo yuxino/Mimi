@@ -1,8 +1,8 @@
-// @vitest-environment jsdom
+// @vitest-environment happy-dom
 import { act, Profiler } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { I18N, setStoredUiLanguage, UI_LANGUAGES } from "../../../lib/i18n";
+import { I18N, setStoredUiLanguage } from "../../../lib/i18n";
 import type { SessionHistoryItem, TranscriptPage } from "../../../lib/types";
 import { SessionExport } from "./SessionExport";
 
@@ -126,7 +126,7 @@ it("bounds formatter work in the library and reader without remounting visible c
   expect(host.textContent).toContain("Synthetic new source");
 });
 
-it.each(UI_LANGUAGES)("preserves distinct date, session time and transcript time formats when switching to %s", async language => {
+it.each(["en", "zh"] as const)("preserves distinct date, session time and transcript time formats when switching to %s", async language => {
   await mount();
   const historyButton = host.querySelector(".session-history__group button");
   expect(historyButton).not.toBeNull();

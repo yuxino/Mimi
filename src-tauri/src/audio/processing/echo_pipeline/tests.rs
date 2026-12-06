@@ -587,136 +587,143 @@ async fn simulated_capture(
     samples
 }
 
-#[tokio::test]
-async fn echo_pipeline_real_dsp_survives_callback_batching_order_and_clock_offsets() {
-    for rate in [16_000, 24_000] {
-        let far = band_limited_noise(rate, 0x1234_5678_9abc_def1, 5500.0);
-        let near = band_limited_noise(rate, 0xfedc_ba98_7654_3211, 2400.0);
-        let echo: Vec<i16> = (0..far.len())
-            .map(|index| {
-                [(50, 0.55), (63, 0.22), (97, -0.12), (130, 0.04)]
-                    .into_iter()
-                    .map(|(delay_ms, gain)| {
-                        index
-                            .checked_sub(rate * delay_ms / 1000)
-                            .map_or(0.0, |source| f64::from(far[source]) * gain)
-                    })
-                    .sum::<f64>()
-                    .round() as i16
-            })
-            .collect();
-        for (batches, offset) in [
-            ((20, 20), 0),
-            ((64, 20), 100),
-            ((100, 64), -100),
-            ((250, 100), 0),
-        ] {
-            for double_talk in [false, true] {
-                let capture: Vec<i16> = echo
+async fn assert_echo_pipeline_real_dsp_for_rate(rate: usize) {
+    let far = band_limited_noise(rate, 0x1234_5678_9abc_def1, 5500.0);
+    let near = band_limited_noise(rate, 0xfedc_ba98_7654_3211, 2400.0);
+    let echo: Vec<i16> = (0..far.len())
+        .map(|index| {
+            [(50, 0.55), (63, 0.22), (97, -0.12), (130, 0.04)]
+                .into_iter()
+                .map(|(delay_ms, gain)| {
+                    index
+                        .checked_sub(rate * delay_ms / 1000)
+                        .map_or(0.0, |source| f64::from(far[source]) * gain)
+                })
+                .sum::<f64>()
+                .round() as i16
+        })
+        .collect();
+    for (batches, offset) in [
+        ((20, 20), 0),
+        ((64, 20), 100),
+        ((100, 64), -100),
+        ((250, 100), 0),
+    ] {
+        for double_talk in [false, true] {
+            let capture: Vec<i16> = echo
+                .iter()
+                .enumerate()
+                .map(|(index, &echo)| {
+                    let near = if double_talk && index >= rate * 4 {
+                        near[index]
+                    } else {
+                        0
+                    };
+                    (i32::from(echo) + i32::from(near)).clamp(i16::MIN as i32, i16::MAX as i32)
+                        as i16
+                })
+                .collect();
+            let output = simulated_capture(rate, &far, &capture, batches, offset).await;
+            let range = rate * 8..rate * 14;
+            if double_talk {
+                let reference = &near[range.clone()];
+                let actual = &output[range];
+                let energy = reference
                     .iter()
-                    .enumerate()
-                    .map(|(index, &echo)| {
-                        let near = if double_talk && index >= rate * 4 {
-                            near[index]
-                        } else {
-                            0
-                        };
-                        (i32::from(echo) + i32::from(near)).clamp(i16::MIN as i32, i16::MAX as i32)
-                            as i16
-                    })
-                    .collect();
-                let output = simulated_capture(rate, &far, &capture, batches, offset).await;
-                let range = rate * 8..rate * 14;
-                if double_talk {
-                    let reference = &near[range.clone()];
-                    let actual = &output[range];
-                    let energy = reference
-                        .iter()
-                        .map(|&sample| f64::from(sample).powi(2))
-                        .sum::<f64>();
-                    let gain = reference
-                        .iter()
-                        .zip(actual)
-                        .map(|(&a, &b)| f64::from(a) * f64::from(b))
-                        .sum::<f64>()
-                        / energy;
-                    let error = reference
-                        .iter()
-                        .zip(actual)
-                        .map(|(&a, &b)| (f64::from(a) - f64::from(b)).powi(2))
-                        .sum::<f64>();
-                    let gain_db = 20.0 * gain.max(1e-30).log10();
-                    let sdr = 10.0 * (energy / error.max(1e-30)).log10();
-                    eprintln!("AEC actor rate={rate} batches={batches:?} offset={offset} gainDb={gain_db:.2} sdrDb={sdr:.2}");
-                    assert!(
-                        gain_db > -1.0 && gain_db < 1.0,
-                        "near speech changed: {gain_db:.2} dB"
-                    );
-                    assert!(sdr > 9.0, "double-talk fidelity: {sdr:.2} dB");
-                } else {
-                    let before = capture[range.clone()]
-                        .iter()
-                        .map(|&sample| f64::from(sample).powi(2))
-                        .sum::<f64>();
-                    let after = output[range]
-                        .iter()
-                        .map(|&sample| f64::from(sample).powi(2))
-                        .sum::<f64>();
-                    let reduction = 10.0 * (before / after.max(1e-30)).log10();
-                    eprintln!("AEC actor rate={rate} batches={batches:?} offset={offset} erleDb={reduction:.2}");
-                    assert!(reduction > 15.0, "echo reduction: {reduction:.2} dB");
-                }
+                    .map(|&sample| f64::from(sample).powi(2))
+                    .sum::<f64>();
+                let gain = reference
+                    .iter()
+                    .zip(actual)
+                    .map(|(&a, &b)| f64::from(a) * f64::from(b))
+                    .sum::<f64>()
+                    / energy;
+                let error = reference
+                    .iter()
+                    .zip(actual)
+                    .map(|(&a, &b)| (f64::from(a) - f64::from(b)).powi(2))
+                    .sum::<f64>();
+                let gain_db = 20.0 * gain.max(1e-30).log10();
+                let sdr = 10.0 * (energy / error.max(1e-30)).log10();
+                eprintln!("AEC actor rate={rate} batches={batches:?} offset={offset} gainDb={gain_db:.2} sdrDb={sdr:.2}");
+                assert!(
+                    gain_db > -1.0 && gain_db < 1.0,
+                    "near speech changed: {gain_db:.2} dB"
+                );
+                assert!(sdr > 9.0, "double-talk fidelity: {sdr:.2} dB");
+            } else {
+                let before = capture[range.clone()]
+                    .iter()
+                    .map(|&sample| f64::from(sample).powi(2))
+                    .sum::<f64>();
+                let after = output[range]
+                    .iter()
+                    .map(|&sample| f64::from(sample).powi(2))
+                    .sum::<f64>();
+                let reduction = 10.0 * (before / after.max(1e-30)).log10();
+                eprintln!("AEC actor rate={rate} batches={batches:?} offset={offset} erleDb={reduction:.2}");
+                assert!(reduction > 15.0, "echo reduction: {reduction:.2} dB");
             }
         }
-        let output = simulated_capture(rate, &[], &near, (250, 64), 0).await;
-        let reference = &near[rate..rate * 15];
-        let actual = &output[rate..rate * 15];
-        let energy = reference
-            .iter()
-            .map(|&sample| f64::from(sample).powi(2))
-            .sum::<f64>();
-        let gain = reference
-            .iter()
-            .zip(actual)
-            .map(|(&a, &b)| f64::from(a) * f64::from(b))
-            .sum::<f64>()
-            / energy;
-        assert!(
-            20.0 * gain.log10() > -1.0,
-            "missing reference must preserve near speech"
-        );
-
-        // Drop a previously valid reference exactly when near-end speech
-        // begins. Check the first 200ms, not only after the learned tail
-        // has expired, so stale cancellation cannot mask the onset.
-        let mut after_dropout = echo.clone();
-        after_dropout[rate * 8..].copy_from_slice(&near[rate * 8..]);
-        let output = simulated_capture(rate, &far[..rate * 8], &after_dropout, (100, 64), 0).await;
-        let range = rate * 8..rate * 8 + rate / 5;
-        let reference = &near[range.clone()];
-        let actual = &output[range];
-        let energy = reference
-            .iter()
-            .map(|&sample| f64::from(sample).powi(2))
-            .sum::<f64>();
-        let gain = reference
-            .iter()
-            .zip(actual)
-            .map(|(&a, &b)| f64::from(a) * f64::from(b))
-            .sum::<f64>()
-            / energy;
-        let error = reference
-            .iter()
-            .zip(actual)
-            .map(|(&a, &b)| (f64::from(a) - f64::from(b)).powi(2))
-            .sum::<f64>();
-        assert!(
-            20.0 * gain.log10() > -1.0,
-            "reference dropout suppressed near onset"
-        );
-        assert!(
-            10.0 * (energy / error).log10() > 12.0,
-            "old reference tail damaged near onset"
-        );
     }
+    let output = simulated_capture(rate, &[], &near, (250, 64), 0).await;
+    let reference = &near[rate..rate * 15];
+    let actual = &output[rate..rate * 15];
+    let energy = reference
+        .iter()
+        .map(|&sample| f64::from(sample).powi(2))
+        .sum::<f64>();
+    let gain = reference
+        .iter()
+        .zip(actual)
+        .map(|(&a, &b)| f64::from(a) * f64::from(b))
+        .sum::<f64>()
+        / energy;
+    assert!(
+        20.0 * gain.log10() > -1.0,
+        "missing reference must preserve near speech"
+    );
+
+    // Drop a previously valid reference exactly when near-end speech
+    // begins. Check the first 200ms, not only after the learned tail
+    // has expired, so stale cancellation cannot mask the onset.
+    let mut after_dropout = echo.clone();
+    after_dropout[rate * 8..].copy_from_slice(&near[rate * 8..]);
+    let output = simulated_capture(rate, &far[..rate * 8], &after_dropout, (100, 64), 0).await;
+    let range = rate * 8..rate * 8 + rate / 5;
+    let reference = &near[range.clone()];
+    let actual = &output[range];
+    let energy = reference
+        .iter()
+        .map(|&sample| f64::from(sample).powi(2))
+        .sum::<f64>();
+    let gain = reference
+        .iter()
+        .zip(actual)
+        .map(|(&a, &b)| f64::from(a) * f64::from(b))
+        .sum::<f64>()
+        / energy;
+    let error = reference
+        .iter()
+        .zip(actual)
+        .map(|(&a, &b)| (f64::from(a) - f64::from(b)).powi(2))
+        .sum::<f64>();
+    assert!(
+        20.0 * gain.log10() > -1.0,
+        "reference dropout suppressed near onset"
+    );
+    assert!(
+        10.0 * (energy / error).log10() > 12.0,
+        "old reference tail damaged near onset"
+    );
+}
+
+#[tokio::test]
+async fn echo_pipeline_real_dsp_16k_survives_callback_batching_order_and_clock_offsets() {
+    assert_echo_pipeline_real_dsp_for_rate(16_000).await;
+}
+
+#[tokio::test]
+async fn echo_pipeline_real_dsp_24k_survives_callback_batching_order_and_clock_offsets() {
+    assert_echo_pipeline_real_dsp_for_rate(24_000).await;
 }

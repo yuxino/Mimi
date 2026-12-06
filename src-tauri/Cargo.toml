@@ -98,11 +98,16 @@ x11-dl = "2.21.0"
 [profile.dev]
 debug = "line-tables-only"
 
-# Keep the shipped desktop binary compact. These are the stable-Rust settings
-# recommended by Tauri for production bundles.
+# Keep third-party JSON hot paths fast in dev/test builds while keeping
+# workspace crates fast to recompile and debuggable.
+[profile.dev.package.serde_json]
+opt-level = 2
+
+# Keep the shipped desktop binary compact while using ThinLTO and parallel
+# codegen to cut release build times across macOS, Windows, and Linux.
 [profile.release]
-codegen-units = 1
-lto = true
+codegen-units = 4
+lto = "thin"
 opt-level = "s"
 panic = "abort"
 strip = true

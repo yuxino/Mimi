@@ -1,6 +1,9 @@
 //! Shared DashScope live translation client.
 
 use crate::clients::transport::provider_events::ProviderEventSender;
+use crate::clients::transport::ws_session::{
+    close_task_and_sink, impl_from_ws_transport_error, ping_sink, WsSink,
+};
 use crate::core::diagnostics::latency::{milliseconds, TranslationLatency, TranslationLatencyKind};
 use crate::core::models::{SourceLanguage, TargetLanguage, UtteranceRole};
 use crate::core::protocols::realtime::live_translate::{
@@ -80,7 +83,9 @@ fn setup_failure(code: &str) -> LiveTranslateClientError {
     }
 }
 
-type Sink = futures_util::stream::SplitSink<WebSocketStream<MaybeTlsStream<TcpStream>>, Message>;
+impl_from_ws_transport_error!(LiveTranslateClientError);
+
+type Sink = WsSink;
 type Stream = futures_util::stream::SplitStream<WebSocketStream<MaybeTlsStream<TcpStream>>>;
 
 struct Inner {
@@ -377,25 +382,9 @@ impl LiveTranslateClient {
 
     /// Sends a WebSocket ping and waits for the matching pong (4s timeout).
     pub async fn ping(&self, timeout: Duration) -> Result<(), LiveTranslateClientError> {
-        let operation = async {
-            let pong = self.inner.pong_notify.notified();
-            tokio::pin!(pong);
-            pong.as_mut().enable();
-            {
-                let mut sink = self.inner.sink.lock().await;
-                let Some(sink) = sink.as_mut() else {
-                    return Err(LiveTranslateClientError::NotConnected);
-                };
-                sink.send(Message::Ping(tokio_tungstenite::tungstenite::Bytes::new()))
-                    .await
-                    .map_err(|_| LiveTranslateClientError::TransportFailure)?;
-            }
-            pong.await;
-            Ok(())
-        };
-        tokio::time::timeout(timeout, operation)
+        ping_sink(&self.inner.sink, &self.inner.pong_notify, timeout)
             .await
-            .map_err(|_| LiveTranslateClientError::HealthCheckTimedOut)?
+            .map_err(Into::into)
     }
 
     /// Waiting after the same utterance's source final arrives until its
@@ -442,13 +431,7 @@ impl LiveTranslateClient {
             latency.generation = latency.generation.wrapping_add(1);
             latency.value = None;
         }
-        if let Some(task) = self.inner.receive_task.lock().await.take() {
-            task.abort();
-        }
-        let sink = self.inner.sink.lock().await.take();
-        if let Some(mut sink) = sink {
-            let _ = tokio::time::timeout(CLOSE_TIMEOUT, sink.close()).await;
-        }
+        close_task_and_sink(&self.inner.receive_task, &self.inner.sink, CLOSE_TIMEOUT).await;
         self.inner
             .received_session_finished
             .store(false, Ordering::SeqCst);

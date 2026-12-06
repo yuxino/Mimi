@@ -37,17 +37,45 @@ struct TimedTextBuffer {
     cumulative_snapshots: bool,
     #[serde(default)]
     checkpoint_prefix: String,
+    // Derived caches keep serialized bridge state byte-compatible while turning
+    // repeated streaming scans from O(N^2) into O(1) per delta.
+    #[serde(skip)]
+    text_char_count: Option<usize>,
+    #[serde(skip)]
+    checkpoint_char_count: Option<usize>,
 }
 
 #[derive(Clone, Copy, Serialize, Deserialize)]
 struct TimedBoundary {
     character_count: usize,
     elapsed_ms: u64,
+    #[serde(skip)]
+    byte_offset: Option<usize>,
 }
 
 impl TimedTextBuffer {
     fn character_count(&self) -> usize {
-        self.text.chars().count()
+        self.text_char_count
+            .unwrap_or_else(|| self.text.chars().count())
+    }
+
+    fn checkpoint_character_count(&self) -> usize {
+        self.checkpoint_char_count
+            .unwrap_or_else(|| self.checkpoint_prefix.chars().count())
+    }
+
+    fn ensure_text_char_count(&mut self) -> usize {
+        let text = &self.text;
+        *self
+            .text_char_count
+            .get_or_insert_with(|| text.chars().count())
+    }
+
+    fn ensure_checkpoint_char_count(&mut self) -> usize {
+        let prefix = &self.checkpoint_prefix;
+        *self
+            .checkpoint_char_count
+            .get_or_insert_with(|| prefix.chars().count())
     }
 
     fn has_timing_metadata(&self) -> bool {
@@ -55,15 +83,20 @@ impl TimedTextBuffer {
     }
 
     fn append(&mut self, delta: &str, elapsed_ms: Option<u64>) {
+        let base_chars = self.ensure_text_char_count();
+        let added_chars = delta.chars().count();
         self.text.push_str(delta);
+        let new_chars = base_chars + added_chars;
+        self.text_char_count = Some(new_chars);
         let Some(elapsed_ms) = elapsed_ms else { return };
         let elapsed_ms = self
             .boundaries
             .last()
             .map_or(elapsed_ms, |last| elapsed_ms.max(last.elapsed_ms));
         self.boundaries.push(TimedBoundary {
-            character_count: self.character_count(),
+            character_count: new_chars,
             elapsed_ms,
+            byte_offset: Some(self.text.len()),
         });
     }
 
@@ -80,24 +113,34 @@ impl TimedTextBuffer {
         if chunk.is_empty() {
             return false;
         }
+        let base_chars = self.ensure_text_char_count();
         if !self.text.is_empty() && chunk.len() > self.text.len() && chunk.starts_with(&self.text) {
+            let extension = &chunk[self.text.len()..];
+            let added_chars = extension.chars().count();
             if continuation.is_none() {
                 // A new cumulative block has its own prefix. Plain fragments
                 // still append verbatim and retain the prior cumulative base.
                 self.checkpoint_prefix.clear();
+                self.checkpoint_char_count = Some(0);
             }
-            self.text.clear();
-            self.text.push_str(chunk);
+            self.text.push_str(extension);
+            self.text_char_count = Some(base_chars + added_chars);
             self.cumulative_snapshots = true;
         } else if self.cumulative_snapshots && chunk == self.text {
             return false;
         } else {
+            let added_chars = chunk.chars().count();
             self.text.push_str(chunk);
+            self.text_char_count = Some(base_chars + added_chars);
         }
         true
     }
 
-    fn aligned_prefixes(&self, other: &Self, maximum_skew_ms: u64) -> Option<(usize, usize)> {
+    fn aligned_prefixes(
+        &self,
+        other: &Self,
+        maximum_skew_ms: u64,
+    ) -> Option<(TimedBoundary, TimedBoundary)> {
         let own_latest = self.boundaries.last()?.elapsed_ms;
         let other_latest = other.boundaries.last()?.elapsed_ms;
         let shared_coverage = own_latest.min(other_latest);
@@ -106,7 +149,19 @@ impl TimedTextBuffer {
         if own.elapsed_ms.abs_diff(other.elapsed_ms) > maximum_skew_ms {
             return None;
         }
-        Some((own.character_count, other.character_count))
+        Some((own, other))
+    }
+
+    fn prefix_slice(&self, boundary: TimedBoundary) -> &str {
+        if let Some(byte_offset) = boundary.byte_offset {
+            if byte_offset <= self.text.len() && self.text.is_char_boundary(byte_offset) {
+                return &self.text[..byte_offset];
+            }
+        }
+        if boundary.character_count >= self.character_count() {
+            return &self.text;
+        }
+        char_prefix_slice(&self.text, boundary.character_count)
     }
 
     fn boundary_nearest_to(
@@ -127,43 +182,66 @@ impl TimedTextBuffer {
     }
 
     fn consume(&mut self, prefix_character_count: usize) -> String {
-        let count = prefix_character_count.min(self.character_count());
-        let byte_index = self
-            .text
-            .char_indices()
-            .nth(count)
-            .map_or(self.text.len(), |(index, _)| index);
+        self.consume_with_hint(prefix_character_count, None)
+    }
+
+    fn consume_with_hint(
+        &mut self,
+        prefix_character_count: usize,
+        byte_offset_hint: Option<usize>,
+    ) -> String {
+        let total_chars = self.ensure_text_char_count();
+        let count = prefix_character_count.min(total_chars);
+        let byte_index = if count == total_chars {
+            self.text.len()
+        } else if let Some(offset) =
+            byte_offset_hint.filter(|&o| o <= self.text.len() && self.text.is_char_boundary(o))
+        {
+            offset
+        } else {
+            self.text
+                .char_indices()
+                .nth(count)
+                .map_or(self.text.len(), |(index, _)| index)
+        };
         let suffix = self.text.split_off(byte_index);
         let prefix = std::mem::replace(&mut self.text, suffix);
-        self.boundaries = self
-            .boundaries
-            .iter()
-            .filter(|boundary| boundary.character_count > count)
-            .map(|boundary| TimedBoundary {
-                character_count: boundary.character_count - count,
-                elapsed_ms: boundary.elapsed_ms,
-            })
-            .collect();
+        self.text_char_count = Some(total_chars - count);
+        self.boundaries.retain_mut(|boundary| {
+            if boundary.character_count > count {
+                boundary.character_count -= count;
+                boundary.byte_offset = boundary.byte_offset.and_then(|o| o.checked_sub(byte_index));
+                true
+            } else {
+                false
+            }
+        });
         prefix
     }
 
     fn checkpoint(&mut self) {
+        let text_chars = self.ensure_text_char_count();
         if self.cumulative_snapshots {
+            let prefix_chars = self.ensure_checkpoint_char_count();
             self.checkpoint_prefix.push_str(&self.text);
+            self.checkpoint_char_count = Some(prefix_chars + text_chars);
         }
         self.text.clear();
+        self.text_char_count = Some(0);
         self.boundaries.clear();
     }
 
     fn retained_character_count(&self) -> usize {
-        self.character_count() + self.checkpoint_prefix.chars().count()
+        self.character_count() + self.checkpoint_character_count()
     }
 
     fn reset(&mut self) {
         self.text.clear();
+        self.text_char_count = Some(0);
         self.boundaries.clear();
         self.cumulative_snapshots = false;
         self.checkpoint_prefix.clear();
+        self.checkpoint_char_count = Some(0);
     }
 }
 
@@ -182,6 +260,12 @@ pub struct OpenAITranscriptPairCommitter {
     source_isolated: bool,
     source: TimedTextBuffer,
     translation: TimedTextBuffer,
+}
+
+#[derive(Clone, Copy)]
+struct CommitPrefix {
+    char_count: usize,
+    byte_offset: Option<usize>,
 }
 
 impl OpenAITranscriptPairCommitter {
@@ -429,6 +513,25 @@ impl OpenAITranscriptPairCommitter {
         if excess > 0 {
             self.translation.consume(excess);
         }
+        // Keep the isolated translation within the bridge byte limit even for
+        // large pending-character configurations with multi-byte UTF-8 text.
+        if !crate::subtitle_text_within_limit(&self.translation.text) {
+            let overflow_bytes = self
+                .translation
+                .text
+                .len()
+                .saturating_sub(crate::MAX_SUBTITLE_TEXT_BYTES);
+            let mut drop_chars = 0usize;
+            for (byte_idx, ch) in self.translation.text.char_indices() {
+                drop_chars += 1;
+                if byte_idx + ch.len_utf8() >= overflow_bytes {
+                    break;
+                }
+            }
+            if drop_chars > 0 {
+                self.translation.consume(drop_chars);
+            }
+        }
     }
 
     pub fn reset(&mut self) {
@@ -452,9 +555,14 @@ impl OpenAITranscriptPairCommitter {
     fn commit_available_aligned_blocks(&mut self) -> Vec<TranscriptEvent> {
         let mut events = Vec::new();
         let mut committed_any = false;
-        while let Some((source_length, translation_length)) = self.next_safe_commit_lengths() {
-            let source = self.source.consume(source_length);
-            let translation = self.translation.consume(translation_length);
+        while let Some((source_prefix, translation_prefix)) = self.next_safe_commit_lengths() {
+            let source = self
+                .source
+                .consume_with_hint(source_prefix.char_count, source_prefix.byte_offset);
+            let translation = self.translation.consume_with_hint(
+                translation_prefix.char_count,
+                translation_prefix.byte_offset,
+            );
             if let Some(final_pair) = self.final_pair(source, translation) {
                 events.push(final_pair);
                 committed_any = true;
@@ -476,30 +584,36 @@ impl OpenAITranscriptPairCommitter {
         events
     }
 
-    fn next_safe_commit_lengths(&self) -> Option<(usize, usize)> {
+    fn next_safe_commit_lengths(&self) -> Option<(CommitPrefix, CommitPrefix)> {
         if self.stable_block_mode {
             return None;
         }
-        if let Some((source_aligned_length, translation_aligned_length)) = self
+        if let Some((source_boundary, translation_boundary)) = self
             .source
             .aligned_prefixes(&self.translation, MAXIMUM_ALIGNMENT_SKEW_MS)
         {
-            let source_aligned = char_prefix(&self.source.text, source_aligned_length);
-            let translation_aligned =
-                char_prefix(&self.translation.text, translation_aligned_length);
-            if !is_meaningful(&source_aligned) || !is_meaningful(&translation_aligned) {
+            let source_aligned = self.source.prefix_slice(source_boundary);
+            let translation_aligned = self.translation.prefix_slice(translation_boundary);
+            if !is_meaningful(source_aligned) || !is_meaningful(translation_aligned) {
                 return None;
             }
             // The two prefixes cover one interval. Cutting each at its own
             // last punctuation can permanently pair source sentence N + 1
             // with translation N. Keep the complete interval together.
-            if ends_at_sentence_boundary(&source_aligned)
-                && ends_at_sentence_boundary(&translation_aligned)
+            if (ends_at_sentence_boundary(source_aligned)
+                && ends_at_sentence_boundary(translation_aligned))
+                || self.reached_alignment_checkpoint()
             {
-                return Some((source_aligned_length, translation_aligned_length));
-            }
-            if self.reached_alignment_checkpoint() {
-                return Some((source_aligned_length, translation_aligned_length));
+                return Some((
+                    CommitPrefix {
+                        char_count: source_boundary.character_count,
+                        byte_offset: source_boundary.byte_offset,
+                    },
+                    CommitPrefix {
+                        char_count: translation_boundary.character_count,
+                        byte_offset: translation_boundary.byte_offset,
+                    },
+                ));
             }
             return None;
         }
@@ -507,19 +621,36 @@ impl OpenAITranscriptPairCommitter {
         if self.source.has_timing_metadata() && self.translation.has_timing_metadata() {
             return None;
         }
-        let source_sentence_count = sentence_delimiter_count(&self.source.text);
-        let translation_sentence_count = sentence_delimiter_count(&self.translation.text);
-        if source_sentence_count > 0
-            && source_sentence_count == translation_sentence_count
-            && ends_at_sentence_boundary(&self.source.text)
+        if ends_at_sentence_boundary(&self.source.text)
             && ends_at_sentence_boundary(&self.translation.text)
         {
-            return Some((
-                self.source.character_count(),
-                self.translation.character_count(),
-            ));
+            let source_sentence_count = sentence_delimiter_count(&self.source.text);
+            let translation_sentence_count = sentence_delimiter_count(&self.translation.text);
+            if source_sentence_count > 0 && source_sentence_count == translation_sentence_count {
+                return Some((
+                    CommitPrefix {
+                        char_count: self.source.character_count(),
+                        byte_offset: Some(self.source.text.len()),
+                    },
+                    CommitPrefix {
+                        char_count: self.translation.character_count(),
+                        byte_offset: Some(self.translation.text.len()),
+                    },
+                ));
+            }
         }
-        self.bounded_fallback_lengths()
+        self.bounded_fallback_lengths().map(|(s, t)| {
+            (
+                CommitPrefix {
+                    char_count: s,
+                    byte_offset: Some(self.source.text.len()),
+                },
+                CommitPrefix {
+                    char_count: t,
+                    byte_offset: Some(self.translation.text.len()),
+                },
+            )
+        })
     }
 
     fn final_pair(&self, source: String, translation: String) -> Option<TranscriptEvent> {
@@ -548,6 +679,10 @@ impl OpenAITranscriptPairCommitter {
     fn exceeded_safety_limit(&self) -> bool {
         self.source.retained_character_count() > self.maximum_buffer_characters
             || self.translation.retained_character_count() > self.maximum_buffer_characters
+            || !crate::subtitle_text_within_limit(&self.source.text)
+            || !crate::subtitle_text_within_limit(&self.source.checkpoint_prefix)
+            || !crate::subtitle_text_within_limit(&self.translation.text)
+            || !crate::subtitle_text_within_limit(&self.translation.checkpoint_prefix)
     }
 
     /// Timing metadata is optional in the official protocol. Unequal sentence
@@ -579,8 +714,11 @@ impl Default for OpenAITranscriptPairCommitter {
     }
 }
 
-fn char_prefix(text: &str, count: usize) -> String {
-    text.chars().take(count).collect()
+fn char_prefix_slice(text: &str, count: usize) -> &str {
+    match text.char_indices().nth(count) {
+        Some((byte_index, _)) => &text[..byte_index],
+        None => text,
+    }
 }
 
 fn ends_at_sentence_boundary(text: &str) -> bool {

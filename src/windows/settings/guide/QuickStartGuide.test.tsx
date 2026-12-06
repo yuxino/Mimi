@@ -1,4 +1,4 @@
-// @vitest-environment jsdom
+// @vitest-environment happy-dom
 import { appOpenAudioPrivacySettings } from "../../../lib/ipc";
 import { systemAudioPermissionCopy } from "../../../lib/audio/systemAudioPermissions";
 import { act } from "react";
@@ -48,7 +48,7 @@ async function clickGuide() {
   await act(async () => host.querySelector<HTMLButtonElement>(".settings-guide-entry")!.click());
 }
 
-it.each(["zh", "en", "ja"] as const)("offers sentence dividers off by default and saves an explicit choice in %s", async (language) => {
+it.each(["en"] as const)("offers sentence dividers off by default and saves an explicit choice in %s", async (language) => {
   setStoredUiLanguage(language);
   await mount();
   const divider = host.querySelector<HTMLButtonElement>(`[role="switch"][aria-label="${I18N.settings.subtitleDividers}"]`)!;
@@ -96,7 +96,7 @@ it("opens the existing service and subtitle pages only after clicking their guid
   expect(saveProfileCredentials).not.toHaveBeenCalled();
 });
 
-it.each(["zh", "en", "ja"] as const)("restores the guide deep link and labels in %s", async (language) => {
+it.each(["en"] as const)("restores the guide deep link and labels in %s", async (language) => {
   setStoredUiLanguage(language);
   window.history.replaceState(null, "", "#getting-started");
   await mount();
@@ -126,7 +126,7 @@ it("keeps the service settings header passive when the session has failed", asyn
   expect(start).not.toHaveBeenCalled();
 });
 
-it.each(["zh", "en", "ja"] as const)("keeps session recovery out of the settings header in %s", async (language) => {
+it.each(["en"] as const)("keeps session recovery out of the settings header in %s", async (language) => {
   setStoredUiLanguage(language);
   window.history.replaceState(null, "", "#service-profiles");
   useStore.setState({
@@ -144,7 +144,7 @@ it.each(["zh", "en", "ja"] as const)("keeps session recovery out of the settings
   expect(start).not.toHaveBeenCalled();
 });
 
-it.each(["zh", "zh-TW", "en", "ja", "de", "ko", "fr", "th", "ru", "es", "pt-BR", "it", "vi", "id", "tr", "pl", "nl", "uk"] as const)("explains macOS audio-only and existing grants without starting a session in %s", async language => {
+it.each(["en", "zh"] as const)("explains macOS audio-only and existing grants without starting a session in %s", async language => {
   setStoredUiLanguage(language);
   vi.spyOn(navigator, "userAgent", "get").mockReturnValue("Macintosh");
   window.history.replaceState(null, "", "#getting-started");

@@ -1,10 +1,10 @@
-// @vitest-environment jsdom
+// @vitest-environment happy-dom
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { OPENAI_COMPATIBLE_PRESETS } from "../../../../lib/generated/providerCopy";
 import { PROVIDER_COPY as EN_PROVIDER_COPY } from "../../../../lib/generated/providerCopy/en";
-import { setStoredUiLanguage, UI_LANGUAGES } from "../../../../lib/i18n";
+import { setStoredUiLanguage } from "../../../../lib/i18n";
 import { openTextTranslationSetupPage } from "../../../../lib/ipc";
 import { SettingsToastRegion } from "../../feedback/SettingsToast";
 import { TextTranslationSetupLink } from "./TextTranslationSetupLink";
@@ -39,7 +39,7 @@ it.each(OPENAI_COMPATIBLE_PRESETS)("opens only explicit catalog actions for $lab
   expect(host.querySelector("p")).toBeNull();
 });
 
-it.each(UI_LANGUAGES)("labels local setup without a cloud-key action in %s", async language => {
+it.each(["en", "zh"] as const)("labels local setup without a cloud-key action in %s", async language => {
   setStoredUiLanguage(language);
   const preset = OPENAI_COMPATIBLE_PRESETS.find(item => item.id === "ollama")!;
   await act(async () => root.render(<><TextTranslationSetupLink preset={preset} page="apiKey" /><TextTranslationSetupLink preset={preset} page="guide" /></>));

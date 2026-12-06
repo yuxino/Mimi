@@ -17,30 +17,60 @@ spec.loader.exec_module(guard)
 
 
 class SharedRuntimeBoundaryTests(unittest.TestCase):
-    def setUp(self):
-        self.temporary = tempfile.TemporaryDirectory()
-        self.addCleanup(self.temporary.cleanup)
-        self.root = Path(self.temporary.name)
+    @classmethod
+    def setUpClass(cls):
+        cls._temporary = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(cls._temporary.cleanup)
+        cls._root = Path(cls._temporary.name)
         for directory in ("src-tauri/src/clients", "src-tauri/src/core", "shared/mimi-runtime/src", "android/app/src/main/java"):
-            shutil.copytree(guard.ROOT / directory, self.root / directory)
+            shutil.copytree(guard.ROOT / directory, cls._root / directory)
         for filename in ("src-tauri/src/audio/send_pipeline.rs", "src-tauri/src/session_history.rs", "src-tauri/Cargo.toml",
                          "shared/mimi-runtime/Cargo.toml", "shared/mimi-android-jni/Cargo.toml",
                          "android/app/build.gradle.kts", ".github/workflows/android.yml",
                          ".github/workflows/ci.yml", "scripts/shared/build-shared-core.py",
                          "scripts/shared/check-shared-core.sh", "scripts/shared/check-shared-runtime.py"):
-            target = self.root / filename
+            target = cls._root / filename
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(guard.ROOT / filename, target)
+
+    def setUp(self):
+        self.root = self._root
+        self._originals = {}
+        self._added = []
+        self.addCleanup(self._restore_mutations)
+
+    def _restore_mutations(self):
+        for path, original in reversed(list(self._originals.items())):
+            path.write_text(original, encoding="utf-8")
+        for path in reversed(self._added):
+            if path.exists():
+                path.unlink()
+            parent = path.parent
+            while parent != self.root and parent.exists():
+                try:
+                    parent.rmdir()
+                except OSError:
+                    break
+                parent = parent.parent
+        output = self.root / "output"
+        if output.exists():
+            shutil.rmtree(output)
 
     def edit(self, filename, transform):
         path = self.root / filename
         original = path.read_text(encoding="utf-8")
+        if path not in self._originals:
+            self._originals[path] = original
         changed = transform(original)
         self.assertNotEqual(changed, original, f"architecture mutation did not edit {filename}")
         path.write_text(changed, encoding="utf-8")
 
     def add(self, filename, text):
         path = self.root / filename
+        if not path.exists():
+            self._added.append(path)
+        elif path not in self._originals:
+            self._originals[path] = path.read_text(encoding="utf-8")
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
 
@@ -133,6 +163,7 @@ class SharedRuntimeBoundaryTests(unittest.TestCase):
     def test_native_only_core_module_list_cannot_hide_logic_or_path_overrides(self):
         path = self.root / "src-tauri/src/core/ui/mod.rs"
         original = path.read_text(encoding="utf-8")
+        self._originals.setdefault(path, original)
         for mutation in ('#[path = "local_layout.rs"]\npub mod overlay_layout;',
                          "pub fn translate() {}"):
             with self.subTest(mutation=mutation):
@@ -208,6 +239,7 @@ class SharedRuntimeBoundaryTests(unittest.TestCase):
                 with self.subTest(event=event, pattern=pattern):
                     path = self.root / ".github/workflows/android.yml"
                     original = path.read_text(encoding="utf-8")
+                    self._originals.setdefault(path, original)
                     header = f"  {event}:\n"
                     before, section = original.split(header, 1)
                     path.write_text(before + header + section.replace(f"      - '{pattern}'\n", "", 1), encoding="utf-8")

@@ -166,6 +166,7 @@ try {
   // debugging TCP listener. The documentation renderer uses the same fd3/fd4.
   browser = spawn(executable, ["--remote-debugging-pipe",
     `--user-data-dir=${temporary}`, "--disable-background-networking", "--disable-component-update", "--disable-sync",
+    "--disable-background-timer-throttling", "--disable-renderer-backgrounding", "--disable-backgrounding-occluded-windows",
     "--disable-gpu", "--disable-dev-shm-usage", "--disable-extensions", "--disable-features=Translate,MediaRouter",
     "--no-first-run", "--no-default-browser-check", "--password-store=basic", "--use-mock-keychain", "about:blank"],
   { env: browserEnv, stdio: ["ignore", "ignore", "pipe", "pipe", "pipe"] });
@@ -180,6 +181,10 @@ try {
   devtools = new DevTools(browser, diagnostic);
   const version = await devtools.command("Browser.getVersion", {}, undefined, Math.max(1, 15000 - (Date.now() - started)));
   console.log(JSON.stringify({ stage: "chromium-ready", transport: "pipe", browser: version.product, elapsedMs: Date.now() - started }));
+  const suiteArg = process.argv.find(arg => arg.startsWith("--suite="));
+  const suite = suiteArg ? suiteArg.slice("--suite=".length) : "all";
+  const validSuites = new Set(["all", "motion", "readout-a", "readout-b", "modes"]);
+  if (!validSuites.has(suite)) throw new Error(`Unknown caption motion suite: ${suite}`);
   const { targetId } = await devtools.command("Target.createTarget", { url: "about:blank" });
   const { sessionId } = await devtools.command("Target.attachToTarget", { targetId, flatten: true });
   const page = captionPage(devtools, sessionId);
@@ -203,51 +208,65 @@ try {
     hover: matchMedia("(hover: hover)").matches,
     fine: matchMedia("(pointer: fine)").matches,
   }));
-  console.log(JSON.stringify({ stage: "input-capabilities", ...pointer }));
+  console.log(JSON.stringify({ stage: "input-capabilities", suite, ...pointer }));
   assert.ok(pointer.hover && pointer.fine, "Run the desktop hover checks with a mouse-capable display (xvfb-run on Linux)");
   const script = await readFile(path.join(root, "scripts/frontend/verify-overlay-service-layout.js"), "utf8");
   const verify = new Function(`return (${script}\n);`)();
-  const result = await verify(page, { baseUrl, subtitleMotionOnly: true });
-  assert.equal(result.checked, 4, "Expected quiet/hover × motion off/on");
-  for (const hovered of [false, true]) for (const motion of [false, true]) {
-    const cases = result.subtitleMotion.filter(item => item.hovered === hovered && item.motion === motion);
-    assert.equal(cases.length, 1, "Missing or duplicate caption motion case");
-    assert.ok(cases[0].frames > 0, "Caption geometry was not sampled");
-    assert.equal(cases[0].latencyVisibility.length, 14, "Missing actual latency/status states");
-    assert.ok(cases[0].latencyVisibility.every(state => state.ready && state.frames > 0 && state.maxShift <= 2),
-      "Latency/status visibility or caption geometry was not verified");
-  }
-  const readouts = await verify(page, { baseUrl, readoutLayoutOnly: true, widths: [360, 580], themes: ["dark"] });
-  assert.equal(readouts.checked, 36, "Expected eighteen locales at narrow and ordinary overlay widths");
-  for (const width of [360, 580]) for (const language of ["zh", "zh-TW", "en", "ja", "de", "fr", "ko", "th", "ru", "es", "pt-BR", "it", "vi", "id", "tr", "pl", "nl", "uk"]) {
-    const cases = readouts.readoutLayout.filter(item => item.width === width && item.language === language);
-    assert.equal(cases.length, 1, "Missing or duplicate localized readout layout");
-    assert.deepEqual(cases[0].exposures.map(item => item.hovered), [false, true, false], "Missing physical hover/leave sequence");
-    for (const exposure of cases[0].exposures) {
-      assert.deepEqual(exposure.states.map(state => state.pending), [true, false], "Pending/clear was not exercised");
-      assert.ok(exposure.states.every(state => state.ready && state.frames > 0 && state.maxShift <= 2), "Localized readout moved captions or was not visible");
-      if (exposure.hovered) assert.ok(exposure.states.every(state => state.placement?.placement === (width === 580 ? "beside" : "below")),
-        "Readout did not use the expected toolbar placement");
+  const allLocales = ["zh", "zh-TW", "en", "ja", "de", "fr", "ko", "th", "ru", "es", "pt-BR", "it", "vi", "id", "tr", "pl", "nl", "uk"];
+  const output = { browser: version.product, suite };
+
+  if (suite === "all" || suite === "motion") {
+    const result = await verify(page, { baseUrl, subtitleMotionOnly: true });
+    assert.equal(result.checked, 4, "Expected quiet/hover × motion off/on");
+    for (const hovered of [false, true]) for (const motion of [false, true]) {
+      const cases = result.subtitleMotion.filter(item => item.hovered === hovered && item.motion === motion);
+      assert.equal(cases.length, 1, "Missing or duplicate caption motion case");
+      assert.ok(cases[0].frames > 0, "Caption geometry was not sampled");
+      assert.equal(cases[0].latencyVisibility.length, 14, "Missing actual latency/status states");
+      assert.ok(cases[0].latencyVisibility.every(state => state.ready && state.frames > 0 && state.maxShift <= 2),
+        "Latency/status visibility or caption geometry was not verified");
     }
+    Object.assign(output, result);
   }
-  const modes = await verify(page, { baseUrl, subtitleModesOnly: true });
-  assert.equal(modes.checked, 24, "Expected four representative routes, each switching all three modes twice");
-  for (const route of ["caption-doubao", "caption-alibaba", "caption-gemini", "caption-independent"]) {
-    const cases = modes.subtitleModes.filter(item => item.route === route);
-    assert.deepEqual(cases.map(item => item.mode), ["original", "translation", "bilingual", "original", "translation", "bilingual"]);
-    assert.ok(cases.every(item => item.frames > 0 && item.pendingShift <= 2 && item.historyShift <= 2
-      && item.targetLanguage === "zh" && !/openai/i.test(item.provider)), "Unverified route or caption geometry");
+  if (suite === "all" || suite === "readout-a" || suite === "readout-b") {
+    const locales = suite === "readout-a" ? allLocales.slice(0, 9) : suite === "readout-b" ? allLocales.slice(9) : allLocales;
+    const readouts = await verify(page, { baseUrl, readoutLayoutOnly: true, widths: [360, 580], languages: locales, themes: ["dark"] });
+    assert.equal(readouts.checked, locales.length * 2, "Expected locales at narrow and ordinary overlay widths");
+    for (const width of [360, 580]) for (const language of locales) {
+      const cases = readouts.readoutLayout.filter(item => item.width === width && item.language === language);
+      assert.equal(cases.length, 1, "Missing or duplicate localized readout layout");
+      assert.deepEqual(cases[0].exposures.map(item => item.hovered), [false, true, false], "Missing physical hover/leave sequence");
+      for (const exposure of cases[0].exposures) {
+        assert.deepEqual(exposure.states.map(state => state.pending), [true, false], "Pending/clear was not exercised");
+        assert.ok(exposure.states.every(state => state.ready && state.frames > 0 && state.maxShift <= 2), "Localized readout moved captions or was not visible");
+        if (exposure.hovered) assert.ok(exposure.states.every(state => state.placement?.placement === (width === 580 ? "beside" : "below")),
+          "Readout did not use the expected toolbar placement");
+      }
+    }
+    output.readoutChecked = readouts.checked;
+    output.readoutLayout = readouts.readoutLayout;
   }
-  const history = await verify(page, { baseUrl, subtitleHistoryOnly: true });
-  assert.equal(history.checked, 1, "Expected one real scrollbar last-move/release case");
-  assert.ok(history.subtitleHistory.release?.trusted && history.subtitleHistory.released.ready
-    && history.subtitleHistory.appended.ready && history.subtitleHistory.newContent,
-  "Scrollbar release or the next complete caption did not restore following");
+  if (suite === "all" || suite === "modes") {
+    const modes = await verify(page, { baseUrl, subtitleModesOnly: true });
+    assert.equal(modes.checked, 24, "Expected four representative routes, each switching all three modes twice");
+    for (const route of ["caption-doubao", "caption-alibaba", "caption-gemini", "caption-independent"]) {
+      const cases = modes.subtitleModes.filter(item => item.route === route);
+      assert.deepEqual(cases.map(item => item.mode), ["original", "translation", "bilingual", "original", "translation", "bilingual"]);
+      assert.ok(cases.every(item => item.frames > 0 && item.pendingShift <= 2 && item.historyShift <= 2
+        && item.targetLanguage === "zh" && !/openai/i.test(item.provider)), "Unverified route or caption geometry");
+    }
+    const history = await verify(page, { baseUrl, subtitleHistoryOnly: true });
+    assert.equal(history.checked, 1, "Expected one real scrollbar last-move/release case");
+    assert.ok(history.subtitleHistory.release?.trusted && history.subtitleHistory.released.ready
+      && history.subtitleHistory.appended.ready && history.subtitleHistory.newContent,
+    "Scrollbar release or the next complete caption did not restore following");
+    output.modeChecked = modes.checked;
+    output.subtitleModes = modes.subtitleModes;
+    output.historyChecked = history.checked;
+    output.subtitleHistory = history.subtitleHistory;
+  }
   assert.deepEqual(errors, [], "Unexpected browser errors");
-  console.log(JSON.stringify({ browser: (await devtools.command("Browser.getVersion")).product, ...result,
-    readoutChecked: readouts.checked, readoutLayout: readouts.readoutLayout,
-    modeChecked: modes.checked, subtitleModes: modes.subtitleModes,
-    historyChecked: history.checked, subtitleHistory: history.subtitleHistory }));
+  console.log(JSON.stringify(output));
 } catch (error) {
   // Preserve the assertion or launch error even if cleanup also fails.
   console.error(error);

@@ -11,7 +11,7 @@ use crate::models::{
     PreviewSubtitlePair, RealtimeSubtitlePreview, SubtitleEvent, SubtitleLine, SubtitlePair,
     SubtitleSnapshot, UtteranceRole,
 };
-use std::collections::{HashSet, VecDeque};
+use std::collections::VecDeque;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 static NEXT_LAYOUT_EPOCH: AtomicU64 = AtomicU64::new(0);
@@ -223,7 +223,14 @@ impl<A: ArchiveSink> SubtitleReducer<A> {
         }
         // A boundary can arrive after its caption. Retain that already visible
         // owner's order without changing the caption or its confirmation.
+        let translation_owns_live_view = self.snapshot.translation.utterance_id.as_deref()
+            == Some(id)
+            && !self.snapshot.translation.text.is_empty()
+            && !self.retained_line(&self.snapshot.translation, UtteranceRole::Translation)
+            && (self.snapshot.source.text.is_empty()
+                || self.retained_line(&self.snapshot.source, UtteranceRole::Source));
         if self.snapshot.source.utterance_id.as_deref() == Some(id)
+            || translation_owns_live_view
             || self
                 .snapshot
                 .realtime_preview
@@ -425,55 +432,58 @@ impl<A: ArchiveSink> SubtitleReducer<A> {
             && self
                 .display_source_ordinal
                 .is_none_or(|id| id <= self.next_source_ordinal)
-            && self.identified_sources.iter().all(|item| {
-                crate::models::subtitle_text_within_limit(&item.id)
-                    && item.ordinal > 0
-                    && item.ordinal <= self.next_source_ordinal
-                    && !self.discarded_source_ids.contains(&item.id)
-                    && item
-                        .known_order
-                        .is_none_or(|order| order > 0 && order <= i64::MAX as u64)
-            })
-            && self
-                .identified_sources
-                .iter()
-                .filter_map(|item| item.known_order)
-                .collect::<HashSet<_>>()
-                .len()
-                == self
-                    .identified_sources
-                    .iter()
-                    .filter(|item| item.known_order.is_some())
-                    .count()
-            && self
-                .identified_sources
-                .iter()
-                .map(|item| &item.id)
-                .collect::<HashSet<_>>()
-                .len()
-                == self.identified_sources.len()
-            && self
-                .identified_sources
-                .iter()
-                .map(|item| item.ordinal)
-                .collect::<Vec<_>>()
-                .windows(2)
-                .all(|pair| pair[0] < pair[1])
-            && self
-                .discarded_source_ids
-                .iter()
-                .all(|id| crate::models::subtitle_text_within_limit(id))
-            && self
-                .discarded_source_ids
-                .iter()
-                .collect::<HashSet<_>>()
-                .len()
-                == self.discarded_source_ids.len()
+            && self.validate_identified_sources()
         {
             Ok(())
         } else {
             Err("subtitle_state_invalid")
         }
+    }
+
+    fn validate_identified_sources(&self) -> bool {
+        let mut discarded = [""; MAX_IDENTIFIED_SOURCES];
+        for (slot, id) in discarded.iter_mut().zip(self.discarded_source_ids.iter()) {
+            if !crate::models::subtitle_text_within_limit(id) {
+                return false;
+            }
+            *slot = id.as_str();
+        }
+        let discarded = &mut discarded[..self.discarded_source_ids.len()];
+        discarded.sort_unstable();
+        if discarded.windows(2).any(|pair| pair[0] == pair[1]) {
+            return false;
+        }
+
+        let mut ids = [""; MAX_IDENTIFIED_SOURCES];
+        let mut known_orders = [0u64; MAX_IDENTIFIED_SOURCES];
+        let mut known_len = 0usize;
+        let mut prev_ordinal = 0u64;
+        for (slot, item) in ids.iter_mut().zip(self.identified_sources.iter()) {
+            if !crate::models::subtitle_text_within_limit(&item.id)
+                || item.ordinal <= prev_ordinal
+                || item.ordinal > self.next_source_ordinal
+                || discarded.binary_search(&item.id.as_str()).is_ok()
+            {
+                return false;
+            }
+            prev_ordinal = item.ordinal;
+            *slot = item.id.as_str();
+            if let Some(order) = item.known_order {
+                if order == 0 || order > i64::MAX as u64 {
+                    return false;
+                }
+                known_orders[known_len] = order;
+                known_len += 1;
+            }
+        }
+        let ids = &mut ids[..self.identified_sources.len()];
+        ids.sort_unstable();
+        if ids.windows(2).any(|pair| pair[0] == pair[1]) {
+            return false;
+        }
+        let known_orders = &mut known_orders[..known_len];
+        known_orders.sort_unstable();
+        !known_orders.windows(2).any(|pair| pair[0] == pair[1])
     }
 
     pub fn apply(&mut self, event: SubtitleEvent) {
@@ -927,6 +937,10 @@ impl<A: ArchiveSink> SubtitleReducer<A> {
             self.refresh_realtime_preview();
         } else if atomic {
             self.snapshot.realtime_preview = None;
+            if let Some(order) = self.visible_live_owner_order() {
+                self.latest_known_source_order =
+                    Some(self.latest_known_source_order.unwrap_or(0).max(order));
+            }
         }
     }
 

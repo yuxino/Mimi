@@ -317,64 +317,82 @@ mod tests {
         assert_eq!(output, vec![0; 160]);
     }
 
-    #[test]
-    fn quantitative_echo_rejection_and_double_talk_preservation() {
-        for rate in [16_000, 24_000] {
-            for voiced in [false, true] {
-                let render = signal(rate, FAR_SEED, 0.12, voiced);
-                let near = signal(rate, NEAR_SEED, 0.08, voiced);
-                let silence = vec![0.0; near.len()];
-                let baseline = run(rate, &silence, &near);
-                let window = rate * 10..rate * 18;
-                // The built-in DC notch has a fixed frequency response, so also
-                // score against its near-only output; do not normalize gain or
-                // move the scoring window to hide missing near-end speech.
-                let clean = fidelity(&near[window.clone()], &baseline[window.clone()]);
-                assert!(
-                    clean.gain_db.abs() < 0.3 && clean.sdr_db > 14.0,
-                    "near-only rate={rate} voiced={voiced} metrics={clean:?}"
-                );
-                for (delay, room) in [(40, false), (80, true), (180, true), (280, true)] {
-                    let echo = reflected(&render, rate, delay, room);
-                    let echo_output = run(rate, &render, &echo);
-                    let erle = decibels(
-                        energy(&echo[window.clone()]),
-                        energy(&echo_output[window.clone()]),
-                    );
-                    assert!(
-                        erle > 20.0,
-                        "echo rate={rate} voiced={voiced} delay={delay} erleDb={erle}"
-                    );
-                    let mut speaking = near.clone();
-                    speaking[..rate * 8].fill(0.0);
-                    let mixture: Vec<f32> =
-                        echo.iter().zip(&speaking).map(|(&a, &b)| a + b).collect();
-                    assert!(mixture.iter().all(|sample| sample.abs() < 0.95));
-                    let output = run(rate, &render, &mixture);
-                    let metrics = fidelity(&speaking[window.clone()], &output[window.clone()]);
-                    let baseline_metrics =
-                        fidelity(&baseline[window.clone()], &output[window.clone()]);
-                    let raw_sdr = decibels(
-                        energy(&speaking[window.clone()]),
-                        energy(&echo[window.clone()]),
-                    );
-                    assert!(
-                        metrics.gain_db.abs() < 0.5,
-                        "double-talk rate={rate} voiced={voiced} delay={delay} metrics={metrics:?}"
-                    );
-                    assert!(retains_near(&baseline_metrics),
-                        "double-talk baseline rate={rate} voiced={voiced} delay={delay} metrics={baseline_metrics:?}");
-                    assert!(
-                        metrics.sdr_db - raw_sdr > 10.0,
-                        "double-talk improvement rate={rate} voiced={voiced} delay={delay}"
-                    );
-                    let onset = rate * 8..rate * 8 + rate / 2;
-                    let onset_metrics = fidelity(&baseline[onset.clone()], &output[onset]);
-                    assert!(retains_near(&onset_metrics), "near onset rate={rate} voiced={voiced} delay={delay} metrics={onset_metrics:?}");
-                    eprintln!("AEC rate={rate} voiced={voiced} delayMs={delay} erleDb={erle:.2} nearGainDb={:.3} dryNearSdrDb={:.2} improvementDb={:.2} baselineSdrDb={:.2} baselineGainDb={:.3}", metrics.gain_db, metrics.sdr_db, metrics.sdr_db - raw_sdr, baseline_metrics.sdr_db, baseline_metrics.gain_db);
-                }
-            }
+    fn assert_quantitative_echo_rejection_and_double_talk(rate: usize, voiced: bool) {
+        let render = signal(rate, FAR_SEED, 0.12, voiced);
+        let near = signal(rate, NEAR_SEED, 0.08, voiced);
+        let silence = vec![0.0; near.len()];
+        let baseline = run(rate, &silence, &near);
+        let window = rate * 10..rate * 18;
+        // The built-in DC notch has a fixed frequency response, so also
+        // score against its near-only output; do not normalize gain or
+        // move the scoring window to hide missing near-end speech.
+        let clean = fidelity(&near[window.clone()], &baseline[window.clone()]);
+        assert!(
+            clean.gain_db.abs() < 0.3 && clean.sdr_db > 14.0,
+            "near-only rate={rate} voiced={voiced} metrics={clean:?}"
+        );
+        for (delay, room) in [(40, false), (80, true), (180, true), (280, true)] {
+            let echo = reflected(&render, rate, delay, room);
+            let echo_output = run(rate, &render, &echo);
+            let erle = decibels(
+                energy(&echo[window.clone()]),
+                energy(&echo_output[window.clone()]),
+            );
+            assert!(
+                erle > 20.0,
+                "echo rate={rate} voiced={voiced} delay={delay} erleDb={erle}"
+            );
+            let mut speaking = near.clone();
+            speaking[..rate * 8].fill(0.0);
+            let mixture: Vec<f32> = echo.iter().zip(&speaking).map(|(&a, &b)| a + b).collect();
+            assert!(mixture.iter().all(|sample| sample.abs() < 0.95));
+            let output = run(rate, &render, &mixture);
+            let metrics = fidelity(&speaking[window.clone()], &output[window.clone()]);
+            let baseline_metrics = fidelity(&baseline[window.clone()], &output[window.clone()]);
+            let raw_sdr = decibels(
+                energy(&speaking[window.clone()]),
+                energy(&echo[window.clone()]),
+            );
+            assert!(
+                metrics.gain_db.abs() < 0.5,
+                "double-talk rate={rate} voiced={voiced} delay={delay} metrics={metrics:?}"
+            );
+            assert!(
+                retains_near(&baseline_metrics),
+                "double-talk baseline rate={rate} voiced={voiced} delay={delay} metrics={baseline_metrics:?}"
+            );
+            assert!(
+                metrics.sdr_db - raw_sdr > 10.0,
+                "double-talk improvement rate={rate} voiced={voiced} delay={delay}"
+            );
+            let onset = rate * 8..rate * 8 + rate / 2;
+            let onset_metrics = fidelity(&baseline[onset.clone()], &output[onset]);
+            assert!(
+                retains_near(&onset_metrics),
+                "near onset rate={rate} voiced={voiced} delay={delay} metrics={onset_metrics:?}"
+            );
+            eprintln!("AEC rate={rate} voiced={voiced} delayMs={delay} erleDb={erle:.2} nearGainDb={:.3} dryNearSdrDb={:.2} improvementDb={:.2} baselineSdrDb={:.2} baselineGainDb={:.3}", metrics.gain_db, metrics.sdr_db, metrics.sdr_db - raw_sdr, baseline_metrics.sdr_db, baseline_metrics.gain_db);
         }
+    }
+
+    #[test]
+    fn quantitative_echo_rejection_and_double_talk_16k_noise() {
+        assert_quantitative_echo_rejection_and_double_talk(16_000, false);
+    }
+
+    #[test]
+    fn quantitative_echo_rejection_and_double_talk_16k_voiced() {
+        assert_quantitative_echo_rejection_and_double_talk(16_000, true);
+    }
+
+    #[test]
+    fn quantitative_echo_rejection_and_double_talk_24k_noise() {
+        assert_quantitative_echo_rejection_and_double_talk(24_000, false);
+    }
+
+    #[test]
+    fn quantitative_echo_rejection_and_double_talk_24k_voiced() {
+        assert_quantitative_echo_rejection_and_double_talk(24_000, true);
     }
 
     #[test]

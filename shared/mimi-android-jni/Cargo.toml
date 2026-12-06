@@ -23,9 +23,16 @@ base64 = "0.23"
 [profile.dev]
 debug = "line-tables-only"
 
+# Keep third-party JSON profile aligned with mimi-core and mimi-runtime so
+# shared/target caches are reused without recompiling across crates.
+[profile.dev.package.serde_json]
+opt-level = 2
+
 [profile.release]
-codegen-units = 1
-lto = true
+# ThinLTO with 4 codegen units keeps release libraries compact while cutting
+# multi-ABI release link times substantially compared to full Fat LTO.
+codegen-units = 4
+lto = "thin"
 opt-level = "s"
 # Keep unwinding inside the adapter's catch boundary, never across JNI.
 panic = "unwind"

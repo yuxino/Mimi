@@ -1,6 +1,9 @@
 //! Tencent Cloud realtime speech-translation WebSocket client.
 
 use crate::clients::transport::provider_events::ProviderEventSender;
+use crate::clients::transport::ws_session::{
+    close_task_and_sink, impl_from_ws_transport_error, ping_ready_sink, WsSink,
+};
 use crate::core::models::{SourceLanguage, TargetLanguage};
 use crate::core::protocols::realtime::live_translate::LiveTranslateServerEvent;
 use crate::core::protocols::realtime::tencent_cloud::{
@@ -66,7 +69,9 @@ impl TencentCloudClientError {
     }
 }
 
-type Sink = futures_util::stream::SplitSink<WebSocketStream<MaybeTlsStream<TcpStream>>, Message>;
+impl_from_ws_transport_error!(TencentCloudClientError);
+
+type Sink = WsSink;
 type Stream = futures_util::stream::SplitStream<WebSocketStream<MaybeTlsStream<TcpStream>>>;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -453,29 +458,15 @@ impl TencentCloudClient {
     }
 
     pub async fn ping(&self, timeout: Duration) -> Result<(), TencentCloudClientError> {
-        if !self.inner.ready.load(Ordering::SeqCst) || self.inner.is_closing.load(Ordering::SeqCst)
-        {
-            return Err(TencentCloudClientError::NotConnected);
-        }
-        let operation = async {
-            let pong = self.inner.pong_notify.notified();
-            tokio::pin!(pong);
-            pong.as_mut().enable();
-            {
-                let mut sink = self.inner.sink.lock().await;
-                let Some(sink) = sink.as_mut() else {
-                    return Err(TencentCloudClientError::NotConnected);
-                };
-                sink.send(Message::Ping(tokio_tungstenite::tungstenite::Bytes::new()))
-                    .await
-                    .map_err(|_| TencentCloudClientError::TransportFailure)?;
-            }
-            pong.await;
-            Ok(())
-        };
-        tokio::time::timeout(timeout, operation)
-            .await
-            .map_err(|_| TencentCloudClientError::HealthCheckTimedOut)?
+        ping_ready_sink(
+            &self.inner.ready,
+            &self.inner.is_closing,
+            &self.inner.sink,
+            &self.inner.pong_notify,
+            timeout,
+        )
+        .await
+        .map_err(Into::into)
     }
 
     pub async fn finish(&self, timeout: Duration) {
@@ -543,12 +534,7 @@ impl TencentCloudClient {
         self.inner
             .received_session_finished
             .store(false, Ordering::SeqCst);
-        if let Some(task) = self.inner.receive_task.lock().await.take() {
-            task.abort();
-        }
-        if let Some(mut sink) = self.inner.sink.lock().await.take() {
-            let _ = tokio::time::timeout(CLOSE_TIMEOUT, sink.close()).await;
-        }
+        close_task_and_sink(&self.inner.receive_task, &self.inner.sink, CLOSE_TIMEOUT).await;
         self.inner.pending_audio.lock().await.clear();
         self.inner.finish_notify.notify_waiters();
     }

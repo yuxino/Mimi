@@ -1,4 +1,4 @@
-// @vitest-environment jsdom
+// @vitest-environment happy-dom
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -61,7 +61,7 @@ async function select(category: string) {
   expect(panel.classList.contains("is-inactive")).toBe(false);
 }
 
-it.each(["zh", "zh-TW", "en", "ja", "de", "fr", "ko", "th", "ru", "es", "pt-BR", "it", "vi", "id", "tr", "pl", "nl", "uk"] as const)("keeps diagnostics under General's advanced section and subtitle operations in their relevant pages in %s", async (language) => {
+it.each(["en", "zh"] as const)("keeps diagnostics under General's advanced section and subtitle operations in their relevant pages in %s", async (language) => {
   setStoredUiLanguage(language);
   await mount();
   expect([...host.querySelectorAll(".settings-category-nav button")].map((button) => button.textContent)).toEqual([

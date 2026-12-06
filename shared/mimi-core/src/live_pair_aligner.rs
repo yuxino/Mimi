@@ -3,7 +3,7 @@
 
 use crate::models::{subtitle_text_within_limit, SubtitleEvent, UtteranceRole};
 use serde::{Deserialize, Serialize};
-use std::collections::{HashMap, HashSet, VecDeque};
+use std::collections::{HashMap, VecDeque};
 
 pub const MAX_TRACKED_ITEMS: usize = 64;
 
@@ -412,9 +412,19 @@ impl LivePairAligner {
     /// adding an item to a forged empty eviction order could fail to progress.
     pub fn validate_state(&self) -> Result<(), &'static str> {
         let ids_valid = |items: &VecDeque<String>| {
-            items.len() <= MAX_TRACKED_ITEMS
-                && items.iter().all(|id| subtitle_text_within_limit(id))
-                && items.iter().collect::<HashSet<_>>().len() == items.len()
+            if items.len() > MAX_TRACKED_ITEMS {
+                return false;
+            }
+            let mut sorted = [""; MAX_TRACKED_ITEMS];
+            for (slot, id) in sorted.iter_mut().zip(items.iter()) {
+                if !subtitle_text_within_limit(id) {
+                    return false;
+                }
+                *slot = id.as_str();
+            }
+            let sorted = &mut sorted[..items.len()];
+            sorted.sort_unstable();
+            !sorted.windows(2).any(|pair| pair[0] == pair[1])
         };
         let text_valid = |text: Option<&str>| text.is_none_or(subtitle_text_within_limit);
         if ids_valid(&self.discarded_items)

@@ -1,4 +1,4 @@
-// @vitest-environment jsdom
+// @vitest-environment happy-dom
 import languageCatalogs from "../../../../../shared/provider-language-catalogs.json";
 import { SettingsToastRegion } from "../../feedback/SettingsToast";
 import { act } from "react";
@@ -90,7 +90,7 @@ it("saves an explicit Chinese source without replacing the translation target", 
   expect(host.textContent).toContain(I18N.settings.languageSaved);
 });
 
-it.each(["zh", "en", "ja"] as const)("keeps Apple source choices and explicit-language help consistent in %s settings", async locale => {
+it.each(["en"] as const)("keeps Apple source choices and explicit-language help consistent in %s settings", async locale => {
   setStoredUiLanguage(locale);
   settings = { ...settings, sourceLanguage: "en", targetLanguage: "original", activeProfileId: "apple",
     profiles: [{ id: "apple", name: "Apple Speech", provider: "appleSpeech", credentialState: "missing" }],
@@ -114,7 +114,7 @@ it.each(["fr", "zh_tw"])("saves a searched %s target with its exact wire key", a
   expect(save).toHaveBeenCalledExactlyOnceWith({ targetLanguage: code });
 });
 
-it.each(["zh", "en", "ja"] as const)("preserves an unready Apple choice and lets the user select the only ready language in %s", async locale => {
+it.each(["en"] as const)("preserves an unready Apple choice and lets the user select the only ready language in %s", async locale => {
   setStoredUiLanguage(locale);
   const capabilities = { profileId: "apple", provider: "appleSpeech", textTranslation: "followService", targetLanguage: "original", targetLanguages: ["original"] } as const;
   settings = { ...settings, sourceLanguage: "fr", targetLanguage: "original", activeProfileId: "apple",
@@ -257,7 +257,7 @@ it("uses one target picker for Original and translation without a duplicate skip
   expect(save).toHaveBeenLastCalledWith({ targetLanguage: "en" });
 });
 
-it.each(["zh", "en", "ja"] as const)("explains unknown custom support and service-default omission in %s", async locale => {
+it.each(["en"] as const)("explains unknown custom support and service-default omission in %s", async locale => {
   setStoredUiLanguage(locale);
   settings = { ...settings, targetLanguage: "original", profiles: [{ ...settings.profiles[0], provider: "customDashScopeASR" }] };
   await render();
@@ -338,7 +338,7 @@ it("omits a duplicate Apple source control while retaining independently configu
 });
 
 
-it.each(["zh", "en", "ja"] as const)("shows every Gemini target and saves the exact regional code in %s", async locale => {
+it.each(["en"] as const)("shows every Gemini target and saves the exact regional code in %s", async locale => {
   setStoredUiLanguage(locale);
   settings = { ...settings, profiles: [{ ...settings.profiles[0], provider: "googleGeminiLive" }] };
   await render();

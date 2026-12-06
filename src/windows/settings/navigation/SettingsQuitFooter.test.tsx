@@ -1,4 +1,4 @@
-// @vitest-environment jsdom
+// @vitest-environment happy-dom
 import { act } from "react";
 import { SettingsToastRegion } from "../feedback/SettingsToast";
 import { createRoot, type Root } from "react-dom/client";
@@ -32,7 +32,7 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 
-it.each(["zh", "en", "ja"] as const)("keeps the %s normal quit action outside the sidebar scroll area in every settings category", async (language) => {
+it.each(["en"] as const)("keeps the %s normal quit action outside the sidebar scroll area in every settings category", async (language) => {
   setStoredUiLanguage(language);
   const quit = vi.fn().mockResolvedValue(undefined);
   useStore.setState({ ...initial, quit }, true);

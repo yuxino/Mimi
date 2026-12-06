@@ -23,7 +23,7 @@ pub fn exchange(input: &str) -> Result<String, &'static str> {
     if input.len() > MAX_INPUT_BYTES {
         return Err("core_request_limit");
     }
-    let request: Request = serde_json::from_str(input).map_err(|_| "core_invalid_request")?;
+    let mut request: Request = serde_json::from_str(input).map_err(|_| "core_invalid_request")?;
     if request
         .state
         .as_ref()
@@ -31,8 +31,12 @@ pub fn exchange(input: &str) -> Result<String, &'static str> {
     {
         return Err("core_state_limit");
     }
-    let op = &request.operation;
-    let kind = op["type"].as_str().ok_or("core_invalid_operation")?;
+    let op = &mut request.operation;
+    let kind = op["type"]
+        .as_str()
+        .ok_or("core_invalid_operation")?
+        .to_owned();
+    let kind = kind.as_str();
     if kind == "policy" {
         return encode(json!({"policy": translation_policy::policy()}));
     }
@@ -86,9 +90,10 @@ pub fn exchange(input: &str) -> Result<String, &'static str> {
                 Vec::new()
             }
             Some("observe") => {
-                let event: LivePairEvent = serde_json::from_value(op["event"].clone())
-                    .map_err(|_| "core_invalid_event")?;
-                let identity: LivePairIdentity = serde_json::from_value(op["identity"].clone())
+                let received_at_ns = op["received_at_ns"].as_u64().ok_or("core_invalid_time")?;
+                let event: LivePairEvent =
+                    serde_json::from_value(op["event"].take()).map_err(|_| "core_invalid_event")?;
+                let identity: LivePairIdentity = serde_json::from_value(op["identity"].take())
                     .map_err(|_| "core_invalid_identity")?;
                 let valid = |text: Option<&str>| text.is_none_or(crate::subtitle_text_within_limit);
                 if !valid(identity.item_id.as_deref())
@@ -111,11 +116,7 @@ pub fn exchange(input: &str) -> Result<String, &'static str> {
                 if !valid_event {
                     return Err("core_stream_limit");
                 }
-                stream.observe_at(
-                    &event,
-                    &identity,
-                    op["received_at_ns"].as_u64().ok_or("core_invalid_time")?,
-                )
+                stream.observe_at(&event, &identity, received_at_ns)
             }
             _ => return Err("core_invalid_stream_operation"),
         };
@@ -156,7 +157,7 @@ pub fn exchange(input: &str) -> Result<String, &'static str> {
     match kind {
         "create" => {}
         "apply" => reducer
-            .apply(serde_json::from_value(op["event"].clone()).map_err(|_| "core_invalid_event")?),
+            .apply(serde_json::from_value(op["event"].take()).map_err(|_| "core_invalid_event")?),
         "history_limit" => reducer.set_history_limit(history_limit(
             op["limit"].as_u64().ok_or("core_invalid_history_limit")?,
         )?),

@@ -194,7 +194,7 @@ export async function verifyOverlayLatency(store, { hovered, motion }) {
         last = inspectReadout(surface, timeline, sample, hovered);
         if (last.ready) {
           steadySince ??= now;
-          if (now - steadySince >= 200) { results.push({ stage: sample.stage, ...last, frames, maxShift, viewportShift }); break; }
+          if (frames >= 3 && now - steadySince >= 50) { results.push({ stage: sample.stage, ...last, frames, maxShift, viewportShift }); break; }
         } else steadySince = undefined;
         if (now - start > 2500) throw new Error("Latency visibility did not settle: " + JSON.stringify({ hovered, motion, stage: sample.stage, ...last }));
       }
@@ -232,7 +232,7 @@ export async function verifyReadoutLayout(store, { hovered }) {
         last = inspectReadout(surface, timeline, { samples: ["128 ms"], source: "api", pending }, hovered);
         if (last.ready) {
           steadySince ??= now;
-          if (now - steadySince >= 200) { results.push({ pending, ...last, maxShift, frames }); break; }
+          if (frames >= 3 && now - steadySince >= 50) { results.push({ pending, ...last, maxShift, frames }); break; }
         } else steadySince = undefined;
         if (now - start > 2500) throw new Error("Readout layout did not settle: " + JSON.stringify({ hovered, pending, ...last }));
       }

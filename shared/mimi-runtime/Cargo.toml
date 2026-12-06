@@ -40,6 +40,11 @@ libc = "0.2"
 
 [dev-dependencies]
 tokio = { version = "1", features = ["test-util"] }
+proptest = { version = "1", default-features = false, features = ["std"] }
 
 [profile.dev]
 debug = "line-tables-only"
+
+# Keep third-party JSON hot paths fast in debug tests (aligned with mimi-core and mimi-android-jni).
+[profile.dev.package.serde_json]
+opt-level = 2

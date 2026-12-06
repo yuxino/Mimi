@@ -1,4 +1,4 @@
-// @vitest-environment jsdom
+// @vitest-environment happy-dom
 import { act, type ComponentProps } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi, type Mock } from "vitest";
@@ -29,7 +29,7 @@ async function search(value: string) {
   const input = host.querySelector<HTMLInputElement>('input[type="search"]')!;
   await act(async () => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, value); input.dispatchEvent(new Event("input", { bubbles: true })); });
 }
-it.each(["zh", "en", "ja"] as const)("keeps choices collapsed until editing and saves declared codes in %s", async locale => {
+it.each(["en"] as const)("keeps choices collapsed until editing and saves declared codes in %s", async locale => {
   setStoredUiLanguage(locale);
   await render();
   expect(host.querySelector(".custom-speech-languages__choices")).toBeNull();

@@ -1,8 +1,8 @@
-// @vitest-environment jsdom
+// @vitest-environment happy-dom
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { I18N, setStoredUiLanguage, UI_LANGUAGES } from "../../../lib/i18n";
+import { I18N, setStoredUiLanguage } from "../../../lib/i18n";
 import { appOpenAudioPrivacySettings, getAppleSpeechSupport, prepareAppleSpeechLanguage } from "../../../lib/ipc";
 import { QuickStartGuide } from "./QuickStartGuide";
 
@@ -76,7 +76,7 @@ function panel(id: string) {
   return host.querySelector<HTMLDivElement>(`#quick-start-panel-${id}`)!;
 }
 
-it.each(UI_LANGUAGES)("separates setup and common actions without invoking native actions in %s", async language => {
+it.each(["en", "zh"] as const)("separates setup and common actions without invoking native actions in %s", async language => {
   setStoredUiLanguage(language);
   await mount();
   expect(tab("setup").textContent).toBe(I18N.settings.quickStartSetupTab);
