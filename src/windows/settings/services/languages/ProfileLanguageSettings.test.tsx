@@ -1,4 +1,4 @@
-// @vitest-environment jsdom
+// @vitest-environment happy-dom
 import languageCatalogs from "../../../../../shared/provider-language-catalogs.json";
 import { SettingsToastRegion } from "../../feedback/SettingsToast";
 import { act } from "react";

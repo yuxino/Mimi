@@ -90,28 +90,34 @@ def build(args):
     toolchain = ndk_toolchain(ndk, config["ndkVersion"])
     suffix = ".cmd" if platform.system() == "Windows" else ""
     executable = ".exe" if platform.system() == "Windows" else ""
+    # Configure all four Android targets in one Cargo invocation so host proc-macros
+    # compile once and Cargo schedules cross-ABI crates and ThinLTO across all CPUs.
+    env = base_env.copy()
+    # Encoded flags override inherited RUSTFLAGS consistently, including
+    # arguments containing spaces in SDK paths. Do not inherit host flags.
+    env["CARGO_ENCODED_RUSTFLAGS"] = "\x1f".join([
+        "-C", "link-arg=-Wl,-z,max-page-size=16384",
+        "-C", "link-arg=-Wl,-z,common-page-size=16384",
+    ])
+    target_args = []
     for abi in abis:
         target, clang_target = TARGETS[abi]
         linker = toolchain / f"{clang_target}{config['minSdk']}-clang{suffix}"
         if not linker.is_file():
             raise ValueError(f"Pinned Android NDK linker is missing for {abi}")
-        env = base_env.copy()
         env[f"CARGO_TARGET_{target.upper().replace('-', '_')}_LINKER"] = str(linker)
         env[f"CC_{target.replace('-', '_')}"] = str(linker)
         env[f"CXX_{target.replace('-', '_')}"] = str(toolchain / f"{clang_target}{config['minSdk']}-clang++{suffix}")
-        # Encoded flags override inherited RUSTFLAGS consistently, including
-        # arguments containing spaces in SDK paths. Do not inherit host flags.
-        env["CARGO_ENCODED_RUSTFLAGS"] = "\x1f".join([
-            "-C", "link-arg=-Wl,-z,max-page-size=16384",
-            "-C", "link-arg=-Wl,-z,common-page-size=16384",
-        ])
         env[f"AR_{target.replace('-', '_')}"] = str(toolchain / f"llvm-ar{executable}")
-        subprocess.run(command + ["--target", target], cwd=ROOT, env=env, check=True)
+        target_args += ["--target", target]
+    subprocess.run(command + target_args, cwd=ROOT, env=env, check=True)
+    required = {"Java_app_yuxino_mimi_android_provider_SharedSubtitleCore_exchangeRaw",
+                "Java_app_yuxino_mimi_android_provider_NativeRuntimeConfiguration_exchangeRaw",
+                "Java_app_yuxino_mimi_android_provider_NativeRuntimeConfiguration_pcmRaw"}
+    for abi in abis:
+        target, _ = TARGETS[abi]
         library = target_dir / target / profile / "libmimi_android_jni.so"
         symbols = subprocess.check_output([str(toolchain / f"llvm-nm{executable}"), "--dynamic", "--defined-only", str(library)], text=True)
-        required = {"Java_app_yuxino_mimi_android_provider_SharedSubtitleCore_exchangeRaw",
-                    "Java_app_yuxino_mimi_android_provider_NativeRuntimeConfiguration_exchangeRaw",
-                    "Java_app_yuxino_mimi_android_provider_NativeRuntimeConfiguration_pcmRaw"}
         exported = {line.split()[-1] for line in symbols.splitlines() if line.split()}
         if not required <= exported:
             raise ValueError(f"Shared runtime JNI entry points are missing for {abi}")

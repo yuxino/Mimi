@@ -1,4 +1,4 @@
-// @vitest-environment jsdom
+// @vitest-environment happy-dom
 import { OPENAI_COMPATIBLE_PRESETS } from "../../../../lib/generated/providerCopy";
 import { PROVIDER_COPY as EN_PROVIDER_COPY } from "../../../../lib/generated/providerCopy/en";
 import { SettingsToastRegion } from "../../feedback/SettingsToast";

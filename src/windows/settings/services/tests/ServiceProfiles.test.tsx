@@ -1,4 +1,4 @@
-// @vitest-environment jsdom
+// @vitest-environment happy-dom
 import { SettingsToastRegion } from "../../feedback/SettingsToast";
 import { act } from "react";
 import { diagnosticCopy } from "../../../../lib/providers/connectionDiagnostics";

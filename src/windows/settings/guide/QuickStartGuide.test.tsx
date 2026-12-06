@@ -1,4 +1,4 @@
-// @vitest-environment jsdom
+// @vitest-environment happy-dom
 import { appOpenAudioPrivacySettings } from "../../../lib/ipc";
 import { systemAudioPermissionCopy } from "../../../lib/audio/systemAudioPermissions";
 import { act } from "react";

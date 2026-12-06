@@ -4,10 +4,17 @@ Date: 2026-12-03
 
 ## Dependency Trade-offs (`dev-dependencies` only)
 
-Added under `[dev-dependencies]` (never linked into desktop or Android production binaries):
+Added under `[dev-dependencies]` / `devDependencies` (never linked into desktop or Android production binaries):
 
 - `shared/mimi-core/Cargo.toml`: `criterion = { version = "0.5", default-features = false }` for statistically sound micro-benchmarking with before/after regression detection on shared hot paths.
 - `shared/mimi-core/Cargo.toml` and `shared/mimi-runtime/Cargo.toml`: `proptest = { version = "1", default-features = false, features = ["std"] }` for stateful randomized property testing with automatic minimal counterexample shrinking.
+- `package.json`: `happy-dom` for faster Vitest DOM environment cold starts across 89 compatible frontend test files (2 non-DOM store tests moved to `node`; 11 files relying on specific `jsdom` APIs such as `style` property spying, `onscrollend`, or `textarea.wrap` remain on `jsdom`).
+
+## Release Build & Test Pipeline Trade-offs
+
+- **Release profile (`lto = "thin"`, `codegen-units = 4`)** in `src-tauri/Cargo.toml` and `shared/mimi-android-jni/Cargo.toml` (keeping `opt-level = "s"`, `strip`, and each target's `panic` policy):
+  - Measured on Apple Silicon for `aarch64-linux-android` release: cold build `29.72s` → `22.41s` (-24.6%), incremental relink `5.12s` → `3.15s` (-38.5%), `.so` size `5.58 MiB` → `6.27 MiB` (+0.69 MiB).
+- **Single-invocation multi-target Android build** in `scripts/shared/build-shared-core.py`: passes all four `--target` flags to one `cargo build` invocation so host proc-macros compile once and Cargo schedules all four ABIs in parallel inside `shared/target` (`61.79s` full cold 4-ABI ThinLTO release build, verified by `verify-shared-core.py` for all four ABIs and 16 KB ELF LOAD alignment).
 
 ## Counterexamples Found & Fixed
 

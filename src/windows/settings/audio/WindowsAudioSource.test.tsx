@@ -1,4 +1,4 @@
-// @vitest-environment jsdom
+// @vitest-environment happy-dom
 import { act, Profiler } from "react";
 import { SettingsToastRegion } from "../feedback/SettingsToast";
 import { createRoot, type Root } from "react-dom/client";

@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { SettingsSnapshot } from "../../types";
 import { disposeStoreSnapshotStreams, useStore } from "../../store";
