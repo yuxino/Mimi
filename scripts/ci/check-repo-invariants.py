@@ -240,13 +240,20 @@ def check(root: Path = ROOT) -> list[str]:
             f"Rust manifest must deny clippy::await_holding_lock: {manifest}",
         )
 
-    # 11. Zero broken relative Markdown links in root, GitHub, and development docs.
+    # 11. Zero broken relative Markdown links in root, GitHub, user, and development docs.
     md_targets = [
         root / "AGENTS.md",
         root / "docs/README.md",
         root / ".github/CONTRIBUTING.md",
         root / ".github/SECURITY.md",
     ]
+    md_targets.extend(sorted(root.glob("README*.md")))
+    docs_dir = root / "docs"
+    if docs_dir.is_dir():
+        md_targets.extend(p for p in sorted(docs_dir.glob("*.md")) if p.name != "README.md")
+    android_dir = root / "android"
+    if android_dir.is_dir():
+        md_targets.extend(sorted(android_dir.glob("README*.md")))
     dev_dir = root / "docs/development"
     if dev_dir.is_dir():
         md_targets.extend(
@@ -290,6 +297,157 @@ def check(root: Path = ROOT) -> list[str]:
             require(
                 not DATED_DEV_LOG.match(path.name),
                 f"dated development log must not be committed under docs/development/: {path.name}",
+            )
+
+    # 13. Cross-platform release version parity across Desktop and Android manifests.
+    pkg_raw = read("package.json")
+    tauri_conf_path = root / "src-tauri/tauri.conf.json"
+    android_ver_path = root / "android/version.properties"
+    if pkg_raw and tauri_conf_path.is_file() and android_ver_path.is_file():
+        pkg_version = json.loads(pkg_raw).get("version", "")
+        tauri_version = json.loads(tauri_conf_path.read_text(encoding="utf-8")).get("version", "")
+        cargo_toml = read("src-tauri/Cargo.toml")
+        cargo_match = re.search(r'(?m)^version\s*=\s*"([^"]+)"', cargo_toml)
+        cargo_version = cargo_match.group(1) if cargo_match else ""
+        android_props = android_ver_path.read_text(encoding="utf-8")
+        android_name_match = re.search(r"(?m)^versionName=(.+)$", android_props)
+        android_code_match = re.search(r"(?m)^versionCode=(\d+)$", android_props)
+        android_version = android_name_match.group(1).strip() if android_name_match else ""
+        android_code = int(android_code_match.group(1)) if android_code_match else -1
+        pkg_lock_path = root / "package-lock.json"
+        lock_versions: dict[str, str] = {}
+        if pkg_lock_path.is_file():
+            pkg_lock = json.loads(pkg_lock_path.read_text(encoding="utf-8"))
+            lock_versions["package-lock.json"] = pkg_lock.get("version", "")
+            lock_versions['package-lock.json[""]'] = pkg_lock.get("packages", {}).get("", {}).get("version", "")
+        version_map = {
+            "package.json": pkg_version,
+            "src-tauri/tauri.conf.json": tauri_version,
+            "src-tauri/Cargo.toml": cargo_version,
+            "android/version.properties": android_version,
+            **lock_versions,
+        }
+        require(
+            bool(pkg_version) and len(set(version_map.values())) == 1,
+            f"release version mismatch across manifests: {version_map}",
+        )
+        semver_match = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)", pkg_version)
+        if semver_match:
+            expected_code = int(semver_match.group(1)) * 10000 + int(semver_match.group(2)) * 100 + int(semver_match.group(3))
+            require(
+                android_code == expected_code,
+                f"android/version.properties versionCode ({android_code}) must equal {expected_code} for {pkg_version}",
+            )
+
+    # 14. Cross-platform default speech model parity (shared Rust <-> Desktop TS <-> Android Kotlin).
+    ts_caps_path = root / "src/lib/providers/providerCapabilities.ts"
+    kt_catalog_path = root / "android/app/src/main/java/app/yuxino/mimi/android/provider/ServiceCatalog.kt"
+    rust_provider_path = root / "shared/mimi-runtime/src/core/services/provider.rs"
+    if ts_caps_path.is_file() and kt_catalog_path.is_file() and rust_provider_path.is_file():
+        def rust_const(rel_path: str, pattern: str) -> str:
+            match = re.search(pattern, read(rel_path))
+            return match.group(1) if match else ""
+
+        rust_defaults = {
+            "translation": {
+                "googleGeminiLive": rust_const(
+                    "shared/mimi-runtime/src/core/protocols/realtime/gemini_live.rs",
+                    r'pub const MODEL:\s*&\'static str\s*=\s*"([^"]+)"',
+                ),
+                "openAIRealtime": rust_const(
+                    "shared/mimi-runtime/src/core/protocols/realtime/openai_realtime.rs",
+                    r'pub const MODEL:\s*&\'static str\s*=\s*"([^"]+)"',
+                ),
+                "alibabaCloud": rust_const(
+                    "shared/mimi-runtime/src/core/services/provider.rs",
+                    r'Self::LiveTranslate\s*=>\s*Some\("([^"]+)"\)',
+                ),
+                "xAIRealtime": rust_const(
+                    "shared/mimi-runtime/src/core/protocols/realtime/xai_realtime.rs",
+                    r'pub const MODEL:\s*&\'static str\s*=\s*"([^"]+)"',
+                ),
+                "tencentCloud": rust_const(
+                    "shared/mimi-runtime/src/core/protocols/realtime/tencent_cloud.rs",
+                    r'pub const TRANSLATION_MODEL:\s*&\'static str\s*=\s*"([^"]+)"',
+                ),
+            },
+            "recognition": {
+                "googleGeminiLive": rust_const(
+                    "shared/mimi-runtime/src/core/protocols/recognition/gemini_transcribe.rs",
+                    r'pub const MODEL:\s*&str\s*=\s*"([^"]+)"',
+                ),
+                "openAIRealtime": rust_const(
+                    "shared/mimi-runtime/src/core/services/provider.rs",
+                    r'pub const DEFAULT_OPENAI_ASR_MODEL:\s*&str\s*=\s*"([^"]+)"',
+                ),
+                "alibabaCloud": rust_const(
+                    "shared/mimi-runtime/src/core/protocols/recognition/audio3.rs",
+                    r'pub const MODEL:\s*&\'static str\s*=\s*"([^"]+)"',
+                ),
+                "xAIRealtime": rust_const(
+                    "shared/mimi-runtime/src/core/protocols/recognition/xai_stt.rs",
+                    r'pub const MODEL:\s*&str\s*=\s*"([^"]+)"',
+                ),
+            },
+            "sourceTranscription": {
+                "openAIRealtime": rust_const(
+                    "shared/mimi-runtime/src/core/protocols/realtime/openai_realtime.rs",
+                    r'pub const SOURCE_TRANSCRIPTION_MODEL:\s*&\'static str\s*=\s*"([^"]+)"',
+                ),
+                "xAIRealtime": rust_const(
+                    "shared/mimi-runtime/src/core/protocols/realtime/xai_realtime.rs",
+                    r'pub const TRANSCRIPTION_MODEL:\s*&\'static str\s*=\s*"([^"]+)"',
+                ),
+            },
+        }
+        ts_text = ts_caps_path.read_text(encoding="utf-8")
+        kt_text = kt_catalog_path.read_text(encoding="utf-8")
+
+        def parse_ts_map(const_name: str) -> dict[str, str]:
+            match = re.search(rf"export const {const_name}[^=]*=\s*\{{([^}}]+)\}}", ts_text, re.S)
+            if not match:
+                return {}
+            return dict(re.findall(r'([A-Za-z0-9_]+)\s*:\s*"([^"]+)"', match.group(1)))
+
+        def parse_kt_when(prop_name: str) -> dict[str, str]:
+            match = re.search(rf"val {prop_name}:[^{{]+\{{([^}}]+)\}}", kt_text, re.S)
+            if not match:
+                return {}
+            kt_to_wire = {
+                "GEMINI": "googleGeminiLive",
+                "OPENAI": "openAIRealtime",
+                "DASHSCOPE": "alibabaCloud",
+                "XAI": "xAIRealtime",
+                "TENCENT": "tencentCloud",
+            }
+            parsed: dict[str, str] = {}
+            for key, value in re.findall(r'([A-Z_]+)\s*->\s*"([^"]+)"', match.group(1)):
+                if key in kt_to_wire:
+                    parsed[kt_to_wire[key]] = value
+            return parsed
+
+        ts_maps = {
+            "translation": parse_ts_map("DEFAULT_SPEECH_TRANSLATION_MODELS"),
+            "recognition": {k: v for k, v in parse_ts_map("DEFAULT_SPEECH_RECOGNITION_MODELS").items() if k != "deepLX"},
+            "sourceTranscription": parse_ts_map("DEFAULT_SPEECH_SOURCE_TRANSCRIPTION_MODELS"),
+        }
+        kt_maps = {
+            "translation": parse_kt_when("defaultTranslationModel"),
+            "recognition": parse_kt_when("defaultRecognitionModel"),
+            "sourceTranscription": parse_kt_when("defaultSourceTranscriptionModel"),
+        }
+        for slot, expected in rust_defaults.items():
+            require(
+                all(expected.values()),
+                f"failed to extract shared Rust default speech models for slot {slot}: {expected}",
+            )
+            require(
+                ts_maps[slot] == expected,
+                f"Desktop TS default speech models ({slot}) drifted from shared Rust: ts={ts_maps[slot]} rust={expected}",
+            )
+            require(
+                kt_maps[slot] == expected,
+                f"Android Kotlin default speech models ({slot}) drifted from shared Rust: kt={kt_maps[slot]} rust={expected}",
             )
 
     return errors

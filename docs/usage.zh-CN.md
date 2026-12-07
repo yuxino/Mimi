@@ -116,4 +116,4 @@ macOS 使用 ⌘⇧B，Windows/Linux X11 使用 Ctrl+Shift+B 快速切换，不�
 
 ## 更多文档
 
-[贡献指南（中英）](../.github/CONTRIBUTING.md) · [安全与隐私（中英）](../.github/SECURITY.md) · [平台差异与验证范围（英文）](development/platform-parity.md)
+[贡献指南（中英）](../.github/CONTRIBUTING.md) · [安全与隐私（中英）](../.github/SECURITY.md)

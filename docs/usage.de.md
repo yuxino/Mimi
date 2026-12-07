@@ -107,4 +107,4 @@ Einstellungen → Diagnose zeigt eine Momentaufnahme von Audioeingang, Übersetz
 
 ## Weitere Dokumentation
 
-[Mitwirken (Chinesisch/Englisch)](../.github/CONTRIBUTING.md) · [Sicherheit & Datenschutz (Chinesisch/Englisch)](../.github/SECURITY.md) · [Plattformunterschiede und Prüfstand (Englisch)](development/platform-parity.md)
+[Mitwirken (Chinesisch/Englisch)](../.github/CONTRIBUTING.md) · [Sicherheit & Datenschutz (Chinesisch/Englisch)](../.github/SECURITY.md)

@@ -107,4 +107,4 @@ macOS와 Windows build 20348 이상에서는 앱 선택기로 특정 앱의 오�
 
 ## 관련 문서
 
-[기여 안내(중국어/영어)](../.github/CONTRIBUTING.md) · [보안 및 개인정보(중국어/영어)](../.github/SECURITY.md) · [플랫폼 차이와 검증 범위(영어)](development/platform-parity.md)
+[기여 안내(중국어/영어)](../.github/CONTRIBUTING.md) · [보안 및 개인정보(중국어/영어)](../.github/SECURITY.md)

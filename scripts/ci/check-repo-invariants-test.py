@@ -16,9 +16,14 @@ spec.loader.exec_module(module)
 
 def build_minimal_valid_repo(root: Path) -> None:
     files = {
-        "package.json": json.dumps({"name": "mimi", "dependencies": {"react": "^19.0.0"}}),
+        "package.json": json.dumps({"name": "mimi", "version": "1.7.16", "dependencies": {"react": "^19.0.0"}}),
+        "package-lock.json": json.dumps({"name": "mimi", "version": "1.7.16", "packages": {"": {"version": "1.7.16"}}}),
+        "src-tauri/tauri.conf.json": json.dumps({"productName": "mimi", "version": "1.7.16"}),
+        "android/version.properties": "versionName=1.7.16\nversionCode=10716\n",
         "AGENTS.md": "# AGENTS\nSee [docs](docs/README.md).\n",
+        "README.md": "# Mimi\nSee [docs](docs/README.md).\n",
         "docs/README.md": "# Docs\n",
+        "docs/usage.md": "# Usage\nSee [README](../README.md).\n",
         ".github/CONTRIBUTING.md": "# Contributing\n",
         ".github/SECURITY.md": "# Security\n",
         "docs/releases/v1.0.0.md": "## English\n\nFix.\n\n## 中文\n\n修复。\n",
@@ -33,9 +38,59 @@ def build_minimal_valid_repo(root: Path) -> None:
         "src-tauri/src/clients/mod.rs": "pub fn ok() {}\n",
         "shared/mimi-core/src/lib.rs": "pub fn core_ok() {}\n",
         "shared/mimi-runtime/src/lib.rs": "pub fn runtime_ok() {}\n",
+        "shared/mimi-runtime/src/core/protocols/realtime/gemini_live.rs": 'pub const MODEL: &\'static str = "gemini-4-live-translate";\n',
+        "shared/mimi-runtime/src/core/protocols/realtime/openai_realtime.rs": 'pub const MODEL: &\'static str = "gpt-realtime-translate";\npub const SOURCE_TRANSCRIPTION_MODEL: &\'static str = "gpt-realtime-whisper";\n',
+        "shared/mimi-runtime/src/core/protocols/realtime/xai_realtime.rs": 'pub const MODEL: &\'static str = "grok-voice-latest";\npub const TRANSCRIPTION_MODEL: &\'static str = "grok-transcribe";\n',
+        "shared/mimi-runtime/src/core/protocols/realtime/tencent_cloud.rs": 'pub const TRANSLATION_MODEL: &\'static str = "hunyuan-translation-lite";\n',
+        "shared/mimi-runtime/src/core/protocols/recognition/gemini_transcribe.rs": 'pub const MODEL: &str = "gemini-3.5-transcribe-live";\n',
+        "shared/mimi-runtime/src/core/protocols/recognition/audio3.rs": 'pub const MODEL: &\'static str = "qwen-audio-3.0-asr-flash-streaming";\n',
+        "shared/mimi-runtime/src/core/protocols/recognition/xai_stt.rs": 'pub const MODEL: &str = "grok-voice-transcribe-2.0";\n',
+        "shared/mimi-runtime/src/core/services/provider.rs": 'pub const DEFAULT_OPENAI_ASR_MODEL: &str = "gpt-live-transcribe";\nSelf::LiveTranslate => Some("qwen3.8-livetranslate-flash-realtime"),\n',
+        "src/lib/providers/providerCapabilities.ts": (
+            'export const DEFAULT_SPEECH_TRANSLATION_MODELS = {\n'
+            '  googleGeminiLive: "gemini-4-live-translate",\n'
+            '  openAIRealtime: "gpt-realtime-translate",\n'
+            '  alibabaCloud: "qwen3.8-livetranslate-flash-realtime",\n'
+            '  xAIRealtime: "grok-voice-latest",\n'
+            '  tencentCloud: "hunyuan-translation-lite",\n'
+            '};\n'
+            'export const DEFAULT_SPEECH_RECOGNITION_MODELS = {\n'
+            '  googleGeminiLive: "gemini-3.5-transcribe-live",\n'
+            '  openAIRealtime: "gpt-live-transcribe",\n'
+            '  alibabaCloud: "qwen-audio-3.0-asr-flash-streaming",\n'
+            '  deepLX: "qwen-audio-3.0-asr-flash-streaming",\n'
+            '  xAIRealtime: "grok-voice-transcribe-2.0",\n'
+            '};\n'
+            'export const DEFAULT_SPEECH_SOURCE_TRANSCRIPTION_MODELS = {\n'
+            '  openAIRealtime: "gpt-realtime-whisper",\n'
+            '  xAIRealtime: "grok-transcribe",\n'
+            '};\n'
+        ),
+        "android/app/src/main/java/app/yuxino/mimi/android/provider/ServiceCatalog.kt": (
+            'val defaultTranslationModel: String? get() = when (this) {\n'
+            '  GEMINI -> "gemini-4-live-translate"\n'
+            '  OPENAI -> "gpt-realtime-translate"\n'
+            '  DASHSCOPE -> "qwen3.8-livetranslate-flash-realtime"\n'
+            '  XAI -> "grok-voice-latest"\n'
+            '  TENCENT -> "hunyuan-translation-lite"\n'
+            '  else -> null\n'
+            '}\n'
+            'val defaultRecognitionModel: String? get() = when (this) {\n'
+            '  GEMINI -> "gemini-3.5-transcribe-live"\n'
+            '  OPENAI -> "gpt-live-transcribe"\n'
+            '  DASHSCOPE -> "qwen-audio-3.0-asr-flash-streaming"\n'
+            '  XAI -> "grok-voice-transcribe-2.0"\n'
+            '  else -> null\n'
+            '}\n'
+            'val defaultSourceTranscriptionModel: String? get() = when (this) {\n'
+            '  OPENAI -> "gpt-realtime-whisper"\n'
+            '  XAI -> "grok-transcribe"\n'
+            '  else -> null\n'
+            '}\n'
+        ),
     }
     for manifest in module.CLIPPY_MANIFESTS:
-        files[manifest] = '[package]\nname = "x"\n\n[lints.clippy]\nawait_holding_lock = "deny"\n'
+        files[manifest] = '[package]\nname = "x"\nversion = "1.7.16"\n\n[lints.clippy]\nawait_holding_lock = "deny"\n'
     for rel, content in files.items():
         path = root / rel
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -163,6 +218,36 @@ class RepoInvariantsTests(unittest.TestCase):
             p.write_text("# Log\n", encoding="utf-8")
 
         self.run_mutation(mutate_dated_log, "dated development log")
+
+    def test_rejects_broken_link_in_user_docs(self) -> None:
+        def mutate(root: Path) -> None:
+            (root / "docs/usage.md").write_text("See [gone](development/platform-parity.md).\n", encoding="utf-8")
+
+        self.run_mutation(mutate, "broken relative link in docs/usage.md")
+
+    def test_rejects_cross_platform_version_drift_and_wrong_version_code(self) -> None:
+        def mutate_version(root: Path) -> None:
+            (root / "android/version.properties").write_text("versionName=1.7.15\nversionCode=10715\n", encoding="utf-8")
+
+        self.run_mutation(mutate_version, "release version mismatch")
+
+        def mutate_code(root: Path) -> None:
+            (root / "android/version.properties").write_text("versionName=1.7.16\nversionCode=10715\n", encoding="utf-8")
+
+        self.run_mutation(mutate_code, "versionCode (10715) must equal 10716")
+
+    def test_rejects_default_speech_model_drift_between_rust_ts_and_kotlin(self) -> None:
+        def mutate_ts(root: Path) -> None:
+            p = root / "src/lib/providers/providerCapabilities.ts"
+            p.write_text(p.read_text().replace("gemini-4-live-translate", "gemini-3.5-live-translate-preview"), encoding="utf-8")
+
+        self.run_mutation(mutate_ts, "Desktop TS default speech models (translation) drifted")
+
+        def mutate_kt(root: Path) -> None:
+            p = root / "android/app/src/main/java/app/yuxino/mimi/android/provider/ServiceCatalog.kt"
+            p.write_text(p.read_text().replace("gpt-realtime-whisper", "gpt-realtime-whisper-old"), encoding="utf-8")
+
+        self.run_mutation(mutate_kt, "Android Kotlin default speech models (sourceTranscription) drifted")
 
 
 if __name__ == "__main__":

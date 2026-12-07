@@ -124,4 +124,4 @@ Settings → Diagnostics shows a snapshot of sound input, translation status, re
 
 ## More docs
 
-[Contributing](../.github/CONTRIBUTING.md) · [Security & privacy](../.github/SECURITY.md) · [Platform differences and verification](development/platform-parity.md)
+[Contributing](../.github/CONTRIBUTING.md) · [Security & privacy](../.github/SECURITY.md)
