@@ -107,4 +107,4 @@ macOS 和 Windows build 20348+ 可透過應用程式選擇器，擷取指定應�
 
 ## 更多文件
 
-[貢獻指南（簡體中文／英文）](../.github/CONTRIBUTING.md) · [安全與隱私（簡體中文／英文）](../.github/SECURITY.md) · [平台差異與驗證範圍（英文）](development/platform-parity.md)
+[貢獻指南（簡體中文／英文）](../.github/CONTRIBUTING.md) · [安全與隱私（簡體中文／英文）](../.github/SECURITY.md)

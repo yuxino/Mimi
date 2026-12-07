@@ -107,4 +107,4 @@ Réglages → Diagnostic présente un état de l’entrée audio, de la traducti
 
 ## Autres documents
 
-[Contribuer (chinois/anglais)](../.github/CONTRIBUTING.md) · [Sécurité et confidentialité (chinois/anglais)](../.github/SECURITY.md) · [Différences entre plateformes et vérifications (anglais)](development/platform-parity.md)
+[Contribuer (chinois/anglais)](../.github/CONTRIBUTING.md) · [Sécurité et confidentialité (chinois/anglais)](../.github/SECURITY.md)

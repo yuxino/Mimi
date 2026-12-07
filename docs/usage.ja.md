@@ -107,4 +107,4 @@ macOS と Windows build 20348 以降では、アプリ選択画面で特定の�
 
 ## 関連ドキュメント
 
-[開発への参加（中国語・英語）](../.github/CONTRIBUTING.md) · [安全とプライバシー（中国語・英語）](../.github/SECURITY.md) · [プラットフォームの違いと検証範囲（英語）](development/platform-parity.md)
+[開発への参加（中国語・英語）](../.github/CONTRIBUTING.md) · [安全とプライバシー（中国語・英語）](../.github/SECURITY.md)

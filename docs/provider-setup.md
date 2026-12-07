@@ -145,7 +145,7 @@ Apple Speech is available only on a Mac with **Apple silicon, macOS 26 or later,
 3. For an already downloaded language, choose **Set recognition language**, then start subtitles. You do not need to find a language-pack setting in macOS System Settings. Download or save failures keep their error and retry action beside the selected language.
 4. Select **No translation (original only)** if you only need the original text. To get translated text, configure one of the text translation services below separately.
 
-Automatic language detection is not supported. The settings list shows this Mac’s supported languages and download status; a language can be applied only when its resources are ready and the translation configuration supports it. Tray and floating controls use that saved source and offer only ready, compatible choices. Apple Speech does not provide text translation itself; it can use the separate Apple Translation service. Using a remote translator still sends text to that service. See [platform parity](development/platform-parity.md) for platform requirements and [language setup](speech-language-setup.md#english) for language parameters.
+Automatic language detection is not supported. The settings list shows this Mac’s supported languages and download status; a language can be applied only when its resources are ready and the translation configuration supports it. Tray and floating controls use that saved source and offer only ready, compatible choices. Apple Speech does not provide text translation itself; it can use the separate Apple Translation service. Using a remote translator still sends text to that service. See [language setup](speech-language-setup.md#english) for language parameters.
 
 <a id="alibaba-cloud"></a>
 
@@ -166,7 +166,7 @@ Links: [Beijing API Key management](https://bailian.console.aliyun.com/cn-beijin
 | ASR + MT with independent text translation or Skip translation | Recognition still uses `qwen-audio-3.0-asr-flash-streaming`; configure translation for the selected service |
 | Simultaneous translation | `qwen3.8-livetranslate-flash-realtime` in the selected Beijing workspace |
 
-Use a **Model Studio / DashScope API key**, not an Alibaba Cloud AccessKey ID / AccessKey Secret pair. ASR + MT uses `dashscope.aliyuncs.com`; LiveTranslate uses a Beijing workspace-specific host. Neither offers a region or endpoint field. Keys from other regions cannot be used interchangeably. See the [official region guidance](https://help.aliyun.com/zh/model-studio/regions) and [platform parity](development/platform-parity.md).
+Use a **Model Studio / DashScope API key**, not an Alibaba Cloud AccessKey ID / AccessKey Secret pair. ASR + MT uses `dashscope.aliyuncs.com`; LiveTranslate uses a Beijing workspace-specific host. Neither offers a region or endpoint field. Keys from other regions cannot be used interchangeably. See the [official region guidance](https://help.aliyun.com/zh/model-studio/regions).
 
 Billing: speech recognition and translation can both incur charges. Changing the text translation service still generates cloud recognition usage; whether it is charged depends on the recognition model's remaining trial allowance and billing status. Check [Model Studio pricing](https://help.aliyun.com/zh/model-studio/model-pricing) and the trial status of the models you use.
 
@@ -424,7 +424,7 @@ Model and routing references: [New and existing desktop configurations](../src-t
 | ASR + MT | Uses the shared Audio3 recognizer (`qwen-audio-3.0-asr-flash-streaming`) and Qwen-MT; Lite is the default |
 | ASR + MT with independent text translation / no translation | Uses the same Audio3 recognizer, then the selected text service if translation is enabled |
 
-Production Android sessions use the same shared Rust provider factory as desktop. Historical Kotlin transport classes remain for offline regressions; their models are not the current production defaults. Saved advanced preferences do not override unsupported built-in transports. See [shared provider selection](../shared/mimi-runtime/src/clients/translation/translation_client.rs) and [platform parity](development/platform-parity.md).
+Production Android sessions use the same shared Rust provider factory as desktop. Historical Kotlin transport classes remain for offline regressions; their models are not the current production defaults. Saved advanced preferences do not override unsupported built-in transports. See [shared provider selection](../shared/mimi-runtime/src/clients/translation/translation_client.rs).
 
 ### Models used for independent text translation
 
