@@ -2,11 +2,13 @@ package app.yuxino.mimi.android.provider.runtime
 
 import app.yuxino.mimi.android.provider.ServiceConfiguration
 import app.yuxino.mimi.android.provider.ServiceProvider
+import app.yuxino.mimi.android.provider.SpeechModelOverrides
 import app.yuxino.mimi.android.provider.TextTranslationProvider
 import app.yuxino.mimi.android.provider.TranslationConfiguration
 import app.yuxino.mimi.android.provider.buildRuntimeConfiguration
 import app.yuxino.mimi.android.provider.buildSpeechProbeConfiguration
 import app.yuxino.mimi.android.provider.buildTextProbeConfiguration
+import app.yuxino.mimi.android.provider.isValidSpeechModelOverride
 import app.yuxino.mimi.android.provider.normalizeQwenMTModel
 import app.yuxino.mimi.android.provider.runtimeCredentials
 import app.yuxino.mimi.android.provider.runtimeRoute
