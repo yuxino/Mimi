@@ -158,8 +158,8 @@ rerun the same checksum comparison before investigating or replacing assets.
 Keep the formal app at `/Applications/mimi.app`. Compare old and new identities
 with `verify-macos-install-identity.sh` before any replacement. An old ad-hoc app
 will fail that check: migration must be deliberate and may require a new grant.
-If recording stays denied despite an enabled permission, use the bounded
-single-app recovery in [common regressions](common-regressions.md).
+If recording stays denied despite an enabled permission, inspect bundle ID and
+designated requirement rather than resetting global TCC grants.
 
 Fixed self-signing removes build-specific identity changes. It does not provide
 Apple notarization or a stable Apple-issued Team ID for Keychain partitions.

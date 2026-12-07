@@ -133,3 +133,6 @@ incremental = true
 cpal = { path = "vendor/cpal" }
 # Preserve X11's idle input polling while waking immediately for registration.
 global-hotkey = { path = "vendor/global-hotkey" }
+
+[lints.clippy]
+await_holding_lock = "deny"

@@ -23,17 +23,10 @@
 
 - [Contributing and local setup](../.github/CONTRIBUTING.md)
 - [Independent Dev setup and credential files](development/local-dev-credentials.md)
-- [Common regressions and native-test rules](development/common-regressions.md)
-- [UI guidelines](development/ui-guidelines.md)
-- [Platform differences and verification](development/platform-parity.md)
-- [Runtime performance and resource ownership](development/runtime-performance.md)
-- [Current design decisions](plans/README.md)
-- [Integration learning loop](development/integration-learning-loop.md)
-- [Integration evidence and remaining limits](development/integration-runs.md)
+- [macOS release signing](development/macos-release-signing.md)
+- [Linux setup and troubleshooting](development/linux.md)
 - [Security policy](../.github/SECURITY.md)
 - [Third-party notices](../THIRD_PARTY_NOTICES.md)
 
-Development guides describe current setup and review rules. Dated QA, release
-and comparison reports preserve evidence for their tested revision; they are not
-current setup instructions or continuing permission for later work. Completed
-checklists and superseded designs remain available in Git history.
+Development guides describe current setup and review rules. Completed task
+checklists, historical QA logs, and superseded designs remain in Git history.

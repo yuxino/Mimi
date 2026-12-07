@@ -421,7 +421,7 @@ with continuous native observations. Do not run a separate `uiautomator dump`
 while instrumentation owns UiAutomation; use its own screenshots or a read-only
 ADB screencap. Native visual fixtures, emulator frame statistics and a live
 provider run establish different evidence; record their exact build and remaining
-device/provider gaps in the [integration ledger](../docs/development/integration-runs.md).
+Record any unverified device/provider gaps in the pull request description.
 
 `live_caption_reading=true` also accepts `screen_changes=true` with
 `phase_seconds=90` or longer. Each display mode checks landscape, immersion,

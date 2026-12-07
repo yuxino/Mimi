@@ -48,3 +48,6 @@ debug = "line-tables-only"
 # Keep third-party JSON hot paths fast in debug tests (aligned with mimi-core and mimi-android-jni).
 [profile.dev.package.serde_json]
 opt-level = 2
+
+[lints.clippy]
+await_holding_lock = "deny"

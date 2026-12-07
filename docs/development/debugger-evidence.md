@@ -1,9 +1,5 @@
 # Reproduce and compare a development case
 
-For the recurring integration and regression workflow, read
-[the integration learning loop](integration-learning-loop.md). Keep each meaningful
-run's verified scope and open checks in [the run ledger](integration-runs.md).
-
 1. In the signed development app, open Settings → Diagnostics → Development
    debugger. Start **audio + subtitle evidence** before starting capture.
    This explicitly saves private speech and subtitles locally. Metadata-only
@@ -101,8 +97,7 @@ simulation of original timers, provider behavior or native window geometry.
 
 ## Parallel public-media baselines
 
-Keep a tagged scene matrix outside Git. The schema and fixed selection rules
-are in [the scenario plan](../plans/development/verification/2026-10-03-development-scenario-matrix.md).
+Keep a tagged scene matrix outside Git.
 Each scene has public-source/license provenance, a PCM16 mono 16 kHz file,
 an exactly matching audition WAV, a reference transcript and an explicit speech
 expectation. Record parent hashes and actual speed or measured RMS mix parameters
