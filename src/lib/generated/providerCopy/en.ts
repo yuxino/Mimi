@@ -47,5 +47,12 @@ export const PROVIDER_COPY = {
   "providerGroupMoreCloud": "More cloud services",
   "providerGroupMoreCloudHelp": "These services connect to China mainland regional endpoints and usually require a China mainland account with real-name verification.",
   "providerGroupCustom": "Custom recognition",
-  "compatibleSetupLMStudioHelp": "Download and load a model in LM Studio, start the server on its Developer page and copy the model identifier here. No API key is needed by default. If server authentication is enabled, enter that server’s token."
+  "compatibleSetupLMStudioHelp": "Download and load a model in LM Studio, start the server on its Developer page and copy the model identifier here. No API key is needed by default. If server authentication is enabled, enter that server’s token.",
+  "speechTranslationModelLabel": "Speech translation model",
+  "speechRecognitionModelLabel": "Speech recognition model",
+  "speechModelPlaceholderPrefix": "Default: ",
+  "speechModelOverrideHelp": "Leave blank to use the built-in default model. Enter a model ID that uses the same protocol (without prefixes such as models/) to try newer releases without waiting for an app update; language catalogs and session handling follow the built-in protocol.",
+  "speechModelOverrideInvalid": "Use letters, digits, '.', '_' or '-' only (up to 128 characters, without prefixes like models/).",
+  "speechSourceTranscriptionModelLabel": "Source transcription model",
+  "qwenMtModelOverrideLabel": "Custom Qwen-MT model ID"
 } as const;

@@ -199,18 +199,29 @@ impl CustomSpeechClient {
 
     /// First-party OpenAI uses the same bounded transcription transport.
     pub fn openai(api_key: &str, source: SourceLanguage) -> Result<Self, CustomSpeechClientError> {
+        Self::openai_with_model(
+            api_key,
+            crate::core::services::provider::DEFAULT_OPENAI_ASR_MODEL,
+            source,
+        )
+    }
+
+    pub fn openai_with_model(
+        api_key: &str,
+        model: &str,
+        source: SourceLanguage,
+    ) -> Result<Self, CustomSpeechClientError> {
         if !crate::core::protocols::recognition::realtime_asr::supports_language(
             ProviderKind::OpenAIRealtime,
             source,
         ) {
             return Err(CustomSpeechClientError::InvalidModel);
         }
-        let mut client = Self::new(
-            "wss://api.openai.com/v1/realtime",
-            "gpt-live-transcribe",
-            api_key,
-            source,
-        )?;
+        let model = model.trim();
+        if !crate::core::services::provider::speech_model_override_is_valid(model) {
+            return Err(CustomSpeechClientError::InvalidModel);
+        }
+        let mut client = Self::new("wss://api.openai.com/v1/realtime", model, api_key, source)?;
         client.builtin_asr = true;
         Ok(client)
     }

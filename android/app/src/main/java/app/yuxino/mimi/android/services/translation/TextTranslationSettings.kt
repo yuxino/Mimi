@@ -86,6 +86,17 @@ internal class TextTranslationSettings(private val activity: AppCompatActivity, 
     private val qwenModels = listOf("lite", "flash", "plus")
     private val qwenModel = Spinner(activity).apply { tag = "qwen-mt-model"; background = null; setPadding(0, 0, 0, 0) }
     private val qwenModelRow = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL; tag = "qwen-mt-model-row" }
+    private val qwenMtOverrideLayout = TextInputLayout(activity).apply {
+        hint = activity.getString(R.string.qwen_mt_model_override_label)
+        isSaveEnabled = false
+    }
+    private val qwenMtOverride = TextInputEditText(qwenMtOverrideLayout.context).apply {
+        tag = "qwen-mt-model-override"; textSize = 16f; isSingleLine = true; isSaveEnabled = false
+        importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
+        inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+        typeface = android.graphics.Typeface.DEFAULT
+        filters = arrayOf(android.text.InputFilter.LengthFilter(128))
+    }
     private val help: ImageButton
     private val inputLayouts = mutableMapOf<TextInputEditText, TextInputLayout>()
     private val endpoint = field(R.string.translation_endpoint, "translation-endpoint")
@@ -115,6 +126,7 @@ internal class TextTranslationSettings(private val activity: AppCompatActivity, 
     private var editingEnabled = true
     val enabled: Boolean get() = selected != TextTranslationProvider.BUILTIN
     val qwenMtModel: String get() = qwenModels[qwenModel.selectedItemPosition.coerceIn(qwenModels.indices)]
+    val qwenMtModelOverride: String get() = qwenMtOverride.text.toString().trim()
     val view: View get() = root
 
     init {
@@ -145,6 +157,27 @@ internal class TextTranslationSettings(private val activity: AppCompatActivity, 
         qwenModel.setSelection(qwenModels.indexOf(editorDraft?.qwenMtModel ?: if (profileId == null) "lite" else SettingsStore.profileQwenMtModel(activity, profileId)))
         qwenModelRow.addView(ServiceSettingsUi.label(activity, activity.getString(R.string.translation_model), 16f))
         qwenModelRow.addView(qwenModel, LinearLayout.LayoutParams(-1, dp(56)))
+        qwenModelRow.addView(HelpUi.heading(activity, activity.getString(R.string.qwen_mt_model_override_label),
+            activity.getString(R.string.speech_model_override_help), 16f, "qwen-mt-override-help"))
+        qwenMtOverrideLayout.addView(qwenMtOverride, LinearLayout.LayoutParams(-1, -2))
+        ServiceSettingsUi.addField(activity, qwenModelRow, qwenMtOverrideLayout, qwenMtOverride,
+            activity.getString(R.string.qwen_mt_model_override_label), dp(8))
+        qwenMtOverride.setText(editorDraft?.qwenMtModelOverride ?: if (profileId == null) "" else SettingsStore.profileQwenMtModelOverride(activity, profileId))
+        qwenMtOverride.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                val value = s?.toString().orEmpty()
+                qwenMtOverrideLayout.error = if (isValidSpeechModelOverride(value)) null else activity.getString(R.string.speech_model_override_invalid)
+            }
+            override fun afterTextChanged(s: Editable?) = Unit
+        })
+        qwenModel.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                qwenMtOverrideLayout.placeholderText = "${activity.getString(R.string.speech_model_placeholder_prefix)}qwen-mt-$qwenMtModel"
+            }
+            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+        }
+        qwenMtOverrideLayout.placeholderText = "${activity.getString(R.string.speech_model_placeholder_prefix)}qwen-mt-$qwenMtModel"
         root.addView(qwenModelRow, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(16) })
         fields.addView(directSetupKey, LinearLayout.LayoutParams(-2, -2).apply { gravity = Gravity.END; bottomMargin = dp(8) })
         fields.addView(localHttp, LinearLayout.LayoutParams(-1, -2))
@@ -200,7 +233,7 @@ internal class TextTranslationSettings(private val activity: AppCompatActivity, 
         rememberDraft()
         return TextTranslationEditorDraft(selected, qwenMtModel, drafts.mapValues { (_, state) ->
             TextTranslationRouteDraft(state.endpoint, state.model, state.key, state.localHttp, state.forgetKey)
-        }, customPreset)
+        }, customPreset, qwenMtOverride.text.toString())
     }
 
     private fun applyPendingProvider() {
@@ -285,7 +318,13 @@ internal class TextTranslationSettings(private val activity: AppCompatActivity, 
         applyPendingProvider()
         applyPendingPreset()
         rememberDraft()
-        if (!hasNetworkProvider()) return TranslationConfiguration(provider = selected)
+        if (!hasNetworkProvider()) {
+            if (validate && selected == TextTranslationProvider.BUILTIN && !isValidSpeechModelOverride(qwenMtModelOverride)) {
+                qwenMtOverrideLayout.error = activity.getString(R.string.speech_model_override_invalid)
+                return null
+            }
+            return TranslationConfiguration(provider = selected)
+        }
         val state = drafts.getValue(selected)
         val config = state.configuration()
         if (!validate) return config
@@ -409,7 +448,7 @@ internal class TextTranslationSettings(private val activity: AppCompatActivity, 
     fun setEditingEnabled(enabled: Boolean) {
         editingEnabled = enabled
         if (!enabled) invalidateCheck()
-        listOf(mode, preset, setupKey, setupGuide, directSetupKey, qwenModel, endpoint, model, key, localHttp, removeKey).forEach { it.isEnabled = enabled }
+        listOf(mode, preset, setupKey, setupGuide, directSetupKey, qwenModel, qwenMtOverride, endpoint, model, key, localHttp, removeKey).forEach { it.isEnabled = enabled }
         updateCheckEnabled()
     }
     private fun dp(value: Int) = ServiceSettingsUi.dp(activity, value)

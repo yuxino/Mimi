@@ -197,6 +197,30 @@ class NativeRuntimeJniTest {
         }
     }
 
+    @Test fun speechModelOverridesFlowAndValidateAcrossActualJni() {
+        val gemini = configuration(ServiceProvider.GEMINI)
+        assertTrue(NativeRuntimeConfiguration.endpoints(gemini).getJSONArray("modelNames").toString().contains("gemini-4-live-translate"))
+        val overriddenGemini = JSONObject(gemini.toString())
+            .put("speechModelOverrides", JSONObject().put("translation", "gemini-3.5-live-translate-preview"))
+        assertTrue(NativeRuntimeConfiguration.endpoints(overriddenGemini).getJSONArray("modelNames").toString().contains("gemini-3.5-live-translate-preview"))
+        val invalidOverride = JSONObject(gemini.toString())
+            .put("speechModelOverrides", JSONObject().put("translation", "models/gemini-4-live-translate"))
+        assertThrows(IllegalArgumentException::class.java) {
+            NativeRuntimeConfiguration.endpoints(invalidOverride)
+        }
+        val unsupportedOverride = JSONObject(configuration(ServiceProvider.VOLCANO).toString())
+            .put("speechModelOverrides", JSONObject().put("translation", "custom-model"))
+        assertThrows(IllegalArgumentException::class.java) {
+            NativeRuntimeConfiguration.endpoints(unsupportedOverride)
+        }
+        val openaiSource = JSONObject(configuration(ServiceProvider.OPENAI).toString())
+            .put("speechModelOverrides", JSONObject().put("sourceTranscription", "gpt-realtime-whisper-2"))
+        assertTrue(NativeRuntimeConfiguration.endpoints(openaiSource).getJSONArray("modelNames").toString().contains("gpt-realtime-whisper-2"))
+        val alibabaQwen = JSONObject(configuration(ServiceProvider.DASHSCOPE).toString())
+            .put("qwenMtModelOverride", "qwen-mt-turbo")
+        assertTrue(NativeRuntimeConfiguration.endpoints(alibabaQwen).getJSONArray("modelNames").toString().contains("qwen-mt-turbo"))
+    }
+
     @Test fun geminiStreamingTranscriptContractsUseTheSharedAssemblerAcrossActualJni() {
         val cases = JSONObject(requireNotNull(javaClass.getResourceAsStream("/translation-contracts.json"))
             .bufferedReader().use { it.readText() }).getJSONArray("geminiStreamingTranscripts")

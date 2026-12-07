@@ -47,5 +47,12 @@ export const PROVIDER_COPY = {
   "providerGroupMoreCloud": "บริการคลาวด์เพิ่มเติม",
   "providerGroupMoreCloudHelp": "บริการเหล่านี้เชื่อมต่อกับปลายทางในภูมิภาคจีนแผ่นดินใหญ่ โดยทั่วไปต้องใช้บัญชีจีนแผ่นดินใหญ่และยืนยันตัวตน",
   "providerGroupCustom": "การรู้จำเสียงแบบกำหนดเอง",
-  "compatibleSetupLMStudioHelp": "ดาวน์โหลดและโหลดโมเดลใน LM Studio เริ่มเซิร์ฟเวอร์ในหน้า Developer แล้วคัดลอกตัวระบุโมเดลมาที่นี่ ค่าเริ่มต้นไม่ต้องใช้ API key หากเปิดการยืนยันตัวตนของเซิร์ฟเวอร์ ให้กรอกโทเค็นของเซิร์ฟเวอร์นั้น"
+  "compatibleSetupLMStudioHelp": "ดาวน์โหลดและโหลดโมเดลใน LM Studio เริ่มเซิร์ฟเวอร์ในหน้า Developer แล้วคัดลอกตัวระบุโมเดลมาที่นี่ ค่าเริ่มต้นไม่ต้องใช้ API key หากเปิดการยืนยันตัวตนของเซิร์ฟเวอร์ ให้กรอกโทเค็นของเซิร์ฟเวอร์นั้น",
+  "speechTranslationModelLabel": "โมเดลแปลเสียงพูด",
+  "speechRecognitionModelLabel": "โมเดลรู้จำเสียงพูด",
+  "speechModelPlaceholderPrefix": "ค่าเริ่มต้น: ",
+  "speechModelOverrideHelp": "เว้นว่างไว้เพื่อใช้โมเดลเริ่มต้นในตัว สามารถกรอกรหัสโมเดลที่ใช้โปรโตคอลเดียวกัน (ไม่ใส่คำนำหน้า เช่น models/) เพื่อใช้งานรุ่นใหม่โดยไม่ต้องรออัปเดตแอป รายการภาษาและเซสชันยังคงใช้ตามโปรโตคอลในตัว",
+  "speechModelOverrideInvalid": "ใช้ได้เฉพาะตัวอักษร ตัวเลข '.', '_' หรือ '-' (ไม่เกิน 128 ตัวอักษร และไม่มีคำนำหน้า)",
+  "speechSourceTranscriptionModelLabel": "โมเดลถอดเสียงต้นฉบับ",
+  "qwenMtModelOverrideLabel": "รหัสโมเดล Qwen-MT แบบกำหนดเอง"
 } as const;

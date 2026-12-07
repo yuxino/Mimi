@@ -50,4 +50,11 @@
     <string name="provider_group_more_cloud">บริการคลาวด์เพิ่มเติม</string>
     <string name="provider_group_more_cloud_help">บริการเหล่านี้เชื่อมต่อกับปลายทางในภูมิภาคจีนแผ่นดินใหญ่ โดยทั่วไปต้องใช้บัญชีจีนแผ่นดินใหญ่และยืนยันตัวตน</string>
     <string name="translation_setup_lmstudio_help">ดาวน์โหลดและโหลดโมเดลใน LM Studio เริ่มเซิร์ฟเวอร์ในหน้า Developer แล้วคัดลอกตัวระบุโมเดลมาที่นี่ ค่าเริ่มต้นไม่ต้องใช้ API key หากเปิดการยืนยันตัวตนของเซิร์ฟเวอร์ ให้กรอกโทเค็นของเซิร์ฟเวอร์นั้น</string>
+    <string name="speech_translation_model_label">โมเดลแปลเสียงพูด</string>
+    <string name="speech_recognition_model_label">โมเดลรู้จำเสียงพูด</string>
+    <string name="speech_model_placeholder_prefix">ค่าเริ่มต้น: </string>
+    <string name="speech_model_override_help">เว้นว่างไว้เพื่อใช้โมเดลเริ่มต้นในตัว สามารถกรอกรหัสโมเดลที่ใช้โปรโตคอลเดียวกัน (ไม่ใส่คำนำหน้า เช่น models/) เพื่อใช้งานรุ่นใหม่โดยไม่ต้องรออัปเดตแอป รายการภาษาและเซสชันยังคงใช้ตามโปรโตคอลในตัว</string>
+    <string name="speech_model_override_invalid">ใช้ได้เฉพาะตัวอักษร ตัวเลข \'.\', \'_\' หรือ \'-\' (ไม่เกิน 128 ตัวอักษร และไม่มีคำนำหน้า)</string>
+    <string name="speech_source_transcription_model_label">โมเดลถอดเสียงต้นฉบับ</string>
+    <string name="qwen_mt_model_override_label">รหัสโมเดล Qwen-MT แบบกำหนดเอง</string>
 </resources>

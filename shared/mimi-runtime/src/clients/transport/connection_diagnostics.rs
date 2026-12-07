@@ -357,6 +357,7 @@ pub async fn check_text_service_with_network(
                     target,
                     phrase,
                     configuration.qwen_mt_model,
+                    configuration.qwen_mt_model_override.as_deref(),
                 )
                 .await?
             }
@@ -394,6 +395,7 @@ pub fn text_probe_network_endpoint(
             vec![],
             Duration::from_secs(8),
         )
+        .and_then(|client| client.with_model_override(configuration.qwen_mt_model_override.clone()))
         .map_err(|_| ConnectionCheckReason::InvalidConfiguration)?
         .network_endpoint(),
         TextTranslationProbeCredentials::Independent(credentials) => match credentials {
@@ -531,6 +533,7 @@ async fn probe_text_translation(
                 target,
                 phrase,
                 configuration.qwen_mt_model,
+                configuration.qwen_mt_model_override.as_deref(),
             )
             .await?
         }
@@ -651,6 +654,7 @@ async fn probe_qwen(
     target: TargetLanguage,
     phrase: &str,
     model: QwenMTModel,
+    model_override: Option<&str>,
 ) -> Result<String, ConnectionCheckReason> {
     let mut client = QwenMTClient::new(
         api_key,
@@ -667,6 +671,7 @@ async fn probe_qwen(
         ),
         Duration::from_secs(8),
     )
+    .and_then(|client| client.with_model_override(model_override.map(str::to_owned)))
     .map_err(|_| ConnectionCheckReason::InvalidConfiguration)?;
     client
         .set_network(network.clone())

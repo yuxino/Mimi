@@ -121,6 +121,7 @@ pub struct XAIRealtimeClient {
     network: crate::clients::transport::provider_network::ProviderNetwork,
     inner: Arc<Inner>,
     endpoint: url::Url,
+    transcription_model: String,
     api_key: String,
     source_hint: crate::core::models::SourceLanguage,
     target_language: TargetLanguage,
@@ -161,14 +162,62 @@ impl XAIRealtimeClient {
         target_language: TargetLanguage,
         events: ProviderEventSender,
     ) -> Result<Self, XAIRealtimeClientError> {
-        let endpoint =
-            XAIRealtimeEndpoint::url().map_err(|_| XAIRealtimeClientError::TransportFailure)?;
-        Self::with_endpoint(api_key, target_language, events, endpoint)
+        Self::new_with_model(api_key, target_language, XAIRealtimeEndpoint::MODEL, events)
     }
 
+    pub fn new_with_model(
+        api_key: &str,
+        target_language: TargetLanguage,
+        model: &str,
+        events: ProviderEventSender,
+    ) -> Result<Self, XAIRealtimeClientError> {
+        Self::new_with_models(
+            api_key,
+            target_language,
+            model,
+            XAIRealtimeEndpoint::TRANSCRIPTION_MODEL,
+            events,
+        )
+    }
+
+    pub fn new_with_models(
+        api_key: &str,
+        target_language: TargetLanguage,
+        model: &str,
+        transcription_model: &str,
+        events: ProviderEventSender,
+    ) -> Result<Self, XAIRealtimeClientError> {
+        let endpoint = XAIRealtimeEndpoint::url_for_model(model)
+            .map_err(|_| XAIRealtimeClientError::TransportFailure)?;
+        Self::with_endpoint_and_transcription_model(
+            api_key,
+            target_language,
+            transcription_model,
+            events,
+            endpoint,
+        )
+    }
+
+    #[cfg(test)]
     fn with_endpoint(
         api_key: &str,
         target_language: TargetLanguage,
+        events: ProviderEventSender,
+        endpoint: url::Url,
+    ) -> Result<Self, XAIRealtimeClientError> {
+        Self::with_endpoint_and_transcription_model(
+            api_key,
+            target_language,
+            XAIRealtimeEndpoint::TRANSCRIPTION_MODEL,
+            events,
+            endpoint,
+        )
+    }
+
+    fn with_endpoint_and_transcription_model(
+        api_key: &str,
+        target_language: TargetLanguage,
+        transcription_model: &str,
         events: ProviderEventSender,
         endpoint: url::Url,
     ) -> Result<Self, XAIRealtimeClientError> {
@@ -178,6 +227,10 @@ impl XAIRealtimeClient {
         }
         if !target_language.translates_audio() {
             return Err(XAIRealtimeClientError::InvalidTargetLanguage);
+        }
+        let transcription_model = transcription_model.trim();
+        if !crate::core::services::provider::speech_model_override_is_valid(transcription_model) {
+            return Err(XAIRealtimeClientError::TransportFailure);
         }
         Ok(Self {
             network: crate::clients::transport::provider_network::ProviderNetwork::default(),
@@ -197,6 +250,7 @@ impl XAIRealtimeClient {
                 generation: AtomicU64::new(0),
             }),
             endpoint,
+            transcription_model: transcription_model.to_owned(),
             api_key: api_key.to_string(),
             source_hint: crate::core::models::SourceLanguage::Automatic,
             target_language,
@@ -265,9 +319,10 @@ impl XAIRealtimeClient {
         }));
         *self.inner.receive_task.lock().await = Some(task);
 
-        let update = XAIRealtimeRequestEncoder::session_update(
+        let update = XAIRealtimeRequestEncoder::session_update_for_model(
             self.source_hint,
             self.target_language,
+            &self.transcription_model,
             Some(&setup_event_id),
         )
         .map_err(|_| XAIRealtimeClientError::InvalidTargetLanguage)?;

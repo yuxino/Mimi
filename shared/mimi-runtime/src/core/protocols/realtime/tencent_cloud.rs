@@ -95,10 +95,41 @@ impl TencentCloudEndpoint {
         nonce: u64,
         voice_id: &str,
     ) -> Result<Self, TencentCloudProtocolError> {
+        Self::new_with_model(
+            app_id,
+            secret_id,
+            secret_key,
+            source_language,
+            target_language,
+            timestamp,
+            expired,
+            nonce,
+            voice_id,
+            Self::TRANSLATION_MODEL,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub fn new_with_model(
+        app_id: &str,
+        secret_id: &str,
+        secret_key: &str,
+        source_language: SourceLanguage,
+        target_language: TargetLanguage,
+        timestamp: u64,
+        expired: u64,
+        nonce: u64,
+        voice_id: &str,
+        translation_model: &str,
+    ) -> Result<Self, TencentCloudProtocolError> {
         let app_id = app_id.trim();
         let secret_id = secret_id.trim();
         let secret_key = secret_key.trim();
         let voice_id = voice_id.trim();
+        let translation_model = translation_model.trim();
+        if !crate::core::services::provider::speech_model_override_is_valid(translation_model) {
+            return Err(TencentCloudProtocolError::InvalidEndpoint);
+        }
 
         if app_id.is_empty() {
             return Err(TencentCloudProtocolError::MissingAppID);
@@ -133,7 +164,14 @@ impl TencentCloudEndpoint {
             return Err(TencentCloudProtocolError::InvalidTargetLanguage);
         }
         let parameters = canonical_parameters(
-            secret_id, source, target, timestamp, expired, nonce, voice_id,
+            secret_id,
+            source,
+            target,
+            timestamp,
+            expired,
+            nonce,
+            voice_id,
+            translation_model,
         );
         let canonical_query = join_query(&parameters);
         let canonical_request = format!("{HOST_AND_PATH_PREFIX}{app_id}?{canonical_query}");
@@ -153,6 +191,7 @@ impl TencentCloudEndpoint {
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn canonical_parameters(
     secret_id: &str,
     source: &str,
@@ -161,6 +200,7 @@ fn canonical_parameters(
     expired: u64,
     nonce: u64,
     voice_id: &str,
+    translation_model: &str,
 ) -> BTreeMap<&'static str, String> {
     BTreeMap::from([
         ("expired", expired.to_string()),
@@ -169,10 +209,7 @@ fn canonical_parameters(
         ("source", source.to_string()),
         ("target", target.to_string()),
         ("timestamp", timestamp.to_string()),
-        (
-            "trans_model",
-            TencentCloudEndpoint::TRANSLATION_MODEL.to_string(),
-        ),
+        ("trans_model", translation_model.to_string()),
         ("voice_format", "1".to_string()),
         ("voice_id", voice_id.to_string()),
     ])

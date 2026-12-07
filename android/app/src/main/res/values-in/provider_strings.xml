@@ -50,4 +50,11 @@
     <string name="provider_group_more_cloud">Layanan cloud lainnya</string>
     <string name="provider_group_more_cloud_help">Layanan ini terhubung ke endpoint regional Tiongkok daratan dan biasanya memerlukan akun Tiongkok daratan dengan verifikasi identitas asli.</string>
     <string name="translation_setup_lmstudio_help">Unduh dan muat model di LM Studio, mulai server di halaman Developer, lalu salin pengenal modelnya di sini. Secara default tidak perlu kunci API. Jika autentikasi server diaktifkan, masukkan token server tersebut.</string>
+    <string name="speech_translation_model_label">Model terjemahan suara</string>
+    <string name="speech_recognition_model_label">Model pengenalan suara</string>
+    <string name="speech_model_placeholder_prefix">Bawaan: </string>
+    <string name="speech_model_override_help">Kosongkan untuk memakai model bawaan. Masukkan ID model yang kompatibel dengan protokol yang sama (tanpa awalan seperti models/) untuk mencoba versi baru tanpa menunggu pembaruan aplikasi; daftar bahasa dan sesi mengikuti protokol bawaan.</string>
+    <string name="speech_model_override_invalid">Hanya gunakan huruf, angka, \'.\', \'_\', atau \'-\' (maks. 128 karakter, tanpa awalan).</string>
+    <string name="speech_source_transcription_model_label">Model transkripsi sumber</string>
+    <string name="qwen_mt_model_override_label">ID model Qwen-MT kustom</string>
 </resources>

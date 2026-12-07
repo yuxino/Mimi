@@ -267,14 +267,23 @@ export type XAISpeechMode = "voice" | "asrMt";
 export type SpeechTranslationMode = "simultaneous" | "asrMt";
 export type AlibabaRealtimeMode = "disabled" | "liveTranslate";
 export type QwenMTModel = "lite" | "flash" | "plus";
+export interface SpeechModelOverrides {
+  translation?: string | null;
+  recognition?: string | null;
+  sourceTranscription?: string | null;
+}
 export type TextTranslationNameDraft = { route: Exclude<TextTranslation, "followService">; name: string };
 export type ProfileLanguagePreset = { sourceLanguage: SourceLanguage; targetLanguage: TargetLanguage };
 export type ProfileOptionsDraft = ProfileNetworkProxyDraft & {
   qwenMtModel?: QwenMTModel;
+  /** Optional custom Qwen-MT wire model ID override; empty string clears to the selected tier's default. */
+  qwenMtModelOverride?: string;
   /** Historical profiles keep Grok Voice; new profiles explicitly select ASR + text translation. */
   xaiSpeechMode?: XAISpeechMode;
   /** OpenAI, Gemini and Azure use simultaneous translation when absent. */
   speechTranslationMode?: SpeechTranslationMode;
+  /** Optional model ID overrides for built-in speech protocols; empty uses the runtime default. */
+  speechModelOverrides?: SpeechModelOverrides;
   /** Opt-in integrated audio route; historical profiles keep ASR + MT. */
   alibabaRealtimeMode?: AlibabaRealtimeMode;
   /** Non-secret Beijing workspace identifier; required by experimental realtime models. */
@@ -293,10 +302,14 @@ export interface ServiceProfile {
   provider: ServiceProvider;
   /** Built-in Alibaba translation; historical snapshots default to Lite. */
   qwenMtModel?: QwenMTModel;
+  /** Optional custom Qwen-MT wire model ID override; absent uses `qwenMtModel`. */
+  qwenMtModelOverride?: string;
   /** Historical profiles keep Grok Voice; new profiles explicitly select ASR + text translation. */
   xaiSpeechMode?: XAISpeechMode;
   /** OpenAI, Gemini and Azure use simultaneous translation when absent. */
   speechTranslationMode?: SpeechTranslationMode;
+  /** Optional model ID overrides for built-in speech protocols; absent uses the runtime default. */
+  speechModelOverrides?: SpeechModelOverrides;
   /** Read compatibility only; text models belong to the independent translation configuration. */
   xaiTextModel?: string;
   /** Opt-in integrated audio route; historical profiles keep ASR + MT. */

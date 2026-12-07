@@ -157,7 +157,11 @@ impl TranslationClient {
         if configuration.provider == ProviderKind::AlibabaCloud
             && configuration.alibaba_realtime_mode != AlibabaRealtimeMode::Disabled
         {
-            return LiveTranslateClient::new_with_mode(
+            let model = configuration
+                .effective_translation_model()
+                .ok_or(LiveTranslateClientError::InvalidConfiguration)
+                .map_err(TranslationClientError::Live)?;
+            return LiveTranslateClient::new_with_mode_and_model(
                 direct_api_key(&credentials)?,
                 configuration.source_language,
                 configuration.target_language,
@@ -165,6 +169,7 @@ impl TranslationClient {
                 events,
                 configuration.alibaba_realtime_mode,
                 &configuration.alibaba_workspace_id,
+                model,
             )
             .map(Self::LowLatency)
             .map_err(TranslationClientError::Live);
@@ -178,18 +183,32 @@ impl TranslationClient {
                     .map_err(TranslationClientError::MT);
             }
             ProviderKind::OpenAIRealtime => {
-                return OpenAIRealtimeClient::new(
+                let model = configuration.effective_translation_model().unwrap_or(
+                    crate::core::protocols::realtime::openai_realtime::OpenAIRealtimeEndpoint::MODEL,
+                );
+                let source_transcription_model = configuration
+                    .effective_source_transcription_model()
+                    .unwrap_or(
+                        crate::core::protocols::realtime::openai_realtime::OpenAIRealtimeEndpoint::SOURCE_TRANSCRIPTION_MODEL,
+                    );
+                return OpenAIRealtimeClient::new_with_models(
                     direct_api_key(&credentials)?,
                     configuration.target_language,
+                    model,
+                    source_transcription_model,
                     events,
                 )
                 .map(Self::OpenAIRealtime)
                 .map_err(TranslationClientError::OpenAI);
             }
             ProviderKind::GoogleGeminiLive => {
-                return GeminiLiveClient::new(
+                let model = configuration.effective_translation_model().unwrap_or(
+                    crate::core::protocols::realtime::gemini_live::GeminiLiveEndpoint::MODEL,
+                );
+                return GeminiLiveClient::new_with_model(
                     direct_api_key(&credentials)?,
                     configuration.target_language,
+                    model,
                     events,
                 )
                 .map(Self::GeminiLive)
@@ -216,9 +235,19 @@ impl TranslationClient {
                         .map(Self::HighQuality)
                         .map_err(TranslationClientError::MT);
                 }
-                return XAIRealtimeClient::new(
+                let model = configuration.effective_translation_model().unwrap_or(
+                    crate::core::protocols::realtime::xai_realtime::XAIRealtimeEndpoint::MODEL,
+                );
+                let transcription_model = configuration
+                    .effective_source_transcription_model()
+                    .unwrap_or(
+                        crate::core::protocols::realtime::xai_realtime::XAIRealtimeEndpoint::TRANSCRIPTION_MODEL,
+                    );
+                return XAIRealtimeClient::new_with_models(
                     direct_api_key(&credentials)?,
                     configuration.target_language,
+                    model,
+                    transcription_model,
                     events,
                 )
                 .map(|client| {
@@ -240,12 +269,16 @@ impl TranslationClient {
                 let (app_id, secret_id, secret_key) = credentials
                     .tencent_cloud()
                     .ok_or(ProviderCredentialsError::ProviderMismatch)?;
-                return TencentCloudClient::new(
+                let model = configuration.effective_translation_model().unwrap_or(
+                    crate::core::protocols::realtime::tencent_cloud::TencentCloudEndpoint::TRANSLATION_MODEL,
+                );
+                return TencentCloudClient::new_with_model(
                     app_id,
                     secret_id,
                     secret_key,
                     configuration.source_language,
                     configuration.target_language,
+                    model,
                     events,
                 )
                 .map(Self::TencentCloud)
@@ -274,8 +307,12 @@ impl TranslationClient {
                 else {
                     return Err(ProviderCredentialsError::ProviderMismatch.into());
                 };
-                return HighQualityTranslationClient::new_deeplx(
+                let asr_model = configuration.effective_recognition_model().unwrap_or(
+                    crate::core::protocols::recognition::audio3::Audio3ASREndpoint::MODEL,
+                );
+                return HighQualityTranslationClient::new_deeplx_with_asr_model(
                     asr_api_key,
+                    asr_model,
                     endpoint,
                     token,
                     configuration.source_language,
@@ -294,6 +331,9 @@ impl TranslationClient {
                     .map(Self::HighQuality)
                     .map_err(TranslationClientError::MT);
                 }
+                let asr_model = configuration.effective_recognition_model().unwrap_or(
+                    crate::core::protocols::recognition::audio3::Audio3ASREndpoint::MODEL,
+                );
                 if let ProviderCredentials::OpenAICompatible {
                     asr_api_key,
                     endpoint,
@@ -307,8 +347,9 @@ impl TranslationClient {
                     model,
                 } = &credentials
                 {
-                    return HighQualityTranslationClient::new_openai_compatible(
+                    return HighQualityTranslationClient::new_openai_compatible_with_asr_model(
                         asr_api_key,
+                        asr_model,
                         endpoint,
                         api_key,
                         model,
@@ -324,8 +365,9 @@ impl TranslationClient {
                     api_key,
                 } = &credentials
                 {
-                    return HighQualityTranslationClient::new_deepl(
+                    return HighQualityTranslationClient::new_deepl_with_asr_model(
                         asr_api_key,
+                        asr_model,
                         api_key,
                         configuration.source_language,
                         configuration.target_language,
@@ -336,6 +378,9 @@ impl TranslationClient {
                 }
             }
         }
+        let asr_model = configuration
+            .effective_recognition_model()
+            .unwrap_or(crate::core::protocols::recognition::audio3::Audio3ASREndpoint::MODEL);
         // Automatic source recognition omits the transcription language on
         // the wire so the recognition service detects the language per
         // utterance (both protocol encoders handle `Automatic` this way,
@@ -353,11 +398,13 @@ impl TranslationClient {
                 Ok(Self::LowLatency(client))
             }
             TranslationMode::HighQuality => {
-                let client = HighQualityTranslationClient::new(
+                let client = HighQualityTranslationClient::new_with_models(
                     direct_api_key(&credentials)?,
+                    asr_model,
                     configuration.source_language,
                     configuration.target_language,
                     QwenMTModel::Plus,
+                    configuration.qwen_mt_model_override.clone(),
                     Duration::from_millis(1_200),
                     Duration::from_millis(4_500),
                     20,
@@ -367,11 +414,13 @@ impl TranslationClient {
                 Ok(Self::HighQuality(client))
             }
             TranslationMode::Turbo => {
-                let client = HighQualityTranslationClient::new(
+                let client = HighQualityTranslationClient::new_with_models(
                     direct_api_key(&credentials)?,
+                    asr_model,
                     configuration.source_language,
                     configuration.target_language,
                     configuration.qwen_mt_model,
+                    configuration.qwen_mt_model_override.clone(),
                     Duration::from_millis(250),
                     Duration::from_millis(1_000),
                     12,

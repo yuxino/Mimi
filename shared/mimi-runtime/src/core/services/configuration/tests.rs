@@ -203,16 +203,216 @@ fn model_names_follow_selected_route_and_never_include_secrets_or_legacy_modes()
     config.target_language = TargetLanguage::Original;
     assert_eq!(config.model_names(), ["qwen-audio-3.0-asr-flash-streaming"]);
     for (provider, model) in [
-        (
-            ProviderKind::GoogleGeminiLive,
-            "gemini-3.5-live-translate-preview",
-        ),
+        (ProviderKind::GoogleGeminiLive, "gemini-4-live-translate"),
         (ProviderKind::OpenAIRealtime, "gpt-realtime-translate"),
         (ProviderKind::XAIRealtime, "grok-voice-latest"),
+        (ProviderKind::TencentCloud, "hunyuan-translation-lite"),
     ] {
         config.provider = provider;
         assert_eq!(config.model_names(), [model]);
     }
+}
+
+#[test]
+fn speech_model_overrides_validate_and_follow_active_route() {
+    use super::*;
+    use crate::core::services::provider::SpeechModelOverrides;
+
+    let overrides = SpeechModelOverrides {
+        translation: Some("  gemini-3.5-live-translate-preview  ".into()),
+        recognition: Some("gemini-4-transcribe-live".into()),
+        source_transcription: None,
+    };
+    let config = LiveTranslationConfiguration::for_provider(
+        ProviderKind::GoogleGeminiLive,
+        "synthetic-key",
+        SourceLanguage::Automatic,
+        TargetLanguage::Japanese,
+        TranslationMode::Turbo,
+    )
+    .with_speech_model_overrides(overrides.clone())
+    .validated()
+    .unwrap();
+    assert_eq!(
+        config.speech_model_overrides.translation.as_deref(),
+        Some("gemini-3.5-live-translate-preview")
+    );
+    assert_eq!(config.model_names(), ["gemini-3.5-live-translate-preview"]);
+
+    let asr_config = LiveTranslationConfiguration::for_provider(
+        ProviderKind::GoogleGeminiLive,
+        "synthetic-key",
+        SourceLanguage::English,
+        TargetLanguage::Original,
+        TranslationMode::Turbo,
+    )
+    .with_speech_translation_mode(SpeechTranslationMode::AsrMt)
+    .with_speech_model_overrides(overrides)
+    .validated()
+    .unwrap();
+    assert_eq!(asr_config.model_names(), ["gemini-4-transcribe-live"]);
+
+    // Invalid model IDs (path/query injection or spaces) fail closed.
+    for invalid in [
+        "models/gemini-4-live-translate",
+        "gemini-4?key=leak",
+        "gemini 4",
+        "-leading-dash",
+    ] {
+        let rejected = LiveTranslationConfiguration::for_provider(
+            ProviderKind::GoogleGeminiLive,
+            "synthetic-key",
+            SourceLanguage::Automatic,
+            TargetLanguage::Japanese,
+            TranslationMode::Turbo,
+        )
+        .with_speech_model_overrides(SpeechModelOverrides {
+            translation: Some(invalid.into()),
+            recognition: None,
+            source_transcription: None,
+        })
+        .validated();
+        assert_eq!(
+            rejected.unwrap_err(),
+            LiveTranslationConfigurationError::InvalidSpeechModelOverride,
+            "invalid={invalid}"
+        );
+    }
+
+    // Unsupported providers reject non-empty overrides.
+    let unsupported = LiveTranslationConfiguration::for_provider(
+        ProviderKind::VolcanoEngine,
+        "synthetic-key",
+        SourceLanguage::English,
+        TargetLanguage::SimplifiedChinese,
+        TranslationMode::Turbo,
+    )
+    .with_speech_model_overrides(SpeechModelOverrides {
+        translation: Some("custom-model".into()),
+        recognition: None,
+        source_transcription: None,
+    })
+    .validated();
+    assert_eq!(
+        unsupported.unwrap_err(),
+        LiveTranslationConfigurationError::UnsupportedSpeechModelOverride
+    );
+
+    // TencentCloud allows translation override but rejects recognition override.
+    let tencent_ok = LiveTranslationConfiguration::with_credentials(
+        ProviderKind::TencentCloud,
+        ProviderCredentials::TencentCloud {
+            app_id: "1250000000".into(),
+            secret_id: "AKIDTEST".into(),
+            secret_key: "synthetic-secret".into(),
+        },
+        SourceLanguage::English,
+        TargetLanguage::SimplifiedChinese,
+        TranslationMode::Turbo,
+    )
+    .with_speech_model_overrides(SpeechModelOverrides {
+        translation: Some("hunyuan-translation".into()),
+        recognition: None,
+        source_transcription: None,
+    })
+    .validated()
+    .unwrap();
+    assert_eq!(tencent_ok.model_names(), ["hunyuan-translation"]);
+
+    let tencent_bad = LiveTranslationConfiguration::with_credentials(
+        ProviderKind::TencentCloud,
+        ProviderCredentials::TencentCloud {
+            app_id: "1250000000".into(),
+            secret_id: "AKIDTEST".into(),
+            secret_key: "synthetic-secret".into(),
+        },
+        SourceLanguage::English,
+        TargetLanguage::SimplifiedChinese,
+        TranslationMode::Turbo,
+    )
+    .with_speech_model_overrides(SpeechModelOverrides {
+        translation: None,
+        recognition: Some("unsupported-asr".into()),
+        source_transcription: None,
+    })
+    .validated();
+    assert_eq!(
+        tencent_bad.unwrap_err(),
+        LiveTranslationConfigurationError::UnsupportedSpeechModelOverride
+    );
+
+    // OpenAI and xAI allow simultaneous source-transcription overrides; Gemini rejects them.
+    let openai_source = LiveTranslationConfiguration::for_provider(
+        ProviderKind::OpenAIRealtime,
+        "synthetic-key",
+        SourceLanguage::Automatic,
+        TargetLanguage::SimplifiedChinese,
+        TranslationMode::Turbo,
+    )
+    .with_speech_model_overrides(SpeechModelOverrides {
+        translation: None,
+        recognition: None,
+        source_transcription: Some("gpt-realtime-whisper-2".into()),
+    })
+    .validated()
+    .unwrap();
+    assert_eq!(
+        openai_source.effective_source_transcription_model(),
+        Some("gpt-realtime-whisper-2")
+    );
+    assert_eq!(
+        openai_source.model_names(),
+        ["gpt-realtime-translate", "gpt-realtime-whisper-2"]
+    );
+
+    let gemini_source_bad = LiveTranslationConfiguration::for_provider(
+        ProviderKind::GoogleGeminiLive,
+        "synthetic-key",
+        SourceLanguage::Automatic,
+        TargetLanguage::Japanese,
+        TranslationMode::Turbo,
+    )
+    .with_speech_model_overrides(SpeechModelOverrides {
+        translation: None,
+        recognition: None,
+        source_transcription: Some("unsupported".into()),
+    })
+    .validated();
+    assert_eq!(
+        gemini_source_bad.unwrap_err(),
+        LiveTranslationConfigurationError::UnsupportedSpeechModelOverride
+    );
+
+    // Alibaba Cloud accepts custom Qwen-MT model overrides; other providers reject them.
+    let alibaba_qwen = LiveTranslationConfiguration::for_provider(
+        ProviderKind::AlibabaCloud,
+        "synthetic-key",
+        SourceLanguage::Automatic,
+        TargetLanguage::SimplifiedChinese,
+        TranslationMode::Turbo,
+    )
+    .with_qwen_mt_model_override(Some(" qwen-mt-turbo ".into()))
+    .validated()
+    .unwrap();
+    assert_eq!(alibaba_qwen.effective_qwen_mt_model_name(), "qwen-mt-turbo");
+    assert_eq!(
+        alibaba_qwen.model_names(),
+        ["qwen-audio-3.0-asr-flash-streaming", "qwen-mt-turbo"]
+    );
+
+    let non_alibaba_qwen = LiveTranslationConfiguration::for_provider(
+        ProviderKind::GoogleGeminiLive,
+        "synthetic-key",
+        SourceLanguage::Automatic,
+        TargetLanguage::SimplifiedChinese,
+        TranslationMode::Turbo,
+    )
+    .with_qwen_mt_model_override(Some("qwen-mt-turbo".into()))
+    .validated();
+    assert_eq!(
+        non_alibaba_qwen.unwrap_err(),
+        LiveTranslationConfigurationError::UnsupportedSpeechModelOverride
+    );
 }
 #[test]
 fn adapter_configuration_uses_the_actual_pipeline_and_original_has_no_text_stage() {

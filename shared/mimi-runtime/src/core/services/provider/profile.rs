@@ -2,10 +2,10 @@
 
 use super::capabilities::custom_speech_capabilities;
 use super::{
-    alibaba_workspace_id_is_valid, default_xai_text_model, realtime_asr_capabilities,
-    xai_asr_capabilities, AlibabaRealtimeMode, ProviderCapabilities, ProviderKind,
-    ProviderPreferences, SpeechTranslationMode, TextTranslation, XAISpeechMode,
-    DEFAULT_ALIBABA_PROFILE_ID, DEFAULT_XAI_TEXT_MODEL,
+    alibaba_workspace_id_is_valid, default_xai_text_model, normalize_speech_model_override,
+    realtime_asr_capabilities, xai_asr_capabilities, AlibabaRealtimeMode, ProviderCapabilities,
+    ProviderKind, ProviderPreferences, SpeechModelOverrides, SpeechTranslationMode,
+    TextTranslation, XAISpeechMode, DEFAULT_ALIBABA_PROFILE_ID, DEFAULT_XAI_TEXT_MODEL,
 };
 use crate::core::models::{SourceLanguage, TargetLanguage, TranslationMode};
 use crate::core::services::network_proxy::{ProxyConfig, ProxyConfigError};
@@ -68,6 +68,10 @@ pub enum ServiceProfileError {
     UnsupportedSpeechRecognitionName,
     #[error("The speech recognition service name is invalid.")]
     InvalidSpeechRecognitionName,
+    #[error("This service does not support custom speech model overrides.")]
+    UnsupportedSpeechModelOverride,
+    #[error("Enter a valid speech model ID (letters, digits, '.', '_' or '-', up to 128 bytes).")]
+    InvalidSpeechModelOverride,
 }
 
 /// A patch for one route's optional display name; an empty name removes it.
@@ -106,6 +110,9 @@ pub struct ServiceProfile {
     /// Built-in Alibaba text translation only; historical profiles retain Lite.
     #[serde(default)]
     pub qwen_mt_model: crate::core::protocols::translation::qwen_mt::QwenMTModel,
+    /// Optional custom Qwen-MT wire model ID override; blank uses `qwen_mt_model`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub qwen_mt_model_override: Option<String>,
     #[serde(default)]
     pub alibaba_realtime_mode: AlibabaRealtimeMode,
     /// Optional non-secret workspace identifier, never an API key.
@@ -115,6 +122,8 @@ pub struct ServiceProfile {
     pub xai_speech_mode: XAISpeechMode,
     #[serde(default)]
     pub speech_translation_mode: SpeechTranslationMode,
+    #[serde(default, skip_serializing_if = "SpeechModelOverrides::is_empty")]
+    pub speech_model_overrides: SpeechModelOverrides,
     #[serde(default = "default_xai_text_model")]
     pub xai_text_model: String,
     /// A completed same-profile upgrade must never resurrect a deleted text key.
@@ -172,6 +181,7 @@ impl ServiceProfile {
             name,
             provider,
             qwen_mt_model: Default::default(),
+            qwen_mt_model_override: None,
             alibaba_realtime_mode: Default::default(),
             alibaba_workspace_id: String::new(),
             xai_speech_mode: if provider == ProviderKind::XAIRealtime {
@@ -180,6 +190,7 @@ impl ServiceProfile {
                 XAISpeechMode::Voice
             },
             speech_translation_mode: SpeechTranslationMode::Simultaneous,
+            speech_model_overrides: SpeechModelOverrides::default(),
             xai_text_model: default_xai_text_model(),
             xai_independent_translation_migrated: provider == ProviderKind::XAIRealtime,
             language_preset: None,
@@ -199,10 +210,12 @@ impl ServiceProfile {
             name: ProviderKind::AlibabaCloud.display_name().to_string(),
             provider: ProviderKind::AlibabaCloud,
             qwen_mt_model: Default::default(),
+            qwen_mt_model_override: None,
             alibaba_realtime_mode: Default::default(),
             alibaba_workspace_id: String::new(),
             xai_speech_mode: XAISpeechMode::Voice,
             speech_translation_mode: SpeechTranslationMode::Simultaneous,
+            speech_model_overrides: SpeechModelOverrides::default(),
             xai_text_model: default_xai_text_model(),
             xai_independent_translation_migrated: false,
             language_preset: None,
@@ -221,9 +234,11 @@ impl ServiceProfile {
         // reject activation, rather than rejecting the whole profile catalog.
         profile.language_preset = self.language_preset;
         profile.qwen_mt_model = self.qwen_mt_model;
+        profile.set_qwen_mt_model_override(self.qwen_mt_model_override.as_deref())?;
         profile.set_alibaba_realtime(self.alibaba_realtime_mode, &self.alibaba_workspace_id)?;
         profile.set_xai_speech(self.xai_speech_mode, &self.xai_text_model)?;
         profile.set_speech_translation_mode(self.speech_translation_mode)?;
+        profile.set_speech_model_overrides(&self.speech_model_overrides)?;
         profile.xai_independent_translation_migrated = self.xai_independent_translation_migrated;
         if matches!(
             self.text_translation,
@@ -290,6 +305,45 @@ impl ServiceProfile {
             return Err(ServiceProfileError::UnsupportedSpeechTranslationMode);
         }
         self.speech_translation_mode = mode;
+        Ok(())
+    }
+
+    pub fn set_qwen_mt_model_override(
+        &mut self,
+        model: Option<&str>,
+    ) -> Result<(), ServiceProfileError> {
+        let normalized = normalize_speech_model_override(model)
+            .map_err(|_| ServiceProfileError::InvalidSpeechModelOverride)?;
+        if normalized.is_some() && !self.provider.supports_qwen_mt_model_override() {
+            return Err(ServiceProfileError::UnsupportedSpeechModelOverride);
+        }
+        self.qwen_mt_model_override = normalized;
+        Ok(())
+    }
+
+    pub fn set_speech_model_overrides(
+        &mut self,
+        overrides: &SpeechModelOverrides,
+    ) -> Result<(), ServiceProfileError> {
+        let translation = normalize_speech_model_override(overrides.translation.as_deref())
+            .map_err(|_| ServiceProfileError::InvalidSpeechModelOverride)?;
+        let recognition = normalize_speech_model_override(overrides.recognition.as_deref())
+            .map_err(|_| ServiceProfileError::InvalidSpeechModelOverride)?;
+        let source_transcription =
+            normalize_speech_model_override(overrides.source_transcription.as_deref())
+                .map_err(|_| ServiceProfileError::InvalidSpeechModelOverride)?;
+        if (translation.is_some() && !self.provider.supports_translation_model_override())
+            || (recognition.is_some() && !self.provider.supports_recognition_model_override())
+            || (source_transcription.is_some()
+                && !self.provider.supports_source_transcription_model_override())
+        {
+            return Err(ServiceProfileError::UnsupportedSpeechModelOverride);
+        }
+        self.speech_model_overrides = SpeechModelOverrides {
+            translation,
+            recognition,
+            source_transcription,
+        };
         Ok(())
     }
 

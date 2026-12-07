@@ -301,6 +301,7 @@ pub struct GeminiLiveClient {
     network: crate::clients::transport::provider_network::ProviderNetwork,
     inner: Arc<Inner>,
     endpoint: url::Url,
+    model: String,
     api_key: String,
     target_language: TargetLanguage,
     events: ProviderEventSender,
@@ -359,14 +360,40 @@ impl GeminiLiveClient {
         target_language: TargetLanguage,
         events: ProviderEventSender,
     ) -> Result<Self, GeminiLiveClientError> {
-        let endpoint =
-            GeminiLiveEndpoint::url().map_err(|_| GeminiLiveClientError::TransportFailure)?;
-        Self::with_endpoint(api_key, target_language, events, endpoint)
+        Self::new_with_model(api_key, target_language, GeminiLiveEndpoint::MODEL, events)
     }
 
+    pub fn new_with_model(
+        api_key: &str,
+        target_language: TargetLanguage,
+        model: &str,
+        events: ProviderEventSender,
+    ) -> Result<Self, GeminiLiveClientError> {
+        let endpoint =
+            GeminiLiveEndpoint::url().map_err(|_| GeminiLiveClientError::TransportFailure)?;
+        Self::with_endpoint_and_model(api_key, target_language, model, events, endpoint)
+    }
+
+    #[cfg(test)]
     fn with_endpoint(
         api_key: &str,
         target_language: TargetLanguage,
+        events: ProviderEventSender,
+        endpoint: url::Url,
+    ) -> Result<Self, GeminiLiveClientError> {
+        Self::with_endpoint_and_model(
+            api_key,
+            target_language,
+            GeminiLiveEndpoint::MODEL,
+            events,
+            endpoint,
+        )
+    }
+
+    fn with_endpoint_and_model(
+        api_key: &str,
+        target_language: TargetLanguage,
+        model: &str,
         events: ProviderEventSender,
         endpoint: url::Url,
     ) -> Result<Self, GeminiLiveClientError> {
@@ -376,6 +403,10 @@ impl GeminiLiveClient {
         }
         if !target_language.translates_audio() {
             return Err(GeminiLiveClientError::InvalidTargetLanguage);
+        }
+        let model = model.trim();
+        if !crate::core::services::provider::speech_model_override_is_valid(model) {
+            return Err(GeminiLiveClientError::SessionSetupRejected);
         }
         Ok(Self {
             network: crate::clients::transport::provider_network::ProviderNetwork::default(),
@@ -406,6 +437,7 @@ impl GeminiLiveClient {
                 probe_connection_epoch: std::sync::Mutex::new(std::time::Instant::now()),
             }),
             endpoint,
+            model: model.to_owned(),
             api_key: api_key.to_string(),
             target_language,
             events,
@@ -458,7 +490,7 @@ impl GeminiLiveClient {
         }));
         *self.inner.receive_task.lock().await = Some(task);
 
-        let setup = GeminiLiveRequestEncoder::setup(self.target_language)
+        let setup = GeminiLiveRequestEncoder::setup_for_model(self.target_language, &self.model)
             .map_err(|_| GeminiLiveClientError::InvalidTargetLanguage)?;
         let complete_setup = async {
             self.send_text(setup.to_string())

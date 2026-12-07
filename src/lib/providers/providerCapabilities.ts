@@ -177,6 +177,86 @@ export function usesBuiltinAsr(profile: ServiceProfile): boolean {
   return supportsSpeechTranslationMode(profile.provider) && profile.speechTranslationMode === "asrMt";
 }
 
+export type SpeechModelOverrideSlot = "translation" | "recognition";
+
+export interface ActiveSpeechModelConfig {
+  slot: SpeechModelOverrideSlot;
+  defaultModel: string;
+  overrideModel: string;
+}
+
+export const DEFAULT_SPEECH_TRANSLATION_MODELS: Readonly<Partial<Record<ServiceProvider, string>>> = {
+  googleGeminiLive: "gemini-4-live-translate",
+  openAIRealtime: "gpt-realtime-translate",
+  alibabaCloud: "qwen3.8-livetranslate-flash-realtime",
+  xAIRealtime: "grok-voice-latest",
+  tencentCloud: "hunyuan-translation-lite",
+};
+
+export const DEFAULT_SPEECH_RECOGNITION_MODELS: Readonly<Partial<Record<ServiceProvider, string>>> = {
+  googleGeminiLive: "gemini-3.5-transcribe-live",
+  openAIRealtime: "gpt-live-transcribe",
+  alibabaCloud: "qwen-audio-3.0-asr-flash-streaming",
+  deepLX: "qwen-audio-3.0-asr-flash-streaming",
+  xAIRealtime: "grok-voice-transcribe-2.0",
+};
+
+export const DEFAULT_SPEECH_SOURCE_TRANSCRIPTION_MODELS: Readonly<Partial<Record<ServiceProvider, string>>> = {
+  openAIRealtime: "gpt-realtime-whisper",
+  xAIRealtime: "grok-transcribe",
+};
+
+export function defaultQwenMtModelName(model?: ServiceProfile["qwenMtModel"]): string {
+  if (model === "flash") return "qwen-mt-flash";
+  if (model === "plus") return "qwen-mt-plus";
+  return "qwen-mt-lite";
+}
+
+const SPEECH_MODEL_OVERRIDE_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/;
+
+export function isValidSpeechModelOverride(value: string): boolean {
+  const trimmed = value.trim();
+  return trimmed.length === 0 || SPEECH_MODEL_OVERRIDE_PATTERN.test(trimmed);
+}
+
+/** Resolve the editable built-in speech model slot for a profile's active mode. */
+export function activeSpeechModelConfig(profile: ServiceProfile): ActiveSpeechModelConfig | null {
+  const usesRecognitionSlot =
+    usesBuiltinAsr(profile) ||
+    usesXaiAsr(profile) ||
+    profile.provider === "deepLX" ||
+    (profile.provider === "alibabaCloud" && !usesAlibabaRealtime(profile));
+  if (usesRecognitionSlot) {
+    const defaultModel = DEFAULT_SPEECH_RECOGNITION_MODELS[profile.provider];
+    if (!defaultModel) return null;
+    return {
+      slot: "recognition",
+      defaultModel,
+      overrideModel: profile.speechModelOverrides?.recognition?.trim() ?? "",
+    };
+  }
+  const defaultModel = DEFAULT_SPEECH_TRANSLATION_MODELS[profile.provider];
+  if (!defaultModel) return null;
+  return {
+    slot: "translation",
+    defaultModel,
+    overrideModel: profile.speechModelOverrides?.translation?.trim() ?? "",
+  };
+}
+
+/** Resolve the editable simultaneous-session source transcription sub-model, if supported. */
+export function activeSpeechSourceTranscriptionConfig(
+  profile: ServiceProfile,
+): { defaultModel: string; overrideModel: string } | null {
+  if (usesBuiltinAsr(profile) || usesXaiAsr(profile)) return null;
+  const defaultModel = DEFAULT_SPEECH_SOURCE_TRANSCRIPTION_MODELS[profile.provider];
+  if (!defaultModel) return null;
+  return {
+    defaultModel,
+    overrideModel: profile.speechModelOverrides?.sourceTranscription?.trim() ?? "",
+  };
+}
+
 export function textTranslationForProfile(profile: ServiceProfile): TextTranslation {
   if (usesAlibabaRealtime(profile) || (profile.provider === "xAIRealtime" && !usesXaiAsr(profile)) || (supportsSpeechTranslationMode(profile.provider) && !usesBuiltinAsr(profile))) return "followService";
   return profile.textTranslation ?? (usesXaiAsr(profile) ? "xAI" : usesBuiltinAsr(profile) ? "openAICompatible" : profile.provider === "deepLX" ? "deepLX" : "followService");

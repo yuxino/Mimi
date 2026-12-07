@@ -259,6 +259,20 @@ impl Audio3ASRClient {
         })
     }
 
+    pub fn new_with_model(
+        api_key: &str,
+        source_language: SourceLanguage,
+        model: &str,
+    ) -> Result<Self, Audio3ASRClientError> {
+        let model = model.trim();
+        if !crate::core::services::provider::speech_model_override_is_valid(model) {
+            return Err(Audio3ASRClientError::InvalidCustomModel);
+        }
+        let mut client = Self::new(api_key, source_language)?;
+        client.model = model.to_owned();
+        Ok(client)
+    }
+
     pub fn new_custom(
         endpoint: &str,
         model: &str,

@@ -74,6 +74,17 @@ impl LiveTranslateEndpoint {
         mode: AlibabaRealtimeMode,
         workspace_id: &str,
     ) -> Result<Self, LiveTranslateProtocolError> {
+        let model = mode
+            .model_name()
+            .ok_or(LiveTranslateProtocolError::InvalidEndpoint)?;
+        Self::for_mode_with_model(mode, workspace_id, model)
+    }
+
+    pub fn for_mode_with_model(
+        mode: AlibabaRealtimeMode,
+        workspace_id: &str,
+        model: &str,
+    ) -> Result<Self, LiveTranslateProtocolError> {
         let workspace = workspace_id.trim();
         if workspace.is_empty() {
             return Err(LiveTranslateProtocolError::MissingWorkspace);
@@ -87,16 +98,18 @@ impl LiveTranslateEndpoint {
         {
             return Err(LiveTranslateProtocolError::InvalidEndpoint);
         }
-        let model = match mode {
-            AlibabaRealtimeMode::LiveTranslate => "qwen3.8-livetranslate-flash-realtime",
-            AlibabaRealtimeMode::Disabled => {
-                return Err(LiveTranslateProtocolError::InvalidEndpoint)
-            }
-        };
-        let url = url::Url::parse(&format!(
-            "wss://{workspace}.cn-beijing.maas.aliyuncs.com/api-ws/v1/realtime?model={model}"
+        if mode == AlibabaRealtimeMode::Disabled {
+            return Err(LiveTranslateProtocolError::InvalidEndpoint);
+        }
+        let model = model.trim();
+        if !crate::core::services::provider::speech_model_override_is_valid(model) {
+            return Err(LiveTranslateProtocolError::InvalidEndpoint);
+        }
+        let mut url = url::Url::parse(&format!(
+            "wss://{workspace}.cn-beijing.maas.aliyuncs.com/api-ws/v1/realtime"
         ))
         .map_err(|_| LiveTranslateProtocolError::InvalidEndpoint)?;
+        url.query_pairs_mut().append_pair("model", model);
         Ok(Self { url })
     }
 }

@@ -435,6 +435,40 @@ impl QwenMTRequestEncoder {
         terms: &[QwenMTTerm],
         translation_memory: &[QwenMTMemoryPair],
     ) -> Result<Value, QwenMTProtocolError> {
+        Self::request_for_model(
+            text,
+            source_language,
+            target_language,
+            model,
+            None,
+            stream,
+            domain_hint,
+            terms,
+            translation_memory,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub fn request_for_model(
+        text: &str,
+        source_language: SourceLanguage,
+        target_language: TargetLanguage,
+        model: QwenMTModel,
+        model_override: Option<&str>,
+        stream: bool,
+        domain_hint: Option<&str>,
+        terms: &[QwenMTTerm],
+        translation_memory: &[QwenMTMemoryPair],
+    ) -> Result<Value, QwenMTProtocolError> {
+        let model_name = match model_override.map(str::trim).filter(|v| !v.is_empty()) {
+            Some(override_name) => {
+                if !crate::core::services::provider::speech_model_override_is_valid(override_name) {
+                    return Err(QwenMTProtocolError::InvalidEndpoint);
+                }
+                override_name
+            }
+            None => model.raw_name(),
+        };
         if !model
             .supported_language_codes()
             .contains(&match target_language {
@@ -465,7 +499,7 @@ impl QwenMTRequestEncoder {
             options["tm_list"] = json!(translation_memory);
         }
         Ok(json!({
-            "model": model.raw_name(),
+            "model": model_name,
             "messages": [{ "role": "user", "content": text }],
             "stream": stream,
             "translation_options": options

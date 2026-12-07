@@ -50,4 +50,11 @@
     <string name="provider_group_more_cloud">更多云服务</string>
     <string name="provider_group_more_cloud_help">以下服务使用中国大陆区域接口，通常需要中国大陆账号并完成实名认证。</string>
     <string name="translation_setup_lmstudio_help">先在 LM Studio 下载并加载模型，在 Developer 页面启动服务器，复制模型标识到此处。默认无需 API Key；如果服务器启用了认证，则填写该服务器的 Token。</string>
+    <string name="speech_translation_model_label">语音翻译模型</string>
+    <string name="speech_recognition_model_label">语音识别模型</string>
+    <string name="speech_model_placeholder_prefix">默认：</string>
+    <string name="speech_model_override_help">留空使用内置默认模型。可填写兼容同一协议的模型 ID（不含 models/ 等前缀），以便在不等待更新时切换新模型；语言目录和会话协议仍按内置规则处理。</string>
+    <string name="speech_model_override_invalid">模型 ID 仅支持字母、数字、点、下划线和连字符（最多 128 字符，不含 models/ 前缀）。</string>
+    <string name="speech_source_transcription_model_label">原文转写模型</string>
+    <string name="qwen_mt_model_override_label">自定义 Qwen-MT 模型 ID</string>
 </resources>

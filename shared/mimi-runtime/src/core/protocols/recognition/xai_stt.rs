@@ -26,9 +26,17 @@ pub const LANGUAGE_CODES: &[&str] = &[
 pub struct ProtocolError;
 
 pub fn endpoint(source: SourceLanguage) -> Result<url::Url, ProtocolError> {
+    endpoint_for_model(source, MODEL)
+}
+
+pub fn endpoint_for_model(source: SourceLanguage, model: &str) -> Result<url::Url, ProtocolError> {
+    let model = model.trim();
+    if !crate::core::services::provider::speech_model_override_is_valid(model) {
+        return Err(ProtocolError);
+    }
     let mut endpoint = url::Url::parse("wss://api.x.ai/v1/stt").map_err(|_| ProtocolError)?;
     let mut query = endpoint.query_pairs_mut();
-    query.append_pair("model", MODEL);
+    query.append_pair("model", model);
     query.append_pair("sample_rate", "16000");
     query.append_pair("encoding", "pcm");
     query.append_pair("interim_results", "true");

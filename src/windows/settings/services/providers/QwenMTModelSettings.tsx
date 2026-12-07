@@ -1,8 +1,10 @@
 import { effectiveUiLanguage, I18N } from "../../../../lib/i18n";
-import type { QwenMTModel, ServiceProfile } from "../../../../lib/types";
+import { defaultQwenMtModelName } from "../../../../lib/providers/providerCapabilities";
+import type { QwenMTModel, ServiceProfile, SettingsSnapshot } from "../../../../lib/types";
 import { SettingsSelect } from "../../controls/SettingsPrimitives";
 import { SettingsHelp } from "../../feedback/SettingsHelp";
 import { useSettingsToast } from "../../feedback/useSettingsToast";
+import { ModelOverrideField } from "./SpeechModelOverrideSettings";
 
 const copy = {
   zh: { lite: "低延迟·流式", flash: "均衡·流式", plus: "质量优先·整段", label: "翻译模型", help: "Lite、Flash 支持流式出字；Plus 整段返回。停止字幕后可切换。", failed: "翻译模型保存失败，请重试。" },
@@ -25,17 +27,37 @@ const copy = {
   uk: { lite: "швидка · потокова", flash: "збалансована · потокова", plus: "якість · повний текст", label: "Модель перекладу", help: "Lite і Flash виводять текст потоково; Plus повертає повний переклад. Зупиніть субтитри, щоб змінити модель.", failed: "Не вдалося зберегти модель перекладу. Спробуйте ще раз." },
 };
 
-export function QwenMTModelSettings({ profile, disabled, onSave }: {
+export function QwenMTModelSettings({ profile, disabled, onSave, onSaveOverride }: {
   profile: ServiceProfile;
   disabled: boolean;
   onSave: (model: QwenMTModel) => Promise<unknown>;
+  onSaveOverride?: (modelOverride: string) => Promise<SettingsSnapshot>;
 }) {
   const strings = copy[effectiveUiLanguage()];
   const { runWithToast } = useSettingsToast();
-  return <div className="settings-field service-stage__selector">
-    <span className="service-stage__name-help">{strings.label}<SettingsHelp text={strings.help} label={I18N.settings.helpLabel} /></span>
-    <SettingsSelect label={strings.label} value={profile.qwenMtModel ?? "lite"} disabled={disabled}
-      options={(["lite", "flash", "plus"] as const).map(value => ({ value, label: `Qwen-MT ${value[0].toUpperCase()}${value.slice(1)}（${strings[value]}）` }))}
-      onChange={value => { if (value !== (profile.qwenMtModel ?? "lite")) void runWithToast(() => onSave(value as QwenMTModel), strings.failed); }} />
-  </div>;
+  const savedOverride = profile.qwenMtModelOverride?.trim() ?? "";
+  return <>
+    <div className="settings-field service-stage__selector">
+      <span className="service-stage__name-help">{strings.label}<SettingsHelp text={strings.help} label={I18N.settings.helpLabel} /></span>
+      <SettingsSelect label={strings.label} value={profile.qwenMtModel ?? "lite"} disabled={disabled}
+        options={(["lite", "flash", "plus"] as const).map(value => ({ value, label: `Qwen-MT ${value[0].toUpperCase()}${value.slice(1)}（${strings[value]}）` }))}
+        onChange={value => { if (value !== (profile.qwenMtModel ?? "lite")) void runWithToast(() => onSave(value as QwenMTModel), strings.failed); }} />
+    </div>
+    {onSaveOverride && (
+      <ModelOverrideField
+        key={`${profile.id}:qwenMt:${profile.qwenMtModel ?? "lite"}:${savedOverride}`}
+        inputId={`profile-qwen-mt-model-${profile.id}`}
+        label={I18N.provider.qwenMtModelOverrideLabel}
+        defaultModel={defaultQwenMtModelName(profile.qwenMtModel)}
+        savedValue={savedOverride}
+        disabled={disabled}
+        onCommit={async (normalized) => {
+          const updated = await onSaveOverride(normalized);
+          const acknowledged =
+            updated.profiles.find((item) => item.id === profile.id)?.qwenMtModelOverride?.trim() ?? "";
+          return acknowledged === normalized;
+        }}
+      />
+    )}
+  </>;
 }

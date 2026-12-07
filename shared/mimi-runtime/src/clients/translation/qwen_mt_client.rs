@@ -24,6 +24,7 @@ pub struct QwenMTClient {
     source_language: SourceLanguage,
     target_language: TargetLanguage,
     model: QwenMTModel,
+    model_override: Option<String>,
     domain_hint: Option<String>,
     terms: Vec<QwenMTTerm>,
     client: reqwest::Client,
@@ -78,6 +79,7 @@ impl QwenMTClient {
             source_language,
             target_language,
             model,
+            model_override: None,
             domain_hint,
             terms,
             client: http_client_builder()
@@ -85,6 +87,17 @@ impl QwenMTClient {
                 .map_err(|_| QwenMTClientError::InvalidHTTPResponse)?,
             streaming_timeout,
         })
+    }
+
+    pub fn with_model_override(
+        mut self,
+        model_override: Option<String>,
+    ) -> Result<Self, QwenMTClientError> {
+        self.model_override = crate::core::services::provider::normalize_speech_model_override(
+            model_override.as_deref(),
+        )
+        .map_err(|_| QwenMTClientError::InvalidHTTPResponse)?;
+        Ok(self)
     }
 
     pub async fn translate(
@@ -225,11 +238,12 @@ impl QwenMTClient {
                 message: "Qwen-MT returned no translated text.".into(),
             });
         }
-        let request = QwenMTRequestEncoder::request(
+        let request = QwenMTRequestEncoder::request_for_model(
             &trimmed_text,
             source_language_override.unwrap_or(self.source_language),
             self.target_language,
             self.model,
+            self.model_override.as_deref(),
             stream,
             self.domain_hint.as_deref(),
             &self.terms,

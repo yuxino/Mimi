@@ -27,7 +27,7 @@ pub enum GeminiLiveProtocolError {
 pub struct GeminiLiveEndpoint;
 
 impl GeminiLiveEndpoint {
-    pub const MODEL: &'static str = "gemini-3.5-live-translate-preview";
+    pub const MODEL: &'static str = "gemini-4-live-translate";
     pub const SAMPLE_RATE_HZ: u32 = 16_000;
     pub const CHANNEL_COUNT: u16 = 1;
     pub const BITS_PER_SAMPLE: u16 = 16;
@@ -53,10 +53,21 @@ pub struct GeminiLiveRequestEncoder;
 
 impl GeminiLiveRequestEncoder {
     pub fn setup(target_language: TargetLanguage) -> Result<Value, GeminiLiveProtocolError> {
+        Self::setup_for_model(target_language, GeminiLiveEndpoint::MODEL)
+    }
+
+    pub fn setup_for_model(
+        target_language: TargetLanguage,
+        model: &str,
+    ) -> Result<Value, GeminiLiveProtocolError> {
+        let model = model.trim();
+        if !crate::core::services::provider::speech_model_override_is_valid(model) {
+            return Err(GeminiLiveProtocolError::InvalidEndpoint);
+        }
         let target_language_code = target_language_code(target_language)?;
         Ok(json!({
             "setup": {
-                "model": format!("models/{}", GeminiLiveEndpoint::MODEL),
+                "model": format!("models/{model}"),
                 "inputAudioTranscription": {},
                 "outputAudioTranscription": {},
                 "generationConfig": {
@@ -102,7 +113,8 @@ impl GeminiLiveRequestEncoder {
     }
 }
 
-/// Exact gemini-3.5-live-translate-preview catalog, expressed in Mimi codes.
+/// Exact Gemini Live Translation language catalog (verified for gemini-4-live-translate
+/// and gemini-3.5-live-translate-preview), expressed in Mimi codes.
 /// https://ai.google.dev/gemini-api/docs/live-api/live-translate#supported-languages
 /// Norwegian uses the documented `no` alias; `nb` is not a separate language.
 pub const LANGUAGE_CODES: &[&str] = &[
@@ -460,10 +472,21 @@ mod tests {
     #[test]
     fn setup_enables_audio_both_transcripts_and_live_translation() {
         let value = GeminiLiveRequestEncoder::setup(TargetLanguage::Japanese).unwrap();
+        assert_eq!(value["setup"]["model"], "models/gemini-4-live-translate");
+        let override_value = GeminiLiveRequestEncoder::setup_for_model(
+            TargetLanguage::Japanese,
+            "gemini-3.5-live-translate-preview",
+        )
+        .unwrap();
         assert_eq!(
-            value["setup"]["model"],
+            override_value["setup"]["model"],
             "models/gemini-3.5-live-translate-preview"
         );
+        assert!(GeminiLiveRequestEncoder::setup_for_model(
+            TargetLanguage::Japanese,
+            "models/gemini-4-live-translate"
+        )
+        .is_err());
         let generation = &value["setup"]["generationConfig"];
         assert_eq!(generation["responseModalities"], json!(["AUDIO"]));
         assert_eq!(value["setup"]["inputAudioTranscription"], json!({}));

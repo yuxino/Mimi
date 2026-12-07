@@ -50,4 +50,11 @@
     <string name="provider_group_more_cloud">その他のクラウドサービス</string>
     <string name="provider_group_more_cloud_help">これらのサービスは中国本土リージョンのエンドポイントを使用するため、通常は中国本土アカウントと本人確認が必要です。</string>
     <string name="translation_setup_lmstudio_help">LM Studio でモデルをダウンロードして読み込み、「Developer」画面でサーバーを起動し、モデル識別子をここにコピーします。初期設定では API キーは不要です。サーバーの認証を有効にした場合は、そのトークンを入力してください。</string>
+    <string name="speech_translation_model_label">音声翻訳モデル</string>
+    <string name="speech_recognition_model_label">音声認識モデル</string>
+    <string name="speech_model_placeholder_prefix">既定: </string>
+    <string name="speech_model_override_help">空欄のままにすると内蔵の既定モデルを使用します。同一プロトコル互換のモデル ID（models/ などの接頭辞なし）を入力すると、アプリ更新を待たずに新しいモデルを試せます。対応言語とセッション制御は内蔵プロトコルに従います。</string>
+    <string name="speech_model_override_invalid">モデル ID には英数字、ピリオド、アンダースコア、ハイフンのみ使用できます（最大 128 文字、接頭辞なし）。</string>
+    <string name="speech_source_transcription_model_label">原文文字起こしモデル</string>
+    <string name="qwen_mt_model_override_label">カスタム Qwen-MT モデル ID</string>
 </resources>

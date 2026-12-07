@@ -47,5 +47,12 @@ export const PROVIDER_COPY = {
   "providerGroupMoreCloud": "更多雲端服務",
   "providerGroupMoreCloudHelp": "以下服務使用中國大陸區域介面，通常需要中國大陸帳號並完成實名認證。",
   "providerGroupCustom": "自訂辨識",
-  "compatibleSetupLMStudioHelp": "先在 LM Studio 下載並載入模型，在 Developer 頁面啟動伺服器，複製模型識別碼到此處。預設不需要 API Key；若伺服器啟用驗證，則填寫該伺服器的 Token。"
+  "compatibleSetupLMStudioHelp": "先在 LM Studio 下載並載入模型，在 Developer 頁面啟動伺服器，複製模型識別碼到此處。預設不需要 API Key；若伺服器啟用驗證，則填寫該伺服器的 Token。",
+  "speechTranslationModelLabel": "語音翻譯模型",
+  "speechRecognitionModelLabel": "語音辨識模型",
+  "speechModelPlaceholderPrefix": "預設：",
+  "speechModelOverrideHelp": "留空使用內建預設模型。可填寫相容同一協定的模型 ID（不含 models/ 等前綴），不必等待更新即可切換新模型；語言目錄與工作階段協定仍按內建規則處理。",
+  "speechModelOverrideInvalid": "模型 ID 僅支援字母、數字、點、底線與連字號（最多 128 字元，不含 models/ 前綴）。",
+  "speechSourceTranscriptionModelLabel": "原文轉寫模型",
+  "qwenMtModelOverrideLabel": "自訂 Qwen-MT 模型 ID"
 } as const;

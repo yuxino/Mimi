@@ -116,7 +116,7 @@ Mimi 当前只需要**一个新版豆包语音 API Key**，使用同声传译 2.
 2. 在 API Keys 中为该项目创建 Key，确认可以使用所选模式需要的模型。
 3. 在 Mimi 添加 **Google Gemini**，选择「**同声传译**」或「**ASR + MT**」，填入 **API Key** 并保存。ASR + MT 还需单独[配置文字翻译](#text-translation)。
 
-同声传译使用 `gemini-3.5-live-translate-preview`；ASR + MT 使用 `gemini-3.5-transcribe-live` 识别，再交给所选文字服务。需要 Gemini Developer API 的 Key，不能填 Gemini 网页登录信息或 Vertex AI 凭据。模型权限、额度和网络可达性以你所用项目为准。
+同声传译默认使用 `gemini-4-live-translate`；ASR + MT 默认使用 `gemini-3.5-transcribe-live` 识别，再交给所选文字服务。两种模式均支持按需填写同协议模型 ID 覆盖（留空则使用内置默认）。需要 Gemini Developer API 的 Key，不能填 Gemini 网页登录信息或 Vertex AI 凭据。模型权限、额度和网络可达性以你所用项目为准。
 
 计费：查看 AI Studio 中关联项目的用量和计费层级，以及[Gemini API 定价](https://ai.google.dev/gemini-api/docs/pricing)。不要将其他 Gemini 模型的免费额度直接套用到 Live 翻译模型。
 
@@ -378,23 +378,23 @@ Android 的八个内置云语音服务使用上文对应凭证，但没有 Apple
 
 ## 当前模型与调用方式
 
-下表列出桌面端的默认和可选调用方式。模型 ID 用于确认权限和理解用量；内置识别会自动选用模型；Azure 部署名和独立文字模型在对应字段设置。服务商可更新同名模型，模型 ID 本身不能保证识别质量或某个语言的可用性。
+下表列出桌面端的默认和可选调用方式。模型 ID 用于确认权限和理解用量；内置云端语音服务默认自动选用模型，并支持在同协议下按需填写可选的模型 ID 覆盖（留空即使用默认值）；Azure 部署名和独立文字模型在对应字段设置。服务商可更新同名模型，模型 ID 本身不能保证识别质量或某个语言的可用性。
 
 | 桌面服务 | 识别 / 原文与翻译所用模型或接口 | 在 Mimi 中如何选择 |
 | --- | --- | --- |
-| 阿里云 — 先识别，再翻译 | 识别：`qwen-audio-3.0-asr-flash-streaming`；默认文字翻译：`qwen-mt-lite` | 内置固定；可单独更换文字翻译服务 |
-| 阿里云 — LiveTranslate 同声 | `qwen3.8-livetranslate-flash-realtime`；原文和译文来自同一实时会话 | 在「识别与翻译」中选择「同声传译」；见[配置步骤](#alibaba-livetranslate) |
-| Google Gemini — 同声传译 | `gemini-3.5-live-translate-preview`；原文和译文来自同一 Live 会话 | 选择「同声传译」；模型内置 |
-| Google Gemini — ASR + MT | 识别：`gemini-3.5-transcribe-live`；文字翻译另选 | 选择 ASR + MT 后配置文字服务 |
+| 阿里云 — 先识别，再翻译 | 识别：`qwen-audio-3.0-asr-flash-streaming`；默认文字翻译：`qwen-mt-lite` | 默认模型内置并支持可选语音及 Qwen-MT 模型覆盖；可单独更换文字翻译服务 |
+| 阿里云 — LiveTranslate 同声 | `qwen3.8-livetranslate-flash-realtime`；原文和译文来自同一实时会话 | 在「识别与翻译」中选择「同声传译」（支持可选模型覆盖）；见[配置步骤](#alibaba-livetranslate) |
+| Google Gemini — 同声传译 | `gemini-4-live-translate`；原文和译文来自同一 Live 会话 | 选择「同声传译」；默认模型内置并支持可选覆盖 |
+| Google Gemini — ASR + MT | 识别：`gemini-3.5-transcribe-live`；文字翻译另选 | 选择 ASR + MT（支持可选识别模型覆盖）后配置文字服务 |
 | Volcano Engine | 豆包同声传译 2.0，资源 ID `volc.service_type.10053`；`/api/v4/ast/v2/translate` | 内置服务接口；请求未指定公开模型 ID |
-| Tencent Cloud | ASR 实时语音翻译；翻译模型 `hunyuan-translation-lite` | 内置固定；识别由该服务提供，未单独指定 ASR 模型 ID |
+| Tencent Cloud | ASR 实时语音翻译；默认翻译模型 `hunyuan-translation-lite` | 默认模型内置并支持可选翻译模型覆盖；识别由该服务提供，未单独指定 ASR 模型 ID |
 | Baidu Translate | 实时语音翻译 `/ws/realtime_speech_trans` | 内置服务接口；请求未指定公开模型 ID |
-| OpenAI — 同声传译 | 翻译：`gpt-realtime-translate`；原文转写：`gpt-realtime-whisper` | 选择「同声传译」；模型内置 |
-| OpenAI — ASR + MT | 识别：`gpt-live-transcribe`；文字翻译另选 | 选择 ASR + MT 后配置文字服务 |
+| OpenAI — 同声传译 | 翻译：`gpt-realtime-translate`；原文转写：`gpt-realtime-whisper` | 选择「同声传译」；默认模型内置并支持可选翻译与原文转写模型覆盖 |
+| OpenAI — ASR + MT | 识别：`gpt-live-transcribe`；文字翻译另选 | 选择 ASR + MT（支持可选识别模型覆盖）后配置文字服务 |
 | Azure OpenAI — 同声传译 | 翻译：用户部署的 `gpt-realtime-translate`；原文：用户指定的兼容实时转写部署 | 填写两个实际部署名 |
 | Azure OpenAI — ASR + MT | 识别：用户的实时转写部署；文字翻译另选 | 填写资源端点、转写部署名和 Key，再配置文字服务 |
-| xAI ASR | 识别：`grok-voice-transcribe-2.0`；文字翻译另选 | 选择 ASR 后配置文字服务，分别保存两阶段的 Key |
-| xAI Grok Voice | `grok-voice-latest`；识别和翻译来自同一 Voice 会话 | 已有 Voice 配置保留此模式 |
+| xAI ASR | 识别：`grok-voice-transcribe-2.0`；文字翻译另选 | 选择 ASR（支持可选识别模型覆盖）后配置文字服务，分别保存两阶段的 Key |
+| xAI Grok Voice | `grok-voice-latest`；识别和翻译来自同一 Voice 会话 | 已有 Voice 配置保留此模式（支持可选模型覆盖） |
 | Apple Speech | macOS `SpeechTranscriber` 与已下载语言包；文字翻译单独配置 | 选择本机语言包；无云端模型 ID |
 | 自定义 DashScope / OpenAI Realtime 识别 | 识别使用用户填入的模型 ID；文字翻译单独配置 | 端点、模型与识别 Key 均由用户填写 |
 

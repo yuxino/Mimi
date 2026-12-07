@@ -47,5 +47,12 @@ export const PROVIDER_COPY = {
   "providerGroupMoreCloud": "更多云服务",
   "providerGroupMoreCloudHelp": "以下服务使用中国大陆区域接口，通常需要中国大陆账号并完成实名认证。",
   "providerGroupCustom": "自定义识别",
-  "compatibleSetupLMStudioHelp": "先在 LM Studio 下载并加载模型，在 Developer 页面启动服务器，复制模型标识到此处。默认无需 API Key；如果服务器启用了认证，则填写该服务器的 Token。"
+  "compatibleSetupLMStudioHelp": "先在 LM Studio 下载并加载模型，在 Developer 页面启动服务器，复制模型标识到此处。默认无需 API Key；如果服务器启用了认证，则填写该服务器的 Token。",
+  "speechTranslationModelLabel": "语音翻译模型",
+  "speechRecognitionModelLabel": "语音识别模型",
+  "speechModelPlaceholderPrefix": "默认：",
+  "speechModelOverrideHelp": "留空使用内置默认模型。可填写兼容同一协议的模型 ID（不含 models/ 等前缀），以便在不等待更新时切换新模型；语言目录和会话协议仍按内置规则处理。",
+  "speechModelOverrideInvalid": "模型 ID 仅支持字母、数字、点、下划线和连字符（最多 128 字符，不含 models/ 前缀）。",
+  "speechSourceTranscriptionModelLabel": "原文转写模型",
+  "qwenMtModelOverrideLabel": "自定义 Qwen-MT 模型 ID"
 } as const;

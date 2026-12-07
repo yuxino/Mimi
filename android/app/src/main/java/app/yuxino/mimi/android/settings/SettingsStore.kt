@@ -16,6 +16,7 @@ import app.yuxino.mimi.android.provider.ServiceProvider
 import app.yuxino.mimi.android.provider.TextTranslationProvider
 import app.yuxino.mimi.android.provider.TranslationConfiguration
 import app.yuxino.mimi.android.provider.buildRuntimeConfiguration
+import app.yuxino.mimi.android.provider.isValidSpeechModelOverride
 import app.yuxino.mimi.android.provider.validateTranslationConfiguration
 import app.yuxino.mimi.android.services.profiles.AndroidProfilePersistence
 import app.yuxino.mimi.android.services.profiles.LegacyServiceProfiles
@@ -132,6 +133,7 @@ object SettingsStore {
     fun profileTextTranslationProvider(context: Context, id: String): TextTranslationProvider =
         repository(context).contents(id).withIndependentXaiTranslation().effectiveTranslation
     fun profileQwenMtModel(context: Context, id: String): String = repository(context).contents(id).qwenMtModel
+    fun profileQwenMtModelOverride(context: Context, id: String): String = repository(context).contents(id).qwenMtModelOverride
     fun profileTranslationConfiguration(context: Context, id: String, provider: TextTranslationProvider? = null): TranslationConfiguration {
         val contents = repository(context).contents(id).withIndependentXaiTranslation()
         val selected = provider ?: contents.effectiveTranslation
@@ -161,10 +163,13 @@ object SettingsStore {
     @Synchronized fun saveProfile(context: Context, id: String?, name: String,
         config: ServiceConfiguration,
         translation: TranslationConfiguration? = null, translationEnabled: Boolean? = null,
-        qwenMtModel: String? = null, activate: Boolean = false): String? {
+        qwenMtModel: String? = null, activate: Boolean = false,
+        qwenMtModelOverride: String? = null): String? {
         if (!canEditProfiles()) return null
         return try {
             require(qwenMtModel == null || qwenMtModel in listOf("lite", "flash", "plus")) { "translation_model" }
+            require(qwenMtModelOverride == null || isValidSpeechModelOverride(qwenMtModelOverride)) { "translation_model" }
+            require(qwenMtModelOverride.isNullOrBlank() || config.provider == ServiceProvider.DASHSCOPE) { "translation_model" }
             require(config.alibabaRealtimeMode in listOf("asrMt", "liveTranslate")) { "speech_mode" }
             require(config.xaiSpeechMode in listOf("voice", "asrMt")) { "speech_mode" }
             require(config.speechTranslationMode in listOf("simultaneous", "asrMt") &&
@@ -183,7 +188,8 @@ object SettingsStore {
             val drafts = prior?.translations.orEmpty().toMutableMap()
             if (translation != null && translation.provider !in setOf(TextTranslationProvider.BUILTIN, TextTranslationProvider.NONE)) drafts[translation.provider] = translation
             repository.save(id, name, ProfileContents(config, selected, drafts, qwenMtModel ?: prior?.qwenMtModel ?: "lite",
-                prior?.xaiIndependentTranslationMigrated ?: true), activate)
+                prior?.xaiIndependentTranslationMigrated ?: true,
+                qwenMtModelOverride?.trim() ?: prior?.qwenMtModelOverride.orEmpty()), activate)
         } catch (_: Exception) { null }
     }
 
@@ -247,7 +253,7 @@ object SettingsStore {
             else TranslationConfiguration(provider = TextTranslationProvider.BUILTIN)
         val (source, target) = speech.provider.normalize(sourceLang(context), targetLang(context), translation.provider,
             speech.alibabaRealtimeMode, speech.xaiSpeechMode, speech.speechTranslationMode, contents.qwenMtModel)
-        return buildRuntimeConfiguration(speech, translation, source, target, contents.qwenMtModel)
+        return buildRuntimeConfiguration(speech, translation, source, target, contents.qwenMtModel, contents.qwenMtModelOverride)
     }
 
     fun translationConfiguration(context: Context, provider: TextTranslationProvider = textTranslationProvider(context)): TranslationConfiguration =

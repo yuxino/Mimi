@@ -47,5 +47,12 @@ export const PROVIDER_COPY = {
   "providerGroupMoreCloud": "Diğer bulut hizmetleri",
   "providerGroupMoreCloudHelp": "Bu hizmetler Çin anakarası bölgesel uç noktalarına bağlanır ve genellikle gerçek ad doğrulaması yapılmış bir Çin anakarası hesabı gerektirir.",
   "providerGroupCustom": "Özel tanıma",
-  "compatibleSetupLMStudioHelp": "LM Studio’da bir model indirip yükleyin, Developer sayfasında sunucuyu başlatın ve model kimliğini buraya kopyalayın. Varsayılan olarak API anahtarı gerekmez. Sunucu kimlik doğrulaması açıksa o sunucunun token bilgisini girin."
+  "compatibleSetupLMStudioHelp": "LM Studio’da bir model indirip yükleyin, Developer sayfasında sunucuyu başlatın ve model kimliğini buraya kopyalayın. Varsayılan olarak API anahtarı gerekmez. Sunucu kimlik doğrulaması açıksa o sunucunun token bilgisini girin.",
+  "speechTranslationModelLabel": "Konuşma çeviri modeli",
+  "speechRecognitionModelLabel": "Konuşma tanıma modeli",
+  "speechModelPlaceholderPrefix": "Varsayılan: ",
+  "speechModelOverrideHelp": "Yerleşik varsayılan modeli kullanmak için boş bırakın. Uygulama güncellemesi beklemeden yeni sürümleri denemek için aynı protokolle uyumlu bir model kimliği (models/ gibi önekler olmadan) girin; dil listesi ve oturum davranışı yerleşik protokole uyar.",
+  "speechModelOverrideInvalid": "Yalnızca harf, rakam, '.', '_' veya '-' kullanın (en fazla 128 karakter, öneksiz).",
+  "speechSourceTranscriptionModelLabel": "Kaynak döküm modeli",
+  "qwenMtModelOverrideLabel": "Özel Qwen-MT model kimliği"
 } as const;

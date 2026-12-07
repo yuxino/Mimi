@@ -50,4 +50,11 @@
     <string name="provider_group_more_cloud">Weitere Cloud-Dienste</string>
     <string name="provider_group_more_cloud_help">Diese Dienste nutzen regionale Endpunkte in Festlandchina und erfordern in der Regel ein dortiges Konto mit Klarnamen-Verifizierung.</string>
     <string name="translation_setup_lmstudio_help">Laden Sie in LM Studio ein Modell herunter und laden Sie es in den Speicher. Starten Sie auf der Developer-Seite den Server und kopieren Sie die Modellkennung hierher. Standardmäßig ist kein API-Schlüssel nötig. Bei aktivierter Serverauthentifizierung tragen Sie dessen Token ein.</string>
+    <string name="speech_translation_model_label">Sprachübersetzungsmodell</string>
+    <string name="speech_recognition_model_label">Spracherkennungsmodell</string>
+    <string name="speech_model_placeholder_prefix">Standard: </string>
+    <string name="speech_model_override_help">Leer lassen, um das integrierte Standardmodell zu verwenden. Eine protokollkompatible Modell-ID (ohne Präfixe wie models/) ermöglicht neue Modelle ohne App-Update; Sprachkatalog und Sitzungsablauf folgen dem integrierten Protokoll.</string>
+    <string name="speech_model_override_invalid">Nur Buchstaben, Ziffern, \'.\', \'_\' oder \'-\' verwenden (max. 128 Zeichen, ohne Präfixe wie models/).</string>
+    <string name="speech_source_transcription_model_label">Quell-Transkriptionsmodell</string>
+    <string name="qwen_mt_model_override_label">Benutzerdefinierte Qwen-MT-Modell-ID</string>
 </resources>

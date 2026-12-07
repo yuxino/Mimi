@@ -37,6 +37,9 @@ internal class ServiceEditorDraft(
     val translation: TextTranslationEditorDraft?,
     val xaiMode: Int? = null,
     val speechTranslationMode: Int? = null,
+    val speechTranslationModel: String? = null,
+    val speechRecognitionModel: String? = null,
+    val speechSourceTranscriptionModel: String? = null,
 )
 
 internal class TextTranslationEditorDraft(
@@ -44,6 +47,7 @@ internal class TextTranslationEditorDraft(
     val qwenMtModel: String,
     val routes: Map<TextTranslationProvider, TextTranslationRouteDraft>,
     val customPreset: Boolean = false,
+    val qwenMtModelOverride: String = "",
 )
 
 internal class TextTranslationRouteDraft(

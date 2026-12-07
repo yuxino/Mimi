@@ -133,14 +133,26 @@ impl RecognitionClient {
                 .direct_api_key()
                 .ok_or(CustomSpeechClientError::MissingAPIKey)?;
             return match configuration.provider {
-                ProviderKind::OpenAIRealtime => Ok(Self::OpenAI(CustomSpeechClient::openai(
-                    key,
-                    configuration.source_language,
-                )?)),
-                ProviderKind::GoogleGeminiLive => Ok(Self::Gemini(GeminiTranscribeClient::new(
-                    key,
-                    configuration.source_language,
-                )?)),
+                ProviderKind::OpenAIRealtime => {
+                    let model = configuration
+                        .effective_recognition_model()
+                        .unwrap_or(crate::core::services::provider::DEFAULT_OPENAI_ASR_MODEL);
+                    Ok(Self::OpenAI(CustomSpeechClient::openai_with_model(
+                        key,
+                        model,
+                        configuration.source_language,
+                    )?))
+                }
+                ProviderKind::GoogleGeminiLive => {
+                    let model = configuration
+                        .effective_recognition_model()
+                        .unwrap_or(crate::core::protocols::recognition::gemini_transcribe::MODEL);
+                    Ok(Self::Gemini(GeminiTranscribeClient::new_with_model(
+                        key,
+                        configuration.source_language,
+                        model,
+                    )?))
+                }
                 ProviderKind::AzureOpenAIRealtime => {
                     let (endpoint, _, deployment, key) =
                         configuration
@@ -158,12 +170,16 @@ impl RecognitionClient {
             };
         }
         if configuration.uses_xai_asr() {
-            return Self::xai(
+            let model = configuration
+                .effective_recognition_model()
+                .unwrap_or(crate::core::protocols::recognition::xai_stt::MODEL);
+            return Self::xai_with_model(
                 configuration
                     .credentials
                     .direct_api_key()
                     .ok_or(CustomSpeechClientError::MissingAPIKey)?,
                 configuration.source_language,
+                model,
             );
         }
         match (&configuration.provider, &configuration.credentials) {
@@ -195,8 +211,28 @@ impl RecognitionClient {
         Ok(Self::Audio3(Audio3ASRClient::new(api_key, source)?))
     }
 
+    pub fn alibaba_with_model(
+        api_key: &str,
+        source: SourceLanguage,
+        model: &str,
+    ) -> Result<Self, RecognitionClientError> {
+        Ok(Self::Audio3(Audio3ASRClient::new_with_model(
+            api_key, source, model,
+        )?))
+    }
+
     pub fn xai(api_key: &str, source: SourceLanguage) -> Result<Self, RecognitionClientError> {
         Ok(Self::Xai(XaiSttClient::new(api_key, source)?))
+    }
+
+    pub fn xai_with_model(
+        api_key: &str,
+        source: SourceLanguage,
+        model: &str,
+    ) -> Result<Self, RecognitionClientError> {
+        Ok(Self::Xai(XaiSttClient::new_with_model(
+            api_key, source, model,
+        )?))
     }
 
     pub fn custom(

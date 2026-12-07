@@ -178,6 +178,7 @@ pub struct TencentCloudClient {
     network: crate::clients::transport::provider_network::ProviderNetwork,
     inner: Arc<Inner>,
     endpoint_override: Option<url::Url>,
+    translation_model: String,
     app_id: String,
     secret_id: String,
     secret_key: String,
@@ -218,9 +219,29 @@ impl TencentCloudClient {
         target_language: TargetLanguage,
         events: ProviderEventSender,
     ) -> Result<Self, TencentCloudClientError> {
+        Self::new_with_model(
+            app_id,
+            secret_id,
+            secret_key,
+            source_language,
+            target_language,
+            TencentCloudEndpoint::TRANSLATION_MODEL,
+            events,
+        )
+    }
+
+    pub fn new_with_model(
+        app_id: &str,
+        secret_id: &str,
+        secret_key: &str,
+        source_language: SourceLanguage,
+        target_language: TargetLanguage,
+        translation_model: &str,
+        events: ProviderEventSender,
+    ) -> Result<Self, TencentCloudClientError> {
         // Validate the static credential/language shape without retaining a
         // signed URL. Production creates a fresh single-use URL in `connect`.
-        TencentCloudEndpoint::new(
+        TencentCloudEndpoint::new_with_model(
             app_id,
             secret_id,
             secret_key,
@@ -230,10 +251,12 @@ impl TencentCloudClient {
             2,
             1,
             "validation",
+            translation_model,
         )
         .map_err(map_protocol_configuration_error)?;
         Ok(Self::from_parts(
             None,
+            translation_model.trim().to_owned(),
             app_id,
             secret_id,
             secret_key,
@@ -246,6 +269,7 @@ impl TencentCloudClient {
     #[allow(clippy::too_many_arguments)]
     fn from_parts(
         endpoint_override: Option<url::Url>,
+        translation_model: String,
         app_id: &str,
         secret_id: &str,
         secret_key: &str,
@@ -271,6 +295,7 @@ impl TencentCloudClient {
                 generation: AtomicU64::new(0),
             }),
             endpoint_override,
+            translation_model,
             app_id: app_id.trim().to_string(),
             secret_id: secret_id.trim().to_string(),
             secret_key: secret_key.trim().to_string(),
@@ -289,6 +314,7 @@ impl TencentCloudClient {
     ) -> Self {
         Self::from_parts(
             Some(endpoint),
+            TencentCloudEndpoint::TRANSLATION_MODEL.to_owned(),
             "1250000000",
             "AKIDTEST",
             "test-secret-not-real",
@@ -400,7 +426,7 @@ impl TencentCloudClient {
         let random = Uuid::new_v4().as_u128();
         let nonce = (random % 9_999_999_999) as u64 + 1;
         let voice_id = Uuid::new_v4().hyphenated().to_string();
-        TencentCloudEndpoint::new(
+        TencentCloudEndpoint::new_with_model(
             &self.app_id,
             &self.secret_id,
             &self.secret_key,
@@ -410,6 +436,7 @@ impl TencentCloudClient {
             expired,
             nonce,
             &voice_id,
+            &self.translation_model,
         )
         .map(|endpoint| endpoint.url().clone())
         .map_err(map_protocol_configuration_error)

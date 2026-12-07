@@ -89,6 +89,7 @@ struct Inner {
 #[derive(Clone)]
 pub struct GeminiTranscribeClient {
     endpoint: url::Url,
+    model: String,
     api_key: String,
     source: SourceLanguage,
     network: ProviderNetwork,
@@ -138,6 +139,18 @@ impl Drop for ConnectAttempt {
 
 impl GeminiTranscribeClient {
     pub fn new(api_key: &str, source: SourceLanguage) -> Result<Self, GeminiTranscribeClientError> {
+        Self::new_with_model(api_key, source, gemini_transcribe::MODEL)
+    }
+
+    pub fn new_with_model(
+        api_key: &str,
+        source: SourceLanguage,
+        model: &str,
+    ) -> Result<Self, GeminiTranscribeClientError> {
+        let model = model.trim();
+        if !crate::core::services::provider::speech_model_override_is_valid(model) {
+            return Err(GeminiTranscribeClientError::InvalidProtocol);
+        }
         let endpoint = gemini_transcribe::endpoint(source)
             .map_err(|_| GeminiTranscribeClientError::UnsupportedLanguage)?;
         let api_key = api_key.trim();
@@ -146,6 +159,7 @@ impl GeminiTranscribeClient {
         }
         Ok(Self {
             endpoint,
+            model: model.to_owned(),
             api_key: api_key.to_owned(),
             source,
             network: ProviderNetwork::default(),
@@ -279,7 +293,7 @@ impl GeminiTranscribeClient {
         *self.inner.receiver.lock().unwrap() = Some(task.abort_handle());
         let result = tokio::time::timeout(setup_timeout, async {
             self.send_message(Message::Text(
-                gemini_transcribe::setup(self.source)
+                gemini_transcribe::setup_for_model(self.source, &self.model)
                     .map_err(|_| GeminiTranscribeClientError::UnsupportedLanguage)?
                     .to_string()
                     .into(),

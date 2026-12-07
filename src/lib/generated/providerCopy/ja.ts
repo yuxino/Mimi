@@ -47,5 +47,12 @@ export const PROVIDER_COPY = {
   "providerGroupMoreCloud": "その他のクラウドサービス",
   "providerGroupMoreCloudHelp": "これらのサービスは中国本土リージョンのエンドポイントを使用するため、通常は中国本土アカウントと本人確認が必要です。",
   "providerGroupCustom": "カスタム音声認識",
-  "compatibleSetupLMStudioHelp": "LM Studio でモデルをダウンロードして読み込み、「Developer」画面でサーバーを起動し、モデル識別子をここにコピーします。初期設定では API キーは不要です。サーバーの認証を有効にした場合は、そのトークンを入力してください。"
+  "compatibleSetupLMStudioHelp": "LM Studio でモデルをダウンロードして読み込み、「Developer」画面でサーバーを起動し、モデル識別子をここにコピーします。初期設定では API キーは不要です。サーバーの認証を有効にした場合は、そのトークンを入力してください。",
+  "speechTranslationModelLabel": "音声翻訳モデル",
+  "speechRecognitionModelLabel": "音声認識モデル",
+  "speechModelPlaceholderPrefix": "既定: ",
+  "speechModelOverrideHelp": "空欄のままにすると内蔵の既定モデルを使用します。同一プロトコル互換のモデル ID（models/ などの接頭辞なし）を入力すると、アプリ更新を待たずに新しいモデルを試せます。対応言語とセッション制御は内蔵プロトコルに従います。",
+  "speechModelOverrideInvalid": "モデル ID には英数字、ピリオド、アンダースコア、ハイフンのみ使用できます（最大 128 文字、接頭辞なし）。",
+  "speechSourceTranscriptionModelLabel": "原文文字起こしモデル",
+  "qwenMtModelOverrideLabel": "カスタム Qwen-MT モデル ID"
 } as const;

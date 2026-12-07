@@ -41,6 +41,15 @@ it("saves experimental Alibaba mode and non-secret workspace as metadata", async
   expect(invoke).toHaveBeenCalledExactlyOnceWith("profile_update", { profileId: "p", name: undefined, alibabaRealtimeMode: "liveTranslate", alibabaWorkspaceId: "test-workspace" });
 });
 
+it("forwards non-secret speech model overrides on profile updates", async () => {
+  await profileUpdate("p", undefined, { speechModelOverrides: { translation: "gemini-3.5-live-translate-preview" } });
+  expect(invoke).toHaveBeenCalledExactlyOnceWith("profile_update", {
+    profileId: "p",
+    name: undefined,
+    speechModelOverrides: { translation: "gemini-3.5-live-translate-preview" },
+  });
+});
+
 
 it.each(["guide", "apiKey", "workspace"] as const)("opens only the requested Alibaba setup page %s", async page => {
   await openAlibabaSetupPage(page);

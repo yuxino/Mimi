@@ -47,5 +47,12 @@ export const PROVIDER_COPY = {
   "providerGroupMoreCloud": "Layanan cloud lainnya",
   "providerGroupMoreCloudHelp": "Layanan ini terhubung ke endpoint regional Tiongkok daratan dan biasanya memerlukan akun Tiongkok daratan dengan verifikasi identitas asli.",
   "providerGroupCustom": "Pengenalan kustom",
-  "compatibleSetupLMStudioHelp": "Unduh dan muat model di LM Studio, mulai server di halaman Developer, lalu salin pengenal modelnya di sini. Secara default tidak perlu kunci API. Jika autentikasi server diaktifkan, masukkan token server tersebut."
+  "compatibleSetupLMStudioHelp": "Unduh dan muat model di LM Studio, mulai server di halaman Developer, lalu salin pengenal modelnya di sini. Secara default tidak perlu kunci API. Jika autentikasi server diaktifkan, masukkan token server tersebut.",
+  "speechTranslationModelLabel": "Model terjemahan suara",
+  "speechRecognitionModelLabel": "Model pengenalan suara",
+  "speechModelPlaceholderPrefix": "Bawaan: ",
+  "speechModelOverrideHelp": "Kosongkan untuk memakai model bawaan. Masukkan ID model yang kompatibel dengan protokol yang sama (tanpa awalan seperti models/) untuk mencoba versi baru tanpa menunggu pembaruan aplikasi; daftar bahasa dan sesi mengikuti protokol bawaan.",
+  "speechModelOverrideInvalid": "Hanya gunakan huruf, angka, '.', '_', atau '-' (maks. 128 karakter, tanpa awalan).",
+  "speechSourceTranscriptionModelLabel": "Model transkripsi sumber",
+  "qwenMtModelOverrideLabel": "ID model Qwen-MT kustom"
 } as const;

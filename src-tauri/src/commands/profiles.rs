@@ -8,7 +8,8 @@ use crate::core::models::SourceLanguage;
 use crate::core::services::credentials::{CredentialRevealField, ProviderCredentials};
 use crate::core::services::network_proxy::ProxyConfig;
 use crate::core::services::provider::{
-    CustomSpeechLanguagesPatch, ProviderKind, ServiceProfile, TextTranslation, TextTranslationName,
+    CustomSpeechLanguagesPatch, ProviderKind, ServiceProfile, SpeechModelOverrides,
+    TextTranslation, TextTranslationName,
 };
 use crate::settings_store::{CredentialState, SettingsStore};
 use serde::Serialize;
@@ -22,10 +23,14 @@ pub struct ServiceProfilePayload {
     pub name: String,
     pub provider: ProviderKind,
     pub qwen_mt_model: crate::core::protocols::translation::qwen_mt::QwenMTModel,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub qwen_mt_model_override: Option<String>,
     pub alibaba_realtime_mode: crate::core::services::provider::AlibabaRealtimeMode,
     pub alibaba_workspace_id: String,
     pub xai_speech_mode: crate::core::services::provider::XAISpeechMode,
     pub speech_translation_mode: crate::core::services::provider::SpeechTranslationMode,
+    #[serde(skip_serializing_if = "SpeechModelOverrides::is_empty")]
+    pub speech_model_overrides: SpeechModelOverrides,
     pub xai_text_model: String,
     pub language_preset: Option<crate::core::services::provider::ProfileLanguagePreset>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -60,10 +65,12 @@ impl ServiceProfilePayload {
             name: profile.name,
             provider: profile.provider,
             qwen_mt_model: profile.qwen_mt_model,
+            qwen_mt_model_override: profile.qwen_mt_model_override,
             alibaba_realtime_mode: profile.alibaba_realtime_mode,
             alibaba_workspace_id: profile.alibaba_workspace_id,
             xai_speech_mode: profile.xai_speech_mode,
             speech_translation_mode: profile.speech_translation_mode,
+            speech_model_overrides: profile.speech_model_overrides,
             xai_text_model: profile.xai_text_model,
             language_preset: profile.language_preset,
             speech_recognition_name: profile.speech_recognition_name,
@@ -88,10 +95,12 @@ impl ServiceProfilePayload {
             name: profile.name,
             provider: profile.provider,
             qwen_mt_model: profile.qwen_mt_model,
+            qwen_mt_model_override: profile.qwen_mt_model_override,
             alibaba_realtime_mode: profile.alibaba_realtime_mode,
             alibaba_workspace_id: profile.alibaba_workspace_id,
             xai_speech_mode: profile.xai_speech_mode,
             speech_translation_mode: profile.speech_translation_mode,
+            speech_model_overrides: profile.speech_model_overrides,
             xai_text_model: profile.xai_text_model,
             language_preset: profile.language_preset,
             speech_recognition_name: profile.speech_recognition_name,
@@ -158,11 +167,13 @@ pub async fn profile_update(
     custom_speech_languages_patch: Option<CustomSpeechLanguagesPatch>,
     language_preset_patch: Option<crate::core::services::provider::ProfileLanguagePresetPatch>,
     qwen_mt_model: Option<crate::core::protocols::translation::qwen_mt::QwenMTModel>,
+    qwen_mt_model_override: Option<String>,
     alibaba_realtime_mode: Option<crate::core::services::provider::AlibabaRealtimeMode>,
     alibaba_workspace_id: Option<String>,
     xai_speech_mode: Option<crate::core::services::provider::XAISpeechMode>,
     xai_text_model: Option<String>,
     speech_translation_mode: Option<crate::core::services::provider::SpeechTranslationMode>,
+    speech_model_overrides: Option<SpeechModelOverrides>,
 ) -> Result<SettingsSnapshotPayload, String> {
     let _lifecycle = state.session.settings_mutation_guard(true).await?;
     ensure_profile_mutation_allowed(state.session.has_active_session())?;
@@ -178,7 +189,10 @@ pub async fn profile_update(
             })
             || xai_speech_mode.is_some_and(|mode| previous_profile.xai_speech_mode != mode)
             || speech_translation_mode
-                .is_some_and(|mode| previous_profile.speech_translation_mode != mode));
+                .is_some_and(|mode| previous_profile.speech_translation_mode != mode)
+            || speech_model_overrides
+                .as_ref()
+                .is_some_and(|overrides| &previous_profile.speech_model_overrides != overrides));
     let configuration_failure = state.session.configuration_failure_snapshot();
     state.settings.update_profile_options_with_speech_mode(
         &profile_id,
@@ -190,11 +204,13 @@ pub async fn profile_update(
         custom_speech_languages_patch,
         language_preset_patch,
         qwen_mt_model,
+        qwen_mt_model_override.as_deref(),
         alibaba_realtime_mode,
         alibaba_workspace_id.as_deref(),
         xai_speech_mode,
         xai_text_model.as_deref(),
         speech_translation_mode,
+        speech_model_overrides,
     )?;
     state
         .session
