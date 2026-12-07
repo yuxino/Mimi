@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { TransientToast } from "../../../lib/feedback/transientToast";
 
 interface Notice { message: string; failure: boolean }
@@ -38,10 +38,42 @@ export function useSettingsToast() {
     if (ownedGeneration.current === generation) dismissSettingsToast();
   }, []);
   /** Quiet autosave: the control already shows success; only failure needs a notice. */
-  const runWithToast = useCallback(async (action: () => Promise<unknown>, failureMessage: string) => {
+  const runWithToast = useCallback(async (action: () => unknown, failureMessage: string) => {
     const notify = beginToast();
     try { await action(); return true; }
     catch { notify(failureMessage, true); return false; }
   }, [beginToast]);
   return { beginToast, clearToast, runWithToast };
+}
+
+/**
+ * Single-flight wrapper for async settings actions with a synchronous ref lock
+ * (blocking same-tick double-clicks before React commits) and unmount-safe pending state.
+ */
+export function useSingleFlightToastAction() {
+  const { runWithToast } = useSettingsToast();
+  const inFlight = useRef(false);
+  const mounted = useRef(false);
+  const [pending, setPending] = useState(false);
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+
+  const run = useCallback(async (action: () => unknown, failureMessage: string) => {
+    if (inFlight.current) return false;
+    inFlight.current = true;
+    setPending(true);
+    try {
+      return await runWithToast(action, failureMessage);
+    } finally {
+      inFlight.current = false;
+      if (mounted.current) setPending(false);
+    }
+  }, [runWithToast]);
+
+  return { pending, run };
 }

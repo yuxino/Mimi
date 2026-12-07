@@ -4,7 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { setStoredUiLanguage } from "../../../lib/i18n";
 import { SettingsToastRegion } from "./SettingsToast";
-import { useSettingsToast } from "./useSettingsToast";
+import { useSettingsToast, useSingleFlightToastAction } from "./useSettingsToast";
 import { SettingsConfirmation } from "../controls/SettingsConfirmation";
 
 const native = vi.hoisted(() => ({ handlers: new Map<string, () => void>(), unlisten: vi.fn() }));
@@ -123,4 +123,50 @@ it("keeps one toast accessible inside an inert-background modal, including dismi
   await act(async () => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
   expect(document.querySelector(".settings-confirmation")).toBeNull();
   expect(host.hasAttribute("inert")).toBe(false);
+});
+
+it("blocks same-tick double clicks, catches sync throws/rejections, and stays safe on unmount", async () => {
+  let resolveFirst!: () => void;
+  const asyncAction = vi.fn(() => new Promise<void>((resolve) => { resolveFirst = resolve; }));
+  const syncThrowAction = vi.fn(() => { throw new Error("sync boom"); });
+  function SingleFlightHarness({ action }: { action: () => unknown }) {
+    const { pending, run } = useSingleFlightToastAction();
+    return <>
+      <button disabled={pending} onClick={() => void run(action, "Save failed")}>Run</button>
+      <SettingsToastRegion />
+    </>;
+  }
+
+  await act(async () => root!.render(<SingleFlightHarness action={asyncAction} />));
+  const btn = host.querySelector("button")!;
+  // Two synchronous clicks in the same act() tick before React commits disabled state.
+  await act(async () => {
+    btn.click();
+    btn.click();
+  });
+  expect(asyncAction).toHaveBeenCalledTimes(1);
+  expect(btn.disabled).toBe(true);
+  await act(async () => {
+    resolveFirst();
+    await Promise.resolve();
+  });
+  expect(btn.disabled).toBe(false);
+
+  // Synchronous throw is caught and surfaced via the shared toast without unhandled error.
+  await act(async () => root!.render(<SingleFlightHarness action={syncThrowAction} />));
+  await act(async () => { host.querySelector("button")!.click(); });
+  expect(host.querySelector('[role="alert"]')?.textContent).toBe("Save failed");
+
+  // Unmounting while a request is pending clears feedback and does not revive it on late rejection.
+  let rejectLate!: (err: Error) => void;
+  const lateReject = vi.fn(() => new Promise<void>((_, reject) => { rejectLate = reject; }));
+  await act(async () => root!.render(<SingleFlightHarness action={lateReject} />));
+  await act(async () => { host.querySelector("button")!.click(); });
+  await act(async () => root!.unmount());
+  root = null;
+  await act(async () => {
+    rejectLate(new Error("late failure"));
+    await Promise.resolve();
+  });
+  expect(host.querySelector(".settings-toast")).toBeNull();
 });
