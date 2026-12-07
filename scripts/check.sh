@@ -97,6 +97,8 @@ run_scripts_lane() {
     python3 -B scripts/diagnostics/analyze-translation-comparison-test.py
     python3 -B scripts/development/run-development-batch-test.py
     python3 -B scripts/ci/ci-scope-test.py
+    python3 -B scripts/ci/check-repo-invariants.py
+    python3 -B scripts/ci/check-repo-invariants-test.py
     node --test scripts/updates/updater-manifest.node.mjs
   '
   spawn_sub "linux-keyring-first-save-driver-test" python3 -B "$SCRIPT_DIR/linux/linux-keyring-first-save-driver-test.py"

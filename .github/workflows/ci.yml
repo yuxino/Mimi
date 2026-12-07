@@ -44,6 +44,8 @@ jobs:
         run: |
           python3 -B scripts/shared/check-shared-runtime.py
           python3 -B scripts/shared/check-shared-runtime-test.py
+          python3 -B scripts/ci/check-repo-invariants.py
+          python3 -B scripts/ci/check-repo-invariants-test.py
           python3 -B scripts/ci/ci-scope-test.py
           python3 -B scripts/macos/prepare-macos-release-test.py
       - id: plan

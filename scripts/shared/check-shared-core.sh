@@ -22,11 +22,13 @@ p_copy=$!
 
 (
 "$python_command" -B scripts/shared/check-shared-runtime.py
+"$python_command" -B scripts/ci/check-repo-invariants.py
 ) >"$tmp_dir/runtime.log" 2>&1 &
 p_runtime=$!
 
 (
 "$python_command" -B scripts/shared/check-shared-runtime-test.py
+"$python_command" -B scripts/ci/check-repo-invariants-test.py
 ) >"$tmp_dir/runtime-test.log" 2>&1 &
 p_runtime_test=$!
 

@@ -28,3 +28,6 @@ harness = false
 [[bench]]
 name = "core_hotpaths"
 harness = false
+
+[lints.clippy]
+await_holding_lock = "deny"
