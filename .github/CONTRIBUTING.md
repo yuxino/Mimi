@@ -64,9 +64,9 @@ For Linux dependencies, building, and isolated audio/keyring/UI checks, see the 
 
 ## 本地验证 / Local verification
 
-界面改动前请阅读[界面一致性与操作反馈规范](../docs/development/ui-guidelines.md)。修复某个页面的重复问题时，需要排查其他页面的同类控件，并检查成功、失败、弹窗和异步结果迟到的情况。
+修复某个页面的重复界面问题时，需要排查其他页面的同类控件，并检查成功、失败、弹窗和异步结果迟到的情况。
 
-Before UI changes, read [UI consistency and feedback](../docs/development/ui-guidelines.md). When fixing a repeated pattern, audit its sibling controls on other pages and check success, failure, modal and late-result paths.
+When fixing a repeated UI pattern, audit its sibling controls on other pages and check success, failure, modal and late-result paths.
 
 前端依赖升级要用本机与 CI 的 npm 主版本验证 `npm ci`。已有安装目录下的成功安装不能证明锁文件完整；缺失可选依赖时，用 CI 的 npm 主版本在仅含 manifest/lock、没有 `node_modules` 的临时目录重新生成锁文件，再验证两个 npm 主版本并核对已有版本及各平台依赖。空目录中的成功生成也不能替代干净安装验证；不要手工补锁记录或跳过 CI 安装。
 
@@ -91,7 +91,7 @@ an installer is needed.
 
 界面改动在 macOS 通过 `./scripts/dev-app.sh --watch` 查看实际结果（Windows 使用 `npm run tauri:dev`）。共享控件或交互变化需要检查相关页面、成功和失败状态；纯文案或样式改动验证实际显示与受影响布局即可。涉及延迟或流式管线的改动应使用所改服务商的真实会话（独立 Dev 配置中的本机私有凭据文件）验证并记录测量结果。
 
-macOS 调试或打包前请阅读 [`docs/development/common-regressions.md`](../docs/development/common-regressions.md)。日常验证一律使用 `/Applications/mimi-dev.app`。替换正式版前必须比较完整签名要求；旧临时签名版本迁移到固定签名仍可能需要重新授权一次。公开发布请遵循[固定签名流程](../docs/development/macos-release-signing.md)。
+macOS 日常验证一律使用 `/Applications/mimi-dev.app`。替换正式版前必须比较完整签名要求；旧临时签名版本迁移到固定签名仍可能需要重新授权一次。公开发布请遵循[固定签名流程](../docs/development/macos-release-signing.md)。
 
 For UI changes, inspect the signed `./scripts/dev-app.sh --watch` preview on
 macOS (`npm run tauri:dev` on Windows). Shared controls and changed interactions
@@ -100,7 +100,7 @@ need the actual visible result and affected layout. Latency- or streaming-sensit
 changes still need a real session for the changed provider, using the independent
 development app's saved local credential file, with measured results.
 
-Before macOS testing or packaging, read [`docs/development/common-regressions.md`](../docs/development/common-regressions.md). Routine testing belongs in `/Applications/mimi-dev.app`. Compare complete designated requirements before replacing the formal app; migration from old ad-hoc releases may require one new grant. Follow the [fixed-signing release workflow](../docs/development/macos-release-signing.md) for public artifacts.
+Routine macOS testing belongs in `/Applications/mimi-dev.app`. Compare complete designated requirements before replacing the formal app; migration from old ad-hoc releases may require one new grant. Follow the [fixed-signing release workflow](../docs/development/macos-release-signing.md) for public artifacts.
 
 ## 平台 / Platforms
 

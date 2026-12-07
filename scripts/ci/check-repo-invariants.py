@@ -36,6 +36,9 @@ ALLOWED_TOAST_REGION_FILES = {
     "src/windows/overlay-control/panel/OverlayControlPanel.tsx",
 }
 FORBIDDEN_WEBSITE_DIRS = ("mimi-web", "website", "web", "site")
+FORBIDDEN_PROSE_DIRS = ("docs/plans", "docs/qa")
+MAX_AGENTS_MD_BYTES = 4096
+DATED_DEV_LOG = re.compile(r"^20\d{2}-\d{2}-\d{2}-.*\.md$")
 IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp"}
 CLIPPY_MANIFESTS = (
     "src-tauri/Cargo.toml",
@@ -264,6 +267,30 @@ def check(root: Path = ROOT) -> list[str]:
             resolved = (md.parent / path_part).resolve()
             if not resolved.exists():
                 errors.append(f"broken relative link in {rel_md}: {raw}")
+
+    # 12. Root AGENTS.md size budget and anti-prose-regrowth guard.
+    agents_md = root / "AGENTS.md"
+    if agents_md.is_file():
+        agents_size = agents_md.stat().st_size
+        require(
+            agents_size <= MAX_AGENTS_MD_BYTES,
+            f"AGENTS.md exceeds {MAX_AGENTS_MD_BYTES}-byte budget ({agents_size} B); enforce rules in code/lints/tests instead of growing prose",
+        )
+    for rel_dir in FORBIDDEN_PROSE_DIRS:
+        require(
+            not (root / rel_dir).exists(),
+            f"historical prose directory must not be reintroduced (keep history in Git): {rel_dir}/",
+        )
+    if dev_dir.is_dir():
+        require(
+            not (dev_dir / "integration-runs.md").exists(),
+            "append-only docs/development/integration-runs.md must not be reintroduced",
+        )
+        for path in sorted(dev_dir.glob("*.md")):
+            require(
+                not DATED_DEV_LOG.match(path.name),
+                f"dated development log must not be committed under docs/development/: {path.name}",
+            )
 
     return errors
 

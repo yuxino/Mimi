@@ -143,6 +143,27 @@ class RepoInvariantsTests(unittest.TestCase):
 
         self.run_mutation(mutate, "broken relative link")
 
+    def test_rejects_oversized_agents_md(self) -> None:
+        def mutate(root: Path) -> None:
+            (root / "AGENTS.md").write_text("# AGENTS\n" + ("x" * (module.MAX_AGENTS_MD_BYTES + 1)), encoding="utf-8")
+
+        self.run_mutation(mutate, "exceeds")
+
+    def test_rejects_reintroduced_prose_piles(self) -> None:
+        def mutate_plans(root: Path) -> None:
+            p = root / "docs/plans/2026-12-07-new-plan.md"
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text("# Plan\n", encoding="utf-8")
+
+        self.run_mutation(mutate_plans, "historical prose directory")
+
+        def mutate_dated_log(root: Path) -> None:
+            p = root / "docs/development/2026-12-07-status.md"
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text("# Log\n", encoding="utf-8")
+
+        self.run_mutation(mutate_dated_log, "dated development log")
+
 
 if __name__ == "__main__":
     unittest.main()
