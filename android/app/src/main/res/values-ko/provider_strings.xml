@@ -50,4 +50,11 @@
     <string name="provider_group_more_cloud">기타 클라우드 서비스</string>
     <string name="provider_group_more_cloud_help">이 서비스들은 중국 본토 리전 엔드포인트를 사용하며 일반적으로 중국 본토 계정과 실명 인증이 필요합니다.</string>
     <string name="translation_setup_lmstudio_help">LM Studio에서 모델을 다운로드하고 로드한 뒤 Developer 페이지에서 서버를 시작하고 모델 식별자를 여기에 복사하세요. 기본적으로 API 키는 필요 없습니다. 서버 인증을 켰다면 해당 서버의 토큰을 입력하세요.</string>
+    <string name="speech_translation_model_label">음성 번역 모델</string>
+    <string name="speech_recognition_model_label">음성 인식 모델</string>
+    <string name="speech_model_placeholder_prefix">기본값: </string>
+    <string name="speech_model_override_help">비워 두면 내장 기본 모델을 사용합니다. 동일한 프로토콜과 호환되는 모델 ID(models/ 접두사 제외)를 입력하면 앱 업데이트 없이 새 모델을 사용할 수 있습니다. 언어 목록과 세션 동작은 내장 프로토콜을 따릅니다.</string>
+    <string name="speech_model_override_invalid">영문자, 숫자, \'.\', \'_\', \'-\'만 입력할 수 있습니다(최대 128자, models/ 접두사 제외).</string>
+    <string name="speech_source_transcription_model_label">원문 전사 모델</string>
+    <string name="qwen_mt_model_override_label">사용자 지정 Qwen-MT 모델 ID</string>
 </resources>

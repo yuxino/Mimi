@@ -7,8 +7,9 @@ use crate::core::services::credentials::{
 };
 use crate::core::services::network_proxy::{ProxyConfig, ProxyConfigError};
 use crate::core::services::provider::{
-    alibaba_workspace_id_is_valid, AlibabaRealtimeMode, ProviderCapabilities, ProviderKind,
-    SpeechTranslationMode, TextTranslation, XAISpeechMode,
+    alibaba_workspace_id_is_valid, normalize_speech_model_override, AlibabaRealtimeMode,
+    ProviderCapabilities, ProviderKind, SpeechModelOverrides, SpeechTranslationMode,
+    TextTranslation, XAISpeechMode,
 };
 use std::fmt;
 use thiserror::Error;
@@ -24,6 +25,7 @@ pub enum TextTranslationProbeCredentials {
 pub struct TextTranslationProbeConfiguration {
     pub credentials: TextTranslationProbeCredentials,
     pub qwen_mt_model: QwenMTModel,
+    pub qwen_mt_model_override: Option<String>,
     pub source_language: SourceLanguage,
     pub target_language: TargetLanguage,
     pub network_proxy: ProxyConfig,
@@ -58,6 +60,10 @@ pub enum LiveTranslationConfigurationError {
     InvalidAlibabaWorkspaceId,
     #[error("Experimental realtime routes require an Alibaba Cloud profile.")]
     UnsupportedAlibabaRealtime,
+    #[error("This service does not support custom speech model overrides.")]
+    UnsupportedSpeechModelOverride,
+    #[error("Enter a valid speech model ID (letters, digits, '.', '_' or '-', up to 128 bytes).")]
+    InvalidSpeechModelOverride,
     #[error("{0}")]
     NetworkProxy(#[from] ProxyConfigError),
 }
@@ -67,6 +73,8 @@ pub enum LiveTranslationConfigurationError {
 pub struct LiveTranslationConfiguration {
     pub provider: ProviderKind,
     pub qwen_mt_model: QwenMTModel,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub qwen_mt_model_override: Option<String>,
     #[serde(default)]
     pub alibaba_realtime_mode: AlibabaRealtimeMode,
     #[serde(default)]
@@ -75,6 +83,8 @@ pub struct LiveTranslationConfiguration {
     pub xai_speech_mode: XAISpeechMode,
     #[serde(default)]
     pub speech_translation_mode: SpeechTranslationMode,
+    #[serde(default)]
+    pub speech_model_overrides: SpeechModelOverrides,
     #[serde(default = "crate::core::services::provider::default_xai_text_model")]
     pub xai_text_model: String,
     pub credentials: ProviderCredentials,
@@ -93,9 +103,11 @@ impl fmt::Debug for LiveTranslationConfiguration {
             .debug_struct("LiveTranslationConfiguration")
             .field("provider", &self.provider)
             .field("qwen_mt_model", &self.qwen_mt_model)
+            .field("qwen_mt_model_override", &self.qwen_mt_model_override)
             .field("alibaba_realtime_mode", &self.alibaba_realtime_mode)
             .field("xai_speech_mode", &self.xai_speech_mode)
             .field("speech_translation_mode", &self.speech_translation_mode)
+            .field("speech_model_overrides", &self.speech_model_overrides)
             .field("xai_text_model", &self.xai_text_model)
             .field("credentials", &"[REDACTED]")
             .field("text_credentials", &"[REDACTED]")
@@ -109,31 +121,82 @@ impl fmt::Debug for LiveTranslationConfiguration {
 }
 
 impl LiveTranslationConfiguration {
+    /// Resolved simultaneous / integrated voice translation model.
+    pub fn effective_translation_model(&self) -> Option<&str> {
+        let default = self.provider.default_translation_model()?;
+        Some(
+            self.speech_model_overrides
+                .translation
+                .as_deref()
+                .map(str::trim)
+                .filter(|value| !value.is_empty())
+                .unwrap_or(default),
+        )
+    }
+
+    /// Resolved streaming speech recognition (ASR) model for built-in routes.
+    pub fn effective_recognition_model(&self) -> Option<&str> {
+        let default = self.provider.default_recognition_model()?;
+        Some(
+            self.speech_model_overrides
+                .recognition
+                .as_deref()
+                .map(str::trim)
+                .filter(|value| !value.is_empty())
+                .unwrap_or(default),
+        )
+    }
+
+    /// Resolved source-audio transcription sub-model inside simultaneous sessions
+    /// (OpenAI `gpt-realtime-whisper` or xAI `grok-transcribe`).
+    pub fn effective_source_transcription_model(&self) -> Option<&str> {
+        let default = self.provider.default_source_transcription_model()?;
+        Some(
+            self.speech_model_overrides
+                .source_transcription
+                .as_deref()
+                .map(str::trim)
+                .filter(|value| !value.is_empty())
+                .unwrap_or(default),
+        )
+    }
+
+    /// Resolved Qwen-MT wire model ID for Alibaba built-in text translation.
+    pub fn effective_qwen_mt_model_name(&self) -> &str {
+        self.qwen_mt_model_override
+            .as_deref()
+            .map(str::trim)
+            .filter(|value| !value.is_empty())
+            .unwrap_or_else(|| self.qwen_mt_model.raw_name())
+    }
+
     /// Display the selected models without retaining credentials in native UI state.
-    /// Model identifiers come from the same protocol constants as the factory.
+    /// Model identifiers come from the same protocol constants and overrides as the factory.
     pub fn model_names(&self) -> Vec<String> {
-        use crate::core::protocols::{
-            realtime::gemini_live::GeminiLiveEndpoint,
-            realtime::openai_realtime::OpenAIRealtimeEndpoint,
-            realtime::xai_realtime::XAIRealtimeEndpoint, recognition::audio3::Audio3ASREndpoint,
-        };
-        if self.provider == ProviderKind::AlibabaCloud {
-            if let Some(model) = self.alibaba_realtime_mode.model_name() {
+        if self.provider == ProviderKind::AlibabaCloud
+            && self.alibaba_realtime_mode != AlibabaRealtimeMode::Disabled
+        {
+            if let Some(model) = self.effective_translation_model() {
                 return vec![model.to_owned()];
             }
         }
         let speech = match self.provider {
-            ProviderKind::AlibabaCloud | ProviderKind::DeepLX => Audio3ASREndpoint::MODEL,
-            ProviderKind::OpenAIRealtime if self.uses_realtime_asr() => "gpt-live-transcribe",
-            ProviderKind::OpenAIRealtime => OpenAIRealtimeEndpoint::MODEL,
+            ProviderKind::AlibabaCloud | ProviderKind::DeepLX => {
+                self.effective_recognition_model().unwrap_or("")
+            }
+            ProviderKind::OpenAIRealtime if self.uses_realtime_asr() => {
+                self.effective_recognition_model().unwrap_or("")
+            }
+            ProviderKind::OpenAIRealtime => self.effective_translation_model().unwrap_or(""),
             ProviderKind::GoogleGeminiLive if self.uses_realtime_asr() => {
-                crate::core::protocols::recognition::gemini_transcribe::MODEL
+                self.effective_recognition_model().unwrap_or("")
             }
-            ProviderKind::GoogleGeminiLive => GeminiLiveEndpoint::MODEL,
+            ProviderKind::GoogleGeminiLive => self.effective_translation_model().unwrap_or(""),
             ProviderKind::XAIRealtime if self.uses_xai_asr() => {
-                crate::core::protocols::recognition::xai_stt::MODEL
+                self.effective_recognition_model().unwrap_or("")
             }
-            ProviderKind::XAIRealtime => XAIRealtimeEndpoint::MODEL,
+            ProviderKind::XAIRealtime => self.effective_translation_model().unwrap_or(""),
+            ProviderKind::TencentCloud => self.effective_translation_model().unwrap_or(""),
             ProviderKind::CustomDashScopeASR | ProviderKind::CustomOpenAIASR => {
                 match &self.credentials {
                     ProviderCredentials::CustomSpeech { model, .. } => model,
@@ -153,6 +216,19 @@ impl LiveTranslationConfiguration {
         let mut names = Vec::new();
         if !speech.is_empty() {
             names.push(speech.to_owned());
+        }
+        if !self.uses_independent_asr()
+            && self.provider.supports_source_transcription_model_override()
+        {
+            if let Some(custom_source_transcription) = self
+                .speech_model_overrides
+                .source_transcription
+                .as_deref()
+                .map(str::trim)
+                .filter(|value| !value.is_empty())
+            {
+                names.push(custom_source_transcription.to_owned());
+            }
         }
         if self.target_language.translates_audio()
             && (self.uses_independent_asr()
@@ -180,7 +256,7 @@ impl LiveTranslationConfiguration {
                     | ProviderCredentials::ChatMock { model, .. } => model,
                     ProviderCredentials::DeepL { .. } => "DeepL",
                     ProviderCredentials::DeepLX { .. } => "DeepLX",
-                    _ => self.qwen_mt_model.raw_name(),
+                    _ => self.effective_qwen_mt_model_name(),
                 },
             };
             if !text.is_empty() {
@@ -226,10 +302,12 @@ impl LiveTranslationConfiguration {
         Self {
             provider,
             qwen_mt_model: Default::default(),
+            qwen_mt_model_override: None,
             alibaba_realtime_mode: Default::default(),
             alibaba_workspace_id: String::new(),
             xai_speech_mode: Default::default(),
             speech_translation_mode: Default::default(),
+            speech_model_overrides: Default::default(),
             xai_text_model: crate::core::services::provider::default_xai_text_model(),
             credentials: ProviderCredentials::api_key(api_key),
             text_credentials: None,
@@ -251,10 +329,12 @@ impl LiveTranslationConfiguration {
         Self {
             provider,
             qwen_mt_model: Default::default(),
+            qwen_mt_model_override: None,
             alibaba_realtime_mode: Default::default(),
             alibaba_workspace_id: String::new(),
             xai_speech_mode: Default::default(),
             speech_translation_mode: Default::default(),
+            speech_model_overrides: Default::default(),
             xai_text_model: crate::core::services::provider::default_xai_text_model(),
             credentials,
             text_credentials: None,
@@ -283,6 +363,11 @@ impl LiveTranslationConfiguration {
         self
     }
 
+    pub fn with_qwen_mt_model_override(mut self, model: Option<String>) -> Self {
+        self.qwen_mt_model_override = model;
+        self
+    }
+
     pub fn with_alibaba_realtime(
         mut self,
         mode: AlibabaRealtimeMode,
@@ -306,6 +391,11 @@ impl LiveTranslationConfiguration {
 
     pub fn with_speech_translation_mode(mut self, mode: SpeechTranslationMode) -> Self {
         self.speech_translation_mode = mode;
+        self
+    }
+
+    pub fn with_speech_model_overrides(mut self, overrides: SpeechModelOverrides) -> Self {
+        self.speech_model_overrides = overrides;
         self
     }
 
@@ -342,6 +432,7 @@ impl LiveTranslationConfiguration {
         Ok(TextTranslationProbeConfiguration {
             credentials: TextTranslationProbeCredentials::Independent(credentials),
             qwen_mt_model: self.qwen_mt_model,
+            qwen_mt_model_override: self.qwen_mt_model_override.clone(),
             source_language: self.source_language,
             target_language: if self.target_language.translates_audio() {
                 self.target_language
@@ -402,6 +493,34 @@ impl LiveTranslationConfiguration {
         {
             return Err(LiveTranslationConfigurationError::UnsupportedSpeechTranslationMode);
         }
+        let translation_override =
+            normalize_speech_model_override(self.speech_model_overrides.translation.as_deref())
+                .map_err(|_| LiveTranslationConfigurationError::InvalidSpeechModelOverride)?;
+        let recognition_override =
+            normalize_speech_model_override(self.speech_model_overrides.recognition.as_deref())
+                .map_err(|_| LiveTranslationConfigurationError::InvalidSpeechModelOverride)?;
+        let source_transcription_override = normalize_speech_model_override(
+            self.speech_model_overrides.source_transcription.as_deref(),
+        )
+        .map_err(|_| LiveTranslationConfigurationError::InvalidSpeechModelOverride)?;
+        let qwen_mt_model_override =
+            normalize_speech_model_override(self.qwen_mt_model_override.as_deref())
+                .map_err(|_| LiveTranslationConfigurationError::InvalidSpeechModelOverride)?;
+        if (translation_override.is_some() && !self.provider.supports_translation_model_override())
+            || (recognition_override.is_some()
+                && !self.provider.supports_recognition_model_override())
+            || (source_transcription_override.is_some()
+                && !self.provider.supports_source_transcription_model_override())
+            || (qwen_mt_model_override.is_some()
+                && !self.provider.supports_qwen_mt_model_override())
+        {
+            return Err(LiveTranslationConfigurationError::UnsupportedSpeechModelOverride);
+        }
+        let speech_model_overrides = SpeechModelOverrides {
+            translation: translation_override,
+            recognition: recognition_override,
+            source_transcription: source_transcription_override,
+        };
         if self.provider != ProviderKind::XAIRealtime
             && (self.xai_speech_mode != XAISpeechMode::Voice
                 || self.xai_text_model != crate::core::services::provider::DEFAULT_XAI_TEXT_MODEL)
@@ -485,10 +604,12 @@ impl LiveTranslationConfiguration {
         Ok(Self {
             provider: self.provider,
             qwen_mt_model: self.qwen_mt_model,
+            qwen_mt_model_override,
             alibaba_realtime_mode: self.alibaba_realtime_mode,
             alibaba_workspace_id: self.alibaba_workspace_id.trim().to_string(),
             xai_speech_mode: self.xai_speech_mode,
             speech_translation_mode: self.speech_translation_mode,
+            speech_model_overrides,
             xai_text_model,
             credentials,
             text_credentials,

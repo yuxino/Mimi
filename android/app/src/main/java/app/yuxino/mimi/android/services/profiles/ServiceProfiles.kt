@@ -2,6 +2,7 @@ package app.yuxino.mimi.android.services.profiles
 
 import app.yuxino.mimi.android.provider.ServiceConfiguration
 import app.yuxino.mimi.android.provider.ServiceProvider
+import app.yuxino.mimi.android.provider.SpeechModelOverrides
 import app.yuxino.mimi.android.provider.TextTranslationProvider
 import app.yuxino.mimi.android.provider.TranslationConfiguration
 import org.json.JSONArray
@@ -19,6 +20,7 @@ internal class ProfileContents(
     val translations: Map<TextTranslationProvider, TranslationConfiguration> = emptyMap(),
     val qwenMtModel: String = "lite",
     val xaiIndependentTranslationMigrated: Boolean = true,
+    val qwenMtModelOverride: String = "",
 ) {
     override fun toString() = "ProfileContents(redacted)"
     val effectiveTranslation: TextTranslationProvider get() =
@@ -29,11 +31,11 @@ internal class ProfileContents(
     fun withIndependentXaiTranslation(): ProfileContents {
         if (speech.provider != ServiceProvider.XAI || xaiIndependentTranslationMigrated) return this
         if (selectedTranslation != TextTranslationProvider.BUILTIN) return ProfileContents(
-            speech, selectedTranslation, translations, qwenMtModel, true)
+            speech, selectedTranslation, translations, qwenMtModel, true, qwenMtModelOverride)
         val routes = translations.toMutableMap()
         routes.putIfAbsent(TextTranslationProvider.XAI, TranslationConfiguration(
             model = speech.xaiTextModel, apiKey = speech.value("apiKey"), provider = TextTranslationProvider.XAI))
-        return ProfileContents(speech, TextTranslationProvider.XAI, routes, qwenMtModel, true)
+        return ProfileContents(speech, TextTranslationProvider.XAI, routes, qwenMtModel, true, qwenMtModelOverride)
     }
 }
 
@@ -75,9 +77,11 @@ internal class ServiceProfileRepository(private val disk: ProfilePersistence) {
             return ProfileContents(ServiceConfiguration(entry.profile.provider, credentials,
                 speech.getString("endpoint"), speech.getString("model"), speech.optString("alibabaRealtimeMode", "asrMt"),
                 speech.optString("alibabaWorkspaceId"), speech.optString("xaiSpeechMode", "voice"),
-                speech.optString("xaiTextModel", "grok-4.3"), speech.optString("speechTranslationMode", "simultaneous")),
+                speech.optString("xaiTextModel", "grok-4.3"), speech.optString("speechTranslationMode", "simultaneous"),
+                SpeechModelOverrides.fromJson(speech.optJSONObject("speechModelOverrides"))),
                 TextTranslationProvider.fromStorageId(entry.details.getString("selectedTranslation")), translations,
-                entry.details.getString("qwenMtModel"), entry.details.optBoolean("xaiIndependentTranslationMigrated", false))
+                entry.details.getString("qwenMtModel"), entry.details.optBoolean("xaiIndependentTranslationMigrated", false),
+                entry.details.optString("qwenMtModelOverride", "").trim())
         } catch (_: Exception) {
             throw IllegalStateException("profile_credentials_unavailable")
         }
@@ -150,10 +154,16 @@ internal class ServiceProfileRepository(private val disk: ProfilePersistence) {
             .toString()
         if (!disk.writeSecret(revision, secrets) || disk.readSecret(revision) != secrets) return null
         val speech = contents.speech
-        val details = JSONObject().put("speech", JSONObject().put("endpoint", speech.endpoint).put("model", speech.model)
+        val speechJson = JSONObject().put("endpoint", speech.endpoint).put("model", speech.model)
             .put("alibabaRealtimeMode", speech.alibabaRealtimeMode).put("alibabaWorkspaceId", speech.alibabaWorkspaceId)
-            .put("xaiSpeechMode", speech.xaiSpeechMode).put("xaiTextModel", speech.xaiTextModel).put("speechTranslationMode", speech.speechTranslationMode))
+            .put("xaiSpeechMode", speech.xaiSpeechMode).put("xaiTextModel", speech.xaiTextModel).put("speechTranslationMode", speech.speechTranslationMode)
+        speech.speechModelOverrides.toRuntimeJson()?.let { speechJson.put("speechModelOverrides", it) }
+        val details = JSONObject().put("speech", speechJson)
             .put("selectedTranslation", contents.selectedTranslation.storageId).put("qwenMtModel", contents.qwenMtModel)
+            .apply {
+                val trimmedQwenOverride = contents.qwenMtModelOverride.trim()
+                if (trimmedQwenOverride.isNotEmpty()) put("qwenMtModelOverride", trimmedQwenOverride)
+            }
             .put("xaiIndependentTranslationMigrated", contents.xaiIndependentTranslationMigrated)
             .put("translations", JSONObject().apply { contents.translations.forEach { (provider, value) ->
                 put(provider.storageId, JSONObject().put("endpoint", value.endpoint).put("model", value.model).put("localHttp", value.allowLocalHttp))

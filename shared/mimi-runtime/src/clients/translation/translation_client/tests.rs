@@ -636,3 +636,167 @@ fn tencent_setup_rejections_preserve_fixed_labels_without_transport_retries() {
         );
     }
 }
+
+#[test]
+fn speech_model_overrides_reach_each_supported_provider_client() {
+    use crate::core::services::provider::{SpeechModelOverrides, XAISpeechMode};
+
+    // OpenAI Realtime simultaneous override reaches WebSocket query model.
+    let openai = LiveTranslationConfiguration::for_provider(
+        ProviderKind::OpenAIRealtime,
+        "sk-test-not-real",
+        SourceLanguage::Automatic,
+        TargetLanguage::SimplifiedChinese,
+        TranslationMode::Turbo,
+    )
+    .with_speech_model_overrides(SpeechModelOverrides {
+        translation: Some("gpt-realtime-translate-2".into()),
+        recognition: None,
+        source_transcription: Some("gpt-realtime-whisper-2".into()),
+    })
+    .validated()
+    .unwrap();
+    let (events, _) = provider_event_channel();
+    let client = TranslationClient::new_without_network(&openai, events).unwrap();
+    let (speech, _) = client.network_endpoints().unwrap();
+    assert_eq!(
+        speech.unwrap().as_str(),
+        "wss://api.openai.com/v1/realtime/translations?model=gpt-realtime-translate-2"
+    );
+
+    // Protocol encoders honor source-transcription and Qwen-MT model overrides.
+    let openai_update =
+        crate::core::protocols::realtime::openai_realtime::OpenAIRealtimeRequestEncoder::session_update_for_model(
+            TargetLanguage::SimplifiedChinese,
+            "gpt-realtime-whisper-2",
+            None,
+        )
+        .unwrap();
+    assert_eq!(
+        openai_update["session"]["audio"]["input"]["transcription"]["model"],
+        "gpt-realtime-whisper-2"
+    );
+    let xai_update =
+        crate::core::protocols::realtime::xai_realtime::XAIRealtimeRequestEncoder::session_update_for_model(
+            SourceLanguage::Automatic,
+            TargetLanguage::SimplifiedChinese,
+            "grok-transcribe-2",
+            None,
+        )
+        .unwrap();
+    assert_eq!(
+        xai_update["session"]["audio"]["input"]["transcription"]["model"],
+        "grok-transcribe-2"
+    );
+    let qwen_body =
+        crate::core::protocols::translation::qwen_mt::QwenMTRequestEncoder::request_for_model(
+            "Hello.",
+            SourceLanguage::English,
+            TargetLanguage::SimplifiedChinese,
+            crate::core::protocols::translation::qwen_mt::QwenMTModel::Flash,
+            Some("qwen-mt-turbo"),
+            true,
+            None,
+            &[],
+            &[],
+        )
+        .unwrap();
+    assert_eq!(qwen_body["model"], "qwen-mt-turbo");
+
+    // Alibaba LiveTranslate override reaches workspace realtime URL query model.
+    let alibaba_live = LiveTranslationConfiguration::for_provider(
+        ProviderKind::AlibabaCloud,
+        "sk-test-not-real",
+        SourceLanguage::Automatic,
+        TargetLanguage::SimplifiedChinese,
+        TranslationMode::Turbo,
+    )
+    .with_alibaba_realtime(AlibabaRealtimeMode::LiveTranslate, "ws-example")
+    .with_speech_model_overrides(SpeechModelOverrides {
+        translation: Some("qwen4-livetranslate-flash-realtime".into()),
+        recognition: None,
+        source_transcription: None,
+    })
+    .validated()
+    .unwrap();
+    let (events, _) = provider_event_channel();
+    let client = TranslationClient::new_without_network(&alibaba_live, events).unwrap();
+    let (speech, _) = client.network_endpoints().unwrap();
+    assert_eq!(
+        speech.unwrap().as_str(),
+        "wss://ws-example.cn-beijing.maas.aliyuncs.com/api-ws/v1/realtime?model=qwen4-livetranslate-flash-realtime"
+    );
+
+    // xAI Voice and xAI STT overrides reach their respective endpoints.
+    let xai_voice = LiveTranslationConfiguration::for_provider(
+        ProviderKind::XAIRealtime,
+        "xai-test-not-real",
+        SourceLanguage::Automatic,
+        TargetLanguage::SimplifiedChinese,
+        TranslationMode::Turbo,
+    )
+    .with_speech_model_overrides(SpeechModelOverrides {
+        translation: Some("grok-voice-3.0".into()),
+        recognition: Some("grok-voice-transcribe-3.0".into()),
+        source_transcription: Some("grok-transcribe-2".into()),
+    })
+    .validated()
+    .unwrap();
+    let (events, _) = provider_event_channel();
+    let client = TranslationClient::new_without_network(&xai_voice, events).unwrap();
+    let (speech, _) = client.network_endpoints().unwrap();
+    assert_eq!(
+        speech.unwrap().as_str(),
+        "wss://api.x.ai/v1/realtime?model=grok-voice-3.0"
+    );
+
+    let xai_stt = LiveTranslationConfiguration::for_provider(
+        ProviderKind::XAIRealtime,
+        "xai-test-not-real",
+        SourceLanguage::English,
+        TargetLanguage::Original,
+        TranslationMode::Turbo,
+    )
+    .with_xai_speech(XAISpeechMode::AsrMt, "grok-4.3")
+    .with_speech_model_overrides(SpeechModelOverrides {
+        translation: Some("grok-voice-3.0".into()),
+        recognition: Some("grok-voice-transcribe-3.0".into()),
+        source_transcription: None,
+    })
+    .validated()
+    .unwrap();
+    let (events, _) = provider_event_channel();
+    let client = TranslationClient::new_without_network(&xai_stt, events).unwrap();
+    let (speech, _) = client.network_endpoints().unwrap();
+    assert!(speech
+        .unwrap()
+        .as_str()
+        .contains("model=grok-voice-transcribe-3.0"));
+
+    // Tencent Cloud translation override reaches the signed trans_model parameter.
+    let tencent = LiveTranslationConfiguration::with_credentials(
+        ProviderKind::TencentCloud,
+        ProviderCredentials::TencentCloud {
+            app_id: "1250000000".into(),
+            secret_id: "AKIDTEST".into(),
+            secret_key: "synthetic-secret".into(),
+        },
+        SourceLanguage::English,
+        TargetLanguage::SimplifiedChinese,
+        TranslationMode::Turbo,
+    )
+    .with_speech_model_overrides(SpeechModelOverrides {
+        translation: Some("hunyuan-translation".into()),
+        recognition: None,
+        source_transcription: None,
+    })
+    .validated()
+    .unwrap();
+    let (events, _) = provider_event_channel();
+    let client = TranslationClient::new_without_network(&tencent, events).unwrap();
+    let (speech, _) = client.network_endpoints().unwrap();
+    assert!(speech
+        .unwrap()
+        .as_str()
+        .contains("trans_model=hunyuan-translation"));
+}

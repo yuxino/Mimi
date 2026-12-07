@@ -176,6 +176,7 @@ impl SettingsStore {
         .with_alibaba_realtime(profile.alibaba_realtime_mode, &profile.alibaba_workspace_id)
         .with_xai_speech(profile.xai_speech_mode, &profile.xai_text_model)
         .with_speech_translation_mode(profile.speech_translation_mode)
+        .with_speech_model_overrides(profile.speech_model_overrides.clone())
         .with_network_proxy(
             profile
                 .speech_network_proxy
@@ -412,6 +413,7 @@ impl SettingsStore {
         .with_alibaba_realtime(profile.alibaba_realtime_mode, &profile.alibaba_workspace_id)
         .with_xai_speech(profile.xai_speech_mode, &profile.xai_text_model)
         .with_speech_translation_mode(profile.speech_translation_mode)
+        .with_speech_model_overrides(profile.speech_model_overrides.clone())
         .with_network_proxy(
             profile
                 .speech_network_proxy
@@ -516,6 +518,7 @@ impl SettingsStore {
         Ok(TextTranslationProbeConfiguration {
             credentials,
             qwen_mt_model: profile.qwen_mt_model,
+            qwen_mt_model_override: profile.qwen_mt_model_override.clone(),
             source_language: prefs.source_language,
             target_language,
             network_proxy: if native {
@@ -611,9 +614,11 @@ impl SettingsStore {
             prefs.translation_mode,
         )
         .with_qwen_mt_model(profile.qwen_mt_model)
+        .with_qwen_mt_model_override(profile.qwen_mt_model_override.clone())
         .with_alibaba_realtime(profile.alibaba_realtime_mode, &profile.alibaba_workspace_id)
         .with_xai_speech(profile.xai_speech_mode, &profile.xai_text_model)
         .with_speech_translation_mode(profile.speech_translation_mode)
+        .with_speech_model_overrides(profile.speech_model_overrides.clone())
         .with_stage_network_proxies(
             profile
                 .speech_network_proxy

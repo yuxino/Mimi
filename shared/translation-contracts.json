@@ -12462,7 +12462,7 @@
       "target": "zh",
       "expected": {
         "setup": {
-          "model": "models/gemini-3.5-live-translate-preview",
+          "model": "models/gemini-4-live-translate",
           "inputAudioTranscription": {},
           "outputAudioTranscription": {},
           "generationConfig": {
@@ -12483,7 +12483,7 @@
       "target": "en",
       "expected": {
         "setup": {
-          "model": "models/gemini-3.5-live-translate-preview",
+          "model": "models/gemini-4-live-translate",
           "inputAudioTranscription": {},
           "outputAudioTranscription": {},
           "generationConfig": {
@@ -12504,7 +12504,7 @@
       "target": "ja",
       "expected": {
         "setup": {
-          "model": "models/gemini-3.5-live-translate-preview",
+          "model": "models/gemini-4-live-translate",
           "inputAudioTranscription": {},
           "outputAudioTranscription": {},
           "generationConfig": {

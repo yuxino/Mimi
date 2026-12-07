@@ -14,8 +14,8 @@ use crate::core::models::{SourceLanguage, TranslationMode};
 use crate::core::services::credentials::ProviderCredentials;
 use crate::core::services::network_proxy::ProxyConfig;
 use crate::core::services::provider::{
-    CustomSpeechLanguagesPatch, ProviderKind, ServiceProfile, TextTranslation, TextTranslationName,
-    DEFAULT_ALIBABA_PROFILE_ID,
+    CustomSpeechLanguagesPatch, ProviderKind, ServiceProfile, SpeechModelOverrides,
+    TextTranslation, TextTranslationName, DEFAULT_ALIBABA_PROFILE_ID,
 };
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
@@ -461,10 +461,12 @@ impl SettingsStore {
             custom_speech_languages_patch,
             language_preset_patch,
             qwen_mt_model,
+            None,
             alibaba_realtime_mode,
             alibaba_workspace_id,
             xai_speech_mode,
             xai_text_model,
+            None,
             None,
         )
     }
@@ -481,11 +483,13 @@ impl SettingsStore {
         custom_speech_languages_patch: Option<CustomSpeechLanguagesPatch>,
         language_preset_patch: Option<crate::core::services::provider::ProfileLanguagePresetPatch>,
         qwen_mt_model: Option<crate::core::protocols::translation::qwen_mt::QwenMTModel>,
+        qwen_mt_model_override: Option<&str>,
         alibaba_realtime_mode: Option<crate::core::services::provider::AlibabaRealtimeMode>,
         alibaba_workspace_id: Option<&str>,
         xai_speech_mode: Option<crate::core::services::provider::XAISpeechMode>,
         xai_text_model: Option<&str>,
         speech_translation_mode: Option<crate::core::services::provider::SpeechTranslationMode>,
+        speech_model_overrides: Option<SpeechModelOverrides>,
     ) -> Result<ServiceProfile, String> {
         // Complete pre-existing upgrades before changing this profile. A
         // newly selected ASR route is prepared inside the same catalog update.
@@ -507,6 +511,11 @@ impl SettingsStore {
             if let Some(mode) = speech_translation_mode {
                 updated
                     .set_speech_translation_mode(mode)
+                    .map_err(|error| error.to_string())?;
+            }
+            if let Some(overrides) = &speech_model_overrides {
+                updated
+                    .set_speech_model_overrides(overrides)
                     .map_err(|error| error.to_string())?;
             }
             if alibaba_realtime_mode.is_some() || alibaba_workspace_id.is_some() {
@@ -542,6 +551,11 @@ impl SettingsStore {
                     return Err("provider-mismatch".into());
                 }
                 updated.qwen_mt_model = model;
+            }
+            if let Some(override_model) = qwen_mt_model_override {
+                updated
+                    .set_qwen_mt_model_override(Some(override_model))
+                    .map_err(|error| error.to_string())?;
             }
             if let Some(name) = name {
                 updated.name = name.trim().to_string();

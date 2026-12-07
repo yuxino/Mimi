@@ -50,4 +50,11 @@
     <string name="provider_group_more_cloud">Mais serviços na nuvem</string>
     <string name="provider_group_more_cloud_help">Estes serviços conectam-se a endpoints regionais da China continental e geralmente exigem uma conta da China continental com verificação de identidade real.</string>
     <string name="translation_setup_lmstudio_help">Baixe e carregue um modelo no LM Studio, inicie o servidor na página Developer e copie o identificador do modelo aqui. Nenhuma chave de API é necessária por padrão. Se a autenticação do servidor estiver ativada, informe o token desse servidor.</string>
+    <string name="speech_translation_model_label">Modelo de tradução de voz</string>
+    <string name="speech_recognition_model_label">Modelo de reconhecimento de voz</string>
+    <string name="speech_model_placeholder_prefix">Padrão: </string>
+    <string name="speech_model_override_help">Deixe em branco para usar o modelo padrão integrado. Informe um ID de modelo compatível com o mesmo protocolo (sem prefixos como models/) para testar novas versões sem aguardar atualização; idiomas e sessão seguem o protocolo integrado.</string>
+    <string name="speech_model_override_invalid">Use apenas letras, dígitos, \'.\', \'_\' ou \'-\' (até 128 caracteres, sem prefixos como models/).</string>
+    <string name="speech_source_transcription_model_label">Modelo de transcrição original</string>
+    <string name="qwen_mt_model_override_label">ID personalizado do modelo Qwen-MT</string>
 </resources>

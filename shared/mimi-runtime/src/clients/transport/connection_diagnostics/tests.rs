@@ -142,6 +142,7 @@ async fn typed_grok_text_probe_uses_its_fixed_endpoint_and_selected_text_proxy()
             },
         ),
         qwen_mt_model: Default::default(),
+        qwen_mt_model_override: None,
         source_language: SourceLanguage::English,
         target_language: TargetLanguage::Japanese,
         network_proxy: ProxyConfig {
@@ -405,6 +406,7 @@ async fn text_stage_checks_a_fixed_phrase_without_speech_and_reports_response_ti
         });
         let configuration = TextTranslationProbeConfiguration {
             qwen_mt_model: Default::default(),
+            qwen_mt_model_override: None,
             source_language: SourceLanguage::English,
             credentials: TextTranslationProbeCredentials::Independent(
                 TextTranslationCredentials::OpenAICompatible {

@@ -22,9 +22,67 @@ use std::fmt;
 pub const DEFAULT_ALIBABA_PROFILE_ID: &str = "alibaba-default";
 pub const DEFAULT_XAI_TEXT_MODEL: &str = "grok-4.3";
 pub const XAI_TEXT_ENDPOINT: &str = "https://api.x.ai/v1/chat/completions";
+pub const DEFAULT_OPENAI_ASR_MODEL: &str = "gpt-live-transcribe";
+pub const MAXIMUM_SPEECH_MODEL_OVERRIDE_LENGTH: usize = 128;
 
 pub fn default_xai_text_model() -> String {
     DEFAULT_XAI_TEXT_MODEL.to_owned()
+}
+
+/// Optional user-specified model overrides for built-in speech protocols.
+/// Absent/empty values keep the runtime's built-in default model.
+/// Keeping translation, recognition, and source-transcription overrides separate
+/// preserves every selection when switching between simultaneous and ASR+MT modes.
+#[derive(Debug, Default, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct SpeechModelOverrides {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub translation: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub recognition: Option<String>,
+    /// Simultaneous-session source audio transcription sub-model (e.g. OpenAI
+    /// `gpt-realtime-whisper` or xAI `grok-transcribe`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source_transcription: Option<String>,
+}
+
+impl SpeechModelOverrides {
+    pub fn is_empty(&self) -> bool {
+        self.translation.is_none()
+            && self.recognition.is_none()
+            && self.source_transcription.is_none()
+    }
+}
+
+pub fn speech_model_override_is_valid(model: &str) -> bool {
+    !model.is_empty()
+        && model.len() <= MAXIMUM_SPEECH_MODEL_OVERRIDE_LENGTH
+        && model
+            .as_bytes()
+            .first()
+            .is_some_and(u8::is_ascii_alphanumeric)
+        && model
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'.'))
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct InvalidSpeechModelOverride;
+
+pub fn normalize_speech_model_override(
+    raw: Option<&str>,
+) -> Result<Option<String>, InvalidSpeechModelOverride> {
+    let Some(value) = raw else {
+        return Ok(None);
+    };
+    let trimmed = value.trim();
+    if trimmed.is_empty() {
+        return Ok(None);
+    }
+    if !speech_model_override_is_valid(trimmed) {
+        return Err(InvalidSpeechModelOverride);
+    }
+    Ok(Some(trimmed.to_owned()))
 }
 
 /// Missing metadata preserves the existing integrated translation route.
@@ -177,6 +235,61 @@ impl ProviderKind {
                 | Self::VolcanoEngine
                 | Self::XAIRealtime
         )
+    }
+
+    pub const fn default_translation_model(self) -> Option<&'static str> {
+        use crate::core::protocols::realtime::{
+            gemini_live::GeminiLiveEndpoint, openai_realtime::OpenAIRealtimeEndpoint,
+            tencent_cloud::TencentCloudEndpoint, xai_realtime::XAIRealtimeEndpoint,
+        };
+        match self {
+            Self::GoogleGeminiLive => Some(GeminiLiveEndpoint::MODEL),
+            Self::OpenAIRealtime => Some(OpenAIRealtimeEndpoint::MODEL),
+            Self::AlibabaCloud => AlibabaRealtimeMode::LiveTranslate.model_name(),
+            Self::XAIRealtime => Some(XAIRealtimeEndpoint::MODEL),
+            Self::TencentCloud => Some(TencentCloudEndpoint::TRANSLATION_MODEL),
+            _ => None,
+        }
+    }
+
+    pub const fn default_recognition_model(self) -> Option<&'static str> {
+        use crate::core::protocols::recognition::{
+            audio3::Audio3ASREndpoint, gemini_transcribe, xai_stt,
+        };
+        match self {
+            Self::GoogleGeminiLive => Some(gemini_transcribe::MODEL),
+            Self::OpenAIRealtime => Some(DEFAULT_OPENAI_ASR_MODEL),
+            Self::AlibabaCloud | Self::DeepLX => Some(Audio3ASREndpoint::MODEL),
+            Self::XAIRealtime => Some(xai_stt::MODEL),
+            _ => None,
+        }
+    }
+
+    pub const fn default_source_transcription_model(self) -> Option<&'static str> {
+        use crate::core::protocols::realtime::{
+            openai_realtime::OpenAIRealtimeEndpoint, xai_realtime::XAIRealtimeEndpoint,
+        };
+        match self {
+            Self::OpenAIRealtime => Some(OpenAIRealtimeEndpoint::SOURCE_TRANSCRIPTION_MODEL),
+            Self::XAIRealtime => Some(XAIRealtimeEndpoint::TRANSCRIPTION_MODEL),
+            _ => None,
+        }
+    }
+
+    pub const fn supports_translation_model_override(self) -> bool {
+        self.default_translation_model().is_some()
+    }
+
+    pub const fn supports_recognition_model_override(self) -> bool {
+        self.default_recognition_model().is_some()
+    }
+
+    pub const fn supports_source_transcription_model_override(self) -> bool {
+        self.default_source_transcription_model().is_some()
+    }
+
+    pub const fn supports_qwen_mt_model_override(self) -> bool {
+        matches!(self, Self::AlibabaCloud)
     }
 }
 

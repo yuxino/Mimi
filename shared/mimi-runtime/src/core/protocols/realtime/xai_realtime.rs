@@ -47,8 +47,18 @@ impl XAIRealtimeEndpoint {
         / 1_000;
 
     pub fn url() -> Result<url::Url, XAIRealtimeProtocolError> {
-        url::Url::parse(&format!("wss://api.x.ai/v1/realtime?model={}", Self::MODEL))
-            .map_err(|_| XAIRealtimeProtocolError::InvalidEndpoint)
+        Self::url_for_model(Self::MODEL)
+    }
+
+    pub fn url_for_model(model: &str) -> Result<url::Url, XAIRealtimeProtocolError> {
+        let model = model.trim();
+        if !crate::core::services::provider::speech_model_override_is_valid(model) {
+            return Err(XAIRealtimeProtocolError::InvalidEndpoint);
+        }
+        let mut endpoint = url::Url::parse("wss://api.x.ai/v1/realtime")
+            .map_err(|_| XAIRealtimeProtocolError::InvalidEndpoint)?;
+        endpoint.query_pairs_mut().append_pair("model", model);
+        Ok(endpoint)
     }
 }
 
@@ -78,8 +88,26 @@ impl XAIRealtimeRequestEncoder {
         target_language: TargetLanguage,
         event_id: Option<&str>,
     ) -> Result<Value, XAIRealtimeProtocolError> {
+        Self::session_update_for_model(
+            source_language,
+            target_language,
+            XAIRealtimeEndpoint::TRANSCRIPTION_MODEL,
+            event_id,
+        )
+    }
+
+    pub fn session_update_for_model(
+        source_language: SourceLanguage,
+        target_language: TargetLanguage,
+        transcription_model: &str,
+        event_id: Option<&str>,
+    ) -> Result<Value, XAIRealtimeProtocolError> {
         let target_name = target_language_name(target_language)
             .ok_or(XAIRealtimeProtocolError::InvalidTargetLanguage)?;
+        let transcription_model = transcription_model.trim();
+        if !crate::core::services::provider::speech_model_override_is_valid(transcription_model) {
+            return Err(XAIRealtimeProtocolError::InvalidEndpoint);
+        }
         let mut value = json!({
             "type": "session.update",
             "session": {
@@ -99,7 +127,7 @@ impl XAIRealtimeRequestEncoder {
                         },
                         "transport": "json",
                         "transcription": {
-                            "model": XAIRealtimeEndpoint::TRANSCRIPTION_MODEL
+                            "model": transcription_model
                         }
                     },
                     "output": {

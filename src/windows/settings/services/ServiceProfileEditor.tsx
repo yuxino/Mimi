@@ -6,6 +6,7 @@ import type { ConnectionCheckStage } from "../../../lib/ipc";
 import { profileSelectionChangesSettings } from "../../../lib/profiles/profileLanguagePreset";
 import { DEFAULT_NETWORK_PROXY } from "../../../lib/providers/networkProxy";
 import {
+  activeSpeechModelConfig,
   credentialStateForTarget,
   isCustomSpeechProvider,
   isIndependentAsrProfile,
@@ -41,6 +42,7 @@ import { AlibabaRealtimeSettings } from "./providers/alibaba/AlibabaRealtimeSett
 import { AppleSpeechSettings } from "./providers/apple/AppleSpeechSettings";
 import type { useAppleSpeechSupport } from "./providers/apple/useAppleSpeechSupport";
 import { QwenMTModelSettings } from "./providers/QwenMTModelSettings";
+import { SpeechModelOverrideSettings } from "./providers/SpeechModelOverrideSettings";
 import { SpeechTranslationModeSettings } from "./providers/SpeechTranslationModeSettings";
 import { XAISpeechSettings } from "./providers/XAISpeechSettings";
 import { ServiceEditorModule } from "./ServiceEditorModule";
@@ -155,19 +157,35 @@ export function ServiceProfileEditor({
           ? SpeechAndTextCredentialEditor
           : ProviderCredentialEditor;
 
+  const speechModelConfig = activeSpeechModelConfig(profile);
+  const speechModelOverrideControl = speechModelConfig ? (
+    <SpeechModelOverrideSettings
+      key={profile.id}
+      profile={profile}
+      disabled={mutationsDisabled}
+      onSave={(options) => onSaveSpeechOptions(profile.id, options)}
+    />
+  ) : null;
+
   const speechModeSettings =
     profile.provider === "xAIRealtime" ? (
-      <XAISpeechSettings
-        profile={profile}
-        disabled={mutationsDisabled}
-        onSave={(options) => onSaveSpeechOptions(profile.id, options)}
-      />
+      <>
+        <XAISpeechSettings
+          profile={profile}
+          disabled={mutationsDisabled}
+          onSave={(options) => onSaveSpeechOptions(profile.id, options)}
+        />
+        {speechModelOverrideControl}
+      </>
     ) : supportsSpeechTranslationMode(profile.provider) ? (
-      <SpeechTranslationModeSettings
-        profile={profile}
-        disabled={mutationsDisabled}
-        onSave={(options) => onSaveSpeechOptions(profile.id, options)}
-      />
+      <>
+        <SpeechTranslationModeSettings
+          profile={profile}
+          disabled={mutationsDisabled}
+          onSave={(options) => onSaveSpeechOptions(profile.id, options)}
+        />
+        {speechModelOverrideControl}
+      </>
     ) : undefined;
 
   return (
@@ -264,13 +282,21 @@ export function ServiceProfileEditor({
               onSave={(mode, workspaceId, savedMessage) =>
                 onSaveAlibabaRealtime(profile.id, mode, workspaceId, savedMessage)}
             />
+            {speechModelOverrideControl}
             {!usesAlibabaRealtime(profile) && textTranslationForProfile(profile) === "followService" && (
               <QwenMTModelSettings
                 profile={profile}
                 disabled={mutationsDisabled}
                 onSave={(model) => onSaveQwenMtModel(profile.id, model)}
+                onSaveOverride={(qwenMtModelOverride) =>
+                  onSaveSpeechOptions(profile.id, { qwenMtModelOverride })}
               />
             )}
+          </ServiceEditorModule>
+        )}
+        {(profile.provider === "tencentCloud" || profile.provider === "deepLX") && speechModelOverrideControl && (
+          <ServiceEditorModule kind="models">
+            {speechModelOverrideControl}
           </ServiceEditorModule>
         )}
         <div className="service-detail__connection service-editor-module service-editor-module--connection">

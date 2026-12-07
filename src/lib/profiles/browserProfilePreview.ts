@@ -11,10 +11,14 @@ import type {
 import {
   capabilitiesForProvider,
   capabilitiesForProfile,
+  DEFAULT_SPEECH_RECOGNITION_MODELS,
+  DEFAULT_SPEECH_SOURCE_TRANSCRIPTION_MODELS,
+  DEFAULT_SPEECH_TRANSLATION_MODELS,
   effectiveProviderForProfile,
   isChatCompletionsTranslation,
   isCustomSpeechProvider,
   isIndependentAsrProfile,
+  isValidSpeechModelOverride,
   supportsSpeechTranslationMode,
   textTranslationForProfile,
   sourceLanguagesForSettings,
@@ -111,6 +115,41 @@ export function updatePreviewProfile(
       throw new Error("provider-mismatch");
     }
   }
+  let normalizedSpeechModelOverrides: ProfileOptionsDraft["speechModelOverrides"] | undefined;
+  if(options?.speechModelOverrides !== undefined) {
+    const profile = current.profiles.find(profile => profile.id === profileId);
+    if(!profile) throw new Error("provider-mismatch");
+    const translation = options.speechModelOverrides.translation?.trim() ?? "";
+    const recognition = options.speechModelOverrides.recognition?.trim() ?? "";
+    const sourceTranscription = options.speechModelOverrides.sourceTranscription?.trim() ?? "";
+    if(translation && !DEFAULT_SPEECH_TRANSLATION_MODELS[profile.provider]) {
+      throw new Error("speech-model-override-unsupported");
+    }
+    if(recognition && !DEFAULT_SPEECH_RECOGNITION_MODELS[profile.provider]) {
+      throw new Error("speech-model-override-unsupported");
+    }
+    if(sourceTranscription && !DEFAULT_SPEECH_SOURCE_TRANSCRIPTION_MODELS[profile.provider]) {
+      throw new Error("speech-model-override-unsupported");
+    }
+    if(!isValidSpeechModelOverride(translation)
+      || !isValidSpeechModelOverride(recognition)
+      || !isValidSpeechModelOverride(sourceTranscription)) {
+      throw new Error("speech-model-override-invalid");
+    }
+    normalizedSpeechModelOverrides = {
+      ...(translation ? { translation } : {}),
+      ...(recognition ? { recognition } : {}),
+      ...(sourceTranscription ? { sourceTranscription } : {}),
+    };
+  }
+  let normalizedQwenMtOverride: string | undefined;
+  if(options?.qwenMtModelOverride !== undefined) {
+    const profile = current.profiles.find(profile => profile.id === profileId);
+    if(profile?.provider !== "alibabaCloud") throw new Error("speech-model-override-unsupported");
+    const trimmed = options.qwenMtModelOverride.trim();
+    if(!isValidSpeechModelOverride(trimmed)) throw new Error("speech-model-override-invalid");
+    normalizedQwenMtOverride = trimmed;
+  }
   const declaration = options?.customSpeechSourceLanguages ?? null;
   if(hasDeclaration) {
     const profile = current.profiles.find(profile => profile.id === profileId);
@@ -163,7 +202,22 @@ export function updatePreviewProfile(
                 : {}),
               ...(speechRecognitionName === undefined
                 ? {}
-                : { speechRecognitionName: speechRecognitionName.trim() || undefined })
+                : { speechRecognitionName: speechRecognitionName.trim() || undefined }),
+              ...(normalizedSpeechModelOverrides === undefined
+                ? {}
+                : {
+                  speechModelOverrides:
+                    normalizedSpeechModelOverrides.translation
+                    || normalizedSpeechModelOverrides.recognition
+                    || normalizedSpeechModelOverrides.sourceTranscription
+                      ? normalizedSpeechModelOverrides
+                      : undefined,
+                }),
+              ...(normalizedQwenMtOverride === undefined
+                ? {}
+                : {
+                  qwenMtModelOverride: normalizedQwenMtOverride || undefined,
+                })
             };
             if(options?.speechTranslationMode !== undefined) {
               next.speechCredentialState = profile.speechCredentialState ?? profile.credentialState;

@@ -2,11 +2,13 @@ package app.yuxino.mimi.android.provider.runtime
 
 import app.yuxino.mimi.android.provider.ServiceConfiguration
 import app.yuxino.mimi.android.provider.ServiceProvider
+import app.yuxino.mimi.android.provider.SpeechModelOverrides
 import app.yuxino.mimi.android.provider.TextTranslationProvider
 import app.yuxino.mimi.android.provider.TranslationConfiguration
 import app.yuxino.mimi.android.provider.buildRuntimeConfiguration
 import app.yuxino.mimi.android.provider.buildSpeechProbeConfiguration
 import app.yuxino.mimi.android.provider.buildTextProbeConfiguration
+import app.yuxino.mimi.android.provider.isValidSpeechModelOverride
 import app.yuxino.mimi.android.provider.normalizeQwenMTModel
 import app.yuxino.mimi.android.provider.runtimeCredentials
 import app.yuxino.mimi.android.provider.runtimeRoute
@@ -190,5 +192,41 @@ class RuntimeConfigurationTest {
         for (model in listOf("", "bad\nmodel", "x".repeat(257))) {
             assertThrows(IllegalArgumentException::class.java) { config.copy(model = model).runtimeCredentials() }
         }
+    }
+
+    @Test fun speechModelOverridesSerializeWithoutTouchingLegacyModel() {
+        val gemini = ServiceConfiguration(
+            ServiceProvider.GEMINI,
+            mapOf("apiKey" to "synthetic-gemini-key"),
+            speechTranslationMode = "simultaneous",
+            speechModelOverrides = SpeechModelOverrides(
+                translation = " gemini-3.5-live-translate-preview ",
+                recognition = "gemini-4-transcribe-live",
+            ),
+        )
+        val runtime = buildRuntimeConfiguration(gemini, TranslationConfiguration(provider = TextTranslationProvider.BUILTIN), "auto", "zh", "lite")
+        val overrides = runtime.getJSONObject("speechModelOverrides")
+        assertEquals("gemini-3.5-live-translate-preview", overrides.getString("translation"))
+        assertEquals("gemini-4-transcribe-live", overrides.getString("recognition"))
+        val openai = ServiceConfiguration(
+            ServiceProvider.OPENAI,
+            mapOf("apiKey" to "synthetic-openai-key"),
+            speechTranslationMode = "simultaneous",
+            speechModelOverrides = SpeechModelOverrides(
+                translation = "gpt-realtime-translate-2",
+                sourceTranscription = "gpt-realtime-whisper-2",
+            ),
+        )
+        val openaiRuntime = buildRuntimeConfiguration(openai, TranslationConfiguration(provider = TextTranslationProvider.BUILTIN), "auto", "zh", "lite")
+        assertEquals("gpt-realtime-whisper-2", openaiRuntime.getJSONObject("speechModelOverrides").getString("sourceTranscription"))
+        val alibaba = ServiceConfiguration(ServiceProvider.DASHSCOPE, mapOf("apiKey" to "synthetic-alibaba-key"))
+        val alibabaRuntime = buildRuntimeConfiguration(alibaba, TranslationConfiguration(provider = TextTranslationProvider.BUILTIN), "auto", "zh", "flash", " qwen-mt-turbo ")
+        assertEquals("qwen-mt-turbo", alibabaRuntime.getString("qwenMtModelOverride"))
+        assertTrue(isValidSpeechModelOverride(""))
+        assertTrue(isValidSpeechModelOverride("gemini-4-live-translate"))
+        assertFalse(isValidSpeechModelOverride("models/gemini-4-live-translate"))
+        assertFalse(isValidSpeechModelOverride("gemini-4?key=leak"))
+        assertEquals("gemini-4-live-translate", ServiceProvider.GEMINI.defaultTranslationModel)
+        assertEquals("gpt-realtime-whisper", ServiceProvider.OPENAI.defaultSourceTranscriptionModel)
     }
 }

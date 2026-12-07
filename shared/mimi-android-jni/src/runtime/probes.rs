@@ -18,6 +18,8 @@ struct TextProbeInput {
     source_language: SourceLanguage,
     target_language: TargetLanguage,
     qwen_mt_model: mimi_runtime::core::protocols::translation::qwen_mt::QwenMTModel,
+    #[serde(default)]
+    qwen_mt_model_override: Option<String>,
 }
 pub(super) fn text_probe_configuration(
     value: &Value,
@@ -34,6 +36,11 @@ pub(super) fn text_probe_configuration(
     }
     let input: TextProbeInput =
         serde_json::from_value(value.clone()).map_err(|_| "invalid_configuration")?;
+    let qwen_mt_model_override =
+        mimi_runtime::core::services::provider::normalize_speech_model_override(
+            input.qwen_mt_model_override.as_deref(),
+        )
+        .map_err(|_| "invalid_configuration")?;
     Ok(
         mimi_runtime::core::services::configuration::TextTranslationProbeConfiguration {
             credentials:
@@ -43,6 +50,7 @@ pub(super) fn text_probe_configuration(
             source_language: input.source_language,
             target_language: input.target_language,
             qwen_mt_model: input.qwen_mt_model,
+            qwen_mt_model_override,
             network_proxy: ProxyConfig {
                 mode: mimi_runtime::core::services::network_proxy::ProxyMode::Direct,
                 url: None,

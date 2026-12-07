@@ -50,4 +50,11 @@
     <string name="provider_group_more_cloud">Інші хмарні сервіси</string>
     <string name="provider_group_more_cloud_help">Ці сервіси підключаються до регіональних кінцевих точок у материковому Китаї та зазвичай потребують тамтешнього облікового запису з підтвердженням особи.</string>
     <string name="translation_setup_lmstudio_help">Завантажте модель у LM Studio, запустіть сервер на сторінці Developer і скопіюйте сюди ідентифікатор моделі. За замовчуванням API-ключ не потрібен. Якщо на сервері ввімкнено автентифікацію, введіть його токен.</string>
+    <string name="speech_translation_model_label">Модель перекладу мовлення</string>
+    <string name="speech_recognition_model_label">Модель розпізнавання мовлення</string>
+    <string name="speech_model_placeholder_prefix">За замовчуванням: </string>
+    <string name="speech_model_override_help">Залиште порожнім для вбудованої моделі за замовчуванням. Введіть ID моделі з тим самим протоколом (без префіксів на кшталт models/), щоб використовувати нові версії без оновлення застосунку; мови й сесія працюють за вбудованим протоколом.</string>
+    <string name="speech_model_override_invalid">Дозволені лише латинські літери, цифри, \'.\', \'_\' або \'-\' (до 128 символів, без префіксів).</string>
+    <string name="speech_source_transcription_model_label">Модель транскрипції оригіналу</string>
+    <string name="qwen_mt_model_override_label">Власний ID моделі Qwen-MT</string>
 </resources>

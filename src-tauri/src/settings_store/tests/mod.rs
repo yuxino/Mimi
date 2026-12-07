@@ -50,7 +50,9 @@ fn save_realtime_speech_mode(
         None,
         None,
         None,
+        None,
         Some(mode),
+        None,
     )
 }
 

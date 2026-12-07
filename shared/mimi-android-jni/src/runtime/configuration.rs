@@ -202,6 +202,9 @@ pub(super) fn endpoints(value: &Value) -> Result<Value, &'static str> {
     let configuration: LiveTranslationConfiguration =
         serde_json::from_value(value["configuration"].clone())
             .map_err(|_| "invalid_configuration")?;
+    let configuration = configuration
+        .validated()
+        .map_err(|_| "invalid_configuration")?;
     let (speech, text) = configuration
         .network_endpoints()
         .map_err(|_| "invalid_configuration")?;

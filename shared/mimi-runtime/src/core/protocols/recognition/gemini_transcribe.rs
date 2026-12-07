@@ -21,13 +21,21 @@ pub fn endpoint(source: SourceLanguage) -> Result<url::Url, ProtocolError> {
 }
 
 pub fn setup(source: SourceLanguage) -> Result<Value, ProtocolError> {
+    setup_for_model(source, MODEL)
+}
+
+pub fn setup_for_model(source: SourceLanguage, model: &str) -> Result<Value, ProtocolError> {
+    let model = model.trim();
+    if !crate::core::services::provider::speech_model_override_is_valid(model) {
+        return Err(ProtocolError);
+    }
     let languages = if source == SourceLanguage::Automatic {
         vec![]
     } else {
         vec![language_hint(source).ok_or(ProtocolError)?]
     };
     Ok(json!({"setup": {
-        "model": format!("models/{MODEL}"),
+        "model": format!("models/{model}"),
         "generationConfig": { "responseModalities": ["TEXT"] },
         "inputAudioTranscription": { "languageCodes": languages }
     }}))

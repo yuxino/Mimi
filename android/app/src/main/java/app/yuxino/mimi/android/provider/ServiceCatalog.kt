@@ -37,6 +37,32 @@ enum class ServiceProvider(
 
     val supportsSpeechTranslationMode: Boolean get() = this in listOf(OPENAI, GEMINI, AZURE)
 
+    val defaultTranslationModel: String? get() = when (this) {
+        GEMINI -> "gemini-4-live-translate"
+        OPENAI -> "gpt-realtime-translate"
+        DASHSCOPE -> "qwen3.8-livetranslate-flash-realtime"
+        XAI -> "grok-voice-latest"
+        TENCENT -> "hunyuan-translation-lite"
+        else -> null
+    }
+
+    val defaultRecognitionModel: String? get() = when (this) {
+        GEMINI -> "gemini-3.5-transcribe-live"
+        OPENAI -> "gpt-live-transcribe"
+        DASHSCOPE -> "qwen-audio-3.0-asr-flash-streaming"
+        XAI -> "grok-voice-transcribe-2.0"
+        else -> null
+    }
+
+    val defaultSourceTranscriptionModel: String? get() = when (this) {
+        OPENAI -> "gpt-realtime-whisper"
+        XAI -> "grok-transcribe"
+        else -> null
+    }
+
+    val supportsSpeechModelOverride: Boolean get() =
+        defaultTranslationModel != null || defaultRecognitionModel != null
+
     private fun usesIndependentTranslation(alibabaRealtimeMode: String, xaiSpeechMode: String, speechTranslationMode: String): Boolean =
         this == DASHSCOPE && alibabaRealtimeMode != "liveTranslate" || this == XAI && xaiSpeechMode == "asrMt" ||
             supportsSpeechTranslationMode && speechTranslationMode == "asrMt"
@@ -169,6 +195,7 @@ internal fun buildRuntimeConfiguration(
     sourceLanguage: String,
     targetLanguage: String,
     qwenMtModel: String,
+    qwenMtModelOverride: String = "",
 ): JSONObject {
     require(speech.provider.configured(speech.credentials, speech.speechTranslationMode)) { "speech_credentials" }
     require(speech.speechTranslationMode in listOf("simultaneous", "asrMt") &&
@@ -184,11 +211,19 @@ internal fun buildRuntimeConfiguration(
         .put("sourceLanguage", sourceLanguage)
         .put("targetLanguage", target)
         .put("qwenMtModel", normalizeQwenMTModel(qwenMtModel))
+        .apply {
+            val trimmedQwenOverride = qwenMtModelOverride.trim()
+            if (trimmedQwenOverride.isNotEmpty()) put("qwenMtModelOverride", trimmedQwenOverride)
+        }
         .put("alibabaRealtimeMode", if (speech.usesAlibabaLiveTranslate) "liveTranslate" else "disabled")
         .put("alibabaWorkspaceId", if (speech.provider == ServiceProvider.DASHSCOPE) speech.alibabaWorkspaceId.trim() else "")
         .put("xaiSpeechMode", if (speech.provider == ServiceProvider.XAI) speech.xaiSpeechMode else "voice")
         .put("xaiTextModel", speech.xaiTextModel)
         .put("speechTranslationMode", speech.speechTranslationMode)
+        .apply {
+            val overrides = speech.speechModelOverrides.toRuntimeJson()
+            if (overrides != null) put("speechModelOverrides", overrides)
+        }
         .put("translationMode", "turbo")
         .put("networkProxy", JSONObject().put("mode", "system").put("url", JSONObject.NULL))
         .put("textNetworkProxy", JSONObject().put("mode", "system").put("url", JSONObject.NULL))
@@ -201,12 +236,52 @@ internal fun buildSpeechProbeConfiguration(
 ): JSONObject = buildRuntimeConfiguration(speechDraft,
     TranslationConfiguration(provider = TextTranslationProvider.NONE), sourceLanguage, "original", "lite")
 
+private val SPEECH_MODEL_OVERRIDE_REGEX = Regex("^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
+
+internal fun isValidSpeechModelOverride(value: String): Boolean {
+    val trimmed = value.trim()
+    return trimmed.isEmpty() || SPEECH_MODEL_OVERRIDE_REGEX.matches(trimmed)
+}
+
+/** Optional non-secret overrides for built-in speech models; blank keeps runtime defaults. */
+data class SpeechModelOverrides(
+    val translation: String = "",
+    val recognition: String = "",
+    val sourceTranscription: String = "",
+) {
+    val isEmpty: Boolean get() = translation.isBlank() && recognition.isBlank() && sourceTranscription.isBlank()
+
+    fun normalized(): SpeechModelOverrides =
+        SpeechModelOverrides(translation.trim(), recognition.trim(), sourceTranscription.trim())
+
+    fun toRuntimeJson(): JSONObject? {
+        val clean = normalized()
+        if (clean.isEmpty) return null
+        return JSONObject().apply {
+            if (clean.translation.isNotEmpty()) put("translation", clean.translation)
+            if (clean.recognition.isNotEmpty()) put("recognition", clean.recognition)
+            if (clean.sourceTranscription.isNotEmpty()) put("sourceTranscription", clean.sourceTranscription)
+        }
+    }
+
+    companion object {
+        fun fromJson(json: JSONObject?): SpeechModelOverrides =
+            if (json == null) SpeechModelOverrides()
+            else SpeechModelOverrides(
+                translation = json.optString("translation", "").trim(),
+                recognition = json.optString("recognition", "").trim(),
+                sourceTranscription = json.optString("sourceTranscription", "").trim(),
+            )
+    }
+}
+
 /** Never use a data class: generated toString must not expose credentials. */
 class ServiceConfiguration(val provider: ServiceProvider, val credentials: Map<String, String>,
     val endpoint: String = "", val model: String = "",
     val alibabaRealtimeMode: String = "asrMt", val alibabaWorkspaceId: String = "",
     val xaiSpeechMode: String = "voice", val xaiTextModel: String = "grok-4.3",
-    val speechTranslationMode: String = "simultaneous") {
+    val speechTranslationMode: String = "simultaneous",
+    val speechModelOverrides: SpeechModelOverrides = SpeechModelOverrides()) {
     val usesAlibabaLiveTranslate: Boolean get() = provider == ServiceProvider.DASHSCOPE && alibabaRealtimeMode == "liveTranslate"
     val usesIndependentTextTranslation: Boolean get() = provider == ServiceProvider.DASHSCOPE && !usesAlibabaLiveTranslate ||
         provider == ServiceProvider.XAI && xaiSpeechMode == "asrMt" ||

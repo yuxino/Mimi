@@ -617,10 +617,7 @@ async fn test_client(
 
 fn assert_setup(message: Message) {
     let setup: Value = serde_json::from_str(message.to_text().unwrap()).unwrap();
-    assert_eq!(
-        setup["setup"]["model"],
-        "models/gemini-3.5-live-translate-preview"
-    );
+    assert_eq!(setup["setup"]["model"], "models/gemini-4-live-translate");
     assert_eq!(
         setup["setup"]["generationConfig"]["translationConfig"]["targetLanguageCode"],
         "ja"
@@ -2277,4 +2274,83 @@ async fn stale_socket_events_are_suppressed_after_disconnect() {
     client.disconnect().await;
     tokio::time::sleep(Duration::from_millis(150)).await;
     assert!(events.try_recv().is_err());
+}
+
+#[tokio::test]
+async fn custom_model_override_is_sent_on_initial_connect_and_goaway_rotation() {
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let address = listener.local_addr().unwrap();
+    let seen_models = Arc::new(std::sync::Mutex::new(Vec::<String>::new()));
+    let seen_models_server = Arc::clone(&seen_models);
+    let (allow_goaway, goaway_allowed) = tokio::sync::oneshot::channel();
+    tokio::spawn(async move {
+        let (first_stream, _) = listener.accept().await.unwrap();
+        let mut first_socket = tokio_tungstenite::accept_async(first_stream).await.unwrap();
+        let first = first_socket.next().await.unwrap().unwrap();
+        let setup: Value = serde_json::from_str(first.to_text().unwrap()).unwrap();
+        seen_models_server
+            .lock()
+            .unwrap()
+            .push(setup["setup"]["model"].as_str().unwrap().to_owned());
+        first_socket
+            .send(Message::Text(r#"{"setupComplete":{}}"#.into()))
+            .await
+            .unwrap();
+        goaway_allowed.await.unwrap();
+        first_socket
+            .send(Message::Text(r#"{"goAway":{"timeLeft":"10s"}}"#.into()))
+            .await
+            .unwrap();
+
+        let (second_stream, _) = listener.accept().await.unwrap();
+        let mut second_socket = tokio_tungstenite::accept_async(second_stream)
+            .await
+            .unwrap();
+        let second = second_socket.next().await.unwrap().unwrap();
+        let setup: Value = serde_json::from_str(second.to_text().unwrap()).unwrap();
+        seen_models_server
+            .lock()
+            .unwrap()
+            .push(setup["setup"]["model"].as_str().unwrap().to_owned());
+        second_socket
+            .send(Message::Text(r#"{"setupComplete":{}}"#.into()))
+            .await
+            .unwrap();
+        let _ = tokio::time::timeout(Duration::from_secs(2), second_socket.next()).await;
+    });
+
+    let (events, _receiver) = provider_event_channel();
+    let endpoint = url::Url::parse(&format!("ws://{address}/live")).unwrap();
+    let client = GeminiLiveClient::with_endpoint_and_model(
+        "gemini-test-key-not-real",
+        TargetLanguage::Japanese,
+        "gemini-3.5-live-translate-preview",
+        events,
+        endpoint,
+    )
+    .unwrap();
+    client
+        .connect_with_timeout(Duration::from_secs(2))
+        .await
+        .unwrap();
+    mark_transport_stable_for_rotation(&client).await;
+    allow_goaway.send(()).unwrap();
+    tokio::time::timeout(Duration::from_secs(3), async {
+        loop {
+            if seen_models.lock().unwrap().len() >= 2 {
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+    })
+    .await
+    .unwrap();
+    client.disconnect().await;
+    assert_eq!(
+        *seen_models.lock().unwrap(),
+        vec![
+            "models/gemini-3.5-live-translate-preview".to_string(),
+            "models/gemini-3.5-live-translate-preview".to_string(),
+        ]
+    );
 }

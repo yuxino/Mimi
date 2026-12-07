@@ -126,8 +126,16 @@ impl Drop for ConnectAttempt {
 
 impl XaiSttClient {
     pub fn new(api_key: &str, source: SourceLanguage) -> Result<Self, XaiSttClientError> {
-        let endpoint =
-            xai_stt::endpoint(source).map_err(|_| XaiSttClientError::UnsupportedLanguage)?;
+        Self::new_with_model(api_key, source, xai_stt::MODEL)
+    }
+
+    pub fn new_with_model(
+        api_key: &str,
+        source: SourceLanguage,
+        model: &str,
+    ) -> Result<Self, XaiSttClientError> {
+        let endpoint = xai_stt::endpoint_for_model(source, model)
+            .map_err(|_| XaiSttClientError::UnsupportedLanguage)?;
         let api_key = api_key.trim();
         if api_key.is_empty() || HeaderValue::from_str(&format!("Bearer {api_key}")).is_err() {
             return Err(XaiSttClientError::MissingAPIKey);

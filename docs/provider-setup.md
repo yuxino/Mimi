@@ -90,7 +90,7 @@ Links: [Google AI Studio API Keys](https://aistudio.google.com/api-keys) · [Off
 2. Create a key for that project in API Keys and confirm access to the model for the mode you want to use.
 3. Add **Google Gemini** in Mimi and choose **Simultaneous translation** or **ASR + MT**. Enter the **API Key** and save. For ASR + MT, [configure text translation](#text-translation) separately.
 
-Simultaneous translation uses `gemini-3.5-live-translate-preview`; ASR + MT uses `gemini-3.5-transcribe-live` for recognition, then the text service you choose. Use a Gemini Developer API key, not a Gemini website login or Vertex AI credentials. Model access, quotas, and network availability depend on your project.
+Simultaneous translation defaults to `gemini-4-live-translate`; ASR + MT defaults to `gemini-3.5-transcribe-live` for recognition, then the text service you choose. Both modes accept an optional same-protocol model ID override (leave blank for the built-in default). Use a Gemini Developer API key, not a Gemini website login or Vertex AI credentials. Model access, quotas, and network availability depend on your project.
 
 Billing: check usage and the billing tier of the associated project in AI Studio, along with [Gemini API pricing](https://ai.google.dev/gemini-api/docs/pricing). Do not assume that another Gemini model's free allowance applies to Live translation.
 
@@ -392,23 +392,23 @@ If the problem continues, report it in [Issues](https://github.com/yuxino/mimi/i
 
 ## Current models and request paths
 
-This table describes the desktop app's default and optional request paths. Model IDs help you check access and understand usage. Built-in recognition selects its model automatically; Azure deployment names and independent text models use their corresponding fields. Providers can update models under the same ID, and an ID alone does not guarantee recognition quality or support for a particular language.
+This table describes the desktop app's default and optional request paths. Model IDs help you check access and understand usage. Built-in cloud speech services select their default model automatically and allow an optional same-protocol model ID override where supported (leave blank to use the default); Azure deployment names and independent text models use their corresponding fields. Providers can update models under the same ID, and an ID alone does not guarantee recognition quality or support for a particular language.
 
 | Desktop service | Models or APIs used for recognition / original text and translation | How to select them in Mimi |
 | --- | --- | --- |
-| Alibaba Cloud — ASR + MT | Recognition: `qwen-audio-3.0-asr-flash-streaming`; default text translation: `qwen-mt-lite` | Fixed built-in models; the text translation service can be changed independently |
-| Alibaba Cloud — LiveTranslate | `qwen3.8-livetranslate-flash-realtime`; original and translated text come from one realtime session | Select **Simultaneous translation** under **Recognition and translation**; [setup](#alibaba-livetranslate) |
-| Google Gemini — simultaneous translation | `gemini-3.5-live-translate-preview`; original and translated text come from the same Live session | Select Simultaneous translation; built-in model |
-| Google Gemini — ASR + MT | Recognition: `gemini-3.5-transcribe-live`; text translation is configured separately | Select ASR + MT, then choose a text translator |
+| Alibaba Cloud — ASR + MT | Recognition: `qwen-audio-3.0-asr-flash-streaming`; default text translation: `qwen-mt-lite` | Built-in defaults with optional speech and Qwen-MT model overrides; the text translation service can be changed independently |
+| Alibaba Cloud — LiveTranslate | `qwen3.8-livetranslate-flash-realtime`; original and translated text come from one realtime session | Select **Simultaneous translation** under **Recognition and translation** (optional model override); [setup](#alibaba-livetranslate) |
+| Google Gemini — simultaneous translation | `gemini-4-live-translate`; original and translated text come from the same Live session | Select Simultaneous translation; built-in default with optional model override |
+| Google Gemini — ASR + MT | Recognition: `gemini-3.5-transcribe-live`; text translation is configured separately | Select ASR + MT (optional recognition model override), then choose a text translator |
 | Volcano Engine | Doubao Simultaneous Interpretation 2.0, resource ID `volc.service_type.10053`; `/api/v4/ast/v2/translate` | Built-in service endpoint; the request does not specify a public model ID |
-| Tencent Cloud | ASR realtime speech translation; translation model: `hunyuan-translation-lite` | Fixed built-in configuration; the service provides recognition without a separate ASR model ID in the request |
+| Tencent Cloud | ASR realtime speech translation; default translation model: `hunyuan-translation-lite` | Built-in default with optional translation model override; the service provides recognition without a separate ASR model ID in the request |
 | Baidu Translate | Realtime speech translation at `/ws/realtime_speech_trans` | Built-in service endpoint; the request does not specify a public model ID |
-| OpenAI — simultaneous translation | Translation: `gpt-realtime-translate`; original transcription: `gpt-realtime-whisper` | Select Simultaneous translation; built-in models |
-| OpenAI — ASR + MT | Recognition: `gpt-live-transcribe`; text translation is configured separately | Select ASR + MT, then choose a text translator |
+| OpenAI — simultaneous translation | Translation: `gpt-realtime-translate`; original transcription: `gpt-realtime-whisper` | Select Simultaneous translation; built-in defaults with optional translation and source-transcription overrides |
+| OpenAI — ASR + MT | Recognition: `gpt-live-transcribe`; text translation is configured separately | Select ASR + MT (optional recognition model override), then choose a text translator |
 | Azure OpenAI — simultaneous translation | Translation: your deployment of `gpt-realtime-translate`; original text: your compatible realtime transcription deployment | Enter both actual deployment names |
 | Azure OpenAI — ASR + MT | Recognition: your realtime transcription deployment; text translation is configured separately | Enter the resource endpoint, transcription deployment and key, then choose a text translator |
-| xAI ASR | Recognition: `grok-voice-transcribe-2.0`; text translation is configured separately | Select ASR, then choose a text service and save each stage’s key |
-| xAI Grok Voice | `grok-voice-latest`; recognition and translation share one Voice session | Existing Voice configurations retain this mode |
+| xAI ASR | Recognition: `grok-voice-transcribe-2.0`; text translation is configured separately | Select ASR (optional recognition model override), then choose a text service and save each stage’s key |
+| xAI Grok Voice | `grok-voice-latest`; recognition and translation share one Voice session | Existing Voice configurations retain this mode (optional model override) |
 | Apple Speech | macOS `SpeechTranscriber` with downloaded language packs; text translation is configured separately | Select a local language pack; there is no cloud model ID |
 | Custom DashScope / OpenAI Realtime recognition | Recognition uses the model ID you enter; text translation is configured separately | Enter the endpoint, model, and recognition key yourself |
 

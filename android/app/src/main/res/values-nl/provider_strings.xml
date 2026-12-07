@@ -50,4 +50,11 @@
     <string name="provider_group_more_cloud">Meer clouddiensten</string>
     <string name="provider_group_more_cloud_help">Deze diensten maken verbinding met regionale eindpunten op het Chinese vasteland en vereisen meestal een lokaal account met identiteitsverificatie.</string>
     <string name="translation_setup_lmstudio_help">Download en laad een model in LM Studio, start de server op de Developer-pagina en kopieer de model-ID hierheen. Standaard is geen API-sleutel nodig. Als serverauthenticatie is ingeschakeld, vul dan het token van die server in.</string>
+    <string name="speech_translation_model_label">Spraakvertaalmodel</string>
+    <string name="speech_recognition_model_label">Spraakherkenningsmodel</string>
+    <string name="speech_model_placeholder_prefix">Standaard: </string>
+    <string name="speech_model_override_help">Laat leeg om het ingebouwde standaardmodel te gebruiken. Voer een model-ID in die hetzelfde protocol ondersteunt (zonder voorvoegsels zoals models/) om nieuwere modellen zonder app-update te gebruiken; talen en sessies volgen het ingebouwde protocol.</string>
+    <string name="speech_model_override_invalid">Gebruik alleen letters, cijfers, \'.\', \'_\' of \'-\' (max. 128 tekens, zonder voorvoegsels).</string>
+    <string name="speech_source_transcription_model_label">Brontranscriptiemodel</string>
+    <string name="qwen_mt_model_override_label">Aangepaste Qwen-MT-model-ID</string>
 </resources>

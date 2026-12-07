@@ -2,6 +2,7 @@ package app.yuxino.mimi.android.services.profiles
 
 import app.yuxino.mimi.android.provider.ServiceConfiguration
 import app.yuxino.mimi.android.provider.ServiceProvider
+import app.yuxino.mimi.android.provider.SpeechModelOverrides
 import app.yuxino.mimi.android.provider.TextTranslationProvider
 import app.yuxino.mimi.android.provider.TranslationConfiguration
 import org.junit.Assert.*
@@ -378,6 +379,36 @@ class ServiceProfileRepositoryTest {
         assertNull(repository.create(importedId, "Replacement", contents("replacement")))
         assertEquals("imported", repository.contents(importedId).speech.value("apiKey"))
         assertEquals(original, repository.activeId()); assertEquals(2, repository.profiles().size)
+    }
+
+    @Test fun speechModelOverridesRoundtripWithoutTouchingSecrets() {
+        val disk = MemoryDisk(); val repository = ServiceProfileRepository(disk)
+        val overrides = SpeechModelOverrides(
+            translation = "gpt-realtime-translate-2",
+            recognition = "gpt-live-transcribe-2",
+            sourceTranscription = "gpt-realtime-whisper-2",
+        )
+        val speech = ServiceConfiguration(
+            ServiceProvider.OPENAI,
+            mapOf("apiKey" to "synthetic-openai-key"),
+            speechTranslationMode = "simultaneous",
+            speechModelOverrides = overrides,
+        )
+        val id = repository.save(null, "OpenAI Custom", ProfileContents(speech))!!
+        val reloaded = ServiceProfileRepository(disk).contents(id)
+        assertEquals(overrides, reloaded.speech.speechModelOverrides)
+        assertEquals("synthetic-openai-key", reloaded.speech.value("apiKey"))
+        assertFalse(disk.catalog!!.contains("synthetic-openai-key"))
+        val alibabaId = repository.save(
+            null,
+            "Alibaba Custom",
+            ProfileContents(
+                ServiceConfiguration(ServiceProvider.DASHSCOPE, mapOf("apiKey" to "synthetic-alibaba-key")),
+                qwenMtModel = "flash",
+                qwenMtModelOverride = "qwen-mt-turbo",
+            ),
+        )!!
+        assertEquals("qwen-mt-turbo", ServiceProfileRepository(disk).contents(alibabaId).qwenMtModelOverride)
     }
 
 }

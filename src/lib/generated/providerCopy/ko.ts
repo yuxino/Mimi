@@ -47,5 +47,12 @@ export const PROVIDER_COPY = {
   "providerGroupMoreCloud": "기타 클라우드 서비스",
   "providerGroupMoreCloudHelp": "이 서비스들은 중국 본토 리전 엔드포인트를 사용하며 일반적으로 중국 본토 계정과 실명 인증이 필요합니다.",
   "providerGroupCustom": "사용자 지정 음성 인식",
-  "compatibleSetupLMStudioHelp": "LM Studio에서 모델을 다운로드하고 로드한 뒤 Developer 페이지에서 서버를 시작하고 모델 식별자를 여기에 복사하세요. 기본적으로 API 키는 필요 없습니다. 서버 인증을 켰다면 해당 서버의 토큰을 입력하세요."
+  "compatibleSetupLMStudioHelp": "LM Studio에서 모델을 다운로드하고 로드한 뒤 Developer 페이지에서 서버를 시작하고 모델 식별자를 여기에 복사하세요. 기본적으로 API 키는 필요 없습니다. 서버 인증을 켰다면 해당 서버의 토큰을 입력하세요.",
+  "speechTranslationModelLabel": "음성 번역 모델",
+  "speechRecognitionModelLabel": "음성 인식 모델",
+  "speechModelPlaceholderPrefix": "기본값: ",
+  "speechModelOverrideHelp": "비워 두면 내장 기본 모델을 사용합니다. 동일한 프로토콜과 호환되는 모델 ID(models/ 접두사 제외)를 입력하면 앱 업데이트 없이 새 모델을 사용할 수 있습니다. 언어 목록과 세션 동작은 내장 프로토콜을 따릅니다.",
+  "speechModelOverrideInvalid": "영문자, 숫자, '.', '_', '-'만 입력할 수 있습니다(최대 128자, models/ 접두사 제외).",
+  "speechSourceTranscriptionModelLabel": "원문 전사 모델",
+  "qwenMtModelOverrideLabel": "사용자 지정 Qwen-MT 모델 ID"
 } as const;

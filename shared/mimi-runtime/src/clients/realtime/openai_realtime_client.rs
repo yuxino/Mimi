@@ -155,6 +155,7 @@ pub struct OpenAIRealtimeClient {
     network: crate::clients::transport::provider_network::ProviderNetwork,
     inner: Arc<Inner>,
     endpoint: url::Url,
+    source_transcription_model: String,
     api_key: String,
     target_language: TargetLanguage,
     events: ProviderEventSender,
@@ -200,14 +201,67 @@ impl OpenAIRealtimeClient {
         target_language: TargetLanguage,
         events: ProviderEventSender,
     ) -> Result<Self, OpenAIRealtimeClientError> {
-        let endpoint = OpenAIRealtimeEndpoint::url()
-            .map_err(|_| OpenAIRealtimeClientError::TransportFailure)?;
-        Self::with_endpoint(api_key, target_language, events, endpoint)
+        Self::new_with_model(
+            api_key,
+            target_language,
+            OpenAIRealtimeEndpoint::MODEL,
+            events,
+        )
     }
 
+    pub fn new_with_model(
+        api_key: &str,
+        target_language: TargetLanguage,
+        model: &str,
+        events: ProviderEventSender,
+    ) -> Result<Self, OpenAIRealtimeClientError> {
+        Self::new_with_models(
+            api_key,
+            target_language,
+            model,
+            OpenAIRealtimeEndpoint::SOURCE_TRANSCRIPTION_MODEL,
+            events,
+        )
+    }
+
+    pub fn new_with_models(
+        api_key: &str,
+        target_language: TargetLanguage,
+        model: &str,
+        source_transcription_model: &str,
+        events: ProviderEventSender,
+    ) -> Result<Self, OpenAIRealtimeClientError> {
+        let endpoint = OpenAIRealtimeEndpoint::url_for_model(model)
+            .map_err(|_| OpenAIRealtimeClientError::TransportFailure)?;
+        Self::with_endpoint_and_source_model(
+            api_key,
+            target_language,
+            source_transcription_model,
+            events,
+            endpoint,
+        )
+    }
+
+    #[cfg(test)]
     pub(in crate::clients) fn with_endpoint(
         api_key: &str,
         target_language: TargetLanguage,
+        events: ProviderEventSender,
+        endpoint: url::Url,
+    ) -> Result<Self, OpenAIRealtimeClientError> {
+        Self::with_endpoint_and_source_model(
+            api_key,
+            target_language,
+            OpenAIRealtimeEndpoint::SOURCE_TRANSCRIPTION_MODEL,
+            events,
+            endpoint,
+        )
+    }
+
+    fn with_endpoint_and_source_model(
+        api_key: &str,
+        target_language: TargetLanguage,
+        source_transcription_model: &str,
         events: ProviderEventSender,
         endpoint: url::Url,
     ) -> Result<Self, OpenAIRealtimeClientError> {
@@ -217,6 +271,12 @@ impl OpenAIRealtimeClient {
         }
         if !target_language.translates_audio() {
             return Err(OpenAIRealtimeClientError::InvalidTargetLanguage);
+        }
+        let source_transcription_model = source_transcription_model.trim();
+        if !crate::core::services::provider::speech_model_override_is_valid(
+            source_transcription_model,
+        ) {
+            return Err(OpenAIRealtimeClientError::TransportFailure);
         }
         Ok(Self {
             network: crate::clients::transport::provider_network::ProviderNetwork::default(),
@@ -236,6 +296,7 @@ impl OpenAIRealtimeClient {
                 generation: AtomicU64::new(0),
             }),
             endpoint,
+            source_transcription_model: source_transcription_model.to_owned(),
             api_key: api_key.to_string(),
             target_language,
             events,
@@ -296,8 +357,9 @@ impl OpenAIRealtimeClient {
         }));
         *self.inner.receive_task.lock().await = Some(task);
 
-        let update = OpenAIRealtimeRequestEncoder::session_update(
+        let update = OpenAIRealtimeRequestEncoder::session_update_for_model(
             self.target_language,
+            &self.source_transcription_model,
             Some(&setup_event_id),
         )
         .map_err(|_| OpenAIRealtimeClientError::InvalidTargetLanguage)?;

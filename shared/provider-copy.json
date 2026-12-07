@@ -1556,6 +1556,202 @@
         "nl": "Download en laad een model in LM Studio, start de server op de Developer-pagina en kopieer de model-ID hierheen. Standaard is geen API-sleutel nodig. Als serverauthenticatie is ingeschakeld, vul dan het token van die server in.",
         "uk": "Завантажте модель у LM Studio, запустіть сервер на сторінці Developer і скопіюйте сюди ідентифікатор моделі. За замовчуванням API-ключ не потрібен. Якщо на сервері ввімкнено автентифікацію, введіть його токен."
       }
+    },
+    "speechTranslationModelLabel": {
+      "scope": [
+        "desktop",
+        "android"
+      ],
+      "androidResource": "speech_translation_model_label",
+      "desktopSetting": null,
+      "translations": {
+        "zh": "语音翻译模型",
+        "zh-TW": "語音翻譯模型",
+        "en": "Speech translation model",
+        "ja": "音声翻訳モデル",
+        "de": "Sprachübersetzungsmodell",
+        "ko": "음성 번역 모델",
+        "fr": "Modèle de traduction vocale",
+        "th": "โมเดลแปลเสียงพูด",
+        "ru": "Модель перевода речи",
+        "es": "Modelo de traducción de voz",
+        "pt-BR": "Modelo de tradução de voz",
+        "it": "Modello di traduzione vocale",
+        "vi": "Mô hình dịch giọng nói",
+        "id": "Model terjemahan suara",
+        "tr": "Konuşma çeviri modeli",
+        "pl": "Model tłumaczenia mowy",
+        "nl": "Spraakvertaalmodel",
+        "uk": "Модель перекладу мовлення"
+      }
+    },
+    "speechRecognitionModelLabel": {
+      "scope": [
+        "desktop",
+        "android"
+      ],
+      "androidResource": "speech_recognition_model_label",
+      "desktopSetting": null,
+      "translations": {
+        "zh": "语音识别模型",
+        "zh-TW": "語音辨識模型",
+        "en": "Speech recognition model",
+        "ja": "音声認識モデル",
+        "de": "Spracherkennungsmodell",
+        "ko": "음성 인식 모델",
+        "fr": "Modèle de reconnaissance vocale",
+        "th": "โมเดลรู้จำเสียงพูด",
+        "ru": "Модель распознавания речи",
+        "es": "Modelo de reconocimiento de voz",
+        "pt-BR": "Modelo de reconhecimento de voz",
+        "it": "Modello di riconoscimento vocale",
+        "vi": "Mô hình nhận diện giọng nói",
+        "id": "Model pengenalan suara",
+        "tr": "Konuşma tanıma modeli",
+        "pl": "Model rozpoznawania mowy",
+        "nl": "Spraakherkenningsmodel",
+        "uk": "Модель розпізнавання мовлення"
+      }
+    },
+    "speechModelPlaceholderPrefix": {
+      "scope": [
+        "desktop",
+        "android"
+      ],
+      "androidResource": "speech_model_placeholder_prefix",
+      "desktopSetting": null,
+      "translations": {
+        "zh": "默认：",
+        "zh-TW": "預設：",
+        "en": "Default: ",
+        "ja": "既定: ",
+        "de": "Standard: ",
+        "ko": "기본값: ",
+        "fr": "Par défaut : ",
+        "th": "ค่าเริ่มต้น: ",
+        "ru": "По умолчанию: ",
+        "es": "Predeterminado: ",
+        "pt-BR": "Padrão: ",
+        "it": "Predefinito: ",
+        "vi": "Mặc định: ",
+        "id": "Bawaan: ",
+        "tr": "Varsayılan: ",
+        "pl": "Domyślny: ",
+        "nl": "Standaard: ",
+        "uk": "За замовчуванням: "
+      }
+    },
+    "speechModelOverrideHelp": {
+      "scope": [
+        "desktop",
+        "android"
+      ],
+      "androidResource": "speech_model_override_help",
+      "desktopSetting": null,
+      "translations": {
+        "zh": "留空使用内置默认模型。可填写兼容同一协议的模型 ID（不含 models/ 等前缀），以便在不等待更新时切换新模型；语言目录和会话协议仍按内置规则处理。",
+        "zh-TW": "留空使用內建預設模型。可填寫相容同一協定的模型 ID（不含 models/ 等前綴），不必等待更新即可切換新模型；語言目錄與工作階段協定仍按內建規則處理。",
+        "en": "Leave blank to use the built-in default model. Enter a model ID that uses the same protocol (without prefixes such as models/) to try newer releases without waiting for an app update; language catalogs and session handling follow the built-in protocol.",
+        "ja": "空欄のままにすると内蔵の既定モデルを使用します。同一プロトコル互換のモデル ID（models/ などの接頭辞なし）を入力すると、アプリ更新を待たずに新しいモデルを試せます。対応言語とセッション制御は内蔵プロトコルに従います。",
+        "de": "Leer lassen, um das integrierte Standardmodell zu verwenden. Eine protokollkompatible Modell-ID (ohne Präfixe wie models/) ermöglicht neue Modelle ohne App-Update; Sprachkatalog und Sitzungsablauf folgen dem integrierten Protokoll.",
+        "ko": "비워 두면 내장 기본 모델을 사용합니다. 동일한 프로토콜과 호환되는 모델 ID(models/ 접두사 제외)를 입력하면 앱 업데이트 없이 새 모델을 사용할 수 있습니다. 언어 목록과 세션 동작은 내장 프로토콜을 따릅니다.",
+        "fr": "Laissez vide pour utiliser le modèle intégré par défaut. Saisissez un identifiant compatible avec le même protocole (sans préfixe comme models/) pour essayer de nouveaux modèles sans attendre une mise à jour ; les langues et la session suivent le protocole intégré.",
+        "th": "เว้นว่างไว้เพื่อใช้โมเดลเริ่มต้นในตัว สามารถกรอกรหัสโมเดลที่ใช้โปรโตคอลเดียวกัน (ไม่ใส่คำนำหน้า เช่น models/) เพื่อใช้งานรุ่นใหม่โดยไม่ต้องรออัปเดตแอป รายการภาษาและเซสชันยังคงใช้ตามโปรโตคอลในตัว",
+        "ru": "Оставьте пустым для встроенной модели по умолчанию. Укажите ID модели с тем же протоколом (без префикса вроде models/), чтобы использовать новые версии без обновления приложения; список языков и сессия следуют встроенному протоколу.",
+        "es": "Déjalo vacío para usar el modelo predeterminado integrado. Introduce un ID de modelo compatible con el mismo protocolo (sin prefijos como models/) para probar nuevas versiones sin esperar una actualización; los idiomas y la sesión siguen el protocolo integrado.",
+        "pt-BR": "Deixe em branco para usar o modelo padrão integrado. Informe um ID de modelo compatível com o mesmo protocolo (sem prefixos como models/) para testar novas versões sem aguardar atualização; idiomas e sessão seguem o protocolo integrado.",
+        "it": "Lascia vuoto per usare il modello predefinito integrato. Inserisci un ID modello compatibile con lo stesso protocollo (senza prefissi come models/) per provare nuove versioni senza attendere un aggiornamento; lingue e sessione seguono il protocollo integrato.",
+        "vi": "Để trống để dùng mô hình mặc định tích hợp. Nhập ID mô hình dùng cùng giao thức (không gồm tiền tố như models/) để dùng bản mới mà không cần chờ cập nhật; danh sách ngôn ngữ và phiên vẫn theo giao thức tích hợp.",
+        "id": "Kosongkan untuk memakai model bawaan. Masukkan ID model yang kompatibel dengan protokol yang sama (tanpa awalan seperti models/) untuk mencoba versi baru tanpa menunggu pembaruan aplikasi; daftar bahasa dan sesi mengikuti protokol bawaan.",
+        "tr": "Yerleşik varsayılan modeli kullanmak için boş bırakın. Uygulama güncellemesi beklemeden yeni sürümleri denemek için aynı protokolle uyumlu bir model kimliği (models/ gibi önekler olmadan) girin; dil listesi ve oturum davranışı yerleşik protokole uyar.",
+        "pl": "Pozostaw puste, aby użyć wbudowanego modelu domyślnego. Wpisz identyfikator modelu zgodny z tym samym protokołem (bez prefiksów jak models/), aby wypróbować nowsze wersje bez czekania na aktualizację; języki i sesja działają według wbudowanego protokołu.",
+        "nl": "Laat leeg om het ingebouwde standaardmodel te gebruiken. Voer een model-ID in die hetzelfde protocol ondersteunt (zonder voorvoegsels zoals models/) om nieuwere modellen zonder app-update te gebruiken; talen en sessies volgen het ingebouwde protocol.",
+        "uk": "Залиште порожнім для вбудованої моделі за замовчуванням. Введіть ID моделі з тим самим протоколом (без префіксів на кшталт models/), щоб використовувати нові версії без оновлення застосунку; мови й сесія працюють за вбудованим протоколом."
+      }
+    },
+    "speechModelOverrideInvalid": {
+      "scope": [
+        "desktop",
+        "android"
+      ],
+      "androidResource": "speech_model_override_invalid",
+      "desktopSetting": null,
+      "translations": {
+        "zh": "模型 ID 仅支持字母、数字、点、下划线和连字符（最多 128 字符，不含 models/ 前缀）。",
+        "zh-TW": "模型 ID 僅支援字母、數字、點、底線與連字號（最多 128 字元，不含 models/ 前綴）。",
+        "en": "Use letters, digits, '.', '_' or '-' only (up to 128 characters, without prefixes like models/).",
+        "ja": "モデル ID には英数字、ピリオド、アンダースコア、ハイフンのみ使用できます（最大 128 文字、接頭辞なし）。",
+        "de": "Nur Buchstaben, Ziffern, '.', '_' oder '-' verwenden (max. 128 Zeichen, ohne Präfixe wie models/).",
+        "ko": "영문자, 숫자, '.', '_', '-'만 입력할 수 있습니다(최대 128자, models/ 접두사 제외).",
+        "fr": "Utilisez uniquement des lettres, chiffres, '.', '_' ou '-' (128 caractères max., sans préfixe).",
+        "th": "ใช้ได้เฉพาะตัวอักษร ตัวเลข '.', '_' หรือ '-' (ไม่เกิน 128 ตัวอักษร และไม่มีคำนำหน้า)",
+        "ru": "Допустимы только латинские буквы, цифры, '.', '_' и '-' (до 128 символов, без префиксов).",
+        "es": "Usa solo letras, dígitos, '.', '_' o '-' (máx. 128 caracteres, sin prefijos como models/).",
+        "pt-BR": "Use apenas letras, dígitos, '.', '_' ou '-' (até 128 caracteres, sem prefixos como models/).",
+        "it": "Usa solo lettere, cifre, '.', '_' o '-' (massimo 128 caratteri, senza prefissi).",
+        "vi": "Chỉ dùng chữ cái, chữ số, '.', '_' hoặc '-' (tối đa 128 ký tự, không có tiền tố).",
+        "id": "Hanya gunakan huruf, angka, '.', '_', atau '-' (maks. 128 karakter, tanpa awalan).",
+        "tr": "Yalnızca harf, rakam, '.', '_' veya '-' kullanın (en fazla 128 karakter, öneksiz).",
+        "pl": "Użyj wyłącznie liter, cyfr, '.', '_' lub '-' (maks. 128 znaków, bez prefiksów).",
+        "nl": "Gebruik alleen letters, cijfers, '.', '_' of '-' (max. 128 tekens, zonder voorvoegsels).",
+        "uk": "Дозволені лише латинські літери, цифри, '.', '_' або '-' (до 128 символів, без префіксів)."
+      }
+    },
+    "speechSourceTranscriptionModelLabel": {
+      "scope": [
+        "desktop",
+        "android"
+      ],
+      "androidResource": "speech_source_transcription_model_label",
+      "desktopSetting": null,
+      "translations": {
+        "zh": "原文转写模型",
+        "zh-TW": "原文轉寫模型",
+        "en": "Source transcription model",
+        "ja": "原文文字起こしモデル",
+        "de": "Quell-Transkriptionsmodell",
+        "ko": "원문 전사 모델",
+        "fr": "Modèle de transcription source",
+        "th": "โมเดลถอดเสียงต้นฉบับ",
+        "ru": "Модель транскрипции оригинала",
+        "es": "Modelo de transcripción original",
+        "pt-BR": "Modelo de transcrição original",
+        "it": "Modello di trascrizione originale",
+        "vi": "Mô hình chép lời gốc",
+        "id": "Model transkripsi sumber",
+        "tr": "Kaynak döküm modeli",
+        "pl": "Model transkrypcji źródłowej",
+        "nl": "Brontranscriptiemodel",
+        "uk": "Модель транскрипції оригіналу"
+      }
+    },
+    "qwenMtModelOverrideLabel": {
+      "scope": [
+        "desktop",
+        "android"
+      ],
+      "androidResource": "qwen_mt_model_override_label",
+      "desktopSetting": null,
+      "translations": {
+        "zh": "自定义 Qwen-MT 模型 ID",
+        "zh-TW": "自訂 Qwen-MT 模型 ID",
+        "en": "Custom Qwen-MT model ID",
+        "ja": "カスタム Qwen-MT モデル ID",
+        "de": "Benutzerdefinierte Qwen-MT-Modell-ID",
+        "ko": "사용자 지정 Qwen-MT 모델 ID",
+        "fr": "ID de modèle Qwen-MT personnalisé",
+        "th": "รหัสโมเดล Qwen-MT แบบกำหนดเอง",
+        "ru": "Пользовательский ID модели Qwen-MT",
+        "es": "ID de modelo Qwen-MT personalizado",
+        "pt-BR": "ID personalizado do modelo Qwen-MT",
+        "it": "ID modello Qwen-MT personalizzato",
+        "vi": "ID mô hình Qwen-MT tùy chỉnh",
+        "id": "ID model Qwen-MT kustom",
+        "tr": "Özel Qwen-MT model kimliği",
+        "pl": "Własny ID modelu Qwen-MT",
+        "nl": "Aangepaste Qwen-MT-model-ID",
+        "uk": "Власний ID моделі Qwen-MT"
+      }
     }
   },
   "compatiblePresets": [

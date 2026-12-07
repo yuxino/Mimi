@@ -33,7 +33,7 @@ pub(super) async fn prepare_replacement(
             .await
             .map_err(connection_error)?;
     let (mut sink, mut stream) = socket.split();
-    let setup = GeminiLiveRequestEncoder::setup(client.target_language)
+    let setup = GeminiLiveRequestEncoder::setup_for_model(client.target_language, &client.model)
         .map_err(|_| GeminiLiveClientError::InvalidTargetLanguage)?;
     sink.send(Message::Text(setup.to_string().into()))
         .await

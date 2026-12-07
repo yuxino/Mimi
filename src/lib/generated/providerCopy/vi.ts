@@ -47,5 +47,12 @@ export const PROVIDER_COPY = {
   "providerGroupMoreCloud": "Thêm dịch vụ đám mây",
   "providerGroupMoreCloudHelp": "Các dịch vụ này kết nối đến điểm cuối khu vực Trung Quốc đại lục và thường yêu cầu tài khoản Trung Quốc đại lục đã xác minh danh tính thật.",
   "providerGroupCustom": "Nhận dạng tùy chỉnh",
-  "compatibleSetupLMStudioHelp": "Tải xuống và nạp mô hình trong LM Studio, khởi động máy chủ trên trang Developer rồi sao chép mã định danh mô hình vào đây. Mặc định không cần khóa API. Nếu bật xác thực máy chủ, hãy nhập token của máy chủ đó."
+  "compatibleSetupLMStudioHelp": "Tải xuống và nạp mô hình trong LM Studio, khởi động máy chủ trên trang Developer rồi sao chép mã định danh mô hình vào đây. Mặc định không cần khóa API. Nếu bật xác thực máy chủ, hãy nhập token của máy chủ đó.",
+  "speechTranslationModelLabel": "Mô hình dịch giọng nói",
+  "speechRecognitionModelLabel": "Mô hình nhận diện giọng nói",
+  "speechModelPlaceholderPrefix": "Mặc định: ",
+  "speechModelOverrideHelp": "Để trống để dùng mô hình mặc định tích hợp. Nhập ID mô hình dùng cùng giao thức (không gồm tiền tố như models/) để dùng bản mới mà không cần chờ cập nhật; danh sách ngôn ngữ và phiên vẫn theo giao thức tích hợp.",
+  "speechModelOverrideInvalid": "Chỉ dùng chữ cái, chữ số, '.', '_' hoặc '-' (tối đa 128 ký tự, không có tiền tố).",
+  "speechSourceTranscriptionModelLabel": "Mô hình chép lời gốc",
+  "qwenMtModelOverrideLabel": "ID mô hình Qwen-MT tùy chỉnh"
 } as const;

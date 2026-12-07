@@ -304,3 +304,117 @@ fn alibaba_selected_qwen_model_controls_capabilities_and_normalization() {
         Err("invalid_configuration")
     );
 }
+
+#[test]
+fn speech_model_overrides_flow_through_jni_endpoints_and_fail_closed() {
+    let base = |overrides: Option<Value>| {
+        let mut config = json!({
+            "provider": "googleGeminiLive",
+            "qwenMtModel": "lite",
+            "speechTranslationMode": "simultaneous",
+            "credentials": {"kind": "apiKey", "apiKey": "synthetic-key"},
+            "textCredentials": null,
+            "sourceLanguage": "auto",
+            "targetLanguage": "zh",
+            "translationMode": "turbo",
+            "networkProxy": {"mode": "system", "url": null},
+            "textNetworkProxy": {"mode": "system", "url": null}
+        });
+        if let Some(overrides) = overrides {
+            config["speechModelOverrides"] = overrides;
+        }
+        json!({"operation": "endpoints", "configuration": config})
+    };
+
+    let default_response: Value =
+        serde_json::from_str(&exchange(&base(None).to_string()).unwrap()).unwrap();
+    assert_eq!(
+        default_response["modelNames"],
+        json!(["gemini-4-live-translate"])
+    );
+
+    let custom_response: Value = serde_json::from_str(
+        &exchange(
+            &base(Some(json!({
+                "translation": "gemini-3.5-live-translate-preview",
+                "recognition": "gemini-4-transcribe-live"
+            })))
+            .to_string(),
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    assert_eq!(
+        custom_response["modelNames"],
+        json!(["gemini-3.5-live-translate-preview"])
+    );
+
+    assert_eq!(
+        exchange(
+            &base(Some(json!({
+                "translation": "models/gemini-4-live-translate"
+            })))
+            .to_string()
+        ),
+        Err("invalid_configuration")
+    );
+
+    // OpenAI sourceTranscription and Alibaba qwenMtModelOverride round-trip through JNI endpoints.
+    let openai_source: Value = serde_json::from_str(
+        &exchange(
+            &json!({
+                "operation": "endpoints",
+                "configuration": {
+                    "provider": "openAIRealtime",
+                    "qwenMtModel": "lite",
+                    "speechTranslationMode": "simultaneous",
+                    "speechModelOverrides": {
+                        "translation": "gpt-realtime-translate-2",
+                        "sourceTranscription": "gpt-realtime-whisper-2"
+                    },
+                    "credentials": {"kind": "apiKey", "apiKey": "synthetic-key"},
+                    "textCredentials": null,
+                    "sourceLanguage": "auto",
+                    "targetLanguage": "zh",
+                    "translationMode": "turbo",
+                    "networkProxy": {"mode": "direct", "url": null},
+                    "textNetworkProxy": {"mode": "direct", "url": null}
+                }
+            })
+            .to_string(),
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    assert_eq!(
+        openai_source["modelNames"],
+        json!(["gpt-realtime-translate-2", "gpt-realtime-whisper-2"])
+    );
+
+    let alibaba_qwen: Value = serde_json::from_str(
+        &exchange(
+            &json!({
+                "operation": "endpoints",
+                "configuration": {
+                    "provider": "alibabaCloud",
+                    "qwenMtModel": "flash",
+                    "qwenMtModelOverride": "qwen-mt-turbo",
+                    "credentials": {"kind": "apiKey", "apiKey": "synthetic-key"},
+                    "textCredentials": null,
+                    "sourceLanguage": "auto",
+                    "targetLanguage": "zh",
+                    "translationMode": "turbo",
+                    "networkProxy": {"mode": "direct", "url": null},
+                    "textNetworkProxy": {"mode": "direct", "url": null}
+                }
+            })
+            .to_string(),
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    assert_eq!(
+        alibaba_qwen["modelNames"],
+        json!(["qwen-audio-3.0-asr-flash-streaming", "qwen-mt-turbo"])
+    );
+}

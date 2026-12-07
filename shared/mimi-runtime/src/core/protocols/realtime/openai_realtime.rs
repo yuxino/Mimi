@@ -47,11 +47,18 @@ impl OpenAIRealtimeEndpoint {
         / 1_000;
 
     pub fn url() -> Result<url::Url, OpenAIRealtimeProtocolError> {
-        url::Url::parse(&format!(
-            "wss://api.openai.com/v1/realtime/translations?model={}",
-            Self::MODEL
-        ))
-        .map_err(|_| OpenAIRealtimeProtocolError::InvalidEndpoint)
+        Self::url_for_model(Self::MODEL)
+    }
+
+    pub fn url_for_model(model: &str) -> Result<url::Url, OpenAIRealtimeProtocolError> {
+        let model = model.trim();
+        if !crate::core::services::provider::speech_model_override_is_valid(model) {
+            return Err(OpenAIRealtimeProtocolError::InvalidEndpoint);
+        }
+        let mut endpoint = url::Url::parse("wss://api.openai.com/v1/realtime/translations")
+            .map_err(|_| OpenAIRealtimeProtocolError::InvalidEndpoint)?;
+        endpoint.query_pairs_mut().append_pair("model", model);
+        Ok(endpoint)
     }
 }
 
@@ -62,8 +69,26 @@ impl OpenAIRealtimeRequestEncoder {
         target_language: TargetLanguage,
         event_id: Option<&str>,
     ) -> Result<Value, OpenAIRealtimeProtocolError> {
+        Self::session_update_for_model(
+            target_language,
+            OpenAIRealtimeEndpoint::SOURCE_TRANSCRIPTION_MODEL,
+            event_id,
+        )
+    }
+
+    pub fn session_update_for_model(
+        target_language: TargetLanguage,
+        source_transcription_model: &str,
+        event_id: Option<&str>,
+    ) -> Result<Value, OpenAIRealtimeProtocolError> {
         if !TRANSLATION_LANGUAGE_CODES.contains(&target_language.raw_value()) {
             return Err(OpenAIRealtimeProtocolError::InvalidTargetLanguage);
+        }
+        let source_transcription_model = source_transcription_model.trim();
+        if !crate::core::services::provider::speech_model_override_is_valid(
+            source_transcription_model,
+        ) {
+            return Err(OpenAIRealtimeProtocolError::InvalidEndpoint);
         }
         let mut value = json!({
             "type": "session.update",
@@ -71,7 +96,7 @@ impl OpenAIRealtimeRequestEncoder {
                 "audio": {
                     "input": {
                         "transcription": {
-                            "model": OpenAIRealtimeEndpoint::SOURCE_TRANSCRIPTION_MODEL
+                            "model": source_transcription_model
                         }
                     },
                     "output": {

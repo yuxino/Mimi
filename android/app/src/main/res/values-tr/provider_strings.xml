@@ -50,4 +50,11 @@
     <string name="provider_group_more_cloud">Diğer bulut hizmetleri</string>
     <string name="provider_group_more_cloud_help">Bu hizmetler Çin anakarası bölgesel uç noktalarına bağlanır ve genellikle gerçek ad doğrulaması yapılmış bir Çin anakarası hesabı gerektirir.</string>
     <string name="translation_setup_lmstudio_help">LM Studio’da bir model indirip yükleyin, Developer sayfasında sunucuyu başlatın ve model kimliğini buraya kopyalayın. Varsayılan olarak API anahtarı gerekmez. Sunucu kimlik doğrulaması açıksa o sunucunun token bilgisini girin.</string>
+    <string name="speech_translation_model_label">Konuşma çeviri modeli</string>
+    <string name="speech_recognition_model_label">Konuşma tanıma modeli</string>
+    <string name="speech_model_placeholder_prefix">Varsayılan: </string>
+    <string name="speech_model_override_help">Yerleşik varsayılan modeli kullanmak için boş bırakın. Uygulama güncellemesi beklemeden yeni sürümleri denemek için aynı protokolle uyumlu bir model kimliği (models/ gibi önekler olmadan) girin; dil listesi ve oturum davranışı yerleşik protokole uyar.</string>
+    <string name="speech_model_override_invalid">Yalnızca harf, rakam, \'.\', \'_\' veya \'-\' kullanın (en fazla 128 karakter, öneksiz).</string>
+    <string name="speech_source_transcription_model_label">Kaynak döküm modeli</string>
+    <string name="qwen_mt_model_override_label">Özel Qwen-MT model kimliği</string>
 </resources>

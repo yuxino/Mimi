@@ -1172,3 +1172,168 @@ fn translation_names_survive_route_saves_without_changing_saved_secrets() {
         assert_eq!(fake.state.lock().unwrap().values, before);
     }
 }
+
+#[test]
+fn speech_model_overrides_persist_and_flow_into_configurations() {
+    use crate::core::services::provider::{SpeechModelOverrides, SpeechTranslationMode};
+
+    let fake = FakeSecretStore::default();
+    let dir = tempfile::tempdir().unwrap();
+    let store = SettingsStore::load_with_secret(
+        dir.path().to_path_buf(),
+        false,
+        Box::new(fake.clone()),
+        PROFILE_KEYCHAIN_SERVICE,
+    );
+    let profile = store
+        .create_profile(ProviderKind::GoogleGeminiLive, "Gemini")
+        .unwrap();
+    store
+        .save_credentials(&profile.id, &ProviderCredentials::api_key("synthetic-key"))
+        .unwrap();
+
+    let updated = store
+        .update_profile_options_with_speech_mode(
+            &profile.id,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            Some(SpeechModelOverrides {
+                translation: Some("gemini-3.5-live-translate-preview".into()),
+                recognition: Some("gemini-4-transcribe-live".into()),
+                source_transcription: None,
+            }),
+        )
+        .unwrap();
+    assert_eq!(
+        updated.speech_model_overrides.translation.as_deref(),
+        Some("gemini-3.5-live-translate-preview")
+    );
+    assert_eq!(
+        updated.speech_model_overrides.recognition.as_deref(),
+        Some("gemini-4-transcribe-live")
+    );
+
+    let reloaded = SettingsStore::load_with_secret(
+        dir.path().to_path_buf(),
+        false,
+        Box::new(fake),
+        PROFILE_KEYCHAIN_SERVICE,
+    );
+    let persisted = reloaded.profile(&profile.id).unwrap();
+    assert_eq!(
+        persisted.speech_model_overrides,
+        updated.speech_model_overrides
+    );
+    let config = reloaded.configuration_for_profile(&persisted).unwrap();
+    assert_eq!(config.model_names(), ["gemini-3.5-live-translate-preview"]);
+
+    let asr_profile = reloaded
+        .update_profile_options_with_speech_mode(
+            &profile.id,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            Some(SpeechTranslationMode::AsrMt),
+            None,
+        )
+        .unwrap();
+    assert_eq!(
+        asr_profile.speech_model_overrides,
+        updated.speech_model_overrides
+    );
+    assert!(reloaded
+        .update_profile_options_with_speech_mode(
+            &profile.id,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            Some("qwen-mt-turbo"),
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+        )
+        .is_err());
+
+    let alibaba_created = reloaded
+        .create_profile(ProviderKind::AlibabaCloud, "Alibaba")
+        .unwrap();
+    let alibaba = reloaded
+        .update_profile_options_with_speech_mode(
+            &alibaba_created.id,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            Some("qwen-mt-turbo"),
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+        )
+        .unwrap();
+    assert_eq!(
+        alibaba.qwen_mt_model_override.as_deref(),
+        Some("qwen-mt-turbo")
+    );
+    let cleared = reloaded
+        .update_profile_options_with_speech_mode(
+            &alibaba_created.id,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            Some(""),
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+        )
+        .unwrap();
+    assert_eq!(cleared.qwen_mt_model_override, None);
+    let probe = reloaded
+        .configuration_for_speech_probe(&asr_profile)
+        .unwrap();
+    assert_eq!(probe.model_names(), ["gemini-4-transcribe-live"]);
+}

@@ -594,10 +594,12 @@ fn settings_payload_is_camel_case_and_write_only() {
         credential_storage: "keychain",
         profiles: vec![ServiceProfilePayload {
             qwen_mt_model: Default::default(),
+            qwen_mt_model_override: None,
             alibaba_realtime_mode: Default::default(),
             alibaba_workspace_id: String::new(),
             xai_speech_mode: Default::default(),
             speech_translation_mode: Default::default(),
+            speech_model_overrides: Default::default(),
             xai_text_model: "grok-4.3".into(),
             language_preset: None,
             speech_network_proxy: None,

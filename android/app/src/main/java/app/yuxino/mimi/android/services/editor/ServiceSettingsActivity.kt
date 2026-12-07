@@ -38,6 +38,15 @@ class ServiceSettingsActivity : AppCompatActivity() {
     private lateinit var nameInput: TextInputEditText
     private var alibabaMode: android.widget.Spinner? = null
     private var workspaceInput: Pair<TextInputLayout, TextInputEditText>? = null
+    private var speechModelInput: Pair<TextInputLayout, TextInputEditText>? = null
+    private var speechModelHeading: View? = null
+    private var sourceTranscriptionInput: Pair<TextInputLayout, TextInputEditText>? = null
+    private var sourceTranscriptionHeading: View? = null
+    private var activeSpeechModelSlot: String? = null
+    private var translationModelDraft: String = ""
+    private var recognitionModelDraft: String = ""
+    private var sourceTranscriptionDraft: String = ""
+    private var updatingSpeechModelField = false
     private var moreButton: ImageButton? = null
     private var translationSettings: TextTranslationSettings? = null
     private var speechSettings: SpeechModeSettings? = null
@@ -62,6 +71,9 @@ class ServiceSettingsActivity : AppCompatActivity() {
                     xaiSpeechMode = if (provider == ServiceProvider.XAI) "asrMt" else "voice")
         }.getOrElse { storageUnavailable = true; ServiceConfiguration(provider, emptyMap()) }
         val editorDraft = draftHolder.restore(profileId, provider)
+        translationModelDraft = editorDraft?.speechTranslationModel ?: saved.speechModelOverrides.translation
+        recognitionModelDraft = editorDraft?.speechRecognitionModel ?: saved.speechModelOverrides.recognition
+        sourceTranscriptionDraft = editorDraft?.speechSourceTranscriptionModel ?: saved.speechModelOverrides.sourceTranscription
         val root=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL }
         val header=LinearLayout(this).apply { gravity=Gravity.CENTER_VERTICAL; minimumHeight=dp(64); setPadding(dp(12),dp(8),dp(12),dp(8)) }
         header.addView(ImageButton(this).apply {
@@ -181,6 +193,58 @@ class ServiceSettingsActivity : AppCompatActivity() {
                 override fun afterTextChanged(s: android.text.Editable?) = Unit
             }) }
         }
+        if (provider.supportsSpeechModelOverride) {
+            val heading = HelpUi.heading(
+                this,
+                getString(R.string.speech_translation_model_label),
+                getString(R.string.speech_model_override_help),
+                18f,
+                "speech-model-help",
+            )
+            speechModelHeading = heading
+            content.addView(heading, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+            val modelField = field(content, "speech-model", getString(R.string.speech_translation_model_label), false)
+            modelField.second.filters = arrayOf(android.text.InputFilter.LengthFilter(128))
+            modelField.second.addTextChangedListener(object : android.text.TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                    if (updatingSpeechModelField) return
+                    val value = s?.toString().orEmpty()
+                    if (activeSpeechModelSlot == "recognition") recognitionModelDraft = value
+                    else translationModelDraft = value
+                    modelField.first.error = if (isValidSpeechModelOverride(value)) null else getString(R.string.speech_model_override_invalid)
+                    speechSettings?.invalidate()
+                }
+                override fun afterTextChanged(s: android.text.Editable?) = Unit
+            })
+            speechModelInput = modelField
+            provider.defaultSourceTranscriptionModel?.let { defaultSourceModel ->
+                val sourceHeading = HelpUi.heading(
+                    this,
+                    getString(R.string.speech_source_transcription_model_label),
+                    getString(R.string.speech_model_override_help),
+                    18f,
+                    "speech-source-transcription-help",
+                )
+                sourceTranscriptionHeading = sourceHeading
+                content.addView(sourceHeading, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
+                val sourceField = field(content, "speech-source-transcription-model", getString(R.string.speech_source_transcription_model_label), false)
+                sourceField.first.placeholderText = "${getString(R.string.speech_model_placeholder_prefix)}$defaultSourceModel"
+                sourceField.second.filters = arrayOf(android.text.InputFilter.LengthFilter(128))
+                sourceField.second.setText(sourceTranscriptionDraft)
+                sourceField.second.addTextChangedListener(object : android.text.TextWatcher {
+                    override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+                    override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                        val value = s?.toString().orEmpty()
+                        sourceTranscriptionDraft = value
+                        sourceField.first.error = if (isValidSpeechModelOverride(value)) null else getString(R.string.speech_model_override_invalid)
+                        speechSettings?.invalidate()
+                    }
+                    override fun afterTextChanged(s: android.text.Editable?) = Unit
+                })
+                sourceTranscriptionInput = sourceField
+            }
+        }
         if ((provider in listOf(ServiceProvider.DASHSCOPE, ServiceProvider.XAI) || provider.supportsSpeechTranslationMode) && !storageUnavailable) {
             translationSettings = runCatching { TextTranslationSettings(this, profileId, editorDraft?.translation, provider) }.getOrElse {
                 storageUnavailable = true; status.setText(R.string.guide_storage_unavailable); status.visibility = View.VISIBLE; null
@@ -237,6 +301,9 @@ class ServiceSettingsActivity : AppCompatActivity() {
                 translationSettings?.editorDraft() ?: draftHolder.restore(profileId, provider)?.translation,
                 speechSettings?.selectedPosition?.takeIf { provider == ServiceProvider.XAI },
                 speechSettings?.selectedPosition?.takeIf { provider.supportsSpeechTranslationMode },
+                translationModelDraft,
+                recognitionModelDraft,
+                sourceTranscriptionDraft,
             ))
         }
         translationSettings?.dispose()
@@ -252,6 +319,8 @@ class ServiceSettingsActivity : AppCompatActivity() {
         moreButton?.isEnabled = !running
         alibabaMode?.isEnabled = !running && !storageUnavailable
         workspaceInput?.second?.isEnabled = !running && !storageUnavailable
+        speechModelInput?.second?.isEnabled = !running && !storageUnavailable
+        sourceTranscriptionInput?.second?.isEnabled = !running && !storageUnavailable
         inputs.values.forEach { (_, edit) -> edit.isEnabled = !running && !storageUnavailable }
         setupKey?.isEnabled = !running && !storageUnavailable
         translationSettings?.setEditingEnabled(!running && !storageUnavailable)
@@ -265,6 +334,9 @@ class ServiceSettingsActivity : AppCompatActivity() {
         try { startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url))) }
         catch (_: android.content.ActivityNotFoundException) { Toast.makeText(this, R.string.guide_no_browser, Toast.LENGTH_SHORT).show() }
     }
+    private fun currentSpeechModelOverrides(): SpeechModelOverrides =
+        SpeechModelOverrides(translationModelDraft, recognitionModelDraft, sourceTranscriptionDraft).normalized()
+
     private fun updateSpeechMode() {
         val live = alibabaMode?.selectedItemPosition == 1
         workspaceInput?.let { ServiceSettingsUi.fieldVisible(it.first, live) }
@@ -273,6 +345,43 @@ class ServiceSettingsActivity : AppCompatActivity() {
         if (provider == ServiceProvider.AZURE) inputs["deployment"]?.let {
             ServiceSettingsUi.fieldVisible(it.first, integrated)
             if (!integrated) it.first.error = null
+        }
+        speechModelInput?.let { (layout, edit) ->
+            val usesRecognition = (provider == ServiceProvider.DASHSCOPE && !live) ||
+                (provider == ServiceProvider.XAI && speechSettings?.speechMode == "asrMt") ||
+                (provider.supportsSpeechTranslationMode && speechSettings?.speechMode == "asrMt")
+            val nextSlot = if (usesRecognition) "recognition" else "translation"
+            val defaultModel = if (usesRecognition) provider.defaultRecognitionModel else provider.defaultTranslationModel
+            val visible = defaultModel != null
+            speechModelHeading?.visibility = if (visible) View.VISIBLE else View.GONE
+            ServiceSettingsUi.fieldVisible(layout, visible)
+            if (defaultModel != null) {
+                val title = getString(if (usesRecognition) R.string.speech_recognition_model_label else R.string.speech_translation_model_label)
+                (speechModelHeading as? android.view.ViewGroup)?.let { heading ->
+                    (heading.getChildAt(0) as? android.widget.TextView)?.text = title
+                    heading.findViewWithTag<ImageButton>("speech-model-help")?.let { button ->
+                        HelpUi.bind(this, button, title, getString(R.string.speech_model_override_help))
+                    }
+                }
+                ServiceSettingsUi.fieldLabel(layout, title)
+                layout.placeholderText = "${getString(R.string.speech_model_placeholder_prefix)}$defaultModel"
+                if (activeSpeechModelSlot != nextSlot) {
+                    activeSpeechModelSlot = nextSlot
+                    val value = if (usesRecognition) recognitionModelDraft else translationModelDraft
+                    updatingSpeechModelField = true
+                    edit.setText(value)
+                    updatingSpeechModelField = false
+                    layout.error = if (isValidSpeechModelOverride(value)) null else getString(R.string.speech_model_override_invalid)
+                }
+            }
+            sourceTranscriptionInput?.let { (sourceLayout, _) ->
+                val showSource = !usesRecognition && provider.defaultSourceTranscriptionModel != null
+                sourceTranscriptionHeading?.visibility = if (showSource) View.VISIBLE else View.GONE
+                ServiceSettingsUi.fieldVisible(sourceLayout, showSource)
+                if (showSource) {
+                    sourceLayout.error = if (isValidSpeechModelOverride(sourceTranscriptionDraft)) null else getString(R.string.speech_model_override_invalid)
+                }
+            }
         }
         translationSettings?.view?.visibility = if (integrated) View.GONE else View.VISIBLE
         if (integrated) translationSettings?.dispose()
@@ -304,16 +413,39 @@ class ServiceSettingsActivity : AppCompatActivity() {
     }
     private fun speechProbeConfiguration(): org.json.JSONObject? {
         if (storageUnavailable || MimiService.isSessionBusy || speechSettings == null) return null
+        val modelOverrides = currentSpeechModelOverrides()
+        val activeModelText = if (activeSpeechModelSlot == "recognition") recognitionModelDraft else translationModelDraft
+        val activeModelValid = isValidSpeechModelOverride(activeModelText)
+        val sourceModelVisible = activeSpeechModelSlot != "recognition" && sourceTranscriptionInput != null
+        val sourceModelValid = isValidSpeechModelOverride(sourceTranscriptionDraft)
+        val allModelsValid = isValidSpeechModelOverride(modelOverrides.translation) &&
+            isValidSpeechModelOverride(modelOverrides.recognition) &&
+            isValidSpeechModelOverride(modelOverrides.sourceTranscription)
+        speechModelInput?.first?.error = if (activeModelValid) null else getString(R.string.speech_model_override_invalid)
+        if (sourceModelVisible) {
+            sourceTranscriptionInput?.first?.error = if (sourceModelValid) null else getString(R.string.speech_model_override_invalid)
+        }
+        if (!activeModelValid || (sourceModelVisible && !sourceModelValid) || !allModelsValid) {
+            if (activeModelValid && (!sourceModelVisible || sourceModelValid)) {
+                status.setText(R.string.speech_model_override_invalid)
+                status.visibility = View.VISIBLE
+            }
+            return null
+        }
         val values = speechDraftValues(if (provider.supportsSpeechTranslationMode) speechSettings!!.speechMode else saved.speechTranslationMode) ?: return null
         val config = ServiceConfiguration(provider, values, saved.endpoint, saved.model,
             xaiSpeechMode = if (provider == ServiceProvider.XAI) speechSettings!!.speechMode else saved.xaiSpeechMode,
             xaiTextModel = saved.xaiTextModel,
-            speechTranslationMode = if (provider.supportsSpeechTranslationMode) speechSettings!!.speechMode else saved.speechTranslationMode)
+            speechTranslationMode = if (provider.supportsSpeechTranslationMode) speechSettings!!.speechMode else saved.speechTranslationMode,
+            speechModelOverrides = modelOverrides)
         return runCatching {
             val (source, _) = provider.normalize(SettingsStore.sourceLang(this), "original", TextTranslationProvider.NONE,
                 xaiSpeechMode = config.xaiSpeechMode, speechTranslationMode = config.speechTranslationMode)
             buildSpeechProbeConfiguration(config, source).also {
-                if (status.text.toString() == getString(R.string.service_invalid)) status.visibility = View.GONE
+                if (status.text.toString() == getString(R.string.service_invalid) ||
+                    status.text.toString() == getString(R.string.speech_model_override_invalid)) {
+                    status.visibility = View.GONE
+                }
             }
         }.getOrElse { status.setText(R.string.service_invalid); status.visibility = View.VISIBLE; null }
     }
@@ -333,26 +465,49 @@ class ServiceSettingsActivity : AppCompatActivity() {
         val workspace = workspaceInput?.second?.text?.toString()?.trim().orEmpty()
         workspaceInput?.first?.error = if (live && workspace.isBlank()) getString(R.string.service_required) else null
         if (live && workspace.isBlank()) valid = false
+        val modelOverrides = currentSpeechModelOverrides()
+        val activeModelText = if (activeSpeechModelSlot == "recognition") recognitionModelDraft else translationModelDraft
+        val activeModelValid = isValidSpeechModelOverride(activeModelText)
+        val sourceModelVisible = activeSpeechModelSlot != "recognition" && sourceTranscriptionInput != null
+        val sourceModelValid = isValidSpeechModelOverride(sourceTranscriptionDraft)
+        val allModelsValid = isValidSpeechModelOverride(modelOverrides.translation) &&
+            isValidSpeechModelOverride(modelOverrides.recognition) &&
+            isValidSpeechModelOverride(modelOverrides.sourceTranscription)
+        speechModelInput?.first?.error = if (activeModelValid) null else getString(R.string.speech_model_override_invalid)
+        if (sourceModelVisible) {
+            sourceTranscriptionInput?.first?.error = if (sourceModelValid) null else getString(R.string.speech_model_override_invalid)
+        }
+        if (!activeModelValid || (sourceModelVisible && !sourceModelValid)) valid = false
+        if (activeModelValid && (!sourceModelVisible || sourceModelValid) && !allModelsValid) {
+            status.setText(R.string.speech_model_override_invalid)
+            status.visibility = View.VISIBLE
+            return
+        }
         if(!valid) { status.visibility = View.GONE; return }
         val values = speechDraftValues(if (provider.supportsSpeechTranslationMode) speechSettings?.speechMode ?: saved.speechTranslationMode else saved.speechTranslationMode) ?: return
-        // The shared factory owns speech models and endpoints. Retain old overrides
-        // for compatibility without offering editable fields that the runtime ignores.
+        // Keep legacy `model` untouched for old-profile compatibility; explicit
+        // user overrides live in `speechModelOverrides` and flow to shared Rust.
         val config=ServiceConfiguration(provider, values, saved.endpoint, saved.model,
             alibabaRealtimeMode = if (live) "liveTranslate" else "asrMt", alibabaWorkspaceId = workspace,
             xaiSpeechMode = if (provider == ServiceProvider.XAI) speechSettings?.speechMode ?: saved.xaiSpeechMode else saved.xaiSpeechMode,
             xaiTextModel = saved.xaiTextModel,
-            speechTranslationMode = if (provider.supportsSpeechTranslationMode) speechSettings?.speechMode ?: saved.speechTranslationMode else saved.speechTranslationMode)
+            speechTranslationMode = if (provider.supportsSpeechTranslationMode) speechSettings?.speechMode ?: saved.speechTranslationMode else saved.speechTranslationMode,
+            speechModelOverrides = modelOverrides)
         val (source, target) = runCatching {
             provider.normalize(SettingsStore.sourceLang(this), SettingsStore.targetLang(this), textTranslation?.provider ?: TextTranslationProvider.BUILTIN, config.alibabaRealtimeMode, config.xaiSpeechMode, config.speechTranslationMode, translationSettings?.qwenMtModel ?: "lite")
         }.getOrElse { status.text = getString(R.string.guide_storage_unavailable); return }
+        val qwenMtModelOverride = if (provider == ServiceProvider.DASHSCOPE && !integrated && translationSettings?.enabled == false) {
+            translationSettings?.qwenMtModelOverride
+        } else null
         // Construct the same factory as PC locally, without connecting or logging secrets.
         try {
             NativeRuntimeConfiguration.endpoints(buildRuntimeConfiguration(config,
                 textTranslation ?: TranslationConfiguration(provider = TextTranslationProvider.BUILTIN),
-                source, target, translationSettings?.qwenMtModel ?: "lite"))
+                source, target, translationSettings?.qwenMtModel ?: "lite", qwenMtModelOverride.orEmpty()))
         } catch (_:Exception) { status.text=getString(R.string.service_invalid); return }
         val savedId = runCatching { SettingsStore.saveProfile(this, profileId, profileName, config, textTranslation,
-            if (retainDraft) translationSettings?.enabled else null, translationSettings?.qwenMtModel, activate = false) }.getOrNull()
+            if (retainDraft) translationSettings?.enabled else null, translationSettings?.qwenMtModel, activate = false,
+            qwenMtModelOverride = qwenMtModelOverride) }.getOrNull()
         if (savedId == null) {
             status.text=getString(R.string.guide_storage_unavailable); return
         }
