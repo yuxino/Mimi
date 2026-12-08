@@ -148,6 +148,19 @@ it("keeps language choices in their own native spelling", () => {
   ]);
 });
 
+it("keeps bilingual settings previews as an English source plus a same-language translation", () => {
+  setStoredUiLanguage("es");
+  expect(I18N.settings.previewOriginal).toBe("Let’s see what happens next.");
+  expect(I18N.settings.previewTranslation).toBe("Veamos qué pasa a continuación.");
+  setStoredUiLanguage("tr");
+  expect(I18N.settings.previewOriginal).toBe("Let’s see what happens next.");
+  expect(I18N.settings.previewTranslation).toBe("Bakalım sonra ne olacak.");
+  setStoredUiLanguage("it");
+  expect(I18N.settings.previewTranslation).toBe("Vediamo cosa succede dopo.");
+  setStoredUiLanguage("id");
+  expect(I18N.settings.profileActionEdit).toBe("Ubah");
+});
+
 it("keeps all primary locale keys, functions and values complete", () => {
   setStoredUiLanguage("en");
   const groups = ["tray", "overlay", "settings", "modes"] as const;
