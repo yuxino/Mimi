@@ -306,43 +306,66 @@ jobs:
 
       - run: npm ci --prefer-offline --no-audit --no-fund
 
-      - name: Lint, test, script checks and production build (parallel)
+      - name: Lint, test, script checks and production build (2-track balanced)
         shell: bash
         run: |
           set -euo pipefail
           tmp_dir="$(mktemp -d)"
           trap 'rm -rf "$tmp_dir"' EXIT
 
-          (
-            python3 -B scripts/providers/sync-provider-copy.py --check
-            python3 -B scripts/providers/sync-provider-copy-test.py
-            bash scripts/development/check-quick-test.sh
-            node --test scripts/development/dev-app-watch.node.mjs
-            python3 -B scripts/shared/shared-core-native-test.py
-            python3 scripts/linux/check-appimage-permissions-test.py
-            python3 -B scripts/linux/build-linux-packages-test.py
-            python3 -B scripts/linux/check-appimage-gles-test.py
-            node --test scripts/updates/updater-manifest.node.mjs
-          ) >"$tmp_dir/scripts.log" 2>&1 &
-          p_scripts=$!
-
-          (npm run lint) >"$tmp_dir/lint.log" 2>&1 &
-          p_lint=$!
-
-          (npm run test) >"$tmp_dir/test.log" 2>&1 &
+          # Balance 4-vCPU runners into two non-oversubscribed tracks:
+          # Track 1 gives Vitest 2 dedicated workers so long jsdom replays are
+          # not starved by concurrent ESLint + tsc + Vite build spikes.
+          (npm run test -- --maxWorkers=2) >"$tmp_dir/test.log" 2>&1 &
           p_test=$!
 
+          # Track 2 runs scripts, lint, and build sequentially and records each
+          # lane's status so every failure is still reported in one run.
           (
-            npm run build
-            node --test scripts/frontend/check-production-debugger.node.mjs
-          ) >"$tmp_dir/build.log" 2>&1 &
-          p_build=$!
+            rc=0
+            if (
+              python3 -B scripts/providers/sync-provider-copy.py --check &&
+              python3 -B scripts/providers/sync-provider-copy-test.py &&
+              bash scripts/development/check-quick-test.sh &&
+              node --test scripts/development/dev-app-watch.node.mjs &&
+              python3 -B scripts/shared/shared-core-native-test.py &&
+              python3 scripts/linux/check-appimage-permissions-test.py &&
+              python3 -B scripts/linux/build-linux-packages-test.py &&
+              python3 -B scripts/linux/check-appimage-gles-test.py &&
+              node --test scripts/updates/updater-manifest.node.mjs
+            ) >"$tmp_dir/scripts.log" 2>&1; then
+              echo "0" >"$tmp_dir/scripts.rc"
+            else
+              echo "1" >"$tmp_dir/scripts.rc"
+              rc=1
+            fi
+
+            if (npm run lint) >"$tmp_dir/lint.log" 2>&1; then
+              echo "0" >"$tmp_dir/lint.rc"
+            else
+              echo "1" >"$tmp_dir/lint.rc"
+              rc=1
+            fi
+
+            if (
+              npm run build &&
+              node --test scripts/frontend/check-production-debugger.node.mjs
+            ) >"$tmp_dir/build.log" 2>&1; then
+              echo "0" >"$tmp_dir/build.rc"
+            else
+              echo "1" >"$tmp_dir/build.rc"
+              rc=1
+            fi
+            exit "$rc"
+          ) &
+          p_aux=$!
 
           failed=0
-          for entry in "scripts:$p_scripts" "lint:$p_lint" "test:$p_test" "build:$p_build"; do
-            name="${entry%%:*}"
-            pid="${entry##*:}"
-            if ! wait "$pid"; then
+          if ! wait "$p_aux"; then
+            failed=1
+          fi
+          for name in scripts lint build; do
+            if [[ "$(cat "$tmp_dir/$name.rc" 2>/dev/null || echo 1)" != "0" ]]; then
               echo "=== FAILED frontend lane: $name ===" >&2
               cat "$tmp_dir/$name.log" >&2
               failed=1
@@ -350,6 +373,14 @@ jobs:
               echo "==> frontend lane passed: $name"
             fi
           done
+
+          if ! wait "$p_test"; then
+            echo "=== FAILED frontend lane: test ===" >&2
+            cat "$tmp_dir/test.log" >&2
+            failed=1
+          else
+            echo "==> frontend lane passed: test"
+          fi
           exit "$failed"
 
   frontend-chromium:
@@ -366,37 +397,10 @@ jobs:
 
       - run: npm ci --prefer-offline --no-audit --no-fund
 
-      - name: Caption motion geometry in Chromium (isolated Xvfb suites, 2-way parallel)
+      - name: Caption motion geometry in Chromium (shared Vite, staggered isolated Xvfb suites)
         timeout-minutes: 3
         shell: bash
-        run: |
-          set -euo pipefail
-          tmp_dir="$(mktemp -d)"
-          trap 'rm -rf "$tmp_dir"' EXIT
-          run_wave() {
-            local pids=()
-            local failed=0
-            for s in "$@"; do
-              (xvfb-run -a node scripts/frontend/check-caption-motion.mjs --suite="$s") >"$tmp_dir/$s.log" 2>&1 &
-              pids+=($!)
-            done
-            local i=0
-            for s in "$@"; do
-              if ! wait "${pids[$i]}"; then
-                echo "=== FAILED chromium suite: $s ===" >&2
-                cat "$tmp_dir/$s.log" >&2
-                failed=1
-              else
-                echo "==> chromium suite passed: $s"
-              fi
-              i=$((i + 1))
-            done
-            return "$failed"
-          }
-          # Cap concurrency at 2 Chrome + Vite + Xvfb instances per wave to avoid
-          # 4-way cold-start CPU starvation on 4-vCPU runners.
-          run_wave motion readout-a
-          run_wave readout-b modes
+        run: node scripts/frontend/check-caption-motion.mjs --suites=modes,readout-a,readout-b,motion --concurrency=2
 
   # Compile macOS without producing an extra branch artifact. Tag builds below
   # verify maintainer-signed macOS assets and build Windows/Linux packages.

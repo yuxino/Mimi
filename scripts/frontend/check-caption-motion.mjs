@@ -3,12 +3,131 @@
 // The browser profile and Vite listener belong only to this process.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { access, mkdtemp, readFile, rm } from "node:fs/promises";
+import { access, mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const scriptPath = fileURLToPath(import.meta.url);
+const root = path.resolve(path.dirname(scriptPath), "../..");
+const VALID_SUITES = new Set(["all", "motion", "readout-a", "readout-b", "modes"]);
+const CHROME_LAUNCH_TIMEOUT_MS = 30000;
+
+async function startSharedVite() {
+  const { createServer } = await import("vite");
+  const server = await createServer({
+    root,
+    configFile: path.join(root, "config/vite.config.ts"),
+    envDir: false,
+    logLevel: "error",
+    server: { host: "127.0.0.1", port: 0, strictPort: false },
+  });
+  await server.listen();
+  const address = server.httpServer.address();
+  return { server, baseUrl: `http://127.0.0.1:${address.port}` };
+}
+
+function createSerialGate() {
+  let tail = Promise.resolve();
+  return () => {
+    let release;
+    const next = new Promise(resolve => { release = resolve; });
+    const wait = tail;
+    tail = tail.then(() => next);
+    let released = false;
+    return wait.then(() => () => {
+      if (!released) {
+        released = true;
+        release();
+      }
+    });
+  };
+}
+
+async function runSuitesCoordinator(suites, concurrency) {
+  for (const suite of suites) {
+    if (!VALID_SUITES.has(suite)) throw new Error(`Unknown caption motion suite: ${suite}`);
+  }
+  const { server, baseUrl } = await startSharedVite();
+  const acquireLaunchSlot = createSerialGate();
+  const queue = [...suites];
+  const failures = [];
+  const useXvfb = process.platform === "linux" && !process.env.MIMI_NO_XVFB;
+  try {
+    const runOne = async suite => {
+      const started = Date.now();
+      // Serialize browser cold-start handshakes so two Chromium instances never
+      // fight over cold disk pages, fontconfig setup, or Xvfb display allocation.
+      const releaseLaunch = await acquireLaunchSlot();
+      const command = useXvfb ? "xvfb-run" : process.execPath;
+      const args = useXvfb
+        ? ["-a", process.execPath, scriptPath, `--suite=${suite}`, `--base-url=${baseUrl}`]
+        : [scriptPath, `--suite=${suite}`, `--base-url=${baseUrl}`];
+      return new Promise(resolve => {
+        const child = spawn(command, args, { stdio: ["ignore", "pipe", "pipe"] });
+        let output = "";
+        let stdoutLineBuffer = "";
+        let readyMs = null;
+        child.stdout.setEncoding("utf8");
+        child.stdout.on("data", chunk => {
+          output += chunk;
+          stdoutLineBuffer += chunk;
+          let newline;
+          while ((newline = stdoutLineBuffer.indexOf("\n")) >= 0) {
+            const line = stdoutLineBuffer.slice(0, newline);
+            stdoutLineBuffer = stdoutLineBuffer.slice(newline + 1);
+            if (line.includes('"stage":"chromium-ready"')) {
+              try {
+                const parsed = JSON.parse(line);
+                if (typeof parsed.elapsedMs === "number") readyMs = parsed.elapsedMs;
+              } catch { /* Non-JSON diagnostic line. */ }
+              releaseLaunch();
+            }
+          }
+        });
+        child.stderr.setEncoding("utf8");
+        child.stderr.on("data", chunk => { output += chunk; });
+        child.once("error", error => {
+          releaseLaunch();
+          failures.push({ suite, output: `${output}\n${error.stack ?? error.message}`.trim() });
+          resolve();
+        });
+        child.once("close", (code, signal) => {
+          releaseLaunch();
+          const elapsedMs = Date.now() - started;
+          if (code !== 0) {
+            failures.push({ suite, code, signal, output: output.trim() });
+          } else {
+            const readyNote = readyMs === null ? "" : `, chromium-ready ${readyMs}ms`;
+            console.log(`==> chromium suite passed: ${suite} (${elapsedMs}ms${readyNote})`);
+          }
+          resolve();
+        });
+      });
+    };
+
+    // Parallel suites require isolated displays (Xvfb on Linux); without per-process
+    // display isolation, concurrent Chrome windows contend for desktop focus.
+    const effectiveConcurrency = useXvfb ? concurrency : 1;
+    const workerCount = Math.max(1, Math.min(effectiveConcurrency, queue.length));
+    await Promise.all(Array.from({ length: workerCount }, async () => {
+      while (queue.length > 0) {
+        const suite = queue.shift();
+        if (suite) await runOne(suite);
+      }
+    }));
+
+    if (failures.length > 0) {
+      for (const failure of failures) {
+        console.error(`=== FAILED chromium suite: ${failure.suite} ===`);
+        if (failure.output) console.error(failure.output);
+      }
+      process.exitCode = 1;
+    }
+  } finally {
+    await server.close();
+  }
+}
 
 class DevTools {
   calls = new Map();
@@ -141,51 +260,58 @@ function captionPage(devtools, sessionId) {
   return page;
 }
 
-let vite, browser, devtools, temporary;
-try {
-  let executable;
-  for (const candidate of [process.env.CHROME_BIN, "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser"].filter(Boolean)) {
-    try { await access(candidate); executable = candidate; break; } catch { /* Try the next installed browser. */ }
-  }
-  if (!executable) throw new Error("Caption geometry requires the runner's installed Chromium; set CHROME_BIN if necessary.");
-  temporary = await mkdtemp(path.join(tmpdir(), "mimi-caption-motion-"));
-  const { createServer } = await import("vite");
-  vite = await createServer({ root, configFile: path.join(root, "config/vite.config.ts"), envDir: false,
-    logLevel: "error", server: { host: "127.0.0.1", port: 0, strictPort: false } });
-  await vite.listen();
-  const address = vite.httpServer.address();
-  const baseUrl = `http://127.0.0.1:${address.port}`;
-  const started = Date.now();
-  // Avoid invalid D-Bus session addresses and GPU/SHM stalls under Linux Xvfb
-  // while keeping desktop hover/fine-pointer capabilities and all 15s bounds intact.
-  const browserEnv = { ...process.env };
-  if (browserEnv.DBUS_SESSION_BUS_ADDRESS && !/^(?:unix|tcp):/.test(browserEnv.DBUS_SESSION_BUS_ADDRESS)) {
-    delete browserEnv.DBUS_SESSION_BUS_ADDRESS;
-  }
-  // Chromium's standard inherited pipe avoids endpoint-file discovery and a
-  // debugging TCP listener. The documentation renderer uses the same fd3/fd4.
-  browser = spawn(executable, ["--remote-debugging-pipe",
-    `--user-data-dir=${temporary}`, "--disable-background-networking", "--disable-component-update", "--disable-sync",
-    "--disable-background-timer-throttling", "--disable-renderer-backgrounding", "--disable-backgrounding-occluded-windows",
-    "--disable-gpu", "--disable-dev-shm-usage", "--disable-extensions", "--disable-features=Translate,MediaRouter",
-    "--no-first-run", "--no-default-browser-check", "--password-store=basic", "--use-mock-keychain", "about:blank"],
-  { env: browserEnv, stdio: ["ignore", "ignore", "pipe", "pipe", "pipe"] });
-  let firstErrors = "", lastErrors = "";
-  browser.stderr.setEncoding("utf8");
-  browser.stderr.on("data", data => {
-    firstErrors = (firstErrors + data).slice(0, 4000);
-    lastErrors = (lastErrors + data).slice(-4000);
-  });
-  const diagnostic = () => JSON.stringify({ executable, elapsedMs: Date.now() - started,
-    exitCode: browser.exitCode, signal: browser.signalCode, stderrFirst: firstErrors, stderrLast: lastErrors });
-  devtools = new DevTools(browser, diagnostic);
-  const version = await devtools.command("Browser.getVersion", {}, undefined, Math.max(1, 15000 - (Date.now() - started)));
-  console.log(JSON.stringify({ stage: "chromium-ready", transport: "pipe", browser: version.product, elapsedMs: Date.now() - started }));
-  const suiteArg = process.argv.find(arg => arg.startsWith("--suite="));
-  const suite = suiteArg ? suiteArg.slice("--suite=".length) : "all";
-  const validSuites = new Set(["all", "motion", "readout-a", "readout-b", "modes"]);
-  if (!validSuites.has(suite)) throw new Error(`Unknown caption motion suite: ${suite}`);
-  const { targetId } = await devtools.command("Target.createTarget", { url: "about:blank" });
+async function runSingleSuite(suite, externalBaseUrl) {
+  if (!VALID_SUITES.has(suite)) throw new Error(`Unknown caption motion suite: ${suite}`);
+  let vite, browser, devtools, temporary;
+  try {
+    let executable;
+    for (const candidate of [
+      process.env.CHROME_BIN,
+      "/usr/bin/google-chrome",
+      "/usr/bin/chromium",
+      "/usr/bin/chromium-browser",
+      "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    ].filter(Boolean)) {
+      try { await access(candidate); executable = candidate; break; } catch { /* Try the next installed browser. */ }
+    }
+    if (!executable) throw new Error("Caption geometry requires the runner's installed Chromium; set CHROME_BIN if necessary.");
+    temporary = await mkdtemp(path.join(tmpdir(), "mimi-caption-motion-"));
+    const cacheDir = path.join(temporary, "cache");
+    await mkdir(cacheDir, { recursive: true });
+    let baseUrl = externalBaseUrl;
+    if (!baseUrl) {
+      const startedVite = await startSharedVite();
+      vite = startedVite.server;
+      baseUrl = startedVite.baseUrl;
+    }
+    const started = Date.now();
+    // Avoid D-Bus autolaunch parsing errors, unwritable Fontconfig cache directories,
+    // and GPU/SHM stalls under Linux Xvfb while keeping desktop hover/fine-pointer
+    // capabilities and all page-level assertions intact.
+    const browserEnv = { ...process.env, XDG_CACHE_HOME: cacheDir };
+    if (process.platform === "linux" && (!browserEnv.DBUS_SESSION_BUS_ADDRESS || !/^(?:unix|tcp):/.test(browserEnv.DBUS_SESSION_BUS_ADDRESS))) {
+      browserEnv.DBUS_SESSION_BUS_ADDRESS = "unix:path=/dev/null";
+    }
+    // Chromium's standard inherited pipe avoids endpoint-file discovery and a
+    // debugging TCP listener. The documentation renderer uses the same fd3/fd4.
+    browser = spawn(executable, ["--remote-debugging-pipe",
+      `--user-data-dir=${temporary}`, "--disable-background-networking", "--disable-component-update", "--disable-sync",
+      "--disable-background-timer-throttling", "--disable-renderer-backgrounding", "--disable-backgrounding-occluded-windows",
+      "--disable-gpu", "--disable-dev-shm-usage", "--disable-extensions", "--disable-features=Translate,MediaRouter",
+      "--no-first-run", "--no-default-browser-check", "--password-store=basic", "--use-mock-keychain", "about:blank"],
+    { env: browserEnv, stdio: ["ignore", "ignore", "pipe", "pipe", "pipe"] });
+    let firstErrors = "", lastErrors = "";
+    browser.stderr.setEncoding("utf8");
+    browser.stderr.on("data", data => {
+      firstErrors = (firstErrors + data).slice(0, 4000);
+      lastErrors = (lastErrors + data).slice(-4000);
+    });
+    const diagnostic = () => JSON.stringify({ executable, elapsedMs: Date.now() - started,
+      exitCode: browser.exitCode, signal: browser.signalCode, stderrFirst: firstErrors, stderrLast: lastErrors });
+    devtools = new DevTools(browser, diagnostic);
+    const version = await devtools.command("Browser.getVersion", {}, undefined, Math.max(1, CHROME_LAUNCH_TIMEOUT_MS - (Date.now() - started)));
+    console.log(JSON.stringify({ stage: "chromium-ready", transport: "pipe", browser: version.product, elapsedMs: Date.now() - started }));
+    const { targetId } = await devtools.command("Target.createTarget", { url: "about:blank" });
   const { sessionId } = await devtools.command("Target.attachToTarget", { targetId, flatten: true });
   const page = captionPage(devtools, sessionId);
   const errors = [];
@@ -267,23 +393,51 @@ try {
   }
   assert.deepEqual(errors, [], "Unexpected browser errors");
   console.log(JSON.stringify(output));
+  } catch (error) {
+    // Preserve the assertion or launch error even if cleanup also fails.
+    console.error(error);
+    process.exitCode = 1;
+  } finally {
+    if (browser?.pid && browser.exitCode === null && browser.signalCode === null) {
+      await new Promise(resolve => {
+        const timer = setTimeout(() => browser.kill("SIGKILL"), 3000);
+        browser.once("exit", () => { clearTimeout(timer); resolve(); });
+        // Let Chrome flush the test profile and shut down its helpers before
+        // closing the pipe. A failed launch can still need a process signal.
+        if (devtools && !devtools.closedError) {
+          void devtools.command("Browser.close").catch(() => browser.kill());
+        } else browser.kill();
+      });
+    }
+    devtools?.close();
+    await vite?.close();
+    if (temporary) await rm(temporary, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  }
+}
+
+try {
+  const suitesArg = process.argv.find(arg => arg.startsWith("--suites="));
+  if (suitesArg) {
+    const suites = suitesArg.slice("--suites=".length).split(",").map(item => item.trim()).filter(Boolean);
+    if (suites.length === 0) throw new Error("Expected at least one suite in --suites");
+    const concurrencyArg = process.argv.find(arg => arg.startsWith("--concurrency="));
+    const concurrencyRaw = concurrencyArg ? concurrencyArg.slice("--concurrency=".length) : "2";
+    if (!/^[1-9]\d*$/.test(concurrencyRaw)) {
+      throw new Error(`Invalid concurrency: ${concurrencyArg}`);
+    }
+    const concurrency = Number.parseInt(concurrencyRaw, 10);
+    await runSuitesCoordinator(suites, concurrency);
+  } else {
+    const suiteArg = process.argv.find(arg => arg.startsWith("--suite="));
+    const suite = suiteArg ? suiteArg.slice("--suite=".length) : "all";
+    const baseUrlArg = process.argv.find(arg => arg.startsWith("--base-url="));
+    const baseUrl = baseUrlArg ? baseUrlArg.slice("--base-url=".length) : undefined;
+    if (baseUrl !== undefined && !/^http:\/\/127\.0\.0\.1:\d+$/.test(baseUrl)) {
+      throw new Error(`Expected loopback --base-url, got: ${baseUrl}`);
+    }
+    await runSingleSuite(suite, baseUrl);
+  }
 } catch (error) {
-  // Preserve the assertion or launch error even if cleanup also fails.
   console.error(error);
   process.exitCode = 1;
-} finally {
-  if (browser?.pid && browser.exitCode === null && browser.signalCode === null) {
-    await new Promise(resolve => {
-      const timer = setTimeout(() => browser.kill("SIGKILL"), 3000);
-      browser.once("exit", () => { clearTimeout(timer); resolve(); });
-      // Let Chrome flush the test profile and shut down its helpers before
-      // closing the pipe. A failed launch can still need a process signal.
-      if (devtools && !devtools.closedError) {
-        void devtools.command("Browser.close").catch(() => browser.kill());
-      } else browser.kill();
-    });
-  }
-  devtools?.close();
-  await vite?.close();
-  if (temporary) await rm(temporary, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
 }

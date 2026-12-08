@@ -788,7 +788,7 @@ it("breaks Gemini live display lines without changing raw drafts or committed hi
   expect(historyLane?.style.whiteSpace).not.toBe("pre-line");
 });
 
-it.for([true, false])("keeps 445 Gemini drafts visible across 18 confirmations with history retained=%s", async (retainHistory, { signal }) => {
+it.for([true, false])("keeps 445 Gemini drafts visible across 18 confirmations with history retained=%s", { timeout: 15_000 }, async (retainHistory, { signal }) => {
   await mount(empty, "translation", geminiSettings);
   signal.throwIfAborted();
   let drafts = 0;
