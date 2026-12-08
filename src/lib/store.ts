@@ -1,10 +1,6 @@
 import { createPreviewProfile, duplicatePreviewProfile, updatePreviewProfile, selectPreviewProfile, deletePreviewProfile, savePreviewCredentials, deletePreviewCredentials } from "./profiles/browserProfilePreview";
-import { audio3ErrorMessage, audio3ErrorSummary } from "./providers/audio3Errors";
-import { localizedSessionErrorSummary } from "./session/sessionErrorPresentation";
-import { audioSourceErrorMessage } from "./audio/windowsAudioSource";
-import { applicationAudioError } from "./audio/applicationAudio";
-import { audioInputErrorMessage } from "./audio/audioInput";
-import { credentialErrorMessage } from "./providers/connectionDiagnostics";
+import { audio3ErrorSummary } from "./providers/audio3Errors";
+import { localizedSessionErrorSummary, localizedSessionStatusMessage } from "./session/sessionErrorPresentation";
 import { shareUnchangedSubtitleHistory } from "./session/sessionSnapshot";
 import { observeSessionStoreApplied } from "./development/developmentTrace";
 import { DEFAULT_NETWORK_PROXY, validateNetworkProxy } from "./providers/networkProxy";
@@ -44,7 +40,7 @@ import {
   settingsSave,
   type SettingsNavigationTarget,
 } from "./ipc";
-import { I18N, setStoredUiLanguage } from "./i18n";
+import { setStoredUiLanguage } from "./i18n";
 import {
   sourceLanguagesForSettings,
   targetLanguagesForSettings,
@@ -189,7 +185,7 @@ export function selectSessionStatusKind(state: SessionStoreSlice) {
 
 export function selectSessionErrorMessage(state: SessionStoreSlice) {
   return state.session.status.kind === "error"
-    ? credentialErrorMessage(state.session.status.message) ?? applicationAudioError(state.session.status.message) ?? audioInputErrorMessage(state.session.status.message) ?? audioSourceErrorMessage(state.session.status.message) ?? audio3ErrorMessage(state.session.status.message) ?? I18N.settings.sessionError
+    ? localizedSessionStatusMessage(state.session.status.message)
     : null;
 }
 

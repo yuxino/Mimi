@@ -1,5 +1,15 @@
 import { expect, it } from "vitest";
-import { localizedSessionErrorSummary } from "./sessionErrorPresentation";
+import { I18N, setStoredUiLanguage } from "../i18n";
+import { localizedSessionErrorSummary, localizedSessionStatusMessage } from "./sessionErrorPresentation";
+
+it("replaces an unrecognized provider body with the generic subtitle error", () => {
+  setStoredUiLanguage("en");
+  try {
+    const message = localizedSessionStatusMessage("private provider content sk-example");
+    expect(message).toBe(I18N.settings.sessionError);
+    expect(message).not.toMatch(/private|sk-example/);
+  } finally { setStoredUiLanguage("system"); }
+});
 
 it.each([
   ["Could not connect to speech recognition. Check the address and network.", "Could not connect to speech recognition."],

@@ -1,5 +1,5 @@
 import { speechLanguageGuidance, targetLanguageOptionLabel } from "../../../lib/providers/speechLanguageGuidance";
-import { credentialErrorMessage } from "../../../lib/providers/connectionDiagnostics";
+import { localizedSessionStatusMessage } from "../../../lib/session/sessionErrorPresentation";
 import { subtitleLaneFontSize, subtitleLineHeight } from "../../../lib/subtitles/subtitleTypography";
 /**
  * Pure derived state for the subtitle overlay. Keeping these transformations
@@ -195,7 +195,7 @@ export function emptyStateText(
     case "stopping":
       return I18N.overlay.stopping;
     case "error":
-      return credentialErrorMessage(session.status.message) ?? session.status.message;
+      return localizedSessionStatusMessage(session.status.message);
     case "idle":
       return I18N.overlay.idle;
   }
