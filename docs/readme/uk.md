@@ -14,7 +14,7 @@
     <a href="https://github.com/yuxino/mimi/releases/latest"><img src="https://img.shields.io/badge/Linux-x86__64-FCC624?style=flat&amp;logo=linux&amp;logoColor=white" alt="Linux"></a>
     <a href="../../android/README.md"><img src="https://img.shields.io/badge/Android-app-3DDC84?style=flat&amp;logo=android&amp;logoColor=white" alt="Android"></a>
   </p>
-  <p><a href="https://github.com/yuxino/mimi/releases/latest"><strong>Завантажити Mimi</strong></a> · <a href="https://mimi.yuxino.cn/en/">Вебсайт</a> · <a href="../usage.md">Посібник користувача (англійською)</a></p>
+  <p><a href="https://github.com/yuxino/mimi/releases/latest"><strong>Завантажити Mimi</strong></a> · <a href="https://mimi.yuxino.cn/en/">Вебсайт</a> · <a href="../usage.uk.md">Посібник користувача</a></p>
   <p>
     <a href="../../README_EN.md">English</a> · <a href="../../README.md">简体中文</a> · <a href="zh-TW.md">繁體中文</a> · <a href="ja.md">日本語</a> · <a href="th.md">ภาษาไทย</a> · <a href="ko.md">한국어</a> · <a href="fr.md">Français</a> · <a href="de.md">Deutsch</a> · <a href="ru.md">Русский</a> · <a href="es.md">Español</a> · <a href="pt-BR.md">Português (Brasil)</a> · <a href="it.md">Italiano</a> · <a href="vi.md">Tiếng Việt</a> · <a href="id.md">Bahasa Indonesia</a> · <a href="tr.md">Türkçe</a> · <a href="pl.md">Polski</a> · <a href="nl.md">Nederlands</a> · <a href="uk.md"><strong>Українська</strong></a>
   </p>
@@ -46,7 +46,7 @@
 
 ## Потрібна допомога?
 
-[Посібник користувача (англійською)](../usage.md) охоплює встановлення, дозволи, відображення та збереження. Якщо субтитри не з’являються, почніть із розділу [«Помилки розпізнавання» (англійською)](../usage.md#errors). Ви також можете [повідомити про проблему](https://github.com/yuxino/mimi/issues).
+[Посібник користувача](../usage.uk.md) охоплює встановлення, дозволи, відображення та збереження. Якщо субтитри не з’являються, почніть із розділу [«Помилки розпізнавання»](../usage.uk.md#errors). Ви також можете [повідомити про проблему](https://github.com/yuxino/mimi/issues).
 
 ## Участь у розробці
 
