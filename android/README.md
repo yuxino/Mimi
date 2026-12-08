@@ -109,8 +109,8 @@ code does not prove availability on every device; see [verification status](#ver
   keep confirmed original/translation pairs and source identity, and survive Stop/restart.
   Disable saving to discard the current session; older saved sessions require explicit deletion.
   Saving must be enabled before Start. Audio recording/export remains desktop-only.
-- **Interface language** — More offers Follow system and the same nine interface
-  languages as desktop: 简体中文, 繁體中文, English, 日本語, Deutsch, 한국어, Français, ภาษาไทย and Русский.
+- **Interface language** — More offers Follow system and the same eighteen interface
+  languages as desktop: 简体中文, 繁體中文, English, 日本語, Deutsch, 한국어, Français, ภาษาไทย, Русский, Español, Português (Brasil), Italiano, Tiếng Việt, Bahasa Indonesia, Türkçe, Polski, Nederlands, and Українська.
   Changes apply immediately and persist after restart, independently of subtitle
   source and target languages. Android 13+ also exposes this choice in system App languages.
   Unsupported system languages fall back to English.
@@ -154,7 +154,7 @@ APK. The unsigned artifact is for signing, not installation; device capture
 remains a separate manual check.
 
 Release builds use R8 with Android's default optimized rules and integrated
-code/resource shrinking; debug builds remain unminified. All four ABIs and nine
+code/resource shrinking; debug builds remain unminified. All four ABIs and eighteen
 UI languages remain included. Release APK verification requires its matching
 `app/build/outputs/mapping/release/mapping.txt` and checks the original class and
 member owners for retired runtime code. When CI uploads acceptance packages,
@@ -309,7 +309,7 @@ adjustment controls and touch gestures remain decorative. Limited space scales
 the complete frame rather than restoring removed chrome.
 The `interaction-*.png` screenshots show the actual panel and edits.
 On a blank, idle API 35 device, `-e preview_parity true` compares both preview
-entries with the native frame across all nine languages plus System, waiting,
+entries with the native frame across all eighteen languages plus System, waiting,
 no-sound/connection feedback, long captions, history and appearance endpoints.
 Use `-e locale ja` (or another supported tag) for one language. Pixels in matched
 touch mode, wrapping and frame geometry must match; the focused adjustment input
