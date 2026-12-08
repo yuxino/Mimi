@@ -339,7 +339,7 @@ export const SETTINGS = {
   editProfile: "Profili düzenle",
   saveAndUse: "Kaydet ve kullan",
   subtitlePreview: "Altyazı önizlemesi",
-  previewOriginal: "次に何が起こるか見てみよう。",
+  previewOriginal: "Let’s see what happens next.",
   previewTranslation: "Bakalım sonra ne olacak.",
   currentProfile: "Geçerli yapılandırma",
   noActiveProfile: "Hizmet seçilmedi",

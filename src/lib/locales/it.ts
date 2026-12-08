@@ -340,7 +340,7 @@ export const SETTINGS = {
   saveAndUse: "Salva e usa",
   subtitlePreview: "Anteprima sottotitoli",
   previewOriginal: "Let’s see what happens next.",
-  previewTranslation: "Vediamo cosa succede adesso.",
+  previewTranslation: "Vediamo cosa succede dopo.",
   currentProfile: "Configurazione attuale",
   noActiveProfile: "Nessun servizio selezionato",
   appLanguage: "Lingua dell’interfaccia",

@@ -202,7 +202,7 @@ export const SETTINGS = {
   profileDuplicated: "Konfigurasi diduplikasikan.",
   profileDuplicateFailed: "Tidak dapat menduplikasikan konfigurasi. Coba lagi.",
   profileActionUse: "Gunakan",
-  profileActionEdit: "Edit",
+  profileActionEdit: "Ubah",
   profileActionCopy: "Salin",
   profileActionMore: "Lainnya",
   profileActionDelete: "Hapus",
