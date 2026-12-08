@@ -14,7 +14,7 @@
     <a href="https://github.com/yuxino/mimi/releases/latest"><img src="https://img.shields.io/badge/Linux-x86__64-FCC624?style=flat&amp;logo=linux&amp;logoColor=white" alt="Linux"></a>
     <a href="../../android/README.md"><img src="https://img.shields.io/badge/Android-app-3DDC84?style=flat&amp;logo=android&amp;logoColor=white" alt="Android"></a>
   </p>
-  <p><a href="https://github.com/yuxino/mimi/releases/latest"><strong>Tải xuống Mimi</strong></a> · <a href="https://mimi.yuxino.cn/en/">Trang web</a> · <a href="../usage.md">Hướng dẫn sử dụng (tiếng Anh)</a></p>
+  <p><a href="https://github.com/yuxino/mimi/releases/latest"><strong>Tải xuống Mimi</strong></a> · <a href="https://mimi.yuxino.cn/en/">Trang web</a> · <a href="../usage.vi.md">Hướng dẫn sử dụng</a></p>
   <p>
     <a href="../../README_EN.md">English</a> · <a href="../../README.md">简体中文</a> · <a href="zh-TW.md">繁體中文</a> · <a href="ja.md">日本語</a> · <a href="th.md">ภาษาไทย</a> · <a href="ko.md">한국어</a> · <a href="fr.md">Français</a> · <a href="de.md">Deutsch</a> · <a href="ru.md">Русский</a> · <a href="es.md">Español</a> · <a href="pt-BR.md">Português (Brasil)</a> · <a href="it.md">Italiano</a> · <a href="vi.md"><strong>Tiếng Việt</strong></a> · <a href="id.md">Bahasa Indonesia</a> · <a href="tr.md">Türkçe</a> · <a href="pl.md">Polski</a> · <a href="nl.md">Nederlands</a> · <a href="uk.md">Українська</a>
   </p>
@@ -46,7 +46,7 @@ Các máy Mac dùng chip Apple Silicon được hỗ trợ trên macOS 26+ cũng
 
 ## Cần trợ giúp?
 
-[Hướng dẫn sử dụng (tiếng Anh)](../usage.md) bao gồm cài đặt, cấp quyền, hiển thị và lưu trữ. Nếu phụ đề không xuất hiện, hãy bắt đầu từ mục [lỗi nhận dạng (tiếng Anh)](../usage.md#errors). Bạn cũng có thể [báo cáo sự cố](https://github.com/yuxino/mimi/issues).
+[Hướng dẫn sử dụng](../usage.vi.md) bao gồm cài đặt, cấp quyền, hiển thị và lưu trữ. Nếu phụ đề không xuất hiện, hãy bắt đầu từ mục [lỗi nhận dạng](../usage.vi.md#errors). Bạn cũng có thể [báo cáo sự cố](https://github.com/yuxino/mimi/issues).
 
 ## Đóng góp
 
