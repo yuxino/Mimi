@@ -569,6 +569,7 @@ it.each(UI_LANGUAGES)("localizes exact xAI ASR errors and text-model validation 
   }
   expect(sessionErrorSettingsTarget("xai_stt_authentication_failed")).toBe("service");
   expect(sessionErrorSettingsTarget("xai_stt_credentials_missing")).toBe("service");
+  expect(sessionErrorSettingsTarget("xai_stt_language_unsupported")).toBe("voice");
   expect(sessionErrorSettingsTarget("xai_stt_health_timeout")).toBeNull();
 });
 

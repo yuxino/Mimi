@@ -442,6 +442,7 @@ export function sessionErrorSettingsTarget(error: unknown): SettingsNavigationTa
     "apple_translation_source_required", "apple_translation_language_unsupported",
     "source_switch_unsupported", "target_switch_unsupported", "translation_source_unsupported",
     "gemini_transcribe_language_unsupported",
+    "xai_stt_language_unsupported",
     "audio3_error.setup.unsupported_language.UNSUPPORTED_LANGUAGE"].includes(label) ||
     builtinServiceErrors.unsupportedLanguage.has(label)) return "voice";
   if ([
@@ -459,7 +460,6 @@ export function sessionErrorSettingsTarget(error: unknown): SettingsNavigationTa
     "gemini_transcribe_authentication_failed",
     "xai_stt_credentials_missing",
     "xai_stt_authentication_failed",
-    "xai_stt_language_unsupported",
     "Enter a valid xAI text model name (up to 256 bytes).",
     "Invalid xAI speech mode or text model.",
     "tencent_configuration_rejected",
