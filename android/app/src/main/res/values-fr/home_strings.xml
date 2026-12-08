@@ -15,7 +15,7 @@
     <string name="home_starting_status">En attente d’autorisation</string>
     <string name="preview_label">Aperçu des sous-titres</string>
     <string name="preview_example">Exemple</string>
-    <string name="preview_source">This is a sample subtitle.</string>
+    <string name="preview_source">Ceci est un exemple de sous-titre.</string>
     <string name="preview_zh">这是一条示例字幕。</string>
     <string name="preview_en">This is a sample subtitle.</string>
     <string name="preview_ja">字幕の表示例です。</string>

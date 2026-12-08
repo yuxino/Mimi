@@ -15,7 +15,7 @@
     <string name="home_starting_status">권한 승인 대기 중</string>
     <string name="preview_label">자막 미리보기</string>
     <string name="preview_example">예시 내용</string>
-    <string name="preview_source">This is a sample subtitle.</string>
+    <string name="preview_source">이것은 예시 자막입니다.</string>
     <string name="preview_zh">这是一条示例字幕。</string>
     <string name="preview_en">This is a sample subtitle.</string>
     <string name="preview_ja">字幕の表示例です。</string>

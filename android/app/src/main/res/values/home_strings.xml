@@ -18,6 +18,9 @@
     <string name="preview_zh">这是一条示例字幕。</string>
     <string name="preview_en">This is a sample subtitle.</string>
     <string name="preview_ja">字幕の表示例です。</string>
+    <string name="preview_de" translatable="false">Dies ist ein Beispieluntertitel.</string>
+    <string name="preview_fr" translatable="false">Ceci est un exemple de sous-titre.</string>
+    <string name="preview_ko" translatable="false">이것은 예시 자막입니다.</string>
     <string name="preview_th" translatable="false">นี่คือตัวอย่างคำบรรยาย</string>
     <string name="preview_ru" translatable="false">Это пример субтитра.</string>
     <string name="preview_es" translatable="false">Este es un subtítulo de ejemplo.</string>
