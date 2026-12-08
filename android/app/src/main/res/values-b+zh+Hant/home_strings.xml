@@ -15,7 +15,7 @@
     <string name="home_starting_status">等待授權</string>
     <string name="preview_label">字幕預覽</string>
     <string name="preview_example">示例內容</string>
-    <string name="preview_source">This is a sample subtitle.</string>
+    <string name="preview_source">這是一條範例字幕。</string>
     <string name="preview_zh">這是一條範例字幕。</string>
     <string name="preview_en">This is a sample subtitle.</string>
     <string name="preview_ja">字幕の表示例です。</string>

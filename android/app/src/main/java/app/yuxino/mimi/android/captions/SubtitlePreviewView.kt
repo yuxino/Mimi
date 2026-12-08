@@ -73,7 +73,7 @@ class SubtitlePreviewView @JvmOverloads constructor(context: Context, attrs: Att
         if (!live) {
             val original = context.getString(when (targetLang) {
                 "en" -> R.string.preview_zh
-                "th", "ru", "es", "pt", "pt-BR", "it", "vi", "id", "tr", "pl", "nl", "uk" -> R.string.preview_en
+                "th", "ru", "es", "pt", "pt-BR", "it", "vi", "id", "tr", "pl", "nl", "uk", "de", "fr", "ko" -> R.string.preview_en
                 else -> R.string.preview_source
             })
             val translated = context.getString(when (targetLang) {
@@ -90,6 +90,9 @@ class SubtitlePreviewView @JvmOverloads constructor(context: Context, attrs: Att
                 "pl" -> R.string.preview_pl
                 "nl" -> R.string.preview_nl
                 "uk" -> R.string.preview_uk
+                "de" -> R.string.preview_de
+                "fr" -> R.string.preview_fr
+                "ko" -> R.string.preview_ko
                 else -> R.string.preview_zh
             })
             showContent(CaptionFrameContent(original, translated, timestamp = if (SettingsStore.subtitleTimestamps(context)) "13:08:42" else ""))
