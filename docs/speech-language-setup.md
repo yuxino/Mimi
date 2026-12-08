@@ -38,7 +38,7 @@ These are documentation and request-contract checks, not live acceptance tests f
 | Android Alibaba `qwen3.5-livetranslate-flash-realtime` / `qwen3-asr-flash-realtime` | Auto already existed. Built-in route now exposes 60 languages; independent text uses 27 explicit ASR hints plus Auto. `nb`/`fil` wire aliases remain model-specific. | [Live translation](https://help.aliyun.com/zh/model-studio/qwen3-5-livetranslate-flash-realtime), [ASR events](https://help.aliyun.com/zh/model-studio/qwen-asr-realtime-client-events) |
 | OpenAI `gpt-realtime-translate` | Automatic input, all 13 documented targets already present. | [Dedicated model language table](https://developers.openai.com/cookbook/examples/voice_solutions/realtime_translation_guide#supported-languages) |
 | Azure deployment of `gpt-realtime-translate` | Automatic input; remove Mimi’s three-target guard and use the model’s 13 targets. Microsoft directly demonstrates German; the full catalog follows the same model’s publisher documentation. This is a model-identity inference, not live Azure proof. | [Microsoft model identity](https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/gpt-realtime-translate), [Microsoft translation example](https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/realtime-audio-websockets#translate-audio-in-real-time), OpenAI table above |
-| Google `gemini-3.5-live-translate-preview` | Automatic input already present; expand 30 to 78 targets. Preserve `zh→zh-Hans`, `zh_tw→zh-Hant`, `tl→fil`, and explicit `pt-BR`/`pt-PT`. Generic Live transcription hints do not establish fixed-source support for this model. | [Model language table](https://ai.google.dev/gemini-api/docs/live-api/live-translate#supported-languages), [generic transcription field](https://ai.google.dev/api/live#AudioTranscriptionConfig) |
+| Google `gemini-4-live-translate` | Automatic input already present; 78 targets. Preserve `zh→zh-Hans`, `zh_tw→zh-Hant`, `tl→fil`, and explicit `pt-BR`/`pt-PT`. Generic Live transcription hints do not establish fixed-source support for this model. The 2026-10-06 audit recorded the previous built-in id `gemini-3.5-live-translate-preview`; v1.7.16 changed the default without changing this catalog. Saved overrides of the older id still apply. | [Model language table](https://ai.google.dev/gemini-api/docs/live-api/live-translate#supported-languages), [generic transcription field](https://ai.google.dev/api/live#AudioTranscriptionConfig), [current models](provider-setup.md#current-models) |
 | xAI `grok-voice-latest` | Auto omits `language_hint`. Expose all 20 documented codes for explicit hints and prompt-directed targets. Arabic/Spanish/Portuguese regions remain distinct; a hint is not a strict filter. | [Speech-to-speech languages and hints](https://docs.x.ai/developers/model-capabilities/audio/speech-to-speech#supported-languages) |
 | Tencent `speech_translate` + `hunyuan-translation-lite` | Nine explicit sources with a target matrix. No universal Auto. `zh_en` is Chinese/English mixed mode; its same-code target means bidirectional translation. | [Exact speech translation API](https://cloud.tencent.com/document/product/1093/127565) |
 | Baidu `realtime_speech_trans` | All 45 source/target languages with the vendor’s exact codes, such as `ja→jp` and `fr→fra`. No general Auto field is documented for this API. | [Exact real-time speech translation API](https://ai.baidu.com/ai-doc/MT/Sl9p2h5k9) |
@@ -66,6 +66,12 @@ DeepLX now exposes its 38 documented canonical source choices, including the
 six previously omitted regional/Traditional Chinese choices. Its
 [current endpoint documentation](https://deeplx.owo.network/endpoints/free.html#supported-languages)
 validates the same source/target registry. Preserve DeepL's separate catalog.
+
+The built-in Gemini Live simultaneous-translation model is now
+`gemini-4-live-translate`. It keeps the 78-target catalog, the aliases above,
+and optional same-protocol overrides. ASR + MT still recognizes with
+`gemini-3.5-transcribe-live` and then the selected text service. See
+[current models](provider-setup.md#current-models).
 
 Rechecked the exact Audio3, Qwen-MT Lite/Flash/Plus, OpenAI, Gemini, Azure,
 xAI, Tencent, DeepL and DeepLX API documentation against the existing
@@ -100,7 +106,7 @@ No real/paid provider requests or audio capture were made for this recheck.
 
 上方表格逐项列出了当前模型、自动识别语义、修复范围及官方出处：
 
-- Gemini 从 30 补到 78 个目标；葡萄牙语地区变体单列。OpenAI 保持完整的 13 个，Azure 同名专用模型从 3 个补到 13 个。
+- Gemini 同声传译现用内置默认 `gemini-4-live-translate`，仍是 78 个目标；葡萄牙语地区变体单列。2026-10-06 审计记录的是此前的 `gemini-3.5-live-translate-preview`，v1.7.16 只更换默认模型，目录未改，已保存的旧模型覆盖仍然生效。OpenAI 保持完整的 13 个，Azure 同名专用模型从 3 个补到 13 个。
 - xAI 补齐 20 个官方语言／地区代码。自动识别省略提示；阿拉伯语、西班牙语和葡萄牙语的地区不擅自代选。
 - 百度补齐 45 个语言及其专用代码。腾讯补齐 9 个识别选项，并按识别语言筛选目标；「中英混合」不等于通用自动识别，同模式互译也不会被当成无需翻译。
 - DeepL 与 DeepLX 分别按自己的目录扩充；计数含地区和兼容别名。自动文字检测保留，识别语言仍与所选 ASR 求交集，不会让阿里 Audio3 凭空支持更多语言。
@@ -120,6 +126,8 @@ No real/paid provider requests or audio capture were made for this recheck.
 只请求文本，因此不受语音输出语种子集限制。挪威语 `no`、菲律宾语 `tl` 分别发送
 `nb`、`fil`。DeepLX 来源补齐此前遗漏的六个地区／繁体中文选项，共 38 个，
 按其当前接口的同一来源／目标目录验证。
+
+Gemini Live 同声传译的内置默认模型现为 `gemini-4-live-translate`，78 个目标与上面的别名保持不变，仍可填写同协议模型覆盖。ASR + MT 仍用 `gemini-3.5-transcribe-live` 识别，再交给所选文字服务。见[当前模型](provider-setup.zh-CN.md#current-models)。
 
 其余目录与上方官方出处重新比对，腾讯与火山仍按来源筛选合法方向；自定义模型
 范围仍取决于部署，Apple 仍读取系统实际目录。火山、百度当前页面未能通过文档抓取取得语种表，保留其现有共享矩阵并重跑合成用例，不声称已重新取得远端目录；Azure
