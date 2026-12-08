@@ -14,7 +14,7 @@
     <a href="https://github.com/yuxino/mimi/releases/latest"><img src="https://img.shields.io/badge/Linux-x86__64-FCC624?style=flat&amp;logo=linux&amp;logoColor=white" alt="Linux"></a>
     <a href="../../android/README.md"><img src="https://img.shields.io/badge/Android-app-3DDC84?style=flat&amp;logo=android&amp;logoColor=white" alt="Android"></a>
   </p>
-  <p><a href="https://github.com/yuxino/mimi/releases/latest"><strong>Scarica Mimi</strong></a> · <a href="https://mimi.yuxino.cn/en/">Sito web</a> · <a href="../usage.md">Guida utente (inglese)</a></p>
+  <p><a href="https://github.com/yuxino/mimi/releases/latest"><strong>Scarica Mimi</strong></a> · <a href="https://mimi.yuxino.cn/en/">Sito web</a> · <a href="../usage.it.md">Guida utente</a></p>
   <p>
     <a href="../../README_EN.md">English</a> · <a href="../../README.md">简体中文</a> · <a href="zh-TW.md">繁體中文</a> · <a href="ja.md">日本語</a> · <a href="th.md">ภาษาไทย</a> · <a href="ko.md">한국어</a> · <a href="fr.md">Français</a> · <a href="de.md">Deutsch</a> · <a href="ru.md">Русский</a> · <a href="es.md">Español</a> · <a href="pt-BR.md">Português (Brasil)</a> · <a href="it.md"><strong>Italiano</strong></a> · <a href="vi.md">Tiếng Việt</a> · <a href="id.md">Bahasa Indonesia</a> · <a href="tr.md">Türkçe</a> · <a href="pl.md">Polski</a> · <a href="nl.md">Nederlands</a> · <a href="uk.md">Українська</a>
   </p>
@@ -46,7 +46,7 @@ I Mac con Apple silicon supportati su macOS 26+ possono anche usare i [servizi l
 
 ## Serve aiuto?
 
-La [guida utente (in inglese)](../usage.md) illustra installazione, permessi, visualizzazione e salvataggio. Se i sottotitoli non compaiono, parti da [errori di riconoscimento (in inglese)](../usage.md#errors). Puoi anche [segnalare un problema](https://github.com/yuxino/mimi/issues).
+La [guida utente](../usage.it.md) illustra installazione, permessi, visualizzazione e salvataggio. Se i sottotitoli non compaiono, parti da [errori di riconoscimento](../usage.it.md#errors). Puoi anche [segnalare un problema](https://github.com/yuxino/mimi/issues).
 
 ## Contribuire
 
