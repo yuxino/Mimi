@@ -12,6 +12,22 @@ const subtitles: SubtitleSnapshot = {
   history: [],
 };
 
+it.each(["zh", "en", "es"] as const)("keeps unsanitized and capture errors aligned between the empty overlay and session controls in %s", language => {
+  setStoredUiLanguage(language);
+  try {
+    const initial = useStore.getState();
+    for (const message of ["private provider content sk-example", "Microphone capture permission was denied.", "application_audio_unsupported"]) {
+      const session = { ...initial.session, isPaused: false, status: { kind: "error" as const, message } };
+      const overlay = emptyStateText(session, initial.settings);
+      const controls = selectSessionErrorMessage({ ...initial, session });
+      expect(overlay).toBe(controls);
+      expect(overlay).not.toContain("private");
+      expect(overlay).not.toContain("sk-example");
+      expect(overlay).not.toBe(message);
+    }
+  } finally { setStoredUiLanguage("system"); }
+});
+
 it.each(["zh", "en", "ja"] as const)("shares actionable Apple error messages across overlay and session controls in %s", language => {
   setStoredUiLanguage(language);
   try {
