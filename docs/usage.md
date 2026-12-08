@@ -89,7 +89,7 @@ Transcript retention is limited to 10,000 confirmed pairs / 2 MiB of text and au
 
 ## Subtitle display
 
-Choose the desktop interface language in Settings → General: Simplified Chinese, Traditional Chinese, English, Japanese, German, Korean, French, Thai or Russian. The system option follows your system language; changing the interface language keeps current edits and subtitle state. Recognition and translation languages are separate choices.
+Choose the desktop interface language in Settings → General: Simplified Chinese, Traditional Chinese, English, Japanese, German, Korean, French, Thai, Russian, Spanish, Brazilian Portuguese, Italian, Vietnamese, Indonesian, Turkish, Polish, Dutch, or Ukrainian. The system option follows your system language; changing the interface language keeps current edits and subtitle state. Recognition and translation languages are separate choices.
 
 In Settings, choose one of the five subtitle color swatches (white by default), or use the custom swatch after them to open the desktop color picker. System audio and microphone have separate color settings. The preview and floating subtitles update immediately, including immersive mode. In bilingual mode, the original stays visually softer than the translation.
 
