@@ -72,6 +72,8 @@ pub enum VolcanoEngineClientError {
     SessionSetupTimedOut,
     #[error("Volcano Engine rejected the session configuration.")]
     SessionSetupRejected,
+    #[error("volcano_provider_error.{0}")]
+    SessionSetupRejectedWithCode(i32),
     #[error("The Volcano Engine transport failed.")]
     TransportFailure,
     #[error("The Volcano Engine audio input exceeded its bounded call limit.")]
@@ -82,7 +84,7 @@ pub enum VolcanoEngineClientError {
 enum SetupState {
     Awaiting,
     Ready,
-    Rejected,
+    Rejected(Option<i32>),
 }
 
 impl_from_ws_transport_error!(VolcanoEngineClientError);
@@ -523,7 +525,12 @@ async fn wait_for_setup(
     loop {
         match *setup.borrow() {
             SetupState::Ready => return Ok(()),
-            SetupState::Rejected => return Err(VolcanoEngineClientError::SessionSetupRejected),
+            SetupState::Rejected(status) => {
+                return Err(match status {
+                    Some(status) => VolcanoEngineClientError::SessionSetupRejectedWithCode(status),
+                    None => VolcanoEngineClientError::SessionSetupRejected,
+                });
+            }
             SetupState::Awaiting => {}
         }
         if setup.changed().await.is_err() {

@@ -1940,7 +1940,7 @@ async fn oversized_unmatched_final_buffer_emits_safe_error_and_recovers() {
 }
 
 #[tokio::test]
-async fn provider_setup_failure_is_content_free() {
+async fn provider_setup_failure_preserves_only_the_numeric_status() {
     let private_detail = "private transcript and volcano-secret-key";
     let (client, _events) = test_client(move |mut socket| {
         Box::pin(async move {
@@ -1958,8 +1958,33 @@ async fn provider_setup_failure_is_content_free() {
         .connect_with_timeout(Duration::from_millis(500))
         .await
         .unwrap_err();
-    assert_eq!(error, VolcanoEngineClientError::SessionSetupRejected);
+    assert_eq!(
+        error,
+        VolcanoEngineClientError::SessionSetupRejectedWithCode(45_000_001)
+    );
+    assert_eq!(error.to_string(), "volcano_provider_error.45000001");
     assert!(!format!("{error:?}").contains(private_detail));
+}
+
+#[tokio::test]
+async fn provider_setup_failure_without_status_keeps_generic_rejection() {
+    let (client, _events) = test_client(|mut socket| {
+        Box::pin(async move {
+            let _ = socket.next().await;
+            socket
+                .send(Message::Binary(
+                    server_event(EVENT_SESSION_FAILED as u64, None).into(),
+                ))
+                .await
+                .unwrap();
+        })
+    })
+    .await;
+    let error = client
+        .connect_with_timeout(Duration::from_millis(500))
+        .await
+        .unwrap_err();
+    assert_eq!(error, VolcanoEngineClientError::SessionSetupRejected);
 }
 
 #[tokio::test]
