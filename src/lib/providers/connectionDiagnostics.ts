@@ -315,7 +315,7 @@ function builtinServiceErrorMessage(error: string): string | null {
   if (builtinServiceErrors.rejected.has(error)) return rejected;
   const volcanoCode = /^volcano_provider_error\.(0|[1-9]\d{0,9})$/.exec(error);
   if (volcanoCode?.[0] === error && Number(volcanoCode[1]) <= 2147483647) {
-    const reason = labels.reasons.serviceRejected.replace(/([.。])?$/, (_, punctuation = ".") => ` (${volcanoCode[1]})${punctuation}`);
+    const reason = labels.reasons.serviceRejected.replace(/([.。])?$/, (_, punctuation = "") => ` (${volcanoCode[1]})${punctuation}`);
     return `${reason} ${labels.reasons.invalidConfiguration}`;
   }
   // Baidu's setup error contains only an i64 code. Accept the complete canonical
