@@ -345,6 +345,18 @@ it("keeps arbitrary provider content out of the compact error cause", () => {
   expect(selectSessionErrorSummary(failed)).not.toMatch(/provider-private-content|synthetic-key/);
   expect(selectSessionErrorSummary({ session: { ...state.session, status: { kind: "listening" } } })).toBeNull();
 });
+
+it("shows a bounded Volcano setup code in the compact error cause", () => {
+  const { session } = useStore.getState();
+  for (const code of ["0", "45000001", "2147483647"]) {
+    const failed = { session: { ...session, status: { kind: "error" as const, message: `volcano_provider_error.${code}` } } };
+    expect(selectSessionErrorSummary(failed)).toContain(`(${code})`);
+  }
+  for (const code of ["045000001", "-1", "2147483648", "45000001\n", "45000001 private-provider-body"]) {
+    const failed = { session: { ...session, status: { kind: "error" as const, message: `volcano_provider_error.${code}` } } };
+    expect(selectSessionErrorSummary(failed)).not.toMatch(/045000001|-1|2147483648|45000001|private-provider-body/);
+  }
+});
 it("keeps custom declarations independent and normalizes only the active source in the browser preview", async () => {
   const original = useStore.getState();
   const profile = { id: "custom", name: "Custom", provider: "customDashScopeASR" as const, credentialState: "missing" as const, textTranslation: "openAICompatible" as const };

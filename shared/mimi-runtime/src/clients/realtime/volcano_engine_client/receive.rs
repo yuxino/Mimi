@@ -95,7 +95,7 @@ pub(super) async fn receive_loop(mut context: ReceiveContext) {
 
 fn fail_receive_loop(context: &ReceiveContext, code: &str, message: &str) {
     if *context.setup.borrow() == SetupState::Awaiting {
-        let _ = context.setup.send(SetupState::Rejected);
+        let _ = context.setup.send(SetupState::Rejected(None));
     } else {
         emit_if_current(
             context,
@@ -139,7 +139,7 @@ pub(super) async fn handle_server_event(
                 | VolcanoEngineServerEvent::SessionFailed { .. }
         )
     {
-        let _ = context.setup.send(SetupState::Rejected);
+        let _ = context.setup.send(SetupState::Rejected(None));
         return true;
     }
 
@@ -149,7 +149,7 @@ pub(super) async fn handle_server_event(
                 if !emit_if_current(context, LiveTranslateServerEvent::SessionCreated)
                     || !emit_if_current(context, LiveTranslateServerEvent::SessionUpdated)
                 {
-                    let _ = context.setup.send(SetupState::Rejected);
+                    let _ = context.setup.send(SetupState::Rejected(None));
                     return true;
                 }
                 let _ = context.setup.send(SetupState::Ready);
@@ -355,7 +355,7 @@ pub(super) async fn handle_server_event(
         VolcanoEngineServerEvent::SessionFailed { status_code } => {
             context.inner.committer.lock().await.reset();
             if setup_is_awaiting {
-                let _ = context.setup.send(SetupState::Rejected);
+                let _ = context.setup.send(SetupState::Rejected(status_code));
             } else {
                 let code = status_code
                     .map(|status| format!("volcano_provider_error.{status}"))
