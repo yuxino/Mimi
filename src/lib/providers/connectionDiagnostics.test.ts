@@ -607,3 +607,12 @@ it.each(UI_LANGUAGES)("localizes exact Gemini ASR errors and routes recoverable 
     }
   }
 });
+
+it.each(UI_LANGUAGES)("adds a Volcano setup status without inventing punctuation in %s", language => {
+  setStoredUiLanguage(language);
+  const { reasons } = diagnosticCopy();
+  const summary = credentialErrorMessage("volcano_provider_error.45000001");
+  const trailing = /[.。]$/.test(reasons.serviceRejected) ? reasons.serviceRejected.slice(-1) : "";
+  expect(summary).toContain(`(45000001)${trailing}`);
+  expect(summary).toBe(`${reasons.serviceRejected.replace(/[.。]$/, "")} (45000001)${trailing} ${reasons.invalidConfiguration}`);
+});
