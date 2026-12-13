@@ -57,4 +57,7 @@
     <string name="speech_model_override_invalid">Chỉ dùng chữ cái, chữ số, \'.\', \'_\' hoặc \'-\' (tối đa 128 ký tự, không có tiền tố).</string>
     <string name="speech_source_transcription_model_label">Mô hình chép lời gốc</string>
     <string name="qwen_mt_model_override_label">ID mô hình Qwen-MT tùy chỉnh</string>
+    <string name="speech_endpoint_override_label">Điểm cuối API tùy chỉnh (tùy chọn)</string>
+    <string name="speech_endpoint_override_help">Để trống để kết nối điểm cuối chính thức. Nhập URL cơ sở nếu muốn đi qua reverse proxy hoặc cổng tương thích của riêng bạn (từ xa bắt buộc HTTPS/WSS; localhost hỗ trợ HTTP/WS). Khóa API đã lưu sẽ được gửi đến địa chỉ này, chỉ dùng dịch vụ bạn tin cậy.</string>
+    <string name="speech_endpoint_override_invalid">Nhập URL HTTPS/WSS hợp lệ (localhost hỗ trợ HTTP/WS), không chứa thông tin đăng nhập, tham số truy vấn hoặc đoạn neo.</string>
 </resources>

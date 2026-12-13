@@ -26,6 +26,7 @@ pub struct TextTranslationProbeConfiguration {
     pub credentials: TextTranslationProbeCredentials,
     pub qwen_mt_model: QwenMTModel,
     pub qwen_mt_model_override: Option<String>,
+    pub qwen_mt_endpoint_override: Option<String>,
     pub source_language: SourceLanguage,
     pub target_language: TargetLanguage,
     pub network_proxy: ProxyConfig,
@@ -64,6 +65,10 @@ pub enum LiveTranslationConfigurationError {
     UnsupportedSpeechModelOverride,
     #[error("Enter a valid speech model ID (letters, digits, '.', '_' or '-', up to 128 bytes).")]
     InvalidSpeechModelOverride,
+    #[error("This service does not support a custom API endpoint.")]
+    UnsupportedSpeechEndpointOverride,
+    #[error("Enter a valid HTTPS/WSS endpoint (or HTTP/WS on localhost), without URL credentials, query or fragment.")]
+    InvalidSpeechEndpointOverride,
     #[error("{0}")]
     NetworkProxy(#[from] ProxyConfigError),
 }
@@ -85,6 +90,8 @@ pub struct LiveTranslationConfiguration {
     pub speech_translation_mode: SpeechTranslationMode,
     #[serde(default)]
     pub speech_model_overrides: SpeechModelOverrides,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub speech_endpoint_override: Option<String>,
     #[serde(default = "crate::core::services::provider::default_xai_text_model")]
     pub xai_text_model: String,
     pub credentials: ProviderCredentials,
@@ -108,6 +115,10 @@ impl fmt::Debug for LiveTranslationConfiguration {
             .field("xai_speech_mode", &self.xai_speech_mode)
             .field("speech_translation_mode", &self.speech_translation_mode)
             .field("speech_model_overrides", &self.speech_model_overrides)
+            .field(
+                "has_speech_endpoint_override",
+                &self.speech_endpoint_override.is_some(),
+            )
             .field("xai_text_model", &self.xai_text_model)
             .field("credentials", &"[REDACTED]")
             .field("text_credentials", &"[REDACTED]")
@@ -197,12 +208,12 @@ impl LiveTranslationConfiguration {
             }
             ProviderKind::XAIRealtime => self.effective_translation_model().unwrap_or(""),
             ProviderKind::TencentCloud => self.effective_translation_model().unwrap_or(""),
-            ProviderKind::CustomDashScopeASR | ProviderKind::CustomOpenAIASR => {
-                match &self.credentials {
-                    ProviderCredentials::CustomSpeech { model, .. } => model,
-                    _ => "",
-                }
-            }
+            ProviderKind::CustomDashScopeASR
+            | ProviderKind::CustomOpenAIASR
+            | ProviderKind::CustomOpenAIHttpASR => match &self.credentials {
+                ProviderCredentials::CustomSpeech { model, .. } => model,
+                _ => "",
+            },
             ProviderKind::AzureOpenAIRealtime => match &self.credentials {
                 ProviderCredentials::AzureOpenAI {
                     transcription_deployment,
@@ -239,6 +250,7 @@ impl LiveTranslationConfiguration {
                         | ProviderKind::AppleSpeech
                         | ProviderKind::CustomDashScopeASR
                         | ProviderKind::CustomOpenAIASR
+                        | ProviderKind::CustomOpenAIHttpASR
                 ))
         {
             let text = match &self.text_credentials {
@@ -308,6 +320,7 @@ impl LiveTranslationConfiguration {
             xai_speech_mode: Default::default(),
             speech_translation_mode: Default::default(),
             speech_model_overrides: Default::default(),
+            speech_endpoint_override: None,
             xai_text_model: crate::core::services::provider::default_xai_text_model(),
             credentials: ProviderCredentials::api_key(api_key),
             text_credentials: None,
@@ -335,6 +348,7 @@ impl LiveTranslationConfiguration {
             xai_speech_mode: Default::default(),
             speech_translation_mode: Default::default(),
             speech_model_overrides: Default::default(),
+            speech_endpoint_override: None,
             xai_text_model: crate::core::services::provider::default_xai_text_model(),
             credentials,
             text_credentials: None,
@@ -399,6 +413,11 @@ impl LiveTranslationConfiguration {
         self
     }
 
+    pub fn with_speech_endpoint_override(mut self, endpoint: Option<String>) -> Self {
+        self.speech_endpoint_override = endpoint;
+        self
+    }
+
     pub fn uses_realtime_asr(&self) -> bool {
         self.provider.supports_speech_translation_mode()
             && self.speech_translation_mode == SpeechTranslationMode::AsrMt
@@ -433,6 +452,7 @@ impl LiveTranslationConfiguration {
             credentials: TextTranslationProbeCredentials::Independent(credentials),
             qwen_mt_model: self.qwen_mt_model,
             qwen_mt_model_override: self.qwen_mt_model_override.clone(),
+            qwen_mt_endpoint_override: self.speech_endpoint_override.clone(),
             source_language: self.source_language,
             target_language: if self.target_language.translates_audio() {
                 self.target_language
@@ -521,6 +541,15 @@ impl LiveTranslationConfiguration {
             recognition: recognition_override,
             source_transcription: source_transcription_override,
         };
+        let speech_endpoint_override =
+            crate::core::protocols::endpoint::normalize_speech_endpoint_override(
+                self.speech_endpoint_override.as_deref(),
+            )
+            .map_err(|_| LiveTranslationConfigurationError::InvalidSpeechEndpointOverride)?;
+        if speech_endpoint_override.is_some() && !self.provider.supports_speech_endpoint_override()
+        {
+            return Err(LiveTranslationConfigurationError::UnsupportedSpeechEndpointOverride);
+        }
         if self.provider != ProviderKind::XAIRealtime
             && (self.xai_speech_mode != XAISpeechMode::Voice
                 || self.xai_text_model != crate::core::services::provider::DEFAULT_XAI_TEXT_MODEL)
@@ -537,7 +566,7 @@ impl LiveTranslationConfiguration {
                 return Err(LiveTranslationConfigurationError::UnsupportedAlibabaRealtime);
             }
             let workspace = self.alibaba_workspace_id.trim();
-            if !alibaba_workspace_id_is_valid(workspace) {
+            if speech_endpoint_override.is_none() && !alibaba_workspace_id_is_valid(workspace) {
                 return Err(LiveTranslationConfigurationError::InvalidAlibabaWorkspaceId);
             }
         }
@@ -610,6 +639,7 @@ impl LiveTranslationConfiguration {
             xai_speech_mode: self.xai_speech_mode,
             speech_translation_mode: self.speech_translation_mode,
             speech_model_overrides,
+            speech_endpoint_override,
             xai_text_model,
             credentials,
             text_credentials,

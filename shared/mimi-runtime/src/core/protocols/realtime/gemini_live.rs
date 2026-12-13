@@ -42,8 +42,15 @@ impl GeminiLiveEndpoint {
     /// Returns the credential-free endpoint. The API key is attached only to
     /// the transient connection request so it is never retained in this type.
     pub fn url() -> Result<url::Url, GeminiLiveProtocolError> {
-        url::Url::parse(
+        Self::url_with_base(None)
+    }
+
+    pub fn url_with_base(base_override: Option<&str>) -> Result<url::Url, GeminiLiveProtocolError> {
+        crate::core::protocols::endpoint::resolve_ws_endpoint(
+            base_override,
             "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent",
+            "/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent",
+            &["/ws"],
         )
         .map_err(|_| GeminiLiveProtocolError::InvalidEndpoint)
     }

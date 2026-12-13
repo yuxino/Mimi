@@ -1,0 +1,432 @@
+//! OpenAI-compatible HTTP speech recognition (`POST /audio/transcriptions`).
+//!
+//! Works with standard Whisper / SenseVoice / Groq / SiliconFlow / Faster-Whisper
+//! and compatible HTTP API gateways without requiring WebSocket Realtime support.
+//! Audio is segmented locally via bounded RMS VAD and encoded as in-memory 16 kHz
+//! mono PCM16 WAV; full recordings and raw transcripts are never retained.
+
+use crate::core::models::{subtitle_text_within_limit, SourceLanguage};
+use crate::core::protocols::endpoint::{
+    normalize_http_endpoint, HttpEndpointError, HttpEndpointPolicy,
+};
+use serde_json::Value;
+use std::collections::VecDeque;
+use thiserror::Error;
+
+pub const PCM_SAMPLE_RATE: u32 = 16_000;
+pub const MAX_PCM_CHUNK_BYTES: usize = 128 * 1024;
+pub const MAX_RESPONSE_BYTES: usize = 1024 * 1024;
+
+const VAD_FRAME_BYTES: usize = 640; // 20 ms of mono PCM16 at 16 kHz.
+const PREROLL_FRAMES: usize = 25; // 500 ms pre-roll.
+const SILENCE_FRAMES: usize = 30; // 600 ms trailing silence commits a turn.
+const MAX_SEGMENT_FRAMES: usize = 400; // 8 s hard upper bound per segment (~256 KB PCM).
+const MIN_VOICED_FRAMES: usize = 12; // 240 ms minimum speech energy to suppress short-noise hallucinations.
+const MIN_WAV_PCM_BYTES: usize = 3_200; // 100 ms minimum audio payload.
+const PROBE_SILENCE_PCM_BYTES: usize = 16_000; // 500 ms silent 16 kHz PCM16 probe clip.
+const VOICE_MEAN_SQUARE: u64 = 256 * 256;
+
+#[derive(Debug, Clone, PartialEq, Eq, Error)]
+pub enum OpenAIHttpAsrProtocolError {
+    #[error("custom_speech_endpoint_invalid")]
+    Endpoint,
+    #[error("custom_speech_model_invalid")]
+    Model,
+    #[error("custom_speech_protocol_invalid")]
+    Response,
+    #[error("custom_speech_audio_invalid")]
+    Audio,
+}
+
+/// Normalize an OpenAI-compatible HTTP transcription endpoint, completing
+/// `/audio/transcriptions` while preserving reverse-proxy path prefixes.
+pub fn endpoint(value: &str) -> Result<url::Url, OpenAIHttpAsrProtocolError> {
+    endpoint_with_policy(value, HttpEndpointPolicy::Runtime)
+        .map_err(|_| OpenAIHttpAsrProtocolError::Endpoint)
+}
+
+pub fn endpoint_with_policy(
+    value: &str,
+    policy: HttpEndpointPolicy,
+) -> Result<url::Url, HttpEndpointError> {
+    normalize_http_endpoint(value, "/audio/transcriptions", policy)
+}
+
+pub fn validate_model(value: &str) -> Result<String, OpenAIHttpAsrProtocolError> {
+    let model = value.trim();
+    if model.is_empty() || model.len() > 256 || value.chars().any(char::is_control) {
+        return Err(OpenAIHttpAsrProtocolError::Model);
+    }
+    Ok(model.to_owned())
+}
+
+/// Map Mimi's source language to the ISO-639-1 language hint expected by
+/// `/v1/audio/transcriptions`. Automatic and mixed-language choices omit the hint.
+pub fn language_hint(source: SourceLanguage) -> Option<&'static str> {
+    match source {
+        SourceLanguage::Automatic | SourceLanguage::ChineseEnglishMixed => None,
+        SourceLanguage::TraditionalChinese | SourceLanguage::Shanghainese => Some("zh"),
+        SourceLanguage::Filipino => Some("tl"),
+        other => {
+            let raw = other.raw_value();
+            let base = raw.split(['-', '_']).next().unwrap_or(raw);
+            if matches!(base.len(), 2 | 3) && base.bytes().all(|b| b.is_ascii_lowercase()) {
+                Some(base)
+            } else {
+                None
+            }
+        }
+    }
+}
+
+/// Encode mono 16-bit signed little-endian PCM into an in-memory RIFF/WAVE clip.
+pub fn encode_wav_pcm16_mono(pcm: &[u8], sample_rate: u32) -> Vec<u8> {
+    let data_len = u32::try_from(pcm.len()).unwrap_or(u32::MAX - 36);
+    let pcm = &pcm[..data_len as usize];
+    let byte_rate = sample_rate.saturating_mul(2);
+    let mut wav = Vec::with_capacity(44 + pcm.len());
+    wav.extend_from_slice(b"RIFF");
+    wav.extend_from_slice(&data_len.saturating_add(36).to_le_bytes());
+    wav.extend_from_slice(b"WAVE");
+    wav.extend_from_slice(b"fmt ");
+    wav.extend_from_slice(&16_u32.to_le_bytes()); // PCM chunk size
+    wav.extend_from_slice(&1_u16.to_le_bytes()); // PCM format
+    wav.extend_from_slice(&1_u16.to_le_bytes()); // mono
+    wav.extend_from_slice(&sample_rate.to_le_bytes());
+    wav.extend_from_slice(&byte_rate.to_le_bytes());
+    wav.extend_from_slice(&2_u16.to_le_bytes()); // block align
+    wav.extend_from_slice(&16_u16.to_le_bytes()); // bits per sample
+    wav.extend_from_slice(b"data");
+    wav.extend_from_slice(&data_len.to_le_bytes());
+    wav.extend_from_slice(pcm);
+    wav
+}
+
+/// Fixed 500 ms silent clip for explicit connection checks. Never captures user audio.
+pub fn probe_silence_wav() -> Vec<u8> {
+    encode_wav_pcm16_mono(&vec![0u8; PROBE_SILENCE_PCM_BYTES], PCM_SAMPLE_RATE)
+}
+
+/// Build an RFC 7578 `multipart/form-data` request body for `/audio/transcriptions`.
+pub fn encode_multipart_request(
+    boundary: &str,
+    wav: &[u8],
+    model: &str,
+    language: Option<&str>,
+) -> Vec<u8> {
+    let mut body = Vec::with_capacity(wav.len() + 512);
+    let push_field = |buf: &mut Vec<u8>, name: &str, value: &str| {
+        buf.extend_from_slice(b"--");
+        buf.extend_from_slice(boundary.as_bytes());
+        buf.extend_from_slice(b"\r\nContent-Disposition: form-data; name=\"");
+        buf.extend_from_slice(name.as_bytes());
+        buf.extend_from_slice(b"\"\r\n\r\n");
+        buf.extend_from_slice(value.as_bytes());
+        buf.extend_from_slice(b"\r\n");
+    };
+    push_field(&mut body, "model", model);
+    push_field(&mut body, "response_format", "json");
+    if let Some(language) = language {
+        push_field(&mut body, "language", language);
+    }
+    body.extend_from_slice(b"--");
+    body.extend_from_slice(boundary.as_bytes());
+    body.extend_from_slice(
+        b"\r\nContent-Disposition: form-data; name=\"file\"; filename=\"speech.wav\"\r\nContent-Type: audio/wav\r\n\r\n",
+    );
+    body.extend_from_slice(wav);
+    body.extend_from_slice(b"\r\n--");
+    body.extend_from_slice(boundary.as_bytes());
+    body.extend_from_slice(b"--\r\n");
+    body
+}
+
+/// Decode a JSON transcription response (`{"text": "..."}`). Empty trimmed text
+/// is valid (for example, silent segments or connection checks).
+pub fn decode_response(bytes: &[u8]) -> Result<String, OpenAIHttpAsrProtocolError> {
+    if bytes.len() > MAX_RESPONSE_BYTES {
+        return Err(OpenAIHttpAsrProtocolError::Response);
+    }
+    let value: Value =
+        serde_json::from_slice(bytes).map_err(|_| OpenAIHttpAsrProtocolError::Response)?;
+    let object = value
+        .as_object()
+        .ok_or(OpenAIHttpAsrProtocolError::Response)?;
+    if object.contains_key("error") && !object.contains_key("text") {
+        return Err(OpenAIHttpAsrProtocolError::Response);
+    }
+    let text = object
+        .get("text")
+        .and_then(Value::as_str)
+        .ok_or(OpenAIHttpAsrProtocolError::Response)?;
+    if !subtitle_text_within_limit(text) {
+        return Err(OpenAIHttpAsrProtocolError::Response);
+    }
+    Ok(text.trim().to_owned())
+}
+
+/// Bounded local RMS VAD segmenter for 16 kHz mono PCM16.
+/// Retains at most 500 ms of pre-roll plus the active utterance up to 8 s.
+#[derive(Default)]
+pub struct HttpAudioSegmenter {
+    frame: Vec<u8>,
+    preroll: VecDeque<Vec<u8>>,
+    active: bool,
+    segment_pcm: Vec<u8>,
+    voiced_frames: usize,
+    silence_frames: usize,
+    turn_frames: usize,
+}
+
+impl HttpAudioSegmenter {
+    pub fn is_active(&self) -> bool {
+        self.active
+    }
+
+    pub fn push(&mut self, pcm: &[u8]) -> Result<Vec<Vec<u8>>, OpenAIHttpAsrProtocolError> {
+        if pcm.len() > MAX_PCM_CHUNK_BYTES || !pcm.len().is_multiple_of(2) {
+            return Err(OpenAIHttpAsrProtocolError::Audio);
+        }
+        let mut segments = Vec::new();
+        for part in pcm.chunks(VAD_FRAME_BYTES) {
+            let mut remaining = part;
+            while !remaining.is_empty() {
+                let count = remaining.len().min(VAD_FRAME_BYTES - self.frame.len());
+                self.frame.extend_from_slice(&remaining[..count]);
+                remaining = &remaining[count..];
+                if self.frame.len() == VAD_FRAME_BYTES {
+                    let frame = std::mem::take(&mut self.frame);
+                    self.push_frame(frame, &mut segments);
+                }
+            }
+        }
+        Ok(segments)
+    }
+
+    fn push_frame(&mut self, frame: Vec<u8>, segments: &mut Vec<Vec<u8>>) {
+        let voiced = is_voiced(&frame);
+        if !self.active {
+            self.preroll.push_back(frame);
+            while self.preroll.len() > PREROLL_FRAMES {
+                self.preroll.pop_front();
+            }
+            if !voiced {
+                return;
+            }
+            self.active = true;
+            self.turn_frames = self.preroll.len();
+            self.voiced_frames = 1;
+            self.silence_frames = 0;
+            self.segment_pcm.clear();
+            while let Some(pre) = self.preroll.pop_front() {
+                self.segment_pcm.extend_from_slice(&pre);
+            }
+            return;
+        }
+        self.segment_pcm.extend_from_slice(&frame);
+        self.turn_frames += 1;
+        if voiced {
+            self.voiced_frames += 1;
+            self.silence_frames = 0;
+        } else {
+            self.silence_frames += 1;
+        }
+        if self.silence_frames >= SILENCE_FRAMES || self.turn_frames >= MAX_SEGMENT_FRAMES {
+            if let Some(segment) = self.take_segment() {
+                segments.push(segment);
+            }
+        }
+    }
+
+    /// Flush any active speech segment on stop or capture idle timeout.
+    pub fn finish(&mut self) -> Option<Vec<u8>> {
+        if !self.active && is_voiced(&self.frame) {
+            self.active = true;
+            self.voiced_frames = 1;
+            while let Some(pre) = self.preroll.pop_front() {
+                self.segment_pcm.extend_from_slice(&pre);
+            }
+        }
+        let segment = if self.active {
+            if !self.frame.is_empty() {
+                if is_voiced(&self.frame) {
+                    self.voiced_frames += 1;
+                }
+                self.segment_pcm.extend_from_slice(&self.frame);
+            }
+            self.take_segment()
+        } else {
+            None
+        };
+        self.reset();
+        segment
+    }
+
+    pub fn reset(&mut self) {
+        self.frame.clear();
+        self.preroll.clear();
+        self.active = false;
+        self.segment_pcm.clear();
+        self.voiced_frames = 0;
+        self.silence_frames = 0;
+        self.turn_frames = 0;
+    }
+
+    fn take_segment(&mut self) -> Option<Vec<u8>> {
+        let mut pcm = std::mem::take(&mut self.segment_pcm);
+        let voiced_frames = self.voiced_frames;
+        self.active = false;
+        self.voiced_frames = 0;
+        self.silence_frames = 0;
+        self.turn_frames = 0;
+        if voiced_frames < MIN_VOICED_FRAMES || pcm.is_empty() {
+            return None;
+        }
+        if pcm.len() < MIN_WAV_PCM_BYTES {
+            pcm.resize(MIN_WAV_PCM_BYTES, 0);
+        }
+        Some(pcm)
+    }
+}
+
+fn is_voiced(pcm: &[u8]) -> bool {
+    let count = pcm.len() / 2;
+    if count == 0 {
+        return false;
+    }
+    let squares: u64 = pcm
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .map(|sample| {
+            let value = i64::from(i16::from_le_bytes([sample[0], sample[1]]));
+            (value * value) as u64
+        })
+        .sum();
+    squares / count as u64 >= VOICE_MEAN_SQUARE
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn pcm(frames: usize, amplitude: i16) -> Vec<u8> {
+        amplitude
+            .to_le_bytes()
+            .into_iter()
+            .cycle()
+            .take(frames * VAD_FRAME_BYTES)
+            .collect()
+    }
+
+    #[test]
+    fn http_transcription_endpoints_complete_path_and_enforce_tls_policy() {
+        for (input, expected) in [
+            (
+                "https://api.groq.com/openai/v1",
+                "https://api.groq.com/openai/v1/audio/transcriptions",
+            ),
+            (
+                "https://api.siliconflow.cn/v1/",
+                "https://api.siliconflow.cn/v1/audio/transcriptions",
+            ),
+            (
+                "https://relay.example.com/v1/audio/transcriptions",
+                "https://relay.example.com/v1/audio/transcriptions",
+            ),
+            (
+                "http://127.0.0.1:8000/v1",
+                "http://127.0.0.1:8000/v1/audio/transcriptions",
+            ),
+            (
+                "http://localhost:8000",
+                "http://localhost:8000/audio/transcriptions",
+            ),
+        ] {
+            assert_eq!(endpoint(input).unwrap().as_str(), expected);
+        }
+        for rejected in [
+            "http://relay.example.com/v1",
+            "wss://relay.example.com/v1",
+            "https://user:pass@relay.example.com/v1",
+            "https://relay.example.com/v1?key=1",
+            "https://relay.example.com/v1#frag",
+            "",
+        ] {
+            assert_eq!(
+                endpoint(rejected),
+                Err(OpenAIHttpAsrProtocolError::Endpoint)
+            );
+        }
+    }
+
+    #[test]
+    fn wav_and_multipart_encoding_produce_valid_headers_and_parts() {
+        let wav = probe_silence_wav();
+        assert_eq!(&wav[0..4], b"RIFF");
+        assert_eq!(&wav[8..12], b"WAVE");
+        assert_eq!(&wav[24..28], &16_000_u32.to_le_bytes());
+        assert_eq!(wav.len(), 44 + PROBE_SILENCE_PCM_BYTES);
+
+        let body =
+            encode_multipart_request("mimi-test-boundary", &wav, "whisper-large-v3", Some("en"));
+        let text = String::from_utf8_lossy(&body);
+        assert!(text.contains("name=\"model\"\r\n\r\nwhisper-large-v3\r\n"));
+        assert!(text.contains("name=\"response_format\"\r\n\r\njson\r\n"));
+        assert!(text.contains("name=\"language\"\r\n\r\nen\r\n"));
+        assert!(text
+            .contains("name=\"file\"; filename=\"speech.wav\"\r\nContent-Type: audio/wav\r\n\r\n"));
+        assert!(text.ends_with("--mimi-test-boundary--\r\n"));
+    }
+
+    #[test]
+    fn response_decoder_accepts_empty_and_valid_text_and_rejects_errors_or_html() {
+        assert_eq!(
+            decode_response(br#"{"text":"  hello world  "}"#).unwrap(),
+            "hello world"
+        );
+        assert_eq!(decode_response(br#"{"text":""}"#).unwrap(), "");
+        assert!(decode_response(br#"{"error":{"message":"bad key"}}"#).is_err());
+        assert!(decode_response(b"<html>502 Bad Gateway</html>").is_err());
+        assert!(decode_response(&vec![b' '; MAX_RESPONSE_BYTES + 1]).is_err());
+    }
+
+    #[test]
+    fn segmenter_filters_short_clicks_commits_speech_on_silence_and_caps_at_eight_seconds() {
+        let mut seg = HttpAudioSegmenter::default();
+        // Short click (< MIN_VOICED_FRAMES) followed by silence is dropped.
+        assert!(seg.push(&pcm(3, 3000)).unwrap().is_empty());
+        assert!(seg.push(&pcm(SILENCE_FRAMES, 0)).unwrap().is_empty());
+        assert!(!seg.is_active());
+
+        // Real utterance commits after trailing silence.
+        assert!(seg.push(&pcm(15, 3000)).unwrap().is_empty());
+        assert!(seg.is_active());
+        let committed = seg.push(&pcm(SILENCE_FRAMES, 0)).unwrap();
+        assert_eq!(committed.len(), 1);
+        assert!(!seg.is_active());
+
+        // Continuous speech commits at MAX_SEGMENT_FRAMES.
+        let mut count = 0;
+        for _ in 0..MAX_SEGMENT_FRAMES {
+            count += seg.push(&pcm(1, 3000)).unwrap().len();
+        }
+        assert_eq!(count, 1);
+    }
+
+    #[test]
+    fn language_hints_normalize_regional_variants_and_omit_auto() {
+        assert_eq!(language_hint(SourceLanguage::Automatic), None);
+        assert_eq!(language_hint(SourceLanguage::ChineseEnglishMixed), None);
+        assert_eq!(language_hint(SourceLanguage::English), Some("en"));
+        assert_eq!(language_hint(SourceLanguage::AmericanEnglish), Some("en"));
+        assert_eq!(
+            language_hint(SourceLanguage::TraditionalChinese),
+            Some("zh")
+        );
+        assert_eq!(
+            language_hint(SourceLanguage::BrazilianPortuguese),
+            Some("pt")
+        );
+    }
+}

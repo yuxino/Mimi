@@ -230,6 +230,7 @@ export type ServiceProvider =
   | "xAIRealtime"
   | "customDashScopeASR"
   | "customOpenAIASR"
+  | "customOpenAIHttpASR"
   | "deepLX";
 
 export type TextTranslation = "followService" | "apple" | "deepL" | "deepLX" | "openAICompatible" | "chatMock" | "xAI";
@@ -284,6 +285,8 @@ export type ProfileOptionsDraft = ProfileNetworkProxyDraft & {
   speechTranslationMode?: SpeechTranslationMode;
   /** Optional model ID overrides for built-in speech protocols; empty uses the runtime default. */
   speechModelOverrides?: SpeechModelOverrides;
+  /** Optional custom API base endpoint for built-in cloud speech services; empty string resets to official default. */
+  speechEndpointOverride?: string;
   /** Opt-in integrated audio route; historical profiles keep ASR + MT. */
   alibabaRealtimeMode?: AlibabaRealtimeMode;
   /** Non-secret Beijing workspace identifier; required by experimental realtime models. */
@@ -310,6 +313,8 @@ export interface ServiceProfile {
   speechTranslationMode?: SpeechTranslationMode;
   /** Optional model ID overrides for built-in speech protocols; absent uses the runtime default. */
   speechModelOverrides?: SpeechModelOverrides;
+  /** Optional custom API base endpoint for built-in cloud speech services; absent uses the official default. */
+  speechEndpointOverride?: string;
   /** Read compatibility only; text models belong to the independent translation configuration. */
   xaiTextModel?: string;
   /** Opt-in integrated audio route; historical profiles keep ASR + MT. */

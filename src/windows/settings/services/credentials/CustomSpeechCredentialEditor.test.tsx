@@ -250,3 +250,35 @@ it("treats unchanged speech address and model as retained values when replacing 
   expect(host.querySelector<HTMLInputElement>("#test-speech-key")!.placeholder).toBe(I18N.settings.apiKeyPlaceholder);
   expect(host.querySelector(".service-stage:not(.service-stage--translation) .saved-credential-input__toggle")).toBeNull();
 });
+
+it("supports keyless local Faster-Whisper and HTTPS endpoints for customOpenAIHttpASR", async () => {
+  await render({
+    ...props,
+    profile: { ...props.profile, provider: "customOpenAIHttpASR", credentialState: "missing", speechCredentialState: "missing" },
+  });
+  expect(host.querySelector('.service-stage .settings-help-control__description')?.textContent).toContain(
+    I18N.settings.customSpeechRequirementsOpenAIHttp,
+  );
+  // Keyless local HTTP endpoint submits without requiring an API key.
+  await change("#test-speech-endpoint", "http://127.0.0.1:8000/v1");
+  await change("#test-speech-model", "whisper-1");
+  expect(host.querySelector<HTMLInputElement>("#test-speech-key")!.required).toBe(false);
+  expect(host.querySelector<HTMLButtonElement>('button[type="submit"]')!.disabled).toBe(false);
+  await submit();
+  expect(props.onSave).toHaveBeenCalledExactlyOnceWith({
+    kind: "customSpeech",
+    endpoint: "http://127.0.0.1:8000/v1",
+    model: "whisper-1",
+    apiKey: "",
+  });
+
+  // Remote insecure HTTP is rejected with the HTTP validation message.
+  vi.mocked(props.onSave).mockClear();
+  await change("#test-speech-endpoint", "http://relay.example.com/v1");
+  await change("#test-speech-model", "whisper-large-v3-turbo");
+  await submit();
+  expect(props.onSave).not.toHaveBeenCalled();
+  expect(host.querySelector("#test-speech-endpoint-error")?.textContent).toBe(
+    I18N.settings.customSpeechEndpointHttpInvalid,
+  );
+});

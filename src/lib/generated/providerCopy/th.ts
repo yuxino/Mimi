@@ -54,5 +54,8 @@ export const PROVIDER_COPY = {
   "speechModelOverrideHelp": "เว้นว่างไว้เพื่อใช้โมเดลเริ่มต้นในตัว สามารถกรอกรหัสโมเดลที่ใช้โปรโตคอลเดียวกัน (ไม่ใส่คำนำหน้า เช่น models/) เพื่อใช้งานรุ่นใหม่โดยไม่ต้องรออัปเดตแอป รายการภาษาและเซสชันยังคงใช้ตามโปรโตคอลในตัว",
   "speechModelOverrideInvalid": "ใช้ได้เฉพาะตัวอักษร ตัวเลข '.', '_' หรือ '-' (ไม่เกิน 128 ตัวอักษร และไม่มีคำนำหน้า)",
   "speechSourceTranscriptionModelLabel": "โมเดลถอดเสียงต้นฉบับ",
-  "qwenMtModelOverrideLabel": "รหัสโมเดล Qwen-MT แบบกำหนดเอง"
+  "qwenMtModelOverrideLabel": "รหัสโมเดล Qwen-MT แบบกำหนดเอง",
+  "speechEndpointOverrideLabel": "ปลายทาง API แบบกำหนดเอง (ไม่บังคับ)",
+  "speechEndpointOverrideHelp": "เว้นว่างไว้เพื่อเชื่อมต่อปลายทางทางการ กรอก URL พื้นฐานหากต้องการเชื่อมต่อผ่านพร็อกซีย้อนกลับหรือเกตเวย์ที่รองรับ (ระยะไกลต้องใช้ HTTPS/WSS ส่วน localhost รองรับ HTTP/WS) ระบบจะส่ง API Key ที่บันทึกไว้ไปยังที่อยู่นี้ โปรดใช้เฉพาะบริการที่เชื่อถือได้",
+  "speechEndpointOverrideInvalid": "กรอก URL แบบ HTTPS/WSS ที่ถูกต้อง (localhost รองรับ HTTP/WS) โดยไม่มีข้อมูลรับรอง พารามิเตอร์คิวรี หรือแฟรกเมนต์"
 } as const;

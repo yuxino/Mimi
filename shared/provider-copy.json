@@ -1752,6 +1752,90 @@
         "nl": "Aangepaste Qwen-MT-model-ID",
         "uk": "Власний ID моделі Qwen-MT"
       }
+    },
+    "speechEndpointOverrideLabel": {
+      "scope": [
+        "desktop",
+        "android"
+      ],
+      "androidResource": "speech_endpoint_override_label",
+      "desktopSetting": null,
+      "translations": {
+        "zh": "自定义接口地址（选填）",
+        "zh-TW": "自訂介面位址（選填）",
+        "en": "Custom API Endpoint (Optional)",
+        "ja": "カスタム API エンドポイント（任意）",
+        "de": "Eigener API-Endpunkt (optional)",
+        "ko": "사용자 지정 API 엔드포인트 (선택)",
+        "fr": "Point de terminaison API personnalisé (facultatif)",
+        "th": "ปลายทาง API แบบกำหนดเอง (ไม่บังคับ)",
+        "ru": "Свой адрес API (необязательно)",
+        "es": "Punto de conexión API personalizado (opcional)",
+        "pt-BR": "Endpoint de API personalizado (opcional)",
+        "it": "Endpoint API personalizzato (facoltativo)",
+        "vi": "Điểm cuối API tùy chỉnh (tùy chọn)",
+        "id": "Endpoint API Kustom (Opsional)",
+        "tr": "Özel API Uç Noktası (İsteğe Bağlı)",
+        "pl": "Własny punkt końcowy API (opcjonalnie)",
+        "nl": "Aangepast API-eindpunt (optioneel)",
+        "uk": "Власна адреса API (необов’язково)"
+      }
+    },
+    "speechEndpointOverrideHelp": {
+      "scope": [
+        "desktop",
+        "android"
+      ],
+      "androidResource": "speech_endpoint_override_help",
+      "desktopSetting": null,
+      "translations": {
+        "zh": "留空默认连接官方接口。如需通过自有反向代理或兼容网关转发，可填写基础地址（远程需使用 HTTPS/WSS，本机回环支持 HTTP/WS）。已保存的 API Key 将发送到所填地址，请仅使用您信任的服务。",
+        "zh-TW": "留空預設連線官方介面。如需透過自有反向代理或相容閘道轉發，可填寫基礎位址（遠端須使用 HTTPS/WSS，本機迴圈支援 HTTP/WS）。已儲存的 API Key 將傳送至所填位址，請僅使用您信任的服務。",
+        "en": "Leave blank to connect to the official endpoint. Enter a base URL to route through your own reverse proxy or compatible gateway (HTTPS/WSS required remotely; HTTP/WS allowed on localhost). Your saved API key will be sent to this address—only use services you trust.",
+        "ja": "空欄のままにすると公式エンドポイントに接続します。独自のリバースプロキシや互換ゲートウェイ経由で接続する場合はベース URL を入力してください（リモートは HTTPS/WSS 必須、localhost は HTTP/WS 対応）。保存済みの API キーが入力先へ送信されるため、信頼できるサービスのみ指定してください。",
+        "de": "Leer lassen, um den offiziellen Endpunkt zu verwenden. Gib eine Basis-URL für einen eigenen Reverse-Proxy oder ein kompatibles Gateway ein (remote ist HTTPS/WSS erforderlich; lokal ist HTTP/WS zulässig). Dein gespeicherter API-Schlüssel wird an diese Adresse gesendet – nutze nur vertrauenswürdige Dienste.",
+        "ko": "비워 두면 공식 엔드포인트에 연결합니다. 자체 리버스 프록시나 호환 게이트웨이를 사용하려면 기본 URL을 입력하세요(원격은 HTTPS/WSS 필수, localhost는 HTTP/WS 허용). 저장된 API 키가 입력한 주소로 전송되므로 신뢰할 수 있는 서비스만 사용하세요.",
+        "fr": "Laissez vide pour utiliser le point de terminaison officiel. Saisissez une URL de base pour passer par votre propre proxy inverse ou une passerelle compatible (HTTPS/WSS requis à distance ; HTTP/WS autorisé sur localhost). Votre clé API enregistrée sera envoyée à cette adresse : n’utilisez que des services de confiance.",
+        "th": "เว้นว่างไว้เพื่อเชื่อมต่อปลายทางทางการ กรอก URL พื้นฐานหากต้องการเชื่อมต่อผ่านพร็อกซีย้อนกลับหรือเกตเวย์ที่รองรับ (ระยะไกลต้องใช้ HTTPS/WSS ส่วน localhost รองรับ HTTP/WS) ระบบจะส่ง API Key ที่บันทึกไว้ไปยังที่อยู่นี้ โปรดใช้เฉพาะบริการที่เชื่อถือได้",
+        "ru": "Оставьте пустым для подключения к официальному адресу. Укажите базовый URL для собственного обратного прокси или совместимого шлюза (удалённо требуется HTTPS/WSS, на localhost допускается HTTP/WS). Сохранённый API-ключ будет отправляться по этому адресу — используйте только доверенные сервисы.",
+        "es": "Déjalo vacío para conectarte al punto de conexión oficial. Introduce una URL base para usar tu propio proxy inverso o una pasarela compatible (HTTPS/WSS obligatorio en remoto; HTTP/WS permitido en localhost). Tu clave API guardada se enviará a esta dirección; usa solo servicios de confianza.",
+        "pt-BR": "Deixe em branco para usar o endpoint oficial. Informe uma URL base para rotear pelo seu proxy reverso ou gateway compatível (HTTPS/WSS obrigatório remotamente; HTTP/WS permitido em localhost). Sua chave de API salva será enviada para esse endereço; use apenas serviços confiáveis.",
+        "it": "Lascia vuoto per connetterti all’endpoint ufficiale. Inserisci un URL di base per passare tramite il tuo reverse proxy o gateway compatibile (HTTPS/WSS obbligatorio da remoto; HTTP/WS consentito su localhost). La chiave API salvata verrà inviata a questo indirizzo: usa solo servizi affidabili.",
+        "vi": "Để trống để kết nối điểm cuối chính thức. Nhập URL cơ sở nếu muốn đi qua reverse proxy hoặc cổng tương thích của riêng bạn (từ xa bắt buộc HTTPS/WSS; localhost hỗ trợ HTTP/WS). Khóa API đã lưu sẽ được gửi đến địa chỉ này, chỉ dùng dịch vụ bạn tin cậy.",
+        "id": "Kosongkan untuk terhubung ke endpoint resmi. Masukkan URL dasar untuk melalui reverse proxy atau gateway kompatibel milik Anda (HTTPS/WSS wajib untuk jarak jauh; HTTP/WS diizinkan di localhost). Kunci API yang disimpan akan dikirim ke alamat ini—gunakan hanya layanan tepercaya.",
+        "tr": "Resmî uç noktaya bağlanmak için boş bırakın. Kendi ters proxy’niz veya uyumlu bir ağ geçidi üzerinden yönlendirmek için temel URL girin (uzaktan HTTPS/WSS zorunludur; localhost’ta HTTP/WS desteklenir). Kayıtlı API anahtarınız bu adrese gönderilir; yalnızca güvendiğiniz hizmetleri kullanın.",
+        "pl": "Pozostaw puste, aby połączyć się z oficjalnym adresem. Wpisz bazowy adres URL dla własnego reverse proxy lub zgodnej bramy (zdalnie wymagane HTTPS/WSS; dla localhost dozwolone HTTP/WS). Zapisany klucz API zostanie wysłany pod ten adres — korzystaj wyłącznie z zaufanych usług.",
+        "nl": "Laat leeg om het officiële eindpunt te gebruiken. Voer een basis-URL in voor een eigen reverse proxy of compatibele gateway (extern is HTTPS/WSS vereist; lokaal is HTTP/WS toegestaan). Je opgeslagen API-sleutel wordt naar dit adres verzonden; gebruik alleen vertrouwde diensten.",
+        "uk": "Залиште порожнім для підключення до офіційної адреси. Вкажіть базовий URL для власного зворотного проксі чи сумісного шлюзу (віддалено потрібен HTTPS/WSS; на localhost дозволено HTTP/WS). Збережений API-ключ надсилатиметься на цю адресу — використовуйте лише надійні сервіси."
+      }
+    },
+    "speechEndpointOverrideInvalid": {
+      "scope": [
+        "desktop",
+        "android"
+      ],
+      "androidResource": "speech_endpoint_override_invalid",
+      "desktopSetting": null,
+      "translations": {
+        "zh": "请输入有效的 HTTPS/WSS 地址（本机回环支持 HTTP/WS），且不要包含用户名、密码、查询参数或片段。",
+        "zh-TW": "請輸入有效的 HTTPS/WSS 位址（本機迴圈支援 HTTP/WS），且不要包含使用者名稱、密碼、查詢參數或片段。",
+        "en": "Enter a valid HTTPS/WSS URL (HTTP/WS allowed on localhost), without embedded credentials, query parameters, or fragments.",
+        "ja": "有効な HTTPS/WSS URL を入力してください（localhost は HTTP/WS 対応）。認証情報、クエリ、フラグメントは含めないでください。",
+        "de": "Gib eine gültige HTTPS/WSS-URL ein (HTTP/WS lokal zulässig), ohne Anmeldedaten, Abfrageparameter oder Fragmente.",
+        "ko": "유효한 HTTPS/WSS URL을 입력하세요(localhost는 HTTP/WS 허용). 자격 증명, 쿼리 매개변수, 프래그먼트는 포함할 수 없습니다.",
+        "fr": "Saisissez une URL HTTPS/WSS valide (HTTP/WS autorisé sur localhost), sans identifiants, paramètres de requête ni fragment.",
+        "th": "กรอก URL แบบ HTTPS/WSS ที่ถูกต้อง (localhost รองรับ HTTP/WS) โดยไม่มีข้อมูลรับรอง พารามิเตอร์คิวรี หรือแฟรกเมนต์",
+        "ru": "Укажите корректный URL HTTPS/WSS (на localhost допускается HTTP/WS) без учётных данных, параметров запроса и фрагментов.",
+        "es": "Introduce una URL HTTPS/WSS válida (se permite HTTP/WS en localhost), sin credenciales, parámetros de consulta ni fragmentos.",
+        "pt-BR": "Informe uma URL HTTPS/WSS válida (HTTP/WS permitido em localhost), sem credenciais, parâmetros de consulta ou fragmentos.",
+        "it": "Inserisci un URL HTTPS/WSS valido (HTTP/WS consentito su localhost), senza credenziali, parametri query o frammenti.",
+        "vi": "Nhập URL HTTPS/WSS hợp lệ (localhost hỗ trợ HTTP/WS), không chứa thông tin đăng nhập, tham số truy vấn hoặc đoạn neo.",
+        "id": "Masukkan URL HTTPS/WSS yang valid (HTTP/WS diizinkan di localhost), tanpa kredensial, parameter kueri, atau fragmen.",
+        "tr": "Geçerli bir HTTPS/WSS URL’si girin (localhost’ta HTTP/WS desteklenir); kimlik bilgileri, sorgu parametreleri veya parçalar içermemelidir.",
+        "pl": "Wpisz prawidłowy adres HTTPS/WSS (dla localhost dozwolone HTTP/WS) bez danych logowania, parametrów zapytania ani fragmentów.",
+        "nl": "Voer een geldige HTTPS/WSS-URL in (HTTP/WS toegestaan op localhost), zonder inloggegevens, queryparameters of fragmenten.",
+        "uk": "Введіть дійсну адресу HTTPS/WSS (на localhost дозволено HTTP/WS) без облікових даних, параметрів запиту чи фрагментів."
+      }
     }
   },
   "compatiblePresets": [

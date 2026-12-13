@@ -54,5 +54,8 @@ export const PROVIDER_COPY = {
   "speechModelOverrideHelp": "Yerleşik varsayılan modeli kullanmak için boş bırakın. Uygulama güncellemesi beklemeden yeni sürümleri denemek için aynı protokolle uyumlu bir model kimliği (models/ gibi önekler olmadan) girin; dil listesi ve oturum davranışı yerleşik protokole uyar.",
   "speechModelOverrideInvalid": "Yalnızca harf, rakam, '.', '_' veya '-' kullanın (en fazla 128 karakter, öneksiz).",
   "speechSourceTranscriptionModelLabel": "Kaynak döküm modeli",
-  "qwenMtModelOverrideLabel": "Özel Qwen-MT model kimliği"
+  "qwenMtModelOverrideLabel": "Özel Qwen-MT model kimliği",
+  "speechEndpointOverrideLabel": "Özel API Uç Noktası (İsteğe Bağlı)",
+  "speechEndpointOverrideHelp": "Resmî uç noktaya bağlanmak için boş bırakın. Kendi ters proxy’niz veya uyumlu bir ağ geçidi üzerinden yönlendirmek için temel URL girin (uzaktan HTTPS/WSS zorunludur; localhost’ta HTTP/WS desteklenir). Kayıtlı API anahtarınız bu adrese gönderilir; yalnızca güvendiğiniz hizmetleri kullanın.",
+  "speechEndpointOverrideInvalid": "Geçerli bir HTTPS/WSS URL’si girin (localhost’ta HTTP/WS desteklenir); kimlik bilgileri, sorgu parametreleri veya parçalar içermemelidir."
 } as const;

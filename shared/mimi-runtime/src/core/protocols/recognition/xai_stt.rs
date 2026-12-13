@@ -30,11 +30,25 @@ pub fn endpoint(source: SourceLanguage) -> Result<url::Url, ProtocolError> {
 }
 
 pub fn endpoint_for_model(source: SourceLanguage, model: &str) -> Result<url::Url, ProtocolError> {
+    endpoint_for_model_with_base(source, model, None)
+}
+
+pub fn endpoint_for_model_with_base(
+    source: SourceLanguage,
+    model: &str,
+    base_override: Option<&str>,
+) -> Result<url::Url, ProtocolError> {
     let model = model.trim();
     if !crate::core::services::provider::speech_model_override_is_valid(model) {
         return Err(ProtocolError);
     }
-    let mut endpoint = url::Url::parse("wss://api.x.ai/v1/stt").map_err(|_| ProtocolError)?;
+    let mut endpoint = crate::core::protocols::endpoint::resolve_ws_endpoint(
+        base_override,
+        "wss://api.x.ai/v1/stt",
+        "/v1/stt",
+        &["/v1"],
+    )
+    .map_err(|_| ProtocolError)?;
     let mut query = endpoint.query_pairs_mut();
     query.append_pair("model", model);
     query.append_pair("sample_rate", "16000");

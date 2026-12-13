@@ -122,6 +122,12 @@ impl SettingsStore {
         }
         let entered_endpoint = if endpoint.trim().is_empty() {
             None
+        } else if profile.provider == ProviderKind::CustomOpenAIHttpASR {
+            Some(
+                mimi_runtime::core::protocols::recognition::openai_http_asr::endpoint(endpoint)
+                    .map_err(|_| Error::InvalidCustomSpeechEndpoint.to_string())?
+                    .to_string(),
+            )
         } else {
             Some(
                 crate::core::protocols::recognition::custom_speech::endpoint(
@@ -134,6 +140,11 @@ impl SettingsStore {
         };
         let entered_model = if model.trim().is_empty() {
             None
+        } else if profile.provider == ProviderKind::CustomOpenAIHttpASR {
+            Some(
+                mimi_runtime::core::protocols::recognition::openai_http_asr::validate_model(model)
+                    .map_err(|_| Error::InvalidCustomSpeechModel.to_string())?,
+            )
         } else {
             Some(
                 crate::core::protocols::recognition::custom_speech::validate_model(model)
@@ -149,7 +160,9 @@ impl SettingsStore {
                 let (Some(endpoint), Some(model)) = (&entered_endpoint, &entered_model) else {
                     return Err(SecretStoreError::MigrationRequired.public_error());
                 };
-                if api_key.trim().is_empty() {
+                if api_key.trim().is_empty()
+                    && profile.provider != ProviderKind::CustomOpenAIHttpASR
+                {
                     return Err(SecretStoreError::MigrationRequired.public_error());
                 }
                 let value = ProviderCredentials::CustomSpeech {
@@ -168,21 +181,39 @@ impl SettingsStore {
             model: entered_model.unwrap_or_default(),
             api_key: api_key.into(),
         };
-        // A complete explicit replacement can repair a malformed saved slot.
-        // Partial edits still require a valid old value, and the raw previous
-        // value remains available for rollback if persistence fails.
-        let value = match draft.encode_for_keychain(profile.provider) {
-            Ok(value) => value,
-            Err(_) => {
-                let previous_credentials = previous
-                    .as_deref()
-                    .map(|value| ProviderCredentials::decode_for_profile(profile, value))
-                    .transpose()
-                    .map_err(|error| error.to_string())?;
-                draft
+        // When an optional-key provider (like CustomOpenAIHttpASR) submits a blank
+        // API key alongside a saved record, resolve against the saved credentials
+        // first so unchanged-endpoint edits keep the saved key, while changed
+        // endpoints still drop the old key. Complete explicit replacements can
+        // still repair a malformed saved slot.
+        let value = if api_key.trim().is_empty() && previous.is_some() {
+            match previous
+                .as_deref()
+                .map(|value| ProviderCredentials::decode_for_profile(profile, value))
+                .transpose()
+            {
+                Ok(previous_credentials) => draft
                     .resolve_draft(profile.provider, previous_credentials.as_ref())
                     .and_then(|credentials| credentials.encode_for_keychain(profile.provider))
-                    .map_err(|error| error.to_string())?
+                    .map_err(|error| error.to_string())?,
+                Err(decode_err) => draft
+                    .encode_for_keychain(profile.provider)
+                    .map_err(|_| decode_err.to_string())?,
+            }
+        } else {
+            match draft.encode_for_keychain(profile.provider) {
+                Ok(value) => value,
+                Err(_) => {
+                    let previous_credentials = previous
+                        .as_deref()
+                        .map(|value| ProviderCredentials::decode_for_profile(profile, value))
+                        .transpose()
+                        .map_err(|error| error.to_string())?;
+                    draft
+                        .resolve_draft(profile.provider, previous_credentials.as_ref())
+                        .and_then(|credentials| credentials.encode_for_keychain(profile.provider))
+                        .map_err(|error| error.to_string())?
+                }
             }
         };
         if previous.as_deref() == Some(value.as_str()) {

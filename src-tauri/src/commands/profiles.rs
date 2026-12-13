@@ -31,6 +31,8 @@ pub struct ServiceProfilePayload {
     pub speech_translation_mode: crate::core::services::provider::SpeechTranslationMode,
     #[serde(skip_serializing_if = "SpeechModelOverrides::is_empty")]
     pub speech_model_overrides: SpeechModelOverrides,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub speech_endpoint_override: Option<String>,
     pub xai_text_model: String,
     pub language_preset: Option<crate::core::services::provider::ProfileLanguagePreset>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -71,6 +73,7 @@ impl ServiceProfilePayload {
             xai_speech_mode: profile.xai_speech_mode,
             speech_translation_mode: profile.speech_translation_mode,
             speech_model_overrides: profile.speech_model_overrides,
+            speech_endpoint_override: profile.speech_endpoint_override,
             xai_text_model: profile.xai_text_model,
             language_preset: profile.language_preset,
             speech_recognition_name: profile.speech_recognition_name,
@@ -101,6 +104,7 @@ impl ServiceProfilePayload {
             xai_speech_mode: profile.xai_speech_mode,
             speech_translation_mode: profile.speech_translation_mode,
             speech_model_overrides: profile.speech_model_overrides,
+            speech_endpoint_override: profile.speech_endpoint_override,
             xai_text_model: profile.xai_text_model,
             language_preset: profile.language_preset,
             speech_recognition_name: profile.speech_recognition_name,
@@ -174,6 +178,7 @@ pub async fn profile_update(
     xai_text_model: Option<String>,
     speech_translation_mode: Option<crate::core::services::provider::SpeechTranslationMode>,
     speech_model_overrides: Option<SpeechModelOverrides>,
+    speech_endpoint_override: Option<String>,
 ) -> Result<SettingsSnapshotPayload, String> {
     let _lifecycle = state.session.settings_mutation_guard(true).await?;
     ensure_profile_mutation_allowed(state.session.has_active_session())?;
@@ -192,26 +197,37 @@ pub async fn profile_update(
                 .is_some_and(|mode| previous_profile.speech_translation_mode != mode)
             || speech_model_overrides
                 .as_ref()
-                .is_some_and(|overrides| &previous_profile.speech_model_overrides != overrides));
+                .is_some_and(|overrides| &previous_profile.speech_model_overrides != overrides)
+            || speech_endpoint_override.as_deref().is_some_and(|endpoint| {
+                let normalized = endpoint.trim();
+                let current = previous_profile
+                    .speech_endpoint_override
+                    .as_deref()
+                    .unwrap_or("");
+                current != normalized
+            }));
     let configuration_failure = state.session.configuration_failure_snapshot();
-    state.settings.update_profile_options_with_speech_mode(
-        &profile_id,
-        name.as_deref(),
-        speech_network_proxy,
-        text_network_proxy,
-        text_translation_name,
-        speech_recognition_name.as_deref(),
-        custom_speech_languages_patch,
-        language_preset_patch,
-        qwen_mt_model,
-        qwen_mt_model_override.as_deref(),
-        alibaba_realtime_mode,
-        alibaba_workspace_id.as_deref(),
-        xai_speech_mode,
-        xai_text_model.as_deref(),
-        speech_translation_mode,
-        speech_model_overrides,
-    )?;
+    state
+        .settings
+        .update_profile_options_with_endpoint_override(
+            &profile_id,
+            name.as_deref(),
+            speech_network_proxy,
+            text_network_proxy,
+            text_translation_name,
+            speech_recognition_name.as_deref(),
+            custom_speech_languages_patch,
+            language_preset_patch,
+            qwen_mt_model,
+            qwen_mt_model_override.as_deref(),
+            alibaba_realtime_mode,
+            alibaba_workspace_id.as_deref(),
+            xai_speech_mode,
+            xai_text_model.as_deref(),
+            speech_translation_mode,
+            speech_model_overrides,
+            speech_endpoint_override.as_deref(),
+        )?;
     state
         .session
         .configuration_saved(configuration_failure, changes_active_speech_route);

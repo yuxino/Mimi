@@ -168,6 +168,8 @@ pub enum ProviderKind {
     CustomDashScopeASR,
     #[serde(rename = "customOpenAIASR")]
     CustomOpenAIASR,
+    #[serde(rename = "customOpenAIHttpASR")]
+    CustomOpenAIHttpASR,
     #[serde(rename = "appleSpeech")]
     AppleSpeech,
 }
@@ -186,6 +188,7 @@ impl ProviderKind {
             Self::DeepLX => "deepLX",
             Self::CustomDashScopeASR => "customDashScopeASR",
             Self::CustomOpenAIASR => "customOpenAIASR",
+            Self::CustomOpenAIHttpASR => "customOpenAIHttpASR",
             Self::AppleSpeech => "appleSpeech",
         }
     }
@@ -203,6 +206,7 @@ impl ProviderKind {
             Self::DeepLX => "DeepLX (Audio 3.0 ASR)",
             Self::CustomDashScopeASR => "Custom DashScope ASR",
             Self::CustomOpenAIASR => "Custom OpenAI ASR",
+            Self::CustomOpenAIHttpASR => "Custom OpenAI HTTP ASR",
             Self::AppleSpeech => "Apple Speech",
         }
     }
@@ -215,7 +219,10 @@ impl ProviderKind {
     }
 
     pub const fn is_custom_speech(self) -> bool {
-        matches!(self, Self::CustomDashScopeASR | Self::CustomOpenAIASR)
+        matches!(
+            self,
+            Self::CustomDashScopeASR | Self::CustomOpenAIASR | Self::CustomOpenAIHttpASR
+        )
     }
 
     pub const fn is_standalone_asr(self) -> bool {
@@ -290,6 +297,29 @@ impl ProviderKind {
 
     pub const fn supports_qwen_mt_model_override(self) -> bool {
         matches!(self, Self::AlibabaCloud)
+    }
+
+    /// Built-in cloud providers that support an optional custom base API endpoint
+    /// (reverse proxy or compatible gateway). Blank uses the official default.
+    pub const fn supports_speech_endpoint_override(self) -> bool {
+        matches!(
+            self,
+            Self::OpenAIRealtime
+                | Self::GoogleGeminiLive
+                | Self::XAIRealtime
+                | Self::AlibabaCloud
+                | Self::DeepLX
+        )
+    }
+
+    pub const fn default_speech_endpoint_base(self) -> Option<&'static str> {
+        match self {
+            Self::OpenAIRealtime => Some("https://api.openai.com"),
+            Self::GoogleGeminiLive => Some("https://generativelanguage.googleapis.com"),
+            Self::XAIRealtime => Some("https://api.x.ai"),
+            Self::AlibabaCloud | Self::DeepLX => Some("https://dashscope.aliyuncs.com"),
+            _ => None,
+        }
     }
 }
 

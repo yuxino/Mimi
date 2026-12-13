@@ -55,7 +55,7 @@ pub fn normalize_provider_error_code(code: &str) -> &'static str {
         "tencent_capacity_exceeded" => "tencent_capacity_exceeded",
         "tencent_provider_rejected" => "tencent_provider_rejected",
         "translation_backlog_overflow" => "translation_backlog_overflow",
-        "translation_rate_limited" => "translation_rate_limited",
+        "translation_rate_limited" | "custom_speech_rate_limited" => "translation_rate_limited",
         "translation_temporarily_unavailable" => "translation_temporarily_unavailable",
         "apple_speech_runtime_service_unavailable" => "apple_speech_runtime_service_unavailable",
         "apple_speech_runtime_timeout" => "apple_speech_runtime_timeout",

@@ -54,5 +54,8 @@ export const PROVIDER_COPY = {
   "speechModelOverrideHelp": "Leave blank to use the built-in default model. Enter a model ID that uses the same protocol (without prefixes such as models/) to try newer releases without waiting for an app update; language catalogs and session handling follow the built-in protocol.",
   "speechModelOverrideInvalid": "Use letters, digits, '.', '_' or '-' only (up to 128 characters, without prefixes like models/).",
   "speechSourceTranscriptionModelLabel": "Source transcription model",
-  "qwenMtModelOverrideLabel": "Custom Qwen-MT model ID"
+  "qwenMtModelOverrideLabel": "Custom Qwen-MT model ID",
+  "speechEndpointOverrideLabel": "Custom API Endpoint (Optional)",
+  "speechEndpointOverrideHelp": "Leave blank to connect to the official endpoint. Enter a base URL to route through your own reverse proxy or compatible gateway (HTTPS/WSS required remotely; HTTP/WS allowed on localhost). Your saved API key will be sent to this address—only use services you trust.",
+  "speechEndpointOverrideInvalid": "Enter a valid HTTPS/WSS URL (HTTP/WS allowed on localhost), without embedded credentials, query parameters, or fragments."
 } as const;

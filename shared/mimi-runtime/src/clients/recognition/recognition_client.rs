@@ -4,6 +4,7 @@ use super::apple_speech_client::AppleSpeechClient;
 use super::audio3_client::{Audio3ASRClient, Audio3ASRClientError};
 use super::custom_speech_client::{CustomSpeechClient, CustomSpeechClientError};
 use super::gemini_transcribe_client::{GeminiTranscribeClient, GeminiTranscribeClientError};
+use super::openai_http_asr_client::{OpenAIHttpAsrClient, OpenAIHttpAsrClientError};
 use super::xai_stt_client::{XaiSttClient, XaiSttClientError};
 use crate::clients::transport::provider_events::ProviderEventSender;
 use crate::clients::transport::provider_network::{ProviderNetwork, ProviderNetworkError};
@@ -22,6 +23,8 @@ pub enum RecognitionClientError {
     #[error("{0}")]
     Custom(#[from] CustomSpeechClientError),
     #[error("{0}")]
+    OpenAIHttp(#[from] OpenAIHttpAsrClientError),
+    #[error("{0}")]
     Xai(#[from] XaiSttClientError),
     #[error("{0}")]
     Gemini(#[from] GeminiTranscribeClientError),
@@ -32,6 +35,7 @@ impl RecognitionClientError {
         matches!(
             self,
             Self::Custom(CustomSpeechClientError::AuthenticationFailed)
+                | Self::OpenAIHttp(OpenAIHttpAsrClientError::AuthenticationFailed)
         ) || matches!(
             self,
             Self::Xai(XaiSttClientError::AuthenticationFailed)
@@ -52,6 +56,7 @@ impl RecognitionClientError {
                 | Self::Custom(
                     CustomSpeechClientError::SetupTimeout | CustomSpeechClientError::HealthTimeout
                 )
+                | Self::OpenAIHttp(OpenAIHttpAsrClientError::SetupTimeout)
                 | Self::Alibaba(
                     Audio3ASRClientError::ConnectionTimedOut
                         | Audio3ASRClientError::TaskSetupTimedOut
@@ -73,6 +78,10 @@ impl RecognitionClientError {
                     CustomSpeechClientError::InvalidEndpoint
                         | CustomSpeechClientError::InvalidModel
                 )
+                | Self::OpenAIHttp(
+                    OpenAIHttpAsrClientError::InvalidEndpoint
+                        | OpenAIHttpAsrClientError::InvalidModel
+                )
                 | Self::Alibaba(
                     Audio3ASRClientError::InvalidCustomEndpoint
                         | Audio3ASRClientError::InvalidCustomModel
@@ -86,6 +95,7 @@ impl RecognitionClientError {
             Self::Gemini(GeminiTranscribeClientError::MissingAPIKey)
                 | Self::Xai(XaiSttClientError::MissingAPIKey)
                 | Self::Custom(CustomSpeechClientError::MissingAPIKey)
+                | Self::OpenAIHttp(OpenAIHttpAsrClientError::MissingAPIKey)
                 | Self::Alibaba(Audio3ASRClientError::MissingAPIKey)
         )
     }
@@ -100,6 +110,9 @@ impl RecognitionClientError {
                 | Self::Custom(
                     CustomSpeechClientError::Unreachable | CustomSpeechClientError::NotConnected
                 )
+                | Self::OpenAIHttp(
+                    OpenAIHttpAsrClientError::Unreachable | OpenAIHttpAsrClientError::NotConnected
+                )
         ) || matches!(self, Self::Alibaba(error) if error.is_unreachable())
     }
 }
@@ -109,6 +122,7 @@ pub enum RecognitionClient {
     Apple(AppleSpeechClient),
     Audio3(Audio3ASRClient),
     OpenAI(CustomSpeechClient),
+    OpenAIHttp(OpenAIHttpAsrClient),
     Xai(XaiSttClient),
     Gemini(GeminiTranscribeClient),
 }
@@ -119,6 +133,7 @@ impl RecognitionClient {
             Self::Apple(_) => None,
             Self::Audio3(client) => Some(client.network_endpoint()),
             Self::OpenAI(client) => Some(client.network_endpoint()),
+            Self::OpenAIHttp(client) => Some(client.network_endpoint()),
             Self::Xai(client) => Some(client.network_endpoint()),
             Self::Gemini(client) => Some(client.network_endpoint()),
         }
@@ -132,26 +147,33 @@ impl RecognitionClient {
                 .credentials
                 .direct_api_key()
                 .ok_or(CustomSpeechClientError::MissingAPIKey)?;
+            let base_override = configuration.speech_endpoint_override.as_deref();
             return match configuration.provider {
                 ProviderKind::OpenAIRealtime => {
                     let model = configuration
                         .effective_recognition_model()
                         .unwrap_or(crate::core::services::provider::DEFAULT_OPENAI_ASR_MODEL);
-                    Ok(Self::OpenAI(CustomSpeechClient::openai_with_model(
-                        key,
-                        model,
-                        configuration.source_language,
-                    )?))
+                    Ok(Self::OpenAI(
+                        CustomSpeechClient::openai_with_model_and_base(
+                            key,
+                            model,
+                            configuration.source_language,
+                            base_override,
+                        )?,
+                    ))
                 }
                 ProviderKind::GoogleGeminiLive => {
                     let model = configuration
                         .effective_recognition_model()
                         .unwrap_or(crate::core::protocols::recognition::gemini_transcribe::MODEL);
-                    Ok(Self::Gemini(GeminiTranscribeClient::new_with_model(
-                        key,
-                        configuration.source_language,
-                        model,
-                    )?))
+                    Ok(Self::Gemini(
+                        GeminiTranscribeClient::new_with_model_and_base(
+                            key,
+                            configuration.source_language,
+                            model,
+                            base_override,
+                        )?,
+                    ))
                 }
                 ProviderKind::AzureOpenAIRealtime => {
                     let (endpoint, _, deployment, key) =
@@ -173,13 +195,14 @@ impl RecognitionClient {
             let model = configuration
                 .effective_recognition_model()
                 .unwrap_or(crate::core::protocols::recognition::xai_stt::MODEL);
-            return Self::xai_with_model(
+            return Self::xai_with_model_and_base(
                 configuration
                     .credentials
                     .direct_api_key()
                     .ok_or(CustomSpeechClientError::MissingAPIKey)?,
                 configuration.source_language,
                 model,
+                configuration.speech_endpoint_override.as_deref(),
             );
         }
         match (&configuration.provider, &configuration.credentials) {
@@ -216,8 +239,20 @@ impl RecognitionClient {
         source: SourceLanguage,
         model: &str,
     ) -> Result<Self, RecognitionClientError> {
-        Ok(Self::Audio3(Audio3ASRClient::new_with_model(
-            api_key, source, model,
+        Self::alibaba_with_model_and_base(api_key, source, model, None)
+    }
+
+    pub fn alibaba_with_model_and_base(
+        api_key: &str,
+        source: SourceLanguage,
+        model: &str,
+        base_override: Option<&str>,
+    ) -> Result<Self, RecognitionClientError> {
+        Ok(Self::Audio3(Audio3ASRClient::new_with_model_and_base(
+            api_key,
+            source,
+            model,
+            base_override,
         )?))
     }
 
@@ -230,8 +265,20 @@ impl RecognitionClient {
         source: SourceLanguage,
         model: &str,
     ) -> Result<Self, RecognitionClientError> {
-        Ok(Self::Xai(XaiSttClient::new_with_model(
-            api_key, source, model,
+        Self::xai_with_model_and_base(api_key, source, model, None)
+    }
+
+    pub fn xai_with_model_and_base(
+        api_key: &str,
+        source: SourceLanguage,
+        model: &str,
+        base_override: Option<&str>,
+    ) -> Result<Self, RecognitionClientError> {
+        Ok(Self::Xai(XaiSttClient::new_with_model_and_base(
+            api_key,
+            source,
+            model,
+            base_override,
         )?))
     }
 
@@ -249,6 +296,9 @@ impl RecognitionClient {
             ProviderKind::CustomOpenAIASR => Ok(Self::OpenAI(CustomSpeechClient::new(
                 endpoint, model, api_key, source,
             )?)),
+            ProviderKind::CustomOpenAIHttpASR => Ok(Self::OpenAIHttp(OpenAIHttpAsrClient::new(
+                endpoint, model, api_key, source,
+            )?)),
             _ => Err(CustomSpeechClientError::InvalidEndpoint.into()),
         }
     }
@@ -258,6 +308,7 @@ impl RecognitionClient {
             Self::Apple(_) => Ok(()),
             Self::Audio3(client) => client.set_network(network),
             Self::OpenAI(client) => client.set_network(network),
+            Self::OpenAIHttp(client) => client.set_network(network),
             Self::Xai(client) => client.set_network(network),
             Self::Gemini(client) => client.set_network(network),
         }
@@ -268,6 +319,7 @@ impl RecognitionClient {
             Self::Apple(_) => {}
             Self::Audio3(client) => client.set_audio_pending_gate(gate),
             Self::OpenAI(client) => client.set_audio_pending_gate(gate),
+            Self::OpenAIHttp(client) => client.set_audio_pending_gate(gate),
             Self::Xai(client) => client.set_audio_pending_gate(gate),
             Self::Gemini(client) => client.set_audio_pending_gate(gate),
         }
@@ -278,6 +330,7 @@ impl RecognitionClient {
             Self::Apple(client) => client.set_event_sender(events),
             Self::Audio3(client) => client.set_event_sender(events).await,
             Self::OpenAI(client) => client.set_event_sender(events).await,
+            Self::OpenAIHttp(client) => client.set_event_sender(events).await,
             Self::Xai(client) => client.set_event_sender(events).await,
             Self::Gemini(client) => client.set_event_sender(events).await,
         }
@@ -288,6 +341,7 @@ impl RecognitionClient {
             Self::Apple(client) => client.connect().await,
             Self::Audio3(client) => client.connect(task_id).await.map_err(Into::into),
             Self::OpenAI(client) => client.connect(task_id).await.map_err(Into::into),
+            Self::OpenAIHttp(client) => client.connect(task_id).await.map_err(Into::into),
             Self::Xai(client) => client.connect(task_id).await.map_err(Into::into),
             Self::Gemini(client) => client.connect(task_id).await.map_err(Into::into),
         }
@@ -298,6 +352,7 @@ impl RecognitionClient {
             Self::Apple(client) => client.connect().await,
             Self::Audio3(client) => client.connect_for_probe(task_id).await.map_err(Into::into),
             Self::OpenAI(client) => client.connect_for_probe(task_id).await.map_err(Into::into),
+            Self::OpenAIHttp(client) => client.connect_for_probe(task_id).await.map_err(Into::into),
             Self::Xai(client) => client.connect_for_probe(task_id).await.map_err(Into::into),
             Self::Gemini(client) => client.connect_for_probe(task_id).await.map_err(Into::into),
         }
@@ -308,6 +363,7 @@ impl RecognitionClient {
             Self::Apple(client) => client.send_audio(pcm).await,
             Self::Audio3(client) => client.send_audio(pcm).await.map_err(Into::into),
             Self::OpenAI(client) => client.send_audio(pcm).await.map_err(Into::into),
+            Self::OpenAIHttp(client) => client.send_audio(pcm).await.map_err(Into::into),
             Self::Xai(client) => client.send_audio(pcm).await.map_err(Into::into),
             Self::Gemini(client) => client.send_audio(pcm).await.map_err(Into::into),
         }
@@ -318,6 +374,7 @@ impl RecognitionClient {
             Self::Apple(client) => client.ping(),
             Self::Audio3(client) => client.ping(timeout).await.map_err(Into::into),
             Self::OpenAI(client) => client.ping(timeout).await.map_err(Into::into),
+            Self::OpenAIHttp(client) => client.ping(timeout).await.map_err(Into::into),
             Self::Xai(client) => client.ping(timeout).await.map_err(Into::into),
             Self::Gemini(client) => client.ping(timeout).await.map_err(Into::into),
         }
@@ -328,6 +385,7 @@ impl RecognitionClient {
             Self::Apple(client) => client.finish(timeout).await,
             Self::Audio3(client) => client.finish(timeout).await,
             Self::OpenAI(client) => client.finish(timeout).await,
+            Self::OpenAIHttp(client) => client.finish(timeout).await,
             Self::Xai(client) => client.finish(timeout).await,
             Self::Gemini(client) => client.finish(timeout).await,
         }
@@ -338,6 +396,7 @@ impl RecognitionClient {
             Self::Apple(client) => client.disconnect().await,
             Self::Audio3(client) => client.disconnect().await,
             Self::OpenAI(client) => client.disconnect().await,
+            Self::OpenAIHttp(client) => client.disconnect().await,
             Self::Xai(client) => client.disconnect().await,
             Self::Gemini(client) => client.disconnect().await,
         }
@@ -348,6 +407,7 @@ impl RecognitionClient {
             Self::Apple(client) => client.clear_content(),
             Self::Audio3(client) => client.clear_content().await,
             Self::OpenAI(client) => client.clear_content().await,
+            Self::OpenAIHttp(client) => client.clear_content().await,
             Self::Xai(client) => client.clear_content().await,
             Self::Gemini(client) => client.clear_content().await,
         }
@@ -358,6 +418,7 @@ impl RecognitionClient {
             Self::Apple(client) => client.content_revision(),
             Self::Audio3(client) => client.content_revision(),
             Self::OpenAI(client) => client.content_revision(),
+            Self::OpenAIHttp(client) => client.content_revision(),
             Self::Xai(client) => client.content_revision(),
             Self::Gemini(client) => client.content_revision(),
         }

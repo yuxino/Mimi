@@ -57,4 +57,7 @@
     <string name="speech_model_override_invalid">Yalnızca harf, rakam, \'.\', \'_\' veya \'-\' kullanın (en fazla 128 karakter, öneksiz).</string>
     <string name="speech_source_transcription_model_label">Kaynak döküm modeli</string>
     <string name="qwen_mt_model_override_label">Özel Qwen-MT model kimliği</string>
+    <string name="speech_endpoint_override_label">Özel API Uç Noktası (İsteğe Bağlı)</string>
+    <string name="speech_endpoint_override_help">Resmî uç noktaya bağlanmak için boş bırakın. Kendi ters proxy’niz veya uyumlu bir ağ geçidi üzerinden yönlendirmek için temel URL girin (uzaktan HTTPS/WSS zorunludur; localhost’ta HTTP/WS desteklenir). Kayıtlı API anahtarınız bu adrese gönderilir; yalnızca güvendiğiniz hizmetleri kullanın.</string>
+    <string name="speech_endpoint_override_invalid">Geçerli bir HTTPS/WSS URL’si girin (localhost’ta HTTP/WS desteklenir); kimlik bilgileri, sorgu parametreleri veya parçalar içermemelidir.</string>
 </resources>

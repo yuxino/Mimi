@@ -100,6 +100,15 @@ impl QwenMTClient {
         Ok(self)
     }
 
+    pub fn with_endpoint_override(
+        mut self,
+        base_override: Option<&str>,
+    ) -> Result<Self, QwenMTClientError> {
+        self.endpoint = QwenMTEndpoint::new_with_base(base_override)
+            .map_err(|_| QwenMTClientError::InvalidHTTPResponse)?;
+        Ok(self)
+    }
+
     pub async fn translate(
         &self,
         text: &str,

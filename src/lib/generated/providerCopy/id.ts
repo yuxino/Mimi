@@ -54,5 +54,8 @@ export const PROVIDER_COPY = {
   "speechModelOverrideHelp": "Kosongkan untuk memakai model bawaan. Masukkan ID model yang kompatibel dengan protokol yang sama (tanpa awalan seperti models/) untuk mencoba versi baru tanpa menunggu pembaruan aplikasi; daftar bahasa dan sesi mengikuti protokol bawaan.",
   "speechModelOverrideInvalid": "Hanya gunakan huruf, angka, '.', '_', atau '-' (maks. 128 karakter, tanpa awalan).",
   "speechSourceTranscriptionModelLabel": "Model transkripsi sumber",
-  "qwenMtModelOverrideLabel": "ID model Qwen-MT kustom"
+  "qwenMtModelOverrideLabel": "ID model Qwen-MT kustom",
+  "speechEndpointOverrideLabel": "Endpoint API Kustom (Opsional)",
+  "speechEndpointOverrideHelp": "Kosongkan untuk terhubung ke endpoint resmi. Masukkan URL dasar untuk melalui reverse proxy atau gateway kompatibel milik Anda (HTTPS/WSS wajib untuk jarak jauh; HTTP/WS diizinkan di localhost). Kunci API yang disimpan akan dikirim ke alamat ini—gunakan hanya layanan tepercaya.",
+  "speechEndpointOverrideInvalid": "Masukkan URL HTTPS/WSS yang valid (HTTP/WS diizinkan di localhost), tanpa kredensial, parameter kueri, atau fragmen."
 } as const;

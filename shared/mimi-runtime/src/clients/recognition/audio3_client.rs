@@ -264,11 +264,23 @@ impl Audio3ASRClient {
         source_language: SourceLanguage,
         model: &str,
     ) -> Result<Self, Audio3ASRClientError> {
+        Self::new_with_model_and_base(api_key, source_language, model, None)
+    }
+
+    pub fn new_with_model_and_base(
+        api_key: &str,
+        source_language: SourceLanguage,
+        model: &str,
+        base_override: Option<&str>,
+    ) -> Result<Self, Audio3ASRClientError> {
         let model = model.trim();
         if !crate::core::services::provider::speech_model_override_is_valid(model) {
             return Err(Audio3ASRClientError::InvalidCustomModel);
         }
+        let endpoint = Audio3ASREndpoint::new_with_base(base_override)
+            .map_err(|_| Audio3ASRClientError::InvalidCustomEndpoint)?;
         let mut client = Self::new(api_key, source_language)?;
+        client.endpoint = endpoint;
         client.model = model.to_owned();
         Ok(client)
     }
@@ -286,7 +298,21 @@ impl Audio3ASRClient {
         .map_err(|_| Audio3ASRClientError::InvalidCustomEndpoint)?;
         let model = crate::core::protocols::recognition::custom_speech::validate_model(model)
             .map_err(|_| Audio3ASRClientError::InvalidCustomModel)?;
-        let mut client = Self::new(api_key, source_language)?;
+        let trimmed_key = api_key.trim();
+        let loopback =
+            crate::core::protocols::endpoint::endpoint_host_is_local(endpoint.host_str());
+        if trimmed_key.is_empty() && !loopback {
+            return Err(Audio3ASRClientError::MissingAPIKey);
+        }
+        let mut client = Self::new(
+            if trimmed_key.is_empty() {
+                "loopback-no-key"
+            } else {
+                trimmed_key
+            },
+            source_language,
+        )?;
+        client.api_key = trimmed_key.to_string();
         client.endpoint.url = endpoint;
         client.model = model;
         client.custom_endpoint = true;
@@ -370,11 +396,13 @@ impl Audio3ASRClient {
             .clone()
             .into_client_request()
             .map_err(|_| Audio3ASRClientError::NotConnected)?;
-        let auth = format!("Bearer {}", self.api_key);
-        request.headers_mut().insert(
-            "Authorization",
-            HeaderValue::from_str(&auth).map_err(|_| Audio3ASRClientError::MissingAPIKey)?,
-        );
+        if !self.api_key.is_empty() {
+            let auth = format!("Bearer {}", self.api_key);
+            request.headers_mut().insert(
+                "Authorization",
+                HeaderValue::from_str(&auth).map_err(|_| Audio3ASRClientError::MissingAPIKey)?,
+            );
+        }
         request
             .headers_mut()
             .insert("User-Agent", HeaderValue::from_static("mimi-tauri"));

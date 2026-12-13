@@ -72,6 +72,7 @@ const MORE_CLOUD_SERVICE_PROVIDERS: readonly ServiceProvider[] = [
 ];
 
 const CUSTOM_SERVICE_PROVIDERS: readonly ServiceProvider[] = [
+  "customOpenAIHttpASR",
   "customOpenAIASR",
   "customDashScopeASR",
 ];
@@ -104,6 +105,7 @@ const PROVIDER_CAPABILITIES: Readonly<
   appleSpeech: { sourceLanguages: [], targetLanguages: ["original"], translationModes: ["turbo"] },
   customDashScopeASR: { sourceLanguages: CUSTOM_CONFIGURABLE_SOURCES, targetLanguages: ["original"], translationModes: ["turbo"] },
   customOpenAIASR: { sourceLanguages: CUSTOM_CONFIGURABLE_SOURCES, targetLanguages: ["original"], translationModes: ["turbo"] },
+  customOpenAIHttpASR: { sourceLanguages: CUSTOM_CONFIGURABLE_SOURCES, targetLanguages: ["original"], translationModes: ["turbo"] },
   deepLX: { sourceLanguages: intersectTranslationSources(ALIBABA_RECOGNITION_SOURCES, "deepLX"), targetLanguages: textTranslationTargetLanguages("deepLX", false), translationModes: ["turbo"] },
   alibabaCloud: {
     sourceLanguages: ALIBABA_TRANSLATION_SOURCES,
@@ -219,6 +221,50 @@ export function isValidSpeechModelOverride(value: string): boolean {
   return trimmed.length === 0 || SPEECH_MODEL_OVERRIDE_PATTERN.test(trimmed);
 }
 
+export const DEFAULT_SPEECH_ENDPOINT_BASES: Readonly<Partial<Record<ServiceProvider, string>>> = {
+  openAIRealtime: "https://api.openai.com/v1",
+  googleGeminiLive: "https://generativelanguage.googleapis.com",
+  xAIRealtime: "https://api.x.ai/v1",
+  alibabaCloud: "https://dashscope.aliyuncs.com",
+  deepLX: "https://dashscope.aliyuncs.com",
+};
+
+export function defaultSpeechEndpointBase(provider: ServiceProvider): string | null {
+  return DEFAULT_SPEECH_ENDPOINT_BASES[provider] ?? null;
+}
+
+export function isValidSpeechEndpointOverride(value: string): boolean {
+  const trimmed = value.trim();
+  if (trimmed.length === 0) return true;
+  if (
+    new TextEncoder().encode(trimmed).length > 2048 ||
+    Array.from(trimmed).some((char) => {
+      const code = char.codePointAt(0)!;
+      return code < 32 || (code >= 127 && code <= 159);
+    })
+  ) {
+    return false;
+  }
+  try {
+    const url = new URL(trimmed);
+    const local = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+    const schemeOk =
+      url.protocol === "https:" ||
+      url.protocol === "wss:" ||
+      ((url.protocol === "http:" || url.protocol === "ws:") && local);
+    return (
+      schemeOk &&
+      !!url.hostname &&
+      !url.username &&
+      !url.password &&
+      !trimmed.includes("?") &&
+      !trimmed.includes("#")
+    );
+  } catch {
+    return false;
+  }
+}
+
 /** Resolve the editable built-in speech model slot for a profile's active mode. */
 export function activeSpeechModelConfig(profile: ServiceProfile): ActiveSpeechModelConfig | null {
   const usesRecognitionSlot =
@@ -275,7 +321,11 @@ export function isIndependentAsrProfile(profile: ServiceProfile): boolean {
 }
 
 export function isCustomSpeechProvider(provider: ServiceProvider): boolean {
-  return provider === "customDashScopeASR" || provider === "customOpenAIASR";
+  return (
+    provider === "customDashScopeASR" ||
+    provider === "customOpenAIASR" ||
+    provider === "customOpenAIHttpASR"
+  );
 }
 
 function independentRecognitionCapabilities(profile: ServiceProfile): ProviderCapabilities {

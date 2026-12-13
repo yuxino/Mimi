@@ -163,7 +163,7 @@ impl TranslationClient {
                 .effective_translation_model()
                 .ok_or(LiveTranslateClientError::InvalidConfiguration)
                 .map_err(TranslationClientError::Live)?;
-            return LiveTranslateClient::new_with_mode_and_model(
+            return LiveTranslateClient::new_with_mode_model_and_base(
                 direct_api_key(&credentials)?,
                 configuration.source_language,
                 configuration.target_language,
@@ -172,6 +172,7 @@ impl TranslationClient {
                 configuration.alibaba_realtime_mode,
                 &configuration.alibaba_workspace_id,
                 model,
+                configuration.speech_endpoint_override.as_deref(),
             )
             .map(Self::LowLatency)
             .map_err(TranslationClientError::Live);
@@ -179,6 +180,7 @@ impl TranslationClient {
         match configuration.provider {
             ProviderKind::CustomDashScopeASR
             | ProviderKind::CustomOpenAIASR
+            | ProviderKind::CustomOpenAIHttpASR
             | ProviderKind::AppleSpeech => {
                 return HighQualityTranslationClient::new_custom(configuration, events)
                     .map(Self::HighQuality)
@@ -193,11 +195,12 @@ impl TranslationClient {
                     .unwrap_or(
                         crate::core::protocols::realtime::openai_realtime::OpenAIRealtimeEndpoint::SOURCE_TRANSCRIPTION_MODEL,
                     );
-                return OpenAIRealtimeClient::new_with_models(
+                return OpenAIRealtimeClient::new_with_models_and_base(
                     direct_api_key(&credentials)?,
                     configuration.target_language,
                     model,
                     source_transcription_model,
+                    configuration.speech_endpoint_override.as_deref(),
                     events,
                 )
                 .map(Self::OpenAIRealtime)
@@ -207,10 +210,11 @@ impl TranslationClient {
                 let model = configuration.effective_translation_model().unwrap_or(
                     crate::core::protocols::realtime::gemini_live::GeminiLiveEndpoint::MODEL,
                 );
-                return GeminiLiveClient::new_with_model(
+                return GeminiLiveClient::new_with_model_and_base(
                     direct_api_key(&credentials)?,
                     configuration.target_language,
                     model,
+                    configuration.speech_endpoint_override.as_deref(),
                     events,
                 )
                 .map(Self::GeminiLive)
@@ -245,11 +249,12 @@ impl TranslationClient {
                     .unwrap_or(
                         crate::core::protocols::realtime::xai_realtime::XAIRealtimeEndpoint::TRANSCRIPTION_MODEL,
                     );
-                return XAIRealtimeClient::new_with_models(
+                return XAIRealtimeClient::new_with_models_and_base(
                     direct_api_key(&credentials)?,
                     configuration.target_language,
                     model,
                     transcription_model,
+                    configuration.speech_endpoint_override.as_deref(),
                     events,
                 )
                 .map(|client| {
@@ -312,9 +317,10 @@ impl TranslationClient {
                 let asr_model = configuration.effective_recognition_model().unwrap_or(
                     crate::core::protocols::recognition::audio3::Audio3ASREndpoint::MODEL,
                 );
-                return HighQualityTranslationClient::new_deeplx_with_asr_model(
+                return HighQualityTranslationClient::new_deeplx_with_asr_model_and_base(
                     asr_api_key,
                     asr_model,
+                    configuration.speech_endpoint_override.as_deref(),
                     endpoint,
                     token,
                     configuration.source_language,
@@ -349,9 +355,10 @@ impl TranslationClient {
                     model,
                 } = &credentials
                 {
-                    return HighQualityTranslationClient::new_openai_compatible_with_asr_model(
+                    return HighQualityTranslationClient::new_openai_compatible_with_asr_model_and_base(
                         asr_api_key,
                         asr_model,
+                        configuration.speech_endpoint_override.as_deref(),
                         endpoint,
                         api_key,
                         model,
@@ -367,9 +374,10 @@ impl TranslationClient {
                     api_key,
                 } = &credentials
                 {
-                    return HighQualityTranslationClient::new_deepl_with_asr_model(
+                    return HighQualityTranslationClient::new_deepl_with_asr_model_and_base(
                         asr_api_key,
                         asr_model,
+                        configuration.speech_endpoint_override.as_deref(),
                         api_key,
                         configuration.source_language,
                         configuration.target_language,
@@ -400,9 +408,10 @@ impl TranslationClient {
                 Ok(Self::LowLatency(client))
             }
             TranslationMode::HighQuality => {
-                let client = HighQualityTranslationClient::new_with_models(
+                let client = HighQualityTranslationClient::new_with_models_and_base(
                     direct_api_key(&credentials)?,
                     asr_model,
+                    configuration.speech_endpoint_override.as_deref(),
                     configuration.source_language,
                     configuration.target_language,
                     QwenMTModel::Plus,
@@ -416,9 +425,10 @@ impl TranslationClient {
                 Ok(Self::HighQuality(client))
             }
             TranslationMode::Turbo => {
-                let client = HighQualityTranslationClient::new_with_models(
+                let client = HighQualityTranslationClient::new_with_models_and_base(
                     direct_api_key(&credentials)?,
                     asr_model,
+                    configuration.speech_endpoint_override.as_deref(),
                     configuration.source_language,
                     configuration.target_language,
                     configuration.qwen_mt_model,

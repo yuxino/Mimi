@@ -54,5 +54,8 @@ export const PROVIDER_COPY = {
   "speechModelOverrideHelp": "Lascia vuoto per usare il modello predefinito integrato. Inserisci un ID modello compatibile con lo stesso protocollo (senza prefissi come models/) per provare nuove versioni senza attendere un aggiornamento; lingue e sessione seguono il protocollo integrato.",
   "speechModelOverrideInvalid": "Usa solo lettere, cifre, '.', '_' o '-' (massimo 128 caratteri, senza prefissi).",
   "speechSourceTranscriptionModelLabel": "Modello di trascrizione originale",
-  "qwenMtModelOverrideLabel": "ID modello Qwen-MT personalizzato"
+  "qwenMtModelOverrideLabel": "ID modello Qwen-MT personalizzato",
+  "speechEndpointOverrideLabel": "Endpoint API personalizzato (facoltativo)",
+  "speechEndpointOverrideHelp": "Lascia vuoto per connetterti all’endpoint ufficiale. Inserisci un URL di base per passare tramite il tuo reverse proxy o gateway compatibile (HTTPS/WSS obbligatorio da remoto; HTTP/WS consentito su localhost). La chiave API salvata verrà inviata a questo indirizzo: usa solo servizi affidabili.",
+  "speechEndpointOverrideInvalid": "Inserisci un URL HTTPS/WSS valido (HTTP/WS consentito su localhost), senza credenziali, parametri query o frammenti."
 } as const;

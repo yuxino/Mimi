@@ -72,6 +72,10 @@ pub enum ServiceProfileError {
     UnsupportedSpeechModelOverride,
     #[error("Enter a valid speech model ID (letters, digits, '.', '_' or '-', up to 128 bytes).")]
     InvalidSpeechModelOverride,
+    #[error("This service does not support a custom API endpoint.")]
+    UnsupportedSpeechEndpointOverride,
+    #[error("Enter a valid HTTPS/WSS endpoint (or HTTP/WS on localhost), without URL credentials, query or fragment.")]
+    InvalidSpeechEndpointOverride,
 }
 
 /// A patch for one route's optional display name; an empty name removes it.
@@ -124,6 +128,9 @@ pub struct ServiceProfile {
     pub speech_translation_mode: SpeechTranslationMode,
     #[serde(default, skip_serializing_if = "SpeechModelOverrides::is_empty")]
     pub speech_model_overrides: SpeechModelOverrides,
+    /// Optional custom base API endpoint for built-in cloud services (reverse proxy or gateway).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub speech_endpoint_override: Option<String>,
     #[serde(default = "default_xai_text_model")]
     pub xai_text_model: String,
     /// A completed same-profile upgrade must never resurrect a deleted text key.
@@ -191,6 +198,7 @@ impl ServiceProfile {
             },
             speech_translation_mode: SpeechTranslationMode::Simultaneous,
             speech_model_overrides: SpeechModelOverrides::default(),
+            speech_endpoint_override: None,
             xai_text_model: default_xai_text_model(),
             xai_independent_translation_migrated: provider == ProviderKind::XAIRealtime,
             language_preset: None,
@@ -216,6 +224,7 @@ impl ServiceProfile {
             xai_speech_mode: XAISpeechMode::Voice,
             speech_translation_mode: SpeechTranslationMode::Simultaneous,
             speech_model_overrides: SpeechModelOverrides::default(),
+            speech_endpoint_override: None,
             xai_text_model: default_xai_text_model(),
             xai_independent_translation_migrated: false,
             language_preset: None,
@@ -239,6 +248,7 @@ impl ServiceProfile {
         profile.set_xai_speech(self.xai_speech_mode, &self.xai_text_model)?;
         profile.set_speech_translation_mode(self.speech_translation_mode)?;
         profile.set_speech_model_overrides(&self.speech_model_overrides)?;
+        profile.set_speech_endpoint_override(self.speech_endpoint_override.as_deref())?;
         profile.xai_independent_translation_migrated = self.xai_independent_translation_migrated;
         if matches!(
             self.text_translation,
@@ -344,6 +354,20 @@ impl ServiceProfile {
             recognition,
             source_transcription,
         };
+        Ok(())
+    }
+
+    pub fn set_speech_endpoint_override(
+        &mut self,
+        endpoint: Option<&str>,
+    ) -> Result<(), ServiceProfileError> {
+        let normalized =
+            crate::core::protocols::endpoint::normalize_speech_endpoint_override(endpoint)
+                .map_err(|_| ServiceProfileError::InvalidSpeechEndpointOverride)?;
+        if normalized.is_some() && !self.provider.supports_speech_endpoint_override() {
+            return Err(ServiceProfileError::UnsupportedSpeechEndpointOverride);
+        }
+        self.speech_endpoint_override = normalized;
         Ok(())
     }
 

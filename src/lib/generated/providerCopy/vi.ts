@@ -54,5 +54,8 @@ export const PROVIDER_COPY = {
   "speechModelOverrideHelp": "Để trống để dùng mô hình mặc định tích hợp. Nhập ID mô hình dùng cùng giao thức (không gồm tiền tố như models/) để dùng bản mới mà không cần chờ cập nhật; danh sách ngôn ngữ và phiên vẫn theo giao thức tích hợp.",
   "speechModelOverrideInvalid": "Chỉ dùng chữ cái, chữ số, '.', '_' hoặc '-' (tối đa 128 ký tự, không có tiền tố).",
   "speechSourceTranscriptionModelLabel": "Mô hình chép lời gốc",
-  "qwenMtModelOverrideLabel": "ID mô hình Qwen-MT tùy chỉnh"
+  "qwenMtModelOverrideLabel": "ID mô hình Qwen-MT tùy chỉnh",
+  "speechEndpointOverrideLabel": "Điểm cuối API tùy chỉnh (tùy chọn)",
+  "speechEndpointOverrideHelp": "Để trống để kết nối điểm cuối chính thức. Nhập URL cơ sở nếu muốn đi qua reverse proxy hoặc cổng tương thích của riêng bạn (từ xa bắt buộc HTTPS/WSS; localhost hỗ trợ HTTP/WS). Khóa API đã lưu sẽ được gửi đến địa chỉ này, chỉ dùng dịch vụ bạn tin cậy.",
+  "speechEndpointOverrideInvalid": "Nhập URL HTTPS/WSS hợp lệ (localhost hỗ trợ HTTP/WS), không chứa thông tin đăng nhập, tham số truy vấn hoặc đoạn neo."
 } as const;

@@ -54,5 +54,8 @@ export const PROVIDER_COPY = {
   "speechModelOverrideHelp": "Залиште порожнім для вбудованої моделі за замовчуванням. Введіть ID моделі з тим самим протоколом (без префіксів на кшталт models/), щоб використовувати нові версії без оновлення застосунку; мови й сесія працюють за вбудованим протоколом.",
   "speechModelOverrideInvalid": "Дозволені лише латинські літери, цифри, '.', '_' або '-' (до 128 символів, без префіксів).",
   "speechSourceTranscriptionModelLabel": "Модель транскрипції оригіналу",
-  "qwenMtModelOverrideLabel": "Власний ID моделі Qwen-MT"
+  "qwenMtModelOverrideLabel": "Власний ID моделі Qwen-MT",
+  "speechEndpointOverrideLabel": "Власна адреса API (необов’язково)",
+  "speechEndpointOverrideHelp": "Залиште порожнім для підключення до офіційної адреси. Вкажіть базовий URL для власного зворотного проксі чи сумісного шлюзу (віддалено потрібен HTTPS/WSS; на localhost дозволено HTTP/WS). Збережений API-ключ надсилатиметься на цю адресу — використовуйте лише надійні сервіси.",
+  "speechEndpointOverrideInvalid": "Введіть дійсну адресу HTTPS/WSS (на localhost дозволено HTTP/WS) без облікових даних, параметрів запиту чи фрагментів."
 } as const;

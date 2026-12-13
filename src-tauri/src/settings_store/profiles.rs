@@ -471,6 +471,7 @@ impl SettingsStore {
         )
     }
 
+    #[cfg(test)]
     #[allow(clippy::too_many_arguments)]
     pub fn update_profile_options_with_speech_mode(
         &self,
@@ -490,6 +491,48 @@ impl SettingsStore {
         xai_text_model: Option<&str>,
         speech_translation_mode: Option<crate::core::services::provider::SpeechTranslationMode>,
         speech_model_overrides: Option<SpeechModelOverrides>,
+    ) -> Result<ServiceProfile, String> {
+        self.update_profile_options_with_endpoint_override(
+            profile_id,
+            name,
+            speech_network_proxy,
+            text_network_proxy,
+            text_translation_name,
+            speech_recognition_name,
+            custom_speech_languages_patch,
+            language_preset_patch,
+            qwen_mt_model,
+            qwen_mt_model_override,
+            alibaba_realtime_mode,
+            alibaba_workspace_id,
+            xai_speech_mode,
+            xai_text_model,
+            speech_translation_mode,
+            speech_model_overrides,
+            None,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub fn update_profile_options_with_endpoint_override(
+        &self,
+        profile_id: &str,
+        name: Option<&str>,
+        speech_network_proxy: Option<ProxyConfig>,
+        text_network_proxy: Option<ProxyConfig>,
+        text_translation_name: Option<TextTranslationName>,
+        speech_recognition_name: Option<&str>,
+        custom_speech_languages_patch: Option<CustomSpeechLanguagesPatch>,
+        language_preset_patch: Option<crate::core::services::provider::ProfileLanguagePresetPatch>,
+        qwen_mt_model: Option<crate::core::protocols::translation::qwen_mt::QwenMTModel>,
+        qwen_mt_model_override: Option<&str>,
+        alibaba_realtime_mode: Option<crate::core::services::provider::AlibabaRealtimeMode>,
+        alibaba_workspace_id: Option<&str>,
+        xai_speech_mode: Option<crate::core::services::provider::XAISpeechMode>,
+        xai_text_model: Option<&str>,
+        speech_translation_mode: Option<crate::core::services::provider::SpeechTranslationMode>,
+        speech_model_overrides: Option<SpeechModelOverrides>,
+        speech_endpoint_override: Option<&str>,
     ) -> Result<ServiceProfile, String> {
         // Complete pre-existing upgrades before changing this profile. A
         // newly selected ASR route is prepared inside the same catalog update.
@@ -518,12 +561,18 @@ impl SettingsStore {
                     .set_speech_model_overrides(overrides)
                     .map_err(|error| error.to_string())?;
             }
+            if let Some(endpoint) = speech_endpoint_override {
+                updated
+                    .set_speech_endpoint_override(Some(endpoint))
+                    .map_err(|error| error.to_string())?;
+            }
             if alibaba_realtime_mode.is_some() || alibaba_workspace_id.is_some() {
                 let workspace = alibaba_workspace_id.unwrap_or(&current.alibaba_workspace_id);
                 let mode = alibaba_realtime_mode.unwrap_or(current.alibaba_realtime_mode);
                 // Creation can persist an unfinished setup. An explicit mode /
                 // workspace edit must still validate before committing any fields.
                 if mode != crate::core::services::provider::AlibabaRealtimeMode::Disabled
+                    && updated.speech_endpoint_override.is_none()
                     && !crate::core::services::provider::alibaba_workspace_id_is_valid(workspace.trim())
                 {
                     return Err(

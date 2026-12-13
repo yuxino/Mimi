@@ -54,5 +54,8 @@ export const PROVIDER_COPY = {
   "speechModelOverrideHelp": "Laat leeg om het ingebouwde standaardmodel te gebruiken. Voer een model-ID in die hetzelfde protocol ondersteunt (zonder voorvoegsels zoals models/) om nieuwere modellen zonder app-update te gebruiken; talen en sessies volgen het ingebouwde protocol.",
   "speechModelOverrideInvalid": "Gebruik alleen letters, cijfers, '.', '_' of '-' (max. 128 tekens, zonder voorvoegsels).",
   "speechSourceTranscriptionModelLabel": "Brontranscriptiemodel",
-  "qwenMtModelOverrideLabel": "Aangepaste Qwen-MT-model-ID"
+  "qwenMtModelOverrideLabel": "Aangepaste Qwen-MT-model-ID",
+  "speechEndpointOverrideLabel": "Aangepast API-eindpunt (optioneel)",
+  "speechEndpointOverrideHelp": "Laat leeg om het officiële eindpunt te gebruiken. Voer een basis-URL in voor een eigen reverse proxy of compatibele gateway (extern is HTTPS/WSS vereist; lokaal is HTTP/WS toegestaan). Je opgeslagen API-sleutel wordt naar dit adres verzonden; gebruik alleen vertrouwde diensten.",
+  "speechEndpointOverrideInvalid": "Voer een geldige HTTPS/WSS-URL in (HTTP/WS toegestaan op localhost), zonder inloggegevens, queryparameters of fragmenten."
 } as const;

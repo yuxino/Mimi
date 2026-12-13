@@ -54,5 +54,8 @@ export const PROVIDER_COPY = {
   "speechModelOverrideHelp": "비워 두면 내장 기본 모델을 사용합니다. 동일한 프로토콜과 호환되는 모델 ID(models/ 접두사 제외)를 입력하면 앱 업데이트 없이 새 모델을 사용할 수 있습니다. 언어 목록과 세션 동작은 내장 프로토콜을 따릅니다.",
   "speechModelOverrideInvalid": "영문자, 숫자, '.', '_', '-'만 입력할 수 있습니다(최대 128자, models/ 접두사 제외).",
   "speechSourceTranscriptionModelLabel": "원문 전사 모델",
-  "qwenMtModelOverrideLabel": "사용자 지정 Qwen-MT 모델 ID"
+  "qwenMtModelOverrideLabel": "사용자 지정 Qwen-MT 모델 ID",
+  "speechEndpointOverrideLabel": "사용자 지정 API 엔드포인트 (선택)",
+  "speechEndpointOverrideHelp": "비워 두면 공식 엔드포인트에 연결합니다. 자체 리버스 프록시나 호환 게이트웨이를 사용하려면 기본 URL을 입력하세요(원격은 HTTPS/WSS 필수, localhost는 HTTP/WS 허용). 저장된 API 키가 입력한 주소로 전송되므로 신뢰할 수 있는 서비스만 사용하세요.",
+  "speechEndpointOverrideInvalid": "유효한 HTTPS/WSS URL을 입력하세요(localhost는 HTTP/WS 허용). 자격 증명, 쿼리 매개변수, 프래그먼트는 포함할 수 없습니다."
 } as const;

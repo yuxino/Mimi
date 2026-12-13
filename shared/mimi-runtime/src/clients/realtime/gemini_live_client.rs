@@ -369,8 +369,18 @@ impl GeminiLiveClient {
         model: &str,
         events: ProviderEventSender,
     ) -> Result<Self, GeminiLiveClientError> {
-        let endpoint =
-            GeminiLiveEndpoint::url().map_err(|_| GeminiLiveClientError::TransportFailure)?;
+        Self::new_with_model_and_base(api_key, target_language, model, None, events)
+    }
+
+    pub fn new_with_model_and_base(
+        api_key: &str,
+        target_language: TargetLanguage,
+        model: &str,
+        base_override: Option<&str>,
+        events: ProviderEventSender,
+    ) -> Result<Self, GeminiLiveClientError> {
+        let endpoint = GeminiLiveEndpoint::url_with_base(base_override)
+            .map_err(|_| GeminiLiveClientError::TransportFailure)?;
         Self::with_endpoint_and_model(api_key, target_language, model, events, endpoint)
     }
 

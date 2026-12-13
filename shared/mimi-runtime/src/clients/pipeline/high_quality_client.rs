@@ -392,8 +392,42 @@ impl HighQualityTranslationClient {
         long_incomplete_commit_threshold: usize,
         events: ProviderEventSender,
     ) -> Result<Self, QwenMTClientError> {
-        let asr_client = RecognitionClient::alibaba_with_model(api_key, source_language, asr_model)
-            .map_err(recognition_error)?;
+        Self::new_with_models_and_base(
+            api_key,
+            asr_model,
+            None,
+            source_language,
+            target_language,
+            final_model,
+            qwen_mt_model_override,
+            stable_draft_delay,
+            maximum_wait_delay,
+            long_incomplete_commit_threshold,
+            events,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub fn new_with_models_and_base(
+        api_key: &str,
+        asr_model: &str,
+        base_override: Option<&str>,
+        source_language: SourceLanguage,
+        target_language: TargetLanguage,
+        final_model: QwenMTModel,
+        qwen_mt_model_override: Option<String>,
+        stable_draft_delay: Duration,
+        maximum_wait_delay: Duration,
+        long_incomplete_commit_threshold: usize,
+        events: ProviderEventSender,
+    ) -> Result<Self, QwenMTClientError> {
+        let asr_client = RecognitionClient::alibaba_with_model_and_base(
+            api_key,
+            source_language,
+            asr_model,
+            base_override,
+        )
+        .map_err(recognition_error)?;
         let streams_finals = final_model != QwenMTModel::Plus;
         let domain_hint = Some(
             crate::core::protocols::translation::qwen_mt::QwenMTDomainHint::spoken_dialogue(
@@ -415,7 +449,8 @@ impl HighQualityTranslationClient {
             filler_terms,
             Duration::from_secs(8),
         )?
-        .with_model_override(qwen_mt_model_override)?;
+        .with_model_override(qwen_mt_model_override)?
+        .with_endpoint_override(base_override)?;
         Ok(Self::from_components(
             asr_client,
             TextTranslationClient::Qwen(mt, final_model),
@@ -504,6 +539,7 @@ impl HighQualityTranslationClient {
         )
     }
 
+    #[allow(clippy::too_many_arguments)]
     pub fn new_deeplx_with_asr_model(
         asr_key: &str,
         asr_model: &str,
@@ -513,8 +549,29 @@ impl HighQualityTranslationClient {
         target: TargetLanguage,
         events: ProviderEventSender,
     ) -> Result<Self, QwenMTClientError> {
-        let asr = RecognitionClient::alibaba_with_model(asr_key, source, asr_model)
-            .map_err(recognition_error)?;
+        Self::new_deeplx_with_asr_model_and_base(
+            asr_key, asr_model, None, endpoint, token, source, target, events,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub fn new_deeplx_with_asr_model_and_base(
+        asr_key: &str,
+        asr_model: &str,
+        asr_base_override: Option<&str>,
+        endpoint: &str,
+        token: &str,
+        source: SourceLanguage,
+        target: TargetLanguage,
+        events: ProviderEventSender,
+    ) -> Result<Self, QwenMTClientError> {
+        let asr = RecognitionClient::alibaba_with_model_and_base(
+            asr_key,
+            source,
+            asr_model,
+            asr_base_override,
+        )
+        .map_err(recognition_error)?;
         let mt = TextTranslationClient::DeepLX(
             crate::clients::translation::deeplx_client::DeepLXClient::new(
                 endpoint, token, source, target,
@@ -559,8 +616,27 @@ impl HighQualityTranslationClient {
         target: TargetLanguage,
         events: ProviderEventSender,
     ) -> Result<Self, QwenMTClientError> {
-        let asr = RecognitionClient::alibaba_with_model(asr_key, source, asr_model)
-            .map_err(recognition_error)?;
+        Self::new_deepl_with_asr_model_and_base(
+            asr_key, asr_model, None, api_key, source, target, events,
+        )
+    }
+
+    pub fn new_deepl_with_asr_model_and_base(
+        asr_key: &str,
+        asr_model: &str,
+        asr_base_override: Option<&str>,
+        api_key: &str,
+        source: SourceLanguage,
+        target: TargetLanguage,
+        events: ProviderEventSender,
+    ) -> Result<Self, QwenMTClientError> {
+        let asr = RecognitionClient::alibaba_with_model_and_base(
+            asr_key,
+            source,
+            asr_model,
+            asr_base_override,
+        )
+        .map_err(recognition_error)?;
         let mt = TextTranslationClient::DeepL(
             crate::clients::translation::deepl_client::DeepLClient::new(api_key, source, target)
                 .map_err(QwenMTClientError::DeepL)?,
@@ -611,8 +687,30 @@ impl HighQualityTranslationClient {
         target: TargetLanguage,
         events: ProviderEventSender,
     ) -> Result<Self, QwenMTClientError> {
-        let asr = RecognitionClient::alibaba_with_model(asr_key, source, asr_model)
-            .map_err(recognition_error)?;
+        Self::new_openai_compatible_with_asr_model_and_base(
+            asr_key, asr_model, None, endpoint, api_key, model, source, target, events,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub fn new_openai_compatible_with_asr_model_and_base(
+        asr_key: &str,
+        asr_model: &str,
+        asr_base_override: Option<&str>,
+        endpoint: &str,
+        api_key: &str,
+        model: &str,
+        source: SourceLanguage,
+        target: TargetLanguage,
+        events: ProviderEventSender,
+    ) -> Result<Self, QwenMTClientError> {
+        let asr = RecognitionClient::alibaba_with_model_and_base(
+            asr_key,
+            source,
+            asr_model,
+            asr_base_override,
+        )
+        .map_err(recognition_error)?;
         let mt = TextTranslationClient::OpenAICompatible(
             crate::clients::translation::openai_compatible_client::OpenAICompatibleClient::new(
                 endpoint, api_key, model, source, target,
@@ -694,8 +792,13 @@ impl HighQualityTranslationClient {
         let model = configuration
             .effective_recognition_model()
             .unwrap_or(crate::core::protocols::recognition::xai_stt::MODEL);
-        let asr = RecognitionClient::xai_with_model(key, configuration.source_language, model)
-            .map_err(recognition_error)?;
+        let asr = RecognitionClient::xai_with_model_and_base(
+            key,
+            configuration.source_language,
+            model,
+            configuration.speech_endpoint_override.as_deref(),
+        )
+        .map_err(recognition_error)?;
         Self::with_independent_text(asr, configuration, events)
     }
 
@@ -710,8 +813,13 @@ impl HighQualityTranslationClient {
         let model = configuration
             .effective_recognition_model()
             .unwrap_or(crate::core::protocols::recognition::audio3::Audio3ASREndpoint::MODEL);
-        let asr = RecognitionClient::alibaba_with_model(key, configuration.source_language, model)
-            .map_err(recognition_error)?;
+        let asr = RecognitionClient::alibaba_with_model_and_base(
+            key,
+            configuration.source_language,
+            model,
+            configuration.speech_endpoint_override.as_deref(),
+        )
+        .map_err(recognition_error)?;
         Self::with_independent_text(asr, configuration, events)
     }
 

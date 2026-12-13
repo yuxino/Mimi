@@ -57,4 +57,7 @@
     <string name="speech_model_override_invalid">Gebruik alleen letters, cijfers, \'.\', \'_\' of \'-\' (max. 128 tekens, zonder voorvoegsels).</string>
     <string name="speech_source_transcription_model_label">Brontranscriptiemodel</string>
     <string name="qwen_mt_model_override_label">Aangepaste Qwen-MT-model-ID</string>
+    <string name="speech_endpoint_override_label">Aangepast API-eindpunt (optioneel)</string>
+    <string name="speech_endpoint_override_help">Laat leeg om het officiële eindpunt te gebruiken. Voer een basis-URL in voor een eigen reverse proxy of compatibele gateway (extern is HTTPS/WSS vereist; lokaal is HTTP/WS toegestaan). Je opgeslagen API-sleutel wordt naar dit adres verzonden; gebruik alleen vertrouwde diensten.</string>
+    <string name="speech_endpoint_override_invalid">Voer een geldige HTTPS/WSS-URL in (HTTP/WS toegestaan op localhost), zonder inloggegevens, queryparameters of fragmenten.</string>
 </resources>

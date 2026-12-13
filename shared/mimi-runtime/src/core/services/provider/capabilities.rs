@@ -162,13 +162,14 @@ impl ProviderKind {
                     .collect::<Vec<_>>();
                 catalog_capabilities(&codes, &codes, 16_000, false)
             }
-            Self::CustomDashScopeASR | Self::CustomOpenAIASR | Self::AppleSpeech => {
-                custom_speech_capabilities(
-                    self,
-                    TextTranslation::FollowService,
-                    TargetLanguage::Original,
-                )
-            }
+            Self::CustomDashScopeASR
+            | Self::CustomOpenAIASR
+            | Self::CustomOpenAIHttpASR
+            | Self::AppleSpeech => custom_speech_capabilities(
+                self,
+                TextTranslation::FollowService,
+                TargetLanguage::Original,
+            ),
         }
     }
 }

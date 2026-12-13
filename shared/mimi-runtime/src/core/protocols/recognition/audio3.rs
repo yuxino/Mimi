@@ -27,10 +27,18 @@ impl Audio3ASREndpoint {
     pub const MODEL: &'static str = "qwen-audio-3.0-asr-flash-streaming";
 
     pub fn new() -> Result<Self, LiveTranslateProtocolError> {
-        Ok(Self {
-            url: url::Url::parse(DASHSCOPE_INFERENCE_WS)
-                .map_err(|_| LiveTranslateProtocolError::InvalidEndpoint)?,
-        })
+        Self::new_with_base(None)
+    }
+
+    pub fn new_with_base(base_override: Option<&str>) -> Result<Self, LiveTranslateProtocolError> {
+        let url = crate::core::protocols::endpoint::resolve_ws_endpoint(
+            base_override,
+            DASHSCOPE_INFERENCE_WS,
+            "/api-ws/v1/inference",
+            &["/api-ws/v1", "/api-ws"],
+        )
+        .map_err(|_| LiveTranslateProtocolError::InvalidEndpoint)?;
+        Ok(Self { url })
     }
 }
 
