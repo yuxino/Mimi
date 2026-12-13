@@ -57,4 +57,7 @@
     <string name="speech_model_override_invalid">模型 ID 仅支持字母、数字、点、下划线和连字符（最多 128 字符，不含 models/ 前缀）。</string>
     <string name="speech_source_transcription_model_label">原文转写模型</string>
     <string name="qwen_mt_model_override_label">自定义 Qwen-MT 模型 ID</string>
+    <string name="speech_endpoint_override_label">自定义接口地址（选填）</string>
+    <string name="speech_endpoint_override_help">留空默认连接官方接口。如需通过自有反向代理或兼容网关转发，可填写基础地址（远程需使用 HTTPS/WSS，本机回环支持 HTTP/WS）。已保存的 API Key 将发送到所填地址，请仅使用您信任的服务。</string>
+    <string name="speech_endpoint_override_invalid">请输入有效的 HTTPS/WSS 地址（本机回环支持 HTTP/WS），且不要包含用户名、密码、查询参数或片段。</string>
 </resources>

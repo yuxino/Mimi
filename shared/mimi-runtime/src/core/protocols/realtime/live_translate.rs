@@ -85,19 +85,15 @@ impl LiveTranslateEndpoint {
         workspace_id: &str,
         model: &str,
     ) -> Result<Self, LiveTranslateProtocolError> {
-        let workspace = workspace_id.trim();
-        if workspace.is_empty() {
-            return Err(LiveTranslateProtocolError::MissingWorkspace);
-        }
-        if workspace.len() > 63
-            || !workspace
-                .bytes()
-                .all(|byte| byte.is_ascii_alphanumeric() || byte == b'-')
-            || !workspace.as_bytes()[0].is_ascii_alphanumeric()
-            || !workspace.as_bytes()[workspace.len() - 1].is_ascii_alphanumeric()
-        {
-            return Err(LiveTranslateProtocolError::InvalidEndpoint);
-        }
+        Self::for_mode_with_model_and_base(mode, workspace_id, model, None)
+    }
+
+    pub fn for_mode_with_model_and_base(
+        mode: AlibabaRealtimeMode,
+        workspace_id: &str,
+        model: &str,
+        base_override: Option<&str>,
+    ) -> Result<Self, LiveTranslateProtocolError> {
         if mode == AlibabaRealtimeMode::Disabled {
             return Err(LiveTranslateProtocolError::InvalidEndpoint);
         }
@@ -105,10 +101,33 @@ impl LiveTranslateEndpoint {
         if !crate::core::services::provider::speech_model_override_is_valid(model) {
             return Err(LiveTranslateProtocolError::InvalidEndpoint);
         }
-        let mut url = url::Url::parse(&format!(
-            "wss://{workspace}.cn-beijing.maas.aliyuncs.com/api-ws/v1/realtime"
-        ))
-        .map_err(|_| LiveTranslateProtocolError::InvalidEndpoint)?;
+        let mut url = if let Some(base) = base_override.map(str::trim).filter(|s| !s.is_empty()) {
+            crate::core::protocols::endpoint::resolve_ws_endpoint(
+                Some(base),
+                DASHSCOPE_REALTIME_WS,
+                "/api-ws/v1/realtime",
+                &["/api-ws/v1", "/api-ws"],
+            )
+            .map_err(|_| LiveTranslateProtocolError::InvalidEndpoint)?
+        } else {
+            let workspace = workspace_id.trim();
+            if workspace.is_empty() {
+                return Err(LiveTranslateProtocolError::MissingWorkspace);
+            }
+            if workspace.len() > 63
+                || !workspace
+                    .bytes()
+                    .all(|byte| byte.is_ascii_alphanumeric() || byte == b'-')
+                || !workspace.as_bytes()[0].is_ascii_alphanumeric()
+                || !workspace.as_bytes()[workspace.len() - 1].is_ascii_alphanumeric()
+            {
+                return Err(LiveTranslateProtocolError::InvalidEndpoint);
+            }
+            url::Url::parse(&format!(
+                "wss://{workspace}.cn-beijing.maas.aliyuncs.com/api-ws/v1/realtime"
+            ))
+            .map_err(|_| LiveTranslateProtocolError::InvalidEndpoint)?
+        };
         url.query_pairs_mut().append_pair("model", model);
         Ok(Self { url })
     }

@@ -163,7 +163,11 @@ impl CustomSpeechClient {
         let model = custom_speech::validate_model(model)
             .map_err(|_| CustomSpeechClientError::InvalidModel)?;
         let api_key = api_key.trim();
-        if api_key.is_empty() || HeaderValue::from_str(&format!("Bearer {api_key}")).is_err() {
+        let loopback =
+            crate::core::protocols::endpoint::endpoint_host_is_local(endpoint.host_str());
+        if (api_key.is_empty() && !loopback)
+            || (!api_key.is_empty() && HeaderValue::from_str(&format!("Bearer {api_key}")).is_err())
+        {
             return Err(CustomSpeechClientError::MissingAPIKey);
         }
         Ok(Self {
@@ -211,6 +215,15 @@ impl CustomSpeechClient {
         model: &str,
         source: SourceLanguage,
     ) -> Result<Self, CustomSpeechClientError> {
+        Self::openai_with_model_and_base(api_key, model, source, None)
+    }
+
+    pub fn openai_with_model_and_base(
+        api_key: &str,
+        model: &str,
+        source: SourceLanguage,
+        base_override: Option<&str>,
+    ) -> Result<Self, CustomSpeechClientError> {
         if !crate::core::protocols::recognition::realtime_asr::supports_language(
             ProviderKind::OpenAIRealtime,
             source,
@@ -221,7 +234,14 @@ impl CustomSpeechClient {
         if !crate::core::services::provider::speech_model_override_is_valid(model) {
             return Err(CustomSpeechClientError::InvalidModel);
         }
-        let mut client = Self::new("wss://api.openai.com/v1/realtime", model, api_key, source)?;
+        let base_url = crate::core::protocols::endpoint::resolve_ws_endpoint(
+            base_override,
+            "wss://api.openai.com/v1/realtime",
+            "/v1/realtime",
+            &["/v1"],
+        )
+        .map_err(|_| CustomSpeechClientError::InvalidEndpoint)?;
+        let mut client = Self::new(base_url.as_str(), model, api_key, source)?;
         client.builtin_asr = true;
         Ok(client)
     }
@@ -305,19 +325,21 @@ impl CustomSpeechClient {
             .clone()
             .into_client_request()
             .map_err(|_| CustomSpeechClientError::InvalidEndpoint)?;
-        request.headers_mut().insert(
-            if self.azure_api_key {
-                "api-key"
-            } else {
-                "Authorization"
-            },
-            HeaderValue::from_str(&if self.azure_api_key {
-                self.api_key.clone()
-            } else {
-                format!("Bearer {}", self.api_key)
-            })
-            .map_err(|_| CustomSpeechClientError::MissingAPIKey)?,
-        );
+        if !self.api_key.is_empty() {
+            request.headers_mut().insert(
+                if self.azure_api_key {
+                    "api-key"
+                } else {
+                    "Authorization"
+                },
+                HeaderValue::from_str(&if self.azure_api_key {
+                    self.api_key.clone()
+                } else {
+                    format!("Bearer {}", self.api_key)
+                })
+                .map_err(|_| CustomSpeechClientError::MissingAPIKey)?,
+            );
+        }
         let (socket, _) = tokio::time::timeout(
             Duration::from_secs(15),
             crate::clients::transport::provider_network::websocket_with_message_limit(
@@ -679,7 +701,12 @@ impl CustomSpeechClient {
             match event {
                 ServerEvent::Created | ServerEvent::Ignored => {}
                 ServerEvent::Updated { model } => {
-                    if model != self.model {
+                    let model_ok = if self.builtin_asr {
+                        model == self.model || model.starts_with(&format!("{}-", self.model))
+                    } else {
+                        !model.is_empty()
+                    };
+                    if !model_ok {
                         self.fail(CustomSpeechClientError::SessionRejected, generation);
                         let _ = setup.send(SetupState::Rejected);
                         return;

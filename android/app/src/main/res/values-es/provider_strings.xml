@@ -57,4 +57,7 @@
     <string name="speech_model_override_invalid">Usa solo letras, dígitos, \'.\', \'_\' o \'-\' (máx. 128 caracteres, sin prefijos como models/).</string>
     <string name="speech_source_transcription_model_label">Modelo de transcripción original</string>
     <string name="qwen_mt_model_override_label">ID de modelo Qwen-MT personalizado</string>
+    <string name="speech_endpoint_override_label">Punto de conexión API personalizado (opcional)</string>
+    <string name="speech_endpoint_override_help">Déjalo vacío para conectarte al punto de conexión oficial. Introduce una URL base para usar tu propio proxy inverso o una pasarela compatible (HTTPS/WSS obligatorio en remoto; HTTP/WS permitido en localhost). Tu clave API guardada se enviará a esta dirección; usa solo servicios de confianza.</string>
+    <string name="speech_endpoint_override_invalid">Introduce una URL HTTPS/WSS válida (se permite HTTP/WS en localhost), sin credenciales, parámetros de consulta ni fragmentos.</string>
 </resources>

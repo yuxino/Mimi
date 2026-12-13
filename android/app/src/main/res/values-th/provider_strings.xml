@@ -57,4 +57,7 @@
     <string name="speech_model_override_invalid">ใช้ได้เฉพาะตัวอักษร ตัวเลข \'.\', \'_\' หรือ \'-\' (ไม่เกิน 128 ตัวอักษร และไม่มีคำนำหน้า)</string>
     <string name="speech_source_transcription_model_label">โมเดลถอดเสียงต้นฉบับ</string>
     <string name="qwen_mt_model_override_label">รหัสโมเดล Qwen-MT แบบกำหนดเอง</string>
+    <string name="speech_endpoint_override_label">ปลายทาง API แบบกำหนดเอง (ไม่บังคับ)</string>
+    <string name="speech_endpoint_override_help">เว้นว่างไว้เพื่อเชื่อมต่อปลายทางทางการ กรอก URL พื้นฐานหากต้องการเชื่อมต่อผ่านพร็อกซีย้อนกลับหรือเกตเวย์ที่รองรับ (ระยะไกลต้องใช้ HTTPS/WSS ส่วน localhost รองรับ HTTP/WS) ระบบจะส่ง API Key ที่บันทึกไว้ไปยังที่อยู่นี้ โปรดใช้เฉพาะบริการที่เชื่อถือได้</string>
+    <string name="speech_endpoint_override_invalid">กรอก URL แบบ HTTPS/WSS ที่ถูกต้อง (localhost รองรับ HTTP/WS) โดยไม่มีข้อมูลรับรอง พารามิเตอร์คิวรี หรือแฟรกเมนต์</string>
 </resources>

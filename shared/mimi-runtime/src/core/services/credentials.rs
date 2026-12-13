@@ -436,6 +436,10 @@ impl ProviderCredentials {
                 };
                 let endpoint = if endpoint.trim().is_empty() {
                     old_endpoint.to_string()
+                } else if provider == ProviderKind::CustomOpenAIHttpASR {
+                    crate::core::protocols::recognition::openai_http_asr::endpoint(endpoint)
+                        .map_err(|_| ProviderCredentialsError::InvalidCustomSpeechEndpoint)?
+                        .to_string()
                 } else {
                     crate::core::protocols::recognition::custom_speech::endpoint(endpoint, provider)
                         .map_err(|_| ProviderCredentialsError::InvalidCustomSpeechEndpoint)?
@@ -695,22 +699,48 @@ impl ProviderCredentials {
         match (provider, self) {
             (ProviderKind::AppleSpeech, Self::AppleSpeech) => Ok(Self::AppleSpeech),
             (
+                ProviderKind::CustomOpenAIHttpASR,
+                Self::CustomSpeech {
+                    endpoint,
+                    model,
+                    api_key,
+                },
+            ) => Ok(Self::CustomSpeech {
+                endpoint: crate::core::protocols::recognition::openai_http_asr::endpoint(endpoint)
+                    .map_err(|_| ProviderCredentialsError::InvalidCustomSpeechEndpoint)?
+                    .to_string(),
+                model: crate::core::protocols::recognition::openai_http_asr::validate_model(model)
+                    .map_err(|_| ProviderCredentialsError::InvalidCustomSpeechModel)?,
+                api_key: optional_openai_compatible_key(api_key)?,
+            }),
+            (
                 provider,
                 Self::CustomSpeech {
                     endpoint,
                     model,
                     api_key,
                 },
-            ) if provider.is_custom_speech() => Ok(Self::CustomSpeech {
-                endpoint: crate::core::protocols::recognition::custom_speech::endpoint(
+            ) if provider.is_custom_speech() => {
+                let parsed = crate::core::protocols::recognition::custom_speech::endpoint(
                     endpoint, provider,
                 )
-                .map_err(|_| ProviderCredentialsError::InvalidCustomSpeechEndpoint)?
-                .to_string(),
-                model: crate::core::protocols::recognition::custom_speech::validate_model(model)
+                .map_err(|_| ProviderCredentialsError::InvalidCustomSpeechEndpoint)?;
+                let api_key = if crate::core::protocols::endpoint::endpoint_host_is_local(
+                    parsed.host_str(),
+                ) {
+                    optional_openai_compatible_key(api_key)?
+                } else {
+                    required_field(api_key, provider)?
+                };
+                Ok(Self::CustomSpeech {
+                    endpoint: parsed.to_string(),
+                    model: crate::core::protocols::recognition::custom_speech::validate_model(
+                        model,
+                    )
                     .map_err(|_| ProviderCredentialsError::InvalidCustomSpeechModel)?,
-                api_key: required_field(api_key, provider)?,
-            }),
+                    api_key,
+                })
+            }
             (
                 ProviderKind::AlibabaCloud,
                 Self::DeepL {

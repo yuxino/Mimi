@@ -51,12 +51,24 @@ impl OpenAIRealtimeEndpoint {
     }
 
     pub fn url_for_model(model: &str) -> Result<url::Url, OpenAIRealtimeProtocolError> {
+        Self::url_for_model_with_base(model, None)
+    }
+
+    pub fn url_for_model_with_base(
+        model: &str,
+        base_override: Option<&str>,
+    ) -> Result<url::Url, OpenAIRealtimeProtocolError> {
         let model = model.trim();
         if !crate::core::services::provider::speech_model_override_is_valid(model) {
             return Err(OpenAIRealtimeProtocolError::InvalidEndpoint);
         }
-        let mut endpoint = url::Url::parse("wss://api.openai.com/v1/realtime/translations")
-            .map_err(|_| OpenAIRealtimeProtocolError::InvalidEndpoint)?;
+        let mut endpoint = crate::core::protocols::endpoint::resolve_ws_endpoint(
+            base_override,
+            "wss://api.openai.com/v1/realtime/translations",
+            "/v1/realtime/translations",
+            &["/v1"],
+        )
+        .map_err(|_| OpenAIRealtimeProtocolError::InvalidEndpoint)?;
         endpoint.query_pairs_mut().append_pair("model", model);
         Ok(endpoint)
     }

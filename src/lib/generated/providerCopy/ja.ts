@@ -54,5 +54,8 @@ export const PROVIDER_COPY = {
   "speechModelOverrideHelp": "空欄のままにすると内蔵の既定モデルを使用します。同一プロトコル互換のモデル ID（models/ などの接頭辞なし）を入力すると、アプリ更新を待たずに新しいモデルを試せます。対応言語とセッション制御は内蔵プロトコルに従います。",
   "speechModelOverrideInvalid": "モデル ID には英数字、ピリオド、アンダースコア、ハイフンのみ使用できます（最大 128 文字、接頭辞なし）。",
   "speechSourceTranscriptionModelLabel": "原文文字起こしモデル",
-  "qwenMtModelOverrideLabel": "カスタム Qwen-MT モデル ID"
+  "qwenMtModelOverrideLabel": "カスタム Qwen-MT モデル ID",
+  "speechEndpointOverrideLabel": "カスタム API エンドポイント（任意）",
+  "speechEndpointOverrideHelp": "空欄のままにすると公式エンドポイントに接続します。独自のリバースプロキシや互換ゲートウェイ経由で接続する場合はベース URL を入力してください（リモートは HTTPS/WSS 必須、localhost は HTTP/WS 対応）。保存済みの API キーが入力先へ送信されるため、信頼できるサービスのみ指定してください。",
+  "speechEndpointOverrideInvalid": "有効な HTTPS/WSS URL を入力してください（localhost は HTTP/WS 対応）。認証情報、クエリ、フラグメントは含めないでください。"
 } as const;

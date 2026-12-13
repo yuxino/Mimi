@@ -1337,3 +1337,178 @@ fn speech_model_overrides_persist_and_flow_into_configurations() {
         .unwrap();
     assert_eq!(probe.model_names(), ["gemini-4-transcribe-live"]);
 }
+
+#[test]
+fn speech_endpoint_override_persists_without_clearing_key_and_validates_policy() {
+    let fake = FakeSecretStore::default();
+    let dir = tempfile::tempdir().unwrap();
+    let store = fresh_store(dir.path(), &fake);
+    let openai = store
+        .create_profile(ProviderKind::OpenAIRealtime, "OpenAI Proxy")
+        .unwrap();
+    store
+        .save_api_key(&openai.id, "synthetic-openai-key")
+        .unwrap();
+
+    let updated = store
+        .update_profile_options_with_endpoint_override(
+            &openai.id,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            Some("https://relay.example.com/v1"),
+        )
+        .unwrap();
+    assert_eq!(
+        updated.speech_endpoint_override.as_deref(),
+        Some("https://relay.example.com/v1")
+    );
+    // Saved API key remains intact when setting or clearing the endpoint override.
+    assert!(store.credentials_for_profile(&updated).unwrap().is_some());
+    let config = store.configuration_for_profile(&updated).unwrap();
+    assert_eq!(
+        config.network_endpoints().unwrap().0,
+        "wss://relay.example.com/v1/realtime/translations"
+    );
+
+    // Remote HTTP is rejected.
+    assert!(store
+        .update_profile_options_with_endpoint_override(
+            &openai.id,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            Some("http://relay.example.com/v1"),
+        )
+        .is_err());
+
+    // Blank clears back to None and preserves the saved key.
+    let cleared = store
+        .update_profile_options_with_endpoint_override(
+            &openai.id,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            Some(""),
+        )
+        .unwrap();
+    assert_eq!(cleared.speech_endpoint_override, None);
+    assert!(store.credentials_for_profile(&cleared).unwrap().is_some());
+}
+
+#[test]
+fn custom_http_asr_allows_keyless_local_and_preserves_key_on_same_endpoint_model_edit() {
+    let fake = FakeSecretStore::default();
+    let dir = tempfile::tempdir().unwrap();
+    let store = fresh_store(dir.path(), &fake);
+    let profile = store
+        .create_profile(ProviderKind::CustomOpenAIHttpASR, "HTTP ASR")
+        .unwrap();
+
+    // 1. Keyless local Faster-Whisper saves and configures cleanly.
+    store
+        .save_credentials(
+            &profile.id,
+            &ProviderCredentials::CustomSpeech {
+                endpoint: "http://127.0.0.1:8000/v1".into(),
+                model: "whisper-1".into(),
+                api_key: String::new(),
+            },
+        )
+        .unwrap();
+    let config = store.configuration_for_profile(&profile).unwrap();
+    assert_eq!(
+        config.network_endpoints().unwrap().0,
+        "http://127.0.0.1:8000/v1/audio/transcriptions"
+    );
+
+    // 2. Remote Groq with API key.
+    store
+        .save_credentials(
+            &profile.id,
+            &ProviderCredentials::CustomSpeech {
+                endpoint: "https://api.groq.com/openai/v1".into(),
+                model: "whisper-large-v3".into(),
+                api_key: "synthetic-groq-key".into(),
+            },
+        )
+        .unwrap();
+
+    // 3. Updating model only with blank API key preserves the saved key on the same endpoint.
+    store
+        .save_credentials(
+            &profile.id,
+            &ProviderCredentials::CustomSpeech {
+                endpoint: "https://api.groq.com/openai/v1".into(),
+                model: "whisper-large-v3-turbo".into(),
+                api_key: String::new(),
+            },
+        )
+        .unwrap();
+    assert!(matches!(
+        store.credentials_for_profile(&profile).unwrap().unwrap(),
+        ProviderCredentials::CustomSpeech {
+            ref model,
+            ref api_key,
+            ..
+        } if model == "whisper-large-v3-turbo" && api_key == "synthetic-groq-key"
+    ));
+
+    // 4. Changing endpoint with blank API key never leaks the old key to the new destination.
+    store
+        .save_credentials(
+            &profile.id,
+            &ProviderCredentials::CustomSpeech {
+                endpoint: "https://api.siliconflow.cn/v1".into(),
+                model: "FunAudioLLM/SenseVoiceSmall".into(),
+                api_key: String::new(),
+            },
+        )
+        .unwrap();
+    assert!(matches!(
+        store.credentials_for_profile(&profile).unwrap().unwrap(),
+        ProviderCredentials::CustomSpeech {
+            ref endpoint,
+            ref model,
+            ref api_key,
+        } if endpoint == "https://api.siliconflow.cn/v1/audio/transcriptions"
+            && model == "FunAudioLLM/SenseVoiceSmall"
+            && api_key.is_empty()
+    ));
+}

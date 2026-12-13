@@ -14,6 +14,8 @@ import {
   activeServiceProfile,
   capabilitiesForProfile,
   credentialStateForTarget,
+  defaultSpeechEndpointBase,
+  isValidSpeechEndpointOverride,
   serviceProviderGroups,
   sourceLanguagesForSettings,
   subtitlePreferencesChanged,
@@ -177,7 +179,7 @@ describe("provider capabilities", () => {
   );
 
   it("lists every provider exactly once with custom recognition protocols after built-in services", () => {
-    expect(new Set(SERVICE_PROVIDERS).size).toBe(11);
+    expect(new Set(SERVICE_PROVIDERS).size).toBe(12);
     expect(SERVICE_PROVIDERS).toEqual([
       "openAIRealtime",
       "googleGeminiLive",
@@ -188,9 +190,29 @@ describe("provider capabilities", () => {
       "volcanoEngine",
       "tencentCloud",
       "baiduTranslate",
+      "customOpenAIHttpASR",
       "customOpenAIASR",
       "customDashScopeASR",
     ]);
+  });
+
+  it("validates optional built-in custom speech endpoint overrides and exposes official defaults", () => {
+    expect(defaultSpeechEndpointBase("openAIRealtime")).toBe("https://api.openai.com/v1");
+    expect(defaultSpeechEndpointBase("googleGeminiLive")).toBe("https://generativelanguage.googleapis.com");
+    expect(defaultSpeechEndpointBase("xAIRealtime")).toBe("https://api.x.ai/v1");
+    expect(defaultSpeechEndpointBase("alibabaCloud")).toBe("https://dashscope.aliyuncs.com");
+    expect(defaultSpeechEndpointBase("appleSpeech")).toBeNull();
+
+    expect(isValidSpeechEndpointOverride("")).toBe(true);
+    expect(isValidSpeechEndpointOverride("https://proxy.example.com/v1")).toBe(true);
+    expect(isValidSpeechEndpointOverride("wss://proxy.example.com/v1")).toBe(true);
+    expect(isValidSpeechEndpointOverride("http://127.0.0.1:8080/v1")).toBe(true);
+    expect(isValidSpeechEndpointOverride("ws://localhost:8080")).toBe(true);
+    expect(isValidSpeechEndpointOverride("http://proxy.example.com/v1")).toBe(false);
+    expect(isValidSpeechEndpointOverride("ws://proxy.example.com/v1")).toBe(false);
+    expect(isValidSpeechEndpointOverride("https://user:pass@proxy.example.com/v1")).toBe(false);
+    expect(isValidSpeechEndpointOverride("https://proxy.example.com/v1?key=1")).toBe(false);
+    expect(isValidSpeechEndpointOverride("https://proxy.example.com/v1#frag")).toBe(false);
   });
 
   it("groups speech services in one international-first order across every UI language", () => {

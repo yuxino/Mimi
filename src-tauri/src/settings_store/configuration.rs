@@ -125,7 +125,30 @@ impl SettingsStore {
             }
             other => other.clone(),
         };
-        let credentials =
+        let prefer_saved_optional_key = provider == ProviderKind::CustomOpenAIHttpASR
+            && matches!(
+                &draft,
+                ProviderCredentials::CustomSpeech { api_key, .. } if api_key.trim().is_empty()
+            );
+        let credentials = if prefer_saved_optional_key {
+            self.retry_profile_credential_errors(profile, true, false);
+            let saved = self
+                .load_api_key_for_profile(profile)
+                .map_err(SecretStoreError::public_error)?
+                .map(|value| Self::decode_speech_editor_credentials(profile, &value))
+                .transpose()
+                .ok()
+                .flatten();
+            if saved.is_some() {
+                draft
+                    .resolve_draft(provider, saved.as_ref())
+                    .map_err(|error| error.to_string())?
+            } else {
+                draft
+                    .validated_for_speech_mode(provider, profile.speech_translation_mode)
+                    .map_err(|error| error.to_string())?
+            }
+        } else {
             match draft.validated_for_speech_mode(provider, profile.speech_translation_mode) {
                 Ok(complete) => complete,
                 Err(_) => {
@@ -143,7 +166,8 @@ impl SettingsStore {
                     }
                     .map_err(|error| error.to_string())?
                 }
-            };
+            }
+        };
         let prefs = self.preferences();
         let target_language = if speech_only
             && (profile.provider.supports_text_translation() || profile.uses_independent_asr())
@@ -177,6 +201,7 @@ impl SettingsStore {
         .with_xai_speech(profile.xai_speech_mode, &profile.xai_text_model)
         .with_speech_translation_mode(profile.speech_translation_mode)
         .with_speech_model_overrides(profile.speech_model_overrides.clone())
+        .with_speech_endpoint_override(profile.speech_endpoint_override.clone())
         .with_network_proxy(
             profile
                 .speech_network_proxy
@@ -414,6 +439,7 @@ impl SettingsStore {
         .with_xai_speech(profile.xai_speech_mode, &profile.xai_text_model)
         .with_speech_translation_mode(profile.speech_translation_mode)
         .with_speech_model_overrides(profile.speech_model_overrides.clone())
+        .with_speech_endpoint_override(profile.speech_endpoint_override.clone())
         .with_network_proxy(
             profile
                 .speech_network_proxy
@@ -519,6 +545,7 @@ impl SettingsStore {
             credentials,
             qwen_mt_model: profile.qwen_mt_model,
             qwen_mt_model_override: profile.qwen_mt_model_override.clone(),
+            qwen_mt_endpoint_override: profile.speech_endpoint_override.clone(),
             source_language: prefs.source_language,
             target_language,
             network_proxy: if native {
@@ -619,6 +646,7 @@ impl SettingsStore {
         .with_xai_speech(profile.xai_speech_mode, &profile.xai_text_model)
         .with_speech_translation_mode(profile.speech_translation_mode)
         .with_speech_model_overrides(profile.speech_model_overrides.clone())
+        .with_speech_endpoint_override(profile.speech_endpoint_override.clone())
         .with_stage_network_proxies(
             profile
                 .speech_network_proxy

@@ -14,10 +14,17 @@ pub const MAX_MESSAGE_BYTES: usize = 1024 * 1024;
 pub struct ProtocolError;
 
 pub fn endpoint(source: SourceLanguage) -> Result<url::Url, ProtocolError> {
+    endpoint_with_base(source, None)
+}
+
+pub fn endpoint_with_base(
+    source: SourceLanguage,
+    base_override: Option<&str>,
+) -> Result<url::Url, ProtocolError> {
     if source != SourceLanguage::Automatic && language_hint(source).is_none() {
         return Err(ProtocolError);
     }
-    GeminiLiveEndpoint::url().map_err(|_| ProtocolError)
+    GeminiLiveEndpoint::url_with_base(base_override).map_err(|_| ProtocolError)
 }
 
 pub fn setup(source: SourceLanguage) -> Result<Value, ProtocolError> {

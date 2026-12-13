@@ -250,6 +250,31 @@ impl LiveTranslateClient {
         workspace_id: &str,
         model: &str,
     ) -> Result<Self, LiveTranslateClientError> {
+        Self::new_with_mode_model_and_base(
+            api_key,
+            source_language,
+            target_language,
+            hotwords,
+            events,
+            mode,
+            workspace_id,
+            model,
+            None,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub fn new_with_mode_model_and_base(
+        api_key: &str,
+        source_language: SourceLanguage,
+        target_language: TargetLanguage,
+        hotwords: BTreeMap<String, String>,
+        events: ProviderEventSender,
+        mode: AlibabaRealtimeMode,
+        workspace_id: &str,
+        model: &str,
+        base_override: Option<&str>,
+    ) -> Result<Self, LiveTranslateClientError> {
         // Validate before opening a socket, including language capabilities.
         LiveTranslateRequestEncoder::session_update_for_mode(
             mode,
@@ -259,7 +284,13 @@ impl LiveTranslateClient {
             None,
         )
         .map_err(|_| LiveTranslateClientError::InvalidConfiguration)?;
-        let endpoint = LiveTranslateEndpoint::for_mode_with_model(mode, workspace_id, model).map_err(|error| match error {
+        let endpoint = LiveTranslateEndpoint::for_mode_with_model_and_base(
+            mode,
+            workspace_id,
+            model,
+            base_override,
+        )
+        .map_err(|error| match error {
             crate::core::protocols::realtime::live_translate::LiveTranslateProtocolError::MissingWorkspace => LiveTranslateClientError::MissingWorkspace,
             _ => LiveTranslateClientError::InvalidConfiguration,
         })?;

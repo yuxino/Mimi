@@ -600,6 +600,7 @@ fn settings_payload_is_camel_case_and_write_only() {
             xai_speech_mode: Default::default(),
             speech_translation_mode: Default::default(),
             speech_model_overrides: Default::default(),
+            speech_endpoint_override: None,
             xai_text_model: "grok-4.3".into(),
             language_preset: None,
             speech_network_proxy: None,

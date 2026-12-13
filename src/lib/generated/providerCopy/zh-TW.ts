@@ -54,5 +54,8 @@ export const PROVIDER_COPY = {
   "speechModelOverrideHelp": "留空使用內建預設模型。可填寫相容同一協定的模型 ID（不含 models/ 等前綴），不必等待更新即可切換新模型；語言目錄與工作階段協定仍按內建規則處理。",
   "speechModelOverrideInvalid": "模型 ID 僅支援字母、數字、點、底線與連字號（最多 128 字元，不含 models/ 前綴）。",
   "speechSourceTranscriptionModelLabel": "原文轉寫模型",
-  "qwenMtModelOverrideLabel": "自訂 Qwen-MT 模型 ID"
+  "qwenMtModelOverrideLabel": "自訂 Qwen-MT 模型 ID",
+  "speechEndpointOverrideLabel": "自訂介面位址（選填）",
+  "speechEndpointOverrideHelp": "留空預設連線官方介面。如需透過自有反向代理或相容閘道轉發，可填寫基礎位址（遠端須使用 HTTPS/WSS，本機迴圈支援 HTTP/WS）。已儲存的 API Key 將傳送至所填位址，請僅使用您信任的服務。",
+  "speechEndpointOverrideInvalid": "請輸入有效的 HTTPS/WSS 位址（本機迴圈支援 HTTP/WS），且不要包含使用者名稱、密碼、查詢參數或片段。"
 } as const;

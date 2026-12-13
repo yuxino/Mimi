@@ -51,12 +51,24 @@ impl XAIRealtimeEndpoint {
     }
 
     pub fn url_for_model(model: &str) -> Result<url::Url, XAIRealtimeProtocolError> {
+        Self::url_for_model_with_base(model, None)
+    }
+
+    pub fn url_for_model_with_base(
+        model: &str,
+        base_override: Option<&str>,
+    ) -> Result<url::Url, XAIRealtimeProtocolError> {
         let model = model.trim();
         if !crate::core::services::provider::speech_model_override_is_valid(model) {
             return Err(XAIRealtimeProtocolError::InvalidEndpoint);
         }
-        let mut endpoint = url::Url::parse("wss://api.x.ai/v1/realtime")
-            .map_err(|_| XAIRealtimeProtocolError::InvalidEndpoint)?;
+        let mut endpoint = crate::core::protocols::endpoint::resolve_ws_endpoint(
+            base_override,
+            "wss://api.x.ai/v1/realtime",
+            "/v1/realtime",
+            &["/v1"],
+        )
+        .map_err(|_| XAIRealtimeProtocolError::InvalidEndpoint)?;
         endpoint.query_pairs_mut().append_pair("model", model);
         Ok(endpoint)
     }

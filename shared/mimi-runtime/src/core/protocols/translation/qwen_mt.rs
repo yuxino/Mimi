@@ -239,9 +239,18 @@ impl QwenMTEndpoint {
         "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions";
 
     pub fn new() -> Result<Self, QwenMTProtocolError> {
-        Ok(Self {
-            url: url::Url::parse(Self::URL).map_err(|_| QwenMTProtocolError::InvalidEndpoint)?,
-        })
+        Self::new_with_base(None)
+    }
+
+    pub fn new_with_base(base_override: Option<&str>) -> Result<Self, QwenMTProtocolError> {
+        let url = crate::core::protocols::endpoint::resolve_http_endpoint(
+            base_override,
+            Self::URL,
+            "/compatible-mode/v1/chat/completions",
+            &["/compatible-mode/v1", "/v1"],
+        )
+        .map_err(|_| QwenMTProtocolError::InvalidEndpoint)?;
+        Ok(Self { url })
     }
 }
 

@@ -57,4 +57,7 @@
     <string name="speech_model_override_invalid">Hanya gunakan huruf, angka, \'.\', \'_\', atau \'-\' (maks. 128 karakter, tanpa awalan).</string>
     <string name="speech_source_transcription_model_label">Model transkripsi sumber</string>
     <string name="qwen_mt_model_override_label">ID model Qwen-MT kustom</string>
+    <string name="speech_endpoint_override_label">Endpoint API Kustom (Opsional)</string>
+    <string name="speech_endpoint_override_help">Kosongkan untuk terhubung ke endpoint resmi. Masukkan URL dasar untuk melalui reverse proxy atau gateway kompatibel milik Anda (HTTPS/WSS wajib untuk jarak jauh; HTTP/WS diizinkan di localhost). Kunci API yang disimpan akan dikirim ke alamat ini—gunakan hanya layanan tepercaya.</string>
+    <string name="speech_endpoint_override_invalid">Masukkan URL HTTPS/WSS yang valid (HTTP/WS diizinkan di localhost), tanpa kredensial, parameter kueri, atau fragmen.</string>
 </resources>

@@ -57,4 +57,7 @@
     <string name="speech_model_override_invalid">モデル ID には英数字、ピリオド、アンダースコア、ハイフンのみ使用できます（最大 128 文字、接頭辞なし）。</string>
     <string name="speech_source_transcription_model_label">原文文字起こしモデル</string>
     <string name="qwen_mt_model_override_label">カスタム Qwen-MT モデル ID</string>
+    <string name="speech_endpoint_override_label">カスタム API エンドポイント（任意）</string>
+    <string name="speech_endpoint_override_help">空欄のままにすると公式エンドポイントに接続します。独自のリバースプロキシや互換ゲートウェイ経由で接続する場合はベース URL を入力してください（リモートは HTTPS/WSS 必須、localhost は HTTP/WS 対応）。保存済みの API キーが入力先へ送信されるため、信頼できるサービスのみ指定してください。</string>
+    <string name="speech_endpoint_override_invalid">有効な HTTPS/WSS URL を入力してください（localhost は HTTP/WS 対応）。認証情報、クエリ、フラグメントは含めないでください。</string>
 </resources>

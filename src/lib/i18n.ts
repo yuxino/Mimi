@@ -164,6 +164,8 @@ export function providerDisplayName(provider: ServiceProvider): string {
       return I18N.settings.customDashScopeASR;
     case "customOpenAIASR":
       return I18N.settings.customOpenAIASR;
+    case "customOpenAIHttpASR":
+      return I18N.settings.customOpenAIHttpASR;
     case "alibabaCloud":
       return I18N.settings.providerAlibaba;
     case "openAIRealtime":

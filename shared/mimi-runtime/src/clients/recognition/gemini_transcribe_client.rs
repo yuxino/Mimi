@@ -147,11 +147,20 @@ impl GeminiTranscribeClient {
         source: SourceLanguage,
         model: &str,
     ) -> Result<Self, GeminiTranscribeClientError> {
+        Self::new_with_model_and_base(api_key, source, model, None)
+    }
+
+    pub fn new_with_model_and_base(
+        api_key: &str,
+        source: SourceLanguage,
+        model: &str,
+        base_override: Option<&str>,
+    ) -> Result<Self, GeminiTranscribeClientError> {
         let model = model.trim();
         if !crate::core::services::provider::speech_model_override_is_valid(model) {
             return Err(GeminiTranscribeClientError::InvalidProtocol);
         }
-        let endpoint = gemini_transcribe::endpoint(source)
+        let endpoint = gemini_transcribe::endpoint_with_base(source, base_override)
             .map_err(|_| GeminiTranscribeClientError::UnsupportedLanguage)?;
         let api_key = api_key.trim();
         if api_key.is_empty() || HeaderValue::from_str(&format!("Bearer {api_key}")).is_err() {

@@ -20,6 +20,8 @@ struct TextProbeInput {
     qwen_mt_model: mimi_runtime::core::protocols::translation::qwen_mt::QwenMTModel,
     #[serde(default)]
     qwen_mt_model_override: Option<String>,
+    #[serde(default)]
+    qwen_mt_endpoint_override: Option<String>,
 }
 pub(super) fn text_probe_configuration(
     value: &Value,
@@ -41,6 +43,11 @@ pub(super) fn text_probe_configuration(
             input.qwen_mt_model_override.as_deref(),
         )
         .map_err(|_| "invalid_configuration")?;
+    let qwen_mt_endpoint_override =
+        mimi_runtime::core::protocols::endpoint::normalize_speech_endpoint_override(
+            input.qwen_mt_endpoint_override.as_deref(),
+        )
+        .map_err(|_| "invalid_configuration")?;
     Ok(
         mimi_runtime::core::services::configuration::TextTranslationProbeConfiguration {
             credentials:
@@ -51,6 +58,7 @@ pub(super) fn text_probe_configuration(
             target_language: input.target_language,
             qwen_mt_model: input.qwen_mt_model,
             qwen_mt_model_override,
+            qwen_mt_endpoint_override,
             network_proxy: ProxyConfig {
                 mode: mimi_runtime::core::services::network_proxy::ProxyMode::Direct,
                 url: None,
@@ -88,7 +96,7 @@ pub(super) fn create(value: &Value) -> Result<Value, &'static str> {
         let configuration = configuration
             .validated()
             .map_err(|_| "invalid_configuration")?;
-        if !configuration.uses_independent_asr() {
+        if !configuration.is_standalone_asr() {
             return Err("invalid_configuration");
         }
         Some(configuration)

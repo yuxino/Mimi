@@ -418,3 +418,66 @@ fn speech_model_overrides_flow_through_jni_endpoints_and_fail_closed() {
         json!(["qwen-audio-3.0-asr-flash-streaming", "qwen-mt-turbo"])
     );
 }
+
+#[test]
+fn speech_endpoint_override_and_http_asr_flow_through_jni_endpoints_and_probes() {
+    let custom_openai: Value = serde_json::from_str(
+        &exchange(
+            &json!({
+                "operation": "endpoints",
+                "configuration": {
+                    "provider": "openAIRealtime",
+                    "qwenMtModel": "lite",
+                    "speechTranslationMode": "simultaneous",
+                    "speechEndpointOverride": "https://proxy.example.com/v1",
+                    "credentials": {"kind": "apiKey", "apiKey": "synthetic-key"},
+                    "textCredentials": null,
+                    "sourceLanguage": "auto",
+                    "targetLanguage": "zh",
+                    "translationMode": "turbo",
+                    "networkProxy": {"mode": "direct", "url": null},
+                    "textNetworkProxy": {"mode": "direct", "url": null}
+                }
+            })
+            .to_string(),
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    assert_eq!(
+        custom_openai["speechEndpoint"],
+        "wss://proxy.example.com/v1/realtime/translations"
+    );
+
+    let http_asr: Value = serde_json::from_str(
+        &exchange(
+            &json!({
+                "operation": "endpoints",
+                "configuration": {
+                    "provider": "customOpenAIHttpASR",
+                    "qwenMtModel": "lite",
+                    "credentials": {
+                        "kind": "customSpeech",
+                        "endpoint": "https://api.groq.com/openai/v1",
+                        "model": "whisper-large-v3-turbo",
+                        "apiKey": ""
+                    },
+                    "textCredentials": null,
+                    "sourceLanguage": "auto",
+                    "targetLanguage": "original",
+                    "translationMode": "turbo",
+                    "networkProxy": {"mode": "direct", "url": null},
+                    "textNetworkProxy": {"mode": "direct", "url": null}
+                }
+            })
+            .to_string(),
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    assert_eq!(
+        http_asr["speechEndpoint"],
+        "https://api.groq.com/openai/v1/audio/transcriptions"
+    );
+    assert_eq!(http_asr["modelNames"], json!(["whisper-large-v3-turbo"]));
+}

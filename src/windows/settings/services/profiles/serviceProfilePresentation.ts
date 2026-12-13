@@ -62,6 +62,8 @@ export function providerDescription(provider: ServiceProvider): string {
       return [I18N.settings.customSpeechRequirementsDashScope, I18N.settings.customSpeechLanguages].join("\n");
     case "customOpenAIASR":
       return [I18N.settings.customSpeechRequirementsOpenAI, I18N.settings.customSpeechLanguages].join("\n");
+    case "customOpenAIHttpASR":
+      return [I18N.settings.customSpeechRequirementsOpenAIHttp, I18N.settings.customSpeechLanguages].join("\n");
     case "alibabaCloud":
       return I18N.settings.providerAlibabaDescription;
     case "openAIRealtime":

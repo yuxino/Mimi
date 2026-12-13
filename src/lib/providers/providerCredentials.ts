@@ -47,6 +47,7 @@ export function credentialFieldsForProvider(
       return [];
     case "customDashScopeASR":
     case "customOpenAIASR":
+    case "customOpenAIHttpASR":
       return ["endpoint", "model", "apiKey"];
     case "deepLX":
       return ["asrApiKey", "endpoint", "token"];
@@ -90,7 +91,13 @@ function buildProviderInput(provider: ServiceProvider, draft: CredentialDraft, s
     Object.entries(draft).map(([key, value]) => [key, value.trim()]),
   ) as CredentialDraft;
   if (
-    credentialFieldsForProvider(provider, speechTranslationMode).some((field) => field !== "token" && !values[field] && !savedFields.includes(field))
+    credentialFieldsForProvider(provider, speechTranslationMode).some(
+      (field) =>
+        field !== "token" &&
+        !(provider === "customOpenAIHttpASR" && field === "apiKey") &&
+        !values[field] &&
+        !savedFields.includes(field),
+    )
   ) {
     return null;
   }
@@ -98,6 +105,7 @@ function buildProviderInput(provider: ServiceProvider, draft: CredentialDraft, s
   switch (provider) {
     case "customDashScopeASR":
     case "customOpenAIASR":
+    case "customOpenAIHttpASR":
       return { kind: "customSpeech", endpoint: values.endpoint, model: values.model, apiKey: values.apiKey };
     case "deepLX":
       return { kind: "deepLX", asrApiKey: values.asrApiKey, endpoint: values.endpoint, token: values.token };
@@ -151,11 +159,63 @@ export function buildTextTranslationCredentials(profile: ServiceProfile, draft: 
   };
 }
 
+export interface CustomHttpAsrPreset {
+  readonly id: string;
+  readonly label: string;
+  readonly endpoint: string;
+  readonly model: string;
+  readonly local?: boolean;
+}
+
+export const CUSTOM_HTTP_ASR_PRESETS: readonly CustomHttpAsrPreset[] = [
+  {
+    id: "groq",
+    label: "Groq",
+    endpoint: "https://api.groq.com/openai/v1",
+    model: "whisper-large-v3-turbo",
+  },
+  {
+    id: "siliconflow",
+    label: "SiliconFlow",
+    endpoint: "https://api.siliconflow.cn/v1",
+    model: "FunAudioLLM/SenseVoiceSmall",
+  },
+  {
+    id: "openai",
+    label: "OpenAI",
+    endpoint: "https://api.openai.com/v1",
+    model: "gpt-4o-mini-transcribe",
+  },
+  {
+    id: "fasterWhisperLocal",
+    label: "Faster-Whisper (Local)",
+    endpoint: "http://127.0.0.1:8000/v1",
+    model: "whisper-1",
+    local: true,
+  },
+];
+
+export function customSpeechEndpointIsLoopback(value: string): boolean {
+  try {
+    const url = new URL(value.trim());
+    return ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+  } catch {
+    return false;
+  }
+}
+
+export function customSpeechRequiresApiKey(provider: ServiceProvider, endpoint: string): boolean {
+  if (provider === "customOpenAIHttpASR") return false;
+  if (endpoint.trim() && customSpeechEndpointIsLoopback(endpoint)) return false;
+  return true;
+}
+
 export function buildCustomSpeechCredentials(profile: ServiceProfile, draft: Pick<CredentialDraft, "endpoint" | "model" | "apiKey">): ProviderCredentialsInput | null {
   if (!isCustomSpeechProvider(profile.provider)) return null;
   const endpoint = draft.endpoint.trim(), model = draft.model.trim(), apiKey = draft.apiKey.trim();
   const saved = profile.speechCredentialState === "present";
-  if ((!saved && (!endpoint || !model || !apiKey)) || (endpoint && (!apiKey || !model))) return null;
+  const needsKey = customSpeechRequiresApiKey(profile.provider, endpoint);
+  if ((!saved && (!endpoint || !model || (needsKey && !apiKey))) || (endpoint && (!model || (needsKey && !apiKey)))) return null;
   if (saved && !endpoint && !model && !apiKey) return null;
   return { kind: "customSpeech", endpoint, model, apiKey };
 }
@@ -169,6 +229,12 @@ export function customSpeechEndpointIsValid(value: string): boolean {
     return (url.protocol === "wss:" || (url.protocol === "ws:" && local)) && !!url.hostname &&
       !url.username && !url.password && !value.includes("?") && !value.includes("#");
   } catch { return false; }
+}
+
+export function customSpeechEndpointIsValidForProvider(provider: ServiceProvider, value: string): boolean {
+  return provider === "customOpenAIHttpASR"
+    ? deepLXEndpointIsValid(value)
+    : customSpeechEndpointIsValid(value);
 }
 
 /** Mirrors native text translation endpoint safety checks before credential I/O. */

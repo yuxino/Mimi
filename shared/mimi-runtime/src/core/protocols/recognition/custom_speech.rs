@@ -44,7 +44,7 @@ pub fn endpoint(
     {
         return Err(CustomSpeechProtocolError::Endpoint);
     }
-    let url = url::Url::parse(value.trim()).map_err(|_| CustomSpeechProtocolError::Endpoint)?;
+    let mut url = url::Url::parse(value.trim()).map_err(|_| CustomSpeechProtocolError::Endpoint)?;
     let loopback = crate::core::protocols::endpoint::endpoint_host_is_local(url.host_str());
     if !(url.scheme() == "wss" || (url.scheme() == "ws" && loopback))
         || url.host_str().is_none()
@@ -54,6 +54,16 @@ pub fn endpoint(
         || url.fragment().is_some()
     {
         return Err(CustomSpeechProtocolError::Endpoint);
+    }
+    let trimmed_path = url.path().trim_end_matches('/');
+    match provider {
+        ProviderKind::CustomOpenAIASR if trimmed_path.is_empty() || trimmed_path == "/v1" => {
+            url.set_path("/v1/realtime");
+        }
+        ProviderKind::CustomDashScopeASR if trimmed_path.is_empty() => {
+            url.set_path("/api-ws/v1/inference");
+        }
+        _ => {}
     }
     Ok(url)
 }
@@ -131,23 +141,38 @@ pub fn decode(text: &str) -> Result<ServerEvent, CustomSpeechProtocolError> {
     match kind {
         "session.created" => Ok(ServerEvent::Created),
         "session.updated" => {
-            if event.pointer("/session/type").and_then(Value::as_str) != Some("transcription")
+            if let Some(session_type) = event.pointer("/session/type") {
+                if session_type.as_str() != Some("transcription") {
+                    return Err(CustomSpeechProtocolError::Event);
+                }
+            }
+            if let Some(format_type) = event.pointer("/session/audio/input/format/type") {
+                if format_type.as_str() != Some("audio/pcm") {
+                    return Err(CustomSpeechProtocolError::Event);
+                }
+            }
+            if let Some(rate) = event.pointer("/session/audio/input/format/rate") {
+                if rate.as_u64() != Some(u64::from(PCM_SAMPLE_RATE)) {
+                    return Err(CustomSpeechProtocolError::Event);
+                }
+            }
+            if let Some(beta_format) = event.pointer("/session/input_audio_format") {
+                if beta_format.as_str() != Some("pcm16") {
+                    return Err(CustomSpeechProtocolError::Event);
+                }
+            }
+            if event
+                .pointer("/session/audio/input/turn_detection")
+                .is_some_and(|value| !value.is_null())
                 || event
-                    .pointer("/session/audio/input/format/type")
-                    .and_then(Value::as_str)
-                    != Some("audio/pcm")
-                || event
-                    .pointer("/session/audio/input/format/rate")
-                    .and_then(Value::as_u64)
-                    != Some(u64::from(PCM_SAMPLE_RATE))
-                || event
-                    .pointer("/session/audio/input/turn_detection")
-                    .is_none_or(|value| !value.is_null())
+                    .pointer("/session/turn_detection")
+                    .is_some_and(|value| !value.is_null())
             {
                 return Err(CustomSpeechProtocolError::Event);
             }
             let model = event
                 .pointer("/session/audio/input/transcription/model")
+                .or_else(|| event.pointer("/session/input_audio_transcription/model"))
                 .and_then(Value::as_str)
                 .ok_or(CustomSpeechProtocolError::Event)?;
             Ok(ServerEvent::Updated {
@@ -620,7 +645,86 @@ mod tests {
             endpoint(canonical.as_str(), ProviderKind::CustomOpenAIASR).unwrap(),
             canonical
         );
+        // Bare WS base URLs complete their default path; explicit custom paths remain untouched.
+        assert_eq!(
+            endpoint("wss://proxy.example.com", ProviderKind::CustomOpenAIASR)
+                .unwrap()
+                .as_str(),
+            "wss://proxy.example.com/v1/realtime"
+        );
+        assert_eq!(
+            endpoint("wss://proxy.example.com/v1", ProviderKind::CustomOpenAIASR)
+                .unwrap()
+                .as_str(),
+            "wss://proxy.example.com/v1/realtime"
+        );
+        assert_eq!(
+            endpoint("wss://proxy.example.com", ProviderKind::CustomDashScopeASR)
+                .unwrap()
+                .as_str(),
+            "wss://proxy.example.com/api-ws/v1/inference"
+        );
+        assert_eq!(
+            endpoint(
+                "wss://speech.example/recognition",
+                ProviderKind::CustomOpenAIASR
+            )
+            .unwrap()
+            .as_str(),
+            "wss://speech.example/recognition"
+        );
         assert!(endpoint("wss://example.com/asr", ProviderKind::AlibabaCloud).is_err());
+    }
+
+    #[test]
+    fn session_updated_accepts_relay_omitted_turn_detection_and_beta_shape() {
+        let omitted_turn = json!({
+            "type": "session.updated",
+            "session": {
+                "type": "transcription",
+                "audio": {
+                    "input": {
+                        "format": { "type": "audio/pcm", "rate": 24000 },
+                        "transcription": { "model": "gpt-4o-mini-transcribe-2025-12-15" }
+                    }
+                }
+            }
+        });
+        assert_eq!(
+            decode(&omitted_turn.to_string()).unwrap(),
+            ServerEvent::Updated {
+                model: "gpt-4o-mini-transcribe-2025-12-15".into()
+            }
+        );
+
+        let beta_ack = json!({
+            "type": "session.updated",
+            "session": {
+                "input_audio_format": "pcm16",
+                "input_audio_transcription": { "model": "whisper-1" },
+                "turn_detection": null
+            }
+        });
+        assert_eq!(
+            decode(&beta_ack.to_string()).unwrap(),
+            ServerEvent::Updated {
+                model: "whisper-1".into()
+            }
+        );
+
+        let non_null_vad = json!({
+            "type": "session.updated",
+            "session": {
+                "type": "transcription",
+                "audio": {
+                    "input": {
+                        "transcription": { "model": "whisper-1" },
+                        "turn_detection": { "type": "server_vad" }
+                    }
+                }
+            }
+        });
+        assert!(decode(&non_null_vad.to_string()).is_err());
     }
 
     #[test]

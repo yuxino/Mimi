@@ -3,6 +3,7 @@
 use crate::clients::recognition::audio3_client::{Audio3ASRClient, Audio3ASRClientError};
 use crate::clients::recognition::custom_speech_client::CustomSpeechClientError;
 use crate::clients::recognition::gemini_transcribe_client::GeminiTranscribeClientError;
+use crate::clients::recognition::openai_http_asr_client::OpenAIHttpAsrClientError;
 use crate::clients::recognition::recognition_client::{RecognitionClient, RecognitionClientError};
 use crate::clients::recognition::xai_stt_client::XaiSttClientError;
 use crate::clients::translation::deepl_client::DeepLClient;
@@ -192,6 +193,7 @@ pub async fn check_speech_service(
         }
         ProviderKind::CustomDashScopeASR
         | ProviderKind::CustomOpenAIASR
+        | ProviderKind::CustomOpenAIHttpASR
         | ProviderKind::AppleSpeech => {
             probe_custom_speech(configuration, include_translation).await
         }
@@ -231,7 +233,7 @@ async fn probe_independent_speech(
     speech_network: ProviderNetwork,
     text_network: ProviderNetwork,
 ) -> Result<(), ConnectionCheckReason> {
-    if !configuration.uses_independent_asr() {
+    if !configuration.is_standalone_asr() {
         return Err(ConnectionCheckReason::InvalidConfiguration);
     }
     let mut asr =
@@ -358,6 +360,7 @@ pub async fn check_text_service_with_network(
                     phrase,
                     configuration.qwen_mt_model,
                     configuration.qwen_mt_model_override.as_deref(),
+                    configuration.qwen_mt_endpoint_override.as_deref(),
                 )
                 .await?
             }
@@ -396,6 +399,9 @@ pub fn text_probe_network_endpoint(
             Duration::from_secs(8),
         )
         .and_then(|client| client.with_model_override(configuration.qwen_mt_model_override.clone()))
+        .and_then(|client| {
+            client.with_endpoint_override(configuration.qwen_mt_endpoint_override.as_deref())
+        })
         .map_err(|_| ConnectionCheckReason::InvalidConfiguration)?
         .network_endpoint(),
         TextTranslationProbeCredentials::Independent(credentials) => match credentials {
@@ -469,8 +475,16 @@ async fn probe_alibaba(
         | ProviderCredentials::ChatMock { asr_api_key, .. } => asr_api_key,
         _ => return Err(ConnectionCheckReason::InvalidConfiguration),
     };
-    let mut asr = Audio3ASRClient::new(key, configuration.source_language)
-        .map_err(|_| ConnectionCheckReason::InvalidConfiguration)?;
+    let asr_model = configuration
+        .effective_recognition_model()
+        .unwrap_or(crate::core::protocols::recognition::audio3::Audio3ASREndpoint::MODEL);
+    let mut asr = Audio3ASRClient::new_with_model_and_base(
+        key,
+        configuration.source_language,
+        asr_model,
+        configuration.speech_endpoint_override.as_deref(),
+    )
+    .map_err(|_| ConnectionCheckReason::InvalidConfiguration)?;
     asr.set_network(network.clone())
         .map_err(|_| ConnectionCheckReason::InvalidConfiguration)?;
     let (events, _receiver) = provider_event_channel();
@@ -534,6 +548,7 @@ async fn probe_text_translation(
                 phrase,
                 configuration.qwen_mt_model,
                 configuration.qwen_mt_model_override.as_deref(),
+                configuration.speech_endpoint_override.as_deref(),
             )
             .await?
         }
@@ -647,6 +662,7 @@ fn fixed_test_phrase(target: TargetLanguage) -> (SourceLanguage, &'static str) {
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 async fn probe_qwen(
     api_key: &str,
     network: &ProviderNetwork,
@@ -655,6 +671,7 @@ async fn probe_qwen(
     phrase: &str,
     model: QwenMTModel,
     model_override: Option<&str>,
+    endpoint_override: Option<&str>,
 ) -> Result<String, ConnectionCheckReason> {
     let mut client = QwenMTClient::new(
         api_key,
@@ -672,6 +689,7 @@ async fn probe_qwen(
         Duration::from_secs(8),
     )
     .and_then(|client| client.with_model_override(model_override.map(str::to_owned)))
+    .and_then(|client| client.with_endpoint_override(endpoint_override))
     .map_err(|_| ConnectionCheckReason::InvalidConfiguration)?;
     client
         .set_network(network.clone())
@@ -825,9 +843,16 @@ fn apple_test_phrase(source: SourceLanguage) -> Option<&'static str> {
 fn recognition_reason(error: &RecognitionClientError) -> ConnectionCheckReason {
     if matches!(
         error,
+        RecognitionClientError::OpenAIHttp(OpenAIHttpAsrClientError::RateLimited)
+    ) {
+        return ConnectionCheckReason::ConcurrencyLimited;
+    }
+    if matches!(
+        error,
         RecognitionClientError::Gemini(GeminiTranscribeClientError::InvalidProtocol)
             | RecognitionClientError::Xai(XaiSttClientError::InvalidProtocol)
             | RecognitionClientError::Custom(CustomSpeechClientError::InvalidProtocol)
+            | RecognitionClientError::OpenAIHttp(OpenAIHttpAsrClientError::InvalidProtocol)
     ) {
         return ConnectionCheckReason::ProtocolInvalid;
     }

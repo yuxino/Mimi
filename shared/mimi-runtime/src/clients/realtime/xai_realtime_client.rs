@@ -187,7 +187,25 @@ impl XAIRealtimeClient {
         transcription_model: &str,
         events: ProviderEventSender,
     ) -> Result<Self, XAIRealtimeClientError> {
-        let endpoint = XAIRealtimeEndpoint::url_for_model(model)
+        Self::new_with_models_and_base(
+            api_key,
+            target_language,
+            model,
+            transcription_model,
+            None,
+            events,
+        )
+    }
+
+    pub fn new_with_models_and_base(
+        api_key: &str,
+        target_language: TargetLanguage,
+        model: &str,
+        transcription_model: &str,
+        base_override: Option<&str>,
+        events: ProviderEventSender,
+    ) -> Result<Self, XAIRealtimeClientError> {
+        let endpoint = XAIRealtimeEndpoint::url_for_model_with_base(model, base_override)
             .map_err(|_| XAIRealtimeClientError::TransportFailure)?;
         Self::with_endpoint_and_transcription_model(
             api_key,

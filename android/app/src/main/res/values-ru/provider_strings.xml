@@ -57,4 +57,7 @@
     <string name="speech_model_override_invalid">Допустимы только латинские буквы, цифры, \'.\', \'_\' и \'-\' (до 128 символов, без префиксов).</string>
     <string name="speech_source_transcription_model_label">Модель транскрипции оригинала</string>
     <string name="qwen_mt_model_override_label">Пользовательский ID модели Qwen-MT</string>
+    <string name="speech_endpoint_override_label">Свой адрес API (необязательно)</string>
+    <string name="speech_endpoint_override_help">Оставьте пустым для подключения к официальному адресу. Укажите базовый URL для собственного обратного прокси или совместимого шлюза (удалённо требуется HTTPS/WSS, на localhost допускается HTTP/WS). Сохранённый API-ключ будет отправляться по этому адресу — используйте только доверенные сервисы.</string>
+    <string name="speech_endpoint_override_invalid">Укажите корректный URL HTTPS/WSS (на localhost допускается HTTP/WS) без учётных данных, параметров запроса и фрагментов.</string>
 </resources>
