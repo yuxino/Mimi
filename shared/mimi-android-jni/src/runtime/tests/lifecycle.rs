@@ -624,3 +624,40 @@ fn volcano_idle_timeout_claims_jni_recovery_with_cooldown() {
     assert!(!native.finished.load(Ordering::SeqCst));
     assert!(native.error_code.lock().unwrap().is_none());
 }
+
+#[test]
+fn gemini_continuity_failures_claim_jni_recovery_and_reset_after_health() {
+    use mimi_runtime::core::lifecycle::recovery::normalize_provider_error_code;
+
+    for raw in [
+        "gemini_transcript_safety_limit",
+        "gemini_live_service_unavailable",
+    ] {
+        let normalized = normalize_provider_error_code(raw);
+        assert_eq!(normalized, raw);
+        assert!(provider_error_is_retryable(normalized), "{raw}");
+        let minimum_delay = provider_recovery_minimum_delay(normalized);
+        assert_eq!(minimum_delay, Duration::from_millis(600), "{raw}");
+
+        let native = fixture(configuration());
+        let mut recovery = None;
+        assert!(native.claim_recovery(1, &mut recovery, minimum_delay));
+        let mut schedule = recovery.expect("retryable Gemini failure must claim recovery");
+        let first = schedule.next_attempt().unwrap();
+        assert_eq!(first.index, 0);
+        assert_eq!(first.delay, Duration::from_millis(600));
+        assert!(!native.finished.load(Ordering::SeqCst));
+        assert!(native.error_code.lock().unwrap().is_none());
+
+        let now = std::time::Instant::now();
+        native
+            .recovery_continuity
+            .lock()
+            .unwrap()
+            .record_connected(schedule, now);
+        assert!(native.record_health_success(
+            2,
+            now + mimi_runtime::core::lifecycle::health::HEALTH_CHECK_INTERVAL
+        ));
+    }
+}

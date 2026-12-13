@@ -812,6 +812,36 @@ fn volcano_idle_timeout_diagnostic_preserves_status_code_content_free() {
 }
 
 #[test]
+fn gemini_continuity_diagnostics_preserve_safe_codes() {
+    let safety = SafeFailure::from_provider_error(
+        "gemini_transcript_safety_limit",
+        "private gemini transcript detail",
+    );
+    assert_eq!(
+        (safety.phase, safety.category, safety.code),
+        ("subtitles", "size_limit", "GEMINI_TRANSCRIPT_SAFETY_LIMIT")
+    );
+    assert_eq!(
+        SafeFailure::from_error("gemini_transcript_safety_limit"),
+        safety
+    );
+    assert!(!serde_json::to_string(&safety).unwrap().contains("private"));
+
+    let unavailable = SafeFailure::from_provider_error(
+        "gemini_live_service_unavailable",
+        "private gemini service detail",
+    );
+    assert_eq!(
+        (unavailable.phase, unavailable.category, unavailable.code),
+        (
+            "websocket_connection",
+            "service_error",
+            "GEMINI_LIVE_SERVICE_UNAVAILABLE"
+        )
+    );
+}
+
+#[test]
 fn openai_expiry_and_quota_diagnostics_keep_safe_reasons() {
     for (label, category, code) in [
         (

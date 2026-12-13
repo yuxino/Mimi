@@ -527,6 +527,24 @@ fn volcano_idle_timeout_keeps_bounded_recovery_while_other_codes_stay_terminal()
 }
 
 #[test]
+fn gemini_continuous_session_transient_failures_keep_bounded_recovery() {
+    use crate::clients::realtime::gemini_live_client::GeminiLiveClientError;
+
+    let unavailable = session_connect_error(ConnectError::Gemini(
+        GeminiLiveClientError::ServiceUnavailable,
+    ));
+    assert_eq!(unavailable, "gemini_live_service_unavailable");
+    for code in [unavailable.as_str(), "gemini_transcript_safety_limit"] {
+        assert!(provider_error_is_retryable(code), "{code}");
+        assert!(!session_error_requires_user_action(code), "{code}");
+        let mut controller = TranslationSessionController::default();
+        controller.begin_connecting();
+        apply_establish_failure_state(&mut controller, code.into(), true);
+        assert_eq!(controller.state.status, SessionStatus::Connecting, "{code}");
+    }
+}
+
+#[test]
 fn persisted_configuration_repair_restores_idle_without_losing_subtitles() {
     let error = "audio3_error.setup.unsupported_language.UNSUPPORTED_LANGUAGE";
     let mut controller = TranslationSessionController::default();
