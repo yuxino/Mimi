@@ -1,11 +1,17 @@
 //! WebSocket receive loop and server event dispatch for Volcano Engine.
 
 use super::committer::{PendingFinalTextLimitExceeded, SubtitleCommitResult, SubtitleTiming};
-use super::{Inner, SetupState, Stream, GENERIC_TRANSPORT_ERROR};
+use super::{
+    take_padded_audio_message, Inner, SetupState, Stream, VolcanoEngineClientError,
+    GENERIC_TRANSPORT_ERROR, SEND_TIMEOUT, SILENCE_INTERVAL, SILENCE_PCM,
+};
 use crate::clients::transport::provider_events::ProviderEventSender;
+use crate::core::audio::pending_pcm::PendingPcmGate;
 use crate::core::protocols::realtime::live_translate::LiveTranslateServerEvent;
-use crate::core::protocols::realtime::volcano_engine::VolcanoEngineServerEvent;
-use futures_util::StreamExt;
+use crate::core::protocols::realtime::volcano_engine::{
+    VolcanoEngineEndpoint, VolcanoEngineRequestEncoder, VolcanoEngineServerEvent,
+};
+use futures_util::{SinkExt, StreamExt};
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
 use tokio::sync::watch;
@@ -24,6 +30,8 @@ pub(super) struct ReceiveContext {
     pub(super) events: ProviderEventSender,
     pub(super) setup: watch::Sender<SetupState>,
     pub(super) generation: u64,
+    pub(super) silence_heartbeat: bool,
+    pub(super) evidence_context: Option<crate::development_audio::AudioContext>,
 }
 
 struct ReceiveEndedGuard {
@@ -45,7 +53,39 @@ pub(super) async fn receive_loop(mut context: ReceiveContext) {
         inner: Arc::clone(&context.inner),
         generation: context.generation,
     };
-    while let Some(message) = context.stream.next().await {
+    let mut heartbeat = tokio::time::interval(SILENCE_INTERVAL);
+    heartbeat.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+    loop {
+        if context.inner.generation.load(Ordering::SeqCst) != context.generation {
+            return;
+        }
+        let message = tokio::select! {
+            message = context.stream.next() => match message {
+                Some(message) => message,
+                None => break,
+            },
+            _ = heartbeat.tick(), if context.silence_heartbeat
+                && *context.setup.borrow() == SetupState::Ready
+                && !context.inner.is_closing.load(Ordering::SeqCst)
+                && !context.inner.received_session_finished.load(Ordering::SeqCst) =>
+            {
+                if crate::development_audio::scope_context(
+                    context.evidence_context,
+                    send_silence_if_idle(&context.inner, context.generation),
+                )
+                .await
+                .is_err()
+                {
+                    if context.inner.generation.load(Ordering::SeqCst) == context.generation
+                        && !context.inner.is_closing.load(Ordering::SeqCst)
+                    {
+                        fail_receive_loop(&context, "transport_error", GENERIC_TRANSPORT_ERROR);
+                    }
+                    return;
+                }
+                continue;
+            }
+        };
         if context.inner.generation.load(Ordering::SeqCst) != context.generation {
             return;
         }
@@ -146,6 +186,12 @@ pub(super) async fn handle_server_event(
     match event {
         VolcanoEngineServerEvent::SessionStarted => {
             if setup_is_awaiting {
+                context
+                    .inner
+                    .audio_clock
+                    .lock()
+                    .await
+                    .start(tokio::time::Instant::now());
                 if !emit_if_current(context, LiveTranslateServerEvent::SessionCreated)
                     || !emit_if_current(context, LiveTranslateServerEvent::SessionUpdated)
                 {
@@ -401,4 +447,83 @@ fn emit_commit_result(context: &ReceiveContext, result: SubtitleCommitResult) ->
 fn emit_if_current(context: &ReceiveContext, event: LiveTranslateServerEvent) -> bool {
     context.inner.generation.load(Ordering::SeqCst) == context.generation
         && context.events.send(event).is_ok()
+}
+
+fn has_pending_pcm(inner: &Inner) -> bool {
+    inner
+        .pending_pcm
+        .lock()
+        .unwrap()
+        .as_ref()
+        .is_some_and(PendingPcmGate::has_pending)
+}
+
+async fn send_silence_if_idle(
+    inner: &Inner,
+    generation: u64,
+) -> Result<(), VolcanoEngineClientError> {
+    // Keep the receive loop responsive whenever real PCM owns or awaits the writer.
+    if has_pending_pcm(inner) {
+        return Ok(());
+    }
+    let Ok(_send_guard) = inner.audio_send_lock.try_lock() else {
+        return Ok(());
+    };
+    if inner.generation.load(Ordering::SeqCst) != generation
+        || !inner.ready.load(Ordering::SeqCst)
+        || inner.is_closing.load(Ordering::SeqCst)
+        || inner.received_session_finished.load(Ordering::SeqCst)
+        || has_pending_pcm(inner)
+    {
+        return Ok(());
+    }
+    if !inner
+        .audio_clock
+        .lock()
+        .await
+        .can_send_silence(tokio::time::Instant::now())
+    {
+        return Ok(());
+    }
+    let session_id = inner
+        .session_id
+        .lock()
+        .await
+        .clone()
+        .ok_or(VolcanoEngineClientError::NotConnected)?;
+    let frame = {
+        let mut pending = inner.pending_audio.lock().await;
+        match take_padded_audio_message(&session_id, &mut pending)? {
+            Some(padded) => padded,
+            None => VolcanoEngineRequestEncoder::audio(&session_id, &SILENCE_PCM)
+                .map_err(|_| VolcanoEngineClientError::TransportFailure)?,
+        }
+    };
+    let send_started_at = tokio::time::Instant::now();
+    {
+        let mut sink = inner.sink.lock().await;
+        if inner.generation.load(Ordering::SeqCst) != generation
+            || inner.is_closing.load(Ordering::SeqCst)
+        {
+            return Ok(());
+        }
+        let Some(sink) = sink.as_mut() else {
+            return Err(VolcanoEngineClientError::NotConnected);
+        };
+        let evidence =
+            crate::development_audio::begin_volcano(&frame, VolcanoEngineEndpoint::SAMPLE_RATE_HZ);
+        tokio::time::timeout(
+            SEND_TIMEOUT,
+            evidence.observe(sink.send(Message::Binary(frame.into()))),
+        )
+        .await
+        .map_err(|_| VolcanoEngineClientError::TransportFailure)?
+        .map_err(|_| VolcanoEngineClientError::TransportFailure)?;
+    }
+    inner.audio_clock.lock().await.sent(
+        VolcanoEngineEndpoint::AUDIO_FRAME_BYTE_COUNT,
+        send_started_at,
+        tokio::time::Instant::now(),
+    );
+    Ok(())
 }

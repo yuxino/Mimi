@@ -85,10 +85,12 @@ impl TranslationClient {
         Ok(client)
     }
 
-    /// Only Audio3 synthesizes idle PCM; other provider transports are unchanged.
+    /// Only Audio3 and Volcano Engine synthesize idle PCM; other provider transports are unchanged.
     pub fn set_audio_pending_gate(&self, gate: crate::core::audio::pending_pcm::PendingPcmGate) {
-        if let Self::HighQuality(client) = self {
-            client.set_audio_pending_gate(gate);
+        match self {
+            Self::HighQuality(client) => client.set_audio_pending_gate(gate),
+            Self::VolcanoEngine(client) => client.set_audio_pending_gate(gate),
+            _ => {}
         }
     }
 
@@ -454,6 +456,17 @@ impl TranslationClient {
         }
     }
 
+    /// Authenticated setup without sending captured or synthetic idle PCM.
+    pub async fn connect_for_probe(&self) -> Result<(), ConnectError> {
+        match self {
+            Self::VolcanoEngine(client) => client
+                .connect_for_probe()
+                .await
+                .map_err(ConnectError::VolcanoEngine),
+            _ => self.connect().await,
+        }
+    }
+
     /// Content clearing preserves the provider connection and audio route.
     pub async fn clear_content(&self) -> u64 {
         match self {
@@ -687,6 +700,9 @@ impl ConnectError {
                 BaiduTranslateClientError::SessionSetupRejected
                 | BaiduTranslateClientError::SessionSetupRejectedWithCode(_),
             ) => return Some("baidu_realtime_provider_error"),
+            Self::VolcanoEngine(VolcanoEngineClientError::SessionSetupRejectedWithCode(
+                45_000_081,
+            )) => return Some("volcano_idle_timeout"),
             Self::MT(QwenMTClientError::RequestFailed {
                 status_code: 0,
                 message,
@@ -750,6 +766,7 @@ impl ConnectError {
                 | Self::Xai(_)
                 | Self::BaiduTranslate(_)
                 | Self::TencentCloud(_)
+                | Self::VolcanoEngine(_)
         ) || self.recognition_failure_label() == Some("audio3_provider_error")
         {
             if let Some(code) = self.recognition_failure_label() {

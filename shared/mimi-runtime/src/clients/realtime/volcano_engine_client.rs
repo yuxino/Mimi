@@ -8,6 +8,7 @@ use crate::clients::transport::ws_session::{
     close_task_and_sink, impl_from_ws_transport_error, ping_ready_sink, take_complete_audio_frames,
     take_padded_audio_frame, WsSink,
 };
+use crate::core::audio::pending_pcm::PendingPcmGate;
 #[cfg(test)]
 use crate::core::models::UtteranceRole;
 use crate::core::models::{SourceLanguage, TargetLanguage};
@@ -49,8 +50,75 @@ const CONNECT_TIMEOUT: Duration = Duration::from_secs(15);
 const SETUP_TIMEOUT: Duration = Duration::from_secs(5);
 const SEND_TIMEOUT: Duration = Duration::from_secs(5);
 const CLOSE_TIMEOUT: Duration = Duration::from_millis(250);
+const SILENCE_INTERVAL: Duration =
+    Duration::from_millis(VolcanoEngineEndpoint::FRAME_DURATION_MS as u64);
+const SILENCE_IDLE_GRACE: Duration =
+    Duration::from_millis(VolcanoEngineEndpoint::FRAME_DURATION_MS as u64 * 3);
+const SILENCE_PCM: [u8; VolcanoEngineEndpoint::AUDIO_FRAME_BYTE_COUNT] =
+    [0; VolcanoEngineEndpoint::AUDIO_FRAME_BYTE_COUNT];
 const MAXIMUM_AUDIO_INPUT_BYTES_PER_CALL: usize = 1_024 * 1_024;
 const GENERIC_TRANSPORT_ERROR: &str = "The Volcano Engine connection failed.";
+
+// Native loopback capture (such as Windows WASAPI) stops delivering callbacks
+// while playback is paused, whereas Volcano AST times out the session with
+// 45000081 after ~8 s without an audio packet. Count whole PCM16 frames, real
+// PCM arrival grace, and wall time so live sub-frame callbacks are never padded
+// mid-speech and missed idle ticks never accumulate synthetic audio debt.
+#[derive(Default)]
+struct VolcanoSendClock {
+    started_at: Option<tokio::time::Instant>,
+    audio_end_ns: u128,
+    last_sent_at: Option<tokio::time::Instant>,
+    last_real_audio_at: Option<tokio::time::Instant>,
+}
+
+impl VolcanoSendClock {
+    fn start(&mut self, now: tokio::time::Instant) {
+        self.started_at = Some(now);
+        self.audio_end_ns = 0;
+        self.last_sent_at = Some(now);
+        self.last_real_audio_at = Some(now);
+    }
+
+    fn observe_real_audio(&mut self, now: tokio::time::Instant) {
+        self.last_real_audio_at = Some(now);
+    }
+
+    fn can_send_silence(&self, now: tokio::time::Instant) -> bool {
+        let (Some(started_at), Some(last_sent_at), Some(last_real_audio_at)) =
+            (self.started_at, self.last_sent_at, self.last_real_audio_at)
+        else {
+            return false;
+        };
+        now.saturating_duration_since(last_real_audio_at) >= SILENCE_IDLE_GRACE
+            && now.saturating_duration_since(last_sent_at) >= SILENCE_INTERVAL
+            && now.saturating_duration_since(started_at).as_nanos()
+                >= self
+                    .audio_end_ns
+                    .saturating_add(SILENCE_INTERVAL.as_nanos())
+    }
+
+    fn sent(
+        &mut self,
+        bytes: usize,
+        send_started_at: tokio::time::Instant,
+        completed_at: tokio::time::Instant,
+    ) {
+        let Some(started_at) = self.started_at else {
+            return;
+        };
+        let duration_ns =
+            (bytes / 2) as u128 * 1_000_000_000 / u128::from(VolcanoEngineEndpoint::SAMPLE_RATE_HZ);
+        let elapsed_ns = send_started_at
+            .saturating_duration_since(started_at)
+            .as_nanos();
+        self.audio_end_ns = self
+            .audio_end_ns
+            .max(elapsed_ns.saturating_sub(duration_ns))
+            .saturating_add(duration_ns);
+        self.last_sent_at = Some(completed_at);
+    }
+}
 
 #[derive(Debug, Clone, PartialEq, Eq, Error)]
 pub enum VolcanoEngineClientError {
@@ -99,6 +167,8 @@ struct Inner {
     receive_task: Mutex<Option<JoinHandle<()>>>,
     audio_send_lock: Mutex<()>,
     pending_audio: Mutex<Vec<u8>>,
+    audio_clock: Mutex<VolcanoSendClock>,
+    pending_pcm: std::sync::Mutex<Option<PendingPcmGate>>,
     committer: Mutex<VolcanoSubtitlePairCommitter>,
     session_id: Mutex<Option<String>>,
     ready: AtomicBool,
@@ -131,6 +201,11 @@ impl VolcanoEngineClient {
 
     pub fn content_revision(&self) -> u64 {
         self.events.content_revision()
+    }
+
+    /// Bound to this generation's real PCM queue before native capture starts.
+    pub fn set_audio_pending_gate(&self, gate: PendingPcmGate) {
+        *self.inner.pending_pcm.lock().unwrap() = Some(gate);
     }
 
     pub async fn clear_content(&self) -> u64 {
@@ -180,6 +255,8 @@ impl VolcanoEngineClient {
                 receive_task: Mutex::new(None),
                 audio_send_lock: Mutex::new(()),
                 pending_audio: Mutex::new(Vec::new()),
+                audio_clock: Mutex::new(VolcanoSendClock::default()),
+                pending_pcm: std::sync::Mutex::new(None),
                 committer: Mutex::new(VolcanoSubtitlePairCommitter::new(source_language)),
                 session_id: Mutex::new(None),
                 ready: AtomicBool::new(false),
@@ -199,12 +276,26 @@ impl VolcanoEngineClient {
     }
 
     pub async fn connect(&self) -> Result<(), VolcanoEngineClientError> {
-        self.connect_with_timeout(SETUP_TIMEOUT).await
+        self.connect_with_options(SETUP_TIMEOUT, true).await
     }
 
+    /// Authenticated session setup without sending captured or synthetic PCM.
+    pub async fn connect_for_probe(&self) -> Result<(), VolcanoEngineClientError> {
+        self.connect_with_options(SETUP_TIMEOUT, false).await
+    }
+
+    #[cfg(test)]
     async fn connect_with_timeout(
         &self,
         readiness_timeout: Duration,
+    ) -> Result<(), VolcanoEngineClientError> {
+        self.connect_with_options(readiness_timeout, false).await
+    }
+
+    async fn connect_with_options(
+        &self,
+        readiness_timeout: Duration,
+        silence_heartbeat: bool,
     ) -> Result<(), VolcanoEngineClientError> {
         self.disconnect().await;
         let generation = self.inner.generation.load(Ordering::SeqCst);
@@ -246,17 +337,21 @@ impl VolcanoEngineClient {
             .store(false, Ordering::SeqCst);
         self.inner.receive_ended.store(false, Ordering::SeqCst);
         self.inner.pending_audio.lock().await.clear();
+        *self.inner.audio_clock.lock().await = VolcanoSendClock::default();
         self.inner.committer.lock().await.reset();
         let session_id = Uuid::new_v4().to_string();
         *self.inner.session_id.lock().await = Some(session_id.clone());
 
         let (setup_tx, setup_rx) = watch::channel(SetupState::Awaiting);
+        let evidence_context = crate::development_audio::context();
         let task = tokio::spawn(receive_loop(ReceiveContext {
             inner: Arc::clone(&self.inner),
             stream,
             events: self.events.clone(),
             setup: setup_tx,
             generation,
+            silence_heartbeat,
+            evidence_context,
         }));
         *self.inner.receive_task.lock().await = Some(task);
 
@@ -313,6 +408,11 @@ impl VolcanoEngineClient {
             return Err(VolcanoEngineClientError::NotConnected);
         }
         let session_id = self.current_session_id().await?;
+        self.inner
+            .audio_clock
+            .lock()
+            .await
+            .observe_real_audio(tokio::time::Instant::now());
         let frames = {
             let mut pending = self.inner.pending_audio.lock().await;
             pending.extend_from_slice(pcm_data);
@@ -325,7 +425,13 @@ impl VolcanoEngineClient {
             {
                 return Err(VolcanoEngineClientError::NotConnected);
             }
+            let send_started_at = tokio::time::Instant::now();
             self.send_binary(frame).await?;
+            self.inner.audio_clock.lock().await.sent(
+                VolcanoEngineEndpoint::AUDIO_FRAME_BYTE_COUNT,
+                send_started_at,
+                tokio::time::Instant::now(),
+            );
         }
         Ok(())
     }
@@ -397,7 +503,13 @@ impl VolcanoEngineClient {
             take_padded_audio_message(&session_id, &mut pending)?
         };
         if let Some(frame) = partial {
+            let send_started_at = tokio::time::Instant::now();
             self.send_binary(frame).await?;
+            self.inner.audio_clock.lock().await.sent(
+                VolcanoEngineEndpoint::AUDIO_FRAME_BYTE_COUNT,
+                send_started_at,
+                tokio::time::Instant::now(),
+            );
         }
         let finish = VolcanoEngineRequestEncoder::finish_session(&session_id)
             .map_err(|_| VolcanoEngineClientError::TransportFailure)?;
@@ -431,6 +543,7 @@ impl VolcanoEngineClient {
             .store(false, Ordering::SeqCst);
         close_task_and_sink(&self.inner.receive_task, &self.inner.sink, CLOSE_TIMEOUT).await;
         self.inner.pending_audio.lock().await.clear();
+        *self.inner.audio_clock.lock().await = VolcanoSendClock::default();
         self.inner.committer.lock().await.reset();
         *self.inner.session_id.lock().await = None;
         self.inner.session_finished_notify.notify_waiters();

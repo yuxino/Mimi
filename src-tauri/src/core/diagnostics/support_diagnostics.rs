@@ -434,6 +434,14 @@ impl SafeFailure {
                 provider_status_code: Some(i64::from(status)),
             });
         }
+        if error == "volcano_idle_timeout" {
+            return Some(Self {
+                phase: "websocket_connection",
+                category: "timeout",
+                code: "VOLCANO_IDLE_TIMEOUT",
+                provider_status_code: Some(45_000_081),
+            });
+        }
         let (phase, category, code) = match error {
             "volcano_provider_error" | "Volcano Engine rejected the translation session." => (
                 "websocket_connection",

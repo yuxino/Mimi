@@ -446,7 +446,7 @@ async fn probe_realtime(
     client: &TranslationClient,
     timeout: Duration,
 ) -> Result<(), ConnectionCheckReason> {
-    let result = tokio::time::timeout(timeout, client.connect())
+    let result = tokio::time::timeout(timeout, client.connect_for_probe())
         .await
         .map_err(|_| ConnectionCheckReason::Timeout)
         .and_then(|result| result.map_err(|error| connection_reason(&error)));

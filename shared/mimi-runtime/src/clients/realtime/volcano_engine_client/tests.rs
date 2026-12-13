@@ -207,6 +207,8 @@ async fn ownership_context() -> (
         events: sender,
         setup,
         generation: 0,
+        silence_heartbeat: false,
+        evidence_context: None,
     };
     (client, context, receiver, server)
 }
@@ -1290,6 +1292,8 @@ async fn offline_reading_boundary_volcano_staggered_drafts_preserve_newer_owner(
         events: sender,
         setup,
         generation: 0,
+        silence_heartbeat: false,
+        evidence_context: None,
     };
     let mut controller = crate::core::lifecycle::session::TranslationSessionController::default();
     let frames = [
@@ -1421,6 +1425,8 @@ async fn shared_incremental_subtitle_sequences_keep_full_previews_and_sentence_b
             events: sender,
             setup,
             generation: 0,
+            silence_heartbeat: false,
+            evidence_context: None,
         };
         let mut source_drafts = Vec::new();
         let mut translation_drafts = Vec::new();
@@ -2109,4 +2115,142 @@ async fn malformed_response_after_setup_is_a_content_free_protocol_error() {
             if code == "volcano_protocol_error" && message == GENERIC_PROTOCOL_ERROR
     )));
     client.disconnect().await;
+}
+
+#[tokio::test]
+async fn idle_silence_heartbeat_keeps_session_alive_pads_tail_and_yields_to_real_audio() {
+    let received_frames = Arc::new(Mutex::new(Vec::<Vec<u8>>::new()));
+    let recorded = Arc::clone(&received_frames);
+    let (client, _events) = test_client(move |mut socket| {
+        Box::pin(async move {
+            let _ = socket.next().await;
+            socket
+                .send(Message::Binary(
+                    server_event(EVENT_SESSION_STARTED as u64, None).into(),
+                ))
+                .await
+                .unwrap();
+            while let Some(Ok(Message::Binary(frame))) = socket.next().await {
+                if find_varint(&frame, 2) == Some(EVENT_TASK_REQUEST as u64) {
+                    if let Some(pcm) = find_bytes(&frame, 4).and_then(|src| find_bytes(src, 14)) {
+                        recorded.lock().await.push(pcm.to_vec());
+                    }
+                }
+            }
+        })
+    })
+    .await;
+
+    let gate = crate::core::audio::pending_pcm::PendingPcmGate::default();
+    client.set_audio_pending_gate(gate.clone());
+    client.connect().await.unwrap();
+
+    // Holding real pending PCM suppresses synthetic silence.
+    let guard = gate.acquire();
+    tokio::time::sleep(Duration::from_millis(360)).await;
+    assert!(
+        received_frames.lock().await.is_empty(),
+        "pending real PCM must suppress synthetic silence"
+    );
+    drop(guard);
+
+    // Sub-frame live callbacks faster than SILENCE_IDLE_GRACE must not be padded mid-speech.
+    let quarter = VolcanoEngineEndpoint::AUDIO_FRAME_BYTE_COUNT / 4;
+    for chunk in 0..3 {
+        client
+            .send_audio(&vec![0x33 + chunk; quarter])
+            .await
+            .unwrap();
+        tokio::time::sleep(Duration::from_millis(60)).await;
+    }
+    assert!(
+        received_frames.lock().await.is_empty(),
+        "live sub-frame callbacks must not trigger premature zero padding"
+    );
+
+    // Once capture goes idle past SILENCE_IDLE_GRACE, Volcano pads the partial
+    // tail once and then emits exact 80 ms zero-PCM frames to avoid 45000081.
+    tokio::time::timeout(Duration::from_secs(2), async {
+        while received_frames.lock().await.len() < 3 {
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+    })
+    .await
+    .expect("idle Volcano session must emit keepalive silence frames");
+
+    client.disconnect().await;
+    let frames = received_frames.lock().await;
+    assert_eq!(
+        frames[0].len(),
+        VolcanoEngineEndpoint::AUDIO_FRAME_BYTE_COUNT
+    );
+    assert!(frames[0][..quarter].iter().all(|&b| b == 0x33));
+    assert!(frames[0][quarter..quarter * 2].iter().all(|&b| b == 0x34));
+    assert!(frames[0][quarter * 2..quarter * 3]
+        .iter()
+        .all(|&b| b == 0x35));
+    assert!(frames[0][quarter * 3..].iter().all(|&b| b == 0));
+    for silent in &frames[1..3] {
+        assert_eq!(silent.len(), VolcanoEngineEndpoint::AUDIO_FRAME_BYTE_COUNT);
+        assert!(silent.iter().all(|&b| b == 0));
+    }
+}
+
+#[tokio::test]
+async fn connect_for_probe_does_not_emit_synthetic_silence() {
+    let saw_task_request = Arc::new(AtomicBool::new(false));
+    let recorded = Arc::clone(&saw_task_request);
+    let (client, _events) = test_client(move |mut socket| {
+        Box::pin(async move {
+            let _ = socket.next().await;
+            socket
+                .send(Message::Binary(
+                    server_event(EVENT_SESSION_STARTED as u64, None).into(),
+                ))
+                .await
+                .unwrap();
+            while let Some(Ok(Message::Binary(frame))) = socket.next().await {
+                if find_varint(&frame, 2) == Some(EVENT_TASK_REQUEST as u64) {
+                    recorded.store(true, Ordering::SeqCst);
+                }
+            }
+        })
+    })
+    .await;
+
+    client.connect_for_probe().await.unwrap();
+    tokio::time::sleep(Duration::from_millis(360)).await;
+    client.disconnect().await;
+    assert!(!saw_task_request.load(Ordering::SeqCst));
+}
+
+#[test]
+fn volcano_idle_timeout_45000081_is_retryable_while_other_codes_stay_terminal() {
+    use crate::core::lifecycle::recovery::{
+        normalize_provider_error_code, provider_error_is_retryable, provider_recovery_minimum_delay,
+    };
+
+    assert_eq!(
+        normalize_provider_error_code("volcano_provider_error.45000081"),
+        "volcano_idle_timeout"
+    );
+    assert!(provider_error_is_retryable(
+        "volcano_provider_error.45000081"
+    ));
+    assert!(provider_error_is_retryable("volcano_idle_timeout"));
+    assert_eq!(
+        provider_recovery_minimum_delay("volcano_provider_error.45000081"),
+        Duration::from_millis(600)
+    );
+    assert_eq!(
+        provider_recovery_minimum_delay("volcano_idle_timeout"),
+        Duration::from_millis(600)
+    );
+    assert_eq!(
+        normalize_provider_error_code("volcano_provider_error.45000001"),
+        "provider_error"
+    );
+    assert!(!provider_error_is_retryable(
+        "volcano_provider_error.45000001"
+    ));
 }

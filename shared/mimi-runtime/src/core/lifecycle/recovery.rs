@@ -37,6 +37,7 @@ pub fn normalize_provider_error_code(code: &str) -> &'static str {
         "live_translate_unexpected_session_end" => "live_translate_unexpected_session_end",
         "alibaba_realtime_service_unavailable" => "alibaba_realtime_service_unavailable",
         "alibaba_realtime_idle_timeout" => "alibaba_realtime_idle_timeout",
+        "volcano_provider_error.45000081" | "volcano_idle_timeout" => "volcano_idle_timeout",
         "gemini_live_service_unavailable" => "gemini_live_service_unavailable",
         "openai_realtime_session_expired" => "openai_realtime_session_expired",
         "openai_realtime_setup_expired" => "openai_realtime_setup_expired",
@@ -351,6 +352,7 @@ pub fn provider_error_is_retryable(code: &str) -> bool {
             | "live_translate_unexpected_session_end"
             | "alibaba_realtime_service_unavailable"
             | "alibaba_realtime_idle_timeout"
+            | "volcano_idle_timeout"
             | "gemini_live_service_unavailable"
             | "openai_realtime_session_expired"
             | "openai_realtime_service_unavailable"
@@ -372,6 +374,8 @@ pub fn provider_recovery_minimum_delay(code: &str) -> Duration {
         "translation_temporarily_unavailable"
         | "live_translate_unexpected_session_end"
         | "alibaba_realtime_idle_timeout"
+        | "volcano_provider_error.45000081"
+        | "volcano_idle_timeout"
         | "gemini_live_service_unavailable"
         | "alibaba_realtime_service_unavailable" => Duration::from_millis(600),
         "apple_speech_runtime_service_unavailable"
