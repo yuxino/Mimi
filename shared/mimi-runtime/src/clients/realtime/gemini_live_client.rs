@@ -999,6 +999,7 @@ async fn handle_server_event(context: &ReceiveContext, event: GeminiLiveServerEv
             GeminiLiveServerEvent::SetupComplete
                 | GeminiLiveServerEvent::ProviderError { .. }
                 | GeminiLiveServerEvent::GoAway
+                | GeminiLiveServerEvent::Ignored { .. }
         )
     {
         let _ = context.setup.send(SetupState::Rejected(
@@ -1037,7 +1038,18 @@ async fn handle_server_event(context: &ReceiveContext, event: GeminiLiveServerEv
                 note_transcript(context);
                 events
             };
+            let hit_safety_limit = events.iter().any(|event| {
+                matches!(
+                    event,
+                    LiveTranslateServerEvent::Error { code, .. }
+                        if code == "gemini_transcript_safety_limit"
+                )
+            });
             emit_all_if_current(context, events);
+            if hit_safety_limit {
+                cancel_normal_turn_boundary(&context.inner);
+                return true;
+            }
         }
         GeminiLiveServerEvent::TranslationTranscript { text, .. } => {
             let events = {
@@ -1046,7 +1058,18 @@ async fn handle_server_event(context: &ReceiveContext, event: GeminiLiveServerEv
                 note_transcript(context);
                 events
             };
+            let hit_safety_limit = events.iter().any(|event| {
+                matches!(
+                    event,
+                    LiveTranslateServerEvent::Error { code, .. }
+                        if code == "gemini_transcript_safety_limit"
+                )
+            });
             emit_all_if_current(context, events);
+            if hit_safety_limit {
+                cancel_normal_turn_boundary(&context.inner);
+                return true;
+            }
         }
         GeminiLiveServerEvent::TurnComplete => {
             context.inner.committer.lock().await.turn_complete_received = true;

@@ -141,6 +141,9 @@ impl SafeFailure {
                 "service_error",
                 "GEMINI_LIVE_SERVICE_UNAVAILABLE",
             )),
+            "gemini_transcript_safety_limit" => {
+                Some(("subtitles", "size_limit", "GEMINI_TRANSCRIPT_SAFETY_LIMIT"))
+            }
             "openai_realtime_provider_error"
             | "xai_realtime_provider_error"
             | "gemini_live_provider_error"
@@ -639,6 +642,7 @@ impl SafeFailure {
             | "alibaba_realtime_provider_error"
             | "alibaba_realtime_response_failed"
             | "gemini_live_service_unavailable"
+            | "gemini_transcript_safety_limit"
             | "openai_realtime_provider_error"
             | "xai_realtime_provider_error"
             | "gemini_live_provider_error"

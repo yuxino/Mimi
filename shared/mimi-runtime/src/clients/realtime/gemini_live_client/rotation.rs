@@ -15,7 +15,6 @@ use futures_util::{SinkExt, StreamExt};
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
 use std::time::Duration;
-use tokio_tungstenite::tungstenite::protocol::frame::coding::CloseCode;
 use tokio_tungstenite::tungstenite::Message;
 
 const ROTATION_SETUP_TIMEOUT: Duration = Duration::from_secs(10);
@@ -47,14 +46,15 @@ pub(super) async fn prepare_replacement(
             Message::Ping(_) | Message::Pong(_) | Message::Frame(_) => continue,
             Message::Close(_) => return Err(GeminiLiveClientError::TransportFailure),
         };
-        return match events.as_slice() {
-            [GeminiLiveServerEvent::SetupComplete] => Ok((sink, stream)),
+        match events.as_slice() {
+            [GeminiLiveServerEvent::SetupComplete] => return Ok((sink, stream)),
+            [GeminiLiveServerEvent::Ignored { .. }] => continue,
             [GeminiLiveServerEvent::ProviderError { code, .. }] => {
-                Err(GeminiLiveClientError::from_provider_code(code))
+                return Err(GeminiLiveClientError::from_provider_code(code))
             }
-            [GeminiLiveServerEvent::GoAway] => Err(GeminiLiveClientError::TransportFailure),
-            _ => Err(GeminiLiveClientError::SessionSetupRejected),
-        };
+            [GeminiLiveServerEvent::GoAway] => return Err(GeminiLiveClientError::TransportFailure),
+            _ => return Err(GeminiLiveClientError::SessionSetupRejected),
+        }
     }
     Err(GeminiLiveClientError::TransportFailure)
 }
@@ -140,15 +140,13 @@ pub(super) async fn rotate_connection(context: &mut ReceiveContext) -> Result<()
             // output prevents the quiet checkpoint from firing.
             _ = tokio::time::sleep_until(deadline) => break,
             message = context.stream.next() => {
-                // Once the replacement is ready, a normal old-peer shutdown completes
-                // the drain; it must not reject the live session or discard its tail.
-                let old_stream_closed = match &message {
-                    None => true,
-                    Some(Ok(Message::Close(frame))) => frame.as_ref().is_none_or(|frame| {
-                        matches!(frame.code, CloseCode::Normal | CloseCode::Away)
-                    }),
-                    _ => false,
-                };
+                // Once the replacement is ready, any close or transport end on
+                // the retiring old socket (including Gemini's 1008 policy close
+                // after GoAway) simply completes the drain so we hand off cleanly.
+                let old_stream_closed = matches!(
+                    &message,
+                    None | Some(Err(_)) | Some(Ok(Message::Close(_)))
+                );
                 if old_stream_closed {
                     break;
                 }
@@ -178,6 +176,9 @@ pub(super) async fn rotate_connection(context: &mut ReceiveContext) -> Result<()
         *inner.transport_health.lock().await = Some(TransportHealth::connected(context.generation));
         sink.replace(next_sink)
     };
+    // Release any in-flight ping awaiting a pong on the retiring socket; its
+    // captured connected_at no longer matches, so it cannot mark next_sink stable.
+    inner.pong_notify.notify_waiters();
     context.stream = next_stream;
     drop(_content);
     let messages = {

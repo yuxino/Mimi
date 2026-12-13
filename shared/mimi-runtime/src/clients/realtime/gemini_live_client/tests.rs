@@ -2354,3 +2354,246 @@ async fn custom_model_override_is_sent_on_initial_connect_and_goaway_rotation() 
         ]
     );
 }
+
+#[tokio::test]
+async fn setup_and_replacement_ignore_metadata_envelopes_before_setup_complete() {
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let address = listener.local_addr().unwrap();
+    let (allow_goaway, goaway_allowed) = tokio::sync::oneshot::channel();
+    tokio::spawn(async move {
+        let (first_stream, _) = listener.accept().await.unwrap();
+        let mut first = tokio_tungstenite::accept_async(first_stream).await.unwrap();
+        assert_setup(first.next().await.unwrap().unwrap());
+        first
+            .send(Message::Text(
+                r#"{"usageMetadata":{"totalTokenCount":1}}"#.into(),
+            ))
+            .await
+            .unwrap();
+        first
+            .send(Message::Text(r#"{"setupComplete":{}}"#.into()))
+            .await
+            .unwrap();
+        goaway_allowed.await.unwrap();
+        first
+            .send(Message::Text(r#"{"goAway":{"timeLeft":"10s"}}"#.into()))
+            .await
+            .unwrap();
+
+        let (second_stream, _) = listener.accept().await.unwrap();
+        let mut second = tokio_tungstenite::accept_async(second_stream)
+            .await
+            .unwrap();
+        assert_setup(second.next().await.unwrap().unwrap());
+        second
+            .send(Message::Text(
+                r#"{"sessionResumptionUpdate":{"resumable":true}}"#.into(),
+            ))
+            .await
+            .unwrap();
+        second
+            .send(Message::Text(r#"{"setupComplete":{}}"#.into()))
+            .await
+            .unwrap();
+        while second.next().await.is_some() {}
+    });
+
+    let (events, mut receiver) = provider_event_channel();
+    let client = GeminiLiveClient::with_endpoint(
+        "gemini-test-key-not-real",
+        TargetLanguage::Japanese,
+        events,
+        url::Url::parse(&format!("ws://{address}/live")).unwrap(),
+    )
+    .unwrap();
+    client
+        .connect_with_timeout(Duration::from_secs(2))
+        .await
+        .unwrap();
+    mark_transport_stable_for_rotation(&client).await;
+    allow_goaway.send(()).unwrap();
+    wait_for_rotation(&client, "geminiConnectionRotated").await;
+    client.disconnect().await;
+    while let Ok(event) = receiver.try_recv() {
+        assert!(!matches!(event, LiveTranslateServerEvent::Error { .. }));
+    }
+}
+
+#[tokio::test]
+async fn planned_rotation_hands_off_when_retiring_socket_closes_with_policy_violation() {
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let address = listener.local_addr().unwrap();
+    let server = tokio::spawn(async move {
+        let (stream, _) = listener.accept().await.unwrap();
+        let mut old = tokio_tungstenite::accept_async(stream).await.unwrap();
+        assert_setup(old.next().await.unwrap().unwrap());
+        old.send(Message::Text(r#"{"setupComplete":{}}"#.into()))
+            .await
+            .unwrap();
+        assert!(matches!(old.next().await, Some(Ok(Message::Text(_)))));
+        old.send(Message::Text(r#"{"goAway":{"timeLeft":"1s"}}"#.into()))
+            .await
+            .unwrap();
+
+        let (stream, _) = listener.accept().await.unwrap();
+        let mut replacement = tokio_tungstenite::accept_async(stream).await.unwrap();
+        assert_setup(replacement.next().await.unwrap().unwrap());
+        replacement
+            .send(Message::Text(r#"{"setupComplete":{}}"#.into()))
+            .await
+            .unwrap();
+        let _ = old.next().await; // audioStreamEnd
+        old.send(Message::Close(Some(CloseFrame {
+            code: CloseCode::Policy,
+            reason: "".into(),
+        })))
+        .await
+        .unwrap();
+
+        let Message::Text(audio) = replacement.next().await.unwrap().unwrap() else {
+            panic!("replacement must receive audio after 1008 close on retiring socket");
+        };
+        let audio: Value = serde_json::from_str(&audio).unwrap();
+        let pcm = base64::engine::general_purpose::STANDARD
+            .decode(audio["realtimeInput"]["audio"]["data"].as_str().unwrap())
+            .unwrap();
+        while replacement.next().await.is_some() {}
+        pcm
+    });
+
+    let (sender, mut events) = provider_event_channel();
+    let client = GeminiLiveClient::with_endpoint(
+        "gemini-test-key-not-real",
+        TargetLanguage::Japanese,
+        sender,
+        url::Url::parse(&format!("ws://{address}/live")).unwrap(),
+    )
+    .unwrap();
+    client.connect().await.unwrap();
+    mark_transport_stable_for_rotation(&client).await;
+    client
+        .send_audio(&vec![1; GeminiLiveEndpoint::AUDIO_FRAME_BYTE_COUNT])
+        .await
+        .unwrap();
+    wait_for_rotation(&client, "geminiConnectionRotated").await;
+    client
+        .send_audio(&vec![2; GeminiLiveEndpoint::AUDIO_FRAME_BYTE_COUNT])
+        .await
+        .unwrap();
+    client.disconnect().await;
+    assert_eq!(
+        tokio::time::timeout(Duration::from_secs(2), server)
+            .await
+            .unwrap()
+            .unwrap(),
+        vec![2; GeminiLiveEndpoint::AUDIO_FRAME_BYTE_COUNT]
+    );
+    while let Ok(event) = events.try_recv() {
+        assert!(!matches!(event, LiveTranslateServerEvent::Error { .. }));
+    }
+}
+
+#[tokio::test]
+async fn normal_turn_boundary_commits_within_max_wait_during_continuous_transcripts() {
+    let (client, mut events) = test_client(|mut socket| {
+        Box::pin(async move {
+            assert_setup(socket.next().await.unwrap().unwrap());
+            socket
+                .send(Message::Text(r#"{"setupComplete":{}}"#.into()))
+                .await
+                .unwrap();
+            socket
+                .send(Message::Text(
+                    r#"{"serverContent":{"inputTranscription":{"text":"Turn one"},"outputTranscription":{"text":"第一段"},"turnComplete":true}}"#.into(),
+                ))
+                .await
+                .unwrap();
+            for index in 0..12 {
+                tokio::time::sleep(Duration::from_millis(150)).await;
+                if socket
+                    .send(Message::Text(
+                        json!({"serverContent":{"inputTranscription":{"text":format!(" w{index}")},"outputTranscription":{"text":format!("词{index}")}}})
+                            .to_string()
+                            .into(),
+                    ))
+                    .await
+                    .is_err()
+                {
+                    break;
+                }
+            }
+            while socket.next().await.is_some() {}
+        })
+    })
+    .await;
+
+    client
+        .connect_with_timeout(Duration::from_millis(500))
+        .await
+        .unwrap();
+    let started = tokio::time::Instant::now();
+    loop {
+        let event = tokio::time::timeout(Duration::from_secs(3), events.recv())
+            .await
+            .expect("continuous speech after turnComplete must still commit within max wait")
+            .unwrap();
+        if let LiveTranslateServerEvent::SubtitleFinalPair {
+            source,
+            translation,
+            ..
+        } = event
+        {
+            assert!(source.starts_with("Turn one"));
+            assert!(translation.starts_with("第一段"));
+            assert!(started.elapsed() < Duration::from_millis(2_400));
+            break;
+        }
+    }
+    client.disconnect().await;
+}
+
+#[tokio::test]
+async fn transcript_safety_limit_stops_receive_loop_and_is_retryable() {
+    use crate::core::lifecycle::recovery::{
+        normalize_provider_error_code, provider_error_is_retryable, provider_recovery_minimum_delay,
+    };
+
+    assert_eq!(
+        normalize_provider_error_code("gemini_transcript_safety_limit"),
+        "gemini_transcript_safety_limit"
+    );
+    assert!(provider_error_is_retryable(
+        "gemini_transcript_safety_limit"
+    ));
+    assert_eq!(
+        provider_recovery_minimum_delay("gemini_transcript_safety_limit"),
+        Duration::from_millis(600)
+    );
+
+    let (client, mut events) = test_client(|mut socket| {
+        Box::pin(async move {
+            assert_setup(socket.next().await.unwrap().unwrap());
+            socket
+                .send(Message::Text(r#"{"setupComplete":{}}"#.into()))
+                .await
+                .unwrap();
+            let huge = "a".repeat(6_000);
+            socket
+                .send(Message::Text(
+                    json!({"serverContent":{"inputTranscription":{"text":huge}}})
+                        .to_string()
+                        .into(),
+                ))
+                .await
+                .unwrap();
+            while socket.next().await.is_some() {}
+        })
+    })
+    .await;
+    client.connect().await.unwrap();
+    assert_eq!(
+        next_recovery_error(&mut events).await,
+        "gemini_transcript_safety_limit"
+    );
+    client.disconnect().await;
+}

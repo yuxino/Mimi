@@ -13,6 +13,9 @@ use std::time::Duration;
 // have stayed quiet long enough to absorb ordinary network jitter.
 pub(super) const TAIL_QUIET_PERIOD: Duration =
     Duration::from_millis(mimi_core::openai_transcript_committer::GEMINI_TURN_TAIL_QUIET_MS);
+// Bound continuous speech after an explicit turnComplete so streaming chunks
+// arriving faster than TAIL_QUIET_PERIOD cannot postpone commit indefinitely.
+const MAX_TURN_TAIL_WAIT: Duration = Duration::from_millis(1_500);
 
 #[derive(Clone, Copy)]
 pub(super) enum TranscriptBoundary {
@@ -44,14 +47,17 @@ pub(super) async fn publish_turn_after_transcript_quiet(
     boundary: TranscriptBoundary,
     publish_session_finished: bool,
 ) -> Option<()> {
+    let deadline = tokio::time::Instant::now() + MAX_TURN_TAIL_WAIT;
     loop {
-        let revision = wait_for_transcript_quiet(inner, generation, boundary).await?;
+        let revision = wait_for_transcript_quiet(inner, generation, boundary, deadline).await?;
         let _content = inner.content_lock.lock().await;
         let mut committer = inner.committer.lock().await;
         if !transcript_boundary_is_current(inner, generation, boundary) {
             return None;
         }
-        if inner.transcript_revision.load(Ordering::SeqCst) != revision {
+        if inner.transcript_revision.load(Ordering::SeqCst) != revision
+            && tokio::time::Instant::now() < deadline
+        {
             drop(committer);
             continue;
         }
@@ -72,6 +78,7 @@ async fn wait_for_transcript_quiet(
     inner: &Arc<Inner>,
     generation: u64,
     boundary: TranscriptBoundary,
+    deadline: tokio::time::Instant,
 ) -> Option<u64> {
     loop {
         if !transcript_boundary_is_current(inner, generation, boundary) {
@@ -86,10 +93,12 @@ async fn wait_for_transcript_quiet(
         {
             continue;
         }
-        if tokio::time::timeout(TAIL_QUIET_PERIOD, changed)
-            .await
-            .is_ok()
-        {
+        let remaining = deadline.saturating_duration_since(tokio::time::Instant::now());
+        if remaining.is_zero() {
+            return Some(revision);
+        }
+        let wait = TAIL_QUIET_PERIOD.min(remaining);
+        if tokio::time::timeout(wait, changed).await.is_ok() {
             continue;
         }
         return Some(revision);

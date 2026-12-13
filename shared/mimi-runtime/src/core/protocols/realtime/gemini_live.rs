@@ -207,7 +207,10 @@ fn decode_server_content(
 ) -> Result<Vec<GeminiLiveServerEvent>, GeminiLiveProtocolError> {
     let mut events = Vec::new();
 
-    if let Some(transcription) = content.get("inputTranscription") {
+    if let Some(transcription) = content
+        .get("inputTranscription")
+        .filter(|value| !value.is_null())
+    {
         let text =
             required_transcript_text(transcription, "serverContent.inputTranscription.text")?;
         if !text.is_empty() {
@@ -217,7 +220,10 @@ fn decode_server_content(
             });
         }
     }
-    if let Some(transcription) = content.get("outputTranscription") {
+    if let Some(transcription) = content
+        .get("outputTranscription")
+        .filter(|value| !value.is_null())
+    {
         let text =
             required_transcript_text(transcription, "serverContent.outputTranscription.text")?;
         if !text.is_empty() {
@@ -272,9 +278,9 @@ fn required_transcript_text(
 ) -> Result<String, GeminiLiveProtocolError> {
     match transcription.get("text") {
         Some(Value::String(text)) => Ok(text.clone()),
-        // Protobuf JSON omits an empty string. Live Translate sends legal
-        // language-only transcription updates during silence.
-        None if transcription.is_object() => Ok(String::new()),
+        // Protobuf JSON omits an empty string (or may serialize null). Live
+        // Translate sends legal language-only transcription updates during silence.
+        None | Some(Value::Null) if transcription.is_object() => Ok(String::new()),
         _ => Err(GeminiLiveProtocolError::MissingEventField(field)),
     }
 }
@@ -313,16 +319,20 @@ fn classify_provider_error(error: &Value) -> (&'static str, bool) {
     if status.and_then(Value::as_str) == Some("PERMISSION_DENIED") || numeric_code == Some(403) {
         return ("permission_denied", false);
     }
-    // Only exact, consistent service-unavailable evidence permits recovery.
-    // Never turn arbitrary status/message text into authority by sanitizing it.
-    let unavailable = match status {
-        Some(Value::String(status)) if status == "UNAVAILABLE" => {
-            error.get("code").is_none() || numeric_code == Some(503)
-        }
-        None => numeric_code == Some(503),
+    // Only exact, consistent transient server-side status/code pairs permit
+    // recovery. Never turn arbitrary status/message text into authority.
+    let transient = match status {
+        Some(Value::String(status)) => match status.as_str() {
+            "UNAVAILABLE" => error.get("code").is_none() || numeric_code == Some(503),
+            "INTERNAL" => error.get("code").is_none() || numeric_code == Some(500),
+            "ABORTED" => error.get("code").is_none() || numeric_code == Some(409),
+            "DEADLINE_EXCEEDED" => error.get("code").is_none() || numeric_code == Some(504),
+            _ => false,
+        },
+        None => matches!(numeric_code, Some(409 | 500 | 503 | 504)),
         _ => false,
     };
-    if unavailable {
+    if transient {
         ("unavailable", true)
     } else {
         ("provider_error", false)
@@ -347,6 +357,31 @@ mod tests {
                 true,
             ),
             (serde_json::json!({"code":503}), "unavailable", true),
+            (
+                serde_json::json!({"status":"INTERNAL","code":500}),
+                "unavailable",
+                true,
+            ),
+            (
+                serde_json::json!({"status":"ABORTED","code":409}),
+                "unavailable",
+                true,
+            ),
+            (
+                serde_json::json!({"status":"DEADLINE_EXCEEDED","code":504}),
+                "unavailable",
+                true,
+            ),
+            (
+                serde_json::json!({"status":"INTERNAL","code":400}),
+                "provider_error",
+                false,
+            ),
+            (
+                serde_json::json!({"status":"ABORTED","code":429}),
+                "provider_error",
+                false,
+            ),
             (
                 serde_json::json!({"status":"PERMISSION_DENIED","code":403}),
                 "permission_denied",
@@ -587,6 +622,15 @@ mod tests {
         assert_eq!(
             GeminiLiveServerEvent::decode(r#"{"goAway":{"timeLeft":"private"}}"#).unwrap(),
             vec![GeminiLiveServerEvent::GoAway]
+        );
+        assert_eq!(
+            GeminiLiveServerEvent::decode(
+                r#"{"serverContent":{"inputTranscription":{"text":null,"languageCode":"en"},"outputTranscription":null}}"#
+            )
+            .unwrap(),
+            vec![GeminiLiveServerEvent::Ignored {
+                kind: "serverContent".into()
+            }]
         );
     }
 
