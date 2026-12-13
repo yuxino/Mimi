@@ -48,7 +48,7 @@ async fn handshake_rejections_preserve_authentication_service_and_transport_cate
     for (status, expected_auth_label) in
         crate::clients::transport::connection_diagnostics::handshake_failure_cases()
             .into_iter()
-            .chain([400, 404, 429, 500, 503].map(|status| (Some(status), None)))
+            .chain([400, 404, 429, 500, 502, 503, 504].map(|status| (Some(status), None)))
     {
         let (endpoint, server) =
             crate::clients::transport::connection_diagnostics::rejected_websocket_endpoint(status)
@@ -75,7 +75,7 @@ async fn handshake_rejections_preserve_authentication_service_and_transport_cate
             assert_eq!(error.to_string(), expected_label);
         } else {
             let expected = match status {
-                Some(503) => GeminiLiveClientError::ServiceUnavailable,
+                Some(500 | 502 | 503 | 504) => GeminiLiveClientError::ServiceUnavailable,
                 Some(_) => GeminiLiveClientError::SessionSetupRejected,
                 None => GeminiLiveClientError::TransportFailure,
             };
