@@ -2597,3 +2597,37 @@ async fn transcript_safety_limit_stops_receive_loop_and_is_retryable() {
     );
     client.disconnect().await;
 }
+
+#[test]
+fn http_upgrade_5xx_statuses_classify_as_retryable_service_unavailable() {
+    use tokio_tungstenite::tungstenite::http::Response;
+    use tokio_tungstenite::tungstenite::Error as WsError;
+
+    let status_error = |status: u16| {
+        connection_error(WsError::Http(Box::new(
+            Response::builder().status(status).body(None).unwrap(),
+        )))
+    };
+
+    for status in [500, 502, 503, 504] {
+        assert_eq!(
+            status_error(status),
+            GeminiLiveClientError::ServiceUnavailable,
+            "HTTP {status} must stay retryable ServiceUnavailable"
+        );
+    }
+    for status in [401, 403] {
+        assert_eq!(
+            status_error(status),
+            GeminiLiveClientError::AuthenticationFailed,
+            "HTTP {status} must stay AuthenticationFailed"
+        );
+    }
+    for status in [400, 404, 429] {
+        assert_eq!(
+            status_error(status),
+            GeminiLiveClientError::SessionSetupRejected,
+            "HTTP {status} must fail closed as SessionSetupRejected"
+        );
+    }
+}

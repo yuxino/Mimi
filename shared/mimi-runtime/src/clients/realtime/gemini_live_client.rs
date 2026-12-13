@@ -140,7 +140,7 @@ fn connection_error(error: tokio_tungstenite::tungstenite::Error) -> GeminiLiveC
     match error {
         tokio_tungstenite::tungstenite::Error::Http(response) => match response.status().as_u16() {
             401 | 403 => GeminiLiveClientError::AuthenticationFailed,
-            503 => GeminiLiveClientError::ServiceUnavailable,
+            500 | 502 | 503 | 504 => GeminiLiveClientError::ServiceUnavailable,
             _ => GeminiLiveClientError::SessionSetupRejected,
         },
         _ => GeminiLiveClientError::TransportFailure,
