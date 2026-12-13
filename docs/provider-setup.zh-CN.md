@@ -15,7 +15,7 @@
 | 在 Mac 本地处理 | [Apple Speech](#apple-speech)识别人声，[Apple 翻译](#apple-translation)翻译文字；需 Apple 芯片、macOS 26+ 和对应语言包 |
 | 用其他服务同时完成识别和翻译 | [阿里云同声传译](#alibaba-livetranslate)、[火山引擎](#volcano-engine)、[腾讯云](#tencent-cloud)或[百度](#baidu-translate)；已有 Azure 部署可用 [Azure OpenAI](#azure-openai) |
 | 需要搭配 DeepL、Grok 等文字翻译服务 | 在[阿里云](#alibaba-cloud)、[OpenAI](#openai-realtime)、[Gemini](#google-gemini) 或 [Azure](#azure-openai) 选择 ASR + MT，或使用 [xAI 流式识别](#xai-grok)，再[配置文字翻译](#text-translation) |
-| 已有自己的识别接口 | [自定义识别](#custom-recognition)，文字翻译另选；必须支持相应的实时语音协议 |
+| 已有自己的识别接口、Groq / 硅基流动 / 本地 Whisper 或兼容网关 | [自定义识别](#custom-recognition)（支持 OpenAI 兼容 HTTP 转写与实时 WebSocket），文字翻译另选；内置云端服务也可[自定义接口地址](#custom-endpoint) |
 
 语言范围和费用各不相同，按需要的语言、已有账号和预算选择。DeepL、Index-Translate 等[文字翻译服务](#text-translation)只处理文字，不能单独听声音。
 
@@ -47,8 +47,9 @@
 | [Azure OpenAI](#azure-openai) | [Azure Portal](https://portal.azure.com/) / [Microsoft Foundry](https://ai.azure.com/) | 资源端点、转写部署名和 API Key；同声传译另需翻译部署 |
 | [xAI Grok](#xai-grok) | [xAI Console](https://console.x.ai/) | 所选团队的 xAI API Key |
 | [Apple Speech](#apple-speech) | 在 Mimi 内选择语言并下载 | 符合条件的 Mac；识别无需 Key |
-| [自定义识别（DashScope 协议）](#custom-recognition) | 你使用的 DashScope 兼容服务 | 完整 WebSocket URL、识别模型、API Key |
-| [自定义识别（OpenAI 实时兼容）](#custom-recognition) | 你使用的 Realtime 兼容服务 | 完整 WebSocket URL、识别模型、API Key |
+| [自定义识别（OpenAI 兼容 HTTP）](#custom-recognition) | Groq / 硅基流动 / 本地 Faster-Whisper / 兼容 HTTP 网关 | HTTP 转写地址、识别模型；API Key 选填（桌面端提供快速填写预设） |
+| [自定义识别（OpenAI 实时兼容）](#custom-recognition) | 你使用的 Realtime 兼容服务 | WebSocket URL、识别模型；远程需 API Key，本机回环可选 |
+| [自定义识别（DashScope 协议）](#custom-recognition) | 你使用的 DashScope 兼容服务 | WebSocket URL、识别模型；远程需 API Key，本机回环可选 |
 
 只想配置文字翻译？跳到 [Grok](#grok-text-translation)、[Apple 翻译](#apple-translation)、[DeepL](#deepl)、[DeepLX](#deeplx)、[ChatMock](#chatmock)、[OpenAI 兼容接口 / Index-Translate](#openai-compatible)，或[仅显示原文](#original-only)。想确认具体调用哪个模型，见[当前模型与调用方式](#current-models)。
 
@@ -71,7 +72,7 @@
 | ASR + MT 使用独立文字翻译或跳过翻译 | 识别仍使用 `qwen-audio-3.0-asr-flash-streaming`；翻译按所选服务配置 |
 | 同声传译 | 所选北京业务空间中的 `qwen3.8-livetranslate-flash-realtime` |
 
-这里需要的是**百炼 / DashScope API Key**，不要填阿里云 AccessKey ID / AccessKey Secret。「ASR + MT」使用 `dashscope.aliyuncs.com`，LiveTranslate 使用北京业务空间专属域名；两者均没有地域或端点输入框，其他地域的 Key 不能直接混用。地域对应关系见[官方地域说明](https://help.aliyun.com/zh/model-studio/regions)。
+这里需要的是**百炼 / DashScope API Key**，不要填阿里云 AccessKey ID / AccessKey Secret。「ASR + MT」默认使用 `dashscope.aliyuncs.com`，LiveTranslate 默认使用北京业务空间专属域名；桌面端支持通过[自定义接口地址（选填）](#custom-endpoint)转发到自有反向代理或兼容网关，留空仍走官方默认域名，且其他官方地域的 Key 不能直接混用。地域对应关系见[官方地域说明](https://help.aliyun.com/zh/model-studio/regions)。
 
 计费：语音识别和翻译都可能产生费用。更换文字翻译服务后，云端识别仍会产生用量，是否扣费取决于识别模型的试用余量和计费状态。查看[百炼模型计费](https://help.aliyun.com/zh/model-studio/model-pricing)及所用模型的试用状态。
 
@@ -116,7 +117,7 @@ Mimi 当前只需要**一个新版豆包语音 API Key**，使用同声传译 2.
 2. 在 API Keys 中为该项目创建 Key，确认可以使用所选模式需要的模型。
 3. 在 Mimi 添加 **Google Gemini**，选择「**同声传译**」或「**ASR + MT**」，填入 **API Key** 并保存。ASR + MT 还需单独[配置文字翻译](#text-translation)。
 
-同声传译默认使用 `gemini-4-live-translate`；ASR + MT 默认使用 `gemini-3.5-transcribe-live` 识别，再交给所选文字服务。两种模式均支持按需填写同协议模型 ID 覆盖（留空则使用内置默认）。需要 Gemini Developer API 的 Key，不能填 Gemini 网页登录信息或 Vertex AI 凭据。模型权限、额度和网络可达性以你所用项目为准。
+同声传译默认使用 `gemini-4-live-translate`；ASR + MT 默认使用 `gemini-3.5-transcribe-live` 识别，再交给所选文字服务。两种模式均支持按需填写同协议模型 ID 覆盖，桌面端亦支持通过[自定义接口地址（选填）](#custom-endpoint)经由自有反向代理或兼容网关连接（留空则使用官方默认）。需要 Gemini Developer API 的 Key，不能填 Gemini 网页登录信息或 Vertex AI 凭据。模型权限、额度和网络可达性以你所用项目为准。
 
 计费：查看 AI Studio 中关联项目的用量和计费层级，以及[Gemini API 定价](https://ai.google.dev/gemini-api/docs/pricing)。不要将其他 Gemini 模型的免费额度直接套用到 Live 翻译模型。
 
@@ -164,7 +165,7 @@ Mimi 的 `AppKey` 对应实时接口里的 `app_key`，官方定义为应用的 
 2. 为项目配置 API 计费，确认可以使用所选模式需要的模型。
 3. 在 API Keys 创建项目 Key。在 Mimi 的 **OpenAI** 配置中选择「**同声传译**」或「**ASR + MT**」，填入 Key 并保存。ASR + MT 还需单独[配置文字翻译](#text-translation)。
 
-同声传译调用 `gpt-realtime-translate`，同时使用 `gpt-realtime-whisper` 获取原文；ASR + MT 使用 `gpt-live-transcribe` 识别，再交给所选文字服务。需要 OpenAI API Key，不是 ChatGPT 密码或登录令牌。**ChatGPT 订阅与 API 计费分开**；详见[官方说明](https://help.openai.com/en/articles/9039756-managing-billing-for-chatgpt-and-the-api-platform)。
+同声传译调用 `gpt-realtime-translate`，同时使用 `gpt-realtime-whisper` 获取原文；ASR + MT 使用 `gpt-live-transcribe` 识别，再交给所选文字服务。桌面端支持按需填写同协议模型覆盖以及[自定义接口地址（选填）](#custom-endpoint)（留空使用官方默认）。需要 OpenAI API Key，不是 ChatGPT 密码或登录令牌。**ChatGPT 订阅与 API 计费分开**；详见[官方说明](https://help.openai.com/en/articles/9039756-managing-billing-for-chatgpt-and-the-api-platform)。
 
 计费：查看[API 定价](https://developers.openai.com/api/docs/pricing)及项目用量；创建 Key 本身不代表模型权限或 API 额度已就绪。
 
@@ -202,7 +203,7 @@ Mimi 这项服务接的是 **Azure OpenAI**，不是 Azure Speech 资源。普�
 4. 识别与翻译分别保存凭据。两处可以填写同一个已有 xAI Key，也可以使用不同 Key；Mimi 不会拿识别 Key 补上缺失的翻译 Key。分别运行两项检查。
 5. 不需要译文时，选择「**不翻译（仅原文）**」或开启「**跳过翻译**」；识别继续运行，不会请求文字翻译。
 
-流式模式的识别模型是 `grok-voice-transcribe-2.0`，已确认的语音片段交给独立选择的文字服务。更换文字服务或其模型不会更换识别模型。Grok 文字翻译也可搭配[其他支持的识别服务](#text-translation)。
+流式模式的识别模型是 `grok-voice-transcribe-2.0`，已确认的语音片段交给独立选择的文字服务。更换文字服务或其模型不会更换识别模型。桌面端亦支持通过[自定义接口地址（选填）](#custom-endpoint)经由反向代理或兼容网关转发语音链路。Grok 文字翻译也可搭配[其他支持的识别服务](#text-translation)。
 
 已有 Voice 配置保留「**Grok Voice**」，使用 `grok-voice-latest` 在讲话停顿后分段翻译。需要体验 ASR 时，手动切换语音模式，再配置文字翻译。如果曾试用未发布的旧版 ASR/Grok 组合，Mimi 会将同一配置已保存的 Key 和模型复制到独立文字设置一次；之后删除凭据不会自动恢复。
 
@@ -223,22 +224,60 @@ Apple Speech 只在**Apple 芯片、macOS 26 或更新版本、系统识别引�
 
 <a id="custom-recognition"></a>
 
-## 自定义语音识别
+## 自定义语音识别与自定义接口地址
 
-这两项供已经有兼容语音服务的用户使用，不对应另一个统一的开通网站。
+自定义识别用于接入兼容协议的第三方语音转写服务、API 网关或本机离线语音服务（当前桌面端提供设置界面；Android 端共享底层运行时与 JNI 已就绪，原生设置界面入口将在后续版本补齐）。
 
-1. 根据服务的官方协议，添加「**自定义识别（DashScope 协议）**」或「**自定义识别（OpenAI 实时兼容）**」。
-2. 从服务提供方获取**完整 WebSocket URL、已部署的识别模型 ID、API Key**。这三个字段在当前 Mimi 中都需要填写；文字翻译可免 Key 的规则不适用于此处。
-3. 远程地址使用 `wss://`；只有本机回环地址允许 `ws://`。地址不附带用户名、密码、查询参数或片段。OpenAI 转写所需连接参数由 Mimi 添加。
+### 1. 自定义识别（OpenAI 兼容 HTTP）
+
+适用于提供标准 HTTP `POST /v1/audio/transcriptions` 接口的服务（无需服务支持实时 WebSocket 转发）。Mimi 在本地按有界 RMS 语音活动检测分段（16 kHz 单声道 PCM16、500 ms 预卷、600 ms 停顿提交、单段最长 8 秒），实时打包内存 WAV 发送识别，并直接衔接下方独立的[文字翻译服务](#text-translation)。
+
+1. 打开桌面端「**设置 → 模型与服务 → 添加配置**」，在「自定义识别」中选择「**自定义识别（OpenAI 兼容 HTTP）**」。
+2. 可直接使用「**快速填写**」预设，或保持「自定义」手动填写服务地址、模型 ID 与可选 API Key：
+
+| 快速填写预设 | 默认服务地址 | 示例模型 | API Key |
+| --- | --- | --- | --- |
+| **Groq** | `https://api.groq.com/openai/v1` | `whisper-large-v3-turbo` | 填写 Groq API Key |
+| **SiliconFlow（硅基流动）** | `https://api.siliconflow.cn/v1` | `FunAudioLLM/SenseVoiceSmall` | 填写 SiliconFlow API Key |
+| **OpenAI** | `https://api.openai.com/v1` | `gpt-4o-mini-transcribe` | 填写 OpenAI API Key |
+| **Faster-Whisper (Local)** | `http://127.0.0.1:8000/v1` | `whisper-1` | 本地免认证时留空 |
+| **自定义（兼容 HTTP 网关等）** | 填写基础 URL（如 `https://your-gateway.example/v1`）或完整 `/audio/transcriptions` 地址 | 填写网关实际支持的转写模型 ID | 按服务要求填写或留空 |
+
+3. 点击「**保存识别配置**」，使用「**检查识别**」验证连通性（仅发送 500 ms 合成静音短片，不采集麦克风或系统音）。
+4. 识别通过后，按需在下方独立配置[文字翻译](#text-translation)（如 OpenAI 兼容接口 / Index-Translate / Ollama / DeepL / Apple 翻译），或选择「不翻译（仅原文）」。
+
+地址与安全规则：
+- Mimi 自动在基础地址末尾补齐 `/audio/transcriptions`（不会重复拼接，也不会自动猜测缺失的 `/v1`）。
+- 远程地址强制使用 `https://`；只有本机回环（`localhost`、`127.0.0.1`、`[::1]`）允许 `http://`。地址不允许包含用户名、密码、查询参数或片段。
+- API Key 为选填；同一地址下修改模型时留空密钥框会保留已保存的 Key，更换服务地址时不会把旧 Key 跨地址沿用。
+
+### 2. 自定义实时 WebSocket 识别（OpenAI 实时兼容 / DashScope 协议）
+
+适用于支持双向实时语音 WebSocket 协议的服务：
+
+1. 根据服务的协议，添加「**自定义识别（OpenAI 实时兼容）**」或「**自定义识别（DashScope 协议）**」。
+2. 填入 **WebSocket URL、已部署的识别模型 ID** 及按需提供的 **API Key**。远程地址使用 `wss://` 且需填写 API Key；本机回环地址允许 `ws://` 且可省略 API Key。填写裸域名基础地址时会自动补全 `/v1/realtime`（OpenAI）或 `/api-ws/v1/inference`（DashScope），显式自定义路径保持原样。
+3. 地址不附带用户名、密码、查询参数或片段；OpenAI 转写所需连接参数由 Mimi 添加。
 4. 先开启「跳过翻译」，检查识别并试听一小段；确认能识别后，再配置独立文字翻译。
 
-普通网页地址、HTTP 文件转写接口和 Chat Completions 接口都不能当作实时语音识别端点。具体示例、协议要求和「服务默认」语言的含义见[语音服务与语言设置](speech-language-setup.md#中文)。开通、部署费用或本机运行成本由你使用的服务决定。
+普通网页地址和 Chat Completions 地址不能当作语音识别端点；仅提供 HTTP `/v1/audio/transcriptions` 的服务请选用上面的「自定义识别（OpenAI 兼容 HTTP）」。具体示例、协议要求和「服务默认」语言的含义见[语音服务与语言设置](speech-language-setup.md#中文)。开通、部署费用或本机运行成本由你使用的服务决定。
+
+<a id="custom-endpoint"></a>
+
+### 3. 内置服务自定义接口地址（选填）
+
+桌面端为 **OpenAI Realtime**、**Google Gemini**、**xAI Grok** 与 **阿里云**（含 Audio 3.0 ASR、Qwen-MT 与 LiveTranslate）提供可选的「**自定义接口地址（选填）**」字段，便于经由自有反向代理或兼容网关访问内置协议：
+
+- **留空或点击「恢复默认」**：自动连接官方默认地址（如 `https://api.openai.com/v1`、`https://generativelanguage.googleapis.com`、`https://api.x.ai/v1`、`https://dashscope.aliyuncs.com`）。
+- **路径补全**：填入基础域名或带版本前缀的地址后，Mimi 会按对应协议自动转换为 `wss://` 或 `https://` 并补全接口路径，不会重复拼接 `/v1`、`/ws`、`/api-ws/v1` 或 `/compatible-mode/v1`。
+- **安全与密钥规则**：远程地址强制 `https://` / `wss://`，本机回环允许 `http://` / `ws://`，拒绝内嵌凭据、查询参数和片段。修改或清空自定义接口地址**不会删除已保存的 API Key**；已保存的 Key 会发送到所填地址，请仅使用你信任的代理或网关服务。
+- **平台边界**：共享 Rust 运行时（`shared/mimi-runtime`）与 Android JNI 已支持该字段；当前桌面端 UI 已上线，Android 原生设置界面入口计划在后续版本补齐。
 
 <a id="text-translation"></a>
 
 ## 独立文字翻译
 
-桌面和安卓均可用**阿里云、OpenAI、Gemini、Azure OpenAI 的 ASR + MT**，或 **xAI 流式识别**，再单独选择文字翻译。桌面端还支持 **Apple Speech 和两种自定义识别**。同声传译和 Grok Voice 使用服务自身的翻译。
+桌面和安卓均可用**阿里云、OpenAI、Gemini、Azure OpenAI 的 ASR + MT**，或 **xAI 流式识别**，再单独选择文字翻译。桌面端还支持 **Apple Speech 和三种自定义识别（含 OpenAI 兼容 HTTP 识别）**。同声传译和 Grok Voice 使用服务自身的翻译。
 
 切换模式前先停止字幕。OpenAI、Gemini 和 Azure 在配置中选择「**翻译模式 → ASR + MT**」；阿里云选择「**ASR + MT**」，xAI 选择「**流式语音识别（ASR）**」。
 
@@ -355,7 +394,7 @@ Apple Speech 只在**Apple 芯片、macOS 26 或更新版本、系统识别引�
 
 ## Android 配置时注意
 
-Android 的八个内置云语音服务使用上文对应凭证，但没有 Apple Speech 或两种自定义识别配置入口。[阿里云表格](#alibaba-cloud)列出当前共享模型；保存的高级设置不代表内置链路支持覆盖端点或模型。
+Android 的八个内置云语音服务使用上文对应凭证，目前原生设置界面尚未露出 Apple Speech、三种自定义识别或内置自定义接口地址入口（共享 Rust 运行时与 JNI 已支持自定义端点与 OpenAI 兼容 HTTP 识别，Android 原生 UI 入口计划在后续版本补齐）。[阿里云表格](#alibaba-cloud)列出当前共享模型。
 
 手机里的 `127.0.0.1` 指手机自己。连接电脑上的 ChatMock / DeepLX 时，通常使用电脑的 HTTPS 服务地址；Android 的本机 HTTP 需要主动允许。模拟器和 USB 开发连接方法见 [Android 指南（英文）](../android/README.md#independent-text-translation)。
 
@@ -396,11 +435,12 @@ Android 的八个内置云语音服务使用上文对应凭证，但没有 Apple
 | xAI ASR | 识别：`grok-voice-transcribe-2.0`；文字翻译另选 | 选择 ASR（支持可选识别模型覆盖）后配置文字服务，分别保存两阶段的 Key |
 | xAI Grok Voice | `grok-voice-latest`；识别和翻译来自同一 Voice 会话 | 已有 Voice 配置保留此模式（支持可选模型覆盖） |
 | Apple Speech | macOS `SpeechTranscriber` 与已下载语言包；文字翻译单独配置 | 选择本机语言包；无云端模型 ID |
-| 自定义 DashScope / OpenAI Realtime 识别 | 识别使用用户填入的模型 ID；文字翻译单独配置 | 端点、模型与识别 Key 均由用户填写 |
+| 自定义识别（OpenAI 兼容 HTTP） | 识别：`POST /audio/transcriptions`（本地 RMS VAD 分段 + 用户填入的模型 ID）；文字翻译单独配置 | 支持 Groq / SiliconFlow / OpenAI / Faster-Whisper (Local) 预设或自定义地址；API Key 选填 |
+| 自定义 DashScope / OpenAI Realtime 识别 | 识别使用用户填入的模型 ID；文字翻译单独配置 | 端点、模型由用户填写；远程需识别 Key，本机回环可选 |
 
 阿里云「ASR + MT」的内置文字翻译默认使用 `qwen-mt-lite`，不会因识别语言不同自动切换到 `qwen-mt-flash` 或 `qwen-mt-plus`。该模式的识别经 WebSocket 持续送入音频，远程独立文字翻译通过 HTTP 发送识别文字，Apple 翻译则在本地执行；更换文字翻译不会更换识别模型。
 
-模型与路由依据：[桌面新建配置与旧配置](../src-tauri/src/settings_store/mod.rs) · [共享服务选择](../shared/mimi-runtime/src/clients/translation/translation_client.rs) · [当前翻译模式](../shared/mimi-runtime/src/core/services/configuration.rs) · [共享识别服务](../shared/mimi-runtime/src/clients/recognition/recognition_client.rs) · [各家协议实现](../shared/mimi-runtime/src/core/protocols) · [Qwen-MT 默认模型](../shared/mimi-runtime/src/core/protocols/translation/qwen_mt.rs)
+模型与路由依据：[桌面新建配置与旧配置](../src-tauri/src/settings_store/mod.rs) · [共享服务选择](../shared/mimi-runtime/src/clients/translation/translation_client.rs) · [当前翻译模式](../shared/mimi-runtime/src/core/services/configuration.rs) · [共享识别服务](../shared/mimi-runtime/src/clients/recognition/recognition_client.rs) · [自定义端点规范](../shared/mimi-runtime/src/core/protocols/endpoint.rs) · [OpenAI 兼容 HTTP 识别](../shared/mimi-runtime/src/core/protocols/recognition/openai_http_asr.rs) · [各家协议实现](../shared/mimi-runtime/src/core/protocols) · [Qwen-MT 默认模型](../shared/mimi-runtime/src/core/protocols/translation/qwen_mt.rs)
 
 ### Android 的阿里云链路
 

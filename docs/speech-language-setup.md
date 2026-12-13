@@ -10,21 +10,22 @@ A third-party service can use a language selected in Mimi **only if its endpoint
 
 ### Configure a custom recognition service
 
-1. Open **Settings → Models & Services**, add **Custom Recognition (DashScope Protocol)** or **Custom Recognition (OpenAI Realtime Compatible)** according to the service's documented protocol.
-2. Enter its **full WebSocket URL**, deployed **recognition model ID**, and API key. A website, HTTP file-transcription endpoint, or Chat Completions endpoint cannot be used as live recognition.
+1. Open **Settings → Models & Services**, add **Custom Recognition (OpenAI-Compatible HTTP)**, **Custom Recognition (OpenAI Realtime Compatible)**, or **Custom Recognition (DashScope Protocol)** according to the service's documented protocol.
+2. Enter its **service URL** (`https://` or loopback `http://` for OpenAI-compatible HTTP; `wss://` or loopback `ws://` for realtime WebSocket), deployed **recognition model ID**, and API key (optional for HTTP transcription and loopback WebSocket servers). A webpage URL or Chat Completions endpoint cannot be used as speech recognition.
 3. Save recognition settings and select the profile. Optionally declare the recognition languages documented by that deployment; leave the range undeclared if unknown. The declaration is saved with this profile and filters the language picker, but does not query or change the model. An empty declaration leaves only Service default. Select **Translate to → Original only** in **Audio & Languages** to test recognition alone. Choose its current recognition and translation languages in **Audio & Languages**.
 4. Choose **Service default** to omit language parameters. Use a specific language only when the service documents that code and parameter. Saving only stores the configuration. A successful recognition check confirms the setup exchange, not recognition quality or support for every displayed language.
 5. Use **Check recognition** beside recognition. Once recognition works, configure and check text translation separately, then choose a translation target in Audio & Languages.
 
 Examples of configuration values (use your own service key; region/account availability still applies):
 
-| Protocol | Full WebSocket address | Recognition model example | Specific English choice sends |
+| Protocol | Endpoint address example | Recognition model example | Specific English choice sends |
 | --- | --- | --- | --- |
-| DashScope | `wss://dashscope.aliyuncs.com/api-ws/v1/inference` | `qwen-audio-3.0-asr-flash-streaming` | `payload.parameters.language_hints: ["en"]` |
-| OpenAI standalone transcription | `wss://api.openai.com/v1/realtime` | `gpt-4o-mini-transcribe` | `session.audio.input.transcription.language: "en"` |
-| OpenAI live transcription family | Same standalone transcription URL, or a documented compatible endpoint | `gpt-live-transcribe` | `session.audio.input.transcription.languages: ["en"]` |
+| OpenAI-compatible HTTP (`POST /audio/transcriptions`) | `https://api.groq.com/openai/v1` or `http://127.0.0.1:8000/v1` | `whisper-large-v3-turbo`, `FunAudioLLM/SenseVoiceSmall`, or `whisper-1` | Multipart form field `language=en` (omitted for Service default or mixed zh/en; regional codes normalized to ISO-639-1) |
+| DashScope WebSocket | `wss://dashscope.aliyuncs.com/api-ws/v1/inference` | `qwen-audio-3.0-asr-flash-streaming` | `payload.parameters.language_hints: ["en"]` |
+| OpenAI standalone transcription WebSocket | `wss://api.openai.com/v1/realtime` | `gpt-4o-mini-transcribe` | `session.audio.input.transcription.language: "en"` |
+| OpenAI live transcription family WebSocket | Same standalone transcription URL, or a documented compatible endpoint | `gpt-live-transcribe` | `session.audio.input.transcription.languages: ["en"]` |
 
-The model name selects the field shape; it does not establish compatibility of a custom host. Remote addresses require `wss://`; only loopback accepts `ws://`. No URL query parameters are accepted by the custom editor. Bearer authentication, PCM format, acknowledgements and result events must match the selected protocol. See [DashScope events](https://help.aliyun.com/zh/model-studio/qwen-audio-asr-streaming-client-events) and [OpenAI transcription](https://developers.openai.com/api/docs/guides/realtime-transcription).
+The model name selects the field shape; it does not establish compatibility of a custom host. Remote addresses require `https://` (HTTP ASR) or `wss://` (WebSocket ASR); only loopback accepts plaintext `http://` or `ws://`. No URL query parameters are accepted by the custom editor. Bearer authentication (when provided), PCM/WAV format, acknowledgements and result events must match the selected protocol. See [DashScope events](https://help.aliyun.com/zh/model-studio/qwen-audio-asr-streaming-client-events) and [OpenAI transcription](https://developers.openai.com/api/docs/guides/realtime-transcription).
 
 The custom picker exposes Mimi’s complete encodable registry. This is **not a model support list**. A profile’s declaration narrows these choices. Independent translation further intersects the recognition and text service catalogs. Original-only retains the recognition catalog. OpenAI-compatible/ChatMock targets remain configurable instructions whose support depends on the selected model.
 
@@ -92,13 +93,13 @@ No real/paid provider requests or audio capture were made for this recheck.
 
 ### 怎么接入
 
-1. 打开「设置 → 模型与服务」，按服务文档选择「自定义识别（DashScope 协议）」或「自定义识别（OpenAI 实时兼容）」。
-2. 填入完整 WebSocket 地址、实际部署的识别模型 ID 和密钥，点击「保存识别配置」。不能填网页地址、HTTP 文件转写接口或 Chat Completions 地址。地址和模型名以所用服务的文档为准；不要把翻译模型填进识别模型。
+1. 打开「设置 → 模型与服务」，按服务文档选择「自定义识别（OpenAI 兼容 HTTP）」、「自定义识别（OpenAI 实时兼容）」或「自定义识别（DashScope 协议）」。
+2. 填入服务地址（HTTP 识别支持 `https://` 及本机 `http://`；实时 WebSocket 支持 `wss://` 及本机 `ws://`）、实际部署的识别模型 ID 和按需提供的密钥（HTTP 识别与本机回环 WebSocket 支持留空），点击「保存识别配置」。不能填网页地址或 Chat Completions 地址；不要把文字翻译模型填进识别模型。
 3. 可按该部署的文档声明它支持的识别语言；不确定时保持未声明。声明只保存在这项配置中并筛选语言选项，不会查询或改变模型；声明为空时只保留「服务默认」。使用这项服务配置，先在「声音与语言 → 翻译成」选择「只显示原文」，只测试语音转文字，再到「声音与语言」选择当前「识别语言」。
 4. 「服务默认」代表不发送语言参数，是否自动检测取决于对端。选择英语等具体语言会发送对应参数；请先确认该模型接受这个代码。保存只写入配置；识别检查成功仅说明本次建立会话成功，不证明识别质量或所有候选语言均可用。
 5. 点击识别旁的检查操作。识别正常后，再独立配置并检查文字翻译，再到「声音与语言」选择翻译目标。
 
-阿里兼容接入发送 `language_hints: ["en"]`；OpenAI 独立转写通常发送 `transcription.language: "en"`，`gpt-live-transcribe` 系列改用 `transcription.languages: ["en"]`。自动/服务默认时省略这些字段。模型名只用于选择字段形状，不能证明任意兼容地址支持该能力。区域地址与账户权限请以服务自己的文档为准；这里不会自动探测私有地址。
+OpenAI 兼容 HTTP 识别通过 multipart 表单字段发送标准化 ISO-639-1 语言提示（如 `language=en`，地区变体归一为基础语种代码，「服务默认」与中英混合省略该字段）；阿里兼容 WebSocket 接入发送 `language_hints: ["en"]`；OpenAI 实时独立转写通常发送 `transcription.language: "en"`，`gpt-live-transcribe` 系列改用 `transcription.languages: ["en"]`。自动/服务默认时省略这些字段。模型名只用于选择字段形状，不能证明任意兼容地址支持该能力。区域地址与账户权限请以服务自己的文档为准；这里不会自动探测私有地址。
 
 自定义识别提供 Mimi 可编码的完整语言目录，**不是任意模型的支持承诺**。配置里声明的语言范围和独立文字翻译服务会进一步筛选；只显示原文时保留识别服务自己的范围。通用 Chat Completions／ChatMock 的目标是传给模型的翻译指令，实际效果仍由模型决定。
 

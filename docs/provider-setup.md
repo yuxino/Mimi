@@ -15,7 +15,7 @@ Choose a service, get its credentials, and set it up in Mimi. You only need to e
 | Process locally on a Mac | [Apple Speech](#apple-speech) recognizes speech; [Apple Translation](#apple-translation) translates text. Requires Apple silicon, macOS 26+, and the language packs |
 | Use another service for recognition and translation together | [Alibaba LiveTranslate](#alibaba-livetranslate), [Volcano Engine](#volcano-engine), [Tencent Cloud](#tencent-cloud), or [Baidu](#baidu-translate); use [Azure OpenAI](#azure-openai) if you have Azure deployments |
 | Use DeepL, Grok, or another text translator | Choose ASR + MT with [Alibaba Cloud](#alibaba-cloud), [OpenAI](#openai-realtime), [Gemini](#google-gemini), or [Azure](#azure-openai), or use [xAI streaming recognition](#xai-grok). Then [set up text translation](#text-translation) |
-| Use your own recognition endpoint | [Custom recognition](#custom-recognition), with translation configured separately; the service must support the matching realtime speech protocol |
+| Use Groq, SiliconFlow, local Faster-Whisper, a compatible gateway, or your own speech endpoint | [Custom recognition](#custom-recognition) (OpenAI-compatible HTTP transcription or realtime WebSocket), with translation configured separately; built-in cloud services also support an [optional custom API endpoint](#custom-endpoint) |
 
 Choose based on the languages you need, your accounts, and your budget. [Text translators](#text-translation) such as DeepL and Index-Translate only process text; they cannot listen to audio by themselves.
 
@@ -61,8 +61,9 @@ These services connect to China mainland regional endpoints and usually require 
 
 | Service in Mimi | Setup / management | What you need |
 | --- | --- | --- |
-| [Custom Recognition (OpenAI Realtime Compatible)](#custom-recognition) | Your Realtime-compatible service | Full WebSocket URL, recognition model, and API key |
-| [Custom Recognition (DashScope Protocol)](#custom-recognition) | Your DashScope-compatible service | Full WebSocket URL, recognition model, and API key |
+| [Custom Recognition (OpenAI-Compatible HTTP)](#custom-recognition) | Groq, SiliconFlow, local Faster-Whisper, or any compatible HTTP gateway | HTTP transcription URL, recognition model, and optional API key (quick presets on desktop) |
+| [Custom Recognition (OpenAI Realtime Compatible)](#custom-recognition) | Your Realtime-compatible service | WebSocket URL, recognition model, and API key (optional on loopback) |
+| [Custom Recognition (DashScope Protocol)](#custom-recognition) | Your DashScope-compatible service | WebSocket URL, recognition model, and API key (optional on loopback) |
 
 Only setting up text translation? Go to [Grok](#grok-text-translation), [Apple Translation](#apple-translation), [DeepL](#deepl), [DeepLX](#deeplx), [ChatMock](#chatmock), [OpenAI-compatible API / Index-Translate](#openai-compatible), or [Original text only](#original-only). To check which models Mimi calls, see [Current models and request paths](#current-models).
 
@@ -76,7 +77,7 @@ Links: [OpenAI API Keys](https://platform.openai.com/api-keys) · [Realtime tran
 2. Set up API billing for the project and confirm access to the models for the mode you want to use.
 3. Create a project key in API Keys. In Mimi's **OpenAI** configuration, choose **Simultaneous translation** or **ASR + MT**, enter the key, and save. For ASR + MT, [configure text translation](#text-translation) separately.
 
-Simultaneous translation calls `gpt-realtime-translate` and uses `gpt-realtime-whisper` for the original text. ASR + MT uses `gpt-live-transcribe` for recognition, then the text service you choose. Enter an OpenAI API key, not a ChatGPT password or login token. **ChatGPT subscriptions and API billing are separate**; see the [official explanation](https://help.openai.com/en/articles/9039756-managing-billing-for-chatgpt-and-the-api-platform).
+Simultaneous translation calls `gpt-realtime-translate` and uses `gpt-realtime-whisper` for the original text. ASR + MT uses `gpt-live-transcribe` for recognition, then the text service you choose. Desktop also supports optional same-protocol model overrides and an [optional custom API endpoint](#custom-endpoint) (leave blank for official defaults). Enter an OpenAI API key, not a ChatGPT password or login token. **ChatGPT subscriptions and API billing are separate**; see the [official explanation](https://help.openai.com/en/articles/9039756-managing-billing-for-chatgpt-and-the-api-platform).
 
 Billing: check [API pricing](https://developers.openai.com/api/docs/pricing) and project usage. Creating a key alone does not mean model access or API credits are ready.
 
@@ -90,7 +91,7 @@ Links: [Google AI Studio API Keys](https://aistudio.google.com/api-keys) · [Off
 2. Create a key for that project in API Keys and confirm access to the model for the mode you want to use.
 3. Add **Google Gemini** in Mimi and choose **Simultaneous translation** or **ASR + MT**. Enter the **API Key** and save. For ASR + MT, [configure text translation](#text-translation) separately.
 
-Simultaneous translation defaults to `gemini-4-live-translate`; ASR + MT defaults to `gemini-3.5-transcribe-live` for recognition, then the text service you choose. Both modes accept an optional same-protocol model ID override (leave blank for the built-in default). Use a Gemini Developer API key, not a Gemini website login or Vertex AI credentials. Model access, quotas, and network availability depend on your project.
+Simultaneous translation defaults to `gemini-4-live-translate`; ASR + MT defaults to `gemini-3.5-transcribe-live` for recognition, then the text service you choose. Both modes accept an optional same-protocol model ID override, and desktop also supports an [optional custom API endpoint](#custom-endpoint) for your own reverse proxy or compatible gateway (leave blank for official defaults). Use a Gemini Developer API key, not a Gemini website login or Vertex AI credentials. Model access, quotas, and network availability depend on your project.
 
 Billing: check usage and the billing tier of the associated project in AI Studio, along with [Gemini API pricing](https://ai.google.dev/gemini-api/docs/pricing). Do not assume that another Gemini model's free allowance applies to Live translation.
 
@@ -106,7 +107,7 @@ Links: [xAI Console](https://console.x.ai/) · [Official quickstart](https://doc
 4. Recognition and translation save their credentials separately. You may enter the same existing xAI key in both fields or use different keys; Mimi does not borrow a missing translation key from recognition. Check each stage separately.
 5. Choose **No translation (original only)** or **Skip translation** when you do not need translated text. Recognition continues without text translation requests.
 
-The streaming mode uses `grok-voice-transcribe-2.0` for recognition. Confirmed segments go to the independently selected text service; changing that service or its model does not change recognition. Grok text translation also works with the [other supported recognizers](#text-translation).
+The streaming mode uses `grok-voice-transcribe-2.0` for recognition. Confirmed segments go to the independently selected text service; changing that service or its model does not change recognition. Desktop also supports an [optional custom API endpoint](#custom-endpoint) for routing speech traffic through a reverse proxy or compatible gateway. Grok text translation also works with the [other supported recognizers](#text-translation).
 
 Existing Voice configurations retain **Grok Voice**, which uses `grok-voice-latest` and translates after speech pauses. Change the speech mode explicitly to try ASR, then configure text translation. If you tested the earlier unreleased combined ASR/Grok mode, Mimi copies that profile's saved key and model into its independent text settings once; later credential deletions are preserved.
 
@@ -166,7 +167,7 @@ Links: [Beijing API Key management](https://bailian.console.aliyun.com/cn-beijin
 | ASR + MT with independent text translation or Skip translation | Recognition still uses `qwen-audio-3.0-asr-flash-streaming`; configure translation for the selected service |
 | Simultaneous translation | `qwen3.8-livetranslate-flash-realtime` in the selected Beijing workspace |
 
-Use a **Model Studio / DashScope API key**, not an Alibaba Cloud AccessKey ID / AccessKey Secret pair. ASR + MT uses `dashscope.aliyuncs.com`; LiveTranslate uses a Beijing workspace-specific host. Neither offers a region or endpoint field. Keys from other regions cannot be used interchangeably. See the [official region guidance](https://help.aliyun.com/zh/model-studio/regions).
+Use a **Model Studio / DashScope API key**, not an Alibaba Cloud AccessKey ID / AccessKey Secret pair. By default, ASR + MT uses `dashscope.aliyuncs.com` and LiveTranslate uses a Beijing workspace-specific host. Desktop supports an [optional custom API endpoint](#custom-endpoint) for routing through your own reverse proxy or compatible gateway (leave blank for the official default); keys from other official regions cannot be used interchangeably. See the [official region guidance](https://help.aliyun.com/zh/model-studio/regions).
 
 Billing: speech recognition and translation can both incur charges. Changing the text translation service still generates cloud recognition usage; whether it is charged depends on the recognition model's remaining trial allowance and billing status. Check [Model Studio pricing](https://help.aliyun.com/zh/model-studio/model-pricing) and the trial status of the models you use.
 
@@ -237,22 +238,60 @@ Billing: see [realtime speech translation pricing](https://ai.baidu.com/ai-doc/M
 
 <a id="custom-recognition"></a>
 
-## Custom speech recognition
+## Custom speech recognition and custom API endpoints
 
-These two options are for users who already have a compatible speech service. They do not share a single service activation website.
+Custom recognition connects Mimi to compatible third-party transcription services, API gateways, or local speech servers. Desktop exposes the full setup UI today; the shared Rust runtime and Android JNI already support these transports, and native Android settings UI entries are planned for a later release.
 
-1. Based on your service's official protocol, add **Custom Recognition (DashScope Protocol)** or **Custom Recognition (OpenAI Realtime Compatible)**.
-2. Obtain the **full WebSocket URL, deployed recognition model ID, and API key** from the service provider. All three fields are required in the current Mimi app; the optional-key rule for text translation does not apply here.
-3. Use `wss://` for remote addresses; `ws://` is allowed only for loopback addresses on the same device. Do not include a username, password, query parameters, or fragment in the URL. Mimi adds the connection parameters required for OpenAI transcription.
+### 1. Custom Recognition (OpenAI-Compatible HTTP)
+
+Works with any service exposing a standard HTTP `POST /v1/audio/transcriptions` endpoint (no realtime WebSocket forwarding required). Mimi segments 16 kHz mono PCM16 audio locally with bounded RMS VAD (500 ms pre-roll, 600 ms trailing silence commit, 8 s maximum segment), uploads in-memory WAV clips in strict capture order, and feeds the result into your chosen [independent text translator](#text-translation).
+
+1. Open **Settings → Models & Services → Add configuration** on desktop and choose **Custom Recognition (OpenAI-Compatible HTTP)** under Custom Recognition.
+2. Pick a **Quick setup** preset or keep **Custom** and fill in the service address, model ID, and optional API key:
+
+| Quick preset | Default service address | Example model | API key |
+| --- | --- | --- | --- |
+| **Groq** | `https://api.groq.com/openai/v1` | `whisper-large-v3-turbo` | Your Groq API key |
+| **SiliconFlow** | `https://api.siliconflow.cn/v1` | `FunAudioLLM/SenseVoiceSmall` | Your SiliconFlow API key |
+| **OpenAI** | `https://api.openai.com/v1` | `gpt-4o-mini-transcribe` | Your OpenAI API key |
+| **Faster-Whisper (Local)** | `http://127.0.0.1:8000/v1` | `whisper-1` | Leave blank if unauthenticated |
+| **Custom (compatible gateway, etc.)** | Base URL (e.g. `https://your-gateway.example/v1`) or full `/audio/transcriptions` URL | Model ID supported by that server | Optional, as required by the service |
+
+3. Click **Save recognition settings** and run **Check recognition** (sends a 500 ms synthetic silent WAV clip; never captures microphone or system audio).
+4. Once recognition works, configure [independent text translation](#text-translation) (such as OpenAI-compatible API, Index-Translate, Ollama, DeepL, or Apple Translation) or choose **No translation (original only)**.
+
+URL and credential rules:
+- Mimi appends `/audio/transcriptions` automatically when not already present (it does not guess a missing `/v1` segment).
+- Remote endpoints require `https://`; `http://` is permitted only on loopback (`localhost`, `127.0.0.1`, `[::1]`). Embedded credentials, query parameters, and fragments are rejected.
+- An API key is optional. Editing the model while keeping the same endpoint preserves a saved key; changing the endpoint clears the old key so it is never sent to a different host.
+
+### 2. Custom realtime WebSocket recognition (OpenAI Realtime Compatible / DashScope Protocol)
+
+For services implementing a bidirectional realtime speech WebSocket protocol:
+
+1. Based on your service's protocol, add **Custom Recognition (OpenAI Realtime Compatible)** or **Custom Recognition (DashScope Protocol)**.
+2. Enter the **WebSocket URL**, deployed **recognition model ID**, and **API key** (required for remote `wss://` endpoints; optional on local loopback `ws://` servers). Bare base WS URLs automatically complete `/v1/realtime` (OpenAI) or `/api-ws/v1/inference` (DashScope), while explicit custom paths are preserved.
+3. Do not include a username, password, query parameters, or fragment in the URL. Mimi adds the connection parameters required for OpenAI transcription.
 4. Enable **Skip translation** first, check recognition, and test a short speech sample. Once recognition works, configure independent text translation.
 
-A normal webpage URL, HTTP file-transcription endpoint, or Chat Completions endpoint cannot serve as a realtime speech recognition endpoint. See [speech service and language setup](speech-language-setup.md#english) for examples, protocol requirements, and the meaning of **Service default** for languages. Activation, deployment fees, and local running costs depend on the service you use.
+A normal webpage URL or Chat Completions endpoint cannot serve as a speech recognition endpoint; services that only expose HTTP `/v1/audio/transcriptions` should use **Custom Recognition (OpenAI-Compatible HTTP)** above. See [speech service and language setup](speech-language-setup.md#english) for examples, protocol requirements, and the meaning of **Service default** for languages. Activation, deployment fees, and local running costs depend on the service you use.
+
+<a id="custom-endpoint"></a>
+
+### 3. Optional custom API endpoints for built-in services
+
+Desktop provides a **Custom API Endpoint (Optional)** field on **OpenAI Realtime**, **Google Gemini**, **xAI Grok**, and **Alibaba Cloud** (Audio 3.0 ASR, Qwen-MT, and LiveTranslate) for routing built-in protocols through your own reverse proxy or compatible gateway:
+
+- **Blank or Use default**: connects to the official endpoint (`https://api.openai.com/v1`, `https://generativelanguage.googleapis.com`, `https://api.x.ai/v1`, `https://dashscope.aliyuncs.com`).
+- **Path completion**: entering a base domain or versioned prefix automatically maps schemes (`https`/`wss`, or `http`/`ws` on loopback) and completes the protocol path without duplicating `/v1`, `/ws`, `/api-ws/v1`, or `/compatible-mode/v1`.
+- **Security and saved keys**: remote endpoints require `https://` or `wss://`; loopback permits `http://` or `ws://`; credentials, queries, and fragments are disallowed. Editing or clearing the endpoint **does not delete your saved API key**. Your saved API key is sent to the entered address—only use services you trust.
+- **Platform scope**: supported in the shared Rust runtime (`shared/mimi-runtime`) and Android JNI today; desktop UI is live now, and native Android UI entries are planned for a follow-up release.
 
 <a id="text-translation"></a>
 
 ## Independent text translation
 
-On desktop and Android, **ASR + MT with Alibaba Cloud, OpenAI, Gemini or Azure OpenAI**, and **xAI streaming recognition** let you choose a separate text translator. Desktop also supports **Apple Speech and both custom recognition options**. Simultaneous translation and Grok Voice use their service's own translation.
+On desktop and Android, **ASR + MT with Alibaba Cloud, OpenAI, Gemini or Azure OpenAI**, and **xAI streaming recognition** let you choose a separate text translator. Desktop also supports **Apple Speech and all three custom recognition options (including OpenAI-compatible HTTP)**. Simultaneous translation and Grok Voice use their service's own translation.
 
 Stop subtitles before changing modes. For OpenAI, Gemini and Azure, choose **Translation mode → ASR + MT** in the configuration. For Alibaba, choose **ASR + MT**; for xAI, choose **Streaming speech recognition (ASR)**.
 
@@ -369,7 +408,7 @@ In configurations that support independent text translation, enable **Skip trans
 
 ## Android setup notes
 
-Android's eight built-in cloud speech services use the corresponding credentials described above. Android has no Apple Speech or custom recognition configuration options. The [Alibaba Cloud table](#alibaba-cloud) describes the shared production models. Saved advanced settings do not imply that a built-in transport supports an override.
+Android's eight built-in cloud speech services use the corresponding credentials described above. Native Android settings do not yet expose Apple Speech, custom recognition options, or the built-in custom API endpoint field (the shared Rust runtime and Android JNI already support custom endpoints and OpenAI-compatible HTTP ASR; native Android UI entries are planned for a later release). The [Alibaba Cloud table](#alibaba-cloud) describes the shared production models.
 
 On a phone, `127.0.0.1` refers to the phone itself. To connect to ChatMock or DeepLX on a computer, normally use that computer's HTTPS service address. Local HTTP on Android requires explicit opt-in. For emulator and USB development connections, see the [Android guide](../android/README.md#independent-text-translation).
 
@@ -410,11 +449,12 @@ This table describes the desktop app's default and optional request paths. Model
 | xAI ASR | Recognition: `grok-voice-transcribe-2.0`; text translation is configured separately | Select ASR (optional recognition model override), then choose a text service and save each stage’s key |
 | xAI Grok Voice | `grok-voice-latest`; recognition and translation share one Voice session | Existing Voice configurations retain this mode (optional model override) |
 | Apple Speech | macOS `SpeechTranscriber` with downloaded language packs; text translation is configured separately | Select a local language pack; there is no cloud model ID |
-| Custom DashScope / OpenAI Realtime recognition | Recognition uses the model ID you enter; text translation is configured separately | Enter the endpoint, model, and recognition key yourself |
+| Custom Recognition (OpenAI-Compatible HTTP) | Recognition: `POST /audio/transcriptions` (local RMS VAD segmentation + the model ID you enter); text translation is configured separately | Includes Groq / SiliconFlow / OpenAI / Faster-Whisper (Local) presets or custom URL; API key is optional |
+| Custom DashScope / OpenAI Realtime recognition | Recognition uses the model ID you enter; text translation is configured separately | Enter the endpoint and model yourself; API key required remotely, optional on loopback |
 
 Alibaba Cloud’s ASR + MT mode uses `qwen-mt-lite` as its built-in text translator by default. It does not automatically switch to `qwen-mt-flash` or `qwen-mt-plus` for different recognition languages. In this mode, recognition receives a continuous audio stream over WebSocket, while remote independent text translation sends recognized text over HTTP. Apple Translation runs locally. Changing text translation does not change the recognition model.
 
-Model and routing references: [New and existing desktop configurations](../src-tauri/src/settings_store/mod.rs) · [Shared service selection](../shared/mimi-runtime/src/clients/translation/translation_client.rs) · [Current translation modes](../shared/mimi-runtime/src/core/services/configuration.rs) · [Shared recognizers](../shared/mimi-runtime/src/clients/recognition/recognition_client.rs) · [Provider protocols](../shared/mimi-runtime/src/core/protocols) · [Default Qwen-MT model](../shared/mimi-runtime/src/core/protocols/translation/qwen_mt.rs)
+Model and routing references: [New and existing desktop configurations](../src-tauri/src/settings_store/mod.rs) · [Shared service selection](../shared/mimi-runtime/src/clients/translation/translation_client.rs) · [Current translation modes](../shared/mimi-runtime/src/core/services/configuration.rs) · [Shared recognizers](../shared/mimi-runtime/src/clients/recognition/recognition_client.rs) · [Custom endpoint resolution](../shared/mimi-runtime/src/core/protocols/endpoint.rs) · [OpenAI-compatible HTTP ASR](../shared/mimi-runtime/src/core/protocols/recognition/openai_http_asr.rs) · [Provider protocols](../shared/mimi-runtime/src/core/protocols) · [Default Qwen-MT model](../shared/mimi-runtime/src/core/protocols/translation/qwen_mt.rs)
 
 ### Alibaba Cloud on Android
 
