@@ -85,10 +85,8 @@ Apple 芯片 Mac（macOS 26+）也可使用 [Apple 本地服务](docs/provider-s
 
 [查看所有贡献者](https://github.com/yuxino/mimi/graphs/contributors)
 
-## 社区致谢
-
-也感谢 [V2EX](https://www.v2ex.com/)、[LINUX DO](https://linux.do/)、[小众软件](https://meta.appinn.net/)、[NodeLoc](https://www.nodeloc.com/)、[Solo](https://solo.xin/)、[新趣集](https://xinquji.com/posts/859305)和[电鸭](https://eleduck.com/)社区朋友的试用、反馈与分享。
-
 </details>
+
+感谢 [V2EX](https://www.v2ex.com/)、[LINUX DO](https://linux.do/)、[小众软件](https://meta.appinn.net/)、[NodeLoc](https://www.nodeloc.com/)、[Solo](https://solo.xin/)、[新趣集](https://xinquji.com/posts/859305)和[电鸭](https://eleduck.com/)社区朋友的试用、反馈与分享。
 
 [MIT](LICENSE) © 2026 yuxino
