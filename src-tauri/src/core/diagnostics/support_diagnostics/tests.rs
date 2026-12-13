@@ -789,6 +789,29 @@ fn volcano_malformed_status_codes_do_not_become_diagnostic_content() {
 }
 
 #[test]
+fn volcano_idle_timeout_diagnostic_preserves_status_code_content_free() {
+    let raw = SafeFailure::from_provider_error(
+        "volcano_provider_error.45000081",
+        "private volcano timeout detail",
+    );
+    assert_eq!(raw.phase, "websocket_connection");
+    assert_eq!(raw.category, "service_error");
+    assert_eq!(raw.code, "VOLCANO_PROVIDER_ERROR");
+    assert_eq!(raw.provider_status_code, Some(45_000_081));
+
+    let normalized =
+        SafeFailure::from_provider_error("volcano_idle_timeout", "private volcano timeout detail");
+    assert_eq!(normalized.phase, "websocket_connection");
+    assert_eq!(normalized.category, "timeout");
+    assert_eq!(normalized.code, "VOLCANO_IDLE_TIMEOUT");
+    assert_eq!(normalized.provider_status_code, Some(45_000_081));
+    assert_eq!(SafeFailure::from_error("volcano_idle_timeout"), normalized);
+    assert!(!serde_json::to_string(&normalized)
+        .unwrap()
+        .contains("private"));
+}
+
+#[test]
 fn openai_expiry_and_quota_diagnostics_keep_safe_reasons() {
     for (label, category, code) in [
         (

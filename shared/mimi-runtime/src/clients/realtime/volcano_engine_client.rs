@@ -52,6 +52,7 @@ const SEND_TIMEOUT: Duration = Duration::from_secs(5);
 const CLOSE_TIMEOUT: Duration = Duration::from_millis(250);
 const SILENCE_INTERVAL: Duration =
     Duration::from_millis(VolcanoEngineEndpoint::FRAME_DURATION_MS as u64);
+const SILENCE_POLL_INTERVAL: Duration = Duration::from_millis(20);
 const SILENCE_IDLE_GRACE: Duration =
     Duration::from_millis(VolcanoEngineEndpoint::FRAME_DURATION_MS as u64 * 3);
 const SILENCE_PCM: [u8; VolcanoEngineEndpoint::AUDIO_FRAME_BYTE_COUNT] =
@@ -98,12 +99,7 @@ impl VolcanoSendClock {
                     .saturating_add(SILENCE_INTERVAL.as_nanos())
     }
 
-    fn sent(
-        &mut self,
-        bytes: usize,
-        send_started_at: tokio::time::Instant,
-        completed_at: tokio::time::Instant,
-    ) {
+    fn sent(&mut self, bytes: usize, send_started_at: tokio::time::Instant) {
         let Some(started_at) = self.started_at else {
             return;
         };
@@ -116,7 +112,10 @@ impl VolcanoSendClock {
             .audio_end_ns
             .max(elapsed_ns.saturating_sub(duration_ns))
             .saturating_add(duration_ns);
-        self.last_sent_at = Some(completed_at);
+        // Anchor cadence to send start rather than async I/O completion so
+        // ordinary WebSocket write latency does not skip every other 80 ms slot
+        // and drift below 1.0x real-time (which triggers Volcano 45000014).
+        self.last_sent_at = Some(send_started_at);
     }
 }
 
@@ -430,7 +429,6 @@ impl VolcanoEngineClient {
             self.inner.audio_clock.lock().await.sent(
                 VolcanoEngineEndpoint::AUDIO_FRAME_BYTE_COUNT,
                 send_started_at,
-                tokio::time::Instant::now(),
             );
         }
         Ok(())
@@ -508,7 +506,6 @@ impl VolcanoEngineClient {
             self.inner.audio_clock.lock().await.sent(
                 VolcanoEngineEndpoint::AUDIO_FRAME_BYTE_COUNT,
                 send_started_at,
-                tokio::time::Instant::now(),
             );
         }
         let finish = VolcanoEngineRequestEncoder::finish_session(&session_id)
