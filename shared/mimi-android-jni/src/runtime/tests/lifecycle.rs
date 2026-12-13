@@ -603,3 +603,24 @@ async fn native_pcm_reaches_the_real_shared_transport_and_stop_rejects_the_handl
     );
     server.await.unwrap();
 }
+
+#[test]
+fn volcano_idle_timeout_claims_jni_recovery_with_cooldown() {
+    use mimi_runtime::core::lifecycle::recovery::normalize_provider_error_code;
+
+    let normalized = normalize_provider_error_code("volcano_provider_error.45000081");
+    assert_eq!(normalized, "volcano_idle_timeout");
+    assert!(provider_error_is_retryable(normalized));
+    let minimum_delay = provider_recovery_minimum_delay(normalized);
+    assert_eq!(minimum_delay, Duration::from_millis(600));
+
+    let native = fixture(configuration());
+    let mut recovery = None;
+    assert!(native.claim_recovery(1, &mut recovery, minimum_delay));
+    let mut schedule = recovery.expect("retryable Volcano 45000081 must claim recovery");
+    let first = schedule.next_attempt().unwrap();
+    assert_eq!(first.index, 0);
+    assert_eq!(first.delay, Duration::from_millis(600));
+    assert!(!native.finished.load(Ordering::SeqCst));
+    assert!(native.error_code.lock().unwrap().is_none());
+}

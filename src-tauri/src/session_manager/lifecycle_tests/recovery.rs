@@ -498,6 +498,35 @@ fn alibaba_transient_setup_failures_keep_bounded_recovery() {
 }
 
 #[test]
+fn volcano_idle_timeout_keeps_bounded_recovery_while_other_codes_stay_terminal() {
+    use crate::clients::realtime::volcano_engine_client::VolcanoEngineClientError;
+
+    let idle_error = session_connect_error(ConnectError::VolcanoEngine(
+        VolcanoEngineClientError::SessionSetupRejectedWithCode(45_000_081),
+    ));
+    assert_eq!(idle_error, "volcano_idle_timeout");
+    assert!(provider_error_is_retryable(&idle_error));
+    assert!(provider_error_is_retryable(
+        "volcano_provider_error.45000081"
+    ));
+    assert!(!session_error_requires_user_action(&idle_error));
+    assert!(!session_error_requires_user_action(
+        "volcano_provider_error.45000081"
+    ));
+
+    let mut controller = TranslationSessionController::default();
+    controller.begin_connecting();
+    apply_establish_failure_state(&mut controller, idle_error, true);
+    assert_eq!(controller.state.status, SessionStatus::Connecting);
+
+    let terminal_error = session_connect_error(ConnectError::VolcanoEngine(
+        VolcanoEngineClientError::SessionSetupRejectedWithCode(45_000_001),
+    ));
+    assert_eq!(terminal_error, "volcano_provider_error.45000001");
+    assert!(!provider_error_is_retryable(&terminal_error));
+}
+
+#[test]
 fn persisted_configuration_repair_restores_idle_without_losing_subtitles() {
     let error = "audio3_error.setup.unsupported_language.UNSUPPORTED_LANGUAGE";
     let mut controller = TranslationSessionController::default();

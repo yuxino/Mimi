@@ -2254,3 +2254,124 @@ fn volcano_idle_timeout_45000081_is_retryable_while_other_codes_stay_terminal() 
         "volcano_provider_error.45000001"
     ));
 }
+
+#[tokio::test]
+async fn idle_silence_heartbeat_resumes_real_audio_and_finishes_cleanly() {
+    let received_frames = Arc::new(Mutex::new(Vec::<Vec<u8>>::new()));
+    let recorded = Arc::clone(&received_frames);
+    let (client, mut events) = test_client(move |mut socket| {
+        Box::pin(async move {
+            let _ = socket.next().await;
+            socket
+                .send(Message::Binary(
+                    server_event(EVENT_SESSION_STARTED as u64, None).into(),
+                ))
+                .await
+                .unwrap();
+            while let Some(Ok(Message::Binary(frame))) = socket.next().await {
+                match find_varint(&frame, 2) {
+                    Some(event) if event == EVENT_TASK_REQUEST as u64 => {
+                        if let Some(pcm) = find_bytes(&frame, 4).and_then(|src| find_bytes(src, 14))
+                        {
+                            recorded.lock().await.push(pcm.to_vec());
+                        }
+                    }
+                    Some(event) if event == EVENT_FINISH_SESSION as u64 => {
+                        socket
+                            .send(Message::Binary(
+                                server_event(EVENT_SESSION_FINISHED as u64, None).into(),
+                            ))
+                            .await
+                            .unwrap();
+                        break;
+                    }
+                    _ => {}
+                }
+            }
+        })
+    })
+    .await;
+
+    client.connect().await.unwrap();
+    // Stay idle right after connect before any real audio arrives; Volcano must
+    // still send silence frames so playback starting late never hits 45000081.
+    tokio::time::timeout(Duration::from_secs(2), async {
+        while received_frames.lock().await.len() < 2 {
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+    })
+    .await
+    .expect("idle session before first audio must emit silence heartbeat");
+
+    let real_frame = vec![0x5a; VolcanoEngineEndpoint::AUDIO_FRAME_BYTE_COUNT];
+    client.send_audio(&real_frame).await.unwrap();
+    tokio::time::timeout(Duration::from_secs(2), async {
+        while !received_frames
+            .lock()
+            .await
+            .iter()
+            .any(|frame| frame == &real_frame)
+        {
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+    })
+    .await
+    .expect("real audio must resume cleanly after initial idle silence");
+
+    client.finish(Duration::from_secs(2)).await;
+    let mut saw_finished = false;
+    while let Ok(event) = events.try_recv() {
+        assert!(
+            !matches!(event, LiveTranslateServerEvent::Error { .. }),
+            "unexpected error during idle->real->finish: {event:?}"
+        );
+        if matches!(event, LiveTranslateServerEvent::SessionFinished) {
+            saw_finished = true;
+        }
+    }
+    assert!(saw_finished, "clean finish must emit SessionFinished");
+    let frames = received_frames.lock().await;
+    assert!(frames[0].iter().all(|&b| b == 0));
+    assert!(frames.iter().any(|frame| frame == &real_frame));
+}
+
+#[tokio::test]
+async fn idle_silence_heartbeat_maintains_realtime_cadence() {
+    let received_count = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    let recorded = Arc::clone(&received_count);
+    let (client, _events) = test_client(move |mut socket| {
+        Box::pin(async move {
+            let _ = socket.next().await;
+            socket
+                .send(Message::Binary(
+                    server_event(EVENT_SESSION_STARTED as u64, None).into(),
+                ))
+                .await
+                .unwrap();
+            while let Some(Ok(Message::Binary(frame))) = socket.next().await {
+                if find_varint(&frame, 2) == Some(EVENT_TASK_REQUEST as u64) {
+                    recorded.fetch_add(1, Ordering::SeqCst);
+                }
+            }
+        })
+    })
+    .await;
+
+    client.connect().await.unwrap();
+    // Wait until silence heartbeat starts, then observe 800 ms (~10 real-time 80 ms frames).
+    tokio::time::timeout(Duration::from_secs(1), async {
+        while received_count.load(Ordering::SeqCst) == 0 {
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+    })
+    .await
+    .expect("heartbeat must start after SILENCE_IDLE_GRACE");
+    let before = received_count.load(Ordering::SeqCst);
+    tokio::time::sleep(Duration::from_millis(800)).await;
+    let delta = received_count.load(Ordering::SeqCst) - before;
+    client.disconnect().await;
+    assert!(
+        (8..=12).contains(&delta),
+        "idle silence must sustain ~1.0x real-time 80 ms cadence (not 0.5x drift), got {delta} frames in 800 ms"
+    );
+}

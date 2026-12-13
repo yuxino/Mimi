@@ -3,7 +3,7 @@
 use super::committer::{PendingFinalTextLimitExceeded, SubtitleCommitResult, SubtitleTiming};
 use super::{
     take_padded_audio_message, Inner, SetupState, Stream, VolcanoEngineClientError,
-    GENERIC_TRANSPORT_ERROR, SEND_TIMEOUT, SILENCE_INTERVAL, SILENCE_PCM,
+    GENERIC_TRANSPORT_ERROR, SEND_TIMEOUT, SILENCE_PCM, SILENCE_POLL_INTERVAL,
 };
 use crate::clients::transport::provider_events::ProviderEventSender;
 use crate::core::audio::pending_pcm::PendingPcmGate;
@@ -53,7 +53,7 @@ pub(super) async fn receive_loop(mut context: ReceiveContext) {
         inner: Arc::clone(&context.inner),
         generation: context.generation,
     };
-    let mut heartbeat = tokio::time::interval(SILENCE_INTERVAL);
+    let mut heartbeat = tokio::time::interval(SILENCE_POLL_INTERVAL);
     heartbeat.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
     loop {
         if context.inner.generation.load(Ordering::SeqCst) != context.generation {
@@ -523,7 +523,6 @@ async fn send_silence_if_idle(
     inner.audio_clock.lock().await.sent(
         VolcanoEngineEndpoint::AUDIO_FRAME_BYTE_COUNT,
         send_started_at,
-        tokio::time::Instant::now(),
     );
     Ok(())
 }
