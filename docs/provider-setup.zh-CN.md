@@ -226,22 +226,25 @@ Apple Speech 只在**Apple 芯片、macOS 26 或更新版本、系统识别引�
 
 ## 自定义语音识别与自定义接口地址
 
-自定义识别用于接入兼容协议的第三方语音转写服务、API 网关或本机离线语音服务（当前桌面端提供设置界面；Android 端共享底层运行时与 JNI 已就绪，原生设置界面入口将在后续版本补齐）。
+自定义识别用于接入兼容协议的第三方语音转写服务、API 网关或本机离线语音服务。桌面端提供 OpenAI 兼容 HTTP、OpenAI 实时和 DashScope 三种识别。Android 可以选择 OpenRouter 语音识别，以及带相同快速填写预设的 OpenAI 兼容 HTTP 识别。Apple Speech、两种自定义 WebSocket 识别，以及内置云服务的可选自定义接口地址仍只在桌面端提供。
 
 ### 1. 自定义识别（OpenAI 兼容 HTTP）
 
 适用于提供标准 HTTP `POST /v1/audio/transcriptions` 接口的服务（无需服务支持实时 WebSocket 转发）。Mimi 在本地按有界 RMS 语音活动检测分段（16 kHz 单声道 PCM16、500 ms 预卷、600 ms 停顿提交、单段最长 8 秒），实时打包内存 WAV 发送识别，并直接衔接下方独立的[文字翻译服务](#text-translation)。
 
-1. 打开桌面端「**设置 → 模型与服务 → 添加配置**」，在「自定义识别」中选择「**自定义识别（OpenAI 兼容 HTTP）**」。
-2. 可直接使用「**快速填写**」预设，或保持「自定义」手动填写服务地址、模型 ID 与可选 API Key：
+1. 打开「**设置 → 模型与服务 → 添加配置**」，选择 **OpenRouter**，或在自定义识别中选择「**自定义识别（OpenAI 兼容 HTTP）**」。桌面端的 HTTP 识别位于「自定义识别」分组；Android 的这两项都在自定义分组中。
+2. 可直接使用「**快速填写**」预设，或保持「自定义」手动填写服务地址、模型 ID 与可选 API Key。单独的 OpenRouter 项会固定接口地址，只需要填写模型名称和 API Key。
 
 | 快速填写预设 | 默认服务地址 | 示例模型 | API Key |
 | --- | --- | --- | --- |
 | **Groq** | `https://api.groq.com/openai/v1` | `whisper-large-v3-turbo` | 填写 Groq API Key |
 | **SiliconFlow（硅基流动）** | `https://api.siliconflow.cn/v1` | `FunAudioLLM/SenseVoiceSmall` | 填写 SiliconFlow API Key |
 | **OpenAI** | `https://api.openai.com/v1` | `gpt-4o-mini-transcribe` | 填写 OpenAI API Key |
+| **OpenRouter** | `https://openrouter.ai/api/v1` | `openai/whisper-1` | 填写 OpenRouter API Key |
 | **Faster-Whisper (Local)** | `http://127.0.0.1:8000/v1` | `whisper-1` | 本地免认证时留空 |
 | **自定义（兼容 HTTP 网关等）** | 填写基础 URL（如 `https://your-gateway.example/v1`）或完整 `/audio/transcriptions` 地址 | 填写网关实际支持的转写模型 ID | 按服务要求填写或留空 |
+
+OpenRouter 的 `/audio/transcriptions` 使用 JSON 里的 base64 WAV（`input_audio`）。地址位于 `openrouter.ai` 时，Mimi 会发送这种 JSON；其他 HTTP 服务仍使用 multipart。请从语音转文字模型页复制完整的「提供商/模型」名称。实时和 Live 模型（包括仍在 alpha 的流式接口）不会被使用。
 
 3. 点击「**保存识别配置**」，使用「**检查识别**」验证连通性（仅发送 500 ms 合成静音短片，不采集麦克风或系统音）。
 4. 识别通过后，按需在下方独立配置[文字翻译](#text-translation)（如 OpenAI 兼容接口 / Index-Translate / Ollama / DeepL / Apple 翻译），或选择「不翻译（仅原文）」。
@@ -394,7 +397,7 @@ Apple Speech 只在**Apple 芯片、macOS 26 或更新版本、系统识别引�
 
 ## Android 配置时注意
 
-Android 的八个内置云语音服务使用上文对应凭证，目前原生设置界面尚未露出 Apple Speech、三种自定义识别或内置自定义接口地址入口（共享 Rust 运行时与 JNI 已支持自定义端点与 OpenAI 兼容 HTTP 识别，Android 原生 UI 入口计划在后续版本补齐）。[阿里云表格](#alibaba-cloud)列出当前共享模型。
+Android 的内置云语音服务使用上文对应凭证。Android 也可以添加 **OpenRouter** 语音识别，或「**自定义识别（OpenAI 兼容 HTTP）**」并使用相同的快速填写预设，再单独选择文字翻译（其中已有 OpenRouter 文字预设）。Apple Speech、自定义 OpenAI 实时和 DashScope WebSocket 识别，以及内置云服务的可选自定义接口地址仍只在桌面端提供。[阿里云表格](#alibaba-cloud)列出当前共享模型。
 
 手机里的 `127.0.0.1` 指手机自己。连接电脑上的 ChatMock / DeepLX 时，通常使用电脑的 HTTPS 服务地址；Android 的本机 HTTP 需要主动允许。模拟器和 USB 开发连接方法见 [Android 指南（英文）](../android/README.md#independent-text-translation)。
 
@@ -435,7 +438,7 @@ Android 的八个内置云语音服务使用上文对应凭证，目前原生设
 | xAI ASR | 识别：`grok-voice-transcribe-2.0`；文字翻译另选 | 选择 ASR（支持可选识别模型覆盖）后配置文字服务，分别保存两阶段的 Key |
 | xAI Grok Voice | `grok-voice-latest`；识别和翻译来自同一 Voice 会话 | 已有 Voice 配置保留此模式（支持可选模型覆盖） |
 | Apple Speech | macOS `SpeechTranscriber` 与已下载语言包；文字翻译单独配置 | 选择本机语言包；无云端模型 ID |
-| 自定义识别（OpenAI 兼容 HTTP） | 识别：`POST /audio/transcriptions`（本地 RMS VAD 分段 + 用户填入的模型 ID）；文字翻译单独配置 | 支持 Groq / SiliconFlow / OpenAI / Faster-Whisper (Local) 预设或自定义地址；API Key 选填 |
+| 自定义识别（OpenAI 兼容 HTTP） | 识别：`POST /audio/transcriptions`（本地 RMS VAD 分段 + 用户填入的模型 ID）；文字翻译单独配置 | 支持 Groq / SiliconFlow / OpenAI / OpenRouter / Faster-Whisper (Local) 预设或自定义地址。OpenRouter 发送 base64 JSON，其他地址仍为 multipart。多数服务的 API Key 选填 |
 | 自定义 DashScope / OpenAI Realtime 识别 | 识别使用用户填入的模型 ID；文字翻译单独配置 | 端点、模型由用户填写；远程需识别 Key，本机回环可选 |
 
 阿里云「ASR + MT」的内置文字翻译默认使用 `qwen-mt-lite`，不会因识别语言不同自动切换到 `qwen-mt-flash` 或 `qwen-mt-plus`。该模式的识别经 WebSocket 持续送入音频，远程独立文字翻译通过 HTTP 发送识别文字，Apple 翻译则在本地执行；更换文字翻译不会更换识别模型。

@@ -40,6 +40,12 @@ internal fun providerHelp(provider: ServiceProvider): ProviderHelp = when (provi
     ServiceProvider.XAI -> ProviderHelp(R.string.guide_help_xai,
         "https://docs.x.ai/developers/quickstart",
         "https://docs.x.ai/developers/pricing")
+    ServiceProvider.OPENROUTER -> ProviderHelp(R.string.speech_openrouter_help,
+        "https://openrouter.ai/docs/guides/overview/multimodal/stt",
+        "https://openrouter.ai/models?output_modalities=transcription")
+    ServiceProvider.CUSTOM_HTTP -> ProviderHelp(R.string.speech_custom_http_help,
+        "https://platform.openai.com/docs/guides/speech-to-text",
+        "https://platform.openai.com/docs/pricing")
 }
 
 internal fun providerTitle(context: android.content.Context, provider: ServiceProvider): String {
@@ -65,6 +71,8 @@ internal fun speechProviderName(context: android.content.Context, provider: Serv
     ServiceProvider.TENCENT -> R.string.guide_name_tencent
     ServiceProvider.BAIDU -> R.string.guide_name_baidu
     ServiceProvider.XAI -> R.string.guide_name_xai
+    ServiceProvider.OPENROUTER -> R.string.speech_openrouter_name
+    ServiceProvider.CUSTOM_HTTP -> R.string.speech_custom_http_name
 })
 
 internal fun providerDescription(context: android.content.Context, provider: ServiceProvider): String = context.getString(when (provider) {
@@ -76,4 +84,6 @@ internal fun providerDescription(context: android.content.Context, provider: Ser
     ServiceProvider.TENCENT -> R.string.guide_detail_tencent
     ServiceProvider.BAIDU -> R.string.guide_detail_baidu
     ServiceProvider.XAI -> R.string.guide_detail_xai
+    ServiceProvider.OPENROUTER -> R.string.speech_openrouter_detail
+    ServiceProvider.CUSTOM_HTTP -> R.string.speech_custom_http_detail
 })

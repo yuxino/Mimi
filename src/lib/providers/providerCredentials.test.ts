@@ -3,6 +3,7 @@ import {
   buildProviderCredentials,
   buildProviderProbeCredentials,
   buildCustomSpeechCredentials,
+  CUSTOM_HTTP_ASR_PRESETS,
   customSpeechEndpointIsValid,
   buildTextTranslationCredentials,
   deepLXEndpointIsValid,
@@ -238,6 +239,19 @@ it("requires Azure translation deployment only for simultaneous mode and preserv
   expect(buildProviderCredentials("azureOpenAIRealtime", draft, "simultaneous")).toBeNull();
   expect(buildProviderCredentials("azureOpenAIRealtime", draft, "asrMt")).toMatchObject({ kind: "azureOpenAI", deployment: "", transcriptionDeployment: "transcribe" });
   expect(buildProviderCredentials("azureOpenAIRealtime", { ...draft, deployment: "saved-translate" }, "asrMt")).toMatchObject({ deployment: "saved-translate" });
+});
+
+it("offers OpenRouter speech as an HTTP preset with a provider/model slug", () => {
+  const preset = CUSTOM_HTTP_ASR_PRESETS.find((item) => item.id === "openrouter");
+  expect(preset).toMatchObject({
+    endpoint: "https://openrouter.ai/api/v1",
+    model: "openai/whisper-1",
+  });
+  expect(openAICompatibleModelIsValid("openai/whisper-1")).toBe(true);
+  const profile = { id: "http", name: "HTTP", provider: "customOpenAIHttpASR", credentialState: "missing", speechCredentialState: "missing" } as const;
+  expect(buildCustomSpeechCredentials(profile, { endpoint: preset!.endpoint, model: preset!.model, apiKey: "synthetic-key" })).toEqual({
+    kind: "customSpeech", endpoint: "https://openrouter.ai/api/v1", model: "openai/whisper-1", apiKey: "synthetic-key",
+  });
 });
 
 it.each(["openAIRealtime", "googleGeminiLive", "azureOpenAIRealtime"] as const)("keeps %s speech keys out of independent text saves", provider => {

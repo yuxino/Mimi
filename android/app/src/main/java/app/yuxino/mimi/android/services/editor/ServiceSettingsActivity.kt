@@ -18,6 +18,7 @@ import app.yuxino.mimi.android.services.presentation.serviceProviderIcon
 import app.yuxino.mimi.android.services.setup.ServiceSetups
 import app.yuxino.mimi.android.services.setup.TextTranslationSetupPage
 import app.yuxino.mimi.android.services.setup.openServiceSetup
+import app.yuxino.mimi.android.services.setup.openTextTranslationSetup
 import app.yuxino.mimi.android.services.setup.providerHelp
 import app.yuxino.mimi.android.services.setup.speechProviderName
 import app.yuxino.mimi.android.services.translation.TextTranslationSettings
@@ -54,6 +55,7 @@ class ServiceSettingsActivity : AppCompatActivity() {
     private lateinit var status: android.widget.TextView
     private var sessionBlocked = false
     private var setupKey: MaterialButton? = null
+    private var httpPreset: android.widget.Spinner? = null
     private val sessionListener: () -> Unit = { runOnUiThread { refreshSessionUi() } }
     private fun dp(value:Int)=ServiceSettingsUi.dp(this,value)
 
@@ -149,11 +151,14 @@ class ServiceSettingsActivity : AppCompatActivity() {
             content.addView(alibabaMode, LinearLayout.LayoutParams(-1, dp(56)).apply { bottomMargin = dp(16) })
             workspaceInput = field(content, "alibaba-workspace", getString(R.string.profiles_alibaba_workspace), false).also { it.second.setText(editorDraft?.workspace ?: saved.alibabaWorkspaceId) }
         }
+        val fieldInsertAt = content.childCount
         provider.fields.forEach { field ->
-            val title = when (field.id) {
-                "endpoint" -> getString(R.string.guide_field_endpoint)
-                "deployment" -> getString(R.string.guide_field_deployment)
-                "transcriptionDeployment" -> getString(R.string.guide_field_transcription)
+            val title = when {
+                provider.isHttpAsr && field.id == "endpoint" -> getString(R.string.speech_http_endpoint)
+                provider.isHttpAsr && field.id == "model" -> getString(R.string.speech_recognition_model_label)
+                field.id == "endpoint" -> getString(R.string.guide_field_endpoint)
+                field.id == "deployment" -> getString(R.string.guide_field_deployment)
+                field.id == "transcriptionDeployment" -> getString(R.string.guide_field_transcription)
                 else -> field.label
             }
             val pair=field(content,field.id,title,field.secret)
@@ -164,26 +169,36 @@ class ServiceSettingsActivity : AppCompatActivity() {
                 }
             } else pair.second.setText(saved.value(field.id))
             editorDraft?.speechValues?.get(field.id)?.let { pair.second.setText(it) }
+            if (provider == ServiceProvider.OPENROUTER && field.id == "model" && pair.second.text.isNullOrBlank()) {
+                pair.second.setText(OPENROUTER_SPEECH_MODEL)
+            }
+            if (provider == ServiceProvider.CUSTOM_HTTP && field.id == "endpoint") pair.first.placeholderText = "https://api.openai.com/v1"
+            if (provider.isHttpAsr && field.id == "model") pair.first.placeholderText = if (provider == ServiceProvider.OPENROUTER) OPENROUTER_SPEECH_MODEL else "whisper-large-v3-turbo"
             inputs[field.id]=pair
             val keyField = when (provider) {
                 ServiceProvider.TENCENT -> "secretKey"
                 ServiceProvider.BAIDU -> "appKey"
                 else -> "apiKey"
             }
-            if (field.id == keyField) {
-                val setup = ServiceSetups.entries.firstOrNull { it.id == provider.wireProvider }
-                if (setup != null) {
+            if (field.id == keyField && provider != ServiceProvider.CUSTOM_HTTP) {
+                val setup = if (provider == ServiceProvider.OPENROUTER) null else ServiceSetups.entries.firstOrNull { it.id == provider.wireProvider }
+                if (provider == ServiceProvider.OPENROUTER || setup != null) {
                     setupKey = MaterialButton(this, null, com.google.android.material.R.attr.borderlessButtonStyle).apply {
                         tag = "speech-setup-key"; setText(R.string.translation_setup_get_key)
                         textSize = 16f; isAllCaps = false; isSingleLine = false; minimumHeight = dp(48)
                         setTextColor(ContextCompat.getColor(context, R.color.mimi_text))
-                        contentDescription = "${setup.label}: ${getString(R.string.translation_setup_get_key)}"
-                        setOnClickListener { if (isEnabled) openServiceSetup(this@ServiceSettingsActivity, setup.id, TextTranslationSetupPage.API_KEY) }
+                        contentDescription = "${if (provider == ServiceProvider.OPENROUTER) getString(R.string.speech_openrouter_name) else setup!!.label}: ${getString(R.string.translation_setup_get_key)}"
+                        setOnClickListener {
+                            if (!isEnabled) return@setOnClickListener
+                            if (provider == ServiceProvider.OPENROUTER) openTextTranslationSetup(this@ServiceSettingsActivity, "openrouter", TextTranslationSetupPage.API_KEY)
+                            else openServiceSetup(this@ServiceSettingsActivity, setup!!.id, TextTranslationSetupPage.API_KEY)
+                        }
                     }
                     content.addView(setupKey, LinearLayout.LayoutParams(-2, -2).apply { gravity = Gravity.END; bottomMargin = dp(8) })
                 }
             }
         }
+        if (provider == ServiceProvider.CUSTOM_HTTP) addHttpPreset(content, fieldInsertAt, editorDraft?.speechValues?.get("endpoint") ?: saved.value("endpoint"))
         if (provider == ServiceProvider.XAI || provider.supportsSpeechTranslationMode) {
             speechSettings = SpeechModeSettings(this, saved, editorDraft, ::speechProbeConfiguration, ::updateSpeechMode)
             content.addView(speechSettings!!.view, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
@@ -245,7 +260,7 @@ class ServiceSettingsActivity : AppCompatActivity() {
                 sourceTranscriptionInput = sourceField
             }
         }
-        if ((provider in listOf(ServiceProvider.DASHSCOPE, ServiceProvider.XAI) || provider.supportsSpeechTranslationMode) && !storageUnavailable) {
+        if ((provider in listOf(ServiceProvider.DASHSCOPE, ServiceProvider.XAI) || provider.supportsSpeechTranslationMode || provider.isHttpAsr) && !storageUnavailable) {
             translationSettings = runCatching { TextTranslationSettings(this, profileId, editorDraft?.translation, provider) }.getOrElse {
                 storageUnavailable = true; status.setText(R.string.guide_storage_unavailable); status.visibility = View.VISIBLE; null
             }
@@ -265,6 +280,62 @@ class ServiceSettingsActivity : AppCompatActivity() {
         root.addView(footer); setContentView(root); applySystemBarInsets()
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
     }
+    private fun addHttpPreset(content: LinearLayout, index: Int, savedEndpoint: String) {
+        val block = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; tag = "http-asr-preset" }
+        block.addView(ServiceSettingsUi.label(this, getString(R.string.translation_preset), 16f),
+            LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
+        val labels = listOf(getString(R.string.translation_preset_custom)) + HTTP_ASR_PRESETS.map { it.label }
+        val spinner = android.widget.Spinner(this).apply {
+            tag = "http-asr-preset-spinner"; background = null; minimumHeight = dp(56)
+            adapter = android.widget.ArrayAdapter(this@ServiceSettingsActivity, R.layout.mimi_spinner_item, labels).apply {
+                setDropDownViewResource(R.layout.mimi_spinner_dropdown)
+            }
+            contentDescription = getString(R.string.translation_preset)
+        }
+        val key = presetLinkButton("http-asr-preset-key", R.string.translation_setup_get_key) { preset ->
+            if (preset.apiKeyUrl.isNotBlank()) openHelp(preset.apiKeyUrl)
+        }
+        val guide = presetLinkButton("http-asr-preset-guide", R.string.translation_setup_guide) { preset ->
+            if (preset.guideUrl.isNotBlank()) openHelp(preset.guideUrl)
+        }
+        fun selectedPreset() = HTTP_ASR_PRESETS.getOrNull(spinner.selectedItemPosition - 1)
+        fun syncLinks() {
+            val preset = selectedPreset()
+            key.visibility = if (preset?.apiKeyUrl?.isNotBlank() == true) View.VISIBLE else View.GONE
+            guide.visibility = if (preset?.guideUrl?.isNotBlank() == true) View.VISIBLE else View.GONE
+        }
+        var ready = false
+        spinner.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
+                syncLinks()
+                if (!ready || position == 0) return
+                val preset = HTTP_ASR_PRESETS.getOrNull(position - 1) ?: return
+                inputs["endpoint"]?.let { (layout, edit) -> edit.setText(preset.endpoint); layout.error = null }
+                inputs["model"]?.let { (layout, edit) -> edit.setText(preset.model); layout.error = null }
+            }
+            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
+        }
+        val matched = httpAsrPresetForEndpoint(savedEndpoint)
+        spinner.setSelection(if (matched == null) 0 else HTTP_ASR_PRESETS.indexOf(matched) + 1)
+        ready = true
+        syncLinks()
+        httpPreset = spinner
+        block.addView(spinner, LinearLayout.LayoutParams(-1, dp(56)).apply { bottomMargin = dp(4) })
+        block.addView(LinearLayout(this).apply {
+            gravity = Gravity.END; addView(key); addView(guide)
+        }, LinearLayout.LayoutParams(-1, -2))
+        content.addView(block, index, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
+    }
+    private fun presetLinkButton(tag: String, label: Int, click: (HttpAsrPreset) -> Unit) =
+        MaterialButton(this, null, com.google.android.material.R.attr.borderlessButtonStyle).apply {
+            this.tag = tag; setText(label); textSize = 16f; isAllCaps = false; isSingleLine = false; minimumHeight = dp(48)
+            setTextColor(ContextCompat.getColor(context, R.color.mimi_text))
+            setOnClickListener {
+                if (!isEnabled) return@setOnClickListener
+                val preset = HTTP_ASR_PRESETS.getOrNull((httpPreset?.selectedItemPosition ?: 0) - 1) ?: return@setOnClickListener
+                click(preset)
+            }
+        }
     private fun field(container:LinearLayout, tag:String, title:String, secret:Boolean):Pair<TextInputLayout,TextInputEditText> {
         val box=TextInputLayout(this).apply {
             hint=title; if(secret) endIconMode=TextInputLayout.END_ICON_PASSWORD_TOGGLE
@@ -322,6 +393,10 @@ class ServiceSettingsActivity : AppCompatActivity() {
         speechModelInput?.second?.isEnabled = !running && !storageUnavailable
         sourceTranscriptionInput?.second?.isEnabled = !running && !storageUnavailable
         inputs.values.forEach { (_, edit) -> edit.isEnabled = !running && !storageUnavailable }
+        httpPreset?.isEnabled = !running && !storageUnavailable
+        val presetEditing = !running && !storageUnavailable
+        window.decorView.findViewWithTag<View>("http-asr-preset-key")?.isEnabled = presetEditing
+        window.decorView.findViewWithTag<View>("http-asr-preset-guide")?.isEnabled = presetEditing
         setupKey?.isEnabled = !running && !storageUnavailable
         translationSettings?.setEditingEnabled(!running && !storageUnavailable)
         speechSettings?.setEditingEnabled(!running && !storageUnavailable)
@@ -395,6 +470,10 @@ class ServiceSettingsActivity : AppCompatActivity() {
             layout.error = if (required && value.isBlank()) getString(R.string.service_required) else null
             if (required && value.isBlank()) valid = false
             field.id to value
+        }
+        if (provider == ServiceProvider.OPENROUTER && values["apiKey"].isNullOrBlank() && saved.value("apiKey").isBlank()) {
+            inputs.getValue("apiKey").first.error = getString(R.string.service_required)
+            valid = false
         }
         if (!valid) return null
         return try {

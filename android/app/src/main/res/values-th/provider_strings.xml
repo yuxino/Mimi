@@ -49,6 +49,7 @@
     <string name="provider_group_cloud">บริการคลาวด์</string>
     <string name="provider_group_more_cloud">บริการคลาวด์เพิ่มเติม</string>
     <string name="provider_group_more_cloud_help">บริการเหล่านี้เชื่อมต่อกับปลายทางในภูมิภาคจีนแผ่นดินใหญ่ โดยทั่วไปต้องใช้บัญชีจีนแผ่นดินใหญ่และยืนยันตัวตน</string>
+    <string name="provider_group_custom">การรู้จำเสียงแบบกำหนดเอง</string>
     <string name="translation_setup_lmstudio_help">ดาวน์โหลดและโหลดโมเดลใน LM Studio เริ่มเซิร์ฟเวอร์ในหน้า Developer แล้วคัดลอกตัวระบุโมเดลมาที่นี่ ค่าเริ่มต้นไม่ต้องใช้ API key หากเปิดการยืนยันตัวตนของเซิร์ฟเวอร์ ให้กรอกโทเค็นของเซิร์ฟเวอร์นั้น</string>
     <string name="speech_translation_model_label">โมเดลแปลเสียงพูด</string>
     <string name="speech_recognition_model_label">โมเดลรู้จำเสียงพูด</string>
@@ -60,4 +61,11 @@
     <string name="speech_endpoint_override_label">ปลายทาง API แบบกำหนดเอง (ไม่บังคับ)</string>
     <string name="speech_endpoint_override_help">เว้นว่างไว้เพื่อเชื่อมต่อปลายทางทางการ กรอก URL พื้นฐานหากต้องการเชื่อมต่อผ่านพร็อกซีย้อนกลับหรือเกตเวย์ที่รองรับ (ระยะไกลต้องใช้ HTTPS/WSS ส่วน localhost รองรับ HTTP/WS) ระบบจะส่ง API Key ที่บันทึกไว้ไปยังที่อยู่นี้ โปรดใช้เฉพาะบริการที่เชื่อถือได้</string>
     <string name="speech_endpoint_override_invalid">กรอก URL แบบ HTTPS/WSS ที่ถูกต้อง (localhost รองรับ HTTP/WS) โดยไม่มีข้อมูลรับรอง พารามิเตอร์คิวรี หรือแฟรกเมนต์</string>
+    <string name="speech_openrouter_name">OpenRouter</string>
+    <string name="speech_openrouter_detail">ถอดเสียงด้วยโมเดล speech-to-text ของ OpenRouter แล้วแปลด้วยบริการข้อความที่คุณเลือก\nไม่ใช้โมเดลเรียลไทม์หรือไลฟ์</string>
+    <string name="speech_openrouter_help">สร้าง API key ในหน้าตั้งค่าคีย์ของ OpenRouter แล้ววางที่นี่ คัดลอกชื่อผู้ให้บริการ/โมเดลแบบเต็มจากหน้าโมเดล เช่น openai/whisper-1 Mimi จะส่งคลิป WAV สั้น ๆ เป็น JSON base64 ไปที่ /audio/transcriptions อย่ากรอกโมเดลแชทหรือโมเดลเรียลไทม์</string>
+    <string name="speech_custom_http_name">การรู้จำเสียงที่กำหนดเอง (HTTP ที่รองรับ OpenAI)</string>
+    <string name="speech_custom_http_detail">รู้จำเสียงผ่านปลายทางถอดเสียง HTTP ที่รองรับ OpenAI รวมถึง Groq, SiliconFlow, OpenRouter และเซิร์ฟเวอร์ Faster-Whisper ในเครื่อง\nหากต้องการคำแปล ให้เลือกบริการข้อความแยกต่างหาก</string>
+    <string name="speech_custom_http_help">กรอก URL พื้นฐาน เช่น https://api.groq.com/openai/v1 หรือที่อยู่ /audio/transcriptions แบบเต็ม พร้อมโมเดลรู้จำเสียง ระยะไกลต้องใช้ HTTPS ส่วน localhost ใช้ HTTP ได้ API key เป็นทางเลือกสำหรับบริการส่วนใหญ่ ที่อยู่ OpenRouter จะส่ง JSON base64 แทน multipart การกรอกด่วนสามารถเติม OpenRouter, Groq, SiliconFlow, OpenAI หรือเซิร์ฟเวอร์ในเครื่อง</string>
+    <string name="speech_http_endpoint">ที่อยู่ API ถอดเสียง</string>
 </resources>

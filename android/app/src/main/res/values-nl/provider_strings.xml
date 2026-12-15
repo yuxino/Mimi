@@ -49,6 +49,7 @@
     <string name="provider_group_cloud">Clouddiensten</string>
     <string name="provider_group_more_cloud">Meer clouddiensten</string>
     <string name="provider_group_more_cloud_help">Deze diensten maken verbinding met regionale eindpunten op het Chinese vasteland en vereisen meestal een lokaal account met identiteitsverificatie.</string>
+    <string name="provider_group_custom">Aangepaste herkenning</string>
     <string name="translation_setup_lmstudio_help">Download en laad een model in LM Studio, start de server op de Developer-pagina en kopieer de model-ID hierheen. Standaard is geen API-sleutel nodig. Als serverauthenticatie is ingeschakeld, vul dan het token van die server in.</string>
     <string name="speech_translation_model_label">Spraakvertaalmodel</string>
     <string name="speech_recognition_model_label">Spraakherkenningsmodel</string>
@@ -60,4 +61,11 @@
     <string name="speech_endpoint_override_label">Aangepast API-eindpunt (optioneel)</string>
     <string name="speech_endpoint_override_help">Laat leeg om het officiële eindpunt te gebruiken. Voer een basis-URL in voor een eigen reverse proxy of compatibele gateway (extern is HTTPS/WSS vereist; lokaal is HTTP/WS toegestaan). Je opgeslagen API-sleutel wordt naar dit adres verzonden; gebruik alleen vertrouwde diensten.</string>
     <string name="speech_endpoint_override_invalid">Voer een geldige HTTPS/WSS-URL in (HTTP/WS toegestaan op localhost), zonder inloggegevens, queryparameters of fragmenten.</string>
+    <string name="speech_openrouter_name">OpenRouter</string>
+    <string name="speech_openrouter_detail">Zet spraak om met een OpenRouter-spraak-naar-tekstmodel en vertaalt daarna met een tekstdienst naar keuze.\nRealtime- en live-modellen worden niet gebruikt.</string>
+    <string name="speech_openrouter_help">Maak een API-sleutel aan in de sleutelinstellingen van OpenRouter en plak deze hier. Kopieer van de modelpagina de volledige provider/model-naam, bijvoorbeeld openai/whisper-1. Mimi stuurt korte WAV-fragmenten als base64-JSON naar /audio/transcriptions. Voer geen chat- of realtime-model in.</string>
+    <string name="speech_custom_http_name">Aangepaste herkenning (OpenAI-compatibel HTTP)</string>
+    <string name="speech_custom_http_detail">Herkent spraak via een OpenAI-compatibel HTTP-transcriptie-eindpunt, waaronder Groq, SiliconFlow, OpenRouter en een lokale Faster-Whisper-server.\nKies een aparte tekstdienst als je vertaling nodig hebt.</string>
+    <string name="speech_custom_http_help">Voer een basis-URL in zoals https://api.groq.com/openai/v1, of het volledige /audio/transcriptions-adres, plus het herkenningsmodel. Extern is HTTPS vereist; lokaal is HTTP toegestaan. Een API-sleutel is optioneel voor de meeste diensten. OpenRouter-adressen sturen base64-JSON in plaats van multipart. Snel invullen kan OpenRouter, Groq, SiliconFlow, OpenAI of een lokale server invullen.</string>
+    <string name="speech_http_endpoint">Transcriptieadres</string>
 </resources>

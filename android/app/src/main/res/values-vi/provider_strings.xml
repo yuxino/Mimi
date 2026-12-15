@@ -49,6 +49,7 @@
     <string name="provider_group_cloud">Dịch vụ đám mây</string>
     <string name="provider_group_more_cloud">Thêm dịch vụ đám mây</string>
     <string name="provider_group_more_cloud_help">Các dịch vụ này kết nối đến điểm cuối khu vực Trung Quốc đại lục và thường yêu cầu tài khoản Trung Quốc đại lục đã xác minh danh tính thật.</string>
+    <string name="provider_group_custom">Nhận dạng tùy chỉnh</string>
     <string name="translation_setup_lmstudio_help">Tải xuống và nạp mô hình trong LM Studio, khởi động máy chủ trên trang Developer rồi sao chép mã định danh mô hình vào đây. Mặc định không cần khóa API. Nếu bật xác thực máy chủ, hãy nhập token của máy chủ đó.</string>
     <string name="speech_translation_model_label">Mô hình dịch giọng nói</string>
     <string name="speech_recognition_model_label">Mô hình nhận diện giọng nói</string>
@@ -60,4 +61,11 @@
     <string name="speech_endpoint_override_label">Điểm cuối API tùy chỉnh (tùy chọn)</string>
     <string name="speech_endpoint_override_help">Để trống để kết nối điểm cuối chính thức. Nhập URL cơ sở nếu muốn đi qua reverse proxy hoặc cổng tương thích của riêng bạn (từ xa bắt buộc HTTPS/WSS; localhost hỗ trợ HTTP/WS). Khóa API đã lưu sẽ được gửi đến địa chỉ này, chỉ dùng dịch vụ bạn tin cậy.</string>
     <string name="speech_endpoint_override_invalid">Nhập URL HTTPS/WSS hợp lệ (localhost hỗ trợ HTTP/WS), không chứa thông tin đăng nhập, tham số truy vấn hoặc đoạn neo.</string>
+    <string name="speech_openrouter_name">OpenRouter</string>
+    <string name="speech_openrouter_detail">Nhận dạng giọng nói bằng mô hình speech-to-text của OpenRouter, rồi dịch bằng dịch vụ văn bản bạn chọn.\nKhông dùng mô hình realtime hoặc live.</string>
+    <string name="speech_openrouter_help">Tạo khóa API trong trang cài đặt khóa của OpenRouter rồi dán vào đây. Sao chép tên đầy đủ provider/model từ trang mô hình, ví dụ openai/whisper-1. Mimi gửi các đoạn WAV ngắn dạng JSON base64 tới /audio/transcriptions. Đừng nhập mô hình chat hoặc realtime.</string>
+    <string name="speech_custom_http_name">Nhận dạng tùy chỉnh (HTTP tương thích OpenAI)</string>
+    <string name="speech_custom_http_detail">Nhận dạng giọng nói qua điểm cuối HTTP phiên âm tương thích OpenAI, gồm Groq, SiliconFlow, OpenRouter và máy chủ Faster-Whisper cục bộ.\nNếu cần dịch, hãy chọn dịch vụ văn bản riêng.</string>
+    <string name="speech_custom_http_help">Nhập URL cơ sở như https://api.groq.com/openai/v1, hoặc địa chỉ đầy đủ /audio/transcriptions, cùng mô hình nhận dạng. Từ xa bắt buộc HTTPS; localhost cho phép HTTP. Khóa API là tùy chọn với hầu hết dịch vụ. Địa chỉ OpenRouter gửi JSON base64 thay vì multipart. Điền nhanh có thể điền OpenRouter, Groq, SiliconFlow, OpenAI hoặc máy chủ cục bộ.</string>
+    <string name="speech_http_endpoint">Địa chỉ nhận dạng</string>
 </resources>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ComponentProps, type FormEvent } from "react";
 import { ProviderIcon } from "../../../../components/providers/ProviderIcon";
+import { TextTranslationPresetIcon } from "../../../../components/providers/TextTranslationPresetIcon";
 import { Icon } from "../../../../components/Icon";
 import { I18N, providerDisplayName } from "../../../../lib/i18n";
 import { credentialUnavailableHelp } from "../../../../lib/providers/connectionDiagnostics";
@@ -139,7 +140,9 @@ export function CustomSpeechCredentialEditor(props: ComponentProps<typeof Speech
                 ...CUSTOM_HTTP_ASR_PRESETS.map((item) => ({
                   value: item.id,
                   label: item.label,
-                  icon: <ProviderIcon provider="customOpenAIHttpASR" size={32} />,
+                  icon: item.id === "openrouter" || item.id === "siliconflow" || item.id === "openai"
+                    ? <TextTranslationPresetIcon presetId={item.id} />
+                    : <ProviderIcon provider="customOpenAIHttpASR" size={32} />,
                 })),
               ]}
               onChange={(presetId) => {
@@ -163,7 +166,7 @@ export function CustomSpeechCredentialEditor(props: ComponentProps<typeof Speech
           </label>
           <label className="settings-field" htmlFor={`${speechId}-model`}>
             <span className="service-stage__field-label">{I18N.settings.customSpeechModel}<SettingsHelp text={I18N.settings.customSpeechModelHelp} label={I18N.settings.helpLabel} /></span>
-            <ConfigInput copyable expandable ref={modelRef} id={`${speechId}-model`} type="text" autoComplete="off" spellCheck={false} disabled={disabled} required value={model} placeholder={openAIHttp ? "whisper-large-v3-turbo" : openAI ? "gpt-4o-mini-transcribe" : "qwen-audio-3.0-asr-flash-streaming"} aria-describedby={invalid === "model" ? `${speechId}-model-error ${helpId}` : helpId} aria-invalid={invalid === "model" || undefined} onValueChange={model => { setChangedFields(current => ({ ...current, model: true })); setDraft(current => ({ ...current, model })); if (invalid === "model" && openAICompatibleModelIsValid(model)) setInvalid(null); }} />
+            <ConfigInput copyable expandable ref={modelRef} id={`${speechId}-model`} type="text" autoComplete="off" spellCheck={false} disabled={disabled} required value={model} placeholder={openAIHttp ? (matchedHttpPreset?.id === "openrouter" && !customPresetSelected ? "openai/whisper-1" : "whisper-large-v3-turbo") : openAI ? "gpt-4o-mini-transcribe" : "qwen-audio-3.0-asr-flash-streaming"} aria-describedby={invalid === "model" ? `${speechId}-model-error ${helpId}` : helpId} aria-invalid={invalid === "model" || undefined} onValueChange={model => { setChangedFields(current => ({ ...current, model: true })); setDraft(current => ({ ...current, model })); if (invalid === "model" && openAICompatibleModelIsValid(model)) setInvalid(null); }} />
             {invalid === "model" && <span id={`${speechId}-model-error`} role="alert" className="credential-unavailable">{I18N.settings.customSpeechModelInvalid}</span>}
           </label>
           <div className="settings-field">

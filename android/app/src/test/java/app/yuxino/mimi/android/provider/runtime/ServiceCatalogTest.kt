@@ -15,7 +15,9 @@ class ServiceCatalogTest {
     private fun config(provider:ServiceProvider, vararg pairs:Pair<String,String>) = ServiceConfiguration(provider,mapOf("apiKey" to "test-key") + pairs)
 
     @Test fun catalogHasAllDesktopServicesAndPreservesExistingIds() {
-        assertEquals(8,ServiceProvider.entries.size)
+        assertEquals(10,ServiceProvider.entries.size)
+        assertEquals("customOpenAIHttpASR", ServiceProvider.OPENROUTER.wireProvider)
+        assertEquals(ServiceProvider.CUSTOM_HTTP, ServiceProvider.fromId("customOpenAIHttpASR"))
         assertEquals(ServiceProvider.DASHSCOPE,ServiceProvider.fromId("dashscope"))
         assertEquals(ServiceProvider.OPENAI,ServiceProvider.fromId("openai"))
         assertFalse(ServiceProvider.TENCENT.configured(mapOf("apiKey" to "irrelevant")))
@@ -45,7 +47,7 @@ class ServiceCatalogTest {
             assertEquals("ja" to "zh_tw", ServiceProvider.DASHSCOPE.normalize("ja", "zh_tw", route))
             // The runtime shares PC's Audio3 source catalog and same-language behavior.
             assertEquals("fr" to "fr", ServiceProvider.DASHSCOPE.normalize("fr", "fr", route))
-            for (provider in ServiceProvider.entries.filter { it != ServiceProvider.DASHSCOPE }) {
+            for (provider in ServiceProvider.entries.filter { it != ServiceProvider.DASHSCOPE && !it.isHttpAsr }) {
                 assertEquals(provider.targets, provider.targetsForTranslation(route))
             }
         }
@@ -71,7 +73,8 @@ class ServiceCatalogTest {
     }
 
     @Test fun providerGroupsAndPresetsUseOneInternationalFirstOrderWithoutDroppingAnyService() {
-        assertEquals(listOf("cloud", "moreCloud"), SERVICE_PROVIDER_GROUPS.map { it.id })
+        assertEquals(listOf("cloud", "moreCloud", "custom"), SERVICE_PROVIDER_GROUPS.map { it.id })
+        assertEquals(listOf(ServiceProvider.OPENROUTER, ServiceProvider.CUSTOM_HTTP), SERVICE_PROVIDER_GROUPS.last().providers)
         assertEquals(ServiceProvider.OPENAI, DEFAULT_SERVICE_PROVIDER)
         assertEquals(ServiceProvider.entries.toSet(), ORDERED_SERVICE_PROVIDERS.toSet())
         assertEquals(ServiceProvider.entries.size, ORDERED_SERVICE_PROVIDERS.size)

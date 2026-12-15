@@ -187,6 +187,12 @@ export const CUSTOM_HTTP_ASR_PRESETS: readonly CustomHttpAsrPreset[] = [
     model: "gpt-4o-mini-transcribe",
   },
   {
+    id: "openrouter",
+    label: "OpenRouter",
+    endpoint: "https://openrouter.ai/api/v1",
+    model: "openai/whisper-1",
+  },
+  {
     id: "fasterWhisperLocal",
     label: "Faster-Whisper (Local)",
     endpoint: "http://127.0.0.1:8000/v1",

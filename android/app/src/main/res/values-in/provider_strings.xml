@@ -49,6 +49,7 @@
     <string name="provider_group_cloud">Layanan cloud</string>
     <string name="provider_group_more_cloud">Layanan cloud lainnya</string>
     <string name="provider_group_more_cloud_help">Layanan ini terhubung ke endpoint regional Tiongkok daratan dan biasanya memerlukan akun Tiongkok daratan dengan verifikasi identitas asli.</string>
+    <string name="provider_group_custom">Pengenalan kustom</string>
     <string name="translation_setup_lmstudio_help">Unduh dan muat model di LM Studio, mulai server di halaman Developer, lalu salin pengenal modelnya di sini. Secara default tidak perlu kunci API. Jika autentikasi server diaktifkan, masukkan token server tersebut.</string>
     <string name="speech_translation_model_label">Model terjemahan suara</string>
     <string name="speech_recognition_model_label">Model pengenalan suara</string>
@@ -60,4 +61,11 @@
     <string name="speech_endpoint_override_label">Endpoint API Kustom (Opsional)</string>
     <string name="speech_endpoint_override_help">Kosongkan untuk terhubung ke endpoint resmi. Masukkan URL dasar untuk melalui reverse proxy atau gateway kompatibel milik Anda (HTTPS/WSS wajib untuk jarak jauh; HTTP/WS diizinkan di localhost). Kunci API yang disimpan akan dikirim ke alamat ini—gunakan hanya layanan tepercaya.</string>
     <string name="speech_endpoint_override_invalid">Masukkan URL HTTPS/WSS yang valid (HTTP/WS diizinkan di localhost), tanpa kredensial, parameter kueri, atau fragmen.</string>
+    <string name="speech_openrouter_name">OpenRouter</string>
+    <string name="speech_openrouter_detail">Mentranskripsi ucapan dengan model speech-to-text OpenRouter, lalu menerjemahkan dengan layanan teks pilihan Anda.\nModel realtime dan live tidak digunakan.</string>
+    <string name="speech_openrouter_help">Buat kunci API di pengaturan kunci OpenRouter lalu tempel di sini. Salin nama lengkap provider/model dari halaman model, misalnya openai/whisper-1. Mimi mengirim klip WAV pendek sebagai JSON base64 ke /audio/transcriptions. Jangan memasukkan model chat atau realtime.</string>
+    <string name="speech_custom_http_name">Pengenalan kustom (HTTP kompatibel OpenAI)</string>
+    <string name="speech_custom_http_detail">Mengenali ucapan melalui endpoint transkripsi HTTP yang kompatibel dengan OpenAI, termasuk Groq, SiliconFlow, OpenRouter, dan server Faster-Whisper lokal.\nPilih layanan teks terpisah jika Anda memerlukan terjemahan.</string>
+    <string name="speech_custom_http_help">Masukkan URL dasar seperti https://api.groq.com/openai/v1, atau alamat lengkap /audio/transcriptions, serta model pengenalan. HTTPS wajib untuk jarak jauh; HTTP diizinkan di localhost. Kunci API opsional untuk sebagian besar layanan. Alamat OpenRouter mengirim JSON base64, bukan multipart. Isi cepat dapat mengisi OpenRouter, Groq, SiliconFlow, OpenAI, atau server lokal.</string>
+    <string name="speech_http_endpoint">Alamat transkripsi</string>
 </resources>
