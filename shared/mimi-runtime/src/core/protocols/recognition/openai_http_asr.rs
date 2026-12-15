@@ -154,6 +154,13 @@ pub fn uses_openrouter_json_body(endpoint: &url::Url) -> bool {
     host == "openrouter.ai" || host.ends_with(".openrouter.ai")
 }
 
+/// OpenRouter documents `language` as an ISO-639-1 code. Longer catalog codes
+/// such as `yue` are omitted so the service can detect the language instead of
+/// rejecting the request.
+pub fn openrouter_language_hint(language: Option<&str>) -> Option<&str> {
+    language.filter(|code| code.len() == 2 && code.bytes().all(|byte| byte.is_ascii_lowercase()))
+}
+
 /// Build the JSON body OpenRouter accepts: `{ model, input_audio: { data, format }, language? }`.
 pub fn encode_openrouter_json_request(
     wav: &[u8],
@@ -167,7 +174,7 @@ pub fn encode_openrouter_json_request(
             "format": "wav",
         },
     });
-    if let Some(language) = language {
+    if let Some(language) = openrouter_language_hint(language) {
         body["language"] = Value::String(language.to_owned());
     }
     serde_json::to_vec(&body).map_err(|_| OpenAIHttpAsrProtocolError::Audio)
@@ -414,6 +421,10 @@ mod tests {
     #[test]
     fn openrouter_uses_json_base64_audio_and_other_hosts_stay_multipart() {
         let openrouter = endpoint("https://openrouter.ai/api/v1").unwrap();
+        assert_eq!(
+            openrouter.as_str(),
+            "https://openrouter.ai/api/v1/audio/transcriptions"
+        );
         assert!(uses_openrouter_json_body(&openrouter));
         assert!(uses_openrouter_json_body(
             &endpoint("https://OpenRouter.ai./api/v1/audio/transcriptions").unwrap()
@@ -443,6 +454,15 @@ mod tests {
             encode_openrouter_json_request(&wav, "elevenlabs/scribe-v2", None).unwrap();
         let omitted: Value = serde_json::from_slice(&without_language).unwrap();
         assert!(omitted.get("language").is_none());
+        let cantonese =
+            encode_openrouter_json_request(&wav, "openai/whisper-1", Some("yue")).unwrap();
+        let detected: Value = serde_json::from_slice(&cantonese).unwrap();
+        assert!(detected.get("language").is_none());
+        assert_eq!(detected["input_audio"]["format"], "wav");
+        assert!(detected["input_audio"]["data"]
+            .as_str()
+            .unwrap()
+            .starts_with("UklGR"));
     }
 
     #[test]

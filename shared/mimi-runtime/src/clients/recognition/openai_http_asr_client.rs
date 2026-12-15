@@ -727,9 +727,17 @@ mod tests {
         let (content_type, body) = openrouter.transcription_body(&wav, 3).unwrap();
         assert_eq!(content_type, "application/json");
         let value: serde_json::Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(
+            openrouter.network_endpoint().as_str(),
+            "https://openrouter.ai/api/v1/audio/transcriptions"
+        );
         assert_eq!(value["model"], "openai/whisper-1");
         assert_eq!(value["language"], "en");
         assert_eq!(value["input_audio"]["format"], "wav");
+        assert!(!value["input_audio"]["data"]
+            .as_str()
+            .unwrap()
+            .starts_with("data:"));
         assert!(value["input_audio"]["data"].as_str().unwrap().len() > 16);
 
         let groq = OpenAIHttpAsrClient::new(
@@ -744,6 +752,26 @@ mod tests {
         let text = String::from_utf8_lossy(&body);
         assert!(text.contains("name=\"model\"\r\n\r\nwhisper-large-v3-turbo\r\n"));
         assert!(!text.contains("name=\"language\""));
+
+        let cantonese = OpenAIHttpAsrClient::new(
+            "https://openrouter.ai/api/v1",
+            "openai/whisper-1",
+            "synthetic-key",
+            SourceLanguage::Cantonese,
+        )
+        .unwrap();
+        let (_, body) = cantonese.transcription_body(&wav, 5).unwrap();
+        let value: serde_json::Value = serde_json::from_slice(&body).unwrap();
+        assert!(value.get("language").is_none());
+        let groq_cantonese = OpenAIHttpAsrClient::new(
+            "https://api.groq.com/openai/v1",
+            "whisper-large-v3-turbo",
+            "synthetic-key",
+            SourceLanguage::Cantonese,
+        )
+        .unwrap();
+        let (_, body) = groq_cantonese.transcription_body(&wav, 6).unwrap();
+        assert!(String::from_utf8_lossy(&body).contains("name=\"language\"\r\n\r\nyue\r\n"));
     }
 
     fn direct_client(endpoint: &str, api_key: &str) -> OpenAIHttpAsrClient {
