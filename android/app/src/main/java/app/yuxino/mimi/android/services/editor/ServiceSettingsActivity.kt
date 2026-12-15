@@ -21,6 +21,7 @@ import app.yuxino.mimi.android.services.setup.openServiceSetup
 import app.yuxino.mimi.android.services.setup.openTextTranslationSetup
 import app.yuxino.mimi.android.services.setup.providerHelp
 import app.yuxino.mimi.android.services.setup.speechProviderName
+import app.yuxino.mimi.android.services.translation.HttpAsrPresetAdapter
 import app.yuxino.mimi.android.services.translation.TextTranslationSettings
 import app.yuxino.mimi.android.settings.SettingsStore
 import app.yuxino.mimi.android.ui.HelpUi
@@ -284,12 +285,9 @@ class ServiceSettingsActivity : AppCompatActivity() {
         val block = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; tag = "http-asr-preset" }
         block.addView(ServiceSettingsUi.label(this, getString(R.string.translation_preset), 16f),
             LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
-        val labels = listOf(getString(R.string.translation_preset_custom)) + HTTP_ASR_PRESETS.map { it.label }
         val spinner = android.widget.Spinner(this).apply {
             tag = "http-asr-preset-spinner"; background = null; minimumHeight = dp(56)
-            adapter = android.widget.ArrayAdapter(this@ServiceSettingsActivity, R.layout.mimi_spinner_item, labels).apply {
-                setDropDownViewResource(R.layout.mimi_spinner_dropdown)
-            }
+            adapter = HttpAsrPresetAdapter(this@ServiceSettingsActivity)
             contentDescription = getString(R.string.translation_preset)
         }
         val key = presetLinkButton("http-asr-preset-key", R.string.translation_setup_get_key) { preset ->
