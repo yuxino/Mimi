@@ -246,7 +246,7 @@ Apple Speech 只在**Apple 芯片、macOS 26 或更新版本、系统识别引�
 
 OpenRouter 的 `/audio/transcriptions` 使用 JSON 里的 base64 WAV（`input_audio`）。地址位于 `openrouter.ai` 时，Mimi 会发送这种 JSON；其他 HTTP 服务仍使用 multipart。请从语音转文字模型页复制完整的「提供商/模型」名称。实时和 Live 模型（包括仍在 alpha 的流式接口）不会被使用。
 
-3. 点击「**保存识别配置**」，使用「**检查识别**」验证连通性（仅发送 500 ms 合成静音短片，不采集麦克风或系统音）。
+3. 桌面端点击「**保存识别配置**」后，可使用「**检查识别**」验证连通性（仅发送 500 ms 合成静音短片，不采集麦克风或系统音）；Android 端直接保存配置即可（当前 Android HTTP 识别页暂不提供单独的「检查识别」按钮）。
 4. 识别通过后，按需在下方独立配置[文字翻译](#text-translation)（如 OpenAI 兼容接口 / Index-Translate / Ollama / DeepL / Apple 翻译），或选择「不翻译（仅原文）」。
 
 地址与安全规则：
@@ -399,7 +399,7 @@ OpenRouter 的 `/audio/transcriptions` 使用 JSON 里的 base64 WAV（`input_au
 
 Android 的内置云语音服务使用上文对应凭证。Android 也可以添加 **OpenRouter** 语音识别，或「**自定义识别（OpenAI 兼容 HTTP）**」并使用相同的快速填写预设，再单独选择文字翻译（其中已有 OpenRouter 文字预设）。Apple Speech、自定义 OpenAI 实时和 DashScope WebSocket 识别，以及内置云服务的可选自定义接口地址仍只在桌面端提供。[阿里云表格](#alibaba-cloud)列出当前共享模型。
 
-手机里的 `127.0.0.1` 指手机自己。连接电脑上的 ChatMock / DeepLX 时，通常使用电脑的 HTTPS 服务地址；Android 的本机 HTTP 需要主动允许。模拟器和 USB 开发连接方法见 [Android 指南（英文）](../android/README.md#independent-text-translation)。
+手机里的 `127.0.0.1` 指手机自己。连接电脑上的 ChatMock / DeepLX 时，通常使用电脑的 HTTPS 服务地址；Android 独立文字翻译的本机 HTTP 需要主动勾选允许，自定义 HTTP 语音识别则直接支持本机回环（`localhost`、`127.0.0.1`、`[::1]`）HTTP。模拟器和 USB 开发连接方法见 [Android 指南（英文）](../android/README.md#independent-text-translation)。
 
 <a id="troubleshooting"></a>
 

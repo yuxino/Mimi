@@ -24,10 +24,22 @@ class ServiceCatalogTest {
         assertFalse(ServiceProvider.AZURE.configured(mapOf("apiKey" to "only-a-key")))
     }
     @Test fun switchingFromAutoToExplicitProviderChoosesSupportedDifferentLanguages() {
-        for(p in ServiceProvider.entries) {
+        for(p in ServiceProvider.entries.filter { !it.isHttpAsr }) {
             val (source,target)=p.normalize("auto","zh")
             assertTrue(source in p.sources); assertTrue(target in p.targets); assertTrue(p.supportsPair(source, target))
             val pair=p.normalize("ko","ko"); assertTrue(pair.first in p.sources); assertTrue(pair.second in p.targets)
+        }
+        for (p in listOf(ServiceProvider.OPENROUTER, ServiceProvider.CUSTOM_HTTP)) {
+            assertEquals(listOf("original"), p.targets)
+            assertEquals("auto" to "zh", p.normalize("auto", "zh", TextTranslationProvider.NONE))
+            assertTrue(p.supportsPair("auto", "zh", TextTranslationProvider.NONE))
+            val targets = p.targetsForTranslation(TextTranslationProvider.OPENAI_COMPATIBLE)
+            assertTrue(p.id, "zh" in targets && "en" in targets && "original" in targets)
+            assertEquals("en" to "zh", p.normalize("en", "zh", TextTranslationProvider.OPENAI_COMPATIBLE))
+            assertTrue(p.supportsPair("en", "zh", TextTranslationProvider.OPENAI_COMPATIBLE))
+            val deepLTargets = p.targetsForTranslation(TextTranslationProvider.DEEPL)
+            assertTrue(p.id, "zh" in deepLTargets && "original" in deepLTargets)
+            assertEquals("en" to "zh", p.normalize("en", "zh", TextTranslationProvider.DEEPL))
         }
         assertEquals("auto" to "zh",ServiceProvider.OPENAI.normalize("en","zh"))
         assertTrue(ServiceProvider.VOLCANO.sources.contains("ko"))
@@ -49,6 +61,10 @@ class ServiceCatalogTest {
             assertEquals("fr" to "fr", ServiceProvider.DASHSCOPE.normalize("fr", "fr", route))
             for (provider in ServiceProvider.entries.filter { it != ServiceProvider.DASHSCOPE && !it.isHttpAsr }) {
                 assertEquals(provider.targets, provider.targetsForTranslation(route))
+            }
+            for (provider in listOf(ServiceProvider.OPENROUTER, ServiceProvider.CUSTOM_HTTP)) {
+                assertEquals(expectedTargets, provider.targetsForTranslation(route).toSet())
+                assertEquals("ja" to "zh_tw", provider.normalize("ja", "zh_tw", route))
             }
         }
         assertTrue(ServiceProvider.DASHSCOPE.targetsForTranslation(TextTranslationProvider.BUILTIN).contains("original"))

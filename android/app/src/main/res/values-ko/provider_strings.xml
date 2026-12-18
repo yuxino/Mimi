@@ -66,6 +66,6 @@
     <string name="speech_openrouter_help">OpenRouter 키 설정에서 API 키를 만들어 여기에 붙여넣으세요. 모델 페이지에서 openai/whisper-1처럼 제공업체/모델 전체 이름을 복사하세요. Mimi는 짧은 WAV를 base64 JSON으로 /audio/transcriptions에 보냅니다. 대화 모델이나 실시간 모델은 입력하지 마세요.</string>
     <string name="speech_custom_http_name">사용자 지정 인식 (OpenAI 호환 HTTP)</string>
     <string name="speech_custom_http_detail">Groq, SiliconFlow, OpenRouter, 로컬 Faster-Whisper를 포함한 OpenAI 호환 HTTP 받아쓰기 엔드포인트로 음성을 인식합니다.\n번역이 필요하면 별도의 텍스트 서비스를 선택하세요.</string>
-    <string name="speech_custom_http_help">https://api.groq.com/openai/v1 같은 기본 주소 또는 전체 /audio/transcriptions 주소와 인식 모델을 입력하세요. 원격은 HTTPS가 필요하고 localhost는 HTTP를 허용합니다. 대부분 서비스의 API 키는 선택 사항입니다. OpenRouter 주소는 multipart 대신 base64 JSON을 보냅니다. 빠른 설정으로 OpenRouter, Groq, SiliconFlow, OpenAI 또는 로컬 서버를 채울 수 있습니다.</string>
+    <string name="speech_custom_http_help">https://api.groq.com/openai/v1 같은 기본 주소 또는 전체 /audio/transcriptions 주소와 인식 모델을 입력하세요. 원격은 HTTPS가 필요하고 localhost는 HTTP를 허용합니다. 서비스에서 요구하면 API 키를 입력하고, 인증이 없는 로컬 서버는 비워 두세요. OpenRouter 주소는 multipart 대신 base64 JSON을 보냅니다. 빠른 설정으로 OpenRouter, Groq, SiliconFlow, OpenAI 또는 로컬 서버를 채울 수 있습니다.</string>
     <string name="speech_http_endpoint">받아쓰기 엔드포인트</string>
 </resources>

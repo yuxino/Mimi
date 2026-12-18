@@ -57,6 +57,13 @@ class ServiceSettingsActivity : AppCompatActivity() {
     private var sessionBlocked = false
     private var setupKey: MaterialButton? = null
     private var httpPreset: android.widget.Spinner? = null
+    private var httpPresetSelection = 0
+    private var httpCustomPreset = false
+    private var syncingHttpPreset = false
+    private var httpPresetKeyButton: MaterialButton? = null
+    private var httpPresetGuideButton: MaterialButton? = null
+    private var removeSpeechKey: MaterialButton? = null
+    private var forgetSpeechKey = false
     private val sessionListener: () -> Unit = { runOnUiThread { refreshSessionUi() } }
     private fun dp(value:Int)=ServiceSettingsUi.dp(this,value)
 
@@ -74,6 +81,8 @@ class ServiceSettingsActivity : AppCompatActivity() {
                     xaiSpeechMode = if (provider == ServiceProvider.XAI) "asrMt" else "voice")
         }.getOrElse { storageUnavailable = true; ServiceConfiguration(provider, emptyMap()) }
         val editorDraft = draftHolder.restore(profileId, provider)
+        httpCustomPreset = editorDraft?.httpCustomPreset ?: false
+        forgetSpeechKey = editorDraft?.forgetSpeechKey ?: false
         translationModelDraft = editorDraft?.speechTranslationModel ?: saved.speechModelOverrides.translation
         recognitionModelDraft = editorDraft?.speechRecognitionModel ?: saved.speechModelOverrides.recognition
         sourceTranscriptionDraft = editorDraft?.speechSourceTranscriptionModel ?: saved.speechModelOverrides.sourceTranscription
@@ -181,6 +190,28 @@ class ServiceSettingsActivity : AppCompatActivity() {
                 ServiceProvider.BAIDU -> "appKey"
                 else -> "apiKey"
             }
+            if (provider == ServiceProvider.CUSTOM_HTTP && field.id == "apiKey") {
+                removeSpeechKey = MaterialButton(this, null, com.google.android.material.R.attr.borderlessButtonStyle).apply {
+                    tag = "speech-remove-key"; setText(R.string.translation_remove_key)
+                    textSize = 16f; isAllCaps = false; isSingleLine = false; minimumHeight = dp(48)
+                    setTextColor(ContextCompat.getColor(context, R.color.mimi_text))
+                    setOnClickListener {
+                        if (!isEnabled) return@setOnClickListener
+                        forgetSpeechKey = true
+                        inputs["apiKey"]?.second?.setText("")
+                        updateCustomHttpKeyUi()
+                    }
+                }
+                content.addView(removeSpeechKey, LinearLayout.LayoutParams(-2, -2).apply { gravity = Gravity.END; bottomMargin = dp(8) })
+                pair.second.addTextChangedListener(object : android.text.TextWatcher {
+                    override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+                    override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                        if (!s.isNullOrBlank()) forgetSpeechKey = false
+                        updateCustomHttpKeyUi()
+                    }
+                    override fun afterTextChanged(s: android.text.Editable?) = Unit
+                })
+            }
             if (field.id == keyField && provider != ServiceProvider.CUSTOM_HTTP) {
                 val setup = if (provider == ServiceProvider.OPENROUTER) null else ServiceSetups.entries.firstOrNull { it.id == provider.wireProvider }
                 if (provider == ServiceProvider.OPENROUTER || setup != null) {
@@ -199,7 +230,10 @@ class ServiceSettingsActivity : AppCompatActivity() {
                 }
             }
         }
-        if (provider == ServiceProvider.CUSTOM_HTTP) addHttpPreset(content, fieldInsertAt, editorDraft?.speechValues?.get("endpoint") ?: saved.value("endpoint"))
+        if (provider == ServiceProvider.CUSTOM_HTTP) {
+            addHttpPreset(content, fieldInsertAt, editorDraft?.speechValues?.get("endpoint") ?: saved.value("endpoint"))
+            updateCustomHttpKeyUi()
+        }
         if (provider == ServiceProvider.XAI || provider.supportsSpeechTranslationMode) {
             speechSettings = SpeechModeSettings(this, saved, editorDraft, ::speechProbeConfiguration, ::updateSpeechMode)
             content.addView(speechSettings!!.view, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
@@ -286,7 +320,7 @@ class ServiceSettingsActivity : AppCompatActivity() {
         block.addView(ServiceSettingsUi.label(this, getString(R.string.translation_preset), 16f),
             LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
         val spinner = android.widget.Spinner(this).apply {
-            tag = "http-asr-preset-spinner"; background = null; minimumHeight = dp(56)
+            tag = "http-asr-preset-spinner"; background = null; minimumHeight = dp(56); isSaveEnabled = false
             adapter = HttpAsrPresetAdapter(this@ServiceSettingsActivity)
             contentDescription = getString(R.string.translation_preset)
         }
@@ -296,33 +330,95 @@ class ServiceSettingsActivity : AppCompatActivity() {
         val guide = presetLinkButton("http-asr-preset-guide", R.string.translation_setup_guide) { preset ->
             if (preset.guideUrl.isNotBlank()) openHelp(preset.guideUrl)
         }
-        fun selectedPreset() = HTTP_ASR_PRESETS.getOrNull(spinner.selectedItemPosition - 1)
-        fun syncLinks() {
-            val preset = selectedPreset()
-            key.visibility = if (preset?.apiKeyUrl?.isNotBlank() == true) View.VISIBLE else View.GONE
-            guide.visibility = if (preset?.guideUrl?.isNotBlank() == true) View.VISIBLE else View.GONE
-        }
-        var ready = false
+        httpPresetKeyButton = key
+        httpPresetGuideButton = guide
         spinner.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
-                syncLinks()
-                if (!ready || position == 0) return
-                val preset = HTTP_ASR_PRESETS.getOrNull(position - 1) ?: return
-                inputs["endpoint"]?.let { (layout, edit) -> edit.setText(preset.endpoint); layout.error = null }
-                inputs["model"]?.let { (layout, edit) -> edit.setText(preset.model); layout.error = null }
+                if (syncingHttpPreset || position != spinner.selectedItemPosition) return
+                applyPendingHttpPreset()
             }
             override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
         }
-        val matched = httpAsrPresetForEndpoint(savedEndpoint)
-        spinner.setSelection(if (matched == null) 0 else HTTP_ASR_PRESETS.indexOf(matched) + 1)
-        ready = true
-        syncLinks()
+        inputs["endpoint"]?.second?.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                if (syncingHttpPreset) return
+                syncHttpPresetSelection(s?.toString().orEmpty())
+                updateCustomHttpKeyUi()
+            }
+            override fun afterTextChanged(s: android.text.Editable?) = Unit
+        })
         httpPreset = spinner
+        syncHttpPresetSelection(savedEndpoint)
         block.addView(spinner, LinearLayout.LayoutParams(-1, dp(56)).apply { bottomMargin = dp(4) })
         block.addView(LinearLayout(this).apply {
             gravity = Gravity.END; addView(key); addView(guide)
         }, LinearLayout.LayoutParams(-1, -2))
         content.addView(block, index, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
+    }
+    private fun syncHttpPresetSelection(endpointValue: String) {
+        val spinner = httpPreset ?: return
+        val matched = if (httpCustomPreset) null else httpAsrPresetForEndpoint(endpointValue)
+        httpPresetSelection = if (matched == null) 0 else HTTP_ASR_PRESETS.indexOf(matched) + 1
+        if (spinner.selectedItemPosition != httpPresetSelection) {
+            syncingHttpPreset = true
+            spinner.setSelection(httpPresetSelection)
+            syncingHttpPreset = false
+        }
+        syncHttpPresetLinks()
+    }
+    private fun syncHttpPresetLinks() {
+        val preset = HTTP_ASR_PRESETS.getOrNull(httpPresetSelection - 1)
+        httpPresetKeyButton?.apply {
+            visibility = if (preset?.apiKeyUrl?.isNotBlank() == true) View.VISIBLE else View.GONE
+            contentDescription = preset?.let { "${it.label}: $text" }
+        }
+        httpPresetGuideButton?.apply {
+            visibility = if (preset?.guideUrl?.isNotBlank() == true) View.VISIBLE else View.GONE
+            contentDescription = preset?.let { "${it.label}: $text" }
+        }
+    }
+    private fun applyPendingHttpPreset() {
+        val spinner = httpPreset ?: return
+        if (syncingHttpPreset) return
+        val position = spinner.selectedItemPosition
+        if (position == httpPresetSelection) {
+            syncHttpPresetLinks()
+            return
+        }
+        httpPresetSelection = position
+        val preset = HTTP_ASR_PRESETS.getOrNull(position - 1)
+        httpCustomPreset = preset == null
+        syncHttpPresetLinks()
+        if (preset == null) return
+        syncingHttpPreset = true
+        inputs["endpoint"]?.let { (layout, edit) -> edit.setText(preset.endpoint); layout.error = null }
+        inputs["model"]?.let { (layout, edit) -> edit.setText(preset.model); layout.error = null }
+        syncingHttpPreset = false
+        updateCustomHttpKeyUi()
+    }
+    private fun sameCustomHttpEndpoint(savedEndpoint: String, draftEndpoint: String): Boolean {
+        fun canonical(value: String): String {
+            val trimmed = value.trim().trimEnd('/').removeSuffix("/audio/transcriptions")
+            val schemeEnd = trimmed.indexOf("://")
+            if (schemeEnd < 0) return trimmed
+            val hostEnd = trimmed.indexOf('/', schemeEnd + 3).let { if (it < 0) trimmed.length else it }
+            return trimmed.substring(0, hostEnd).lowercase(java.util.Locale.ROOT) + trimmed.substring(hostEnd)
+        }
+        val previous = canonical(savedEndpoint)
+        val current = canonical(draftEndpoint)
+        return previous.isNotEmpty() && previous == current
+    }
+    private fun updateCustomHttpKeyUi() {
+        if (provider != ServiceProvider.CUSTOM_HTTP) return
+        val (layout, edit) = inputs["apiKey"] ?: return
+        val currentEndpoint = inputs["endpoint"]?.second?.text?.toString().orEmpty()
+        val hasSavedKey = !forgetSpeechKey && saved.value("apiKey").isNotBlank() &&
+            sameCustomHttpEndpoint(saved.value("endpoint"), currentEndpoint)
+        val blankInput = edit.text.isNullOrBlank()
+        ServiceSettingsUi.fieldLabel(layout, if (hasSavedKey && blankInput) getString(R.string.translation_saved_field, "API Key") else "API Key")
+        layout.placeholderText = if (hasSavedKey && blankInput) getString(R.string.service_secret_saved) else getString(R.string.translation_key_optional)
+        removeSpeechKey?.visibility = if (hasSavedKey) View.VISIBLE else View.GONE
     }
     private fun presetLinkButton(tag: String, label: Int, click: (HttpAsrPreset) -> Unit) =
         MaterialButton(this, null, com.google.android.material.R.attr.borderlessButtonStyle).apply {
@@ -330,7 +426,8 @@ class ServiceSettingsActivity : AppCompatActivity() {
             setTextColor(ContextCompat.getColor(context, R.color.mimi_text))
             setOnClickListener {
                 if (!isEnabled) return@setOnClickListener
-                val preset = HTTP_ASR_PRESETS.getOrNull((httpPreset?.selectedItemPosition ?: 0) - 1) ?: return@setOnClickListener
+                applyPendingHttpPreset()
+                val preset = HTTP_ASR_PRESETS.getOrNull(httpPresetSelection - 1) ?: return@setOnClickListener
                 click(preset)
             }
         }
@@ -362,18 +459,23 @@ class ServiceSettingsActivity : AppCompatActivity() {
         MimiService.removeStateListener(sessionListener)
         if (::draftHolder.isInitialized && ::nameInput.isInitialized) {
             if (isFinishing) draftHolder.clearDraft()
-            else draftHolder.remember(profileId, provider, ServiceEditorDraft(
-                nameInput.text.toString(), inputs.mapValues { (_, field) -> field.second.text.toString() },
-                workspaceInput?.second?.text?.toString(), alibabaMode?.selectedItemPosition,
-                // An unavailable credential store must not erase the previous
-                // route drafts; all storage/session guards still disable saves.
-                translationSettings?.editorDraft() ?: draftHolder.restore(profileId, provider)?.translation,
-                speechSettings?.selectedPosition?.takeIf { provider == ServiceProvider.XAI },
-                speechSettings?.selectedPosition?.takeIf { provider.supportsSpeechTranslationMode },
-                translationModelDraft,
-                recognitionModelDraft,
-                sourceTranscriptionDraft,
-            ))
+            else {
+                applyPendingHttpPreset()
+                draftHolder.remember(profileId, provider, ServiceEditorDraft(
+                    nameInput.text.toString(), inputs.mapValues { (_, field) -> field.second.text.toString() },
+                    workspaceInput?.second?.text?.toString(), alibabaMode?.selectedItemPosition,
+                    // An unavailable credential store must not erase the previous
+                    // route drafts; all storage/session guards still disable saves.
+                    translationSettings?.editorDraft() ?: draftHolder.restore(profileId, provider)?.translation,
+                    speechSettings?.selectedPosition?.takeIf { provider == ServiceProvider.XAI },
+                    speechSettings?.selectedPosition?.takeIf { provider.supportsSpeechTranslationMode },
+                    translationModelDraft,
+                    recognitionModelDraft,
+                    sourceTranscriptionDraft,
+                    httpCustomPreset,
+                    forgetSpeechKey,
+                ))
+            }
         }
         translationSettings?.dispose()
         speechSettings?.dispose()
@@ -393,8 +495,9 @@ class ServiceSettingsActivity : AppCompatActivity() {
         inputs.values.forEach { (_, edit) -> edit.isEnabled = !running && !storageUnavailable }
         httpPreset?.isEnabled = !running && !storageUnavailable
         val presetEditing = !running && !storageUnavailable
-        window.decorView.findViewWithTag<View>("http-asr-preset-key")?.isEnabled = presetEditing
-        window.decorView.findViewWithTag<View>("http-asr-preset-guide")?.isEnabled = presetEditing
+        httpPresetKeyButton?.isEnabled = presetEditing
+        httpPresetGuideButton?.isEnabled = presetEditing
+        removeSpeechKey?.isEnabled = presetEditing
         setupKey?.isEnabled = !running && !storageUnavailable
         translationSettings?.setEditingEnabled(!running && !storageUnavailable)
         speechSettings?.setEditingEnabled(!running && !storageUnavailable)
@@ -460,6 +563,7 @@ class ServiceSettingsActivity : AppCompatActivity() {
         if (integrated) translationSettings?.dispose()
     }
     private fun speechDraftValues(mode: String): Map<String, String>? {
+        applyPendingHttpPreset()
         var valid = true
         val values = provider.fields.associate { field ->
             val (layout, edit) = inputs.getValue(field.id)
@@ -474,8 +578,18 @@ class ServiceSettingsActivity : AppCompatActivity() {
             valid = false
         }
         if (!valid) return null
+        val savedForResolve = if (provider == ServiceProvider.CUSTOM_HTTP && forgetSpeechKey && values["apiKey"].isNullOrBlank()) {
+            ServiceConfiguration(saved.provider, saved.credentials + ("apiKey" to ""), saved.endpoint, saved.model,
+                saved.alibabaRealtimeMode, saved.alibabaWorkspaceId, saved.xaiSpeechMode, saved.xaiTextModel,
+                saved.speechTranslationMode, saved.speechModelOverrides)
+        } else saved
         return try {
-            resolveSpeechCredentialDraft(saved, values, mode)
+            val resolved = resolveSpeechCredentialDraft(savedForResolve, values, mode)
+            if (provider == ServiceProvider.OPENROUTER && resolved["apiKey"].isNullOrBlank()) {
+                inputs.getValue("apiKey").first.error = getString(R.string.service_required)
+                return null
+            }
+            resolved
         } catch (error: Exception) {
             // Blank secrets can be retained only by the shared owner rules.
             // An address/account change requires an explicit replacement.

@@ -33,6 +33,7 @@ class SettingsStoreOriginalTextTest {
         for (provider in listOf(ServiceProvider.OPENROUTER, ServiceProvider.CUSTOM_HTTP)) {
             val speech = ServiceConfiguration(provider, emptyMap())
             assertTrue(provider.id, SettingsStore.originalTextOnly(speech, TextTranslationProvider.NONE, "fr"))
+            assertTrue(provider.id, SettingsStore.originalTextOnly(speech, TextTranslationProvider.BUILTIN, "fr"))
             assertTrue(provider.id, SettingsStore.originalTextOnly(speech, TextTranslationProvider.OPENAI_COMPATIBLE, "original"))
             assertFalse(provider.id, SettingsStore.originalTextOnly(speech, TextTranslationProvider.OPENAI_COMPATIBLE, "fr"))
         }

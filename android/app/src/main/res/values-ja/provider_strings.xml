@@ -66,6 +66,6 @@
     <string name="speech_openrouter_help">OpenRouter のキー設定で API キーを作成し、ここに貼り付けます。モデルページから openai/whisper-1 のような「提供元/モデル」の完全な名前をコピーしてください。Mimi は短い WAV を base64 JSON として /audio/transcriptions に送ります。チャットモデルやリアルタイムモデルは入力しないでください。</string>
     <string name="speech_custom_http_name">カスタム認識（OpenAI 互換 HTTP）</string>
     <string name="speech_custom_http_detail">Groq、SiliconFlow、OpenRouter、ローカルの Faster-Whisper など、OpenAI 互換の HTTP 文字起こしエンドポイントで音声を認識します。\n翻訳が必要な場合は別のテキストサービスを選んでください。</string>
-    <string name="speech_custom_http_help">https://api.groq.com/openai/v1 のようなベース URL、または完全な /audio/transcriptions アドレスと認識モデルを入力します。リモートは HTTPS 必須、localhost は HTTP を使えます。多くのサービスで API キーは任意です。OpenRouter のアドレスは multipart ではなく base64 JSON を送ります。クイック入力で OpenRouter、Groq、SiliconFlow、OpenAI、ローカルサーバーを埋められます。</string>
+    <string name="speech_custom_http_help">https://api.groq.com/openai/v1 のようなベース URL、または完全な /audio/transcriptions アドレスと認識モデルを入力します。リモートは HTTPS 必須、localhost は HTTP を使えます。サービスで必要な場合は API キーを入力し、認証不要のローカルサーバーでは空欄のままにします。OpenRouter のアドレスは multipart ではなく base64 JSON を送ります。クイック入力で OpenRouter、Groq、SiliconFlow、OpenAI、ローカルサーバーを埋められます。</string>
     <string name="speech_http_endpoint">文字起こしエンドポイント</string>
 </resources>

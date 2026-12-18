@@ -66,6 +66,6 @@
     <string name="speech_openrouter_help">在 OpenRouter 的金鑰設定頁建立 API Key 並貼到此處。從語音轉文字模型頁複製完整的「提供商/模型」名稱，例如 openai/whisper-1。Mimi 會把短 WAV 片段以 base64 JSON 傳給 /audio/transcriptions。不要填寫對話模型或即時模型。</string>
     <string name="speech_custom_http_name">自訂辨識（相容 OpenAI HTTP）</string>
     <string name="speech_custom_http_detail">透過相容 OpenAI 的 HTTP 轉寫介面辨識語音，包括 Groq、矽基流動、OpenRouter 和本機 Faster-Whisper。\n需要翻譯時另選文字服務。</string>
-    <string name="speech_custom_http_help">填寫基礎位址（例如 https://api.groq.com/openai/v1）或完整的 /audio/transcriptions 位址，以及辨識模型。遠端位址必須使用 HTTPS，本機迴圈允許 HTTP。API Key 對多數服務為選填。OpenRouter 位址會改為傳送 base64 JSON。快速填寫可以填入 OpenRouter、Groq、矽基流動、OpenAI 或本機服務。</string>
+    <string name="speech_custom_http_help">填寫基礎位址（例如 https://api.groq.com/openai/v1）或完整的 /audio/transcriptions 位址，以及辨識模型。遠端位址必須使用 HTTPS，本機迴圈允許 HTTP。依服務需求填寫 API Key，本機免驗證服務可留空。OpenRouter 位址會改為傳送 base64 JSON。快速填寫可以填入 OpenRouter、Groq、矽基流動、OpenAI 或本機服務。</string>
     <string name="speech_http_endpoint">轉寫介面位址</string>
 </resources>

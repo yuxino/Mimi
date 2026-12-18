@@ -73,14 +73,14 @@ enum class ServiceProvider(
 
     private fun usesIndependentTranslation(alibabaRealtimeMode: String, xaiSpeechMode: String, speechTranslationMode: String): Boolean =
         this == DASHSCOPE && alibabaRealtimeMode != "liveTranslate" || this == XAI && xaiSpeechMode == "asrMt" ||
-            supportsSpeechTranslationMode && speechTranslationMode == "asrMt"
+            supportsSpeechTranslationMode && speechTranslationMode == "asrMt" || isHttpAsr
 
     private fun route(translation: TextTranslationProvider, alibabaRealtimeMode: String, xaiSpeechMode: String, speechTranslationMode: String): String =
         if (usesIndependentTranslation(alibabaRealtimeMode, xaiSpeechMode, speechTranslationMode)) translation.runtimeRoute() else "followService"
 
     private fun originalOnly(translation: TextTranslationProvider, alibabaRealtimeMode: String, xaiSpeechMode: String, speechTranslationMode: String): Boolean =
         usesIndependentTranslation(alibabaRealtimeMode, xaiSpeechMode, speechTranslationMode) && (translation == TextTranslationProvider.NONE ||
-            this == XAI && translation == TextTranslationProvider.BUILTIN)
+            (this == XAI || isHttpAsr) && translation == TextTranslationProvider.BUILTIN)
 
     private fun runtimeTarget(target: String, translation: TextTranslationProvider, alibabaRealtimeMode: String, xaiSpeechMode: String, speechTranslationMode: String): String =
         if (originalOnly(translation, alibabaRealtimeMode, xaiSpeechMode, speechTranslationMode)) "original" else target
@@ -305,7 +305,7 @@ class ServiceConfiguration(val provider: ServiceProvider, val credentials: Map<S
         provider.supportsSpeechTranslationMode && speechTranslationMode == "asrMt" ||
         provider.isHttpAsr
     fun originalOnly(translation: TextTranslationProvider): Boolean = usesIndependentTextTranslation &&
-        (translation == TextTranslationProvider.NONE || provider == ServiceProvider.XAI && translation == TextTranslationProvider.BUILTIN)
+        (translation == TextTranslationProvider.NONE || (provider == ServiceProvider.XAI || provider.isHttpAsr) && translation == TextTranslationProvider.BUILTIN)
     fun value(field: String): String = credentials[field].orEmpty()
     override fun toString(): String = "ServiceConfiguration(${provider.id}, redacted)"
 }

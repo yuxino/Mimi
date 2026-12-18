@@ -260,7 +260,7 @@ Works with any service exposing a standard HTTP `POST /v1/audio/transcriptions` 
 
 OpenRouter's `/audio/transcriptions` endpoint receives base64 WAV inside a JSON `input_audio` object. Mimi sends that body when the address is on `openrouter.ai` and keeps multipart form data for other HTTP services. Copy the full `provider/model` slug from the speech-to-text model page. Realtime and live models, including alpha streaming models, are not used.
 
-3. Click **Save recognition settings** and run **Check recognition** (sends a 500 ms synthetic silent WAV clip; never captures microphone or system audio).
+3. On desktop, click **Save recognition settings** and run **Check recognition** (sends a 500 ms synthetic silent WAV clip; never captures microphone or system audio). On Android, save the configuration directly (recognition connection checks are not shown on Android HTTP ASR yet).
 4. Once recognition works, configure [independent text translation](#text-translation) (such as OpenAI-compatible API, Index-Translate, Ollama, DeepL, or Apple Translation) or choose **No translation (original only)**.
 
 URL and credential rules:
@@ -413,7 +413,7 @@ In configurations that support independent text translation, enable **Skip trans
 
 Android's built-in cloud speech services use the corresponding credentials described above. Android can also add **OpenRouter** speech recognition or **Custom recognition (OpenAI-compatible HTTP)** with the same quick presets, then choose a separate text translator, including the existing OpenRouter text preset. Apple Speech, custom OpenAI Realtime and DashScope WebSocket recognition, and the optional custom endpoint field on built-in cloud services are still desktop-only. The [Alibaba Cloud table](#alibaba-cloud) describes the shared production models.
 
-On a phone, `127.0.0.1` refers to the phone itself. To connect to ChatMock or DeepLX on a computer, normally use that computer's HTTPS service address. Local HTTP on Android requires explicit opt-in. For emulator and USB development connections, see the [Android guide](../android/README.md#independent-text-translation).
+On a phone, `127.0.0.1` refers to the phone itself. To connect to ChatMock or DeepLX on a computer, normally use that computer's HTTPS service address. Local HTTP for independent text translation on Android requires explicit opt-in, while custom HTTP speech recognition accepts loopback HTTP (`localhost`, `127.0.0.1`, `[::1]`) directly. For emulator and USB development connections, see the [Android guide](../android/README.md#independent-text-translation).
 
 <a id="troubleshooting"></a>
 

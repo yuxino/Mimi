@@ -434,18 +434,19 @@ impl ProviderCredentials {
                     None => ("", "", ""),
                     _ => return Err(ProviderCredentialsError::ProviderMismatch),
                 };
-                let endpoint = if endpoint.trim().is_empty() {
-                    old_endpoint.to_string()
-                } else if provider == ProviderKind::CustomOpenAIHttpASR {
-                    crate::core::protocols::recognition::openai_http_asr::endpoint(endpoint)
-                        .map_err(|_| ProviderCredentialsError::InvalidCustomSpeechEndpoint)?
-                        .to_string()
-                } else {
-                    crate::core::protocols::recognition::custom_speech::endpoint(endpoint, provider)
-                        .map_err(|_| ProviderCredentialsError::InvalidCustomSpeechEndpoint)?
-                        .to_string()
+                let normalize = |raw: &str| {
+                    if provider == ProviderKind::CustomOpenAIHttpASR {
+                        crate::core::protocols::recognition::openai_http_asr::endpoint(raw)
+                            .map_err(|_| ProviderCredentialsError::InvalidCustomSpeechEndpoint)
+                            .map(|url| url.to_string())
+                    } else {
+                        crate::core::protocols::recognition::custom_speech::endpoint(raw, provider)
+                            .map_err(|_| ProviderCredentialsError::InvalidCustomSpeechEndpoint)
+                            .map(|url| url.to_string())
+                    }
                 };
-                let same = endpoint == old_endpoint;
+                let endpoint = normalize(&retain(endpoint, old_endpoint))?;
+                let same = normalize(old_endpoint).is_ok_and(|previous| endpoint == previous);
                 Self::CustomSpeech {
                     endpoint,
                     model: retain(model, if same { old_model } else { "" }),
