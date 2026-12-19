@@ -49,6 +49,7 @@
     <string name="provider_group_cloud">Облачные сервисы</string>
     <string name="provider_group_more_cloud">Другие облачные сервисы</string>
     <string name="provider_group_more_cloud_help">Эти сервисы используют региональные серверы в материковом Китае и обычно требуют учётную запись с проверкой личности.</string>
+    <string name="provider_group_custom">Пользовательское распознавание</string>
     <string name="translation_setup_lmstudio_help">Скачайте и загрузите модель в LM Studio, запустите сервер на странице Developer, затем скопируйте сюда идентификатор модели. По умолчанию API-ключ не требуется. Если на сервере включена аутентификация, введите его токен.</string>
     <string name="speech_translation_model_label">Модель перевода речи</string>
     <string name="speech_recognition_model_label">Модель распознавания речи</string>
@@ -60,4 +61,11 @@
     <string name="speech_endpoint_override_label">Свой адрес API (необязательно)</string>
     <string name="speech_endpoint_override_help">Оставьте пустым для подключения к официальному адресу. Укажите базовый URL для собственного обратного прокси или совместимого шлюза (удалённо требуется HTTPS/WSS, на localhost допускается HTTP/WS). Сохранённый API-ключ будет отправляться по этому адресу — используйте только доверенные сервисы.</string>
     <string name="speech_endpoint_override_invalid">Укажите корректный URL HTTPS/WSS (на localhost допускается HTTP/WS) без учётных данных, параметров запроса и фрагментов.</string>
+    <string name="speech_openrouter_name">OpenRouter</string>
+    <string name="speech_openrouter_detail">Распознаёт речь моделью speech-to-text OpenRouter, затем переводит выбранным текстовым сервисом.\nМодели realtime и live не используются.</string>
+    <string name="speech_openrouter_help">Создайте API-ключ в настройках ключей OpenRouter и вставьте его сюда. Скопируйте со страницы модели полный идентификатор provider/model, например openai/whisper-1. Mimi отправляет короткие WAV-фрагменты как JSON в base64 на /audio/transcriptions. Не указывайте чат- или realtime-модель.</string>
+    <string name="speech_custom_http_name">Пользовательское распознавание (HTTP, совместимый с OpenAI)</string>
+    <string name="speech_custom_http_detail">Распознаёт речь через HTTP-эндпоинт транскрипции, совместимый с OpenAI, включая Groq, SiliconFlow, OpenRouter и локальный сервер Faster-Whisper.\nЕсли нужен перевод, выберите отдельный текстовый сервис.</string>
+    <string name="speech_custom_http_help">Укажите базовый адрес, например https://api.groq.com/openai/v1, или полный адрес /audio/transcriptions, а также модель распознавания. Удалённо требуется HTTPS, на localhost допускается HTTP. Укажите API-ключ, если его требует сервис, или оставьте поле пустым для локального сервера без аутентификации. Адреса OpenRouter отправляют JSON в base64, а не multipart. Быстрое заполнение подставляет OpenRouter, Groq, SiliconFlow, OpenAI или локальный сервер.</string>
+    <string name="speech_http_endpoint">Адрес распознавания</string>
 </resources>

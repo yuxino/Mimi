@@ -165,6 +165,7 @@ impl ProviderKind {
             Self::CustomDashScopeASR
             | Self::CustomOpenAIASR
             | Self::CustomOpenAIHttpASR
+            | Self::OpenRouter
             | Self::AppleSpeech => custom_speech_capabilities(
                 self,
                 TextTranslation::FollowService,

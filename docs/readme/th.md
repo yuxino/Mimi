@@ -39,6 +39,8 @@
 
 Mac ที่ใช้ชิป Apple และรองรับ macOS 26+ สามารถใช้[บริการ Apple ในเครื่องโดยไม่ต้องมี API key](../provider-setup.md#apple-speech) หลังดาวน์โหลดทรัพยากรภาษาแล้ว
 
+**การรู้จำเสียง OpenRouter:** OpenRouter เป็นตัวเลือกผู้ให้บริการแยกต่างหากในกลุ่มบริการคลาวด์ พร้อมไอคอนแบรนด์ของตัวเอง อยู่เคียงข้าง OpenAI, Gemini, xAI, Azure และอื่น ๆ ทั้งบนเดสก์ท็อปและ Android จะเห็นตัวเลือกนี้ในกลุ่มดังกล่าว ใส่ API key ของ OpenRouter โดยโมเดลเริ่มต้นคือ `openai/whisper-1` ปลายทางกำหนดไว้ที่ `https://openrouter.ai/api/v1` และส่งเสียงเป็น JSON แบบ base64 ไปยัง `/api/v1/audio/transcriptions` ข้อความที่รู้จำได้จะถูกแปลด้วยบริการแปลข้อความแยกต่างหาก (พรีเซ็ตข้อความ OpenRouter เดิมยังใช้แปลได้)
+
 1. **ดาวน์โหลดและติดตั้ง**: เลือกไฟล์จาก[หน้าดาวน์โหลด](https://github.com/yuxino/mimi/releases/latest): DMG สำหรับ macOS 13+ (ชิป Apple / Intel), EXE สำหรับ Windows x64 หรือ AppImage / DEB สำหรับ Linux x86_64 โทรศัพท์ Android 10 ขึ้นไป ดู[คู่มือ Android (ภาษาอังกฤษ)](../../android/README.md#start)
 2. **ตั้งค่าบริการ**: ใน การตั้งค่า → โมเดลและบริการ เพิ่ม OpenAI, Gemini, xAI หรือบริการอื่นที่รองรับ ใส่ API key ของคุณเองและข้อมูลที่บริการต้องการ แล้วบันทึก ดูวิธีรับคีย์และข้อมูลที่ต้องกรอกใน[คู่มือตั้งค่า (ภาษาอังกฤษ)](../provider-setup.md#choose)
 3. **เลือกเสียงและภาษา**: ในการตั้งค่าเสียงและภาษา เลือกภาษาที่พูดและภาษาแปล เสียงคอมพิวเตอร์จะถูกเลือกไว้ก่อน หากต้องการแปลเสียงของคุณเอง ให้เลือกไมโครโฟน หรือเลือกทั้งสองแหล่งเสียงได้
@@ -71,6 +73,8 @@ Mac ที่ใช้ชิป Apple และรองรับ macOS 26+ ส�
 
 ขอบคุณ [@ryannyui](https://github.com/ryannyui) สำหรับ[การแก้ไขความเข้ากันได้ของกราฟิกใน Linux AppImage และการอัปเกรดชุดเครื่องมือ](https://github.com/yuxino/Mimi/pull/312)
 
+ขอบคุณ [@djdjfjfkeocj](https://github.com/djdjfjfkeocj) ที่ขอการรู้จำเสียง OpenRouter และแบ่งปันเอกสาร API
+
 <p>
   <a href="https://github.com/yuxino"><img src="../assets/contributors/yuxino.svg" width="40" height="40" alt="@yuxino"></a>
   <a href="https://github.com/LLLin000"><img src="../assets/contributors/LLLin000.svg" width="40" height="40" alt="@LLLin000"></a>
@@ -81,6 +85,7 @@ Mac ที่ใช้ชิป Apple และรองรับ macOS 26+ ส�
   <a href="https://github.com/wangmian0"><img src="../assets/contributors/wangmian0.svg" width="40" height="40" alt="@wangmian0"></a>
   <a href="https://github.com/hubumulity"><img src="../assets/contributors/hubumulity.svg" width="40" height="40" alt="@hubumulity"></a>
   <a href="https://github.com/ryannyui"><img src="../assets/contributors/ryannyui.svg" width="40" height="40" alt="@ryannyui"></a>
+  <a href="https://github.com/djdjfjfkeocj"><img src="../assets/contributors/djdjfjfkeocj.svg" width="40" height="40" alt="@djdjfjfkeocj"></a>
 </p>
 
 [ผู้ร่วมพัฒนาทั้งหมด](https://github.com/yuxino/mimi/graphs/contributors)

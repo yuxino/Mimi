@@ -282,3 +282,17 @@ it("supports keyless local Faster-Whisper and HTTPS endpoints for customOpenAIHt
     I18N.settings.customSpeechEndpointHttpInvalid,
   );
 });
+
+
+it("renders OpenRouter as its own branded recognition provider with a prefilled model and no custom endpoint", async () => {
+  await render({ ...props, profile: { ...props.profile, provider: "openRouter", name: "OpenRouter" } });
+  await act(async () => { await Promise.resolve(); });
+  expect(host.querySelector('[data-provider="openRouter"]')).not.toBeNull();
+  expect(host.querySelector("#test-speech-endpoint")).toBeNull();
+  expect(host.querySelector<HTMLInputElement>("#test-speech-model")?.value).toBe("openai/whisper-1");
+  expect(host.querySelector<HTMLInputElement>("#test-speech-key")?.required).toBe(true);
+  await change("#test-speech-key", "synthetic-openrouter-key"); await submit();
+  expect(props.onSave).toHaveBeenCalledExactlyOnceWith({
+    kind: "customSpeech", endpoint: "https://openrouter.ai/api/v1", model: "openai/whisper-1", apiKey: "synthetic-openrouter-key",
+  });
+});

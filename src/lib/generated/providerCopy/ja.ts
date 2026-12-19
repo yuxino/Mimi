@@ -57,5 +57,8 @@ export const PROVIDER_COPY = {
   "qwenMtModelOverrideLabel": "カスタム Qwen-MT モデル ID",
   "speechEndpointOverrideLabel": "カスタム API エンドポイント（任意）",
   "speechEndpointOverrideHelp": "空欄のままにすると公式エンドポイントに接続します。独自のリバースプロキシや互換ゲートウェイ経由で接続する場合はベース URL を入力してください（リモートは HTTPS/WSS 必須、localhost は HTTP/WS 対応）。保存済みの API キーが入力先へ送信されるため、信頼できるサービスのみ指定してください。",
-  "speechEndpointOverrideInvalid": "有効な HTTPS/WSS URL を入力してください（localhost は HTTP/WS 対応）。認証情報、クエリ、フラグメントは含めないでください。"
+  "speechEndpointOverrideInvalid": "有効な HTTPS/WSS URL を入力してください（localhost は HTTP/WS 対応）。認証情報、クエリ、フラグメントは含めないでください。",
+  "speechOpenRouterName": "OpenRouter",
+  "speechOpenRouterDescription": "OpenRouter の音声認識モデルで文字起こしし、選んだテキスト翻訳サービスで翻訳します。\nリアルタイムやライブのモデルは使いません。",
+  "speechOpenRouterHelp": "OpenRouter のキー設定で API キーを作成し、ここに貼り付けます。モデルページから openai/whisper-1 のような「提供元/モデル」の完全な名前をコピーしてください。Mimi は短い WAV を base64 JSON として /audio/transcriptions に送ります。チャットモデルやリアルタイムモデルは入力しないでください。"
 } as const;

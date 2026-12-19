@@ -170,6 +170,8 @@ pub enum ProviderKind {
     CustomOpenAIASR,
     #[serde(rename = "customOpenAIHttpASR")]
     CustomOpenAIHttpASR,
+    #[serde(rename = "openRouter")]
+    OpenRouter,
     #[serde(rename = "appleSpeech")]
     AppleSpeech,
 }
@@ -189,6 +191,7 @@ impl ProviderKind {
             Self::CustomDashScopeASR => "customDashScopeASR",
             Self::CustomOpenAIASR => "customOpenAIASR",
             Self::CustomOpenAIHttpASR => "customOpenAIHttpASR",
+            Self::OpenRouter => "openRouter",
             Self::AppleSpeech => "appleSpeech",
         }
     }
@@ -207,6 +210,7 @@ impl ProviderKind {
             Self::CustomDashScopeASR => "Custom DashScope ASR",
             Self::CustomOpenAIASR => "Custom OpenAI ASR",
             Self::CustomOpenAIHttpASR => "Custom OpenAI HTTP ASR",
+            Self::OpenRouter => "OpenRouter",
             Self::AppleSpeech => "Apple Speech",
         }
     }
@@ -221,8 +225,17 @@ impl ProviderKind {
     pub const fn is_custom_speech(self) -> bool {
         matches!(
             self,
-            Self::CustomDashScopeASR | Self::CustomOpenAIASR | Self::CustomOpenAIHttpASR
+            Self::CustomDashScopeASR
+                | Self::CustomOpenAIASR
+                | Self::CustomOpenAIHttpASR
+                | Self::OpenRouter
         )
+    }
+
+    /// Standalone OpenAI-compatible HTTP transcription. OpenRouter uses the
+    /// same runtime with a fixed official endpoint and JSON request body.
+    pub const fn is_openai_http_asr(self) -> bool {
+        matches!(self, Self::CustomOpenAIHttpASR | Self::OpenRouter)
     }
 
     pub const fn is_standalone_asr(self) -> bool {

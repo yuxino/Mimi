@@ -525,7 +525,7 @@ export const SETTINGS = {
   saveTranslationConfiguration: "Lưu cài đặt dịch",
   customSpeechRequirementsDashScope: "Yêu cầu giao thức WebSocket hai chiều run-task của DashScope: khóa API Bearer, âm thanh PCM16 đơn kênh 16 kHz, xác nhận task-started và kết quả result-generated sentence.text / sentence_end. Nhập URL wss:// đầy đủ và mô hình nhận dạng. ws:// chỉ được phép trên địa chỉ loopback. Dịch vụ chuyển tệp âm thanh thành văn bản, Chat Completions và WebSocket bất kỳ không thể kết nối trực tiếp.",
   customSpeechRequirementsOpenAI: "Yêu cầu chuyển giọng nói thành văn bản độc lập của OpenAI Realtime: khóa API Bearer, PCM16 đơn kênh 24 kHz, session.update (type: transcription), input_audio_buffer.append / commit và các sự kiện transcription delta / completed. Nhập URL wss:// đầy đủ không có tham số truy vấn và một mô hình nhận dạng. ws:// chỉ được phép trên địa chỉ loopback. Chỉ tương thích chuyển tệp âm thanh thành văn bản và Chat Completions là chưa đủ.",
-  customSpeechRequirementsOpenAIHttp: "Cần điểm cuối chép lời HTTP tương thích OpenAI (POST /v1/audio/transcriptions) nhận âm thanh WAV dạng multipart và trường model, trả về JSON có trường text. Hoạt động với Groq, SiliconFlow, cổng API tương thích và Faster-Whisper cục bộ. Từ xa bắt buộc HTTPS; localhost hỗ trợ HTTP và khóa API không bắt buộc.",
+  customSpeechRequirementsOpenAIHttp: "Cần điểm cuối chép lời HTTP tương thích OpenAI (POST /v1/audio/transcriptions) nhận âm thanh WAV dạng multipart và trường model, trả về JSON có trường text. Hoạt động với Groq, SiliconFlow, cổng API tương thích và Faster-Whisper cục bộ. Từ xa bắt buộc HTTPS; localhost hỗ trợ HTTP và khóa API không bắt buộc. OpenRouter (openrouter.ai) gửi WAV base64 dưới dạng JSON input_audio thay vì multipart. Nhập tên đầy đủ provider/model, ví dụ openai/whisper-1, và không dùng mô hình realtime hoặc live.",
   customSpeechLanguages: "Tự động phát hiện và các ngôn ngữ khả dụng tùy thuộc vào dịch vụ và mô hình của bạn. Mimi cung cấp tham số ngôn ngữ có thể cấu hình, không phải danh mục hỗ trợ của mô hình; hãy xác nhận mô hình hỗ trợ lựa chọn của bạn. Nhận dạng và dịch dùng thông tin xác thực riêng.",
   customSpeechTranslationHelp: "Cấu hình dịch văn bản tại đây. Kết quả nhận dạng được gửi đến dịch vụ dịch đã chọn bằng thông tin xác thực riêng của dịch vụ đó. Chọn Không dịch để chỉ hiển thị bản gốc.",
   customSpeechEndpointInvalid: "Nhập URL WSS đầy đủ hoặc URL WS loopback, không có tên người dùng/mật khẩu, tham số truy vấn hay phần phân mảnh.",
@@ -614,6 +614,9 @@ export const SETTINGS = {
   profileSwitchRecordingRequiresStop: "Mô hình mới dùng tần số lấy mẫu âm thanh khác. Hãy dừng phiên ghi âm trước khi chuyển cấu hình.",
   profileLimitReached: "Bạn có thể tạo tối đa 20 cấu hình dịch vụ.",
   applicationTitle: "Chung",
+  providerOpenRouterName: PROVIDER_COPY.speechOpenRouterName,
+  providerOpenRouterDescription: PROVIDER_COPY.speechOpenRouterDescription,
+  speechOpenRouterHelp: PROVIDER_COPY.speechOpenRouterHelp,
 } satisfies SettingsCopy;
 
 export const MODES = {

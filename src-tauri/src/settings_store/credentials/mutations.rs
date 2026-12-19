@@ -122,7 +122,7 @@ impl SettingsStore {
         }
         let entered_endpoint = if endpoint.trim().is_empty() {
             None
-        } else if profile.provider == ProviderKind::CustomOpenAIHttpASR {
+        } else if profile.provider.is_openai_http_asr() {
             Some(
                 mimi_runtime::core::protocols::recognition::openai_http_asr::endpoint(endpoint)
                     .map_err(|_| Error::InvalidCustomSpeechEndpoint.to_string())?
@@ -140,7 +140,7 @@ impl SettingsStore {
         };
         let entered_model = if model.trim().is_empty() {
             None
-        } else if profile.provider == ProviderKind::CustomOpenAIHttpASR {
+        } else if profile.provider.is_openai_http_asr() {
             Some(
                 mimi_runtime::core::protocols::recognition::openai_http_asr::validate_model(model)
                     .map_err(|_| Error::InvalidCustomSpeechModel.to_string())?,
@@ -160,9 +160,7 @@ impl SettingsStore {
                 let (Some(endpoint), Some(model)) = (&entered_endpoint, &entered_model) else {
                     return Err(SecretStoreError::MigrationRequired.public_error());
                 };
-                if api_key.trim().is_empty()
-                    && profile.provider != ProviderKind::CustomOpenAIHttpASR
-                {
+                if api_key.trim().is_empty() && !profile.provider.is_openai_http_asr() {
                     return Err(SecretStoreError::MigrationRequired.public_error());
                 }
                 let value = ProviderCredentials::CustomSpeech {

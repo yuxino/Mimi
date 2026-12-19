@@ -181,6 +181,7 @@ impl TranslationClient {
             ProviderKind::CustomDashScopeASR
             | ProviderKind::CustomOpenAIASR
             | ProviderKind::CustomOpenAIHttpASR
+            | ProviderKind::OpenRouter
             | ProviderKind::AppleSpeech => {
                 return HighQualityTranslationClient::new_custom(configuration, events)
                     .map(Self::HighQuality)

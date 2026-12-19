@@ -39,6 +39,8 @@ Bulut hizmetleri kendi API anahtarınızı gerektirir ve sağlayıcı kullanım 
 
 macOS 26+ çalıştıran desteklenen Apple silicon Mac’lerde, gerekli dil kaynaklarını indirdikten sonra API anahtarı olmadan [Apple yerel hizmetlerini (İngilizce)](../provider-setup.md#apple-speech) de kullanabilirsiniz.
 
+**OpenRouter konuşma tanıma:** OpenRouter, Bulut hizmetleri grubunda kendi marka simgesine sahip ayrı bir sağlayıcı seçeneğidir; OpenAI, Gemini, xAI, Azure ve diğerlerinin yanında yer alır. Masaüstünde ve Android’de bu seçenek aynı gruptadır. OpenRouter API anahtarınızı girin; varsayılan model `openai/whisper-1`’dir. Uç nokta `https://openrouter.ai/api/v1` olarak sabittir ve ses, base64 JSON olarak `/api/v1/audio/transcriptions` adresine gönderilir. Tanınan metin ayrı bir metin çeviri hizmetiyle çevrilir (mevcut OpenRouter metin ön ayarı çeviri için hâlâ kullanılabilir).
+
 1. **İndirin ve kurun.** [İndirme sayfasından](https://github.com/yuxino/mimi/releases/latest) sisteminize uygun paketi seçin: macOS 13+ (Apple silicon veya Intel) için DMG, Windows x64 için EXE veya Linux x86_64 için AppImage / DEB. Android 10+ için [kurulum kılavuzunu (İngilizce)](../../android/README.md#start) izleyin.
 2. **Bir hizmet ayarlayın.** Ayarlar → Modeller ve hizmetler bölümünü açın, OpenAI, Gemini, xAI veya desteklenen başka bir hizmeti ekleyin, kimlik bilgilerini girip kaydedin. [Kurulum kılavuzu (İngilizce)](../provider-setup.md#choose) bunları nereden alacağınızı ve ne gireceğinizi açıklar.
 3. **Ses ve dilleri seçin.** Ses ve diller bölümünü açıp konuşulan dili ve çeviri dilini seçin. Bilgisayar sesi varsayılan olarak seçilidir. Kendi konuşmanızı çevirmek için Mikrofon’u seçin veya her iki kaynağı birden etkinleştirin.
@@ -71,6 +73,8 @@ Kod yazan, sorun bildiren, Mimi’yi deneyen veya paylaşan herkese teşekkürle
 
 [Linux AppImage grafik uyumluluğu düzeltmeleri ve araç zinciri yükseltmesi](https://github.com/yuxino/Mimi/pull/312) için [@ryannyui](https://github.com/ryannyui)’ye teşekkürler.
 
+OpenRouter konuşma tanımayı talep ettiği ve API belgelerini paylaştığı için [@djdjfjfkeocj](https://github.com/djdjfjfkeocj) teşekkürler.
+
 <p>
   <a href="https://github.com/yuxino"><img src="../assets/contributors/yuxino.svg" width="40" height="40" alt="@yuxino"></a>
   <a href="https://github.com/LLLin000"><img src="../assets/contributors/LLLin000.svg" width="40" height="40" alt="@LLLin000"></a>
@@ -81,6 +85,7 @@ Kod yazan, sorun bildiren, Mimi’yi deneyen veya paylaşan herkese teşekkürle
   <a href="https://github.com/wangmian0"><img src="../assets/contributors/wangmian0.svg" width="40" height="40" alt="@wangmian0"></a>
   <a href="https://github.com/hubumulity"><img src="../assets/contributors/hubumulity.svg" width="40" height="40" alt="@hubumulity"></a>
   <a href="https://github.com/ryannyui"><img src="../assets/contributors/ryannyui.svg" width="40" height="40" alt="@ryannyui"></a>
+  <a href="https://github.com/djdjfjfkeocj"><img src="../assets/contributors/djdjfjfkeocj.svg" width="40" height="40" alt="@djdjfjfkeocj"></a>
 </p>
 
 [Tüm katkıda bulunanlar](https://github.com/yuxino/mimi/graphs/contributors)

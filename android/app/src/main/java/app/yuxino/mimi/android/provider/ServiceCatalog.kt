@@ -20,7 +20,12 @@ enum class ServiceProvider(
         listOf(CredentialField("appId", "AppID", false), CredentialField("secretId", "SecretID"), CredentialField("secretKey", "SecretKey"))),
     BAIDU("baidu", "百度翻译",
         listOf(CredentialField("appId", "AppID", false), CredentialField("appKey", "AppKey"))),
-    XAI("xai", "xAI Grok", listOf(CredentialField("apiKey", "API Key")));
+    XAI("xai", "xAI Grok", listOf(CredentialField("apiKey", "API Key"))),
+    OPENROUTER("openrouter", "OpenRouter",
+        listOf(CredentialField("model", "Model", false), CredentialField("apiKey", "API Key"))),
+    CUSTOM_HTTP("customOpenAIHttpASR", "Custom HTTP ASR",
+        listOf(CredentialField("endpoint", "Endpoint", false), CredentialField("model", "Model", false),
+            CredentialField("apiKey", "API Key")));
 
     val wireProvider: String get() = when (this) {
         DASHSCOPE -> "alibabaCloud"
@@ -31,7 +36,10 @@ enum class ServiceProvider(
         TENCENT -> "tencentCloud"
         BAIDU -> "baiduTranslate"
         XAI -> "xAIRealtime"
+        OPENROUTER, CUSTOM_HTTP -> "customOpenAIHttpASR"
     }
+    /** Standalone HTTP transcription. OpenRouter is the fixed-endpoint form of the same runtime. */
+    val isHttpAsr: Boolean get() = this == OPENROUTER || this == CUSTOM_HTTP
     val sources: List<String> get() = sourcesForTranslation(TextTranslationProvider.BUILTIN)
     val targets: List<String> get() = targetsForTranslation(TextTranslationProvider.BUILTIN)
 
@@ -65,14 +73,14 @@ enum class ServiceProvider(
 
     private fun usesIndependentTranslation(alibabaRealtimeMode: String, xaiSpeechMode: String, speechTranslationMode: String): Boolean =
         this == DASHSCOPE && alibabaRealtimeMode != "liveTranslate" || this == XAI && xaiSpeechMode == "asrMt" ||
-            supportsSpeechTranslationMode && speechTranslationMode == "asrMt"
+            supportsSpeechTranslationMode && speechTranslationMode == "asrMt" || isHttpAsr
 
     private fun route(translation: TextTranslationProvider, alibabaRealtimeMode: String, xaiSpeechMode: String, speechTranslationMode: String): String =
         if (usesIndependentTranslation(alibabaRealtimeMode, xaiSpeechMode, speechTranslationMode)) translation.runtimeRoute() else "followService"
 
     private fun originalOnly(translation: TextTranslationProvider, alibabaRealtimeMode: String, xaiSpeechMode: String, speechTranslationMode: String): Boolean =
         usesIndependentTranslation(alibabaRealtimeMode, xaiSpeechMode, speechTranslationMode) && (translation == TextTranslationProvider.NONE ||
-            this == XAI && translation == TextTranslationProvider.BUILTIN)
+            (this == XAI || isHttpAsr) && translation == TextTranslationProvider.BUILTIN)
 
     private fun runtimeTarget(target: String, translation: TextTranslationProvider, alibabaRealtimeMode: String, xaiSpeechMode: String, speechTranslationMode: String): String =
         if (originalOnly(translation, alibabaRealtimeMode, xaiSpeechMode, speechTranslationMode)) "original" else target
@@ -114,7 +122,8 @@ enum class ServiceProvider(
             else normalized.getString("targetLanguage")
     }
     fun configured(values: Map<String, String>, speechTranslationMode: String = "simultaneous"): Boolean =
-        fields.filterNot { this == AZURE && speechTranslationMode == "asrMt" && it.id == "deployment" }
+        if (this == CUSTOM_HTTP) !values["endpoint"].isNullOrBlank() && !values["model"].isNullOrBlank()
+        else fields.filterNot { this == AZURE && speechTranslationMode == "asrMt" && it.id == "deployment" }
             .all { !values[it.id].isNullOrBlank() }
     companion object {
         fun fromId(id: String): ServiceProvider = entries.firstOrNull { it.id == id } ?: DASHSCOPE
@@ -128,11 +137,15 @@ internal val DEFAULT_SERVICE_PROVIDER: ServiceProvider = ServiceProvider.OPENAI
 internal val SERVICE_PROVIDER_GROUPS: List<ServiceProviderGroup> = listOf(
     ServiceProviderGroup(
         "cloud",
-        listOf(ServiceProvider.OPENAI, ServiceProvider.GEMINI, ServiceProvider.XAI, ServiceProvider.AZURE),
+        listOf(ServiceProvider.OPENAI, ServiceProvider.GEMINI, ServiceProvider.XAI, ServiceProvider.OPENROUTER, ServiceProvider.AZURE),
     ),
     ServiceProviderGroup(
         "moreCloud",
         listOf(ServiceProvider.DASHSCOPE, ServiceProvider.VOLCANO, ServiceProvider.TENCENT, ServiceProvider.BAIDU),
+    ),
+    ServiceProviderGroup(
+        "custom",
+        listOf(ServiceProvider.CUSTOM_HTTP),
     ),
 )
 
@@ -176,6 +189,10 @@ internal fun ServiceConfiguration.runtimeCredentials(): JSONObject {
             .put("transcriptionDeployment", value("transcriptionDeployment")).put("apiKey", value("apiKey"))
         ServiceProvider.TENCENT -> credential("tencentCloud").put("appId", value("appId")).put("secretId", value("secretId")).put("secretKey", value("secretKey"))
         ServiceProvider.BAIDU -> credential("baiduTranslate").put("appId", value("appId")).put("appKey", value("appKey"))
+        ServiceProvider.OPENROUTER -> credential("customSpeech").put("endpoint", OPENROUTER_SPEECH_ENDPOINT)
+            .put("model", value("model")).put("apiKey", value("apiKey"))
+        ServiceProvider.CUSTOM_HTTP -> credential("customSpeech").put("endpoint", value("endpoint"))
+            .put("model", value("model")).put("apiKey", value("apiKey"))
         else -> credential("apiKey").put("apiKey", value("apiKey"))
     }
 }
@@ -285,9 +302,10 @@ class ServiceConfiguration(val provider: ServiceProvider, val credentials: Map<S
     val usesAlibabaLiveTranslate: Boolean get() = provider == ServiceProvider.DASHSCOPE && alibabaRealtimeMode == "liveTranslate"
     val usesIndependentTextTranslation: Boolean get() = provider == ServiceProvider.DASHSCOPE && !usesAlibabaLiveTranslate ||
         provider == ServiceProvider.XAI && xaiSpeechMode == "asrMt" ||
-        provider.supportsSpeechTranslationMode && speechTranslationMode == "asrMt"
+        provider.supportsSpeechTranslationMode && speechTranslationMode == "asrMt" ||
+        provider.isHttpAsr
     fun originalOnly(translation: TextTranslationProvider): Boolean = usesIndependentTextTranslation &&
-        (translation == TextTranslationProvider.NONE || provider == ServiceProvider.XAI && translation == TextTranslationProvider.BUILTIN)
+        (translation == TextTranslationProvider.NONE || (provider == ServiceProvider.XAI || provider.isHttpAsr) && translation == TextTranslationProvider.BUILTIN)
     fun value(field: String): String = credentials[field].orEmpty()
     override fun toString(): String = "ServiceConfiguration(${provider.id}, redacted)"
 }

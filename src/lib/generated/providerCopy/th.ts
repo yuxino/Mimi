@@ -57,5 +57,8 @@ export const PROVIDER_COPY = {
   "qwenMtModelOverrideLabel": "รหัสโมเดล Qwen-MT แบบกำหนดเอง",
   "speechEndpointOverrideLabel": "ปลายทาง API แบบกำหนดเอง (ไม่บังคับ)",
   "speechEndpointOverrideHelp": "เว้นว่างไว้เพื่อเชื่อมต่อปลายทางทางการ กรอก URL พื้นฐานหากต้องการเชื่อมต่อผ่านพร็อกซีย้อนกลับหรือเกตเวย์ที่รองรับ (ระยะไกลต้องใช้ HTTPS/WSS ส่วน localhost รองรับ HTTP/WS) ระบบจะส่ง API Key ที่บันทึกไว้ไปยังที่อยู่นี้ โปรดใช้เฉพาะบริการที่เชื่อถือได้",
-  "speechEndpointOverrideInvalid": "กรอก URL แบบ HTTPS/WSS ที่ถูกต้อง (localhost รองรับ HTTP/WS) โดยไม่มีข้อมูลรับรอง พารามิเตอร์คิวรี หรือแฟรกเมนต์"
+  "speechEndpointOverrideInvalid": "กรอก URL แบบ HTTPS/WSS ที่ถูกต้อง (localhost รองรับ HTTP/WS) โดยไม่มีข้อมูลรับรอง พารามิเตอร์คิวรี หรือแฟรกเมนต์",
+  "speechOpenRouterName": "OpenRouter",
+  "speechOpenRouterDescription": "ถอดเสียงด้วยโมเดล speech-to-text ของ OpenRouter แล้วแปลด้วยบริการข้อความที่คุณเลือก\nไม่ใช้โมเดลเรียลไทม์หรือไลฟ์",
+  "speechOpenRouterHelp": "สร้าง API key ในหน้าตั้งค่าคีย์ของ OpenRouter แล้ววางที่นี่ คัดลอกชื่อผู้ให้บริการ/โมเดลแบบเต็มจากหน้าโมเดล เช่น openai/whisper-1 Mimi จะส่งคลิป WAV สั้น ๆ เป็น JSON base64 ไปที่ /audio/transcriptions อย่ากรอกโมเดลแชทหรือโมเดลเรียลไทม์"
 } as const;

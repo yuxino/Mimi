@@ -525,7 +525,7 @@ export const SETTINGS = {
   saveTranslationConfiguration: "Salva impostazioni di traduzione",
   customSpeechRequirementsDashScope: "Richiede il protocollo WebSocket bidirezionale run-task di DashScope: chiave API Bearer, audio PCM16 mono a 16 kHz, conferma task-started e risultati result-generated sentence.text / sentence_end. Inserisci l’URL wss:// completo e il modello di riconoscimento. ws:// è consentito solo su loopback. Trascrizione di file, Chat Completions e servizi WebSocket generici non possono collegarsi direttamente.",
   customSpeechRequirementsOpenAI: "Richiede la trascrizione autonoma OpenAI Realtime: chiave API Bearer, PCM16 mono a 24 kHz, session.update (type: transcription), input_audio_buffer.append / commit ed eventi di trascrizione delta / completed. Inserisci l’URL wss:// completo senza parametri di query e un modello di riconoscimento. ws:// è consentito solo su loopback. La sola compatibilità con trascrizione di file e Chat Completions non basta.",
-  customSpeechRequirementsOpenAIHttp: "Richiede un endpoint HTTP di trascrizione compatibile con OpenAI (POST /v1/audio/transcriptions) che accetti audio WAV multipart e il campo model, restituendo JSON con il campo text. Funziona con Groq, SiliconFlow, gateway API compatibili e Faster-Whisper locale. HTTPS è obbligatorio da remoto; HTTP è consentito su localhost e la chiave API è facoltativa.",
+  customSpeechRequirementsOpenAIHttp: "Richiede un endpoint HTTP di trascrizione compatibile con OpenAI (POST /v1/audio/transcriptions) che accetti audio WAV multipart e il campo model, restituendo JSON con il campo text. Funziona con Groq, SiliconFlow, gateway API compatibili e Faster-Whisper locale. HTTPS è obbligatorio da remoto; HTTP è consentito su localhost e la chiave API è facoltativa. OpenRouter (openrouter.ai) invia il WAV in base64 come JSON input_audio, non come multipart. Inserisci l’identificativo completo provider/model, ad esempio openai/whisper-1, e non usare un modello realtime o live.",
   customSpeechLanguages: "Il rilevamento automatico e le lingue disponibili dipendono dal servizio e dal modello. Mimi offre parametri linguistici configurabili, non un catalogo delle lingue supportate dai modelli; verifica che il tuo modello supporti la scelta. Riconoscimento e traduzione usano credenziali separate.",
   customSpeechTranslationHelp: "Configura qui la traduzione testuale. I risultati del riconoscimento vengono inviati al servizio di traduzione selezionato con le sue credenziali. Scegli Nessuna traduzione per mostrare solo l’originale.",
   customSpeechEndpointInvalid: "Inserisci un URL WSS completo o un URL WS su loopback, senza nome utente/password, parametri di query o frammenti.",
@@ -614,6 +614,9 @@ export const SETTINGS = {
   profileSwitchRecordingRequiresStop: "Il nuovo modello usa una frequenza di campionamento audio diversa. Interrompi la sessione di registrazione prima di cambiare configurazione.",
   profileLimitReached: "Puoi creare fino a 20 configurazioni di servizio.",
   applicationTitle: "Generali",
+  providerOpenRouterName: PROVIDER_COPY.speechOpenRouterName,
+  providerOpenRouterDescription: PROVIDER_COPY.speechOpenRouterDescription,
+  speechOpenRouterHelp: PROVIDER_COPY.speechOpenRouterHelp,
 } satisfies SettingsCopy;
 
 export const MODES = {

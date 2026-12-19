@@ -519,7 +519,7 @@ export const SETTINGS = {
   saveTranslationConfiguration: "保存翻译配置",
   customSpeechRequirementsDashScope: "服务需兼容 DashScope run-task 双向 WebSocket：Bearer API Key，16 kHz 单声道 PCM16 音频，task-started 确认及 result-generated 的 sentence.text / sentence_end 结果。填写完整 wss:// 地址和识别模型；仅本机地址允许 ws://。普通文件转写、Chat Completions 或任意 WebSocket 服务无法直接接入。",
   customSpeechRequirementsOpenAI: "服务需兼容 OpenAI Realtime 独立转写：Bearer API Key，24 kHz 单声道 PCM16，session.update（type: transcription）、input_audio_buffer.append / commit，以及 transcription delta / completed 事件。填写完整 wss:// 地址（不含查询参数）和识别模型。仅本机地址允许 ws://；普通文件转写或仅兼容 Chat Completions 的接口无法直接接入。",
-  customSpeechRequirementsOpenAIHttp: "服务需兼容标准 OpenAI HTTP 语音转写接口（POST /v1/audio/transcriptions），接收 multipart WAV 音频与 model 参数，并返回包含 text 字段的 JSON。适用于 Groq、硅基流动、兼容 API 网关及本地 Faster-Whisper 等服务；远程地址需使用 HTTPS，本机回环支持 HTTP，API Key 可选。",
+  customSpeechRequirementsOpenAIHttp: "服务需兼容标准 OpenAI HTTP 语音转写接口（POST /v1/audio/transcriptions），接收 multipart WAV 音频与 model 参数，并返回包含 text 字段的 JSON。适用于 Groq、硅基流动、兼容 API 网关及本地 Faster-Whisper 等服务；远程地址需使用 HTTPS，本机回环支持 HTTP，API Key 可选。OpenRouter（openrouter.ai）会改为以 JSON 发送 base64 WAV（input_audio），而不是 multipart；请填写完整的「提供商/模型」名称，例如 openai/whisper-1，不要使用仍在测试中的实时模型。",
   customSpeechLanguages: "自动识别和可用语言由服务及识别模型决定。Mimi 的语言选项是可发送的参数，不是模型支持列表；请确认模型支持所选语言。识别和翻译分别使用各自的凭据。",
   customSpeechTranslationHelp: "此处只配置文字翻译。识别结果发送至所选翻译服务，使用独立的翻译凭据；选择「不翻译」只显示原文。",
   customSpeechEndpointInvalid: "请输入完整 WSS 地址，或本机的 WS 地址；不要包含用户名、密码、查询参数或片段。",
@@ -607,6 +607,9 @@ export const SETTINGS = {
   profileSwitchRecordingRequiresStop: "正在录音，新模型的采样率不同。请先停止会话，再切换配置。",
   profileLimitReached: "最多可创建 20 个服务配置。",
   applicationTitle: "通用",
+  providerOpenRouterName: PROVIDER_COPY.speechOpenRouterName,
+  providerOpenRouterDescription: PROVIDER_COPY.speechOpenRouterDescription,
+  speechOpenRouterHelp: PROVIDER_COPY.speechOpenRouterHelp,
 };
 
 export const MODES = {

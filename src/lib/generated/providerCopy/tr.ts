@@ -57,5 +57,8 @@ export const PROVIDER_COPY = {
   "qwenMtModelOverrideLabel": "Özel Qwen-MT model kimliği",
   "speechEndpointOverrideLabel": "Özel API Uç Noktası (İsteğe Bağlı)",
   "speechEndpointOverrideHelp": "Resmî uç noktaya bağlanmak için boş bırakın. Kendi ters proxy’niz veya uyumlu bir ağ geçidi üzerinden yönlendirmek için temel URL girin (uzaktan HTTPS/WSS zorunludur; localhost’ta HTTP/WS desteklenir). Kayıtlı API anahtarınız bu adrese gönderilir; yalnızca güvendiğiniz hizmetleri kullanın.",
-  "speechEndpointOverrideInvalid": "Geçerli bir HTTPS/WSS URL’si girin (localhost’ta HTTP/WS desteklenir); kimlik bilgileri, sorgu parametreleri veya parçalar içermemelidir."
+  "speechEndpointOverrideInvalid": "Geçerli bir HTTPS/WSS URL’si girin (localhost’ta HTTP/WS desteklenir); kimlik bilgileri, sorgu parametreleri veya parçalar içermemelidir.",
+  "speechOpenRouterName": "OpenRouter",
+  "speechOpenRouterDescription": "Konuşmayı bir OpenRouter speech-to-text modeliyle yazıya döker, ardından seçtiğiniz metin hizmetiyle çevirir.\nRealtime ve live modeller kullanılmaz.",
+  "speechOpenRouterHelp": "OpenRouter anahtar ayarlarından bir API anahtarı oluşturup buraya yapıştırın. Model sayfasından openai/whisper-1 gibi tam provider/model adını kopyalayın. Mimi kısa WAV parçalarını base64 JSON olarak /audio/transcriptions adresine gönderir. Sohbet veya realtime modeli girmeyin."
 } as const;

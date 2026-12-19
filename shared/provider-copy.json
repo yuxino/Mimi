@@ -1504,9 +1504,10 @@
     },
     "providerGroupCustom": {
       "scope": [
-        "desktop"
+        "desktop",
+        "android"
       ],
-      "androidResource": null,
+      "androidResource": "provider_group_custom",
       "desktopSetting": null,
       "translations": {
         "zh": "自定义识别",
@@ -1835,6 +1836,198 @@
         "pl": "Wpisz prawidłowy adres HTTPS/WSS (dla localhost dozwolone HTTP/WS) bez danych logowania, parametrów zapytania ani fragmentów.",
         "nl": "Voer een geldige HTTPS/WSS-URL in (HTTP/WS toegestaan op localhost), zonder inloggegevens, queryparameters of fragmenten.",
         "uk": "Введіть дійсну адресу HTTPS/WSS (на localhost дозволено HTTP/WS) без облікових даних, параметрів запиту чи фрагментів."
+      }
+    },
+    "speechOpenRouterName": {
+      "scope": [
+        "desktop",
+        "android"
+      ],
+      "androidResource": "speech_openrouter_name",
+      "desktopSetting": "providerOpenRouterName",
+      "translations": {
+        "zh": "OpenRouter",
+        "zh-TW": "OpenRouter",
+        "en": "OpenRouter",
+        "ja": "OpenRouter",
+        "de": "OpenRouter",
+        "ko": "OpenRouter",
+        "fr": "OpenRouter",
+        "th": "OpenRouter",
+        "ru": "OpenRouter",
+        "es": "OpenRouter",
+        "pt-BR": "OpenRouter",
+        "it": "OpenRouter",
+        "vi": "OpenRouter",
+        "id": "OpenRouter",
+        "tr": "OpenRouter",
+        "pl": "OpenRouter",
+        "nl": "OpenRouter",
+        "uk": "OpenRouter"
+      }
+    },
+    "speechOpenRouterDescription": {
+      "scope": [
+        "desktop",
+        "android"
+      ],
+      "androidResource": "speech_openrouter_detail",
+      "desktopSetting": "providerOpenRouterDescription",
+      "translations": {
+        "zh": "使用 OpenRouter 的语音转文字模型识别，再由你选择的文字服务翻译。\n不使用仍在测试中的实时（Realtime / Live）模型。",
+        "zh-TW": "使用 OpenRouter 的語音轉文字模型辨識，再由你選擇的文字服務翻譯。\n不使用仍在測試中的即時（Realtime / Live）模型。",
+        "en": "Transcribes speech with an OpenRouter speech-to-text model, then translates with a text service you choose.\nRealtime and live models are not used.",
+        "ja": "OpenRouter の音声認識モデルで文字起こしし、選んだテキスト翻訳サービスで翻訳します。\nリアルタイムやライブのモデルは使いません。",
+        "de": "Erkennt Sprache mit einem OpenRouter-Spracherkennungsmodell und übersetzt danach mit einem Textdienst Ihrer Wahl.\nRealtime- und Live-Modelle werden nicht verwendet.",
+        "ko": "OpenRouter 음성 인식 모델로 받아쓴 뒤, 선택한 텍스트 번역 서비스로 번역합니다.\n실시간 또는 라이브 모델은 사용하지 않습니다.",
+        "fr": "Transcrit la voix avec un modèle speech-to-text OpenRouter, puis traduit avec le service de texte de votre choix.\nLes modèles temps réel et live ne sont pas utilisés.",
+        "th": "ถอดเสียงด้วยโมเดล speech-to-text ของ OpenRouter แล้วแปลด้วยบริการข้อความที่คุณเลือก\nไม่ใช้โมเดลเรียลไทม์หรือไลฟ์",
+        "ru": "Распознаёт речь моделью speech-to-text OpenRouter, затем переводит выбранным текстовым сервисом.\nМодели realtime и live не используются.",
+        "es": "Transcribe el habla con un modelo de speech-to-text de OpenRouter y luego traduce con el servicio de texto que elijas.\nNo se usan modelos realtime ni live.",
+        "pt-BR": "Transcreve a fala com um modelo de speech-to-text da OpenRouter e depois traduz com o serviço de texto que você escolher.\nModelos realtime e live não são usados.",
+        "it": "Trascrive la voce con un modello speech-to-text di OpenRouter, poi traduce con il servizio di testo che scegli.\nI modelli realtime e live non sono usati.",
+        "vi": "Nhận dạng giọng nói bằng mô hình speech-to-text của OpenRouter, rồi dịch bằng dịch vụ văn bản bạn chọn.\nKhông dùng mô hình realtime hoặc live.",
+        "id": "Mentranskripsi ucapan dengan model speech-to-text OpenRouter, lalu menerjemahkan dengan layanan teks pilihan Anda.\nModel realtime dan live tidak digunakan.",
+        "tr": "Konuşmayı bir OpenRouter speech-to-text modeliyle yazıya döker, ardından seçtiğiniz metin hizmetiyle çevirir.\nRealtime ve live modeller kullanılmaz.",
+        "pl": "Rozpoznaje mowę modelem speech-to-text OpenRouter, a następnie tłumaczy wybraną usługą tekstową.\nModele realtime i live nie są używane.",
+        "nl": "Zet spraak om met een OpenRouter-spraak-naar-tekstmodel en vertaalt daarna met een tekstdienst naar keuze.\nRealtime- en live-modellen worden niet gebruikt.",
+        "uk": "Розпізнає мовлення моделлю speech-to-text OpenRouter, а потім перекладає обраним текстовим сервісом.\nМоделі realtime і live не використовуються."
+      }
+    },
+    "speechOpenRouterHelp": {
+      "scope": [
+        "desktop",
+        "android"
+      ],
+      "androidResource": "speech_openrouter_help",
+      "desktopSetting": "speechOpenRouterHelp",
+      "translations": {
+        "zh": "在 OpenRouter 的密钥设置页创建 API Key 并粘贴到此处。从语音转文字模型页复制完整的「提供商/模型」名称，例如 openai/whisper-1。Mimi 会把短 WAV 片段以 base64 JSON 发给 /audio/transcriptions。不要填写对话模型或实时模型。",
+        "zh-TW": "在 OpenRouter 的金鑰設定頁建立 API Key 並貼到此處。從語音轉文字模型頁複製完整的「提供商/模型」名稱，例如 openai/whisper-1。Mimi 會把短 WAV 片段以 base64 JSON 傳給 /audio/transcriptions。不要填寫對話模型或即時模型。",
+        "en": "Create an API key in OpenRouter key settings and paste it here. Copy a speech-to-text model slug from the model page, including the provider prefix, such as openai/whisper-1. Mimi sends short WAV clips as base64 JSON to /audio/transcriptions. Do not enter a chat or realtime model.",
+        "ja": "OpenRouter のキー設定で API キーを作成し、ここに貼り付けます。モデルページから openai/whisper-1 のような「提供元/モデル」の完全な名前をコピーしてください。Mimi は短い WAV を base64 JSON として /audio/transcriptions に送ります。チャットモデルやリアルタイムモデルは入力しないでください。",
+        "de": "Erstellen Sie in den OpenRouter-Schlüsseleinstellungen einen API-Schlüssel und fügen Sie ihn hier ein. Kopieren Sie von der Modellseite den vollständigen Anbieter/Modell-Namen, zum Beispiel openai/whisper-1. Mimi sendet kurze WAV-Clips als Base64-JSON an /audio/transcriptions. Geben Sie kein Chat- oder Realtime-Modell ein.",
+        "ko": "OpenRouter 키 설정에서 API 키를 만들어 여기에 붙여넣으세요. 모델 페이지에서 openai/whisper-1처럼 제공업체/모델 전체 이름을 복사하세요. Mimi는 짧은 WAV를 base64 JSON으로 /audio/transcriptions에 보냅니다. 대화 모델이나 실시간 모델은 입력하지 마세요.",
+        "fr": "Créez une clé API dans les paramètres de clés OpenRouter et collez-la ici. Copiez depuis la page du modèle le nom complet fournisseur/modèle, par exemple openai/whisper-1. Mimi envoie de courts extraits WAV en JSON base64 vers /audio/transcriptions. N’indiquez pas un modèle de chat ou temps réel.",
+        "th": "สร้าง API key ในหน้าตั้งค่าคีย์ของ OpenRouter แล้ววางที่นี่ คัดลอกชื่อผู้ให้บริการ/โมเดลแบบเต็มจากหน้าโมเดล เช่น openai/whisper-1 Mimi จะส่งคลิป WAV สั้น ๆ เป็น JSON base64 ไปที่ /audio/transcriptions อย่ากรอกโมเดลแชทหรือโมเดลเรียลไทม์",
+        "ru": "Создайте API-ключ в настройках ключей OpenRouter и вставьте его сюда. Скопируйте со страницы модели полный идентификатор provider/model, например openai/whisper-1. Mimi отправляет короткие WAV-фрагменты как JSON в base64 на /audio/transcriptions. Не указывайте чат- или realtime-модель.",
+        "es": "Crea una clave API en los ajustes de claves de OpenRouter y pégala aquí. Copia desde la página del modelo el identificador completo provider/model, por ejemplo openai/whisper-1. Mimi envía clips WAV cortos como JSON en base64 a /audio/transcriptions. No introduzcas un modelo de chat ni realtime.",
+        "pt-BR": "Crie uma chave de API nas configurações de chaves da OpenRouter e cole-a aqui. Copie da página do modelo o identificador completo provider/model, como openai/whisper-1. O Mimi envia trechos curtos de WAV como JSON em base64 para /audio/transcriptions. Não informe um modelo de chat ou realtime.",
+        "it": "Crea una chiave API nelle impostazioni delle chiavi di OpenRouter e incollala qui. Copia dalla pagina del modello l’identificativo completo provider/model, ad esempio openai/whisper-1. Mimi invia brevi clip WAV come JSON in base64 a /audio/transcriptions. Non inserire un modello chat o realtime.",
+        "vi": "Tạo khóa API trong trang cài đặt khóa của OpenRouter rồi dán vào đây. Sao chép tên đầy đủ provider/model từ trang mô hình, ví dụ openai/whisper-1. Mimi gửi các đoạn WAV ngắn dạng JSON base64 tới /audio/transcriptions. Đừng nhập mô hình chat hoặc realtime.",
+        "id": "Buat kunci API di pengaturan kunci OpenRouter lalu tempel di sini. Salin nama lengkap provider/model dari halaman model, misalnya openai/whisper-1. Mimi mengirim klip WAV pendek sebagai JSON base64 ke /audio/transcriptions. Jangan memasukkan model chat atau realtime.",
+        "tr": "OpenRouter anahtar ayarlarından bir API anahtarı oluşturup buraya yapıştırın. Model sayfasından openai/whisper-1 gibi tam provider/model adını kopyalayın. Mimi kısa WAV parçalarını base64 JSON olarak /audio/transcriptions adresine gönderir. Sohbet veya realtime modeli girmeyin.",
+        "pl": "Utwórz klucz API w ustawieniach kluczy OpenRouter i wklej go tutaj. Skopiuj ze strony modelu pełny identyfikator provider/model, na przykład openai/whisper-1. Mimi wysyła krótkie klipy WAV jako JSON w base64 na /audio/transcriptions. Nie wpisuj modelu czatu ani realtime.",
+        "nl": "Maak een API-sleutel aan in de sleutelinstellingen van OpenRouter en plak deze hier. Kopieer van de modelpagina de volledige provider/model-naam, bijvoorbeeld openai/whisper-1. Mimi stuurt korte WAV-fragmenten als base64-JSON naar /audio/transcriptions. Voer geen chat- of realtime-model in.",
+        "uk": "Створіть API-ключ у налаштуваннях ключів OpenRouter і вставте його сюди. Скопіюйте зі сторінки моделі повний ідентифікатор provider/model, наприклад openai/whisper-1. Mimi надсилає короткі фрагменти WAV як JSON у base64 на /audio/transcriptions. Не вказуйте чат- або realtime-модель."
+      }
+    },
+    "speechCustomHttpName": {
+      "scope": [
+        "android"
+      ],
+      "androidResource": "speech_custom_http_name",
+      "desktopSetting": null,
+      "translations": {
+        "zh": "自定义识别（OpenAI 兼容 HTTP）",
+        "zh-TW": "自訂辨識（相容 OpenAI HTTP）",
+        "en": "Custom recognition (OpenAI-compatible HTTP)",
+        "ja": "カスタム認識（OpenAI 互換 HTTP）",
+        "de": "Eigene Erkennung (OpenAI-kompatibles HTTP)",
+        "ko": "사용자 지정 인식 (OpenAI 호환 HTTP)",
+        "fr": "Reconnaissance personnalisée (HTTP compatible OpenAI)",
+        "th": "การรู้จำเสียงที่กำหนดเอง (HTTP ที่รองรับ OpenAI)",
+        "ru": "Пользовательское распознавание (HTTP, совместимый с OpenAI)",
+        "es": "Reconocimiento personalizado (HTTP compatible con OpenAI)",
+        "pt-BR": "Reconhecimento personalizado (HTTP compatível com OpenAI)",
+        "it": "Riconoscimento personalizzato (HTTP compatibile OpenAI)",
+        "vi": "Nhận dạng tùy chỉnh (HTTP tương thích OpenAI)",
+        "id": "Pengenalan kustom (HTTP kompatibel OpenAI)",
+        "tr": "Özel tanıma (OpenAI uyumlu HTTP)",
+        "pl": "Niestandardowe rozpoznawanie (HTTP zgodne z OpenAI)",
+        "nl": "Aangepaste herkenning (OpenAI-compatibel HTTP)",
+        "uk": "Власне розпізнавання (HTTP, сумісний з OpenAI)"
+      }
+    },
+    "speechCustomHttpDescription": {
+      "scope": [
+        "android"
+      ],
+      "androidResource": "speech_custom_http_detail",
+      "desktopSetting": null,
+      "translations": {
+        "zh": "通过 OpenAI 兼容的 HTTP 转写接口识别语音，包括 Groq、硅基流动、OpenRouter 和本机 Faster-Whisper。\n需要翻译时另选文字服务。",
+        "zh-TW": "透過相容 OpenAI 的 HTTP 轉寫介面辨識語音，包括 Groq、矽基流動、OpenRouter 和本機 Faster-Whisper。\n需要翻譯時另選文字服務。",
+        "en": "Recognizes speech through an OpenAI-compatible HTTP transcription endpoint, including Groq, SiliconFlow, OpenRouter, and a local Faster-Whisper server.\nChoose a separate text service if you need translation.",
+        "ja": "Groq、SiliconFlow、OpenRouter、ローカルの Faster-Whisper など、OpenAI 互換の HTTP 文字起こしエンドポイントで音声を認識します。\n翻訳が必要な場合は別のテキストサービスを選んでください。",
+        "de": "Erkennt Sprache über einen OpenAI-kompatiblen HTTP-Transkriptionsendpunkt, einschließlich Groq, SiliconFlow, OpenRouter und einem lokalen Faster-Whisper-Server.\nWählen Sie bei Bedarf einen separaten Textdienst.",
+        "ko": "Groq, SiliconFlow, OpenRouter, 로컬 Faster-Whisper를 포함한 OpenAI 호환 HTTP 받아쓰기 엔드포인트로 음성을 인식합니다.\n번역이 필요하면 별도의 텍스트 서비스를 선택하세요.",
+        "fr": "Reconnaît la voix via un point de terminaison HTTP de transcription compatible OpenAI, dont Groq, SiliconFlow, OpenRouter et un serveur Faster-Whisper local.\nChoisissez un service de texte distinct si vous avez besoin d’une traduction.",
+        "th": "รู้จำเสียงผ่านปลายทางถอดเสียง HTTP ที่รองรับ OpenAI รวมถึง Groq, SiliconFlow, OpenRouter และเซิร์ฟเวอร์ Faster-Whisper ในเครื่อง\nหากต้องการคำแปล ให้เลือกบริการข้อความแยกต่างหาก",
+        "ru": "Распознаёт речь через HTTP-эндпоинт транскрипции, совместимый с OpenAI, включая Groq, SiliconFlow, OpenRouter и локальный сервер Faster-Whisper.\nЕсли нужен перевод, выберите отдельный текстовый сервис.",
+        "es": "Reconoce el habla mediante un punto de conexión HTTP de transcripción compatible con OpenAI, incluidos Groq, SiliconFlow, OpenRouter y un servidor local de Faster-Whisper.\nElige un servicio de texto aparte si necesitas traducción.",
+        "pt-BR": "Reconhece a fala por um endpoint HTTP de transcrição compatível com OpenAI, incluindo Groq, SiliconFlow, OpenRouter e um servidor local Faster-Whisper.\nEscolha um serviço de texto separado se precisar de tradução.",
+        "it": "Riconosce la voce tramite un endpoint HTTP di trascrizione compatibile OpenAI, inclusi Groq, SiliconFlow, OpenRouter e un server locale Faster-Whisper.\nScegli un servizio di testo separato se ti serve la traduzione.",
+        "vi": "Nhận dạng giọng nói qua điểm cuối HTTP phiên âm tương thích OpenAI, gồm Groq, SiliconFlow, OpenRouter và máy chủ Faster-Whisper cục bộ.\nNếu cần dịch, hãy chọn dịch vụ văn bản riêng.",
+        "id": "Mengenali ucapan melalui endpoint transkripsi HTTP yang kompatibel dengan OpenAI, termasuk Groq, SiliconFlow, OpenRouter, dan server Faster-Whisper lokal.\nPilih layanan teks terpisah jika Anda memerlukan terjemahan.",
+        "tr": "Groq, SiliconFlow, OpenRouter ve yerel bir Faster-Whisper sunucusu dahil OpenAI uyumlu bir HTTP deşifre uç noktasıyla konuşmayı tanır.\nÇeviri gerekiyorsa ayrı bir metin hizmeti seçin.",
+        "pl": "Rozpoznaje mowę przez punkt końcowy transkrypcji HTTP zgodny z OpenAI, w tym Groq, SiliconFlow, OpenRouter i lokalny serwer Faster-Whisper.\nJeśli potrzebujesz tłumaczenia, wybierz osobną usługę tekstową.",
+        "nl": "Herkent spraak via een OpenAI-compatibel HTTP-transcriptie-eindpunt, waaronder Groq, SiliconFlow, OpenRouter en een lokale Faster-Whisper-server.\nKies een aparte tekstdienst als je vertaling nodig hebt.",
+        "uk": "Розпізнає мовлення через HTTP-кінцеву точку транскрипції, сумісну з OpenAI, включно з Groq, SiliconFlow, OpenRouter і локальним сервером Faster-Whisper.\nЯкщо потрібен переклад, оберіть окремий текстовий сервіс."
+      }
+    },
+    "speechCustomHttpHelp": {
+      "scope": [
+        "android"
+      ],
+      "androidResource": "speech_custom_http_help",
+      "desktopSetting": null,
+      "translations": {
+        "zh": "填写基础地址（例如 https://api.groq.com/openai/v1）或完整的 /audio/transcriptions 地址，以及识别模型。远程地址必须使用 HTTPS，本机回环允许 HTTP。按服务要求填写 API Key，本地免认证服务可留空。OpenRouter 地址会改为发送 base64 JSON。快速填写可以填入 OpenRouter、Groq、硅基流动、OpenAI 或本机服务。",
+        "zh-TW": "填寫基礎位址（例如 https://api.groq.com/openai/v1）或完整的 /audio/transcriptions 位址，以及辨識模型。遠端位址必須使用 HTTPS，本機迴圈允許 HTTP。依服務需求填寫 API Key，本機免驗證服務可留空。OpenRouter 位址會改為傳送 base64 JSON。快速填寫可以填入 OpenRouter、Groq、矽基流動、OpenAI 或本機服務。",
+        "en": "Enter a base URL such as https://api.groq.com/openai/v1, or the full /audio/transcriptions address, plus the recognition model. HTTPS is required remotely; HTTP is allowed on localhost. Enter an API key if required by the service, or leave it blank for an unauthenticated local server. OpenRouter addresses send base64 JSON instead of multipart. Quick setup can fill OpenRouter, Groq, SiliconFlow, OpenAI, or a local server.",
+        "ja": "https://api.groq.com/openai/v1 のようなベース URL、または完全な /audio/transcriptions アドレスと認識モデルを入力します。リモートは HTTPS 必須、localhost は HTTP を使えます。サービスで必要な場合は API キーを入力し、認証不要のローカルサーバーでは空欄のままにします。OpenRouter のアドレスは multipart ではなく base64 JSON を送ります。クイック入力で OpenRouter、Groq、SiliconFlow、OpenAI、ローカルサーバーを埋められます。",
+        "de": "Geben Sie eine Basisadresse wie https://api.groq.com/openai/v1 oder die vollständige /audio/transcriptions-Adresse sowie das Erkennungsmodell ein. Remote ist HTTPS erforderlich, lokal ist HTTP erlaubt. Geben Sie einen API-Schlüssel ein, falls der Dienst ihn verlangt, oder lassen Sie das Feld bei lokalen Servern ohne Authentifizierung leer. OpenRouter-Adressen senden Base64-JSON statt multipart. Die Schnellauswahl füllt OpenRouter, Groq, SiliconFlow, OpenAI oder einen lokalen Server.",
+        "ko": "https://api.groq.com/openai/v1 같은 기본 주소 또는 전체 /audio/transcriptions 주소와 인식 모델을 입력하세요. 원격은 HTTPS가 필요하고 localhost는 HTTP를 허용합니다. 서비스에서 요구하면 API 키를 입력하고, 인증이 없는 로컬 서버는 비워 두세요. OpenRouter 주소는 multipart 대신 base64 JSON을 보냅니다. 빠른 설정으로 OpenRouter, Groq, SiliconFlow, OpenAI 또는 로컬 서버를 채울 수 있습니다.",
+        "fr": "Saisissez une URL de base telle que https://api.groq.com/openai/v1, ou l’adresse complète /audio/transcriptions, ainsi que le modèle de reconnaissance. HTTPS est requis à distance ; HTTP est autorisé sur localhost. Saisissez une clé API si le service l’exige, ou laissez le champ vide pour un serveur local sans authentification. Les adresses OpenRouter envoient du JSON base64 au lieu du multipart. Le remplissage rapide peut renseigner OpenRouter, Groq, SiliconFlow, OpenAI ou un serveur local.",
+        "th": "กรอก URL พื้นฐาน เช่น https://api.groq.com/openai/v1 หรือที่อยู่ /audio/transcriptions แบบเต็ม พร้อมโมเดลรู้จำเสียง ระยะไกลต้องใช้ HTTPS ส่วน localhost ใช้ HTTP ได้ กรอก API key ตามที่บริการกำหนด หรือเว้นว่างไว้สำหรับเซิร์ฟเวอร์ในเครื่องที่ไม่ต้องยืนยันตัวตน ที่อยู่ OpenRouter จะส่ง JSON base64 แทน multipart การกรอกด่วนสามารถเติม OpenRouter, Groq, SiliconFlow, OpenAI หรือเซิร์ฟเวอร์ในเครื่อง",
+        "ru": "Укажите базовый адрес, например https://api.groq.com/openai/v1, или полный адрес /audio/transcriptions, а также модель распознавания. Удалённо требуется HTTPS, на localhost допускается HTTP. Укажите API-ключ, если его требует сервис, или оставьте поле пустым для локального сервера без аутентификации. Адреса OpenRouter отправляют JSON в base64, а не multipart. Быстрое заполнение подставляет OpenRouter, Groq, SiliconFlow, OpenAI или локальный сервер.",
+        "es": "Introduce una URL base como https://api.groq.com/openai/v1, o la dirección completa /audio/transcriptions, y el modelo de reconocimiento. Se exige HTTPS en remoto; HTTP está permitido en localhost. Introduce una clave API si el servicio la requiere, o déjala vacía en servidores locales sin autenticación. Las direcciones de OpenRouter envían JSON en base64 en lugar de multipart. La configuración rápida puede rellenar OpenRouter, Groq, SiliconFlow, OpenAI o un servidor local.",
+        "pt-BR": "Informe uma URL base como https://api.groq.com/openai/v1, ou o endereço completo /audio/transcriptions, e o modelo de reconhecimento. HTTPS é obrigatório remotamente; HTTP é permitido em localhost. Informe a chave de API se o serviço exigir, ou deixe em branco para um servidor local sem autenticação. Endereços da OpenRouter enviam JSON em base64 em vez de multipart. O preenchimento rápido pode completar OpenRouter, Groq, SiliconFlow, OpenAI ou um servidor local.",
+        "it": "Inserisci un URL di base come https://api.groq.com/openai/v1, oppure l’indirizzo completo /audio/transcriptions, e il modello di riconoscimento. HTTPS è obbligatorio da remoto; HTTP è consentito su localhost. Inserisci una chiave API se richiesta dal servizio, oppure lasciala vuota per un server locale senza autenticazione. Gli indirizzi OpenRouter inviano JSON in base64 invece del multipart. La compilazione rapida può inserire OpenRouter, Groq, SiliconFlow, OpenAI o un server locale.",
+        "vi": "Nhập URL cơ sở như https://api.groq.com/openai/v1, hoặc địa chỉ đầy đủ /audio/transcriptions, cùng mô hình nhận dạng. Từ xa bắt buộc HTTPS; localhost cho phép HTTP. Nhập khóa API nếu dịch vụ yêu cầu, hoặc để trống với máy chủ cục bộ không cần xác thực. Địa chỉ OpenRouter gửi JSON base64 thay vì multipart. Điền nhanh có thể điền OpenRouter, Groq, SiliconFlow, OpenAI hoặc máy chủ cục bộ.",
+        "id": "Masukkan URL dasar seperti https://api.groq.com/openai/v1, atau alamat lengkap /audio/transcriptions, serta model pengenalan. HTTPS wajib untuk jarak jauh; HTTP diizinkan di localhost. Masukkan kunci API jika diminta layanan, atau kosongkan untuk server lokal tanpa autentikasi. Alamat OpenRouter mengirim JSON base64, bukan multipart. Isi cepat dapat mengisi OpenRouter, Groq, SiliconFlow, OpenAI, atau server lokal.",
+        "tr": "https://api.groq.com/openai/v1 gibi bir temel adres veya tam /audio/transcriptions adresini ve tanıma modelini girin. Uzaktan HTTPS zorunludur; localhost’ta HTTP kullanılabilir. Hizmet gerektiriyorsa bir API anahtarı girin; kimlik doğrulaması olmayan yerel sunucular için boş bırakın. OpenRouter adresleri multipart yerine base64 JSON gönderir. Hızlı doldurma OpenRouter, Groq, SiliconFlow, OpenAI veya yerel bir sunucuyu doldurabilir.",
+        "pl": "Wpisz bazowy adres, na przykład https://api.groq.com/openai/v1, albo pełny adres /audio/transcriptions oraz model rozpoznawania. Zdalnie wymagane jest HTTPS, na localhost dozwolone jest HTTP. Wpisz klucz API, jeśli wymaga tego usługa, albo zostaw pole puste dla lokalnego serwera bez uwierzytelniania. Adresy OpenRouter wysyłają JSON w base64 zamiast multipart. Szybkie wypełnianie może uzupełnić OpenRouter, Groq, SiliconFlow, OpenAI lub serwer lokalny.",
+        "nl": "Voer een basis-URL in zoals https://api.groq.com/openai/v1, of het volledige /audio/transcriptions-adres, plus het herkenningsmodel. Extern is HTTPS vereist; lokaal is HTTP toegestaan. Vul een API-sleutel in als de dienst die vereist, of laat het veld leeg voor een lokale server zonder authenticatie. OpenRouter-adressen sturen base64-JSON in plaats van multipart. Snel invullen kan OpenRouter, Groq, SiliconFlow, OpenAI of een lokale server invullen.",
+        "uk": "Вкажіть базову адресу, наприклад https://api.groq.com/openai/v1, або повну адресу /audio/transcriptions, а також модель розпізнавання. Віддалено потрібен HTTPS, на localhost дозволено HTTP. Введіть API-ключ, якщо його вимагає сервіс, або залиште поле порожнім для локального сервера без автентифікації. Адреси OpenRouter надсилають JSON у base64, а не multipart. Швидке заповнення може підставити OpenRouter, Groq, SiliconFlow, OpenAI або локальний сервер."
+      }
+    },
+    "speechHttpEndpoint": {
+      "scope": [
+        "android"
+      ],
+      "androidResource": "speech_http_endpoint",
+      "desktopSetting": null,
+      "translations": {
+        "zh": "转写接口地址",
+        "zh-TW": "轉寫介面位址",
+        "en": "Transcription endpoint",
+        "ja": "文字起こしエンドポイント",
+        "de": "Transkriptionsadresse",
+        "ko": "받아쓰기 엔드포인트",
+        "fr": "Adresse de transcription",
+        "th": "ที่อยู่ API ถอดเสียง",
+        "ru": "Адрес распознавания",
+        "es": "Dirección de transcripción",
+        "pt-BR": "Endereço de transcrição",
+        "it": "Indirizzo di trascrizione",
+        "vi": "Địa chỉ nhận dạng",
+        "id": "Alamat transkripsi",
+        "tr": "Deşifre adresi",
+        "pl": "Adres transkrypcji",
+        "nl": "Transcriptieadres",
+        "uk": "Адреса розпізнавання"
       }
     }
   },

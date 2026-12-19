@@ -39,6 +39,8 @@ Các dịch vụ đám mây cần khóa API của riêng bạn và nhà cung c�
 
 Các máy Mac dùng chip Apple Silicon được hỗ trợ trên macOS 26+ cũng có thể dùng [dịch vụ cục bộ của Apple (tiếng Anh)](../provider-setup.md#apple-speech) mà không cần khóa API sau khi tải xuống các gói ngôn ngữ cần thiết.
 
+**Nhận dạng giọng nói OpenRouter:** OpenRouter là một tùy chọn nhà cung cấp riêng trong nhóm Dịch vụ đám mây, có biểu tượng thương hiệu riêng bên cạnh OpenAI, Gemini, xAI, Azure và những nhà cung cấp khác. Trên máy tính và Android, tùy chọn này đều nằm trong nhóm đó. Nhập khóa API OpenRouter của bạn; mô hình mặc định là `openai/whisper-1`. Điểm cuối cố định là `https://openrouter.ai/api/v1`, và âm thanh được gửi dưới dạng JSON mã hóa base64 đến `/api/v1/audio/transcriptions`. Văn bản đã nhận dạng được dịch bằng một dịch vụ dịch văn bản riêng (cài đặt sẵn văn bản OpenRouter hiện có vẫn dùng được để dịch).
+
 1. **Tải xuống và cài đặt.** Chọn gói phù hợp với hệ điều hành trên [trang tải xuống](https://github.com/yuxino/mimi/releases/latest): DMG cho macOS 13+ (Apple Silicon hoặc Intel), EXE cho Windows x64, hoặc AppImage / DEB cho Linux x86_64. Với Android 10+, hãy làm theo [hướng dẫn cài đặt (tiếng Anh)](../../android/README.md#start).
 2. **Thiết lập dịch vụ.** Mở Cài đặt → Mô hình & dịch vụ, thêm OpenAI, Gemini, xAI hoặc dịch vụ được hỗ trợ khác, nhập thông tin xác thực rồi lưu. [Hướng dẫn thiết lập (tiếng Anh)](../provider-setup.md#choose) giải thích cách lấy và nhập thông tin.
 3. **Chọn âm thanh và ngôn ngữ.** Mở Âm thanh & ngôn ngữ rồi chọn ngôn ngữ nói và ngôn ngữ dịch. Âm thanh máy tính được chọn mặc định. Chọn Micrô để dịch giọng nói của chính bạn, hoặc chọn cả hai nguồn.
@@ -71,6 +73,8 @@ Cảm ơn [@hubumulity](https://github.com/hubumulity) với [tùy chọn số l
 
 Cảm ơn [@ryannyui](https://github.com/ryannyui) với [các bản sửa lỗi tương thích đồ họa cho Linux AppImage và nâng cấp bộ công cụ biên dịch](https://github.com/yuxino/Mimi/pull/312).
 
+Cảm ơn [@djdjfjfkeocj](https://github.com/djdjfjfkeocj) đã đề xuất nhận dạng giọng nói OpenRouter và chia sẻ tài liệu API.
+
 <p>
   <a href="https://github.com/yuxino"><img src="../assets/contributors/yuxino.svg" width="40" height="40" alt="@yuxino"></a>
   <a href="https://github.com/LLLin000"><img src="../assets/contributors/LLLin000.svg" width="40" height="40" alt="@LLLin000"></a>
@@ -81,6 +85,7 @@ Cảm ơn [@ryannyui](https://github.com/ryannyui) với [các bản sửa lỗi
   <a href="https://github.com/wangmian0"><img src="../assets/contributors/wangmian0.svg" width="40" height="40" alt="@wangmian0"></a>
   <a href="https://github.com/hubumulity"><img src="../assets/contributors/hubumulity.svg" width="40" height="40" alt="@hubumulity"></a>
   <a href="https://github.com/ryannyui"><img src="../assets/contributors/ryannyui.svg" width="40" height="40" alt="@ryannyui"></a>
+  <a href="https://github.com/djdjfjfkeocj"><img src="../assets/contributors/djdjfjfkeocj.svg" width="40" height="40" alt="@djdjfjfkeocj"></a>
 </p>
 
 [Tất cả người đóng góp](https://github.com/yuxino/mimi/graphs/contributors)

@@ -525,7 +525,7 @@ export const SETTINGS = {
   saveTranslationConfiguration: "Zapisz ustawienia tłumaczenia",
   customSpeechRequirementsDashScope: "Wymaga dwukierunkowego protokołu WebSocket DashScope run-task: klucza API Bearer, dźwięku mono PCM16 16 kHz, potwierdzenia task-started i wyników result-generated sentence.text / sentence_end. Wpisz pełny adres wss:// i model rozpoznawania. ws:// jest dozwolone tylko na adresie pętli zwrotnej. Transkrypcja plików, Chat Completions i dowolne usługi WebSocket nie mogą łączyć się bezpośrednio.",
   customSpeechRequirementsOpenAI: "Wymaga samodzielnej transkrypcji OpenAI Realtime: klucza API Bearer, mono PCM16 24 kHz, session.update (type: transcription), input_audio_buffer.append / commit oraz zdarzeń transkrypcji delta / completed. Wpisz pełny adres wss:// bez parametrów zapytania i model rozpoznawania. ws:// jest dozwolone tylko na adresie pętli zwrotnej. Sama zgodność z transkrypcją plików i Chat Completions nie wystarcza.",
-  customSpeechRequirementsOpenAIHttp: "Wymaga punktu końcowego transkrypcji HTTP zgodnego z OpenAI (POST /v1/audio/transcriptions), przyjmującego dźwięk WAV w formacie multipart oraz pole model i zwracającego JSON z polem text. Działa z Groq, SiliconFlow, zgodnymi bramami API oraz lokalnym Faster-Whisper. Zdalnie wymagane jest HTTPS; dla localhost dozwolone jest HTTP, a klucz API jest opcjonalny.",
+  customSpeechRequirementsOpenAIHttp: "Wymaga punktu końcowego transkrypcji HTTP zgodnego z OpenAI (POST /v1/audio/transcriptions), przyjmującego dźwięk WAV w formacie multipart oraz pole model i zwracającego JSON z polem text. Działa z Groq, SiliconFlow, zgodnymi bramami API oraz lokalnym Faster-Whisper. Zdalnie wymagane jest HTTPS; dla localhost dozwolone jest HTTP, a klucz API jest opcjonalny. OpenRouter (openrouter.ai) wysyła WAV w base64 jako JSON input_audio, a nie multipart. Wpisz pełny identyfikator provider/model, na przykład openai/whisper-1, i nie używaj modelu realtime ani live.",
   customSpeechLanguages: "Automatyczne wykrywanie i dostępne języki zależą od usługi i modelu. Mimi udostępnia konfigurowalne parametry językowe, a nie katalog obsługi modeli; upewnij się, że model obsługuje wybrany język. Rozpoznawanie i tłumaczenie używają osobnych danych uwierzytelniających.",
   customSpeechTranslationHelp: "Skonfiguruj tutaj tłumaczenie tekstu. Wyniki rozpoznawania trafiają do wybranej usługi tłumaczenia używającej własnych danych uwierzytelniających. Wybierz Bez tłumaczenia, aby wyświetlać tylko oryginał.",
   customSpeechEndpointInvalid: "Wpisz pełny adres WSS lub adres WS pętli zwrotnej, bez nazwy użytkownika, hasła, parametrów zapytania i fragmentów.",
@@ -614,6 +614,9 @@ export const SETTINGS = {
   profileSwitchRecordingRequiresStop: "Nowy model używa innej częstotliwości próbkowania dźwięku. Zatrzymaj sesję nagrywania przed zmianą konfiguracji.",
   profileLimitReached: "Możesz utworzyć maksymalnie 20 konfiguracji usług.",
   applicationTitle: "Ogólne",
+  providerOpenRouterName: PROVIDER_COPY.speechOpenRouterName,
+  providerOpenRouterDescription: PROVIDER_COPY.speechOpenRouterDescription,
+  speechOpenRouterHelp: PROVIDER_COPY.speechOpenRouterHelp,
 } satisfies SettingsCopy;
 
 export const MODES = {

@@ -125,7 +125,7 @@ impl SettingsStore {
             }
             other => other.clone(),
         };
-        let prefer_saved_optional_key = provider == ProviderKind::CustomOpenAIHttpASR
+        let prefer_saved_optional_key = provider.is_openai_http_asr()
             && matches!(
                 &draft,
                 ProviderCredentials::CustomSpeech { api_key, .. } if api_key.trim().is_empty()

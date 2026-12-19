@@ -57,5 +57,8 @@ export const PROVIDER_COPY = {
   "qwenMtModelOverrideLabel": "自定义 Qwen-MT 模型 ID",
   "speechEndpointOverrideLabel": "自定义接口地址（选填）",
   "speechEndpointOverrideHelp": "留空默认连接官方接口。如需通过自有反向代理或兼容网关转发，可填写基础地址（远程需使用 HTTPS/WSS，本机回环支持 HTTP/WS）。已保存的 API Key 将发送到所填地址，请仅使用您信任的服务。",
-  "speechEndpointOverrideInvalid": "请输入有效的 HTTPS/WSS 地址（本机回环支持 HTTP/WS），且不要包含用户名、密码、查询参数或片段。"
+  "speechEndpointOverrideInvalid": "请输入有效的 HTTPS/WSS 地址（本机回环支持 HTTP/WS），且不要包含用户名、密码、查询参数或片段。",
+  "speechOpenRouterName": "OpenRouter",
+  "speechOpenRouterDescription": "使用 OpenRouter 的语音转文字模型识别，再由你选择的文字服务翻译。\n不使用仍在测试中的实时（Realtime / Live）模型。",
+  "speechOpenRouterHelp": "在 OpenRouter 的密钥设置页创建 API Key 并粘贴到此处。从语音转文字模型页复制完整的「提供商/模型」名称，例如 openai/whisper-1。Mimi 会把短 WAV 片段以 base64 JSON 发给 /audio/transcriptions。不要填写对话模型或实时模型。"
 } as const;

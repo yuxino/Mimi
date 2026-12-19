@@ -1,6 +1,10 @@
 package app.yuxino.mimi.android.provider.runtime
 
+import app.yuxino.mimi.android.provider.HTTP_ASR_PRESETS
+import app.yuxino.mimi.android.provider.NativeRuntimeConfiguration
 import app.yuxino.mimi.android.provider.ServiceConfiguration
+import app.yuxino.mimi.android.provider.httpAsrPresetForEndpoint
+import app.yuxino.mimi.android.provider.resolveSpeechCredentialDraft
 import app.yuxino.mimi.android.provider.ServiceProvider
 import app.yuxino.mimi.android.provider.SpeechModelOverrides
 import app.yuxino.mimi.android.provider.TextTranslationProvider
@@ -158,8 +162,72 @@ class RuntimeConfigurationTest {
         }
     }
 
+    @Test fun openRouterSpeechUsesTheSharedHttpRuntimeWithAFixedEndpoint() {
+        val speech = ServiceConfiguration(ServiceProvider.OPENROUTER, mapOf("model" to "openai/whisper-1", "apiKey" to "synthetic-key"))
+        val config = buildRuntimeConfiguration(speech, TranslationConfiguration(provider = TextTranslationProvider.NONE), "en", "original", "lite")
+        assertEquals("customOpenAIHttpASR", config.getString("provider"))
+        assertEquals("original", config.getString("targetLanguage"))
+        assertTrue(config.isNull("textCredentials"))
+        val credentials = config.getJSONObject("credentials")
+        assertEquals("customSpeech", credentials.getString("kind"))
+        assertEquals("https://openrouter.ai/api/v1", credentials.getString("endpoint"))
+        assertEquals("openai/whisper-1", credentials.getString("model"))
+        assertEquals("synthetic-key", credentials.getString("apiKey"))
+        val preset = HTTP_ASR_PRESETS.first { it.id == "openrouter" }
+        assertEquals(credentials.getString("endpoint"), preset.endpoint)
+        assertEquals(preset.model, httpAsrPresetForEndpoint("https://openrouter.ai/api/v1/audio/transcriptions")!!.model)
+        assertEquals("groq", httpAsrPresetForEndpoint("https://api.groq.com/openai/v1")!!.id)
+
+        // Independent text translation stays active through normalize + endpoints validation.
+        val text = TranslationConfiguration(
+            provider = TextTranslationProvider.OPENAI_COMPATIBLE,
+            endpoint = "https://openrouter.ai/api/v1",
+            model = "openai/gpt-4o-mini",
+            apiKey = "synthetic-text-key",
+        )
+        val (source, target) = ServiceProvider.OPENROUTER.normalize("en", "zh", text.provider)
+        assertEquals("en" to "zh", source to target)
+        val translated = buildRuntimeConfiguration(speech, text, source, target, "lite")
+        assertEquals("zh", translated.getString("targetLanguage"))
+        assertEquals("openAICompatible", translated.getJSONObject("textCredentials").getString("kind"))
+        val endpoints = NativeRuntimeConfiguration.endpoints(translated)
+        assertEquals("https://openrouter.ai/api/v1/audio/transcriptions", endpoints.getString("speechEndpoint"))
+        assertEquals("https://openrouter.ai/api/v1/chat/completions", endpoints.getString("textEndpoint"))
+
+        // Stale BUILTIN falls back cleanly to original-only so Rust validation still passes.
+        val builtinFallback = buildRuntimeConfiguration(speech, TranslationConfiguration(provider = TextTranslationProvider.BUILTIN), "en", "zh", "lite")
+        assertEquals("original", builtinFallback.getString("targetLanguage"))
+        assertTrue(builtinFallback.isNull("textCredentials"))
+        assertEquals("https://openrouter.ai/api/v1/audio/transcriptions", NativeRuntimeConfiguration.endpoints(builtinFallback).getString("speechEndpoint"))
+
+        // Editing OpenRouter model while leaving API key blank retains the saved key.
+        val resolvedOpenRouter = resolveSpeechCredentialDraft(speech, mapOf("model" to "deepgram/nova-3", "apiKey" to ""), "simultaneous")
+        assertEquals("deepgram/nova-3", resolvedOpenRouter["model"])
+        assertEquals("synthetic-key", resolvedOpenRouter["apiKey"])
+
+        // Custom HTTP clears the key when endpoint changes or when explicitly cleared.
+        val savedCustom = ServiceConfiguration(ServiceProvider.CUSTOM_HTTP, mapOf(
+            "endpoint" to "https://api.groq.com/openai/v1/audio/transcriptions",
+            "model" to "whisper-large-v3-turbo",
+            "apiKey" to "synthetic-groq-key",
+        ))
+        val changedHost = resolveSpeechCredentialDraft(savedCustom, mapOf(
+            "endpoint" to "https://openrouter.ai/api/v1",
+            "model" to "openai/whisper-1",
+            "apiKey" to "",
+        ), "simultaneous")
+        assertEquals("", changedHost["apiKey"])
+        val clearedKey = resolveSpeechCredentialDraft(
+            ServiceConfiguration(ServiceProvider.CUSTOM_HTTP, savedCustom.credentials + ("apiKey" to "")),
+            mapOf("endpoint" to savedCustom.value("endpoint"), "model" to savedCustom.value("model"), "apiKey" to ""),
+            "simultaneous",
+        )
+        assertEquals("", clearedKey["apiKey"])
+    }
+
     @Test fun allExistingServicesMapTheirSavedFieldsToPcCredentialTags() {
-        val expected = mapOf(ServiceProvider.AZURE to "azureOpenAI", ServiceProvider.TENCENT to "tencentCloud", ServiceProvider.BAIDU to "baiduTranslate")
+        val expected = mapOf(ServiceProvider.AZURE to "azureOpenAI", ServiceProvider.TENCENT to "tencentCloud", ServiceProvider.BAIDU to "baiduTranslate",
+            ServiceProvider.OPENROUTER to "customSpeech", ServiceProvider.CUSTOM_HTTP to "customSpeech")
         for (provider in ServiceProvider.entries) {
             val values = provider.fields.associate { it.id to "synthetic-${it.id}" }
             val config = buildRuntimeConfiguration(ServiceConfiguration(provider, values), TranslationConfiguration(provider = TextTranslationProvider.BUILTIN), "auto", "zh", "lite")

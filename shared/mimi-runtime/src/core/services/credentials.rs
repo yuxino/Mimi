@@ -434,18 +434,28 @@ impl ProviderCredentials {
                     None => ("", "", ""),
                     _ => return Err(ProviderCredentialsError::ProviderMismatch),
                 };
-                let endpoint = if endpoint.trim().is_empty() {
-                    old_endpoint.to_string()
-                } else if provider == ProviderKind::CustomOpenAIHttpASR {
-                    crate::core::protocols::recognition::openai_http_asr::endpoint(endpoint)
-                        .map_err(|_| ProviderCredentialsError::InvalidCustomSpeechEndpoint)?
+                let normalize = |raw: &str| {
+                    if provider.is_openai_http_asr() {
+                        crate::core::protocols::recognition::openai_http_asr::endpoint(raw)
+                            .map_err(|_| ProviderCredentialsError::InvalidCustomSpeechEndpoint)
+                            .map(|url| url.to_string())
+                    } else {
+                        crate::core::protocols::recognition::custom_speech::endpoint(raw, provider)
+                            .map_err(|_| ProviderCredentialsError::InvalidCustomSpeechEndpoint)
+                            .map(|url| url.to_string())
+                    }
+                };
+                // OpenRouter is a fixed official destination: edits never change
+                // the host, so its saved model and key remain bound to the owner.
+                let fixed_openrouter = provider == ProviderKind::OpenRouter;
+                let endpoint = if fixed_openrouter {
+                    crate::core::protocols::recognition::openai_http_asr::openrouter_endpoint()
                         .to_string()
                 } else {
-                    crate::core::protocols::recognition::custom_speech::endpoint(endpoint, provider)
-                        .map_err(|_| ProviderCredentialsError::InvalidCustomSpeechEndpoint)?
-                        .to_string()
+                    normalize(&retain(endpoint, old_endpoint))?
                 };
-                let same = endpoint == old_endpoint;
+                let same = fixed_openrouter
+                    || normalize(old_endpoint).is_ok_and(|previous| endpoint == previous);
                 Self::CustomSpeech {
                     endpoint,
                     model: retain(model, if same { old_model } else { "" }),
@@ -699,20 +709,34 @@ impl ProviderCredentials {
         match (provider, self) {
             (ProviderKind::AppleSpeech, Self::AppleSpeech) => Ok(Self::AppleSpeech),
             (
-                ProviderKind::CustomOpenAIHttpASR,
+                provider @ (ProviderKind::CustomOpenAIHttpASR | ProviderKind::OpenRouter),
                 Self::CustomSpeech {
                     endpoint,
                     model,
                     api_key,
                 },
-            ) => Ok(Self::CustomSpeech {
-                endpoint: crate::core::protocols::recognition::openai_http_asr::endpoint(endpoint)
-                    .map_err(|_| ProviderCredentialsError::InvalidCustomSpeechEndpoint)?
-                    .to_string(),
-                model: crate::core::protocols::recognition::openai_http_asr::validate_model(model)
+            ) => {
+                let endpoint = if provider == ProviderKind::OpenRouter {
+                    crate::core::protocols::recognition::openai_http_asr::openrouter_endpoint()
+                        .to_string()
+                } else {
+                    crate::core::protocols::recognition::openai_http_asr::endpoint(endpoint)
+                        .map_err(|_| ProviderCredentialsError::InvalidCustomSpeechEndpoint)?
+                        .to_string()
+                };
+                let api_key = optional_openai_compatible_key(api_key)?;
+                if provider == ProviderKind::OpenRouter && api_key.is_empty() {
+                    return Err(ProviderCredentialsError::Missing(provider));
+                }
+                Ok(Self::CustomSpeech {
+                    endpoint,
+                    model: crate::core::protocols::recognition::openai_http_asr::validate_model(
+                        model,
+                    )
                     .map_err(|_| ProviderCredentialsError::InvalidCustomSpeechModel)?,
-                api_key: optional_openai_compatible_key(api_key)?,
-            }),
+                    api_key,
+                })
+            }
             (
                 provider,
                 Self::CustomSpeech {

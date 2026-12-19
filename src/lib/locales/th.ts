@@ -516,7 +516,7 @@ export const SETTINGS = {
   saveTranslationConfiguration: "บันทึกการตั้งค่าแปล",
   customSpeechRequirementsDashScope: "ต้องรองรับโปรโตคอล WebSocket สองทิศทาง run-task ของ DashScope: คีย์ API แบบ Bearer, เสียง PCM16 โมโน 16 kHz, การตอบรับ task-started และผล result-generated ที่มี sentence.text / sentence_end กรอก wss:// URL แบบเต็มและโมเดลรู้จำเสียง อนุญาต ws:// เฉพาะที่อยู่ loopback บริการถอดเสียงจากไฟล์ Chat Completions และ WebSocket ทั่วไปเชื่อมต่อโดยตรงไม่ได้",
   customSpeechRequirementsOpenAI: "ต้องรองรับการถอดเสียงแยกของ OpenAI Realtime: คีย์ API แบบ Bearer, PCM16 โมโน 24 kHz, session.update (type: transcription), input_audio_buffer.append / commit และเหตุการณ์ transcription delta / completed กรอก wss:// URL แบบเต็มโดยไม่มีพารามิเตอร์ query และโมเดลรู้จำเสียง อนุญาต ws:// เฉพาะที่อยู่ loopback การรองรับเพียงการถอดเสียงจากไฟล์และ Chat Completions ยังไม่เพียงพอ",
-  customSpeechRequirementsOpenAIHttp: "ต้องใช้ปลายทางถอดเสียง HTTP ที่รองรับ OpenAI (POST /v1/audio/transcriptions) ซึ่งรับไฟล์เสียง WAV แบบ multipart พร้อมฟิลด์ model และส่งคืน JSON ที่มีฟิลด์ text ใช้ได้กับ Groq, SiliconFlow, เกตเวย์ API ที่รองรับ และ Faster-Whisper ในเครื่อง ระยะไกลต้องใช้ HTTPS ส่วน localhost รองรับ HTTP และไม่บังคับ API Key",
+  customSpeechRequirementsOpenAIHttp: "ต้องใช้ปลายทางถอดเสียง HTTP ที่รองรับ OpenAI (POST /v1/audio/transcriptions) ซึ่งรับไฟล์เสียง WAV แบบ multipart พร้อมฟิลด์ model และส่งคืน JSON ที่มีฟิลด์ text ใช้ได้กับ Groq, SiliconFlow, เกตเวย์ API ที่รองรับ และ Faster-Whisper ในเครื่อง ระยะไกลต้องใช้ HTTPS ส่วน localhost รองรับ HTTP และไม่บังคับ API Key OpenRouter (openrouter.ai) ส่ง WAV แบบ base64 ใน JSON input_audio แทน multipart ให้กรอกชื่อผู้ให้บริการ/โมเดลแบบเต็ม เช่น openai/whisper-1 และอย่าใช้โมเดลเรียลไทม์หรือไลฟ์",
   customSpeechLanguages: "การตรวจจับอัตโนมัติและภาษาที่ใช้ได้ขึ้นอยู่กับบริการและโมเดลของคุณ Mimi มีพารามิเตอร์ภาษาที่ตั้งค่าได้ ไม่ใช่รายการภาษาที่โมเดลรองรับ ตรวจสอบว่าโมเดลรองรับภาษาที่เลือก การรู้จำเสียงและการแปลใช้ข้อมูลรับรองแยกกัน",
   customSpeechTranslationHelp: "ตั้งค่าการแปลข้อความที่นี่ ผลรู้จำเสียงจะส่งไปยังบริการแปลที่เลือกโดยใช้ข้อมูลรับรองของบริการนั้น เลือกไม่แปลเพื่อแสดงเฉพาะต้นฉบับ",
   customSpeechEndpointInvalid: "กรอก WSS URL แบบเต็ม หรือ WS URL ของที่อยู่ loopback โดยไม่มีชื่อผู้ใช้ รหัสผ่าน พารามิเตอร์ query หรือ fragment",
@@ -604,6 +604,9 @@ export const SETTINGS = {
   profileSwitchRecordingRequiresStop: "โมเดลใหม่ใช้อัตราสุ่มตัวอย่างเสียงต่างกัน หยุดเซสชันที่บันทึกเสียงก่อนสลับการกำหนดค่า",
   profileLimitReached: "สร้างการกำหนดค่าบริการได้สูงสุด 20 รายการ",
   applicationTitle: "ทั่วไป",
+  providerOpenRouterName: PROVIDER_COPY.speechOpenRouterName,
+  providerOpenRouterDescription: PROVIDER_COPY.speechOpenRouterDescription,
+  speechOpenRouterHelp: PROVIDER_COPY.speechOpenRouterHelp,
 } satisfies SettingsCopy;
 
 export const MODES = {

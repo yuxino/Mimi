@@ -516,7 +516,7 @@ export const SETTINGS = {
   saveTranslationConfiguration: "번역 설정 저장",
   customSpeechRequirementsDashScope: "DashScope run-task 양방향 WebSocket 프로토콜이 필요합니다. Bearer API 키, 16 kHz 모노 PCM16 오디오, task-started 확인 응답, result-generated의 sentence.text / sentence_end 결과를 지원해야 합니다. 전체 wss:// URL과 인식 모델을 입력하세요. ws://는 루프백에서만 허용합니다. 파일 전사, Chat Completions 또는 임의의 WebSocket 서비스는 직접 연결할 수 없습니다.",
   customSpeechRequirementsOpenAI: "OpenAI Realtime 독립 전사 프로토콜이 필요합니다. Bearer API 키, 24 kHz 모노 PCM16, session.update (type: transcription), input_audio_buffer.append / commit과 transcription delta / completed 이벤트를 지원해야 합니다. 쿼리 매개변수가 없는 전체 wss:// URL과 인식 모델을 입력하세요. ws://는 루프백에서만 허용합니다. 파일 전사나 Chat Completions 호환만으로는 부족합니다.",
-  customSpeechRequirementsOpenAIHttp: "multipart WAV 오디오와 model 필드를 받아 text 필드가 포함된 JSON을 반환하는 OpenAI 호환 HTTP 전사 엔드포인트(POST /v1/audio/transcriptions)가 필요합니다. Groq, SiliconFlow, 호환 API 게이트웨이 및 로컬 Faster-Whisper에서 사용할 수 있습니다. 원격은 HTTPS 필수, localhost는 HTTP 허용, API 키는 선택 사항입니다.",
+  customSpeechRequirementsOpenAIHttp: "multipart WAV 오디오와 model 필드를 받아 text 필드가 포함된 JSON을 반환하는 OpenAI 호환 HTTP 전사 엔드포인트(POST /v1/audio/transcriptions)가 필요합니다. Groq, SiliconFlow, 호환 API 게이트웨이 및 로컬 Faster-Whisper에서 사용할 수 있습니다. 원격은 HTTPS 필수, localhost는 HTTP 허용, API 키는 선택 사항입니다. OpenRouter(openrouter.ai)는 multipart 대신 base64 WAV를 JSON input_audio로 보냅니다. openai/whisper-1처럼 제공업체/모델 전체 이름을 입력하고, 실시간 또는 라이브 모델은 사용하지 마세요.",
   customSpeechLanguages: "자동 감지와 지원 언어는 서비스와 모델에 따라 다릅니다. Mimi는 언어 매개변수 설정을 제공하며 모델의 지원 언어 목록을 보장하지 않습니다. 선택한 언어를 모델이 지원하는지 확인하세요. 인식과 번역은 별도의 인증 정보를 사용합니다.",
   customSpeechTranslationHelp: "여기에서 텍스트 번역을 설정하세요. 인식 결과는 선택한 번역 서비스의 인증 정보로 해당 서비스에 전달됩니다. 원문만 표시하려면 번역 안 함을 선택하세요.",
   customSpeechEndpointInvalid: "사용자 이름, 비밀번호, 쿼리 매개변수와 프래그먼트가 없는 전체 WSS URL 또는 루프백 WS URL을 입력하세요.",
@@ -604,6 +604,9 @@ export const SETTINGS = {
   profileSwitchRecordingRequiresStop: "새 모델의 오디오 샘플 레이트가 다릅니다. 구성을 전환하기 전에 녹음 세션을 중지하세요.",
   profileLimitReached: "서비스 구성은 최대 20개까지 만들 수 있습니다.",
   applicationTitle: "일반",
+  providerOpenRouterName: PROVIDER_COPY.speechOpenRouterName,
+  providerOpenRouterDescription: PROVIDER_COPY.speechOpenRouterDescription,
+  speechOpenRouterHelp: PROVIDER_COPY.speechOpenRouterHelp,
 } satisfies SettingsCopy;
 
 export const MODES = {

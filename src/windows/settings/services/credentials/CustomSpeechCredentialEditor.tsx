@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ComponentProps, type FormEvent } from "react";
 import { ProviderIcon } from "../../../../components/providers/ProviderIcon";
+import { TextTranslationPresetIcon } from "../../../../components/providers/TextTranslationPresetIcon";
 import { Icon } from "../../../../components/Icon";
 import { I18N, providerDisplayName } from "../../../../lib/i18n";
 import { credentialUnavailableHelp } from "../../../../lib/providers/connectionDiagnostics";
@@ -11,6 +12,8 @@ import {
   customSpeechRequiresApiKey,
   emptyCredentialDraft,
   openAICompatibleModelIsValid,
+  OPENROUTER_SPEECH_ENDPOINT,
+  OPENROUTER_SPEECH_MODEL,
 } from "../../../../lib/providers/providerCredentials";
 import { SpeechAndTextCredentialEditor, TextTranslationEditor } from "./SpeechAndTextCredentialEditor";
 import { SavedCredentialInput } from "./SavedCredentialInput";
@@ -36,10 +39,13 @@ export function CustomSpeechCredentialEditor(props: ComponentProps<typeof Speech
   const saved = profile.speechCredentialState === "present";
   const editorState = useCredentialEditorState(profile.id, undefined, props.visible !== false, speechEpoch);
   const savedValues = editorState.state;
-  const endpoint = changedFields.endpoint ? draft.endpoint : savedValues?.endpoint ?? "";
-  const model = changedFields.model ? draft.model : savedValues?.model ?? "";
-  const changedEndpoint = changedFields.endpoint && endpoint.trim() !== (savedValues?.endpoint ?? "");
-  const changedModel = changedFields.model && model.trim() !== (savedValues?.model ?? "");
+  const isOpenRouter = profile.provider === "openRouter";
+  const savedEndpoint = savedValues?.endpoint ?? "";
+  const savedModel = savedValues?.model ?? "";
+  const endpoint = isOpenRouter ? OPENROUTER_SPEECH_ENDPOINT : changedFields.endpoint ? draft.endpoint : savedEndpoint;
+  const model = changedFields.model ? draft.model : savedModel || (isOpenRouter ? OPENROUTER_SPEECH_MODEL : "");
+  const changedEndpoint = !isOpenRouter && changedFields.endpoint && endpoint.trim() !== savedEndpoint;
+  const changedModel = changedFields.model && model.trim() !== (savedModel || (isOpenRouter ? OPENROUTER_SPEECH_MODEL : ""));
   const speechDraft = {
     apiKey: draft.apiKey,
     endpoint: changedEndpoint || !saved ? endpoint : "",
@@ -73,15 +79,17 @@ export function CustomSpeechCredentialEditor(props: ComponentProps<typeof Speech
         );
       })
     : undefined;
-  const requirements = [
-    I18N.settings.customSpeechSetupSteps,
-    openAIHttp
-      ? I18N.settings.customSpeechRequirementsOpenAIHttp
-      : openAI
-        ? I18N.settings.customSpeechRequirementsOpenAI
-        : I18N.settings.customSpeechRequirementsDashScope,
-    I18N.settings.customSpeechLanguages,
-  ].join("\n");
+  const requirements = isOpenRouter
+    ? [I18N.settings.speechOpenRouterHelp, I18N.settings.customSpeechLanguages].join("\n")
+    : [
+        I18N.settings.customSpeechSetupSteps,
+        openAIHttp
+          ? I18N.settings.customSpeechRequirementsOpenAIHttp
+          : openAI
+            ? I18N.settings.customSpeechRequirementsOpenAI
+            : I18N.settings.customSpeechRequirementsDashScope,
+        I18N.settings.customSpeechLanguages,
+      ].join("\n");
   const discard = () => {
     setDraft(emptyCredentialDraft());
     setChangedFields({});
@@ -120,7 +128,7 @@ export function CustomSpeechCredentialEditor(props: ComponentProps<typeof Speech
     <section className="service-stage" aria-labelledby={`${speechId}-title`}>
       <header className="service-stage__heading"><div className="service-stage__name-help"><h3 id={`${speechId}-title`}>{I18N.settings.speechRecognition}</h3><SettingsHelp id={helpId} text={requirements} label={I18N.settings.helpLabel} /></div>
       </header>
-      <div className="settings-field service-stage__selector"><span>{I18N.settings.serviceProvider}</span><span className="service-stage__provider"><ProviderIcon provider={profile.provider} size={32} />{openAIHttp ? "OpenAI-Compatible HTTP ASR" : openAI ? "OpenAI Realtime ASR" : "DashScope ASR"}</span></div>
+      <div className="settings-field service-stage__selector"><span>{I18N.settings.serviceProvider}</span><span className="service-stage__provider"><ProviderIcon provider={profile.provider} size={32} />{isOpenRouter ? "OpenRouter" : openAIHttp ? "OpenAI-Compatible HTTP ASR" : openAI ? "OpenAI Realtime ASR" : "DashScope ASR"}</span></div>
       {props.onSaveRecognitionName && <AutoSaveNameField key={profile.id} id={`${speechId}-name`} draftKey="recognition"
         className="recognition-name-field" label={I18N.settings.speechRecognitionName}
         value={profile.speechRecognitionName ?? ""} placeholder={providerDisplayName(profile.provider)}
@@ -139,7 +147,9 @@ export function CustomSpeechCredentialEditor(props: ComponentProps<typeof Speech
                 ...CUSTOM_HTTP_ASR_PRESETS.map((item) => ({
                   value: item.id,
                   label: item.label,
-                  icon: <ProviderIcon provider="customOpenAIHttpASR" size={32} />,
+                  icon: item.id === "openrouter" || item.id === "siliconflow" || item.id === "openai"
+                    ? <TextTranslationPresetIcon presetId={item.id} />
+                    : <ProviderIcon provider="customOpenAIHttpASR" size={32} />,
                 })),
               ]}
               onChange={(presetId) => {
@@ -156,14 +166,14 @@ export function CustomSpeechCredentialEditor(props: ComponentProps<typeof Speech
               }}
             />
           </div>}
-          <label className="settings-field" htmlFor={`${speechId}-endpoint`}>
+          {!isOpenRouter && <label className="settings-field" htmlFor={`${speechId}-endpoint`}>
             <span className="service-stage__field-label">{openAIHttp ? I18N.settings.openAICompatibleEndpoint : I18N.settings.customSpeechEndpoint}<SettingsHelp text={openAIHttp ? I18N.settings.customSpeechEndpointHttpHelp : I18N.settings.customSpeechEndpointHelp} label={I18N.settings.helpLabel} /></span>
             <ConfigInput copyable expandable ref={endpointRef} id={`${speechId}-endpoint`} type="text" autoComplete="off" spellCheck={false} disabled={disabled} required value={endpoint} placeholder={openAIHttp ? "https://api.openai.com/v1" : openAI ? "wss://api.openai.com/v1/realtime" : "wss://dashscope.aliyuncs.com/api-ws/v1/inference"} aria-describedby={invalid === "endpoint" ? `${speechId}-endpoint-error ${helpId}` : helpId} aria-invalid={invalid === "endpoint" || undefined} onValueChange={endpoint => { setChangedFields(current => ({ ...current, endpoint: true })); setDraft(current => ({ ...current, endpoint })); if (invalid === "endpoint" && endpointValid(endpoint)) setInvalid(null); }} />
             {invalid === "endpoint" && <span id={`${speechId}-endpoint-error`} role="alert" className="credential-unavailable">{openAIHttp ? I18N.settings.customSpeechEndpointHttpInvalid : I18N.settings.customSpeechEndpointInvalid}</span>}
-          </label>
+          </label>}
           <label className="settings-field" htmlFor={`${speechId}-model`}>
             <span className="service-stage__field-label">{I18N.settings.customSpeechModel}<SettingsHelp text={I18N.settings.customSpeechModelHelp} label={I18N.settings.helpLabel} /></span>
-            <ConfigInput copyable expandable ref={modelRef} id={`${speechId}-model`} type="text" autoComplete="off" spellCheck={false} disabled={disabled} required value={model} placeholder={openAIHttp ? "whisper-large-v3-turbo" : openAI ? "gpt-4o-mini-transcribe" : "qwen-audio-3.0-asr-flash-streaming"} aria-describedby={invalid === "model" ? `${speechId}-model-error ${helpId}` : helpId} aria-invalid={invalid === "model" || undefined} onValueChange={model => { setChangedFields(current => ({ ...current, model: true })); setDraft(current => ({ ...current, model })); if (invalid === "model" && openAICompatibleModelIsValid(model)) setInvalid(null); }} />
+            <ConfigInput copyable expandable ref={modelRef} id={`${speechId}-model`} type="text" autoComplete="off" spellCheck={false} disabled={disabled} required value={model} placeholder={isOpenRouter ? OPENROUTER_SPEECH_MODEL : openAIHttp ? (matchedHttpPreset?.id === "openrouter" && !customPresetSelected ? OPENROUTER_SPEECH_MODEL : "whisper-large-v3-turbo") : openAI ? "gpt-4o-mini-transcribe" : "qwen-audio-3.0-asr-flash-streaming"} aria-describedby={invalid === "model" ? `${speechId}-model-error ${helpId}` : helpId} aria-invalid={invalid === "model" || undefined} onValueChange={model => { setChangedFields(current => ({ ...current, model: true })); setDraft(current => ({ ...current, model })); if (invalid === "model" && openAICompatibleModelIsValid(model)) setInvalid(null); }} />
             {invalid === "model" && <span id={`${speechId}-model-error`} role="alert" className="credential-unavailable">{I18N.settings.customSpeechModelInvalid}</span>}
           </label>
           <div className="settings-field">

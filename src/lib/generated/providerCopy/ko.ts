@@ -57,5 +57,8 @@ export const PROVIDER_COPY = {
   "qwenMtModelOverrideLabel": "사용자 지정 Qwen-MT 모델 ID",
   "speechEndpointOverrideLabel": "사용자 지정 API 엔드포인트 (선택)",
   "speechEndpointOverrideHelp": "비워 두면 공식 엔드포인트에 연결합니다. 자체 리버스 프록시나 호환 게이트웨이를 사용하려면 기본 URL을 입력하세요(원격은 HTTPS/WSS 필수, localhost는 HTTP/WS 허용). 저장된 API 키가 입력한 주소로 전송되므로 신뢰할 수 있는 서비스만 사용하세요.",
-  "speechEndpointOverrideInvalid": "유효한 HTTPS/WSS URL을 입력하세요(localhost는 HTTP/WS 허용). 자격 증명, 쿼리 매개변수, 프래그먼트는 포함할 수 없습니다."
+  "speechEndpointOverrideInvalid": "유효한 HTTPS/WSS URL을 입력하세요(localhost는 HTTP/WS 허용). 자격 증명, 쿼리 매개변수, 프래그먼트는 포함할 수 없습니다.",
+  "speechOpenRouterName": "OpenRouter",
+  "speechOpenRouterDescription": "OpenRouter 음성 인식 모델로 받아쓴 뒤, 선택한 텍스트 번역 서비스로 번역합니다.\n실시간 또는 라이브 모델은 사용하지 않습니다.",
+  "speechOpenRouterHelp": "OpenRouter 키 설정에서 API 키를 만들어 여기에 붙여넣으세요. 모델 페이지에서 openai/whisper-1처럼 제공업체/모델 전체 이름을 복사하세요. Mimi는 짧은 WAV를 base64 JSON으로 /audio/transcriptions에 보냅니다. 대화 모델이나 실시간 모델은 입력하지 마세요."
 } as const;

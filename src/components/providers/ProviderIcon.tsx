@@ -9,6 +9,8 @@ import volcanoEngine from "../../assets/providers/volcano-engine.png";
 import tencentCloud from "../../assets/providers/tencent-cloud.svg";
 import baiduTranslate from "../../assets/providers/baidu-translate.jpg";
 import xAI from "../../assets/providers/xai.png";
+import openRouter from "../../assets/providers/openrouter.svg";
+import openRouterDark from "../../assets/providers/openrouter-white.svg";
 import deepL from "../../assets/providers/deepl-blue.svg";
 import deepLDark from "../../assets/providers/deepl-white.svg";
 import deepLX from "../../assets/providers/deeplx.svg";
@@ -27,6 +29,7 @@ const PROVIDER_ASSETS: Record<Exclude<IconProvider, "openAICompatible" | "chatMo
   baiduTranslate,
   xAIRealtime: xAI,
   xAI,
+  openRouter,
   deepL,
   deepLX,
   appleSpeech: apple,
@@ -41,7 +44,7 @@ interface ProviderIconProps {
 
 /** Decorative service marks; adjacent text labels the actual provider or route. */
 export function ProviderIcon({ provider, size = 36, className }: ProviderIconProps) {
-  const darkAsset = provider === "openAIRealtime" ? openAIDark : provider === "deepL" ? deepLDark : provider === "appleSpeech" || provider === "apple" ? appleDark : null;
+  const darkAsset = provider === "openAIRealtime" ? openAIDark : provider === "deepL" ? deepLDark : provider === "openRouter" ? openRouterDark : provider === "appleSpeech" || provider === "apple" ? appleDark : null;
   return (
     <span
       className={["provider-icon", className].filter(Boolean).join(" ")}

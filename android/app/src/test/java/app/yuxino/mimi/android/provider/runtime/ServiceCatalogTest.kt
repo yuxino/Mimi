@@ -15,17 +15,31 @@ class ServiceCatalogTest {
     private fun config(provider:ServiceProvider, vararg pairs:Pair<String,String>) = ServiceConfiguration(provider,mapOf("apiKey" to "test-key") + pairs)
 
     @Test fun catalogHasAllDesktopServicesAndPreservesExistingIds() {
-        assertEquals(8,ServiceProvider.entries.size)
+        assertEquals(10,ServiceProvider.entries.size)
+        assertEquals("customOpenAIHttpASR", ServiceProvider.OPENROUTER.wireProvider)
+        assertEquals(ServiceProvider.CUSTOM_HTTP, ServiceProvider.fromId("customOpenAIHttpASR"))
         assertEquals(ServiceProvider.DASHSCOPE,ServiceProvider.fromId("dashscope"))
         assertEquals(ServiceProvider.OPENAI,ServiceProvider.fromId("openai"))
         assertFalse(ServiceProvider.TENCENT.configured(mapOf("apiKey" to "irrelevant")))
         assertFalse(ServiceProvider.AZURE.configured(mapOf("apiKey" to "only-a-key")))
     }
     @Test fun switchingFromAutoToExplicitProviderChoosesSupportedDifferentLanguages() {
-        for(p in ServiceProvider.entries) {
+        for(p in ServiceProvider.entries.filter { !it.isHttpAsr }) {
             val (source,target)=p.normalize("auto","zh")
             assertTrue(source in p.sources); assertTrue(target in p.targets); assertTrue(p.supportsPair(source, target))
             val pair=p.normalize("ko","ko"); assertTrue(pair.first in p.sources); assertTrue(pair.second in p.targets)
+        }
+        for (p in listOf(ServiceProvider.OPENROUTER, ServiceProvider.CUSTOM_HTTP)) {
+            assertEquals(listOf("original"), p.targets)
+            assertEquals("auto" to "zh", p.normalize("auto", "zh", TextTranslationProvider.NONE))
+            assertTrue(p.supportsPair("auto", "zh", TextTranslationProvider.NONE))
+            val targets = p.targetsForTranslation(TextTranslationProvider.OPENAI_COMPATIBLE)
+            assertTrue(p.id, "zh" in targets && "en" in targets && "original" in targets)
+            assertEquals("en" to "zh", p.normalize("en", "zh", TextTranslationProvider.OPENAI_COMPATIBLE))
+            assertTrue(p.supportsPair("en", "zh", TextTranslationProvider.OPENAI_COMPATIBLE))
+            val deepLTargets = p.targetsForTranslation(TextTranslationProvider.DEEPL)
+            assertTrue(p.id, "zh" in deepLTargets && "original" in deepLTargets)
+            assertEquals("en" to "zh", p.normalize("en", "zh", TextTranslationProvider.DEEPL))
         }
         assertEquals("auto" to "zh",ServiceProvider.OPENAI.normalize("en","zh"))
         assertTrue(ServiceProvider.VOLCANO.sources.contains("ko"))
@@ -45,8 +59,12 @@ class ServiceCatalogTest {
             assertEquals("ja" to "zh_tw", ServiceProvider.DASHSCOPE.normalize("ja", "zh_tw", route))
             // The runtime shares PC's Audio3 source catalog and same-language behavior.
             assertEquals("fr" to "fr", ServiceProvider.DASHSCOPE.normalize("fr", "fr", route))
-            for (provider in ServiceProvider.entries.filter { it != ServiceProvider.DASHSCOPE }) {
+            for (provider in ServiceProvider.entries.filter { it != ServiceProvider.DASHSCOPE && !it.isHttpAsr }) {
                 assertEquals(provider.targets, provider.targetsForTranslation(route))
+            }
+            for (provider in listOf(ServiceProvider.OPENROUTER, ServiceProvider.CUSTOM_HTTP)) {
+                assertEquals(expectedTargets, provider.targetsForTranslation(route).toSet())
+                assertEquals("ja" to "zh_tw", provider.normalize("ja", "zh_tw", route))
             }
         }
         assertTrue(ServiceProvider.DASHSCOPE.targetsForTranslation(TextTranslationProvider.BUILTIN).contains("original"))
@@ -71,13 +89,16 @@ class ServiceCatalogTest {
     }
 
     @Test fun providerGroupsAndPresetsUseOneInternationalFirstOrderWithoutDroppingAnyService() {
-        assertEquals(listOf("cloud", "moreCloud"), SERVICE_PROVIDER_GROUPS.map { it.id })
+        assertEquals(listOf("cloud", "moreCloud", "custom"), SERVICE_PROVIDER_GROUPS.map { it.id })
+        assertEquals(listOf(ServiceProvider.OPENAI, ServiceProvider.GEMINI, ServiceProvider.XAI, ServiceProvider.OPENROUTER, ServiceProvider.AZURE),
+            SERVICE_PROVIDER_GROUPS.first().providers)
+        assertEquals(listOf(ServiceProvider.CUSTOM_HTTP), SERVICE_PROVIDER_GROUPS.last().providers)
         assertEquals(ServiceProvider.OPENAI, DEFAULT_SERVICE_PROVIDER)
         assertEquals(ServiceProvider.entries.toSet(), ORDERED_SERVICE_PROVIDERS.toSet())
         assertEquals(ServiceProvider.entries.size, ORDERED_SERVICE_PROVIDERS.size)
         assertEquals(
-            listOf(ServiceProvider.OPENAI, ServiceProvider.GEMINI, ServiceProvider.XAI, ServiceProvider.AZURE),
-            ORDERED_SERVICE_PROVIDERS.take(4),
+            listOf(ServiceProvider.OPENAI, ServiceProvider.GEMINI, ServiceProvider.XAI, ServiceProvider.OPENROUTER, ServiceProvider.AZURE),
+            ORDERED_SERVICE_PROVIDERS.take(5),
         )
         assertEquals(
             listOf("openai", "gemini", "openrouter", "deepseek", "ollama", "lmStudio"),

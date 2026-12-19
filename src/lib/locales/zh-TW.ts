@@ -520,7 +520,7 @@ export const SETTINGS = {
   saveTranslationConfiguration: "儲存翻譯設定",
   customSpeechRequirementsDashScope: "服務需相容 DashScope run-task 雙向 WebSocket：Bearer API 金鑰，16 kHz 單聲道 PCM16 音訊，task-started 確認及 result-generated 的 sentence.text / sentence_end 結果。填寫完整 wss:// 位址和辨識模型；僅迴路位址允許 ws://。一般檔案轉錄、Chat Completions 或任意 WebSocket 服務無法直接接入。",
   customSpeechRequirementsOpenAI: "服務需相容 OpenAI Realtime 獨立轉錄：Bearer API 金鑰，24 kHz 單聲道 PCM16，session.update（type: transcription）、input_audio_buffer.append / commit，以及 transcription delta / completed 事件。填寫完整 wss:// 位址（不含查詢參數）和辨識模型。僅迴路位址允許 ws://；一般檔案轉錄或僅相容 Chat Completions 的介面無法直接接入。",
-  customSpeechRequirementsOpenAIHttp: "服務需相容標準 OpenAI HTTP 語音轉寫介面（POST /v1/audio/transcriptions），接收 multipart WAV 音訊與 model 參數，並回傳包含 text 欄位的 JSON。適用於 Groq、SiliconFlow、相容 API 閘道與本機 Faster-Whisper 等服務；遠端須使用 HTTPS，本機迴圈支援 HTTP，API Key 為選填。",
+  customSpeechRequirementsOpenAIHttp: "服務需相容標準 OpenAI HTTP 語音轉寫介面（POST /v1/audio/transcriptions），接收 multipart WAV 音訊與 model 參數，並回傳包含 text 欄位的 JSON。適用於 Groq、SiliconFlow、相容 API 閘道與本機 Faster-Whisper 等服務；遠端須使用 HTTPS，本機迴圈支援 HTTP，API Key 為選填。OpenRouter（openrouter.ai）會改以 JSON 傳送 base64 WAV（input_audio），而不是 multipart；請填寫完整的「提供商/模型」名稱，例如 openai/whisper-1，不要使用仍在測試中的即時模型。",
   customSpeechLanguages: "自動辨識和可用語言由服務及辨識模型決定。Mimi 的語言選項是可傳送的參數，不是模型支援清單；請確認模型支援所選語言。辨識和翻譯分別使用各自的認證資訊。",
   customSpeechTranslationHelp: "此處只設定文字翻譯。辨識結果傳送至所選翻譯服務，使用獨立的翻譯認證資訊；選擇「不翻譯」只顯示原文。",
   customSpeechEndpointInvalid: "請輸入完整 WSS 位址，或迴路 WS 位址；不要包含使用者名稱、密碼、查詢參數或片段。",
@@ -608,6 +608,9 @@ export const SETTINGS = {
   profileSwitchRecordingRequiresStop: "正在錄音，新模型的取樣率不同。請先停止工作階段，再切換設定。",
   profileLimitReached: "最多可建立 20 個服務設定。",
   applicationTitle: "一般",
+  providerOpenRouterName: PROVIDER_COPY.speechOpenRouterName,
+  providerOpenRouterDescription: PROVIDER_COPY.speechOpenRouterDescription,
+  speechOpenRouterHelp: PROVIDER_COPY.speechOpenRouterHelp,
 } satisfies SettingsCopy;
 
 export const MODES = {

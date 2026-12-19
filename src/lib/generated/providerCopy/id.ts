@@ -57,5 +57,8 @@ export const PROVIDER_COPY = {
   "qwenMtModelOverrideLabel": "ID model Qwen-MT kustom",
   "speechEndpointOverrideLabel": "Endpoint API Kustom (Opsional)",
   "speechEndpointOverrideHelp": "Kosongkan untuk terhubung ke endpoint resmi. Masukkan URL dasar untuk melalui reverse proxy atau gateway kompatibel milik Anda (HTTPS/WSS wajib untuk jarak jauh; HTTP/WS diizinkan di localhost). Kunci API yang disimpan akan dikirim ke alamat ini—gunakan hanya layanan tepercaya.",
-  "speechEndpointOverrideInvalid": "Masukkan URL HTTPS/WSS yang valid (HTTP/WS diizinkan di localhost), tanpa kredensial, parameter kueri, atau fragmen."
+  "speechEndpointOverrideInvalid": "Masukkan URL HTTPS/WSS yang valid (HTTP/WS diizinkan di localhost), tanpa kredensial, parameter kueri, atau fragmen.",
+  "speechOpenRouterName": "OpenRouter",
+  "speechOpenRouterDescription": "Mentranskripsi ucapan dengan model speech-to-text OpenRouter, lalu menerjemahkan dengan layanan teks pilihan Anda.\nModel realtime dan live tidak digunakan.",
+  "speechOpenRouterHelp": "Buat kunci API di pengaturan kunci OpenRouter lalu tempel di sini. Salin nama lengkap provider/model dari halaman model, misalnya openai/whisper-1. Mimi mengirim klip WAV pendek sebagai JSON base64 ke /audio/transcriptions. Jangan memasukkan model chat atau realtime."
 } as const;

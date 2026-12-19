@@ -106,7 +106,7 @@ export function ProviderPicker(
                       <Icon name="chevron-right" />
                     </button>
                     <SettingsHelp
-                      text={isCustomSpeechProvider(provider)
+                      text={isCustomSpeechProvider(provider) && provider !== "openRouter"
                         ? I18N.settings.customSpeechDescription
                         : providerDescription(provider)}
                       label={`${providerDisplayName(provider)}: ${I18N.settings.helpLabel}`}

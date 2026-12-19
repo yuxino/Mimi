@@ -525,7 +525,7 @@ export const SETTINGS = {
   saveTranslationConfiguration: "Çeviri ayarlarını kaydet",
   customSpeechRequirementsDashScope: "DashScope run-task çift yönlü WebSocket protokolü gerekir: Bearer API anahtarı, 16 kHz mono PCM16 ses, task-started onayı ve result-generated sentence.text / sentence_end sonuçları. Tam wss:// URL’sini ve tanıma modelini girin. ws:// yalnızca geri döngü adreslerinde kullanılabilir. Dosya transkripsiyonu, Chat Completions ve rastgele WebSocket hizmetleri doğrudan bağlanamaz.",
   customSpeechRequirementsOpenAI: "OpenAI Realtime bağımsız transkripsiyon gerekir: Bearer API anahtarı, 24 kHz mono PCM16, session.update (type: transcription), input_audio_buffer.append / commit ve transcription delta / completed olayları. Sorgu parametresi içermeyen tam wss:// URL’sini ve bir tanıma modeli girin. ws:// yalnızca geri döngü adreslerinde kullanılabilir. Yalnızca dosya transkripsiyonu ve Chat Completions uyumluluğu yeterli değildir.",
-  customSpeechRequirementsOpenAIHttp: "Multipart WAV ses ve model alanını kabul edip text alanı içeren JSON döndüren OpenAI uyumlu bir HTTP döküm uç noktası (POST /v1/audio/transcriptions) gerektirir. Groq, SiliconFlow, uyumlu API ağ geçitleri ve yerel Faster-Whisper ile çalışır. Uzaktan HTTPS zorunludur; localhost’ta HTTP desteklenir ve API anahtarı isteğe bağlıdır.",
+  customSpeechRequirementsOpenAIHttp: "Multipart WAV ses ve model alanını kabul edip text alanı içeren JSON döndüren OpenAI uyumlu bir HTTP döküm uç noktası (POST /v1/audio/transcriptions) gerektirir. Groq, SiliconFlow, uyumlu API ağ geçitleri ve yerel Faster-Whisper ile çalışır. Uzaktan HTTPS zorunludur; localhost’ta HTTP desteklenir ve API anahtarı isteğe bağlıdır. OpenRouter (openrouter.ai) WAV’ı multipart yerine base64 JSON input_audio olarak gönderir. openai/whisper-1 gibi tam provider/model adını girin; realtime veya live model kullanmayın.",
   customSpeechLanguages: "Otomatik algılama ve kullanılabilir diller, hizmetinize ve modelinize bağlıdır. Mimi bir model destek kataloğu değil, ayarlanabilir dil parametreleri sunar; modelinizin seçimi desteklediğini doğrulayın. Tanıma ve çeviri ayrı kimlik bilgileri kullanır.",
   customSpeechTranslationHelp: "Metin çevirisini burada yapılandırın. Tanıma sonuçları, seçilen çeviri hizmetine kendi kimlik bilgileriyle gönderilir. Yalnızca orijinali göstermek için Çeviri yok’u seçin.",
   customSpeechEndpointInvalid: "Kullanıcı adı/parola, sorgu parametresi veya parça tanımlayıcısı içermeyen tam bir WSS URL’si ya da geri döngü WS URL’si girin.",
@@ -614,6 +614,9 @@ export const SETTINGS = {
   profileSwitchRecordingRequiresStop: "Yeni model farklı bir ses örnekleme hızı kullanıyor. Yapılandırma değiştirmeden önce kayıt oturumunu durdurun.",
   profileLimitReached: "En fazla 20 hizmet yapılandırması oluşturabilirsiniz.",
   applicationTitle: "Genel",
+  providerOpenRouterName: PROVIDER_COPY.speechOpenRouterName,
+  providerOpenRouterDescription: PROVIDER_COPY.speechOpenRouterDescription,
+  speechOpenRouterHelp: PROVIDER_COPY.speechOpenRouterHelp,
 } satisfies SettingsCopy;
 
 export const MODES = {

@@ -198,8 +198,8 @@ internal object ServiceSettingsUi {
 
     private fun addProviderPicker(activity: AppCompatActivity, container: LinearLayout, onChoose: (() -> Unit)? = null) {
         SERVICE_PROVIDER_GROUPS.forEachIndexed { index, group ->
-            val headingView: View = if (group.id == "moreCloud") {
-                HelpUi.heading(
+            val headingView: View = when (group.id) {
+                "moreCloud" -> HelpUi.heading(
                     activity,
                     activity.getString(R.string.provider_group_more_cloud),
                     activity.getString(R.string.provider_group_more_cloud_help),
@@ -209,8 +209,8 @@ internal object ServiceSettingsUi {
                     ((row as? android.view.ViewGroup)?.getChildAt(0) as? TextView)
                         ?.setTextColor(ContextCompat.getColor(activity, R.color.mimi_muted))
                 }
-            } else {
-                label(activity, activity.getString(R.string.provider_group_cloud), 14f, true)
+                "custom" -> label(activity, activity.getString(R.string.provider_group_custom), 14f, true)
+                else -> label(activity, activity.getString(R.string.provider_group_cloud), 14f, true)
             }
             container.addView(
                 headingView,

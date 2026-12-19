@@ -57,5 +57,8 @@ export const PROVIDER_COPY = {
   "qwenMtModelOverrideLabel": "ID personalizado do modelo Qwen-MT",
   "speechEndpointOverrideLabel": "Endpoint de API personalizado (opcional)",
   "speechEndpointOverrideHelp": "Deixe em branco para usar o endpoint oficial. Informe uma URL base para rotear pelo seu proxy reverso ou gateway compatível (HTTPS/WSS obrigatório remotamente; HTTP/WS permitido em localhost). Sua chave de API salva será enviada para esse endereço; use apenas serviços confiáveis.",
-  "speechEndpointOverrideInvalid": "Informe uma URL HTTPS/WSS válida (HTTP/WS permitido em localhost), sem credenciais, parâmetros de consulta ou fragmentos."
+  "speechEndpointOverrideInvalid": "Informe uma URL HTTPS/WSS válida (HTTP/WS permitido em localhost), sem credenciais, parâmetros de consulta ou fragmentos.",
+  "speechOpenRouterName": "OpenRouter",
+  "speechOpenRouterDescription": "Transcreve a fala com um modelo de speech-to-text da OpenRouter e depois traduz com o serviço de texto que você escolher.\nModelos realtime e live não são usados.",
+  "speechOpenRouterHelp": "Crie uma chave de API nas configurações de chaves da OpenRouter e cole-a aqui. Copie da página do modelo o identificador completo provider/model, como openai/whisper-1. O Mimi envia trechos curtos de WAV como JSON em base64 para /audio/transcriptions. Não informe um modelo de chat ou realtime."
 } as const;

@@ -39,6 +39,8 @@
 
 Apple 芯片 Mac（macOS 26+）也可使用 [Apple 本地服务](../provider-setup.zh-CN.md#apple-speech)，下载所需语言资源后无需 API Key。
 
+**OpenRouter 语音识别**：OpenRouter 是云服务分组下的独立提供商选项，有自己的品牌图标，与 OpenAI、Gemini、xAI、Azure 等并列；桌面端和 Android 都可在该分组中选择。填写 OpenRouter API Key，默认模型为 `openai/whisper-1`。端点固定为 `https://openrouter.ai/api/v1`，音频以 base64 编码的 JSON 发送到 `/api/v1/audio/transcriptions`。识别后，用独立的文字翻译服务翻译（原有的 OpenRouter 文字预设仍可用于翻译）。
+
 1. **下载安装**：在[下载页](https://github.com/yuxino/mimi/releases/latest)选择对应系统的安装包。macOS 13+ 按 Apple 芯片或 Intel 选择 DMG，Windows x64 选 EXE，Linux x86_64 选 AppImage 或 DEB；Android 10+ 看[安装说明](../../android/README.zh-CN.md#start)。
 2. **配置服务**：打开「设置 → 模型与服务」，添加 OpenAI、Gemini、xAI 或其他支持的服务，填写凭据并保存。[配置指南](../provider-setup.zh-CN.md#choose)里有密钥获取和填写方法。
 3. **选择声音和语言**：打开「声音与语言」，选择识别语言和翻译语言。默认使用电脑声音；想翻译自己说的话时，再选麦克风，也可以同时开启两路。
@@ -71,6 +73,8 @@ Apple 芯片 Mac（macOS 26+）也可使用 [Apple 本地服务](../provider-set
 
 感谢 [@ryannyui](https://github.com/ryannyui) 贡献 [Linux AppImage 图形兼容性修复和工具链升级](https://github.com/yuxino/Mimi/pull/312)。
 
+感谢 [@djdjfjfkeocj](https://github.com/djdjfjfkeocj) 提出 OpenRouter 语音识别需求并分享接口文档。
+
 <p>
   <a href="https://github.com/yuxino"><img src="../assets/contributors/yuxino.svg" width="40" height="40" alt="@yuxino"></a>
   <a href="https://github.com/LLLin000"><img src="../assets/contributors/LLLin000.svg" width="40" height="40" alt="@LLLin000"></a>
@@ -81,6 +85,7 @@ Apple 芯片 Mac（macOS 26+）也可使用 [Apple 本地服务](../provider-set
   <a href="https://github.com/wangmian0"><img src="../assets/contributors/wangmian0.svg" width="40" height="40" alt="@wangmian0"></a>
   <a href="https://github.com/hubumulity"><img src="../assets/contributors/hubumulity.svg" width="40" height="40" alt="@hubumulity"></a>
   <a href="https://github.com/ryannyui"><img src="../assets/contributors/ryannyui.svg" width="40" height="40" alt="@ryannyui"></a>
+  <a href="https://github.com/djdjfjfkeocj"><img src="../assets/contributors/djdjfjfkeocj.svg" width="40" height="40" alt="@djdjfjfkeocj"></a>
 </p>
 
 [查看所有贡献者](https://github.com/yuxino/mimi/graphs/contributors)

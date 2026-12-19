@@ -49,6 +49,7 @@
     <string name="provider_group_cloud">Cloud services</string>
     <string name="provider_group_more_cloud">More cloud services</string>
     <string name="provider_group_more_cloud_help">These services connect to China mainland regional endpoints and usually require a China mainland account with real-name verification.</string>
+    <string name="provider_group_custom">Custom recognition</string>
     <string name="translation_setup_lmstudio_help">Download and load a model in LM Studio, start the server on its Developer page and copy the model identifier here. No API key is needed by default. If server authentication is enabled, enter that server’s token.</string>
     <string name="speech_translation_model_label">Speech translation model</string>
     <string name="speech_recognition_model_label">Speech recognition model</string>
@@ -60,4 +61,11 @@
     <string name="speech_endpoint_override_label">Custom API Endpoint (Optional)</string>
     <string name="speech_endpoint_override_help">Leave blank to connect to the official endpoint. Enter a base URL to route through your own reverse proxy or compatible gateway (HTTPS/WSS required remotely; HTTP/WS allowed on localhost). Your saved API key will be sent to this address—only use services you trust.</string>
     <string name="speech_endpoint_override_invalid">Enter a valid HTTPS/WSS URL (HTTP/WS allowed on localhost), without embedded credentials, query parameters, or fragments.</string>
+    <string name="speech_openrouter_name">OpenRouter</string>
+    <string name="speech_openrouter_detail">Transcribes speech with an OpenRouter speech-to-text model, then translates with a text service you choose.\nRealtime and live models are not used.</string>
+    <string name="speech_openrouter_help">Create an API key in OpenRouter key settings and paste it here. Copy a speech-to-text model slug from the model page, including the provider prefix, such as openai/whisper-1. Mimi sends short WAV clips as base64 JSON to /audio/transcriptions. Do not enter a chat or realtime model.</string>
+    <string name="speech_custom_http_name">Custom recognition (OpenAI-compatible HTTP)</string>
+    <string name="speech_custom_http_detail">Recognizes speech through an OpenAI-compatible HTTP transcription endpoint, including Groq, SiliconFlow, OpenRouter, and a local Faster-Whisper server.\nChoose a separate text service if you need translation.</string>
+    <string name="speech_custom_http_help">Enter a base URL such as https://api.groq.com/openai/v1, or the full /audio/transcriptions address, plus the recognition model. HTTPS is required remotely; HTTP is allowed on localhost. Enter an API key if required by the service, or leave it blank for an unauthenticated local server. OpenRouter addresses send base64 JSON instead of multipart. Quick setup can fill OpenRouter, Groq, SiliconFlow, OpenAI, or a local server.</string>
+    <string name="speech_http_endpoint">Transcription endpoint</string>
 </resources>

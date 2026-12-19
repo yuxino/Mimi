@@ -39,6 +39,8 @@ Für Cloud-Dienste brauchst du eigene API-Zugangsdaten; Gebühren können anfall
 
 Auf einem unterstützten Mac mit Apple-Chip und macOS 26+ kannst du nach dem Laden der Sprachressourcen [lokale Apple-Dienste ohne API-Schlüssel](../provider-setup.md#apple-speech) verwenden.
 
+**OpenRouter-Spracherkennung:** OpenRouter ist eine eigene Anbieteroption in der Gruppe „Cloud-Dienste“, mit eigenem Markensymbol neben OpenAI, Gemini, xAI, Azure und weiteren. Sowohl auf Desktop als auch auf Android findest du sie in dieser Gruppe. Gib deinen OpenRouter-API-Schlüssel ein; das Standardmodell ist `openai/whisper-1`. Der Endpunkt ist fest auf `https://openrouter.ai/api/v1` eingestellt, und Audio wird als JSON (Base64) an `/api/v1/audio/transcriptions` gesendet. Der erkannte Text wird von einem separaten Textübersetzungsdienst übersetzt (die vorhandene OpenRouter-Textvoreinstellung funktioniert weiterhin für die Übersetzung).
+
 1. **Herunterladen und installieren**: Wähle auf der [Downloadseite](https://github.com/yuxino/mimi/releases/latest) das passende Paket: DMG für macOS 13+ (Apple-Chip / Intel), EXE für Windows x64 oder AppImage / DEB für Linux x86_64. Für Handys ab Android 10 gibt es die [Android-Anleitung (Englisch)](../../android/README.md#start).
 2. **Dienst einrichten**: Füge unter Einstellungen → Modelle & Dienste OpenAI, Gemini, xAI oder einen anderen unterstützten Dienst hinzu. Trage deine API-Zugangsdaten ein und speichere. Die [Einrichtungsanleitung (Englisch)](../provider-setup.md#choose) erklärt, wo du sie bekommst und was du eintragen musst.
 3. **Audio und Sprachen wählen**: Wähle in den Audio- und Spracheinstellungen die gesprochene Sprache und die Zielsprache. Computerton ist vorausgewählt. Wähle das Mikrofon für deine eigene Stimme oder aktiviere beide Quellen.
@@ -71,6 +73,8 @@ Danke an [@hubumulity](https://github.com/hubumulity) für die [Einstellung der 
 
 Danke an [@ryannyui](https://github.com/ryannyui) für die [Grafikkompatibilitätskorrekturen für das Linux-AppImage und die Aktualisierung der Build-Werkzeuge](https://github.com/yuxino/Mimi/pull/312).
 
+Dank an [@djdjfjfkeocj](https://github.com/djdjfjfkeocj) für den Wunsch nach OpenRouter-Spracherkennung und das Teilen der API-Dokumentation.
+
 <p>
   <a href="https://github.com/yuxino"><img src="../assets/contributors/yuxino.svg" width="40" height="40" alt="@yuxino"></a>
   <a href="https://github.com/LLLin000"><img src="../assets/contributors/LLLin000.svg" width="40" height="40" alt="@LLLin000"></a>
@@ -81,6 +85,7 @@ Danke an [@ryannyui](https://github.com/ryannyui) für die [Grafikkompatibilitä
   <a href="https://github.com/wangmian0"><img src="../assets/contributors/wangmian0.svg" width="40" height="40" alt="@wangmian0"></a>
   <a href="https://github.com/hubumulity"><img src="../assets/contributors/hubumulity.svg" width="40" height="40" alt="@hubumulity"></a>
   <a href="https://github.com/ryannyui"><img src="../assets/contributors/ryannyui.svg" width="40" height="40" alt="@ryannyui"></a>
+  <a href="https://github.com/djdjfjfkeocj"><img src="../assets/contributors/djdjfjfkeocj.svg" width="40" height="40" alt="@djdjfjfkeocj"></a>
 </p>
 
 [Alle Mitwirkenden](https://github.com/yuxino/mimi/graphs/contributors)

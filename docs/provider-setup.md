@@ -240,24 +240,27 @@ Billing: see [realtime speech translation pricing](https://ai.baidu.com/ai-doc/M
 
 ## Custom speech recognition and custom API endpoints
 
-Custom recognition connects Mimi to compatible third-party transcription services, API gateways, or local speech servers. Desktop exposes the full setup UI today; the shared Rust runtime and Android JNI already support these transports, and native Android settings UI entries are planned for a later release.
+Custom recognition connects Mimi to compatible third-party transcription services, API gateways, or local speech servers. OpenRouter appears in the **Cloud services** group in **Settings → Models & Services → Add configuration** on desktop and Android as its own provider option with the OpenRouter icon: choose **OpenRouter**, enter the API key, and keep or change the prefilled `openai/whisper-1` model. Desktop also exposes OpenAI-compatible HTTP, OpenAI Realtime, and DashScope recognition. Android exposes OpenAI-compatible HTTP recognition, including the same quick presets. Apple Speech, the two custom WebSocket recognizers, and the optional custom endpoint field on built-in cloud services remain desktop-only.
 
 ### 1. Custom Recognition (OpenAI-Compatible HTTP)
 
 Works with any service exposing a standard HTTP `POST /v1/audio/transcriptions` endpoint (no realtime WebSocket forwarding required). Mimi segments 16 kHz mono PCM16 audio locally with bounded RMS VAD (500 ms pre-roll, 600 ms trailing silence commit, 8 s maximum segment), uploads in-memory WAV clips in strict capture order, and feeds the result into your chosen [independent text translator](#text-translation).
 
-1. Open **Settings → Models & Services → Add configuration** on desktop and choose **Custom Recognition (OpenAI-Compatible HTTP)** under Custom Recognition.
-2. Pick a **Quick setup** preset or keep **Custom** and fill in the service address, model ID, and optional API key:
+1. Open **Settings → Models & Services → Add configuration** and choose **OpenRouter** under **Cloud services**, or choose **Custom recognition (OpenAI-compatible HTTP)** under Custom recognition. OpenRouter fixes the official endpoint and only asks for the model slug and API key; custom HTTP still exposes the address, model, and optional API key.
+2. Pick a **Quick setup** preset or keep **Custom** and fill in the service address, model ID, and optional API key. The OpenRouter quick preset remains available for existing custom HTTP configurations, but new setups should use the dedicated OpenRouter provider.
 
 | Quick preset | Default service address | Example model | API key |
 | --- | --- | --- | --- |
 | **Groq** | `https://api.groq.com/openai/v1` | `whisper-large-v3-turbo` | Your Groq API key |
 | **SiliconFlow** | `https://api.siliconflow.cn/v1` | `FunAudioLLM/SenseVoiceSmall` | Your SiliconFlow API key |
 | **OpenAI** | `https://api.openai.com/v1` | `gpt-4o-mini-transcribe` | Your OpenAI API key |
+| **OpenRouter** | `https://openrouter.ai/api/v1` | `openai/whisper-1` | Your OpenRouter API key |
 | **Faster-Whisper (Local)** | `http://127.0.0.1:8000/v1` | `whisper-1` | Leave blank if unauthenticated |
 | **Custom (compatible gateway, etc.)** | Base URL (e.g. `https://your-gateway.example/v1`) or full `/audio/transcriptions` URL | Model ID supported by that server | Optional, as required by the service |
 
-3. Click **Save recognition settings** and run **Check recognition** (sends a 500 ms synthetic silent WAV clip; never captures microphone or system audio).
+OpenRouter's `/audio/transcriptions` endpoint receives base64 WAV inside a JSON `input_audio` object. Mimi sends that body when the address is on `openrouter.ai` and keeps multipart form data for other HTTP services. Copy the full `provider/model` slug from the speech-to-text model page (for example `openai/whisper-1`, the default). Realtime and live models, including alpha streaming models, are not used. OpenRouter requires an API key; a custom HTTP endpoint may omit one only when that service allows unauthenticated requests.
+
+3. On desktop, click **Save recognition settings** and run **Check recognition** (sends a 500 ms synthetic silent WAV clip; never captures microphone or system audio). On Android, save the configuration directly (recognition connection checks are not shown on Android HTTP ASR yet).
 4. Once recognition works, configure [independent text translation](#text-translation) (such as OpenAI-compatible API, Index-Translate, Ollama, DeepL, or Apple Translation) or choose **No translation (original only)**.
 
 URL and credential rules:
@@ -408,9 +411,9 @@ In configurations that support independent text translation, enable **Skip trans
 
 ## Android setup notes
 
-Android's eight built-in cloud speech services use the corresponding credentials described above. Native Android settings do not yet expose Apple Speech, custom recognition options, or the built-in custom API endpoint field (the shared Rust runtime and Android JNI already support custom endpoints and OpenAI-compatible HTTP ASR; native Android UI entries are planned for a later release). The [Alibaba Cloud table](#alibaba-cloud) describes the shared production models.
+Android's built-in cloud speech services use the corresponding credentials described above. Android can also add **OpenRouter** speech recognition or **Custom recognition (OpenAI-compatible HTTP)** with the same quick presets, then choose a separate text translator, including the existing OpenRouter text preset. Apple Speech, custom OpenAI Realtime and DashScope WebSocket recognition, and the optional custom endpoint field on built-in cloud services are still desktop-only. The [Alibaba Cloud table](#alibaba-cloud) describes the shared production models.
 
-On a phone, `127.0.0.1` refers to the phone itself. To connect to ChatMock or DeepLX on a computer, normally use that computer's HTTPS service address. Local HTTP on Android requires explicit opt-in. For emulator and USB development connections, see the [Android guide](../android/README.md#independent-text-translation).
+On a phone, `127.0.0.1` refers to the phone itself. To connect to ChatMock or DeepLX on a computer, normally use that computer's HTTPS service address. Local HTTP for independent text translation on Android requires explicit opt-in, while custom HTTP speech recognition accepts loopback HTTP (`localhost`, `127.0.0.1`, `[::1]`) directly. For emulator and USB development connections, see the [Android guide](../android/README.md#independent-text-translation).
 
 <a id="troubleshooting"></a>
 
@@ -449,7 +452,7 @@ This table describes the desktop app's default and optional request paths. Model
 | xAI ASR | Recognition: `grok-voice-transcribe-2.0`; text translation is configured separately | Select ASR (optional recognition model override), then choose a text service and save each stage’s key |
 | xAI Grok Voice | `grok-voice-latest`; recognition and translation share one Voice session | Existing Voice configurations retain this mode (optional model override) |
 | Apple Speech | macOS `SpeechTranscriber` with downloaded language packs; text translation is configured separately | Select a local language pack; there is no cloud model ID |
-| Custom Recognition (OpenAI-Compatible HTTP) | Recognition: `POST /audio/transcriptions` (local RMS VAD segmentation + the model ID you enter); text translation is configured separately | Includes Groq / SiliconFlow / OpenAI / Faster-Whisper (Local) presets or custom URL; API key is optional |
+| Custom Recognition (OpenAI-Compatible HTTP) | Recognition: `POST /audio/transcriptions` (local RMS VAD segmentation + the model ID you enter); text translation is configured separately | Includes Groq / SiliconFlow / OpenAI / OpenRouter / Faster-Whisper (Local) presets or a custom URL. OpenRouter sends base64 JSON; other addresses stay multipart. API key is optional except where the service requires one |
 | Custom DashScope / OpenAI Realtime recognition | Recognition uses the model ID you enter; text translation is configured separately | Enter the endpoint and model yourself; API key required remotely, optional on loopback |
 
 Alibaba Cloud’s ASR + MT mode uses `qwen-mt-lite` as its built-in text translator by default. It does not automatically switch to `qwen-mt-flash` or `qwen-mt-plus` for different recognition languages. In this mode, recognition receives a continuous audio stream over WebSocket, while remote independent text translation sends recognized text over HTTP. Apple Translation runs locally. Changing text translation does not change the recognition model.
