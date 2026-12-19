@@ -43,6 +43,7 @@ Cloud recognition receives audio from the selected source, and remote text trans
 | [OpenAI Realtime](#openai-realtime) | [OpenAI API Keys](https://platform.openai.com/api-keys) | An API key for your OpenAI project |
 | [Google Gemini](#google-gemini) | [Google AI Studio](https://aistudio.google.com/api-keys) | An API key with access to the translation or transcription model for your selected mode |
 | [xAI Grok](#xai-grok) | [xAI Console](https://console.x.ai/) | An xAI API key for the selected team |
+| [OpenRouter](#openrouter) | [OpenRouter API Keys](https://openrouter.ai/settings/keys) | An API key with access to your chosen transcription or realtime translation model |
 | [Azure OpenAI](#azure-openai) | [Azure Portal](https://portal.azure.com/) / [Microsoft Foundry](https://ai.azure.com/) | Resource endpoint, transcription deployment name, and API key; simultaneous translation also needs a translation deployment |
 | [Apple Speech](#apple-speech) | Choose and download a language inside Mimi | A supported Mac; no key is needed for recognition |
 
@@ -236,18 +237,27 @@ Mimi's `AppKey` corresponds to `app_key` in the realtime API, which the official
 
 Billing: see [realtime speech translation pricing](https://ai.baidu.com/ai-doc/MT/Tl9pjqsym). Activation and allowances for text translation or ordinary speech recognition do not replace realtime speech translation access.
 
+<a id="openrouter"></a>
+
+## OpenRouter
+
+On desktop or Android, select **Models & Services → Add configuration → Cloud services → OpenRouter**. Both modes require an OpenRouter API key. Choose a mode when adding a configuration. You can keep a separate configuration for each mode.
+
+- **Speech recognition** is selected by default and uses `openai/whisper-1` to transcribe short segments. For translations, add a [text translation service](#text-translation). Search the model dropdown on desktop or tap **Fetch models** on Android. Both also accept a model ID entered by hand.
+- **Simultaneous translation (Alpha)** translates directly with a live voice model. No separate text service is needed. The default model is `google/gemini-live-duplex-1` at `wss://openrouter.ai/api/alpha/realtime`. To override it, enter the full `provider/model` ID of a realtime translation model available to your account. The Alpha interface and available models may change.
+
 <a id="custom-recognition"></a>
 
 ## Custom speech recognition and custom API endpoints
 
-Custom recognition connects Mimi to compatible third-party transcription services, API gateways, or local speech servers. OpenRouter appears in the **Cloud services** group in **Settings → Models & Services → Add configuration** on desktop and Android as its own provider option with the OpenRouter icon: choose **OpenRouter**, enter the API key, and keep or change the prefilled `openai/whisper-1` model. Desktop also exposes OpenAI-compatible HTTP, OpenAI Realtime, and DashScope recognition. Android exposes OpenAI-compatible HTTP recognition, including the same quick presets. Apple Speech, the two custom WebSocket recognizers, and the optional custom endpoint field on built-in cloud services remain desktop-only.
+Custom recognition connects Mimi to compatible third-party transcription services, API gateways, or local speech servers. Desktop also exposes OpenAI-compatible HTTP, OpenAI Realtime, and DashScope recognition. Android exposes OpenAI-compatible HTTP recognition, including the same quick presets. Apple Speech, the two custom WebSocket recognizers, and the optional custom endpoint field on built-in cloud services remain desktop-only.
 
 ### 1. Custom Recognition (OpenAI-Compatible HTTP)
 
 Works with any service exposing a standard HTTP `POST /v1/audio/transcriptions` endpoint (no realtime WebSocket forwarding required). Mimi segments 16 kHz mono PCM16 audio locally with bounded RMS VAD (500 ms pre-roll, 600 ms trailing silence commit, 8 s maximum segment), uploads in-memory WAV clips in strict capture order, and feeds the result into your chosen [independent text translator](#text-translation).
 
-1. Open **Settings → Models & Services → Add configuration** and choose **OpenRouter** under **Cloud services**, or choose **Custom recognition (OpenAI-compatible HTTP)** under Custom recognition. OpenRouter fixes the official endpoint and only asks for the model slug and API key; custom HTTP still exposes the address, model, and optional API key.
-2. Pick a **Quick setup** preset or keep **Custom** and fill in the service address, model ID, and optional API key. Use **Fetch models** to load the service's available transcription models into a dropdown and pick one; OpenRouter uses its dedicated speech-to-text catalog (`GET /api/v1/audio/transcriptions/models`), while other services use their OpenAI-compatible `/models` endpoint. You can still type a model manually when discovery fails or the list is incomplete. The OpenRouter quick preset remains available for existing custom HTTP configurations, but new setups should use the dedicated OpenRouter provider.
+1. Open **Settings → Models & Services → Add configuration** and choose **OpenRouter → Speech recognition** under **Cloud services**, or choose **Custom recognition (OpenAI-compatible HTTP)** under Custom recognition. OpenRouter fixes the official endpoint and only asks for the model slug and API key; custom HTTP still exposes the address, model, and optional API key.
+2. For custom HTTP, pick a **Quick setup** preset or keep **Custom** and fill in the service address, model ID, and optional API key. Use **Fetch models** to load the service's available transcription models into a dropdown and pick one; OpenRouter uses its dedicated speech-to-text catalog (`GET /api/v1/audio/transcriptions/models`), while other services use their OpenAI-compatible `/models` endpoint. You can still type a model manually when discovery fails or the list is incomplete. The OpenRouter quick preset remains available for existing custom HTTP configurations, but new setups should use the dedicated OpenRouter provider.
 
 | Quick preset | Default service address | Example model | API key |
 | --- | --- | --- | --- |
@@ -258,9 +268,7 @@ Works with any service exposing a standard HTTP `POST /v1/audio/transcriptions` 
 | **Faster-Whisper (Local)** | `http://127.0.0.1:8000/v1` | `whisper-1` | Leave blank if unauthenticated |
 | **Custom (compatible gateway, etc.)** | Base URL (e.g. `https://your-gateway.example/v1`) or full `/audio/transcriptions` URL | Model ID supported by that server | Optional, as required by the service |
 
-OpenRouter's `/audio/transcriptions` endpoint receives base64 WAV inside a JSON `input_audio` object. Mimi sends that body when the address is on `openrouter.ai` and keeps multipart form data for other HTTP services. Copy the full `provider/model` slug from the speech-to-text model page (for example `openai/whisper-1`, the default). Realtime and live models, including alpha streaming models, are not used. OpenRouter requires an API key; a custom HTTP endpoint may omit one only when that service allows unauthenticated requests.
-
-**OpenRouter Realtime (Alpha)** is a separate **Cloud services** provider, not part of the speech-recognition OpenRouter profile above. It connects to `wss://openrouter.ai/api/alpha/realtime` with a realtime voice model (default `google/gemini-live-duplex-1`), instructs the model to translate directly, and reads the streaming translated transcripts. It does not use a separate text translation service. It requires an OpenRouter API key and the model must be available to that key. OpenRouter labels Realtime as Alpha, so models and protocol details may change.
+OpenRouter's `/audio/transcriptions` endpoint receives base64 WAV inside a JSON `input_audio` object. Mimi sends that body when the address is on `openrouter.ai` and keeps multipart form data for other HTTP services. Copy the full `provider/model` slug from the speech-to-text model page (for example `openai/whisper-1`, the default). Use transcription models only with this endpoint. OpenRouter requires an API key; a custom HTTP endpoint may omit one only when that service allows unauthenticated requests.
 
 3. On desktop, click **Save recognition settings** and run **Check recognition** (sends a 500 ms synthetic silent WAV clip; never captures microphone or system audio). On Android, save the configuration directly (recognition connection checks are not shown on Android HTTP ASR yet).
 4. Once recognition works, configure [independent text translation](#text-translation) (such as OpenAI-compatible API, Index-Translate, Ollama, DeepL, or Apple Translation) or choose **No translation (original only)**.
@@ -413,7 +421,7 @@ In configurations that support independent text translation, enable **Skip trans
 
 ## Android setup notes
 
-Android's built-in cloud speech services use the corresponding credentials described above. Android can also add **OpenRouter** speech recognition or **Custom recognition (OpenAI-compatible HTTP)** with the same quick presets, then choose a separate text translator, including the existing OpenRouter text preset. Apple Speech, custom OpenAI Realtime and DashScope WebSocket recognition, and the optional custom endpoint field on built-in cloud services are still desktop-only. The [Alibaba Cloud table](#alibaba-cloud) describes the shared production models.
+Android's built-in cloud speech services use the corresponding credentials described above. Android can also add **OpenRouter → Speech recognition** or **Custom recognition (OpenAI-compatible HTTP)** with the same quick presets, then choose a separate text translator, including the existing OpenRouter text preset. Apple Speech, custom OpenAI Realtime and DashScope WebSocket recognition, and the optional custom endpoint field on built-in cloud services are still desktop-only. The [Alibaba Cloud table](#alibaba-cloud) describes the shared production models.
 
 On a phone, `127.0.0.1` refers to the phone itself. To connect to ChatMock or DeepLX on a computer, normally use that computer's HTTPS service address. Local HTTP for independent text translation on Android requires explicit opt-in, while custom HTTP speech recognition accepts loopback HTTP (`localhost`, `127.0.0.1`, `[::1]`) directly. For emulator and USB development connections, see the [Android guide](../android/README.md#independent-text-translation).
 

@@ -59,7 +59,7 @@ export const PROVIDER_COPY = {
   "speechEndpointOverrideHelp": "Залиште порожнім для підключення до офіційної адреси. Вкажіть базовий URL для власного зворотного проксі чи сумісного шлюзу (віддалено потрібен HTTPS/WSS; на localhost дозволено HTTP/WS). Збережений API-ключ надсилатиметься на цю адресу — використовуйте лише надійні сервіси.",
   "speechEndpointOverrideInvalid": "Введіть дійсну адресу HTTPS/WSS (на localhost дозволено HTTP/WS) без облікових даних, параметрів запиту чи фрагментів.",
   "speechOpenRouterName": "OpenRouter",
-  "speechOpenRouterDescription": "Розпізнає мовлення моделлю speech-to-text OpenRouter, а потім перекладає обраним текстовим сервісом.\nМоделі realtime і live не використовуються.",
+  "speechOpenRouterDescription": "Створює оригінальні субтитри короткими фрагментами. Для перекладу виберіть окремий сервіс перекладу тексту.",
   "speechOpenRouterHelp": "Створіть API-ключ у налаштуваннях ключів OpenRouter і вставте його сюди. Скопіюйте зі сторінки моделі повний ідентифікатор provider/model, наприклад openai/whisper-1. Mimi надсилає короткі фрагменти WAV як JSON у base64 на /audio/transcriptions. Не вказуйте чат- або realtime-модель.",
   "speechFetchModels": "Завантажити моделі",
   "speechFetchingModels": "Завантаження моделей…",
@@ -69,5 +69,6 @@ export const PROVIDER_COPY = {
   "speechCustomModel": "Власна модель…",
   "speechSearchModels": "Пошук моделей",
   "recognitionOpenRouterLanguage": "Параметр мови: `language` (дволітерний код ISO-639-1, наприклад en, zh або ja). Значення за замовчуванням сервісу не передає його, щоб модель визначала мову автоматично.",
-  "providerOpenRouterRealtimeDescription": "Переклад у реальному часі напряму через голосові моделі OpenRouter Realtime (Alpha): модель слухає й сама формує переклад, без окремої моделі текстового перекладу. Потрібен API-ключ OpenRouter і голосова realtime-модель."
+  "providerOpenRouterRealtimeDescription": "Голосова модель перекладає наживо без окремого сервісу перекладу тексту.",
+  "openRouterRealtimeModelHelp": "Залиште поле порожнім для типової моделі або введіть повний ID моделі синхронного перекладу (постачальник/модель, до 128 символів)."
 } as const;

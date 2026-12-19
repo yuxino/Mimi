@@ -59,7 +59,7 @@ export const PROVIDER_COPY = {
   "speechEndpointOverrideHelp": "Leave blank to connect to the official endpoint. Enter a base URL to route through your own reverse proxy or compatible gateway (HTTPS/WSS required remotely; HTTP/WS allowed on localhost). Your saved API key will be sent to this address—only use services you trust.",
   "speechEndpointOverrideInvalid": "Enter a valid HTTPS/WSS URL (HTTP/WS allowed on localhost), without embedded credentials, query parameters, or fragments.",
   "speechOpenRouterName": "OpenRouter",
-  "speechOpenRouterDescription": "Transcribes speech with an OpenRouter speech-to-text model, then translates with a text service you choose.\nRealtime and live models are not used.",
+  "speechOpenRouterDescription": "Get original captions in short segments. For translations, choose a separate text service.",
   "speechOpenRouterHelp": "Create an API key in OpenRouter key settings and paste it here. Copy a speech-to-text model slug from the model page, including the provider prefix, such as openai/whisper-1. Mimi sends short WAV clips as base64 JSON to /audio/transcriptions. Do not enter a chat or realtime model.",
   "speechFetchModels": "Fetch models",
   "speechFetchingModels": "Fetching models…",
@@ -69,5 +69,6 @@ export const PROVIDER_COPY = {
   "speechCustomModel": "Custom model…",
   "speechSearchModels": "Search models",
   "recognitionOpenRouterLanguage": "Language parameter: `language` (ISO-639-1 two-letter code such as en, zh, or ja). Service default omits it so the model can auto-detect.",
-  "providerOpenRouterRealtimeDescription": "Real-time translation through OpenRouter's Realtime (Alpha) voice models: the model listens and produces translated speech directly, with no separate text translation model. Requires an OpenRouter API key and a realtime voice model."
+  "providerOpenRouterRealtimeDescription": "The live voice model translates directly. No separate text service is needed.",
+  "openRouterRealtimeModelHelp": "Leave blank for the default or enter a full realtime translation model ID (provider/model, up to 128 characters)."
 } as const;

@@ -59,7 +59,7 @@ export const PROVIDER_COPY = {
   "speechEndpointOverrideHelp": "Kosongkan untuk terhubung ke endpoint resmi. Masukkan URL dasar untuk melalui reverse proxy atau gateway kompatibel milik Anda (HTTPS/WSS wajib untuk jarak jauh; HTTP/WS diizinkan di localhost). Kunci API yang disimpan akan dikirim ke alamat ini—gunakan hanya layanan tepercaya.",
   "speechEndpointOverrideInvalid": "Masukkan URL HTTPS/WSS yang valid (HTTP/WS diizinkan di localhost), tanpa kredensial, parameter kueri, atau fragmen.",
   "speechOpenRouterName": "OpenRouter",
-  "speechOpenRouterDescription": "Mentranskripsi ucapan dengan model speech-to-text OpenRouter, lalu menerjemahkan dengan layanan teks pilihan Anda.\nModel realtime dan live tidak digunakan.",
+  "speechOpenRouterDescription": "Buat takarir asli per segmen pendek. Untuk menerjemahkannya, pilih layanan terjemahan teks terpisah.",
   "speechOpenRouterHelp": "Buat kunci API di pengaturan kunci OpenRouter lalu tempel di sini. Salin nama lengkap provider/model dari halaman model, misalnya openai/whisper-1. Mimi mengirim klip WAV pendek sebagai JSON base64 ke /audio/transcriptions. Jangan memasukkan model chat atau realtime.",
   "speechFetchModels": "Ambil model",
   "speechFetchingModels": "Mengambil model…",
@@ -69,5 +69,6 @@ export const PROVIDER_COPY = {
   "speechCustomModel": "Model kustom…",
   "speechSearchModels": "Cari model",
   "recognitionOpenRouterLanguage": "Parameter bahasa: `language` (kode ISO-639-1 dua huruf seperti en, zh, atau ja). Default layanan menghapusnya agar model dapat mendeteksi otomatis.",
-  "providerOpenRouterRealtimeDescription": "Terjemahan real-time langsung melalui model suara Realtime (Alpha) OpenRouter: model mendengar dan menghasilkan terjemahan sendiri, tanpa model penerjemah teks terpisah. Diperlukan kunci API OpenRouter dan model suara real-time."
+  "providerOpenRouterRealtimeDescription": "Model suara menerjemahkan secara langsung tanpa layanan terjemahan teks terpisah.",
+  "openRouterRealtimeModelHelp": "Kosongkan untuk memakai model bawaan atau masukkan ID lengkap model terjemahan langsung (penyedia/model, maksimal 128 karakter)."
 } as const;

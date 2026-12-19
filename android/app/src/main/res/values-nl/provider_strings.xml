@@ -62,7 +62,7 @@
     <string name="speech_endpoint_override_help">Laat leeg om het officiële eindpunt te gebruiken. Voer een basis-URL in voor een eigen reverse proxy of compatibele gateway (extern is HTTPS/WSS vereist; lokaal is HTTP/WS toegestaan). Je opgeslagen API-sleutel wordt naar dit adres verzonden; gebruik alleen vertrouwde diensten.</string>
     <string name="speech_endpoint_override_invalid">Voer een geldige HTTPS/WSS-URL in (HTTP/WS toegestaan op localhost), zonder inloggegevens, queryparameters of fragmenten.</string>
     <string name="speech_openrouter_name">OpenRouter</string>
-    <string name="speech_openrouter_detail">Zet spraak om met een OpenRouter-spraak-naar-tekstmodel en vertaalt daarna met een tekstdienst naar keuze.\nRealtime- en live-modellen worden niet gebruikt.</string>
+    <string name="speech_openrouter_detail">Maakt originele ondertitels in korte segmenten. Kies voor vertaling een aparte tekstvertaaldienst.</string>
     <string name="speech_openrouter_help">Maak een API-sleutel aan in de sleutelinstellingen van OpenRouter en plak deze hier. Kopieer van de modelpagina de volledige provider/model-naam, bijvoorbeeld openai/whisper-1. Mimi stuurt korte WAV-fragmenten als base64-JSON naar /audio/transcriptions. Voer geen chat- of realtime-model in.</string>
     <string name="speech_custom_http_name">Aangepaste herkenning (OpenAI-compatibel HTTP)</string>
     <string name="speech_custom_http_detail">Herkent spraak via een OpenAI-compatibel HTTP-transcriptie-eindpunt, waaronder Groq, SiliconFlow, OpenRouter en een lokale Faster-Whisper-server.\nKies een aparte tekstdienst als je vertaling nodig hebt.</string>
@@ -75,7 +75,9 @@
     <string name="speech_models_choose">Kies een model</string>
     <string name="speech_custom_model">Aangepast model…</string>
     <string name="speech_search_models">Modellen zoeken</string>
-    <string name="speech_openrouter_realtime_detail">Realtime vertalen rechtstreeks via de stemmodellen Realtime (Alpha) van OpenRouter: het model luistert en produceert de vertaling zelf, zonder afzonderlijk tekstvertaalmodel. Vereist een OpenRouter API-sleutel en een realtime stemmodel.</string>
+    <string name="speech_openrouter_realtime_detail">Het spraakmodel vertaalt rechtstreeks in realtime. Er is geen aparte tekstvertaaldienst nodig.</string>
     <string name="speech_openrouter_realtime_name">OpenRouter Realtime</string>
     <string name="speech_openrouter_realtime_help">Maak een API-sleutel aan in de sleutelinstellingen van OpenRouter. Realtime gelijktijdig vertalen verbindt met wss://openrouter.ai/api/alpha/realtime; het standaardmodel is google/gemini-live-duplex-1 en vereist toegang en saldo voor dat realtime model. Realtime is Alpha en kan veranderen.</string>
+    <string name="speech_recognition_label">Spraakherkenning</string>
+    <string name="speech_openrouter_realtime_model_help">Laat leeg voor het standaardmodel of voer de volledige ID van het livevertaalmodel in (aanbieder/model, maximaal 128 tekens).</string>
 </resources>

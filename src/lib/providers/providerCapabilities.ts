@@ -101,7 +101,8 @@ export function serviceProviderGroups(
     ? [{ id: "local", providers: ["appleSpeech"] }]
     : [];
   return [
-    { id: "cloud", providers: CLOUD_SERVICE_PROVIDERS },
+    // Realtime is selected inside OpenRouter, but remains a distinct saved provider.
+    { id: "cloud", providers: CLOUD_SERVICE_PROVIDERS.filter(provider => provider !== "openRouterRealtime") },
     ...local,
     { id: "moreCloud", providers: MORE_CLOUD_SERVICE_PROVIDERS },
     { id: "custom", providers: CUSTOM_SERVICE_PROVIDERS },

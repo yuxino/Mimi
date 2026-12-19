@@ -59,7 +59,7 @@ export const PROVIDER_COPY = {
   "speechEndpointOverrideHelp": "留空默认连接官方接口。如需通过自有反向代理或兼容网关转发，可填写基础地址（远程需使用 HTTPS/WSS，本机回环支持 HTTP/WS）。已保存的 API Key 将发送到所填地址，请仅使用您信任的服务。",
   "speechEndpointOverrideInvalid": "请输入有效的 HTTPS/WSS 地址（本机回环支持 HTTP/WS），且不要包含用户名、密码、查询参数或片段。",
   "speechOpenRouterName": "OpenRouter",
-  "speechOpenRouterDescription": "使用 OpenRouter 的语音转文字模型识别，再由你选择的文字服务翻译。\n不使用仍在测试中的实时（Realtime / Live）模型。",
+  "speechOpenRouterDescription": "分段生成原文字幕。需要译文时，另选文字翻译服务。",
   "speechOpenRouterHelp": "在 OpenRouter 的密钥设置页创建 API Key 并粘贴到此处。从语音转文字模型页复制完整的「提供商/模型」名称，例如 openai/whisper-1。Mimi 会把短 WAV 片段以 base64 JSON 发给 /audio/transcriptions。不要填写对话模型或实时模型。",
   "speechFetchModels": "获取模型",
   "speechFetchingModels": "正在获取模型…",
@@ -69,5 +69,6 @@ export const PROVIDER_COPY = {
   "speechCustomModel": "自定义模型…",
   "speechSearchModels": "搜索模型",
   "recognitionOpenRouterLanguage": "语言参数：`language`（ISO-639-1 两位代码，例如 en、zh、ja）。服务默认省略该参数，由模型自动检测。",
-  "providerOpenRouterRealtimeDescription": "通过 OpenRouter 的 Realtime (Alpha) 语音模型直接进行实时翻译：模型会边听边生成译文，不再需要另配文字翻译模型。需要 OpenRouter API Key，可选择实时语音模型。"
+  "providerOpenRouterRealtimeDescription": "实时语音模型直接翻译，无需另配文字翻译服务。",
+  "openRouterRealtimeModelHelp": "留空使用默认模型，或填写完整的实时翻译模型 ID（提供商/模型，最多 128 个字符）。"
 } as const;

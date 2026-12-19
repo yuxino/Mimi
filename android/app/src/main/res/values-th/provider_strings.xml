@@ -62,7 +62,7 @@
     <string name="speech_endpoint_override_help">เว้นว่างไว้เพื่อเชื่อมต่อปลายทางทางการ กรอก URL พื้นฐานหากต้องการเชื่อมต่อผ่านพร็อกซีย้อนกลับหรือเกตเวย์ที่รองรับ (ระยะไกลต้องใช้ HTTPS/WSS ส่วน localhost รองรับ HTTP/WS) ระบบจะส่ง API Key ที่บันทึกไว้ไปยังที่อยู่นี้ โปรดใช้เฉพาะบริการที่เชื่อถือได้</string>
     <string name="speech_endpoint_override_invalid">กรอก URL แบบ HTTPS/WSS ที่ถูกต้อง (localhost รองรับ HTTP/WS) โดยไม่มีข้อมูลรับรอง พารามิเตอร์คิวรี หรือแฟรกเมนต์</string>
     <string name="speech_openrouter_name">OpenRouter</string>
-    <string name="speech_openrouter_detail">ถอดเสียงด้วยโมเดล speech-to-text ของ OpenRouter แล้วแปลด้วยบริการข้อความที่คุณเลือก\nไม่ใช้โมเดลเรียลไทม์หรือไลฟ์</string>
+    <string name="speech_openrouter_detail">สร้างคำบรรยายต้นฉบับเป็นช่วงสั้น ๆ หากต้องการคำแปล ให้เลือกบริการแปลข้อความแยกต่างหาก</string>
     <string name="speech_openrouter_help">สร้าง API key ในหน้าตั้งค่าคีย์ของ OpenRouter แล้ววางที่นี่ คัดลอกชื่อผู้ให้บริการ/โมเดลแบบเต็มจากหน้าโมเดล เช่น openai/whisper-1 Mimi จะส่งคลิป WAV สั้น ๆ เป็น JSON base64 ไปที่ /audio/transcriptions อย่ากรอกโมเดลแชทหรือโมเดลเรียลไทม์</string>
     <string name="speech_custom_http_name">การรู้จำเสียงที่กำหนดเอง (HTTP ที่รองรับ OpenAI)</string>
     <string name="speech_custom_http_detail">รู้จำเสียงผ่านปลายทางถอดเสียง HTTP ที่รองรับ OpenAI รวมถึง Groq, SiliconFlow, OpenRouter และเซิร์ฟเวอร์ Faster-Whisper ในเครื่อง\nหากต้องการคำแปล ให้เลือกบริการข้อความแยกต่างหาก</string>
@@ -75,7 +75,9 @@
     <string name="speech_models_choose">เลือกโมเดล</string>
     <string name="speech_custom_model">โมเดลที่กำหนดเอง…</string>
     <string name="speech_search_models">ค้นหาโมเดล</string>
-    <string name="speech_openrouter_realtime_detail">แปลแบบเรียลไทม์ผ่านโมเดลเสียง Realtime (Alpha) ของ OpenRouter โดยโมเดลฟังและสร้างคำแปลได้เอง ไม่ต้องตั้งค่าโมเดลแปลข้อความแยก ต้องใช้ API Key ของ OpenRouter และโมเดลเสียงเรียลไทม์</string>
+    <string name="speech_openrouter_realtime_detail">โมเดลเสียงแปลโดยตรงแบบเรียลไทม์ ไม่ต้องใช้บริการแปลข้อความแยกต่างหาก</string>
     <string name="speech_openrouter_realtime_name">OpenRouter Realtime</string>
     <string name="speech_openrouter_realtime_help">สร้าง API Key ในหน้าการตั้งค่าคีย์ของ OpenRouter การแปลแบบเรียลไทม์เชื่อมต่อกับ wss://openrouter.ai/api/alpha/realtime โมเดลเริ่มต้นคือ google/gemini-live-duplex-1 และต้องมีสิทธิ์เข้าถึงและยอดเงินสำหรับโมเดลเรียลไทม์นั้น Realtime เป็น Alpha และอาจเปลี่ยนแปลงได้</string>
+    <string name="speech_recognition_label">การรู้จำเสียง</string>
+    <string name="speech_openrouter_realtime_model_help">เว้นว่างเพื่อใช้โมเดลเริ่มต้น หรือป้อนรหัสโมเดลแปลแบบเรียลไทม์แบบเต็ม (ผู้ให้บริการ/โมเดล สูงสุด 128 อักขระ)</string>
 </resources>

@@ -62,7 +62,7 @@
     <string name="speech_endpoint_override_help">Kosongkan untuk terhubung ke endpoint resmi. Masukkan URL dasar untuk melalui reverse proxy atau gateway kompatibel milik Anda (HTTPS/WSS wajib untuk jarak jauh; HTTP/WS diizinkan di localhost). Kunci API yang disimpan akan dikirim ke alamat ini—gunakan hanya layanan tepercaya.</string>
     <string name="speech_endpoint_override_invalid">Masukkan URL HTTPS/WSS yang valid (HTTP/WS diizinkan di localhost), tanpa kredensial, parameter kueri, atau fragmen.</string>
     <string name="speech_openrouter_name">OpenRouter</string>
-    <string name="speech_openrouter_detail">Mentranskripsi ucapan dengan model speech-to-text OpenRouter, lalu menerjemahkan dengan layanan teks pilihan Anda.\nModel realtime dan live tidak digunakan.</string>
+    <string name="speech_openrouter_detail">Buat takarir asli per segmen pendek. Untuk menerjemahkannya, pilih layanan terjemahan teks terpisah.</string>
     <string name="speech_openrouter_help">Buat kunci API di pengaturan kunci OpenRouter lalu tempel di sini. Salin nama lengkap provider/model dari halaman model, misalnya openai/whisper-1. Mimi mengirim klip WAV pendek sebagai JSON base64 ke /audio/transcriptions. Jangan memasukkan model chat atau realtime.</string>
     <string name="speech_custom_http_name">Pengenalan kustom (HTTP kompatibel OpenAI)</string>
     <string name="speech_custom_http_detail">Mengenali ucapan melalui endpoint transkripsi HTTP yang kompatibel dengan OpenAI, termasuk Groq, SiliconFlow, OpenRouter, dan server Faster-Whisper lokal.\nPilih layanan teks terpisah jika Anda memerlukan terjemahan.</string>
@@ -75,7 +75,9 @@
     <string name="speech_models_choose">Pilih model</string>
     <string name="speech_custom_model">Model kustom…</string>
     <string name="speech_search_models">Cari model</string>
-    <string name="speech_openrouter_realtime_detail">Terjemahan real-time langsung melalui model suara Realtime (Alpha) OpenRouter: model mendengar dan menghasilkan terjemahan sendiri, tanpa model penerjemah teks terpisah. Diperlukan kunci API OpenRouter dan model suara real-time.</string>
+    <string name="speech_openrouter_realtime_detail">Model suara menerjemahkan secara langsung tanpa layanan terjemahan teks terpisah.</string>
     <string name="speech_openrouter_realtime_name">OpenRouter Realtime</string>
     <string name="speech_openrouter_realtime_help">Buat kunci API di pengaturan kunci OpenRouter. Terjemahan simultan real-time terhubung ke wss://openrouter.ai/api/alpha/realtime; model default adalah google/gemini-live-duplex-1 dan memerlukan akses serta saldo untuk model real-time tersebut. Realtime masih Alpha dan dapat berubah.</string>
+    <string name="speech_recognition_label">Pengenalan ucapan</string>
+    <string name="speech_openrouter_realtime_model_help">Kosongkan untuk memakai model bawaan atau masukkan ID lengkap model terjemahan langsung (penyedia/model, maksimal 128 karakter).</string>
 </resources>

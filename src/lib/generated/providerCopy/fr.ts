@@ -59,7 +59,7 @@ export const PROVIDER_COPY = {
   "speechEndpointOverrideHelp": "Laissez vide pour utiliser le point de terminaison officiel. Saisissez une URL de base pour passer par votre propre proxy inverse ou une passerelle compatible (HTTPS/WSS requis à distance ; HTTP/WS autorisé sur localhost). Votre clé API enregistrée sera envoyée à cette adresse : n’utilisez que des services de confiance.",
   "speechEndpointOverrideInvalid": "Saisissez une URL HTTPS/WSS valide (HTTP/WS autorisé sur localhost), sans identifiants, paramètres de requête ni fragment.",
   "speechOpenRouterName": "OpenRouter",
-  "speechOpenRouterDescription": "Transcrit la voix avec un modèle speech-to-text OpenRouter, puis traduit avec le service de texte de votre choix.\nLes modèles temps réel et live ne sont pas utilisés.",
+  "speechOpenRouterDescription": "Crée des sous-titres en langue originale par courts segments. Pour les traduire, choisissez un service de traduction de texte.",
   "speechOpenRouterHelp": "Créez une clé API dans les paramètres de clés OpenRouter et collez-la ici. Copiez depuis la page du modèle le nom complet fournisseur/modèle, par exemple openai/whisper-1. Mimi envoie de courts extraits WAV en JSON base64 vers /audio/transcriptions. N’indiquez pas un modèle de chat ou temps réel.",
   "speechFetchModels": "Récupérer les modèles",
   "speechFetchingModels": "Récupération des modèles…",
@@ -69,5 +69,6 @@ export const PROVIDER_COPY = {
   "speechCustomModel": "Modèle personnalisé…",
   "speechSearchModels": "Rechercher des modèles",
   "recognitionOpenRouterLanguage": "Paramètre de langue : `language` (code ISO-639-1 à deux lettres, par exemple en, zh ou ja). La valeur par défaut du service l’omet pour que le modèle détecte automatiquement.",
-  "providerOpenRouterRealtimeDescription": "Traduction en temps réel directement via les modèles vocaux Realtime (Alpha) d’OpenRouter : le modèle écoute et produit la traduction, sans modèle de traduction textuelle distinct. Nécessite une clé API OpenRouter et un modèle vocal temps réel."
+  "providerOpenRouterRealtimeDescription": "Le modèle vocal traduit en direct sans service de traduction de texte supplémentaire.",
+  "openRouterRealtimeModelHelp": "Laissez vide pour le modèle par défaut ou indiquez l’identifiant complet du modèle de traduction en direct (fournisseur/modèle, 128 caractères maximum)."
 } as const;

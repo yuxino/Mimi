@@ -59,7 +59,7 @@ export const PROVIDER_COPY = {
   "speechEndpointOverrideHelp": "Lascia vuoto per connetterti all’endpoint ufficiale. Inserisci un URL di base per passare tramite il tuo reverse proxy o gateway compatibile (HTTPS/WSS obbligatorio da remoto; HTTP/WS consentito su localhost). La chiave API salvata verrà inviata a questo indirizzo: usa solo servizi affidabili.",
   "speechEndpointOverrideInvalid": "Inserisci un URL HTTPS/WSS valido (HTTP/WS consentito su localhost), senza credenziali, parametri query o frammenti.",
   "speechOpenRouterName": "OpenRouter",
-  "speechOpenRouterDescription": "Trascrive la voce con un modello speech-to-text di OpenRouter, poi traduce con il servizio di testo che scegli.\nI modelli realtime e live non sono usati.",
+  "speechOpenRouterDescription": "Genera sottotitoli originali in brevi segmenti. Per tradurli, scegli un servizio di traduzione del testo.",
   "speechOpenRouterHelp": "Crea una chiave API nelle impostazioni delle chiavi di OpenRouter e incollala qui. Copia dalla pagina del modello l’identificativo completo provider/model, ad esempio openai/whisper-1. Mimi invia brevi clip WAV come JSON in base64 a /audio/transcriptions. Non inserire un modello chat o realtime.",
   "speechFetchModels": "Recupera modelli",
   "speechFetchingModels": "Recupero dei modelli…",
@@ -69,5 +69,6 @@ export const PROVIDER_COPY = {
   "speechCustomModel": "Modello personalizzato…",
   "speechSearchModels": "Cerca modelli",
   "recognitionOpenRouterLanguage": "Parametro lingua: `language` (codice ISO-639-1 di due lettere, come en, zh o ja). Il valore predefinito del servizio lo omette affinché il modello rilevi la lingua automaticamente.",
-  "providerOpenRouterRealtimeDescription": "Traduzione in tempo reale tramite i modelli vocali Realtime (Alpha) di OpenRouter: il modello ascolta e genera la traduzione, senza un modello di traduzione testuale separato. Richiede una chiave API OpenRouter e un modello vocale in tempo reale."
+  "providerOpenRouterRealtimeDescription": "Il modello vocale traduce in tempo reale senza un servizio di traduzione del testo separato.",
+  "openRouterRealtimeModelHelp": "Lascia vuoto per il modello predefinito o inserisci l’ID completo del modello di traduzione in tempo reale (fornitore/modello, massimo 128 caratteri)."
 } as const;

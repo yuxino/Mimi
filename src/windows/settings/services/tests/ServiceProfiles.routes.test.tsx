@@ -4,7 +4,7 @@ import { act } from "react";
 import { diagnosticCopy, profileErrorMessage } from "../../../../lib/providers/connectionDiagnostics";
 import { I18N, providerDisplayName, setStoredUiLanguage } from "../../../../lib/i18n";
 import { openAlibabaSetupPage, openServiceSetupPage, getAppleSpeechSupport, prepareAppleSpeechLanguage, profileCredentialEditorState, profileRevealCredential, testProfileConnection } from "../../../../lib/ipc";
-import { SERVICE_PROVIDERS } from "../../../../lib/providers/providerCapabilities";
+import { serviceProviderGroups } from "../../../../lib/providers/providerCapabilities";
 import { SOURCE_LANGUAGE_DISPLAY_NAMES } from "../../../../lib/types";
 import { textTranslationDisplayName } from "../../../../lib/providers/textTranslationName";
 import { ServiceProfiles } from "../ServiceProfiles";
@@ -488,7 +488,7 @@ it("keeps first-time setup available after failed creation and restores the chos
   await click(I18N.settings.cancel);
   expect(document.querySelector('[role="dialog"]')).toBeNull();
   expect(document.activeElement).toBe(option);
-  expect(harness.host.querySelectorAll(".provider-option")).toHaveLength(SERVICE_PROVIDERS.length - 1);
+  expect(harness.host.querySelectorAll(".provider-option")).toHaveLength(serviceProviderGroups().flatMap(group => group.providers).length);
   expect(harness.host.querySelector(".service-detail")).toBeNull();
   expect(harness.host.querySelector(".provider-picker__heading button.settings-link")).toBeNull();
 });

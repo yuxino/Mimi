@@ -293,6 +293,7 @@ it("renders OpenRouter as its own branded recognition provider with a prefilled 
   await render({ ...props, profile: { ...props.profile, provider: "openRouter", name: "OpenRouter" } });
   await act(async () => { await Promise.resolve(); });
   expect(host.querySelector('[data-provider="openRouter"]')).not.toBeNull();
+  expect(host.querySelector(".service-stage .translation-setup-link")?.getAttribute("aria-label")).toBe(`${I18N.provider.compatibleSetupGetKey}: OpenRouter`);
   expect(host.querySelector("#test-speech-endpoint")).toBeNull();
   const modelPicker = host.querySelector<HTMLButtonElement>(`button[role="combobox"][aria-label="${I18N.settings.customSpeechModel}"]`)!;
   expect(modelPicker.textContent).toContain("openai/whisper-1");

@@ -59,7 +59,7 @@ export const PROVIDER_COPY = {
   "speechEndpointOverrideHelp": "Leer lassen, um den offiziellen Endpunkt zu verwenden. Gib eine Basis-URL für einen eigenen Reverse-Proxy oder ein kompatibles Gateway ein (remote ist HTTPS/WSS erforderlich; lokal ist HTTP/WS zulässig). Dein gespeicherter API-Schlüssel wird an diese Adresse gesendet – nutze nur vertrauenswürdige Dienste.",
   "speechEndpointOverrideInvalid": "Gib eine gültige HTTPS/WSS-URL ein (HTTP/WS lokal zulässig), ohne Anmeldedaten, Abfrageparameter oder Fragmente.",
   "speechOpenRouterName": "OpenRouter",
-  "speechOpenRouterDescription": "Erkennt Sprache mit einem OpenRouter-Spracherkennungsmodell und übersetzt danach mit einem Textdienst Ihrer Wahl.\nRealtime- und Live-Modelle werden nicht verwendet.",
+  "speechOpenRouterDescription": "Erstellt Originaluntertitel in kurzen Abschnitten. Wählen Sie für Übersetzungen einen separaten Textdienst.",
   "speechOpenRouterHelp": "Erstellen Sie in den OpenRouter-Schlüsseleinstellungen einen API-Schlüssel und fügen Sie ihn hier ein. Kopieren Sie von der Modellseite den vollständigen Anbieter/Modell-Namen, zum Beispiel openai/whisper-1. Mimi sendet kurze WAV-Clips als Base64-JSON an /audio/transcriptions. Geben Sie kein Chat- oder Realtime-Modell ein.",
   "speechFetchModels": "Modelle abrufen",
   "speechFetchingModels": "Modelle werden abgerufen…",
@@ -69,5 +69,6 @@ export const PROVIDER_COPY = {
   "speechCustomModel": "Benutzerdefiniertes Modell…",
   "speechSearchModels": "Modelle suchen",
   "recognitionOpenRouterLanguage": "Sprachparameter: `language` (zweistelliger ISO-639-1-Code wie en, zh oder ja). Die Dienstvorgabe lässt ihn weg, damit das Modell automatisch erkennt.",
-  "providerOpenRouterRealtimeDescription": "Echtzeitübersetzung direkt über die Realtime-(Alpha-)Sprachmodelle von OpenRouter: Das Modell hört zu und erzeugt die Übersetzung selbst, ohne separates Textübersetzungsmodell. Erfordert einen OpenRouter-API-Schlüssel und ein Realtime-Sprachmodell."
+  "providerOpenRouterRealtimeDescription": "Das Live-Sprachmodell übersetzt direkt. Ein separater Textdienst ist nicht nötig.",
+  "openRouterRealtimeModelHelp": "Für das Standardmodell leer lassen oder die vollständige ID eines Echtzeitübersetzungsmodells eingeben (Anbieter/Modell, bis zu 128 Zeichen)."
 } as const;

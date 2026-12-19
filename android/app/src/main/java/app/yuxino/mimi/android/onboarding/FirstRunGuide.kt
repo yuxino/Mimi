@@ -15,6 +15,8 @@ import app.yuxino.mimi.android.capture.MimiService
 import app.yuxino.mimi.android.provider.DEFAULT_SERVICE_PROVIDER
 import app.yuxino.mimi.android.provider.ORDERED_SERVICE_PROVIDERS
 import app.yuxino.mimi.android.provider.ServiceProvider
+import app.yuxino.mimi.android.provider.pickerEntry
+import app.yuxino.mimi.android.services.setup.speechProviderName
 import app.yuxino.mimi.android.services.editor.ServiceSettingsActivity
 import app.yuxino.mimi.android.services.editor.ServiceSettingsUi
 import app.yuxino.mimi.android.services.setup.providerDescription
@@ -143,20 +145,26 @@ internal class FirstRunGuide(private val activity: AppCompatActivity, private va
                 body.addView(android.widget.Spinner(activity).apply {
                     tag = "guide-provider"
                     adapter = android.widget.ArrayAdapter(activity, R.layout.guide_spinner_item,
-                        profiles.map { it.name } + ORDERED_SERVICE_PROVIDERS.map { activity.getString(R.string.guide_add_provider, providerTitle(activity, it)) }).apply { setDropDownViewResource(R.layout.mimi_spinner_dropdown) }
-                    setSelection(profiles.indexOfFirst { it.id == profileId }.takeIf { it >= 0 } ?: (profiles.size + ORDERED_SERVICE_PROVIDERS.indexOf(selected).coerceAtLeast(0)))
+                        profiles.map { it.name } + ORDERED_SERVICE_PROVIDERS.map { activity.getString(R.string.guide_add_provider, speechProviderName(activity, it)) }).apply { setDropDownViewResource(R.layout.mimi_spinner_dropdown) }
+                    setSelection(profiles.indexOfFirst { it.id == profileId }.takeIf { it >= 0 } ?: (profiles.size + ORDERED_SERVICE_PROVIDERS.indexOf(selected.pickerEntry).coerceAtLeast(0)))
                     onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
                         override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
                         override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: android.view.View?, position: Int, id: Long) {
                             val profile = profiles.getOrNull(position)
                             val next = profile?.provider ?: ORDERED_SERVICE_PROVIDERS[position - profiles.size]
-                            if (next != selected || profileId != profile?.id) {
+                            if (next != (if (profile == null) selected.pickerEntry else selected) || profileId != profile?.id) {
                                 selected = next; profileId = profile?.id; render()
                             }
                         }
                     }
                 }, LinearLayout.LayoutParams(-1, dp(56)).apply { bottomMargin = dp(12) })
-                label(providerDescription(activity, selected), muted = true)
+                if (profileId == null && selected.pickerEntry == ServiceProvider.OPENROUTER) {
+                    body.addView(ServiceSettingsUi.openRouterModes(activity, selected) { mode ->
+                        selected = mode
+                        body.findViewWithTag<MaterialButton>("guide-next")?.text =
+                            activity.getString(R.string.guide_continue_provider, selectedTitle())
+                    }, LinearLayout.LayoutParams(-1, -2))
+                } else label(providerDescription(activity, selected), muted = true)
                 button(activity.getString(R.string.guide_continue_provider, selectedTitle()), "guide-next") { step = 1; render() }
             }
             1 -> {

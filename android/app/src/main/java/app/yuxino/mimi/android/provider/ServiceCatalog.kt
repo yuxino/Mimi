@@ -37,7 +37,8 @@ enum class ServiceProvider(
         TENCENT -> "tencentCloud"
         BAIDU -> "baiduTranslate"
         XAI -> "xAIRealtime"
-        OPENROUTER, CUSTOM_HTTP -> "customOpenAIHttpASR"
+        OPENROUTER -> "openRouter"
+        CUSTOM_HTTP -> "customOpenAIHttpASR"
         OPENROUTER_REALTIME -> "openRouterRealtime"
     }
     /** Standalone HTTP transcription. OpenRouter is the fixed-endpoint form of the same runtime. */
@@ -136,6 +137,10 @@ enum class ServiceProvider(
     }
 }
 
+/** The two OpenRouter profiles share a picker entry, never a saved identity. */
+internal val ServiceProvider.pickerEntry: ServiceProvider
+    get() = if (this == ServiceProvider.OPENROUTER_REALTIME) ServiceProvider.OPENROUTER else this
+
 internal data class ServiceProviderGroup(val id: String, val providers: List<ServiceProvider>)
 
 internal val DEFAULT_SERVICE_PROVIDER: ServiceProvider = ServiceProvider.OPENAI
@@ -143,7 +148,7 @@ internal val DEFAULT_SERVICE_PROVIDER: ServiceProvider = ServiceProvider.OPENAI
 internal val SERVICE_PROVIDER_GROUPS: List<ServiceProviderGroup> = listOf(
     ServiceProviderGroup(
         "cloud",
-        listOf(ServiceProvider.OPENAI, ServiceProvider.GEMINI, ServiceProvider.XAI, ServiceProvider.OPENROUTER, ServiceProvider.OPENROUTER_REALTIME, ServiceProvider.AZURE),
+        listOf(ServiceProvider.OPENAI, ServiceProvider.GEMINI, ServiceProvider.XAI, ServiceProvider.OPENROUTER, ServiceProvider.AZURE),
     ),
     ServiceProviderGroup(
         "moreCloud",

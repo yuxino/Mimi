@@ -30,6 +30,13 @@ function groupHeading(id: ServiceProviderGroupId): { label: string; help?: strin
   }
 }
 
+function openRouterModes() {
+  return [
+    { provider: "openRouter", title: I18N.settings.speechRecognition },
+    { provider: "openRouterRealtime", title: `${I18N.provider.speechTranslationSimultaneousLabel} (Alpha)` },
+  ] as const;
+}
+
 /** A chosen provider stays local until the explicit Add confirmation. */
 export function ProviderPicker(
   {
@@ -53,6 +60,7 @@ export function ProviderPicker(
   }
 ) {
   const [selectedProvider, setSelectedProvider] = useState<ServiceProvider | null>(null);
+  const openRouter = selectedProvider === "openRouter" || selectedProvider === "openRouterRealtime";
   const groups = serviceProviderGroups({
     includeAppleSpeech: Boolean(apple.support?.available),
   });
@@ -106,9 +114,9 @@ export function ProviderPicker(
                       <Icon name="chevron-right" />
                     </button>
                     <SettingsHelp
-                      text={isCustomSpeechProvider(provider) && provider !== "openRouter"
-                        ? I18N.settings.customSpeechDescription
-                        : providerDescription(provider)}
+                      text={provider === "openRouter"
+                        ? openRouterModes().map(mode => `${mode.title} · ${providerDescription(mode.provider)}`).join("\n")
+                        : isCustomSpeechProvider(provider) ? I18N.settings.customSpeechDescription : providerDescription(provider)}
                       label={`${providerDisplayName(provider)}: ${I18N.settings.helpLabel}`}
                     />
                   </div>
@@ -131,10 +139,26 @@ export function ProviderPicker(
           <div className="provider-picker__preview">
             <ProviderIcon provider={selectedProvider} />
             <div className="provider-picker__name-help">
-              <h3>{providerDisplayName(selectedProvider)}</h3>
-              <SettingsHelp text={providerDescription(selectedProvider)} label={I18N.settings.helpLabel} />
+              <h3>{providerDisplayName(openRouter ? "openRouter" : selectedProvider)}</h3>
+              {!openRouter && <SettingsHelp text={providerDescription(selectedProvider)} label={I18N.settings.helpLabel} />}
             </div>
           </div>
+          {openRouter && (
+            <div className="provider-picker__modes" role="radiogroup" aria-label={I18N.provider.speechTranslationModeLabel}>
+              {openRouterModes().map(({ provider, title }) => (
+                <label key={provider} className="provider-picker__mode">
+                  <input type="radio" name="openrouter-mode" value={provider}
+                    checked={selectedProvider === provider} disabled={disabled}
+                    tabIndex={selectedProvider === provider ? 0 : -1}
+                    onChange={() => setSelectedProvider(provider)} />
+                  <span>
+                    <strong>{title}</strong>
+                    <span>{providerDescription(provider)}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+          )}
           {requiresStop
             && <InlineFeedback tone="info">{I18N.settings.profileCreateRequiresStop}</InlineFeedback>}
           {feedback && <InlineFeedback tone={feedback.tone}>{feedback.message}</InlineFeedback>}

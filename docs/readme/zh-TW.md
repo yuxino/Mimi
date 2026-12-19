@@ -39,7 +39,7 @@
 
 符合條件的 Apple 晶片 Mac（macOS 26+）可在下載語言資源後，使用[不需 API 金鑰的 Apple 本機服務](../provider-setup.zh-CN.md#apple-speech)。
 
-**OpenRouter 語音辨識**：OpenRouter 是雲端服務分組下的獨立提供商選項，有自己的品牌圖示，與 OpenAI、Gemini、xAI、Azure 等並列；桌面版和 Android 都可在該分組中選擇。填入 OpenRouter API 金鑰，預設模型為 `openai/whisper-1`。端點固定為 `https://openrouter.ai/api/v1`，音訊會以 base64 編碼的 JSON 傳送到 `/api/v1/audio/transcriptions`。辨識後，再用獨立的文字翻譯服務翻譯（原有的 OpenRouter 文字預設仍可用於翻譯）。
+**OpenRouter** · 語音辨識 (`openai/whisper-1`) — 分段產生原文字幕。需要譯文時，另選文字翻譯服務。 同聲傳譯 (Alpha) — 即時語音模型直接翻譯，無需另設文字翻譯服務。
 
 1. **下載並安裝**：在[下載頁](https://github.com/yuxino/mimi/releases/latest)選擇安裝檔：macOS 13+（Apple 晶片 / Intel）用 DMG、Windows x64 用 EXE、Linux x86_64 用 AppImage / DEB。Android 10+ 手機見[安裝與使用（簡體中文）](../../android/README.zh-CN.md#start)。
 2. **設定服務**：在「設定 → 模型與服務」新增 OpenAI、Gemini、xAI 或其他支援的服務，填入自己的 API 金鑰等資料後儲存。取得方式與填寫內容見[設定指南（簡體中文）](../provider-setup.zh-CN.md#choose)。

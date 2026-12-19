@@ -59,7 +59,7 @@ export const PROVIDER_COPY = {
   "speechEndpointOverrideHelp": "Deixe em branco para usar o endpoint oficial. Informe uma URL base para rotear pelo seu proxy reverso ou gateway compatível (HTTPS/WSS obrigatório remotamente; HTTP/WS permitido em localhost). Sua chave de API salva será enviada para esse endereço; use apenas serviços confiáveis.",
   "speechEndpointOverrideInvalid": "Informe uma URL HTTPS/WSS válida (HTTP/WS permitido em localhost), sem credenciais, parâmetros de consulta ou fragmentos.",
   "speechOpenRouterName": "OpenRouter",
-  "speechOpenRouterDescription": "Transcreve a fala com um modelo de speech-to-text da OpenRouter e depois traduz com o serviço de texto que você escolher.\nModelos realtime e live não são usados.",
+  "speechOpenRouterDescription": "Gera legendas originais em trechos curtos. Para traduzi-las, escolha um serviço de tradução de texto.",
   "speechOpenRouterHelp": "Crie uma chave de API nas configurações de chaves da OpenRouter e cole-a aqui. Copie da página do modelo o identificador completo provider/model, como openai/whisper-1. O Mimi envia trechos curtos de WAV como JSON em base64 para /audio/transcriptions. Não informe um modelo de chat ou realtime.",
   "speechFetchModels": "Buscar modelos",
   "speechFetchingModels": "Buscando modelos…",
@@ -69,5 +69,6 @@ export const PROVIDER_COPY = {
   "speechCustomModel": "Modelo personalizado…",
   "speechSearchModels": "Pesquisar modelos",
   "recognitionOpenRouterLanguage": "Parâmetro de idioma: `language` (código ISO-639-1 de duas letras, como en, zh ou ja). O padrão do serviço o omite para que o modelo detecte o idioma automaticamente.",
-  "providerOpenRouterRealtimeDescription": "Tradução em tempo real pelos modelos de voz Realtime (Alpha) do OpenRouter: o modelo escuta e gera a tradução diretamente, sem um modelo de tradução de texto separado. Requer uma chave de API do OpenRouter e um modelo de voz em tempo real."
+  "providerOpenRouterRealtimeDescription": "O modelo de voz traduz em tempo real sem precisar de outro serviço de tradução de texto.",
+  "openRouterRealtimeModelHelp": "Deixe em branco para usar o modelo padrão ou insira o ID completo do modelo de tradução em tempo real (provedor/modelo, até 128 caracteres)."
 } as const;

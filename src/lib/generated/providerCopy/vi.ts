@@ -59,7 +59,7 @@ export const PROVIDER_COPY = {
   "speechEndpointOverrideHelp": "Để trống để kết nối điểm cuối chính thức. Nhập URL cơ sở nếu muốn đi qua reverse proxy hoặc cổng tương thích của riêng bạn (từ xa bắt buộc HTTPS/WSS; localhost hỗ trợ HTTP/WS). Khóa API đã lưu sẽ được gửi đến địa chỉ này, chỉ dùng dịch vụ bạn tin cậy.",
   "speechEndpointOverrideInvalid": "Nhập URL HTTPS/WSS hợp lệ (localhost hỗ trợ HTTP/WS), không chứa thông tin đăng nhập, tham số truy vấn hoặc đoạn neo.",
   "speechOpenRouterName": "OpenRouter",
-  "speechOpenRouterDescription": "Nhận dạng giọng nói bằng mô hình speech-to-text của OpenRouter, rồi dịch bằng dịch vụ văn bản bạn chọn.\nKhông dùng mô hình realtime hoặc live.",
+  "speechOpenRouterDescription": "Tạo phụ đề gốc theo từng đoạn ngắn. Để dịch, hãy chọn thêm dịch vụ dịch văn bản.",
   "speechOpenRouterHelp": "Tạo khóa API trong trang cài đặt khóa của OpenRouter rồi dán vào đây. Sao chép tên đầy đủ provider/model từ trang mô hình, ví dụ openai/whisper-1. Mimi gửi các đoạn WAV ngắn dạng JSON base64 tới /audio/transcriptions. Đừng nhập mô hình chat hoặc realtime.",
   "speechFetchModels": "Lấy danh sách mô hình",
   "speechFetchingModels": "Đang lấy danh sách mô hình…",
@@ -69,5 +69,6 @@ export const PROVIDER_COPY = {
   "speechCustomModel": "Mô hình tùy chỉnh…",
   "speechSearchModels": "Tìm kiếm mô hình",
   "recognitionOpenRouterLanguage": "Tham số ngôn ngữ: `language` (mã ISO-639-1 hai chữ cái như en, zh hoặc ja). Mặc định dịch vụ sẽ bỏ qua tham số này để mô hình tự phát hiện.",
-  "providerOpenRouterRealtimeDescription": "Dịch theo thời gian thực trực tiếp qua các mô hình giọng nói Realtime (Alpha) của OpenRouter: mô hình nghe và tạo bản dịch, không cần mô hình dịch văn bản riêng. Cần khóa API OpenRouter và mô hình giọng nói realtime."
+  "providerOpenRouterRealtimeDescription": "Mô hình giọng nói dịch trực tiếp mà không cần dịch vụ dịch văn bản riêng.",
+  "openRouterRealtimeModelHelp": "Để trống để dùng mô hình mặc định hoặc nhập ID đầy đủ của mô hình dịch trực tiếp (nhà cung cấp/mô hình, tối đa 128 ký tự)."
 } as const;

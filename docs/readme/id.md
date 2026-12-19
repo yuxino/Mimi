@@ -39,7 +39,7 @@ Layanan cloud memerlukan kunci API Anda sendiri dan penyedia layanan mungkin men
 
 Mac dengan Apple silicon yang didukung pada macOS 26+ juga dapat menggunakan [layanan lokal Apple (bahasa Inggris)](../provider-setup.md#apple-speech) tanpa kunci API setelah mengunduh sumber daya bahasa yang diperlukan.
 
-**Pengenalan suara OpenRouter:** OpenRouter adalah opsi penyedia terpisah di grup Layanan cloud, dengan ikon mereknya sendiri bersama OpenAI, Gemini, xAI, Azure, dan lainnya. Di desktop dan Android, opsi ini ada di grup tersebut. Masukkan kunci API OpenRouter Anda; model bawaannya `openai/whisper-1`. Endpoint ditetapkan ke `https://openrouter.ai/api/v1`, dan audio dikirim sebagai JSON base64 ke `/api/v1/audio/transcriptions`. Teks yang dikenali diterjemahkan oleh layanan terjemahan teks terpisah (preset teks OpenRouter yang sudah ada tetap dapat dipakai untuk terjemahan).
+**OpenRouter** · Pengenalan ucapan (`openai/whisper-1`) — Buat takarir asli per segmen pendek. Untuk menerjemahkannya, pilih layanan terjemahan teks terpisah. Terjemahan simultan (Alpha) — Model suara menerjemahkan secara langsung tanpa layanan terjemahan teks terpisah.
 
 1. **Unduh dan pasang.** Pilih paket untuk sistem Anda di [halaman unduhan](https://github.com/yuxino/mimi/releases/latest): DMG untuk macOS 13+ (Apple silicon atau Intel), EXE untuk Windows x64, atau AppImage / DEB untuk Linux x86_64. Untuk Android 10+, ikuti [panduan pemasangan (bahasa Inggris)](../../android/README.md#start).
 2. **Siapkan layanan.** Buka Pengaturan → Model & Layanan, tambahkan OpenAI, Gemini, xAI, atau layanan lain yang didukung, masukkan kredensialnya, lalu simpan. [Panduan penyiapan (bahasa Inggris)](../provider-setup.md#choose) menjelaskan cara mendapatkannya dan apa yang harus diisi.

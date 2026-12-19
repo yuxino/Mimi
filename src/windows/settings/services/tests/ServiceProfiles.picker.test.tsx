@@ -5,7 +5,7 @@ import { diagnosticCopy, profileErrorMessage } from "../../../../lib/providers/c
 import { speechLanguageGuidance, targetLanguageOptionLabel } from "../../../../lib/providers/speechLanguageGuidance";
 import { I18N, providerDisplayName, setStoredUiLanguage } from "../../../../lib/i18n";
 import { profileRevealCredential, testProfileConnection } from "../../../../lib/ipc";
-import { SERVICE_PROVIDERS, serviceProviderGroups, sourceLanguagesForSettings, targetLanguagesForSettings } from "../../../../lib/providers/providerCapabilities";
+import { serviceProviderGroups, sourceLanguagesForSettings, targetLanguagesForSettings } from "../../../../lib/providers/providerCapabilities";
 import { TARGET_LANGUAGE_DISPLAY_NAMES } from "../../../../lib/types";
 import { ProfileLanguageSettings } from "../languages/ProfileLanguageSettings";
 import { ServiceProfiles } from "../ServiceProfiles";
@@ -82,7 +82,7 @@ it.each(["en"] as const)("previews a provider and leaves settings unchanged when
   expect(actions.createProfile).not.toHaveBeenCalled();
   await click(I18N.settings.cancel);
   expect(document.querySelector(".provider-picker__preview")).toBeNull();
-  expect(harness.host.querySelectorAll(".provider-option")).toHaveLength(SERVICE_PROVIDERS.length - 1);
+  expect(harness.host.querySelectorAll(".provider-option")).toHaveLength(serviceProviderGroups().flatMap(group => group.providers).length);
   await previewProvider("alibabaCloud");
   await click(I18N.settings.cancel);
   expect(document.querySelector('[role="alertdialog"], [role="dialog"]')).toBeNull();
@@ -93,6 +93,30 @@ it.each(["en"] as const)("previews a provider and leaves settings unchanged when
   expect(actions.createProfile).not.toHaveBeenCalled();
   expect(actions.selectProfile).not.toHaveBeenCalled();
   expect(actions.saveProfileCredentials).not.toHaveBeenCalled();
+});
+
+it.each(["openRouter", "openRouterRealtime"] as const)("creates %s only after confirming the OpenRouter mode", async provider => {
+  await render({ ...settings, profiles: [], activeProfileId: "" });
+  expect(harness.host.querySelectorAll('.provider-option[data-provider^="openRouter"]')).toHaveLength(1);
+  await previewProvider("openRouter");
+  const mode = (value: string) => document.querySelector<HTMLInputElement>(`[role="dialog"] input[value="${value}"]`)!;
+  expect(mode("openRouter").checked).toBe(true);
+  expect(document.querySelector('[role="dialog"]')?.textContent).toContain(I18N.settings.providerOpenRouterRealtimeDescription);
+  await act(async () => mode("openRouterRealtime").click());
+  await click(I18N.settings.cancel);
+  expect(actions.createProfile).not.toHaveBeenCalled();
+  await previewProvider("openRouter");
+  expect(mode("openRouter").checked).toBe(true);
+  if (provider === "openRouterRealtime") await act(async () => mode(provider).click());
+  expect(mode(provider).checked).toBe(true);
+  const created = { ...settings, profiles: [{ ...profile, credentialState: "missing" as const, provider, name: providerDisplayName(provider) }] };
+  actions.createProfile.mockResolvedValueOnce(created);
+  await click(I18N.settings.confirmAddProfile);
+  expect(actions.createProfile).toHaveBeenCalledExactlyOnceWith(provider, providerDisplayName(provider));
+  await render(created);
+  expect(harness.host.querySelector(".service-stage--translation") !== null).toBe(provider === "openRouter");
+  expect(harness.host.querySelector(".model-catalog-picker") !== null).toBe(provider === "openRouter");
+  if (provider === "openRouterRealtime") expect(harness.host.textContent).toContain(I18N.provider.openRouterRealtimeModelHelp);
 });
 
 it.each([

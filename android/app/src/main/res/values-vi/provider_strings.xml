@@ -62,7 +62,7 @@
     <string name="speech_endpoint_override_help">Để trống để kết nối điểm cuối chính thức. Nhập URL cơ sở nếu muốn đi qua reverse proxy hoặc cổng tương thích của riêng bạn (từ xa bắt buộc HTTPS/WSS; localhost hỗ trợ HTTP/WS). Khóa API đã lưu sẽ được gửi đến địa chỉ này, chỉ dùng dịch vụ bạn tin cậy.</string>
     <string name="speech_endpoint_override_invalid">Nhập URL HTTPS/WSS hợp lệ (localhost hỗ trợ HTTP/WS), không chứa thông tin đăng nhập, tham số truy vấn hoặc đoạn neo.</string>
     <string name="speech_openrouter_name">OpenRouter</string>
-    <string name="speech_openrouter_detail">Nhận dạng giọng nói bằng mô hình speech-to-text của OpenRouter, rồi dịch bằng dịch vụ văn bản bạn chọn.\nKhông dùng mô hình realtime hoặc live.</string>
+    <string name="speech_openrouter_detail">Tạo phụ đề gốc theo từng đoạn ngắn. Để dịch, hãy chọn thêm dịch vụ dịch văn bản.</string>
     <string name="speech_openrouter_help">Tạo khóa API trong trang cài đặt khóa của OpenRouter rồi dán vào đây. Sao chép tên đầy đủ provider/model từ trang mô hình, ví dụ openai/whisper-1. Mimi gửi các đoạn WAV ngắn dạng JSON base64 tới /audio/transcriptions. Đừng nhập mô hình chat hoặc realtime.</string>
     <string name="speech_custom_http_name">Nhận dạng tùy chỉnh (HTTP tương thích OpenAI)</string>
     <string name="speech_custom_http_detail">Nhận dạng giọng nói qua điểm cuối HTTP phiên âm tương thích OpenAI, gồm Groq, SiliconFlow, OpenRouter và máy chủ Faster-Whisper cục bộ.\nNếu cần dịch, hãy chọn dịch vụ văn bản riêng.</string>
@@ -75,7 +75,9 @@
     <string name="speech_models_choose">Chọn mô hình</string>
     <string name="speech_custom_model">Mô hình tùy chỉnh…</string>
     <string name="speech_search_models">Tìm kiếm mô hình</string>
-    <string name="speech_openrouter_realtime_detail">Dịch theo thời gian thực trực tiếp qua các mô hình giọng nói Realtime (Alpha) của OpenRouter: mô hình nghe và tạo bản dịch, không cần mô hình dịch văn bản riêng. Cần khóa API OpenRouter và mô hình giọng nói realtime.</string>
+    <string name="speech_openrouter_realtime_detail">Mô hình giọng nói dịch trực tiếp mà không cần dịch vụ dịch văn bản riêng.</string>
     <string name="speech_openrouter_realtime_name">OpenRouter Realtime</string>
     <string name="speech_openrouter_realtime_help">Tạo khóa API trong phần cài đặt khóa OpenRouter. Dịch đồng thời theo thời gian thực kết nối tới wss://openrouter.ai/api/alpha/realtime; mô hình mặc định là google/gemini-live-duplex-1 và cần quyền truy cập cùng số dư cho mô hình thời gian thực đó. Realtime hiện là Alpha và có thể thay đổi.</string>
+    <string name="speech_recognition_label">Nhận dạng giọng nói</string>
+    <string name="speech_openrouter_realtime_model_help">Để trống để dùng mô hình mặc định hoặc nhập ID đầy đủ của mô hình dịch trực tiếp (nhà cung cấp/mô hình, tối đa 128 ký tự).</string>
 </resources>

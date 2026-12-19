@@ -59,7 +59,7 @@ export const PROVIDER_COPY = {
   "speechEndpointOverrideHelp": "Оставьте пустым для подключения к официальному адресу. Укажите базовый URL для собственного обратного прокси или совместимого шлюза (удалённо требуется HTTPS/WSS, на localhost допускается HTTP/WS). Сохранённый API-ключ будет отправляться по этому адресу — используйте только доверенные сервисы.",
   "speechEndpointOverrideInvalid": "Укажите корректный URL HTTPS/WSS (на localhost допускается HTTP/WS) без учётных данных, параметров запроса и фрагментов.",
   "speechOpenRouterName": "OpenRouter",
-  "speechOpenRouterDescription": "Распознаёт речь моделью speech-to-text OpenRouter, затем переводит выбранным текстовым сервисом.\nМодели realtime и live не используются.",
+  "speechOpenRouterDescription": "Создаёт субтитры на языке оригинала по коротким фрагментам. Для перевода выберите отдельный сервис перевода текста.",
   "speechOpenRouterHelp": "Создайте API-ключ в настройках ключей OpenRouter и вставьте его сюда. Скопируйте со страницы модели полный идентификатор provider/model, например openai/whisper-1. Mimi отправляет короткие WAV-фрагменты как JSON в base64 на /audio/transcriptions. Не указывайте чат- или realtime-модель.",
   "speechFetchModels": "Загрузить модели",
   "speechFetchingModels": "Загрузка моделей…",
@@ -69,5 +69,6 @@ export const PROVIDER_COPY = {
   "speechCustomModel": "Своя модель…",
   "speechSearchModels": "Поиск моделей",
   "recognitionOpenRouterLanguage": "Параметр языка: `language` (двухбуквенный код ISO-639-1, например en, zh или ja). Значение по умолчанию не передаёт его, и модель определяет язык автоматически.",
-  "providerOpenRouterRealtimeDescription": "Перевод в реальном времени через голосовые модели OpenRouter Realtime (Alpha): модель слушает и сама формирует перевод, без отдельной модели текстового перевода. Нужен API-ключ OpenRouter и голосовая realtime-модель."
+  "providerOpenRouterRealtimeDescription": "Голосовая модель переводит в реальном времени. Отдельный сервис перевода текста не нужен.",
+  "openRouterRealtimeModelHelp": "Оставьте поле пустым для модели по умолчанию или укажите полный ID модели синхронного перевода (поставщик/модель, до 128 символов)."
 } as const;

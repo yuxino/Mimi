@@ -1,6 +1,7 @@
 package app.yuxino.mimi.android.provider.runtime
 
 import app.yuxino.mimi.android.provider.DEFAULT_SERVICE_PROVIDER
+import app.yuxino.mimi.android.provider.pickerEntry
 import app.yuxino.mimi.android.provider.ORDERED_SERVICE_PROVIDERS
 import app.yuxino.mimi.android.provider.SERVICE_PROVIDER_GROUPS
 import app.yuxino.mimi.android.provider.ServiceConfiguration
@@ -16,7 +17,7 @@ class ServiceCatalogTest {
 
     @Test fun catalogHasAllDesktopServicesAndPreservesExistingIds() {
         assertEquals(11,ServiceProvider.entries.size)
-        assertEquals("customOpenAIHttpASR", ServiceProvider.OPENROUTER.wireProvider)
+        assertEquals("openRouter", ServiceProvider.OPENROUTER.wireProvider)
         val openRouterSources = ServiceProvider.OPENROUTER.sources
         assertTrue(openRouterSources.contains("en") && openRouterSources.contains("zh") && openRouterSources.contains("auto"))
         assertTrue(openRouterSources.all { it == "auto" || (it.length == 2 && it.all { ch -> ch in 'a'..'z' }) })
@@ -94,15 +95,18 @@ class ServiceCatalogTest {
 
     @Test fun providerGroupsAndPresetsUseOneInternationalFirstOrderWithoutDroppingAnyService() {
         assertEquals(listOf("cloud", "moreCloud", "custom"), SERVICE_PROVIDER_GROUPS.map { it.id })
-        assertEquals(listOf(ServiceProvider.OPENAI, ServiceProvider.GEMINI, ServiceProvider.XAI, ServiceProvider.OPENROUTER, ServiceProvider.OPENROUTER_REALTIME, ServiceProvider.AZURE),
+        assertEquals(listOf(ServiceProvider.OPENAI, ServiceProvider.GEMINI, ServiceProvider.XAI, ServiceProvider.OPENROUTER, ServiceProvider.AZURE),
             SERVICE_PROVIDER_GROUPS.first().providers)
         assertEquals(listOf(ServiceProvider.CUSTOM_HTTP), SERVICE_PROVIDER_GROUPS.last().providers)
         assertEquals(ServiceProvider.OPENAI, DEFAULT_SERVICE_PROVIDER)
-        assertEquals(ServiceProvider.entries.toSet(), ORDERED_SERVICE_PROVIDERS.toSet())
-        assertEquals(ServiceProvider.entries.size, ORDERED_SERVICE_PROVIDERS.size)
+        assertEquals(ServiceProvider.entries.map { it.pickerEntry }.toSet(), ORDERED_SERVICE_PROVIDERS.toSet())
+        assertEquals(ServiceProvider.OPENROUTER, ServiceProvider.OPENROUTER_REALTIME.pickerEntry)
+        assertEquals(ServiceProvider.OPENROUTER_REALTIME, ServiceProvider.fromId("openRouterRealtime"))
+        assertEquals(ServiceProvider.OPENROUTER, ServiceProvider.fromId("openrouter"))
+        assertEquals(ORDERED_SERVICE_PROVIDERS.distinct(), ORDERED_SERVICE_PROVIDERS)
         assertEquals(
-            listOf(ServiceProvider.OPENAI, ServiceProvider.GEMINI, ServiceProvider.XAI, ServiceProvider.OPENROUTER, ServiceProvider.OPENROUTER_REALTIME, ServiceProvider.AZURE),
-            ORDERED_SERVICE_PROVIDERS.take(6),
+            listOf(ServiceProvider.OPENAI, ServiceProvider.GEMINI, ServiceProvider.XAI, ServiceProvider.OPENROUTER, ServiceProvider.AZURE),
+            ORDERED_SERVICE_PROVIDERS.take(5),
         )
         assertEquals(
             listOf("openai", "gemini", "openrouter", "deepseek", "ollama", "lmStudio"),

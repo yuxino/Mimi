@@ -62,7 +62,7 @@
     <string name="speech_endpoint_override_help">Resmî uç noktaya bağlanmak için boş bırakın. Kendi ters proxy’niz veya uyumlu bir ağ geçidi üzerinden yönlendirmek için temel URL girin (uzaktan HTTPS/WSS zorunludur; localhost’ta HTTP/WS desteklenir). Kayıtlı API anahtarınız bu adrese gönderilir; yalnızca güvendiğiniz hizmetleri kullanın.</string>
     <string name="speech_endpoint_override_invalid">Geçerli bir HTTPS/WSS URL’si girin (localhost’ta HTTP/WS desteklenir); kimlik bilgileri, sorgu parametreleri veya parçalar içermemelidir.</string>
     <string name="speech_openrouter_name">OpenRouter</string>
-    <string name="speech_openrouter_detail">Konuşmayı bir OpenRouter speech-to-text modeliyle yazıya döker, ardından seçtiğiniz metin hizmetiyle çevirir.\nRealtime ve live modeller kullanılmaz.</string>
+    <string name="speech_openrouter_detail">Kısa bölümler hâlinde özgün altyazı oluşturur. Çeviri için ayrı bir metin çevirisi hizmeti seçin.</string>
     <string name="speech_openrouter_help">OpenRouter anahtar ayarlarından bir API anahtarı oluşturup buraya yapıştırın. Model sayfasından openai/whisper-1 gibi tam provider/model adını kopyalayın. Mimi kısa WAV parçalarını base64 JSON olarak /audio/transcriptions adresine gönderir. Sohbet veya realtime modeli girmeyin.</string>
     <string name="speech_custom_http_name">Özel tanıma (OpenAI uyumlu HTTP)</string>
     <string name="speech_custom_http_detail">Groq, SiliconFlow, OpenRouter ve yerel bir Faster-Whisper sunucusu dahil OpenAI uyumlu bir HTTP deşifre uç noktasıyla konuşmayı tanır.\nÇeviri gerekiyorsa ayrı bir metin hizmeti seçin.</string>
@@ -75,7 +75,9 @@
     <string name="speech_models_choose">Bir model seçin</string>
     <string name="speech_custom_model">Özel model…</string>
     <string name="speech_search_models">Modellerde ara</string>
-    <string name="speech_openrouter_realtime_detail">OpenRouter\'ın Realtime (Alpha) ses modelleriyle doğrudan gerçek zamanlı çeviri: model dinler ve çeviriyi kendisi üretir, ayrı bir metin çeviri modeli gerekmez. OpenRouter API anahtarı ve gerçek zamanlı ses modeli gerekir.</string>
+    <string name="speech_openrouter_realtime_detail">Ses modeli anında çeviri yapar. Ayrı bir metin çevirisi hizmeti gerekmez.</string>
     <string name="speech_openrouter_realtime_name">OpenRouter Realtime</string>
     <string name="speech_openrouter_realtime_help">OpenRouter anahtar ayarlarından bir API anahtarı oluşturun. Gerçek zamanlı eşzamanlı çeviri wss://openrouter.ai/api/alpha/realtime adresine bağlanır; varsayılan model google/gemini-live-duplex-1\'dir ve bu gerçek zamanlı model için erişim ve bakiye gerekir. Realtime Alfa aşamasındadır ve değişebilir.</string>
+    <string name="speech_recognition_label">Konuşma tanıma</string>
+    <string name="speech_openrouter_realtime_model_help">Varsayılan model için boş bırakın veya anlık çeviri modelinin tam kimliğini girin (sağlayıcı/model, en fazla 128 karakter).</string>
 </resources>

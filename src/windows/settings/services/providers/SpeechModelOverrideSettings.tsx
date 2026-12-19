@@ -66,8 +66,8 @@ export function ModelOverrideField({
   const strings = {
     ...COPY[effectiveUiLanguage()],
     placeholderPrefix: shared.speechModelPlaceholderPrefix,
-    help: shared.speechModelOverrideHelp,
-    invalid: shared.speechModelOverrideInvalid,
+    help: allowNamespaced ? shared.openRouterRealtimeModelHelp : shared.speechModelOverrideHelp,
+    invalid: allowNamespaced ? shared.openRouterRealtimeModelHelp : shared.speechModelOverrideInvalid,
   };
   const { beginToast } = useSettingsToast();
   const [draft, setDraft] = useState(savedValue);

@@ -24,8 +24,11 @@ import { SettingsHelp } from "../../feedback/SettingsHelp";
 import { CredentialStorageHelp } from "./CredentialStorageHelp";
 import { InlineFeedback, SettingsSelect } from "../../controls/SettingsPrimitives";
 import { SettingsConfirmation } from "../../controls/SettingsConfirmation";
+import { OPENAI_COMPATIBLE_PRESETS } from "../../../../lib/generated/providerCopy";
+import { TextTranslationSetupLink } from "../providers/TextTranslationSetupLink";
 import { AutoSaveNameField } from "../profiles/AutoSaveNameField";
 
+const OPENROUTER_SETUP = OPENAI_COMPATIBLE_PRESETS.find(preset => preset.id === "openrouter");
 const CUSTOM_MODEL_OPTION = "__custom_model__";
 
 /** Independent ASR and text credentials; neither form can write the other's key. */
@@ -166,7 +169,7 @@ export function CustomSpeechCredentialEditor(props: ComponentProps<typeof Speech
     <section className="service-stage" aria-labelledby={`${speechId}-title`}>
       <header className="service-stage__heading"><div className="service-stage__name-help"><h3 id={`${speechId}-title`}>{I18N.settings.speechRecognition}</h3><SettingsHelp id={helpId} text={requirements} label={I18N.settings.helpLabel} /></div>
       </header>
-      <div className="settings-field service-stage__selector"><span>{I18N.settings.serviceProvider}</span><span className="service-stage__provider"><ProviderIcon provider={profile.provider} size={32} />{isOpenRouter ? "OpenRouter" : openAIHttp ? "OpenAI-Compatible HTTP ASR" : openAI ? "OpenAI Realtime ASR" : "DashScope ASR"}</span></div>
+      <div className="settings-field service-stage__selector"><span>{I18N.settings.serviceProvider}</span><span className="service-stage__provider"><ProviderIcon provider={profile.provider} size={32} />{isOpenRouter ? providerDisplayName(profile.provider) : openAIHttp ? "OpenAI-Compatible HTTP ASR" : openAI ? "OpenAI Realtime ASR" : "DashScope ASR"}</span></div>
       {props.onSaveRecognitionName && <AutoSaveNameField key={profile.id} id={`${speechId}-name`} draftKey="recognition"
         className="recognition-name-field" label={I18N.settings.speechRecognitionName}
         value={profile.speechRecognitionName ?? ""} placeholder={providerDisplayName(profile.provider)}
@@ -251,7 +254,10 @@ export function CustomSpeechCredentialEditor(props: ComponentProps<typeof Speech
           </div>}
           <div className="settings-field">
             <span className="service-stage__field-label"><label htmlFor={`${speechId}-key`}>{I18N.settings.apiKey}</label><SettingsHelp id={`${speechId}-address-key`} text={I18N.settings.customSpeechAddressKey} label={I18N.settings.helpLabel} /></span>
-            <SavedCredentialInput key={`${profile.id}:${speechEpoch}`} id={`${speechId}-key`} profileId={profile.id} field="apiKey" label={I18N.settings.apiKey} hasSavedValue={(savedValues?.savedFields.includes("apiKey") ?? false) && !changedEndpoint} active={props.visible !== false && !busy && !confirmingDelete} autoComplete="new-password" spellCheck={false} disabled={disabled} required={keyRequired && (!saved || !!changedEndpoint)} value={draft.apiKey} placeholder={saved && !changedEndpoint && (savedValues?.savedFields.includes("apiKey") ?? false) ? I18N.settings.savedTranslationKeyPlaceholder : keyRequired ? I18N.settings.apiKeyPlaceholder : I18N.settings.optionalTranslationKeyPlaceholder} aria-describedby={`${speechId}-address-key ${noteId}`} onValueChange={value => setDraft(current => ({ ...current, apiKey: value }))} />
+            <div className="service-setup-control">
+              <SavedCredentialInput key={`${profile.id}:${speechEpoch}`} id={`${speechId}-key`} profileId={profile.id} field="apiKey" label={I18N.settings.apiKey} hasSavedValue={(savedValues?.savedFields.includes("apiKey") ?? false) && !changedEndpoint} active={props.visible !== false && !busy && !confirmingDelete} autoComplete="new-password" spellCheck={false} disabled={disabled} required={keyRequired && (!saved || !!changedEndpoint)} value={draft.apiKey} placeholder={saved && !changedEndpoint && (savedValues?.savedFields.includes("apiKey") ?? false) ? I18N.settings.savedTranslationKeyPlaceholder : keyRequired ? I18N.settings.apiKeyPlaceholder : I18N.settings.optionalTranslationKeyPlaceholder} aria-describedby={`${speechId}-address-key ${noteId}`} onValueChange={value => setDraft(current => ({ ...current, apiKey: value }))} />
+              {isOpenRouter && OPENROUTER_SETUP && <TextTranslationSetupLink preset={OPENROUTER_SETUP} page="apiKey" disabled={disabled || busy} />}
+            </div>
           </div>
         </div>
         {(!saved || speechChanged) && <span className="credential-form__actions">

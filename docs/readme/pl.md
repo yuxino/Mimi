@@ -39,7 +39,7 @@ Usługi chmurowe wymagają własnego klucza API, a dostawca może pobierać opł
 
 Obsługiwane komputery Mac z procesorem Apple Silicon i systemem macOS 26+ mogą również korzystać z [lokalnych usług Apple (po angielsku)](../provider-setup.md#apple-speech) bez kluczy API po pobraniu wymaganych zasobów językowych.
 
-**Rozpoznawanie mowy OpenRouter:** OpenRouter to osobna opcja dostawcy w grupie Usługi w chmurze, z własną ikoną marki obok OpenAI, Gemini, xAI, Azure i innych. Na komputerze i Androidzie jest dostępny w tej grupie. Wpisz swój klucz API OpenRouter; domyślny model to `openai/whisper-1`. Punkt końcowy jest stały: `https://openrouter.ai/api/v1`, a dźwięk jest wysyłany jako JSON w base64 do `/api/v1/audio/transcriptions`. Rozpoznany tekst jest tłumaczony przez osobną usługę tłumaczenia tekstu (dotychczasowy tekstowy preset OpenRouter nadal działa do tłumaczenia).
+**OpenRouter** · Rozpoznawanie mowy (`openai/whisper-1`) — Tworzy oryginalne napisy w krótkich fragmentach. Aby je przetłumaczyć, wybierz osobną usługę tłumaczenia tekstu. Tłumaczenie symultaniczne (Alpha) — Model głosowy tłumaczy na żywo bez osobnej usługi tłumaczenia tekstu.
 
 1. **Pobierz i zainstaluj.** Wybierz pakiet dla swojego systemu na [stronie pobierania](https://github.com/yuxino/mimi/releases/latest): DMG dla macOS 13+ (Apple Silicon lub Intel), EXE dla Windows x64 albo AppImage / DEB dla Linux x86_64. Dla systemu Android 10+ skorzystaj z [instrukcji instalacji (po angielsku)](../../android/README.md#start).
 2. **Skonfiguruj usługę.** Otwórz Ustawienia → Modele i usługi, dodaj OpenAI, Gemini, xAI lub inną obsługiwaną usługę, wpisz dane uwierzytelniające i zapisz. [Przewodnik konfiguracji (po angielsku)](../provider-setup.md#choose) wyjaśnia, skąd je wziąć i co wpisać.

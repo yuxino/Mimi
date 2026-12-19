@@ -62,7 +62,7 @@
     <string name="speech_endpoint_override_help">留空默认连接官方接口。如需通过自有反向代理或兼容网关转发，可填写基础地址（远程需使用 HTTPS/WSS，本机回环支持 HTTP/WS）。已保存的 API Key 将发送到所填地址，请仅使用您信任的服务。</string>
     <string name="speech_endpoint_override_invalid">请输入有效的 HTTPS/WSS 地址（本机回环支持 HTTP/WS），且不要包含用户名、密码、查询参数或片段。</string>
     <string name="speech_openrouter_name">OpenRouter</string>
-    <string name="speech_openrouter_detail">使用 OpenRouter 的语音转文字模型识别，再由你选择的文字服务翻译。\n不使用仍在测试中的实时（Realtime / Live）模型。</string>
+    <string name="speech_openrouter_detail">分段生成原文字幕。需要译文时，另选文字翻译服务。</string>
     <string name="speech_openrouter_help">在 OpenRouter 的密钥设置页创建 API Key 并粘贴到此处。从语音转文字模型页复制完整的「提供商/模型」名称，例如 openai/whisper-1。Mimi 会把短 WAV 片段以 base64 JSON 发给 /audio/transcriptions。不要填写对话模型或实时模型。</string>
     <string name="speech_custom_http_name">自定义识别（OpenAI 兼容 HTTP）</string>
     <string name="speech_custom_http_detail">通过 OpenAI 兼容的 HTTP 转写接口识别语音，包括 Groq、硅基流动、OpenRouter 和本机 Faster-Whisper。\n需要翻译时另选文字服务。</string>
@@ -75,7 +75,9 @@
     <string name="speech_models_choose">选择模型</string>
     <string name="speech_custom_model">自定义模型…</string>
     <string name="speech_search_models">搜索模型</string>
-    <string name="speech_openrouter_realtime_detail">通过 OpenRouter 的 Realtime (Alpha) 语音模型直接进行实时翻译：模型会边听边生成译文，不再需要另配文字翻译模型。需要 OpenRouter API Key，可选择实时语音模型。</string>
+    <string name="speech_openrouter_realtime_detail">实时语音模型直接翻译，无需另配文字翻译服务。</string>
     <string name="speech_openrouter_realtime_name">OpenRouter Realtime</string>
     <string name="speech_openrouter_realtime_help">在 OpenRouter 密钥页创建 API Key。实时同声会连接 wss://openrouter.ai/api/alpha/realtime；默认模型是 google/gemini-live-duplex-1，需要账号有该实时模型的访问权限和余额。Realtime 目前为 Alpha，模型和接口可能变化。</string>
+    <string name="speech_recognition_label">语音识别</string>
+    <string name="speech_openrouter_realtime_model_help">留空使用默认模型，或填写完整的实时翻译模型 ID（提供商/模型，最多 128 个字符）。</string>
 </resources>

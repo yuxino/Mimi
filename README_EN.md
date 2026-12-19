@@ -39,7 +39,7 @@ Cloud services need your own API key and may charge for usage. Captured audio or
 
 Supported Apple silicon Macs on macOS 26+ can also use [Apple local services](docs/provider-setup.md#apple-speech) without API keys after downloading the required language resources.
 
-**OpenRouter speech recognition:** OpenRouter is a separate provider option in the Cloud services group, with its own brand icon alongside OpenAI, Gemini, xAI, Azure and others; both desktop and Android list it in that group. Enter your OpenRouter API key; the default model is `openai/whisper-1`. The endpoint is fixed to `https://openrouter.ai/api/v1`, and Mimi sends base64-encoded audio as JSON to `/api/v1/audio/transcriptions`. The recognized text is translated by a separate text translation service (the existing OpenRouter text preset still works for translation).
+Choose **Cloud services → OpenRouter**, select a mode and enter your API key. **Speech recognition** uses `openai/whisper-1` by default for original captions, with an optional text translator. **Simultaneous translation (Alpha)** translates directly through a live voice model.
 
 1. **Download and install.** Choose the package for your system on the [download page](https://github.com/yuxino/mimi/releases/latest): DMG for macOS 13+ (Apple silicon or Intel), EXE for Windows x64, or AppImage / DEB for Linux x86_64. For Android 10+, follow the [setup guide](android/README.md#start).
 2. **Set up a service.** Open Settings → Models & Services, add OpenAI, Gemini, xAI or another supported service, enter its credentials, and save. The [setup guide](docs/provider-setup.md#choose) explains where to get them and what to enter.

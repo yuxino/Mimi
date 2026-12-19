@@ -162,10 +162,22 @@ class RuntimeConfigurationTest {
         }
     }
 
+    @Test fun openRouterRealtimeKeepsItsOwnModelAndDoesNotUseTextTranslation() {
+        val speech = ServiceConfiguration(ServiceProvider.OPENROUTER_REALTIME, mapOf("apiKey" to "synthetic-key"),
+            speechModelOverrides = SpeechModelOverrides(translation = "google/gemini-live-duplex-1"))
+        val config = buildRuntimeConfiguration(speech, TranslationConfiguration(provider = TextTranslationProvider.OPENAI_COMPATIBLE),
+            "auto", "zh", "lite")
+        assertEquals("openRouterRealtime", config.getString("provider"))
+        assertEquals("zh", config.getString("targetLanguage"))
+        assertTrue(config.isNull("textCredentials"))
+        assertEquals("google/gemini-live-duplex-1", config.getJSONObject("speechModelOverrides").getString("translation"))
+        assertTrue(NativeRuntimeConfiguration.endpoints(config).getString("speechEndpoint").startsWith("wss://openrouter.ai/api/alpha/realtime"))
+    }
+
     @Test fun openRouterSpeechUsesTheSharedHttpRuntimeWithAFixedEndpoint() {
         val speech = ServiceConfiguration(ServiceProvider.OPENROUTER, mapOf("model" to "openai/whisper-1", "apiKey" to "synthetic-key"))
         val config = buildRuntimeConfiguration(speech, TranslationConfiguration(provider = TextTranslationProvider.NONE), "en", "original", "lite")
-        assertEquals("customOpenAIHttpASR", config.getString("provider"))
+        assertEquals("openRouter", config.getString("provider"))
         assertEquals("original", config.getString("targetLanguage"))
         assertTrue(config.isNull("textCredentials"))
         val credentials = config.getJSONObject("credentials")

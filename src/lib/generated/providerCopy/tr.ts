@@ -59,7 +59,7 @@ export const PROVIDER_COPY = {
   "speechEndpointOverrideHelp": "Resmî uç noktaya bağlanmak için boş bırakın. Kendi ters proxy’niz veya uyumlu bir ağ geçidi üzerinden yönlendirmek için temel URL girin (uzaktan HTTPS/WSS zorunludur; localhost’ta HTTP/WS desteklenir). Kayıtlı API anahtarınız bu adrese gönderilir; yalnızca güvendiğiniz hizmetleri kullanın.",
   "speechEndpointOverrideInvalid": "Geçerli bir HTTPS/WSS URL’si girin (localhost’ta HTTP/WS desteklenir); kimlik bilgileri, sorgu parametreleri veya parçalar içermemelidir.",
   "speechOpenRouterName": "OpenRouter",
-  "speechOpenRouterDescription": "Konuşmayı bir OpenRouter speech-to-text modeliyle yazıya döker, ardından seçtiğiniz metin hizmetiyle çevirir.\nRealtime ve live modeller kullanılmaz.",
+  "speechOpenRouterDescription": "Kısa bölümler hâlinde özgün altyazı oluşturur. Çeviri için ayrı bir metin çevirisi hizmeti seçin.",
   "speechOpenRouterHelp": "OpenRouter anahtar ayarlarından bir API anahtarı oluşturup buraya yapıştırın. Model sayfasından openai/whisper-1 gibi tam provider/model adını kopyalayın. Mimi kısa WAV parçalarını base64 JSON olarak /audio/transcriptions adresine gönderir. Sohbet veya realtime modeli girmeyin.",
   "speechFetchModels": "Modelleri getir",
   "speechFetchingModels": "Modeller getiriliyor…",
@@ -69,5 +69,6 @@ export const PROVIDER_COPY = {
   "speechCustomModel": "Özel model…",
   "speechSearchModels": "Modellerde ara",
   "recognitionOpenRouterLanguage": "Dil parametresi: `language` (en, zh veya ja gibi iki harfli ISO-639-1 kodu). Hizmet varsayılanı bunu atlar; model dili otomatik algılar.",
-  "providerOpenRouterRealtimeDescription": "OpenRouter'ın Realtime (Alpha) ses modelleriyle doğrudan gerçek zamanlı çeviri: model dinler ve çeviriyi kendisi üretir, ayrı bir metin çeviri modeli gerekmez. OpenRouter API anahtarı ve gerçek zamanlı ses modeli gerekir."
+  "providerOpenRouterRealtimeDescription": "Ses modeli anında çeviri yapar. Ayrı bir metin çevirisi hizmeti gerekmez.",
+  "openRouterRealtimeModelHelp": "Varsayılan model için boş bırakın veya anlık çeviri modelinin tam kimliğini girin (sağlayıcı/model, en fazla 128 karakter)."
 } as const;
