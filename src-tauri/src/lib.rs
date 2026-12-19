@@ -459,6 +459,7 @@ pub fn run() {
             commands::profiles::profile_delete,
             commands::profiles::profile_save_credentials,
             commands::connection::profile_test_connection,
+            commands::connection::profile_list_speech_models,
             commands::profiles::profile_delete_api_key,
             commands::profiles::profile_reveal_credential,
             commands::profiles::profile_credential_editor_state,

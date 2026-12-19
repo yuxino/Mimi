@@ -60,5 +60,10 @@ export const PROVIDER_COPY = {
   "speechEndpointOverrideInvalid": "กรอก URL แบบ HTTPS/WSS ที่ถูกต้อง (localhost รองรับ HTTP/WS) โดยไม่มีข้อมูลรับรอง พารามิเตอร์คิวรี หรือแฟรกเมนต์",
   "speechOpenRouterName": "OpenRouter",
   "speechOpenRouterDescription": "ถอดเสียงด้วยโมเดล speech-to-text ของ OpenRouter แล้วแปลด้วยบริการข้อความที่คุณเลือก\nไม่ใช้โมเดลเรียลไทม์หรือไลฟ์",
-  "speechOpenRouterHelp": "สร้าง API key ในหน้าตั้งค่าคีย์ของ OpenRouter แล้ววางที่นี่ คัดลอกชื่อผู้ให้บริการ/โมเดลแบบเต็มจากหน้าโมเดล เช่น openai/whisper-1 Mimi จะส่งคลิป WAV สั้น ๆ เป็น JSON base64 ไปที่ /audio/transcriptions อย่ากรอกโมเดลแชทหรือโมเดลเรียลไทม์"
+  "speechOpenRouterHelp": "สร้าง API key ในหน้าตั้งค่าคีย์ของ OpenRouter แล้ววางที่นี่ คัดลอกชื่อผู้ให้บริการ/โมเดลแบบเต็มจากหน้าโมเดล เช่น openai/whisper-1 Mimi จะส่งคลิป WAV สั้น ๆ เป็น JSON base64 ไปที่ /audio/transcriptions อย่ากรอกโมเดลแชทหรือโมเดลเรียลไทม์",
+  "speechFetchModels": "ดึงรายการโมเดล",
+  "speechFetchingModels": "กำลังดึงรายการโมเดล…",
+  "speechModelsUnavailable": "ไม่สามารถดึงรายการโมเดลได้ ตรวจสอบที่อยู่และ API Key แล้วลองอีกครั้ง",
+  "speechModelsEmpty": "บริการไม่ได้ส่งรายการโมเดลถอดเสียงกลับมา กรุณากรอกโมเดลด้วยตนเอง",
+  "speechModelsChoose": "เลือกโมเดล"
 } as const;

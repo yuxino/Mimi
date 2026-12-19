@@ -64,6 +64,14 @@ class ServiceSettingsActivity : AppCompatActivity() {
     private var httpPresetGuideButton: MaterialButton? = null
     private var removeSpeechKey: MaterialButton? = null
     private var forgetSpeechKey = false
+    private var httpModelFetchButton: MaterialButton? = null
+    private var httpModelSpinner: android.widget.Spinner? = null
+    private var httpModelFetching = false
+    private var syncingHttpModelSpinner = false
+    private val httpModelChoices = mutableListOf<String>()
+    private val httpModelExecutor = java.util.concurrent.Executors.newSingleThreadExecutor { action ->
+        Thread(action, "mimi-speech-model-list").apply { isDaemon = true }
+    }
     private val sessionListener: () -> Unit = { runOnUiThread { refreshSessionUi() } }
     private fun dp(value:Int)=ServiceSettingsUi.dp(this,value)
 
@@ -230,6 +238,7 @@ class ServiceSettingsActivity : AppCompatActivity() {
                 }
             }
         }
+        if (provider.isHttpAsr) addHttpModelPicker(content)
         if (provider == ServiceProvider.CUSTOM_HTTP) {
             addHttpPreset(content, fieldInsertAt, editorDraft?.speechValues?.get("endpoint") ?: saved.value("endpoint"))
             updateCustomHttpKeyUi()
@@ -397,6 +406,99 @@ class ServiceSettingsActivity : AppCompatActivity() {
         syncingHttpPreset = false
         updateCustomHttpKeyUi()
     }
+    private fun addHttpModelPicker(container: LinearLayout) {
+        val fetch = MaterialButton(this, null, com.google.android.material.R.attr.borderlessButtonStyle).apply {
+            tag = "speech-model-list"; setText(R.string.speech_fetch_models)
+            textSize = 16f; isAllCaps = false; isSingleLine = false; minimumHeight = dp(48)
+            setTextColor(ContextCompat.getColor(context, R.color.mimi_text))
+            setOnClickListener { if (isEnabled) fetchHttpModelList() }
+        }
+        httpModelFetchButton = fetch
+        container.addView(fetch, LinearLayout.LayoutParams(-2, -2).apply {
+            gravity = Gravity.END
+            bottomMargin = dp(4)
+        })
+        val spinner = android.widget.Spinner(this).apply {
+            tag = "speech-model-list-spinner"; visibility = View.GONE; isSaveEnabled = false
+            contentDescription = getString(R.string.speech_models_choose); minimumHeight = dp(56)
+            background = null; setPadding(0, 0, 0, 0)
+        }
+        spinner.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
+                if (syncingHttpModelSpinner) return
+                val choice = httpModelChoices.getOrNull(position - 1) ?: return
+                val pair = inputs["model"] ?: return
+                if (pair.second.text.toString() != choice) {
+                    pair.second.setText(choice)
+                    pair.first.error = null
+                }
+            }
+            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
+        }
+        httpModelSpinner = spinner
+        container.addView(spinner, LinearLayout.LayoutParams(-1, dp(56)).apply { bottomMargin = dp(8) })
+    }
+
+    private fun setHttpModelChoices(models: List<String>) {
+        httpModelChoices.clear()
+        httpModelChoices.addAll(models)
+        val spinner = httpModelSpinner ?: return
+        val labels = listOf(getString(R.string.speech_models_choose)) + models
+        spinner.adapter = android.widget.ArrayAdapter(this, R.layout.mimi_spinner_item, labels).apply {
+            setDropDownViewResource(R.layout.mimi_spinner_dropdown)
+        }
+        val current = inputs["model"]?.second?.text?.toString()?.trim().orEmpty()
+        val selected = httpModelChoices.indexOf(current).takeIf { it >= 0 }?.plus(1) ?: 0
+        syncingHttpModelSpinner = true
+        spinner.setSelection(selected)
+        syncingHttpModelSpinner = false
+        spinner.visibility = View.VISIBLE
+    }
+
+    private fun fetchHttpModelList() {
+        if (httpModelFetching || storageUnavailable || MimiService.isSessionBusy) return
+        val endpoint = if (provider == ServiceProvider.OPENROUTER) OPENROUTER_SPEECH_ENDPOINT
+            else inputs["endpoint"]?.second?.text?.toString()?.trim().orEmpty()
+        if (endpoint.isEmpty()) {
+            Toast.makeText(this, R.string.speech_models_unavailable, Toast.LENGTH_LONG).show()
+            return
+        }
+        val draftKey = inputs["apiKey"]?.second?.text?.toString()?.trim().orEmpty()
+        val apiKey = when {
+            draftKey.isNotEmpty() -> draftKey
+            provider == ServiceProvider.OPENROUTER -> saved.value("apiKey")
+            !forgetSpeechKey && sameCustomHttpEndpoint(saved.value("endpoint"), endpoint) -> saved.value("apiKey")
+            else -> ""
+        }
+        httpModelFetching = true
+        refreshSessionUi()
+        httpModelExecutor.execute {
+            val result = runCatching {
+                val models = NativeRuntimeConfiguration.exchange(
+                    org.json.JSONObject().put("operation", "speech_model_catalog")
+                        .put("endpoint", endpoint).put("apiKey", apiKey)
+                ).getJSONArray("models")
+                (0 until models.length()).map { models.getString(it) }
+            }
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                httpModelFetching = false
+                result.onSuccess { models ->
+                    if (models.isEmpty()) {
+                        httpModelSpinner?.visibility = View.GONE
+                        Toast.makeText(this, R.string.speech_models_empty, Toast.LENGTH_LONG).show()
+                    } else {
+                        setHttpModelChoices(models)
+                    }
+                }.onFailure {
+                    httpModelSpinner?.visibility = View.GONE
+                    Toast.makeText(this, R.string.speech_models_unavailable, Toast.LENGTH_LONG).show()
+                }
+                refreshSessionUi()
+            }
+        }
+    }
+
     private fun sameCustomHttpEndpoint(savedEndpoint: String, draftEndpoint: String): Boolean {
         fun canonical(value: String): String {
             val trimmed = value.trim().trimEnd('/').removeSuffix("/audio/transcriptions")
@@ -452,7 +554,7 @@ class ServiceSettingsActivity : AppCompatActivity() {
     }
     override fun onDestroy() {
         if (isFinishing && ::draftHolder.isInitialized) draftHolder.clearDraft()
-        translationSettings?.dispose(); speechSettings?.dispose(); super.onDestroy()
+        translationSettings?.dispose(); speechSettings?.dispose(); httpModelExecutor.shutdownNow(); super.onDestroy()
     }
     override fun onStart() { super.onStart(); MimiService.addStateListener(sessionListener); refreshSessionUi() }
     override fun onStop() {
@@ -497,6 +599,9 @@ class ServiceSettingsActivity : AppCompatActivity() {
         val presetEditing = !running && !storageUnavailable
         httpPresetKeyButton?.isEnabled = presetEditing
         httpPresetGuideButton?.isEnabled = presetEditing
+        httpModelFetchButton?.isEnabled = presetEditing && !httpModelFetching
+        httpModelFetchButton?.setText(if (httpModelFetching) R.string.speech_fetching_models else R.string.speech_fetch_models)
+        httpModelSpinner?.isEnabled = presetEditing
         removeSpeechKey?.isEnabled = presetEditing
         setupKey?.isEnabled = !running && !storageUnavailable
         translationSettings?.setEditingEnabled(!running && !storageUnavailable)

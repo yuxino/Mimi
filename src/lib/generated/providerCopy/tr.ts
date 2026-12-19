@@ -60,5 +60,10 @@ export const PROVIDER_COPY = {
   "speechEndpointOverrideInvalid": "Geçerli bir HTTPS/WSS URL’si girin (localhost’ta HTTP/WS desteklenir); kimlik bilgileri, sorgu parametreleri veya parçalar içermemelidir.",
   "speechOpenRouterName": "OpenRouter",
   "speechOpenRouterDescription": "Konuşmayı bir OpenRouter speech-to-text modeliyle yazıya döker, ardından seçtiğiniz metin hizmetiyle çevirir.\nRealtime ve live modeller kullanılmaz.",
-  "speechOpenRouterHelp": "OpenRouter anahtar ayarlarından bir API anahtarı oluşturup buraya yapıştırın. Model sayfasından openai/whisper-1 gibi tam provider/model adını kopyalayın. Mimi kısa WAV parçalarını base64 JSON olarak /audio/transcriptions adresine gönderir. Sohbet veya realtime modeli girmeyin."
+  "speechOpenRouterHelp": "OpenRouter anahtar ayarlarından bir API anahtarı oluşturup buraya yapıştırın. Model sayfasından openai/whisper-1 gibi tam provider/model adını kopyalayın. Mimi kısa WAV parçalarını base64 JSON olarak /audio/transcriptions adresine gönderir. Sohbet veya realtime modeli girmeyin.",
+  "speechFetchModels": "Modelleri getir",
+  "speechFetchingModels": "Modeller getiriliyor…",
+  "speechModelsUnavailable": "Modeller getirilemedi. Adresi ve API anahtarını kontrol edip yeniden deneyin.",
+  "speechModelsEmpty": "Hizmet hiçbir döküm modeli döndürmedi. Modeli elle girin.",
+  "speechModelsChoose": "Bir model seçin"
 } as const;

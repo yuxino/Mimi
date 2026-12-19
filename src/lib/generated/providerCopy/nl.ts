@@ -60,5 +60,10 @@ export const PROVIDER_COPY = {
   "speechEndpointOverrideInvalid": "Voer een geldige HTTPS/WSS-URL in (HTTP/WS toegestaan op localhost), zonder inloggegevens, queryparameters of fragmenten.",
   "speechOpenRouterName": "OpenRouter",
   "speechOpenRouterDescription": "Zet spraak om met een OpenRouter-spraak-naar-tekstmodel en vertaalt daarna met een tekstdienst naar keuze.\nRealtime- en live-modellen worden niet gebruikt.",
-  "speechOpenRouterHelp": "Maak een API-sleutel aan in de sleutelinstellingen van OpenRouter en plak deze hier. Kopieer van de modelpagina de volledige provider/model-naam, bijvoorbeeld openai/whisper-1. Mimi stuurt korte WAV-fragmenten als base64-JSON naar /audio/transcriptions. Voer geen chat- of realtime-model in."
+  "speechOpenRouterHelp": "Maak een API-sleutel aan in de sleutelinstellingen van OpenRouter en plak deze hier. Kopieer van de modelpagina de volledige provider/model-naam, bijvoorbeeld openai/whisper-1. Mimi stuurt korte WAV-fragmenten als base64-JSON naar /audio/transcriptions. Voer geen chat- of realtime-model in.",
+  "speechFetchModels": "Modellen ophalen",
+  "speechFetchingModels": "Modellen ophalen…",
+  "speechModelsUnavailable": "Kan modellen niet ophalen. Controleer het adres en de API-sleutel en probeer het opnieuw.",
+  "speechModelsEmpty": "De dienst heeft geen transcriptiemodellen teruggegeven. Voer het model handmatig in.",
+  "speechModelsChoose": "Kies een model"
 } as const;

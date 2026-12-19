@@ -60,5 +60,10 @@ export const PROVIDER_COPY = {
   "speechEndpointOverrideInvalid": "有効な HTTPS/WSS URL を入力してください（localhost は HTTP/WS 対応）。認証情報、クエリ、フラグメントは含めないでください。",
   "speechOpenRouterName": "OpenRouter",
   "speechOpenRouterDescription": "OpenRouter の音声認識モデルで文字起こしし、選んだテキスト翻訳サービスで翻訳します。\nリアルタイムやライブのモデルは使いません。",
-  "speechOpenRouterHelp": "OpenRouter のキー設定で API キーを作成し、ここに貼り付けます。モデルページから openai/whisper-1 のような「提供元/モデル」の完全な名前をコピーしてください。Mimi は短い WAV を base64 JSON として /audio/transcriptions に送ります。チャットモデルやリアルタイムモデルは入力しないでください。"
+  "speechOpenRouterHelp": "OpenRouter のキー設定で API キーを作成し、ここに貼り付けます。モデルページから openai/whisper-1 のような「提供元/モデル」の完全な名前をコピーしてください。Mimi は短い WAV を base64 JSON として /audio/transcriptions に送ります。チャットモデルやリアルタイムモデルは入力しないでください。",
+  "speechFetchModels": "モデルを取得",
+  "speechFetchingModels": "モデルを取得中…",
+  "speechModelsUnavailable": "モデルを取得できません。アドレスと API キーを確認して再試行してください。",
+  "speechModelsEmpty": "音声文字起こし用のモデルが返されませんでした。モデルを手動で入力してください。",
+  "speechModelsChoose": "モデルを選択"
 } as const;

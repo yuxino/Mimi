@@ -432,6 +432,11 @@ export function testProfileConnection(profileId: string, stage?: ConnectionCheck
   return invoke("profile_test_connection", { profileId, ...(stage ? { stage } : {}), ...(credentials ? { credentials } : {}), ...(sourceLanguage ? { sourceLanguage } : {}) });
 }
 
+/** Lists transcription models available at an HTTP ASR profile's endpoint. */
+export function listSpeechModels(profileId: string, endpoint: string, apiKey: string): Promise<string[]> {
+  return invoke("profile_list_speech_models", { profileId, endpoint, apiKey });
+}
+
 /** Opens one fixed macOS privacy page; never changes a grant. */
 export function appOpenAudioPrivacySettings(): Promise<void> {
   return invoke("app_open_audio_privacy_settings");

@@ -60,5 +60,10 @@ export const PROVIDER_COPY = {
   "speechEndpointOverrideInvalid": "Nhập URL HTTPS/WSS hợp lệ (localhost hỗ trợ HTTP/WS), không chứa thông tin đăng nhập, tham số truy vấn hoặc đoạn neo.",
   "speechOpenRouterName": "OpenRouter",
   "speechOpenRouterDescription": "Nhận dạng giọng nói bằng mô hình speech-to-text của OpenRouter, rồi dịch bằng dịch vụ văn bản bạn chọn.\nKhông dùng mô hình realtime hoặc live.",
-  "speechOpenRouterHelp": "Tạo khóa API trong trang cài đặt khóa của OpenRouter rồi dán vào đây. Sao chép tên đầy đủ provider/model từ trang mô hình, ví dụ openai/whisper-1. Mimi gửi các đoạn WAV ngắn dạng JSON base64 tới /audio/transcriptions. Đừng nhập mô hình chat hoặc realtime."
+  "speechOpenRouterHelp": "Tạo khóa API trong trang cài đặt khóa của OpenRouter rồi dán vào đây. Sao chép tên đầy đủ provider/model từ trang mô hình, ví dụ openai/whisper-1. Mimi gửi các đoạn WAV ngắn dạng JSON base64 tới /audio/transcriptions. Đừng nhập mô hình chat hoặc realtime.",
+  "speechFetchModels": "Lấy danh sách mô hình",
+  "speechFetchingModels": "Đang lấy danh sách mô hình…",
+  "speechModelsUnavailable": "Không thể lấy danh sách mô hình. Hãy kiểm tra địa chỉ và khóa API rồi thử lại.",
+  "speechModelsEmpty": "Dịch vụ không trả về mô hình phiên âm nào. Hãy nhập mô hình thủ công.",
+  "speechModelsChoose": "Chọn mô hình"
 } as const;

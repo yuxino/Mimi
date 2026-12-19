@@ -60,5 +60,10 @@ export const PROVIDER_COPY = {
   "speechEndpointOverrideInvalid": "Masukkan URL HTTPS/WSS yang valid (HTTP/WS diizinkan di localhost), tanpa kredensial, parameter kueri, atau fragmen.",
   "speechOpenRouterName": "OpenRouter",
   "speechOpenRouterDescription": "Mentranskripsi ucapan dengan model speech-to-text OpenRouter, lalu menerjemahkan dengan layanan teks pilihan Anda.\nModel realtime dan live tidak digunakan.",
-  "speechOpenRouterHelp": "Buat kunci API di pengaturan kunci OpenRouter lalu tempel di sini. Salin nama lengkap provider/model dari halaman model, misalnya openai/whisper-1. Mimi mengirim klip WAV pendek sebagai JSON base64 ke /audio/transcriptions. Jangan memasukkan model chat atau realtime."
+  "speechOpenRouterHelp": "Buat kunci API di pengaturan kunci OpenRouter lalu tempel di sini. Salin nama lengkap provider/model dari halaman model, misalnya openai/whisper-1. Mimi mengirim klip WAV pendek sebagai JSON base64 ke /audio/transcriptions. Jangan memasukkan model chat atau realtime.",
+  "speechFetchModels": "Ambil model",
+  "speechFetchingModels": "Mengambil model…",
+  "speechModelsUnavailable": "Tidak dapat mengambil model. Periksa alamat dan kunci API, lalu coba lagi.",
+  "speechModelsEmpty": "Layanan tidak mengembalikan model transkripsi. Masukkan model secara manual.",
+  "speechModelsChoose": "Pilih model"
 } as const;

@@ -60,5 +60,10 @@ export const PROVIDER_COPY = {
   "speechEndpointOverrideInvalid": "유효한 HTTPS/WSS URL을 입력하세요(localhost는 HTTP/WS 허용). 자격 증명, 쿼리 매개변수, 프래그먼트는 포함할 수 없습니다.",
   "speechOpenRouterName": "OpenRouter",
   "speechOpenRouterDescription": "OpenRouter 음성 인식 모델로 받아쓴 뒤, 선택한 텍스트 번역 서비스로 번역합니다.\n실시간 또는 라이브 모델은 사용하지 않습니다.",
-  "speechOpenRouterHelp": "OpenRouter 키 설정에서 API 키를 만들어 여기에 붙여넣으세요. 모델 페이지에서 openai/whisper-1처럼 제공업체/모델 전체 이름을 복사하세요. Mimi는 짧은 WAV를 base64 JSON으로 /audio/transcriptions에 보냅니다. 대화 모델이나 실시간 모델은 입력하지 마세요."
+  "speechOpenRouterHelp": "OpenRouter 키 설정에서 API 키를 만들어 여기에 붙여넣으세요. 모델 페이지에서 openai/whisper-1처럼 제공업체/모델 전체 이름을 복사하세요. Mimi는 짧은 WAV를 base64 JSON으로 /audio/transcriptions에 보냅니다. 대화 모델이나 실시간 모델은 입력하지 마세요.",
+  "speechFetchModels": "모델 가져오기",
+  "speechFetchingModels": "모델을 가져오는 중…",
+  "speechModelsUnavailable": "모델을 가져올 수 없습니다. 주소와 API 키를 확인한 뒤 다시 시도하세요.",
+  "speechModelsEmpty": "서비스가 음성 인식 모델을 반환하지 않았습니다. 모델을 직접 입력하세요.",
+  "speechModelsChoose": "모델 선택"
 } as const;

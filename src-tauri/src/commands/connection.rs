@@ -8,6 +8,31 @@ use crate::core::services::credentials::ProviderCredentials;
 use crate::core::services::provider::ProviderKind;
 use tauri::AppHandle;
 
+/// List the selectable speech recognition models from the configured HTTP ASR
+/// service. A blank draft key may reuse the saved key only for the same owner.
+#[tauri::command]
+pub async fn profile_list_speech_models(
+    state: tauri::State<'_, AppState>,
+    profile_id: String,
+    endpoint: String,
+    api_key: String,
+) -> Result<Vec<String>, String> {
+    let (_, profiles) = state.settings.profile_catalog()?;
+    let profile = profiles
+        .iter()
+        .find(|profile| profile.id == profile_id)
+        .ok_or("profile_not_found")?;
+    if !profile.provider.is_openai_http_asr() {
+        return Err("provider_mismatch".into());
+    }
+    let (endpoint, api_key) = state
+        .settings
+        .speech_model_catalog_request(profile, &endpoint, &api_key)?;
+    mimi_runtime::clients::recognition::model_catalog::fetch_speech_models(&endpoint, &api_key)
+        .await
+        .map_err(|error| error.to_string())
+}
+
 /// Explicit authorization/readiness check. No capture or current-session changes.
 #[tauri::command]
 pub async fn profile_test_connection(

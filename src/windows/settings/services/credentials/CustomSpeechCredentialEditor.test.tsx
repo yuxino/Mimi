@@ -3,10 +3,10 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { I18N, setStoredUiLanguage } from "../../../../lib/i18n";
-import { profileCredentialEditorState, profileRevealCredential } from "../../../../lib/ipc";
+import { listSpeechModels, profileCredentialEditorState, profileRevealCredential } from "../../../../lib/ipc";
 import { CustomSpeechCredentialEditor } from "./CustomSpeechCredentialEditor";
 
-vi.mock("../../../../lib/ipc", () => ({ isTauri: false, profileRevealCredential: vi.fn(), profileCredentialEditorState: vi.fn(), setOverlayPointerCursor: vi.fn() }));
+vi.mock("../../../../lib/ipc", () => ({ isTauri: false, profileRevealCredential: vi.fn(), profileCredentialEditorState: vi.fn(), listSpeechModels: vi.fn(), setOverlayPointerCursor: vi.fn() }));
 let root: Root, host: HTMLDivElement;
 let props: Parameters<typeof CustomSpeechCredentialEditor>[0];
 beforeEach(() => {
@@ -15,6 +15,7 @@ beforeEach(() => {
   Element.prototype.scrollIntoView = vi.fn();
   vi.mocked(profileCredentialEditorState).mockReset().mockResolvedValue({ savedFields: ["apiKey"] });
   vi.mocked(profileRevealCredential).mockReset();
+  vi.mocked(listSpeechModels).mockReset().mockResolvedValue([]);
   host = document.createElement("div"); document.body.append(host); root = createRoot(host);
   props = { profile: { id: "custom", name: "Custom", provider: "customDashScopeASR", credentialState: "missing", speechCredentialState: "missing", textCredentialState: "present" }, inputId: "test", disabled: false, busy: false, feedback: null, onSave: vi.fn().mockResolvedValue(null), onRequestDelete: vi.fn(), onConfirmDelete: vi.fn(), confirmingDelete: false, onCancelDelete: vi.fn() };
 });
@@ -294,5 +295,28 @@ it("renders OpenRouter as its own branded recognition provider with a prefilled 
   await change("#test-speech-key", "synthetic-openrouter-key"); await submit();
   expect(props.onSave).toHaveBeenCalledExactlyOnceWith({
     kind: "customSpeech", endpoint: "https://openrouter.ai/api/v1", model: "openai/whisper-1", apiKey: "synthetic-openrouter-key",
+  });
+});
+
+
+it("fetches transcription models into a dropdown and saves the selected model", async () => {
+  vi.mocked(listSpeechModels).mockResolvedValue(["openai/whisper-1", "deepgram/nova-3"]);
+  await render({ ...props, profile: { ...props.profile, provider: "openRouter", name: "OpenRouter" } });
+  await act(async () => { await Promise.resolve(); });
+  const fetchButton = [...host.querySelectorAll<HTMLButtonElement>("button")].find(button => button.textContent?.includes(I18N.settings.speechFetchModels))!;
+  expect(fetchButton).toBeTruthy();
+  await act(async () => { fetchButton.click(); await Promise.resolve(); });
+  expect(listSpeechModels).toHaveBeenCalledExactlyOnceWith("custom", "https://openrouter.ai/api/v1", "");
+  const picker = host.querySelector<HTMLButtonElement>(`button[role="combobox"][aria-label="${I18N.settings.speechModelsChoose}"]`)!;
+  expect(picker).toBeTruthy();
+  await act(async () => picker.click());
+  const option = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find(node => node.querySelector(".mimi-select__label")?.textContent === "deepgram/nova-3")!;
+  expect(option).toBeTruthy();
+  await act(async () => option.click());
+  expect(host.querySelector<HTMLInputElement>("#test-speech-model")?.value).toBe("deepgram/nova-3");
+  await change("#test-speech-key", "synthetic-openrouter-key");
+  await submit();
+  expect(props.onSave).toHaveBeenCalledExactlyOnceWith({
+    kind: "customSpeech", endpoint: "https://openrouter.ai/api/v1", model: "deepgram/nova-3", apiKey: "synthetic-openrouter-key",
   });
 });

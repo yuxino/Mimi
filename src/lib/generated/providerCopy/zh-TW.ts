@@ -60,5 +60,10 @@ export const PROVIDER_COPY = {
   "speechEndpointOverrideInvalid": "請輸入有效的 HTTPS/WSS 位址（本機迴圈支援 HTTP/WS），且不要包含使用者名稱、密碼、查詢參數或片段。",
   "speechOpenRouterName": "OpenRouter",
   "speechOpenRouterDescription": "使用 OpenRouter 的語音轉文字模型辨識，再由你選擇的文字服務翻譯。\n不使用仍在測試中的即時（Realtime / Live）模型。",
-  "speechOpenRouterHelp": "在 OpenRouter 的金鑰設定頁建立 API Key 並貼到此處。從語音轉文字模型頁複製完整的「提供商/模型」名稱，例如 openai/whisper-1。Mimi 會把短 WAV 片段以 base64 JSON 傳給 /audio/transcriptions。不要填寫對話模型或即時模型。"
+  "speechOpenRouterHelp": "在 OpenRouter 的金鑰設定頁建立 API Key 並貼到此處。從語音轉文字模型頁複製完整的「提供商/模型」名稱，例如 openai/whisper-1。Mimi 會把短 WAV 片段以 base64 JSON 傳給 /audio/transcriptions。不要填寫對話模型或即時模型。",
+  "speechFetchModels": "取得模型",
+  "speechFetchingModels": "正在取得模型…",
+  "speechModelsUnavailable": "無法取得模型清單，請檢查位址和 API Key 後重試。",
+  "speechModelsEmpty": "服務沒有回傳可用的語音轉文字模型，請手動填寫模型。",
+  "speechModelsChoose": "選擇模型"
 } as const;

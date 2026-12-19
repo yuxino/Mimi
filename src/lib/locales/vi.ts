@@ -617,6 +617,11 @@ export const SETTINGS = {
   providerOpenRouterName: PROVIDER_COPY.speechOpenRouterName,
   providerOpenRouterDescription: PROVIDER_COPY.speechOpenRouterDescription,
   speechOpenRouterHelp: PROVIDER_COPY.speechOpenRouterHelp,
+  speechFetchModels: PROVIDER_COPY.speechFetchModels,
+  speechFetchingModels: PROVIDER_COPY.speechFetchingModels,
+  speechModelsUnavailable: PROVIDER_COPY.speechModelsUnavailable,
+  speechModelsEmpty: PROVIDER_COPY.speechModelsEmpty,
+  speechModelsChoose: PROVIDER_COPY.speechModelsChoose,
 } satisfies SettingsCopy;
 
 export const MODES = {

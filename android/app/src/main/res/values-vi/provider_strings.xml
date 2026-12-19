@@ -68,4 +68,9 @@
     <string name="speech_custom_http_detail">Nhận dạng giọng nói qua điểm cuối HTTP phiên âm tương thích OpenAI, gồm Groq, SiliconFlow, OpenRouter và máy chủ Faster-Whisper cục bộ.\nNếu cần dịch, hãy chọn dịch vụ văn bản riêng.</string>
     <string name="speech_custom_http_help">Nhập URL cơ sở như https://api.groq.com/openai/v1, hoặc địa chỉ đầy đủ /audio/transcriptions, cùng mô hình nhận dạng. Từ xa bắt buộc HTTPS; localhost cho phép HTTP. Nhập khóa API nếu dịch vụ yêu cầu, hoặc để trống với máy chủ cục bộ không cần xác thực. Địa chỉ OpenRouter gửi JSON base64 thay vì multipart. Điền nhanh có thể điền OpenRouter, Groq, SiliconFlow, OpenAI hoặc máy chủ cục bộ.</string>
     <string name="speech_http_endpoint">Địa chỉ nhận dạng</string>
+    <string name="speech_fetch_models">Lấy danh sách mô hình</string>
+    <string name="speech_fetching_models">Đang lấy danh sách mô hình…</string>
+    <string name="speech_models_unavailable">Không thể lấy danh sách mô hình. Hãy kiểm tra địa chỉ và khóa API rồi thử lại.</string>
+    <string name="speech_models_empty">Dịch vụ không trả về mô hình phiên âm nào. Hãy nhập mô hình thủ công.</string>
+    <string name="speech_models_choose">Chọn mô hình</string>
 </resources>

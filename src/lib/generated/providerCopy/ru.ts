@@ -60,5 +60,10 @@ export const PROVIDER_COPY = {
   "speechEndpointOverrideInvalid": "Укажите корректный URL HTTPS/WSS (на localhost допускается HTTP/WS) без учётных данных, параметров запроса и фрагментов.",
   "speechOpenRouterName": "OpenRouter",
   "speechOpenRouterDescription": "Распознаёт речь моделью speech-to-text OpenRouter, затем переводит выбранным текстовым сервисом.\nМодели realtime и live не используются.",
-  "speechOpenRouterHelp": "Создайте API-ключ в настройках ключей OpenRouter и вставьте его сюда. Скопируйте со страницы модели полный идентификатор provider/model, например openai/whisper-1. Mimi отправляет короткие WAV-фрагменты как JSON в base64 на /audio/transcriptions. Не указывайте чат- или realtime-модель."
+  "speechOpenRouterHelp": "Создайте API-ключ в настройках ключей OpenRouter и вставьте его сюда. Скопируйте со страницы модели полный идентификатор provider/model, например openai/whisper-1. Mimi отправляет короткие WAV-фрагменты как JSON в base64 на /audio/transcriptions. Не указывайте чат- или realtime-модель.",
+  "speechFetchModels": "Загрузить модели",
+  "speechFetchingModels": "Загрузка моделей…",
+  "speechModelsUnavailable": "Не удалось загрузить модели. Проверьте адрес и API-ключ и повторите попытку.",
+  "speechModelsEmpty": "Сервис не вернул модели транскрипции. Введите модель вручную.",
+  "speechModelsChoose": "Выберите модель"
 } as const;

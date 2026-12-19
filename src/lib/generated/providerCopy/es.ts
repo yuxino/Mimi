@@ -60,5 +60,10 @@ export const PROVIDER_COPY = {
   "speechEndpointOverrideInvalid": "Introduce una URL HTTPS/WSS válida (se permite HTTP/WS en localhost), sin credenciales, parámetros de consulta ni fragmentos.",
   "speechOpenRouterName": "OpenRouter",
   "speechOpenRouterDescription": "Transcribe el habla con un modelo de speech-to-text de OpenRouter y luego traduce con el servicio de texto que elijas.\nNo se usan modelos realtime ni live.",
-  "speechOpenRouterHelp": "Crea una clave API en los ajustes de claves de OpenRouter y pégala aquí. Copia desde la página del modelo el identificador completo provider/model, por ejemplo openai/whisper-1. Mimi envía clips WAV cortos como JSON en base64 a /audio/transcriptions. No introduzcas un modelo de chat ni realtime."
+  "speechOpenRouterHelp": "Crea una clave API en los ajustes de claves de OpenRouter y pégala aquí. Copia desde la página del modelo el identificador completo provider/model, por ejemplo openai/whisper-1. Mimi envía clips WAV cortos como JSON en base64 a /audio/transcriptions. No introduzcas un modelo de chat ni realtime.",
+  "speechFetchModels": "Obtener modelos",
+  "speechFetchingModels": "Obteniendo modelos…",
+  "speechModelsUnavailable": "No se pudieron obtener los modelos. Comprueba la dirección y la clave API e inténtalo de nuevo.",
+  "speechModelsEmpty": "El servicio no devolvió modelos de transcripción. Introduce el modelo manualmente.",
+  "speechModelsChoose": "Elige un modelo"
 } as const;

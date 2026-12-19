@@ -68,4 +68,9 @@
     <string name="speech_custom_http_detail">Mengenali ucapan melalui endpoint transkripsi HTTP yang kompatibel dengan OpenAI, termasuk Groq, SiliconFlow, OpenRouter, dan server Faster-Whisper lokal.\nPilih layanan teks terpisah jika Anda memerlukan terjemahan.</string>
     <string name="speech_custom_http_help">Masukkan URL dasar seperti https://api.groq.com/openai/v1, atau alamat lengkap /audio/transcriptions, serta model pengenalan. HTTPS wajib untuk jarak jauh; HTTP diizinkan di localhost. Masukkan kunci API jika diminta layanan, atau kosongkan untuk server lokal tanpa autentikasi. Alamat OpenRouter mengirim JSON base64, bukan multipart. Isi cepat dapat mengisi OpenRouter, Groq, SiliconFlow, OpenAI, atau server lokal.</string>
     <string name="speech_http_endpoint">Alamat transkripsi</string>
+    <string name="speech_fetch_models">Ambil model</string>
+    <string name="speech_fetching_models">Mengambil model…</string>
+    <string name="speech_models_unavailable">Tidak dapat mengambil model. Periksa alamat dan kunci API, lalu coba lagi.</string>
+    <string name="speech_models_empty">Layanan tidak mengembalikan model transkripsi. Masukkan model secara manual.</string>
+    <string name="speech_models_choose">Pilih model</string>
 </resources>

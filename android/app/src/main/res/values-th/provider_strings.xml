@@ -68,4 +68,9 @@
     <string name="speech_custom_http_detail">รู้จำเสียงผ่านปลายทางถอดเสียง HTTP ที่รองรับ OpenAI รวมถึง Groq, SiliconFlow, OpenRouter และเซิร์ฟเวอร์ Faster-Whisper ในเครื่อง\nหากต้องการคำแปล ให้เลือกบริการข้อความแยกต่างหาก</string>
     <string name="speech_custom_http_help">กรอก URL พื้นฐาน เช่น https://api.groq.com/openai/v1 หรือที่อยู่ /audio/transcriptions แบบเต็ม พร้อมโมเดลรู้จำเสียง ระยะไกลต้องใช้ HTTPS ส่วน localhost ใช้ HTTP ได้ กรอก API key ตามที่บริการกำหนด หรือเว้นว่างไว้สำหรับเซิร์ฟเวอร์ในเครื่องที่ไม่ต้องยืนยันตัวตน ที่อยู่ OpenRouter จะส่ง JSON base64 แทน multipart การกรอกด่วนสามารถเติม OpenRouter, Groq, SiliconFlow, OpenAI หรือเซิร์ฟเวอร์ในเครื่อง</string>
     <string name="speech_http_endpoint">ที่อยู่ API ถอดเสียง</string>
+    <string name="speech_fetch_models">ดึงรายการโมเดล</string>
+    <string name="speech_fetching_models">กำลังดึงรายการโมเดล…</string>
+    <string name="speech_models_unavailable">ไม่สามารถดึงรายการโมเดลได้ ตรวจสอบที่อยู่และ API Key แล้วลองอีกครั้ง</string>
+    <string name="speech_models_empty">บริการไม่ได้ส่งรายการโมเดลถอดเสียงกลับมา กรุณากรอกโมเดลด้วยตนเอง</string>
+    <string name="speech_models_choose">เลือกโมเดล</string>
 </resources>

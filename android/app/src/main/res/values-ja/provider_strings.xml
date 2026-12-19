@@ -68,4 +68,9 @@
     <string name="speech_custom_http_detail">Groq、SiliconFlow、OpenRouter、ローカルの Faster-Whisper など、OpenAI 互換の HTTP 文字起こしエンドポイントで音声を認識します。\n翻訳が必要な場合は別のテキストサービスを選んでください。</string>
     <string name="speech_custom_http_help">https://api.groq.com/openai/v1 のようなベース URL、または完全な /audio/transcriptions アドレスと認識モデルを入力します。リモートは HTTPS 必須、localhost は HTTP を使えます。サービスで必要な場合は API キーを入力し、認証不要のローカルサーバーでは空欄のままにします。OpenRouter のアドレスは multipart ではなく base64 JSON を送ります。クイック入力で OpenRouter、Groq、SiliconFlow、OpenAI、ローカルサーバーを埋められます。</string>
     <string name="speech_http_endpoint">文字起こしエンドポイント</string>
+    <string name="speech_fetch_models">モデルを取得</string>
+    <string name="speech_fetching_models">モデルを取得中…</string>
+    <string name="speech_models_unavailable">モデルを取得できません。アドレスと API キーを確認して再試行してください。</string>
+    <string name="speech_models_empty">音声文字起こし用のモデルが返されませんでした。モデルを手動で入力してください。</string>
+    <string name="speech_models_choose">モデルを選択</string>
 </resources>

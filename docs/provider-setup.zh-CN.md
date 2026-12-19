@@ -233,7 +233,7 @@ Apple Speech 只在**Apple 芯片、macOS 26 或更新版本、系统识别引�
 适用于提供标准 HTTP `POST /v1/audio/transcriptions` 接口的服务（无需服务支持实时 WebSocket 转发）。Mimi 在本地按有界 RMS 语音活动检测分段（16 kHz 单声道 PCM16、500 ms 预卷、600 ms 停顿提交、单段最长 8 秒），实时打包内存 WAV 发送识别，并直接衔接下方独立的[文字翻译服务](#text-translation)。
 
 1. 打开「**设置 → 模型与服务 → 添加配置**」，在「云服务」分组中选择 **OpenRouter**，或在自定义识别中选择「**自定义识别（OpenAI 兼容 HTTP）**」。OpenRouter 会固定官方接口地址，只需要填写模型名称和 API Key；自定义 HTTP 仍可填写地址、模型和可选 API Key。
-2. 可直接使用「**快速填写**」预设，或保持「自定义」手动填写服务地址、模型 ID 与可选 API Key。OpenRouter 快速预设仍保留给已有的自定义 HTTP 配置，新配置建议直接选择独立的 OpenRouter 提供商。
+2. 可直接使用「**快速填写**」预设，或保持「自定义」手动填写服务地址、模型 ID 与可选 API Key。点击「**获取模型**」会从服务拉取可用的语音转文字模型并显示为下拉列表，选择即可填入；OpenRouter 使用专用的语音转文字模型目录（`GET /api/v1/audio/transcriptions/models`），其他服务使用 OpenAI 兼容的 `/models` 接口。获取失败或列表不全时仍可手动填写模型。OpenRouter 快速预设仍保留给已有的自定义 HTTP 配置，新配置建议直接选择独立的 OpenRouter 提供商。
 
 | 快速填写预设 | 默认服务地址 | 示例模型 | API Key |
 | --- | --- | --- | --- |

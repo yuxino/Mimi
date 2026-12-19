@@ -2029,6 +2029,146 @@
         "nl": "Transcriptieadres",
         "uk": "Адреса розпізнавання"
       }
+    },
+    "speechFetchModels": {
+      "scope": [
+        "desktop",
+        "android"
+      ],
+      "androidResource": "speech_fetch_models",
+      "desktopSetting": "speechFetchModels",
+      "translations": {
+        "zh": "获取模型",
+        "zh-TW": "取得模型",
+        "en": "Fetch models",
+        "ja": "モデルを取得",
+        "de": "Modelle abrufen",
+        "ko": "모델 가져오기",
+        "fr": "Récupérer les modèles",
+        "th": "ดึงรายการโมเดล",
+        "ru": "Загрузить модели",
+        "es": "Obtener modelos",
+        "pt-BR": "Buscar modelos",
+        "it": "Recupera modelli",
+        "vi": "Lấy danh sách mô hình",
+        "id": "Ambil model",
+        "tr": "Modelleri getir",
+        "pl": "Pobierz modele",
+        "nl": "Modellen ophalen",
+        "uk": "Завантажити моделі"
+      }
+    },
+    "speechFetchingModels": {
+      "scope": [
+        "desktop",
+        "android"
+      ],
+      "androidResource": "speech_fetching_models",
+      "desktopSetting": "speechFetchingModels",
+      "translations": {
+        "zh": "正在获取模型…",
+        "zh-TW": "正在取得模型…",
+        "en": "Fetching models…",
+        "ja": "モデルを取得中…",
+        "de": "Modelle werden abgerufen…",
+        "ko": "모델을 가져오는 중…",
+        "fr": "Récupération des modèles…",
+        "th": "กำลังดึงรายการโมเดล…",
+        "ru": "Загрузка моделей…",
+        "es": "Obteniendo modelos…",
+        "pt-BR": "Buscando modelos…",
+        "it": "Recupero dei modelli…",
+        "vi": "Đang lấy danh sách mô hình…",
+        "id": "Mengambil model…",
+        "tr": "Modeller getiriliyor…",
+        "pl": "Pobieranie modeli…",
+        "nl": "Modellen ophalen…",
+        "uk": "Завантаження моделей…"
+      }
+    },
+    "speechModelsUnavailable": {
+      "scope": [
+        "desktop",
+        "android"
+      ],
+      "androidResource": "speech_models_unavailable",
+      "desktopSetting": "speechModelsUnavailable",
+      "translations": {
+        "zh": "无法获取模型列表，请检查地址和 API Key 后重试。",
+        "zh-TW": "無法取得模型清單，請檢查位址和 API Key 後重試。",
+        "en": "Could not fetch models. Check the address and API key, then try again.",
+        "ja": "モデルを取得できません。アドレスと API キーを確認して再試行してください。",
+        "de": "Modelle konnten nicht abgerufen werden. Prüfen Sie Adresse und API-Schlüssel und versuchen Sie es erneut.",
+        "ko": "모델을 가져올 수 없습니다. 주소와 API 키를 확인한 뒤 다시 시도하세요.",
+        "fr": "Impossible de récupérer les modèles. Vérifiez l’adresse et la clé API, puis réessayez.",
+        "th": "ไม่สามารถดึงรายการโมเดลได้ ตรวจสอบที่อยู่และ API Key แล้วลองอีกครั้ง",
+        "ru": "Не удалось загрузить модели. Проверьте адрес и API-ключ и повторите попытку.",
+        "es": "No se pudieron obtener los modelos. Comprueba la dirección y la clave API e inténtalo de nuevo.",
+        "pt-BR": "Não foi possível buscar os modelos. Verifique o endereço e a chave de API e tente novamente.",
+        "it": "Impossibile recuperare i modelli. Controlla indirizzo e chiave API e riprova.",
+        "vi": "Không thể lấy danh sách mô hình. Hãy kiểm tra địa chỉ và khóa API rồi thử lại.",
+        "id": "Tidak dapat mengambil model. Periksa alamat dan kunci API, lalu coba lagi.",
+        "tr": "Modeller getirilemedi. Adresi ve API anahtarını kontrol edip yeniden deneyin.",
+        "pl": "Nie udało się pobrać modeli. Sprawdź adres i klucz API, a następnie spróbuj ponownie.",
+        "nl": "Kan modellen niet ophalen. Controleer het adres en de API-sleutel en probeer het opnieuw.",
+        "uk": "Не вдалося завантажити моделі. Перевірте адресу й API-ключ і спробуйте ще раз."
+      }
+    },
+    "speechModelsEmpty": {
+      "scope": [
+        "desktop",
+        "android"
+      ],
+      "androidResource": "speech_models_empty",
+      "desktopSetting": "speechModelsEmpty",
+      "translations": {
+        "zh": "服务没有返回可用的语音转文字模型，请手动填写模型。",
+        "zh-TW": "服務沒有回傳可用的語音轉文字模型，請手動填寫模型。",
+        "en": "The service returned no transcription models. Enter the model manually.",
+        "ja": "音声文字起こし用のモデルが返されませんでした。モデルを手動で入力してください。",
+        "de": "Der Dienst hat keine Transkriptionsmodelle zurückgegeben. Geben Sie das Modell manuell ein.",
+        "ko": "서비스가 음성 인식 모델을 반환하지 않았습니다. 모델을 직접 입력하세요.",
+        "fr": "Le service n’a renvoyé aucun modèle de transcription. Saisissez le modèle manuellement.",
+        "th": "บริการไม่ได้ส่งรายการโมเดลถอดเสียงกลับมา กรุณากรอกโมเดลด้วยตนเอง",
+        "ru": "Сервис не вернул модели транскрипции. Введите модель вручную.",
+        "es": "El servicio no devolvió modelos de transcripción. Introduce el modelo manualmente.",
+        "pt-BR": "O serviço não retornou modelos de transcrição. Informe o modelo manualmente.",
+        "it": "Il servizio non ha restituito modelli di trascrizione. Inserisci il modello manualmente.",
+        "vi": "Dịch vụ không trả về mô hình phiên âm nào. Hãy nhập mô hình thủ công.",
+        "id": "Layanan tidak mengembalikan model transkripsi. Masukkan model secara manual.",
+        "tr": "Hizmet hiçbir döküm modeli döndürmedi. Modeli elle girin.",
+        "pl": "Usługa nie zwróciła żadnych modeli transkrypcji. Wpisz model ręcznie.",
+        "nl": "De dienst heeft geen transcriptiemodellen teruggegeven. Voer het model handmatig in.",
+        "uk": "Сервіс не повернув жодної моделі транскрипції. Введіть модель вручну."
+      }
+    },
+    "speechModelsChoose": {
+      "scope": [
+        "desktop",
+        "android"
+      ],
+      "androidResource": "speech_models_choose",
+      "desktopSetting": "speechModelsChoose",
+      "translations": {
+        "zh": "选择模型",
+        "zh-TW": "選擇模型",
+        "en": "Choose a model",
+        "ja": "モデルを選択",
+        "de": "Modell auswählen",
+        "ko": "모델 선택",
+        "fr": "Choisir un modèle",
+        "th": "เลือกโมเดล",
+        "ru": "Выберите модель",
+        "es": "Elige un modelo",
+        "pt-BR": "Escolha um modelo",
+        "it": "Scegli un modello",
+        "vi": "Chọn mô hình",
+        "id": "Pilih model",
+        "tr": "Bir model seçin",
+        "pl": "Wybierz model",
+        "nl": "Kies een model",
+        "uk": "Виберіть модель"
+      }
     }
   },
   "compatiblePresets": [

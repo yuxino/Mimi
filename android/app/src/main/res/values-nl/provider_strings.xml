@@ -68,4 +68,9 @@
     <string name="speech_custom_http_detail">Herkent spraak via een OpenAI-compatibel HTTP-transcriptie-eindpunt, waaronder Groq, SiliconFlow, OpenRouter en een lokale Faster-Whisper-server.\nKies een aparte tekstdienst als je vertaling nodig hebt.</string>
     <string name="speech_custom_http_help">Voer een basis-URL in zoals https://api.groq.com/openai/v1, of het volledige /audio/transcriptions-adres, plus het herkenningsmodel. Extern is HTTPS vereist; lokaal is HTTP toegestaan. Vul een API-sleutel in als de dienst die vereist, of laat het veld leeg voor een lokale server zonder authenticatie. OpenRouter-adressen sturen base64-JSON in plaats van multipart. Snel invullen kan OpenRouter, Groq, SiliconFlow, OpenAI of een lokale server invullen.</string>
     <string name="speech_http_endpoint">Transcriptieadres</string>
+    <string name="speech_fetch_models">Modellen ophalen</string>
+    <string name="speech_fetching_models">Modellen ophalen…</string>
+    <string name="speech_models_unavailable">Kan modellen niet ophalen. Controleer het adres en de API-sleutel en probeer het opnieuw.</string>
+    <string name="speech_models_empty">De dienst heeft geen transcriptiemodellen teruggegeven. Voer het model handmatig in.</string>
+    <string name="speech_models_choose">Kies een model</string>
 </resources>
