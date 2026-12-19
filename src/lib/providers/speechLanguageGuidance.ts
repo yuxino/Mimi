@@ -10,6 +10,7 @@ export function speechLanguageGuidance(settings: LanguageSettings) {
   const profile = activeServiceProfile(settings);
   const provider = profile?.provider ?? "alibabaCloud";
   const custom = isCustomSpeechProvider(provider);
+  const httpAsr = provider === "customOpenAIHttpASR" || provider === "openRouter";
   const appleTranslation = profile && textTranslationForProfile(profile) === "apple" && settings.targetLanguage !== "original";
   const sources = sourceLanguagesForSettings(settings);
   const meaning = provider === "appleSpeech" ? I18N.settings.appleSpeechLanguageHelp : provider === "googleGeminiLive" && !usesBuiltinAsr(profile!) ? I18N.settings.recognitionGeminiAutomaticHelp : provider === "volcanoEngine" ? I18N.settings.recognitionVolcanoHelp : custom ? I18N.settings.recognitionCustomHelp
@@ -21,7 +22,7 @@ export function speechLanguageGuidance(settings: LanguageSettings) {
     : provider === "customOpenAIASR" || provider === "customOpenAIHttpASR" || provider === "openRouter" ? I18N.settings.recognitionOpenAIParameter : "";
   return {
     help: [meaning, parameter, appleTranslation ? I18N.settings.appleTranslationChooseSource : ""].filter(Boolean).join("\n"),
-    notice: custom ? profile?.customSpeechSourceLanguages == null ? I18N.settings.recognitionCustomNotice : I18N.settings.recognitionDeclaredNotice : null,
+    notice: custom && !httpAsr ? profile?.customSpeechSourceLanguages == null ? I18N.settings.recognitionCustomNotice : I18N.settings.recognitionDeclaredNotice : null,
     catalogHelp: provider === "appleSpeech" ? I18N.settings.appleSpeechLanguageHelp : I18N.settings.languageConfigurationHelp(providerDisplayName(provider), settings.targetLanguage === "original" ? I18N.settings.skipTranslation : profile ? textTranslationDisplayName(profile) : providerDisplayName(provider)),
     optionLabel: (source: SourceLanguage) => provider === "volcanoEngine" && source === "zh_en" ? I18N.settings.recognitionVolcanoBilingual : custom && source === "auto" ? I18N.settings.recognitionServiceDefault : SOURCE_LANGUAGE_DISPLAY_NAMES[source],
   };
