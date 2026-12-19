@@ -227,6 +227,8 @@ Apple Speech 只在**Apple 芯片、macOS 26 或更新版本、系统识别引�
 
 ## OpenRouter
 
+**需要 Mimi 1.8.1 或更高版本。** 如果只在「文字翻译」中看到 OpenRouter，请先[更新 Mimi](https://github.com/yuxino/Mimi/releases/latest)，再添加语音配置。已有的文字翻译配置可以继续使用。
+
 在桌面端或 Android 的「模型与服务 → 添加配置 → 云服务」选择 **OpenRouter**。两种模式都需要 OpenRouter API Key。添加时选定模式，两种配置可以同时保留。
 
 - **语音识别**（默认）分段生成原文字幕，默认模型为 `openai/whisper-1`。需要译文时另选[文字翻译服务](#text-translation)。桌面端打开模型下拉框可搜索模型，Android 点「获取模型」后选择，也可以直接输入模型 ID。
@@ -407,7 +409,9 @@ OpenRouter 的 `/audio/transcriptions` 使用 JSON 里的 base64 WAV（`input_au
 
 ## Android 配置时注意
 
-Android 的内置云语音服务使用上文对应凭证。Android 也可以添加 **OpenRouter → 语音识别**，或「**自定义识别（OpenAI 兼容 HTTP）**」并使用相同的快速填写预设，再单独选择文字翻译（其中已有 OpenRouter 文字预设）。Apple Speech、自定义 OpenAI 实时和 DashScope WebSocket 识别，以及内置云服务的可选自定义接口地址仍只在桌面端提供。[阿里云表格](#alibaba-cloud)列出当前共享模型。
+Android 的内置云语音服务使用上文对应凭证。[OpenRouter](#openrouter) 的「同声传译（Alpha）」可以直接翻译语音。「OpenRouter → 语音识别」和「自定义识别（OpenAI 兼容 HTTP）」都可以搭配独立的文字翻译服务，包括 OpenRouter 文字预设。
+
+Apple Speech、自定义 OpenAI 实时和 DashScope WebSocket 识别，以及内置云服务的可选自定义接口地址仍只在桌面端提供。[阿里云表格](#alibaba-cloud)列出当前共享模型。
 
 手机里的 `127.0.0.1` 指手机自己。连接电脑上的 ChatMock / DeepLX 时，通常使用电脑的 HTTPS 服务地址；Android 独立文字翻译的本机 HTTP 需要主动勾选允许，自定义 HTTP 语音识别则直接支持本机回环（`localhost`、`127.0.0.1`、`[::1]`）HTTP。模拟器和 USB 开发连接方法见 [Android 指南（英文）](../android/README.md#independent-text-translation)。
 
@@ -447,6 +451,8 @@ Android 的内置云语音服务使用上文对应凭证。Android 也可以添�
 | Azure OpenAI — ASR + MT | 识别：用户的实时转写部署；文字翻译另选 | 填写资源端点、转写部署名和 Key，再配置文字服务 |
 | xAI ASR | 识别：`grok-voice-transcribe-2.0`；文字翻译另选 | 选择 ASR（支持可选识别模型覆盖）后配置文字服务，分别保存两阶段的 Key |
 | xAI Grok Voice | `grok-voice-latest`；识别和翻译来自同一 Voice 会话 | 已有 Voice 配置保留此模式（支持可选模型覆盖） |
+| [OpenRouter](#openrouter) — 语音识别 | 默认使用 `openai/whisper-1` 分段转写 | 可以获取模型列表或手动输入模型 ID。需要译文时另选文字翻译服务 |
+| [OpenRouter](#openrouter) — 同声传译（Alpha） | 默认使用 `google/gemini-live-duplex-1` 直接翻译语音 | 需有权访问实时翻译模型。可用模型可能变化 |
 | Apple Speech | macOS `SpeechTranscriber` 与已下载语言包；文字翻译单独配置 | 选择本机语言包；无云端模型 ID |
 | 自定义识别（OpenAI 兼容 HTTP） | 识别：`POST /audio/transcriptions`（本地 RMS VAD 分段 + 用户填入的模型 ID）；文字翻译单独配置 | 支持 Groq / SiliconFlow / OpenAI / OpenRouter / Faster-Whisper (Local) 预设或自定义地址。OpenRouter 发送 base64 JSON，其他地址仍为 multipart。多数服务的 API Key 选填 |
 | 自定义 DashScope / OpenAI Realtime 识别 | 识别使用用户填入的模型 ID；文字翻译单独配置 | 端点、模型由用户填写；远程需识别 Key，本机回环可选 |
