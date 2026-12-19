@@ -232,6 +232,7 @@ export type ServiceProvider =
   | "customOpenAIASR"
   | "customOpenAIHttpASR"
   | "openRouter"
+  | "openRouterRealtime"
   | "deepLX";
 
 export type TextTranslation = "followService" | "apple" | "deepL" | "deepLX" | "openAICompatible" | "chatMock" | "xAI";

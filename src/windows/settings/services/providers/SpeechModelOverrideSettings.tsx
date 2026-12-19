@@ -51,6 +51,7 @@ export function ModelOverrideField({
   defaultModel,
   savedValue,
   disabled,
+  allowNamespaced = false,
   onCommit,
 }: {
   inputId: string;
@@ -58,6 +59,7 @@ export function ModelOverrideField({
   defaultModel: string;
   savedValue: string;
   disabled: boolean;
+  allowNamespaced?: boolean;
   onCommit: (normalized: string) => Promise<boolean>;
 }) {
   const shared = I18N.provider;
@@ -75,12 +77,12 @@ export function ModelOverrideField({
 
   const trimmed = draft.trim();
   const dirty = trimmed !== savedValue;
-  const valid = isValidSpeechModelOverride(trimmed);
+  const valid = isValidSpeechModelOverride(trimmed, allowNamespaced);
 
   const commit = async (nextValue: string) => {
     if (disabled || inFlight.current) return;
     const normalized = nextValue.trim();
-    if (!isValidSpeechModelOverride(normalized) || normalized === savedValue) return;
+    if (!isValidSpeechModelOverride(normalized, allowNamespaced) || normalized === savedValue) return;
     const notify = beginToast();
     inFlight.current = true;
     setBusy(true);
@@ -215,6 +217,7 @@ export function SpeechModelOverrideSettings({
         defaultModel={config.defaultModel}
         savedValue={config.overrideModel}
         disabled={disabled}
+        allowNamespaced={profile.provider === "openRouterRealtime"}
         onCommit={(normalized) => commitSlot(config.slot, normalized)}
       />
       {sourceTranscription && (
@@ -225,6 +228,7 @@ export function SpeechModelOverrideSettings({
           defaultModel={sourceTranscription.defaultModel}
           savedValue={sourceTranscription.overrideModel}
           disabled={disabled}
+          allowNamespaced={profile.provider === "openRouterRealtime"}
           onCommit={(normalized) => commitSlot("sourceTranscription", normalized)}
         />
       )}

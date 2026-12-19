@@ -75,4 +75,7 @@
     <string name="speech_models_choose">Kies een model</string>
     <string name="speech_custom_model">Aangepast model…</string>
     <string name="speech_search_models">Modellen zoeken</string>
+    <string name="speech_openrouter_realtime_detail">Realtime vertalen rechtstreeks via de stemmodellen Realtime (Alpha) van OpenRouter: het model luistert en produceert de vertaling zelf, zonder afzonderlijk tekstvertaalmodel. Vereist een OpenRouter API-sleutel en een realtime stemmodel.</string>
+    <string name="speech_openrouter_realtime_name">OpenRouter Realtime</string>
+    <string name="speech_openrouter_realtime_help">Maak een API-sleutel aan in de sleutelinstellingen van OpenRouter. Realtime gelijktijdig vertalen verbindt met wss://openrouter.ai/api/alpha/realtime; het standaardmodel is google/gemini-live-duplex-1 en vereist toegang en saldo voor dat realtime model. Realtime is Alpha en kan veranderen.</string>
 </resources>

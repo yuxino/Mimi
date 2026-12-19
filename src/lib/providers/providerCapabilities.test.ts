@@ -179,12 +179,13 @@ describe("provider capabilities", () => {
   );
 
   it("lists every provider exactly once with custom recognition protocols after built-in services", () => {
-    expect(new Set(SERVICE_PROVIDERS).size).toBe(13);
+    expect(new Set(SERVICE_PROVIDERS).size).toBe(14);
     expect(SERVICE_PROVIDERS).toEqual([
       "openAIRealtime",
       "googleGeminiLive",
       "xAIRealtime",
       "openRouter",
+      "openRouterRealtime",
       "azureOpenAIRealtime",
       "appleSpeech",
       "alibabaCloud",

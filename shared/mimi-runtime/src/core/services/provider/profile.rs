@@ -3,9 +3,10 @@
 use super::capabilities::custom_speech_capabilities;
 use super::{
     alibaba_workspace_id_is_valid, default_xai_text_model, normalize_speech_model_override,
-    realtime_asr_capabilities, xai_asr_capabilities, AlibabaRealtimeMode, ProviderCapabilities,
-    ProviderKind, ProviderPreferences, SpeechModelOverrides, SpeechTranslationMode,
-    TextTranslation, XAISpeechMode, DEFAULT_ALIBABA_PROFILE_ID, DEFAULT_XAI_TEXT_MODEL,
+    normalize_speech_model_override_for, realtime_asr_capabilities, xai_asr_capabilities,
+    AlibabaRealtimeMode, ProviderCapabilities, ProviderKind, ProviderPreferences,
+    SpeechModelOverrides, SpeechTranslationMode, TextTranslation, XAISpeechMode,
+    DEFAULT_ALIBABA_PROFILE_ID, DEFAULT_XAI_TEXT_MODEL,
 };
 use crate::core::models::{SourceLanguage, TargetLanguage, TranslationMode};
 use crate::core::services::network_proxy::{ProxyConfig, ProxyConfigError};
@@ -335,13 +336,17 @@ impl ServiceProfile {
         &mut self,
         overrides: &SpeechModelOverrides,
     ) -> Result<(), ServiceProfileError> {
-        let translation = normalize_speech_model_override(overrides.translation.as_deref())
-            .map_err(|_| ServiceProfileError::InvalidSpeechModelOverride)?;
-        let recognition = normalize_speech_model_override(overrides.recognition.as_deref())
-            .map_err(|_| ServiceProfileError::InvalidSpeechModelOverride)?;
-        let source_transcription =
-            normalize_speech_model_override(overrides.source_transcription.as_deref())
+        let translation =
+            normalize_speech_model_override_for(self.provider, overrides.translation.as_deref())
                 .map_err(|_| ServiceProfileError::InvalidSpeechModelOverride)?;
+        let recognition =
+            normalize_speech_model_override_for(self.provider, overrides.recognition.as_deref())
+                .map_err(|_| ServiceProfileError::InvalidSpeechModelOverride)?;
+        let source_transcription = normalize_speech_model_override_for(
+            self.provider,
+            overrides.source_transcription.as_deref(),
+        )
+        .map_err(|_| ServiceProfileError::InvalidSpeechModelOverride)?;
         if (translation.is_some() && !self.provider.supports_translation_model_override())
             || (recognition.is_some() && !self.provider.supports_recognition_model_override())
             || (source_transcription.is_some()

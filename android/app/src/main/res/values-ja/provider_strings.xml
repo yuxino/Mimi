@@ -75,4 +75,7 @@
     <string name="speech_models_choose">モデルを選択</string>
     <string name="speech_custom_model">カスタムモデル…</string>
     <string name="speech_search_models">モデルを検索</string>
+    <string name="speech_openrouter_realtime_detail">OpenRouter の Realtime (Alpha) 音声モデルで直接リアルタイム翻訳します。モデルが聞きながら訳文を生成し、別のテキスト翻訳モデルは不要です。OpenRouter API キーとリアルタイム音声モデルが必要です。</string>
+    <string name="speech_openrouter_realtime_name">OpenRouter Realtime</string>
+    <string name="speech_openrouter_realtime_help">OpenRouter のキー設定で API キーを作成してください。リアルタイム同時通訳は wss://openrouter.ai/api/alpha/realtime に接続します。既定モデルは google/gemini-live-duplex-1 で、そのリアルタイムモデルへのアクセス権と残高が必要です。Realtime は Alpha であり変更される可能性があります。</string>
 </resources>

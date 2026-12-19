@@ -260,6 +260,8 @@ Works with any service exposing a standard HTTP `POST /v1/audio/transcriptions` 
 
 OpenRouter's `/audio/transcriptions` endpoint receives base64 WAV inside a JSON `input_audio` object. Mimi sends that body when the address is on `openrouter.ai` and keeps multipart form data for other HTTP services. Copy the full `provider/model` slug from the speech-to-text model page (for example `openai/whisper-1`, the default). Realtime and live models, including alpha streaming models, are not used. OpenRouter requires an API key; a custom HTTP endpoint may omit one only when that service allows unauthenticated requests.
 
+**OpenRouter Realtime (Alpha)** is a separate **Cloud services** provider, not part of the speech-recognition OpenRouter profile above. It connects to `wss://openrouter.ai/api/alpha/realtime` with a realtime voice model (default `google/gemini-live-duplex-1`), instructs the model to translate directly, and reads the streaming translated transcripts. It does not use a separate text translation service. It requires an OpenRouter API key and the model must be available to that key. OpenRouter labels Realtime as Alpha, so models and protocol details may change.
+
 3. On desktop, click **Save recognition settings** and run **Check recognition** (sends a 500 ms synthetic silent WAV clip; never captures microphone or system audio). On Android, save the configuration directly (recognition connection checks are not shown on Android HTTP ASR yet).
 4. Once recognition works, configure [independent text translation](#text-translation) (such as OpenAI-compatible API, Index-Translate, Ollama, DeepL, or Apple Translation) or choose **No translation (original only)**.
 

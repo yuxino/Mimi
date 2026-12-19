@@ -75,4 +75,7 @@
     <string name="speech_models_choose">Pilih model</string>
     <string name="speech_custom_model">Model kustom…</string>
     <string name="speech_search_models">Cari model</string>
+    <string name="speech_openrouter_realtime_detail">Terjemahan real-time langsung melalui model suara Realtime (Alpha) OpenRouter: model mendengar dan menghasilkan terjemahan sendiri, tanpa model penerjemah teks terpisah. Diperlukan kunci API OpenRouter dan model suara real-time.</string>
+    <string name="speech_openrouter_realtime_name">OpenRouter Realtime</string>
+    <string name="speech_openrouter_realtime_help">Buat kunci API di pengaturan kunci OpenRouter. Terjemahan simultan real-time terhubung ke wss://openrouter.ai/api/alpha/realtime; model default adalah google/gemini-live-duplex-1 dan memerlukan akses serta saldo untuk model real-time tersebut. Realtime masih Alpha dan dapat berubah.</string>
 </resources>

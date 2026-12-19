@@ -131,9 +131,10 @@ export function updatePreviewProfile(
     if(sourceTranscription && !DEFAULT_SPEECH_SOURCE_TRANSCRIPTION_MODELS[profile.provider]) {
       throw new Error("speech-model-override-unsupported");
     }
-    if(!isValidSpeechModelOverride(translation)
-      || !isValidSpeechModelOverride(recognition)
-      || !isValidSpeechModelOverride(sourceTranscription)) {
+    const namespaced = profile.provider === "openRouterRealtime";
+    if(!isValidSpeechModelOverride(translation, namespaced)
+      || !isValidSpeechModelOverride(recognition, namespaced)
+      || !isValidSpeechModelOverride(sourceTranscription, namespaced)) {
       throw new Error("speech-model-override-invalid");
     }
     normalizedSpeechModelOverrides = {

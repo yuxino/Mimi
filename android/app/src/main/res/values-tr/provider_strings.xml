@@ -75,4 +75,7 @@
     <string name="speech_models_choose">Bir model seçin</string>
     <string name="speech_custom_model">Özel model…</string>
     <string name="speech_search_models">Modellerde ara</string>
+    <string name="speech_openrouter_realtime_detail">OpenRouter\'ın Realtime (Alpha) ses modelleriyle doğrudan gerçek zamanlı çeviri: model dinler ve çeviriyi kendisi üretir, ayrı bir metin çeviri modeli gerekmez. OpenRouter API anahtarı ve gerçek zamanlı ses modeli gerekir.</string>
+    <string name="speech_openrouter_realtime_name">OpenRouter Realtime</string>
+    <string name="speech_openrouter_realtime_help">OpenRouter anahtar ayarlarından bir API anahtarı oluşturun. Gerçek zamanlı eşzamanlı çeviri wss://openrouter.ai/api/alpha/realtime adresine bağlanır; varsayılan model google/gemini-live-duplex-1\'dir ve bu gerçek zamanlı model için erişim ve bakiye gerekir. Realtime Alfa aşamasındadır ve değişebilir.</string>
 </resources>

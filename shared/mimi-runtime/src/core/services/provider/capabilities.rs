@@ -92,12 +92,14 @@ impl ProviderKind {
                 TextTranslation::FollowService,
                 TargetLanguage::SimplifiedChinese,
             ),
-            Self::OpenAIRealtime | Self::AzureOpenAIRealtime => catalog_capabilities(
-                &["auto"],
-                openai_realtime::TRANSLATION_LANGUAGE_CODES,
-                24_000,
-                false,
-            ),
+            Self::OpenAIRealtime | Self::AzureOpenAIRealtime | Self::OpenRouterRealtime => {
+                catalog_capabilities(
+                    &["auto"],
+                    openai_realtime::TRANSLATION_LANGUAGE_CODES,
+                    24_000,
+                    false,
+                )
+            }
             Self::XAIRealtime => {
                 let mut capabilities = catalog_capabilities(
                     xai_realtime::LANGUAGE_CODES,

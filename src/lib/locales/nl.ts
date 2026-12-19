@@ -625,6 +625,7 @@ export const SETTINGS = {
   speechCustomModel: PROVIDER_COPY.speechCustomModel,
   speechSearchModels: PROVIDER_COPY.speechSearchModels,
   recognitionOpenRouterLanguage: PROVIDER_COPY.recognitionOpenRouterLanguage,
+  providerOpenRouterRealtimeDescription: PROVIDER_COPY.providerOpenRouterRealtimeDescription,
 } satisfies SettingsCopy;
 
 export const MODES = {

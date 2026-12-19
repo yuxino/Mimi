@@ -207,6 +207,19 @@ impl TranslationClient {
                 .map(Self::OpenAIRealtime)
                 .map_err(TranslationClientError::OpenAI);
             }
+            ProviderKind::OpenRouterRealtime => {
+                let model = configuration.effective_translation_model().unwrap_or(
+                    crate::core::protocols::realtime::openai_realtime::OpenRouterRealtimeEndpoint::OPENROUTER_MODEL,
+                );
+                return OpenAIRealtimeClient::new_openrouter(
+                    direct_api_key(&credentials)?,
+                    configuration.target_language,
+                    model,
+                    events,
+                )
+                .map(Self::OpenAIRealtime)
+                .map_err(TranslationClientError::OpenAI);
+            }
             ProviderKind::GoogleGeminiLive => {
                 let model = configuration.effective_translation_model().unwrap_or(
                     crate::core::protocols::realtime::gemini_live::GeminiLiveEndpoint::MODEL,

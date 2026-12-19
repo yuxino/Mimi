@@ -75,4 +75,7 @@
     <string name="speech_models_choose">Choisir un modèle</string>
     <string name="speech_custom_model">Modèle personnalisé…</string>
     <string name="speech_search_models">Rechercher des modèles</string>
+    <string name="speech_openrouter_realtime_detail">Traduction en temps réel directement via les modèles vocaux Realtime (Alpha) d’OpenRouter : le modèle écoute et produit la traduction, sans modèle de traduction textuelle distinct. Nécessite une clé API OpenRouter et un modèle vocal temps réel.</string>
+    <string name="speech_openrouter_realtime_name">OpenRouter Realtime</string>
+    <string name="speech_openrouter_realtime_help">Créez une clé API dans les paramètres de clés OpenRouter. La traduction simultanée temps réel se connecte à wss://openrouter.ai/api/alpha/realtime ; le modèle par défaut est google/gemini-live-duplex-1 et nécessite un accès et un solde pour ce modèle temps réel. Realtime est en Alpha et peut changer.</string>
 </resources>

@@ -68,5 +68,6 @@ export const PROVIDER_COPY = {
   "speechModelsChoose": "モデルを選択",
   "speechCustomModel": "カスタムモデル…",
   "speechSearchModels": "モデルを検索",
-  "recognitionOpenRouterLanguage": "言語パラメーター：`language`（en、zh、ja などの ISO-639-1 2 文字コード）。サービス既定では省略され、モデルが自動検出します。"
+  "recognitionOpenRouterLanguage": "言語パラメーター：`language`（en、zh、ja などの ISO-639-1 2 文字コード）。サービス既定では省略され、モデルが自動検出します。",
+  "providerOpenRouterRealtimeDescription": "OpenRouter の Realtime (Alpha) 音声モデルで直接リアルタイム翻訳します。モデルが聞きながら訳文を生成し、別のテキスト翻訳モデルは不要です。OpenRouter API キーとリアルタイム音声モデルが必要です。"
 } as const;

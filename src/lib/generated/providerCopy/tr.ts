@@ -68,5 +68,6 @@ export const PROVIDER_COPY = {
   "speechModelsChoose": "Bir model seçin",
   "speechCustomModel": "Özel model…",
   "speechSearchModels": "Modellerde ara",
-  "recognitionOpenRouterLanguage": "Dil parametresi: `language` (en, zh veya ja gibi iki harfli ISO-639-1 kodu). Hizmet varsayılanı bunu atlar; model dili otomatik algılar."
+  "recognitionOpenRouterLanguage": "Dil parametresi: `language` (en, zh veya ja gibi iki harfli ISO-639-1 kodu). Hizmet varsayılanı bunu atlar; model dili otomatik algılar.",
+  "providerOpenRouterRealtimeDescription": "OpenRouter'ın Realtime (Alpha) ses modelleriyle doğrudan gerçek zamanlı çeviri: model dinler ve çeviriyi kendisi üretir, ayrı bir metin çeviri modeli gerekmez. OpenRouter API anahtarı ve gerçek zamanlı ses modeli gerekir."
 } as const;

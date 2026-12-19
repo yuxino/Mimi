@@ -13,7 +13,7 @@ internal fun serviceProviderIcon(provider: ServiceProvider): Int = when (provide
     ServiceProvider.TENCENT -> R.drawable.ic_provider_tencent
     ServiceProvider.BAIDU -> R.drawable.ic_provider_baidu
     ServiceProvider.XAI -> R.drawable.ic_provider_xai
-    ServiceProvider.OPENROUTER -> R.drawable.ic_provider_openrouter
+    ServiceProvider.OPENROUTER, ServiceProvider.OPENROUTER_REALTIME -> R.drawable.ic_provider_openrouter
     ServiceProvider.CUSTOM_HTTP -> R.drawable.ic_service_languages
 }
 

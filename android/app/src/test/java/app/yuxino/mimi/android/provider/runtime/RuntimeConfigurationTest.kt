@@ -294,6 +294,8 @@ class RuntimeConfigurationTest {
         assertTrue(isValidSpeechModelOverride("gemini-4-live-translate"))
         assertFalse(isValidSpeechModelOverride("models/gemini-4-live-translate"))
         assertFalse(isValidSpeechModelOverride("gemini-4?key=leak"))
+        assertTrue(isValidSpeechModelOverride("models/gemini-4-live-translate", allowNamespaced = true))
+        assertTrue(isValidSpeechModelOverride("google/gemini-live-duplex-1", allowNamespaced = true))
         assertEquals("gemini-4-live-translate", ServiceProvider.GEMINI.defaultTranslationModel)
         assertEquals("gpt-realtime-whisper", ServiceProvider.OPENAI.defaultSourceTranscriptionModel)
     }

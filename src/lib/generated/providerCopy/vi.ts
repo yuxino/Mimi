@@ -68,5 +68,6 @@ export const PROVIDER_COPY = {
   "speechModelsChoose": "Chọn mô hình",
   "speechCustomModel": "Mô hình tùy chỉnh…",
   "speechSearchModels": "Tìm kiếm mô hình",
-  "recognitionOpenRouterLanguage": "Tham số ngôn ngữ: `language` (mã ISO-639-1 hai chữ cái như en, zh hoặc ja). Mặc định dịch vụ sẽ bỏ qua tham số này để mô hình tự phát hiện."
+  "recognitionOpenRouterLanguage": "Tham số ngôn ngữ: `language` (mã ISO-639-1 hai chữ cái như en, zh hoặc ja). Mặc định dịch vụ sẽ bỏ qua tham số này để mô hình tự phát hiện.",
+  "providerOpenRouterRealtimeDescription": "Dịch theo thời gian thực trực tiếp qua các mô hình giọng nói Realtime (Alpha) của OpenRouter: mô hình nghe và tạo bản dịch, không cần mô hình dịch văn bản riêng. Cần khóa API OpenRouter và mô hình giọng nói realtime."
 } as const;

@@ -30,6 +30,7 @@ const PROVIDER_ASSETS: Record<Exclude<IconProvider, "openAICompatible" | "chatMo
   xAIRealtime: xAI,
   xAI,
   openRouter,
+  openRouterRealtime: openRouter,
   deepL,
   deepLX,
   appleSpeech: apple,
@@ -44,7 +45,7 @@ interface ProviderIconProps {
 
 /** Decorative service marks; adjacent text labels the actual provider or route. */
 export function ProviderIcon({ provider, size = 36, className }: ProviderIconProps) {
-  const darkAsset = provider === "openAIRealtime" ? openAIDark : provider === "deepL" ? deepLDark : provider === "openRouter" ? openRouterDark : provider === "appleSpeech" || provider === "apple" ? appleDark : null;
+  const darkAsset = provider === "openAIRealtime" ? openAIDark : provider === "deepL" ? deepLDark : provider === "openRouter" || provider === "openRouterRealtime" ? openRouterDark : provider === "appleSpeech" || provider === "apple" ? appleDark : null;
   return (
     <span
       className={["provider-icon", className].filter(Boolean).join(" ")}

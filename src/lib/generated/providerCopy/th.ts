@@ -68,5 +68,6 @@ export const PROVIDER_COPY = {
   "speechModelsChoose": "เลือกโมเดล",
   "speechCustomModel": "โมเดลที่กำหนดเอง…",
   "speechSearchModels": "ค้นหาโมเดล",
-  "recognitionOpenRouterLanguage": "พารามิเตอร์ภาษา: `language` (รหัส ISO-639-1 สองตัวอักษร เช่น en, zh หรือ ja) ค่าเริ่มต้นของบริการจะละเว้นพารามิเตอร์นี้เพื่อให้โมเดลตรวจจับอัตโนมัติ"
+  "recognitionOpenRouterLanguage": "พารามิเตอร์ภาษา: `language` (รหัส ISO-639-1 สองตัวอักษร เช่น en, zh หรือ ja) ค่าเริ่มต้นของบริการจะละเว้นพารามิเตอร์นี้เพื่อให้โมเดลตรวจจับอัตโนมัติ",
+  "providerOpenRouterRealtimeDescription": "แปลแบบเรียลไทม์ผ่านโมเดลเสียง Realtime (Alpha) ของ OpenRouter โดยโมเดลฟังและสร้างคำแปลได้เอง ไม่ต้องตั้งค่าโมเดลแปลข้อความแยก ต้องใช้ API Key ของ OpenRouter และโมเดลเสียงเรียลไทม์"
 } as const;

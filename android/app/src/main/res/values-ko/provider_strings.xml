@@ -75,4 +75,7 @@
     <string name="speech_models_choose">모델 선택</string>
     <string name="speech_custom_model">사용자 지정 모델…</string>
     <string name="speech_search_models">모델 검색</string>
+    <string name="speech_openrouter_realtime_detail">OpenRouter의 Realtime(Alpha) 음성 모델로 직접 실시간 번역합니다. 모델이 들으면서 번역을 생성하므로 별도 텍스트 번역 모델이 필요하지 않습니다. OpenRouter API 키와 실시간 음성 모델이 필요합니다.</string>
+    <string name="speech_openrouter_realtime_name">OpenRouter Realtime</string>
+    <string name="speech_openrouter_realtime_help">OpenRouter 키 설정에서 API 키를 만드세요. 실시간 동시통역은 wss://openrouter.ai/api/alpha/realtime에 연결하며 기본 모델은 google/gemini-live-duplex-1입니다. 해당 실시간 모델의 접근 권한과 잔액이 필요합니다. Realtime은 Alpha라서 변경될 수 있습니다.</string>
 </resources>

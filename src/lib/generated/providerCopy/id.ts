@@ -68,5 +68,6 @@ export const PROVIDER_COPY = {
   "speechModelsChoose": "Pilih model",
   "speechCustomModel": "Model kustom…",
   "speechSearchModels": "Cari model",
-  "recognitionOpenRouterLanguage": "Parameter bahasa: `language` (kode ISO-639-1 dua huruf seperti en, zh, atau ja). Default layanan menghapusnya agar model dapat mendeteksi otomatis."
+  "recognitionOpenRouterLanguage": "Parameter bahasa: `language` (kode ISO-639-1 dua huruf seperti en, zh, atau ja). Default layanan menghapusnya agar model dapat mendeteksi otomatis.",
+  "providerOpenRouterRealtimeDescription": "Terjemahan real-time langsung melalui model suara Realtime (Alpha) OpenRouter: model mendengar dan menghasilkan terjemahan sendiri, tanpa model penerjemah teks terpisah. Diperlukan kunci API OpenRouter dan model suara real-time."
 } as const;

@@ -75,4 +75,7 @@
     <string name="speech_models_choose">Choose a model</string>
     <string name="speech_custom_model">Custom model…</string>
     <string name="speech_search_models">Search models</string>
+    <string name="speech_openrouter_realtime_detail">Real-time translation through OpenRouter\'s Realtime (Alpha) voice models: the model listens and produces translated speech directly, with no separate text translation model. Requires an OpenRouter API key and a realtime voice model.</string>
+    <string name="speech_openrouter_realtime_name">OpenRouter Realtime</string>
+    <string name="speech_openrouter_realtime_help">Create an API key in OpenRouter key settings. Realtime simultaneous translation connects to wss://openrouter.ai/api/alpha/realtime; the default model is google/gemini-live-duplex-1 and requires account access and balance for that realtime model. Realtime is Alpha and may change.</string>
 </resources>

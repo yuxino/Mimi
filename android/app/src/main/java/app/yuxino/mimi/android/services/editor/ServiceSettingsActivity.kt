@@ -71,6 +71,8 @@ class ServiceSettingsActivity : AppCompatActivity() {
     }
     private val sessionListener: () -> Unit = { runOnUiThread { refreshSessionUi() } }
     private fun dp(value:Int)=ServiceSettingsUi.dp(this,value)
+    private fun isValidSpeechModelOverrideForProvider(value: String): Boolean =
+        isValidSpeechModelOverride(value, allowNamespaced = provider == ServiceProvider.OPENROUTER_REALTIME)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -268,7 +270,7 @@ class ServiceSettingsActivity : AppCompatActivity() {
                     val value = s?.toString().orEmpty()
                     if (activeSpeechModelSlot == "recognition") recognitionModelDraft = value
                     else translationModelDraft = value
-                    modelField.first.error = if (isValidSpeechModelOverride(value)) null else getString(R.string.speech_model_override_invalid)
+                    modelField.first.error = if (isValidSpeechModelOverrideForProvider(value)) null else getString(R.string.speech_model_override_invalid)
                     speechSettings?.invalidate()
                 }
                 override fun afterTextChanged(s: android.text.Editable?) = Unit
@@ -293,7 +295,7 @@ class ServiceSettingsActivity : AppCompatActivity() {
                     override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
                         val value = s?.toString().orEmpty()
                         sourceTranscriptionDraft = value
-                        sourceField.first.error = if (isValidSpeechModelOverride(value)) null else getString(R.string.speech_model_override_invalid)
+                        sourceField.first.error = if (isValidSpeechModelOverrideForProvider(value)) null else getString(R.string.speech_model_override_invalid)
                         speechSettings?.invalidate()
                     }
                     override fun afterTextChanged(s: android.text.Editable?) = Unit
@@ -625,7 +627,7 @@ class ServiceSettingsActivity : AppCompatActivity() {
                     updatingSpeechModelField = true
                     edit.setText(value)
                     updatingSpeechModelField = false
-                    layout.error = if (isValidSpeechModelOverride(value)) null else getString(R.string.speech_model_override_invalid)
+                    layout.error = if (isValidSpeechModelOverrideForProvider(value)) null else getString(R.string.speech_model_override_invalid)
                 }
             }
             sourceTranscriptionInput?.let { (sourceLayout, _) ->
@@ -633,7 +635,7 @@ class ServiceSettingsActivity : AppCompatActivity() {
                 sourceTranscriptionHeading?.visibility = if (showSource) View.VISIBLE else View.GONE
                 ServiceSettingsUi.fieldVisible(sourceLayout, showSource)
                 if (showSource) {
-                    sourceLayout.error = if (isValidSpeechModelOverride(sourceTranscriptionDraft)) null else getString(R.string.speech_model_override_invalid)
+                    sourceLayout.error = if (isValidSpeechModelOverrideForProvider(sourceTranscriptionDraft)) null else getString(R.string.speech_model_override_invalid)
                 }
             }
         }
@@ -684,12 +686,12 @@ class ServiceSettingsActivity : AppCompatActivity() {
         if (storageUnavailable || MimiService.isSessionBusy || speechSettings == null) return null
         val modelOverrides = currentSpeechModelOverrides()
         val activeModelText = if (activeSpeechModelSlot == "recognition") recognitionModelDraft else translationModelDraft
-        val activeModelValid = isValidSpeechModelOverride(activeModelText)
+        val activeModelValid = isValidSpeechModelOverrideForProvider(activeModelText)
         val sourceModelVisible = activeSpeechModelSlot != "recognition" && sourceTranscriptionInput != null
-        val sourceModelValid = isValidSpeechModelOverride(sourceTranscriptionDraft)
-        val allModelsValid = isValidSpeechModelOverride(modelOverrides.translation) &&
-            isValidSpeechModelOverride(modelOverrides.recognition) &&
-            isValidSpeechModelOverride(modelOverrides.sourceTranscription)
+        val sourceModelValid = isValidSpeechModelOverrideForProvider(sourceTranscriptionDraft)
+        val allModelsValid = isValidSpeechModelOverrideForProvider(modelOverrides.translation) &&
+            isValidSpeechModelOverrideForProvider(modelOverrides.recognition) &&
+            isValidSpeechModelOverrideForProvider(modelOverrides.sourceTranscription)
         speechModelInput?.first?.error = if (activeModelValid) null else getString(R.string.speech_model_override_invalid)
         if (sourceModelVisible) {
             sourceTranscriptionInput?.first?.error = if (sourceModelValid) null else getString(R.string.speech_model_override_invalid)
@@ -736,12 +738,12 @@ class ServiceSettingsActivity : AppCompatActivity() {
         if (live && workspace.isBlank()) valid = false
         val modelOverrides = currentSpeechModelOverrides()
         val activeModelText = if (activeSpeechModelSlot == "recognition") recognitionModelDraft else translationModelDraft
-        val activeModelValid = isValidSpeechModelOverride(activeModelText)
+        val activeModelValid = isValidSpeechModelOverrideForProvider(activeModelText)
         val sourceModelVisible = activeSpeechModelSlot != "recognition" && sourceTranscriptionInput != null
-        val sourceModelValid = isValidSpeechModelOverride(sourceTranscriptionDraft)
-        val allModelsValid = isValidSpeechModelOverride(modelOverrides.translation) &&
-            isValidSpeechModelOverride(modelOverrides.recognition) &&
-            isValidSpeechModelOverride(modelOverrides.sourceTranscription)
+        val sourceModelValid = isValidSpeechModelOverrideForProvider(sourceTranscriptionDraft)
+        val allModelsValid = isValidSpeechModelOverrideForProvider(modelOverrides.translation) &&
+            isValidSpeechModelOverrideForProvider(modelOverrides.recognition) &&
+            isValidSpeechModelOverrideForProvider(modelOverrides.sourceTranscription)
         speechModelInput?.first?.error = if (activeModelValid) null else getString(R.string.speech_model_override_invalid)
         if (sourceModelVisible) {
             sourceTranscriptionInput?.first?.error = if (sourceModelValid) null else getString(R.string.speech_model_override_invalid)

@@ -246,6 +246,8 @@ Apple Speech 只在**Apple 芯片、macOS 26 或更新版本、系统识别引�
 
 OpenRouter 的 `/audio/transcriptions` 使用 JSON 里的 base64 WAV（`input_audio`）。地址位于 `openrouter.ai` 时，Mimi 会发送这种 JSON；其他 HTTP 服务仍使用 multipart。请从语音转文字模型页复制完整的「提供商/模型」名称（例如默认的 `openai/whisper-1`）。实时和 Live 模型（包括仍在 alpha 的流式接口）不会被使用。OpenRouter 必须填写 API Key；只有服务允许无认证请求的自定义 HTTP 端点才可留空。
 
+**OpenRouter Realtime（Alpha）** 是「云服务」中单独的提供商，不是上面 OpenRouter 语音识别配置的一部分。它使用 `wss://openrouter.ai/api/alpha/realtime` 连接实时语音模型（默认 `google/gemini-live-duplex-1`），直接让模型实时翻译并读取流式译文，不再配置独立的文字翻译服务。需要 OpenRouter API Key，且该 Key 需要能访问所选实时模型。OpenRouter 将 Realtime 标为 Alpha，模型和协议可能变化。
+
 3. 桌面端点击「**保存识别配置**」后，可使用「**检查识别**」验证连通性（仅发送 500 ms 合成静音短片，不采集麦克风或系统音）；Android 端直接保存配置即可（当前 Android HTTP 识别页暂不提供单独的「检查识别」按钮）。
 4. 识别通过后，按需在下方独立配置[文字翻译](#text-translation)（如 OpenAI 兼容接口 / Index-Translate / Ollama / DeepL / Apple 翻译），或选择「不翻译（仅原文）」。
 

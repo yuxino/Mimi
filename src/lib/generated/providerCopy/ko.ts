@@ -68,5 +68,6 @@ export const PROVIDER_COPY = {
   "speechModelsChoose": "모델 선택",
   "speechCustomModel": "사용자 지정 모델…",
   "speechSearchModels": "모델 검색",
-  "recognitionOpenRouterLanguage": "언어 매개변수: `language`(en, zh, ja 같은 ISO-639-1 두 글자 코드). 서비스 기본값은 이 매개변수를 생략하여 모델이 자동 감지합니다."
+  "recognitionOpenRouterLanguage": "언어 매개변수: `language`(en, zh, ja 같은 ISO-639-1 두 글자 코드). 서비스 기본값은 이 매개변수를 생략하여 모델이 자동 감지합니다.",
+  "providerOpenRouterRealtimeDescription": "OpenRouter의 Realtime(Alpha) 음성 모델로 직접 실시간 번역합니다. 모델이 들으면서 번역을 생성하므로 별도 텍스트 번역 모델이 필요하지 않습니다. OpenRouter API 키와 실시간 음성 모델이 필요합니다."
 } as const;

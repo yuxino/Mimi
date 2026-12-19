@@ -68,5 +68,6 @@ export const PROVIDER_COPY = {
   "speechModelsChoose": "選擇模型",
   "speechCustomModel": "自訂模型…",
   "speechSearchModels": "搜尋模型",
-  "recognitionOpenRouterLanguage": "語言參數：`language`（ISO-639-1 兩位代碼，例如 en、zh、ja）。服務預設省略此參數，由模型自動偵測。"
+  "recognitionOpenRouterLanguage": "語言參數：`language`（ISO-639-1 兩位代碼，例如 en、zh、ja）。服務預設省略此參數，由模型自動偵測。",
+  "providerOpenRouterRealtimeDescription": "透過 OpenRouter 的 Realtime (Alpha) 語音模型直接進行即時翻譯：模型會邊聽邊產生譯文，不再需要另外設定文字翻譯模型。需要 OpenRouter API Key，可選擇即時語音模型。"
 } as const;

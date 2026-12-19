@@ -68,5 +68,6 @@ export const PROVIDER_COPY = {
   "speechModelsChoose": "Choose a model",
   "speechCustomModel": "Custom model…",
   "speechSearchModels": "Search models",
-  "recognitionOpenRouterLanguage": "Language parameter: `language` (ISO-639-1 two-letter code such as en, zh, or ja). Service default omits it so the model can auto-detect."
+  "recognitionOpenRouterLanguage": "Language parameter: `language` (ISO-639-1 two-letter code such as en, zh, or ja). Service default omits it so the model can auto-detect.",
+  "providerOpenRouterRealtimeDescription": "Real-time translation through OpenRouter's Realtime (Alpha) voice models: the model listens and produces translated speech directly, with no separate text translation model. Requires an OpenRouter API key and a realtime voice model."
 } as const;

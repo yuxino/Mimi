@@ -69,6 +69,7 @@ const CLOUD_SERVICE_PROVIDERS: readonly ServiceProvider[] = [
   "googleGeminiLive",
   "xAIRealtime",
   "openRouter",
+  "openRouterRealtime",
   "azureOpenAIRealtime",
 ];
 
@@ -115,6 +116,7 @@ const PROVIDER_CAPABILITIES: Readonly<
   customOpenAIASR: { sourceLanguages: CUSTOM_CONFIGURABLE_SOURCES, targetLanguages: ["original"], translationModes: ["turbo"] },
   customOpenAIHttpASR: { sourceLanguages: CUSTOM_CONFIGURABLE_SOURCES, targetLanguages: ["original"], translationModes: ["turbo"] },
   openRouter: { sourceLanguages: OPENROUTER_RECOGNITION_SOURCES, targetLanguages: ["original"], translationModes: ["turbo"] },
+  openRouterRealtime: { sourceLanguages: ["auto"], targetLanguages: OPENAI_TRANSLATION_TARGETS, translationModes: ["turbo"] },
   deepLX: { sourceLanguages: intersectTranslationSources(ALIBABA_RECOGNITION_SOURCES, "deepLX"), targetLanguages: textTranslationTargetLanguages("deepLX", false), translationModes: ["turbo"] },
   alibabaCloud: {
     sourceLanguages: ALIBABA_TRANSLATION_SOURCES,
@@ -199,6 +201,7 @@ export interface ActiveSpeechModelConfig {
 export const DEFAULT_SPEECH_TRANSLATION_MODELS: Readonly<Partial<Record<ServiceProvider, string>>> = {
   googleGeminiLive: "gemini-4-live-translate",
   openAIRealtime: "gpt-realtime-translate",
+  openRouterRealtime: "google/gemini-live-duplex-1",
   alibabaCloud: "qwen3.8-livetranslate-flash-realtime",
   xAIRealtime: "grok-voice-latest",
   tencentCloud: "hunyuan-translation-lite",
@@ -224,10 +227,11 @@ export function defaultQwenMtModelName(model?: ServiceProfile["qwenMtModel"]): s
 }
 
 const SPEECH_MODEL_OVERRIDE_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/;
+const NAMESPACED_SPEECH_MODEL_OVERRIDE_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._/-]{0,127}$/;
 
-export function isValidSpeechModelOverride(value: string): boolean {
+export function isValidSpeechModelOverride(value: string, allowNamespaced = false): boolean {
   const trimmed = value.trim();
-  return trimmed.length === 0 || SPEECH_MODEL_OVERRIDE_PATTERN.test(trimmed);
+  return trimmed.length === 0 || (allowNamespaced ? NAMESPACED_SPEECH_MODEL_OVERRIDE_PATTERN : SPEECH_MODEL_OVERRIDE_PATTERN).test(trimmed);
 }
 
 export const DEFAULT_SPEECH_ENDPOINT_BASES: Readonly<Partial<Record<ServiceProvider, string>>> = {

@@ -75,4 +75,7 @@
     <string name="speech_models_choose">Chọn mô hình</string>
     <string name="speech_custom_model">Mô hình tùy chỉnh…</string>
     <string name="speech_search_models">Tìm kiếm mô hình</string>
+    <string name="speech_openrouter_realtime_detail">Dịch theo thời gian thực trực tiếp qua các mô hình giọng nói Realtime (Alpha) của OpenRouter: mô hình nghe và tạo bản dịch, không cần mô hình dịch văn bản riêng. Cần khóa API OpenRouter và mô hình giọng nói realtime.</string>
+    <string name="speech_openrouter_realtime_name">OpenRouter Realtime</string>
+    <string name="speech_openrouter_realtime_help">Tạo khóa API trong phần cài đặt khóa OpenRouter. Dịch đồng thời theo thời gian thực kết nối tới wss://openrouter.ai/api/alpha/realtime; mô hình mặc định là google/gemini-live-duplex-1 và cần quyền truy cập cùng số dư cho mô hình thời gian thực đó. Realtime hiện là Alpha và có thể thay đổi.</string>
 </resources>

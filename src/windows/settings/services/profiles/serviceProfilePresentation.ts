@@ -67,6 +67,8 @@ export function providerDescription(provider: ServiceProvider): string {
       return [I18N.settings.customSpeechRequirementsOpenAIHttp, I18N.settings.customSpeechLanguages].join("\n");
     case "openRouter":
       return I18N.settings.providerOpenRouterDescription;
+    case "openRouterRealtime":
+      return I18N.settings.providerOpenRouterRealtimeDescription;
     case "alibabaCloud":
       return I18N.settings.providerAlibabaDescription;
     case "openAIRealtime":

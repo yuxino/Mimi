@@ -75,4 +75,7 @@
     <string name="speech_models_choose">Виберіть модель</string>
     <string name="speech_custom_model">Власна модель…</string>
     <string name="speech_search_models">Пошук моделей</string>
+    <string name="speech_openrouter_realtime_detail">Переклад у реальному часі напряму через голосові моделі OpenRouter Realtime (Alpha): модель слухає й сама формує переклад, без окремої моделі текстового перекладу. Потрібен API-ключ OpenRouter і голосова realtime-модель.</string>
+    <string name="speech_openrouter_realtime_name">OpenRouter Realtime</string>
+    <string name="speech_openrouter_realtime_help">Створіть API-ключ у налаштуваннях ключів OpenRouter. Синхронний переклад у реальному часі підключається до wss://openrouter.ai/api/alpha/realtime; модель за замовчуванням — google/gemini-live-duplex-1, потрібні доступ і баланс для цієї realtime-моделі. Realtime перебуває в Alpha і може змінитися.</string>
 </resources>

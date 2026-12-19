@@ -75,4 +75,7 @@
     <string name="speech_models_choose">เลือกโมเดล</string>
     <string name="speech_custom_model">โมเดลที่กำหนดเอง…</string>
     <string name="speech_search_models">ค้นหาโมเดล</string>
+    <string name="speech_openrouter_realtime_detail">แปลแบบเรียลไทม์ผ่านโมเดลเสียง Realtime (Alpha) ของ OpenRouter โดยโมเดลฟังและสร้างคำแปลได้เอง ไม่ต้องตั้งค่าโมเดลแปลข้อความแยก ต้องใช้ API Key ของ OpenRouter และโมเดลเสียงเรียลไทม์</string>
+    <string name="speech_openrouter_realtime_name">OpenRouter Realtime</string>
+    <string name="speech_openrouter_realtime_help">สร้าง API Key ในหน้าการตั้งค่าคีย์ของ OpenRouter การแปลแบบเรียลไทม์เชื่อมต่อกับ wss://openrouter.ai/api/alpha/realtime โมเดลเริ่มต้นคือ google/gemini-live-duplex-1 และต้องมีสิทธิ์เข้าถึงและยอดเงินสำหรับโมเดลเรียลไทม์นั้น Realtime เป็น Alpha และอาจเปลี่ยนแปลงได้</string>
 </resources>

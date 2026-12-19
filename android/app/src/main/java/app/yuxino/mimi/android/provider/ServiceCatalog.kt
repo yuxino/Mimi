@@ -23,6 +23,7 @@ enum class ServiceProvider(
     XAI("xai", "xAI Grok", listOf(CredentialField("apiKey", "API Key"))),
     OPENROUTER("openrouter", "OpenRouter",
         listOf(CredentialField("model", "Model", false), CredentialField("apiKey", "API Key"))),
+    OPENROUTER_REALTIME("openRouterRealtime", "OpenRouter Realtime", listOf(CredentialField("apiKey", "API Key"))),
     CUSTOM_HTTP("customOpenAIHttpASR", "Custom HTTP ASR",
         listOf(CredentialField("endpoint", "Endpoint", false), CredentialField("model", "Model", false),
             CredentialField("apiKey", "API Key")));
@@ -37,6 +38,7 @@ enum class ServiceProvider(
         BAIDU -> "baiduTranslate"
         XAI -> "xAIRealtime"
         OPENROUTER, CUSTOM_HTTP -> "customOpenAIHttpASR"
+        OPENROUTER_REALTIME -> "openRouterRealtime"
     }
     /** Standalone HTTP transcription. OpenRouter is the fixed-endpoint form of the same runtime. */
     val isHttpAsr: Boolean get() = this == OPENROUTER || this == CUSTOM_HTTP
@@ -46,6 +48,7 @@ enum class ServiceProvider(
     val supportsSpeechTranslationMode: Boolean get() = this in listOf(OPENAI, GEMINI, AZURE)
 
     val defaultTranslationModel: String? get() = when (this) {
+        OPENROUTER_REALTIME -> "google/gemini-live-duplex-1"
         GEMINI -> "gemini-4-live-translate"
         OPENAI -> "gpt-realtime-translate"
         DASHSCOPE -> "qwen3.8-livetranslate-flash-realtime"
@@ -140,7 +143,7 @@ internal val DEFAULT_SERVICE_PROVIDER: ServiceProvider = ServiceProvider.OPENAI
 internal val SERVICE_PROVIDER_GROUPS: List<ServiceProviderGroup> = listOf(
     ServiceProviderGroup(
         "cloud",
-        listOf(ServiceProvider.OPENAI, ServiceProvider.GEMINI, ServiceProvider.XAI, ServiceProvider.OPENROUTER, ServiceProvider.AZURE),
+        listOf(ServiceProvider.OPENAI, ServiceProvider.GEMINI, ServiceProvider.XAI, ServiceProvider.OPENROUTER, ServiceProvider.OPENROUTER_REALTIME, ServiceProvider.AZURE),
     ),
     ServiceProviderGroup(
         "moreCloud",
@@ -257,10 +260,11 @@ internal fun buildSpeechProbeConfiguration(
     TranslationConfiguration(provider = TextTranslationProvider.NONE), sourceLanguage, "original", "lite")
 
 private val SPEECH_MODEL_OVERRIDE_REGEX = Regex("^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
+private val NAMESPACED_SPEECH_MODEL_OVERRIDE_REGEX = Regex("^[A-Za-z0-9][A-Za-z0-9._/-]{0,127}$")
 
-internal fun isValidSpeechModelOverride(value: String): Boolean {
+internal fun isValidSpeechModelOverride(value: String, allowNamespaced: Boolean = false): Boolean {
     val trimmed = value.trim()
-    return trimmed.isEmpty() || SPEECH_MODEL_OVERRIDE_REGEX.matches(trimmed)
+    return trimmed.isEmpty() || (if (allowNamespaced) NAMESPACED_SPEECH_MODEL_OVERRIDE_REGEX else SPEECH_MODEL_OVERRIDE_REGEX).matches(trimmed)
 }
 
 /** Optional non-secret overrides for built-in speech models; blank keeps runtime defaults. */

@@ -2252,6 +2252,88 @@
         "uk": "Параметр мови: `language` (дволітерний код ISO-639-1, наприклад en, zh або ja). Значення за замовчуванням сервісу не передає його, щоб модель визначала мову автоматично."
       },
       "androidResource": null
+    },
+    "providerOpenRouterRealtimeDescription": {
+      "scope": [
+        "desktop",
+        "android"
+      ],
+      "androidResource": "speech_openrouter_realtime_detail",
+      "desktopSetting": "providerOpenRouterRealtimeDescription",
+      "translations": {
+        "zh": "通过 OpenRouter 的 Realtime (Alpha) 语音模型直接进行实时翻译：模型会边听边生成译文，不再需要另配文字翻译模型。需要 OpenRouter API Key，可选择实时语音模型。",
+        "zh-TW": "透過 OpenRouter 的 Realtime (Alpha) 語音模型直接進行即時翻譯：模型會邊聽邊產生譯文，不再需要另外設定文字翻譯模型。需要 OpenRouter API Key，可選擇即時語音模型。",
+        "en": "Real-time translation through OpenRouter's Realtime (Alpha) voice models: the model listens and produces translated speech directly, with no separate text translation model. Requires an OpenRouter API key and a realtime voice model.",
+        "ja": "OpenRouter の Realtime (Alpha) 音声モデルで直接リアルタイム翻訳します。モデルが聞きながら訳文を生成し、別のテキスト翻訳モデルは不要です。OpenRouter API キーとリアルタイム音声モデルが必要です。",
+        "de": "Echtzeitübersetzung direkt über die Realtime-(Alpha-)Sprachmodelle von OpenRouter: Das Modell hört zu und erzeugt die Übersetzung selbst, ohne separates Textübersetzungsmodell. Erfordert einen OpenRouter-API-Schlüssel und ein Realtime-Sprachmodell.",
+        "ko": "OpenRouter의 Realtime(Alpha) 음성 모델로 직접 실시간 번역합니다. 모델이 들으면서 번역을 생성하므로 별도 텍스트 번역 모델이 필요하지 않습니다. OpenRouter API 키와 실시간 음성 모델이 필요합니다.",
+        "fr": "Traduction en temps réel directement via les modèles vocaux Realtime (Alpha) d’OpenRouter : le modèle écoute et produit la traduction, sans modèle de traduction textuelle distinct. Nécessite une clé API OpenRouter et un modèle vocal temps réel.",
+        "th": "แปลแบบเรียลไทม์ผ่านโมเดลเสียง Realtime (Alpha) ของ OpenRouter โดยโมเดลฟังและสร้างคำแปลได้เอง ไม่ต้องตั้งค่าโมเดลแปลข้อความแยก ต้องใช้ API Key ของ OpenRouter และโมเดลเสียงเรียลไทม์",
+        "ru": "Перевод в реальном времени через голосовые модели OpenRouter Realtime (Alpha): модель слушает и сама формирует перевод, без отдельной модели текстового перевода. Нужен API-ключ OpenRouter и голосовая realtime-модель.",
+        "es": "Traducción en tiempo real mediante los modelos de voz Realtime (Alpha) de OpenRouter: el modelo escucha y genera la traducción directamente, sin un modelo de traducción de texto aparte. Requiere una clave API de OpenRouter y un modelo de voz en tiempo real.",
+        "pt-BR": "Tradução em tempo real pelos modelos de voz Realtime (Alpha) do OpenRouter: o modelo escuta e gera a tradução diretamente, sem um modelo de tradução de texto separado. Requer uma chave de API do OpenRouter e um modelo de voz em tempo real.",
+        "it": "Traduzione in tempo reale tramite i modelli vocali Realtime (Alpha) di OpenRouter: il modello ascolta e genera la traduzione, senza un modello di traduzione testuale separato. Richiede una chiave API OpenRouter e un modello vocale in tempo reale.",
+        "vi": "Dịch theo thời gian thực trực tiếp qua các mô hình giọng nói Realtime (Alpha) của OpenRouter: mô hình nghe và tạo bản dịch, không cần mô hình dịch văn bản riêng. Cần khóa API OpenRouter và mô hình giọng nói realtime.",
+        "id": "Terjemahan real-time langsung melalui model suara Realtime (Alpha) OpenRouter: model mendengar dan menghasilkan terjemahan sendiri, tanpa model penerjemah teks terpisah. Diperlukan kunci API OpenRouter dan model suara real-time.",
+        "tr": "OpenRouter'ın Realtime (Alpha) ses modelleriyle doğrudan gerçek zamanlı çeviri: model dinler ve çeviriyi kendisi üretir, ayrı bir metin çeviri modeli gerekmez. OpenRouter API anahtarı ve gerçek zamanlı ses modeli gerekir.",
+        "pl": "Tłumaczenie w czasie rzeczywistym bezpośrednio przez modele głosowe OpenRouter Realtime (Alpha): model słucha i tworzy tłumaczenie, bez osobnego modelu tłumaczenia tekstu. Wymaga klucza API OpenRouter i modelu głosowego czasu rzeczywistego.",
+        "nl": "Realtime vertalen rechtstreeks via de stemmodellen Realtime (Alpha) van OpenRouter: het model luistert en produceert de vertaling zelf, zonder afzonderlijk tekstvertaalmodel. Vereist een OpenRouter API-sleutel en een realtime stemmodel.",
+        "uk": "Переклад у реальному часі напряму через голосові моделі OpenRouter Realtime (Alpha): модель слухає й сама формує переклад, без окремої моделі текстового перекладу. Потрібен API-ключ OpenRouter і голосова realtime-модель."
+      }
+    },
+    "speechOpenRouterRealtimeName": {
+      "scope": [
+        "android"
+      ],
+      "androidResource": "speech_openrouter_realtime_name",
+      "desktopSetting": null,
+      "translations": {
+        "zh": "OpenRouter Realtime",
+        "zh-TW": "OpenRouter Realtime",
+        "en": "OpenRouter Realtime",
+        "ja": "OpenRouter Realtime",
+        "de": "OpenRouter Realtime",
+        "ko": "OpenRouter Realtime",
+        "fr": "OpenRouter Realtime",
+        "th": "OpenRouter Realtime",
+        "ru": "OpenRouter Realtime",
+        "es": "OpenRouter Realtime",
+        "pt-BR": "OpenRouter Realtime",
+        "it": "OpenRouter Realtime",
+        "vi": "OpenRouter Realtime",
+        "id": "OpenRouter Realtime",
+        "tr": "OpenRouter Realtime",
+        "pl": "OpenRouter Realtime",
+        "nl": "OpenRouter Realtime",
+        "uk": "OpenRouter Realtime"
+      }
+    },
+    "speechOpenRouterRealtimeHelp": {
+      "scope": [
+        "android"
+      ],
+      "androidResource": "speech_openrouter_realtime_help",
+      "desktopSetting": null,
+      "translations": {
+        "zh": "在 OpenRouter 密钥页创建 API Key。实时同声会连接 wss://openrouter.ai/api/alpha/realtime；默认模型是 google/gemini-live-duplex-1，需要账号有该实时模型的访问权限和余额。Realtime 目前为 Alpha，模型和接口可能变化。",
+        "zh-TW": "在 OpenRouter 金鑰頁面建立 API Key。即時同聲會連線 wss://openrouter.ai/api/alpha/realtime；預設模型是 google/gemini-live-duplex-1，需要帳號有該即時模型的存取權限和餘額。Realtime 目前為 Alpha，模型和介面可能變更。",
+        "en": "Create an API key in OpenRouter key settings. Realtime simultaneous translation connects to wss://openrouter.ai/api/alpha/realtime; the default model is google/gemini-live-duplex-1 and requires account access and balance for that realtime model. Realtime is Alpha and may change.",
+        "ja": "OpenRouter のキー設定で API キーを作成してください。リアルタイム同時通訳は wss://openrouter.ai/api/alpha/realtime に接続します。既定モデルは google/gemini-live-duplex-1 で、そのリアルタイムモデルへのアクセス権と残高が必要です。Realtime は Alpha であり変更される可能性があります。",
+        "de": "Erstellen Sie in den OpenRouter-Schlüsseleinstellungen einen API-Schlüssel. Echtzeit-Simultanübersetzung verbindet sich mit wss://openrouter.ai/api/alpha/realtime; Standardmodell ist google/gemini-live-duplex-1 und erfordert Zugriff und Guthaben für dieses Realtime-Modell. Realtime ist Alpha und kann sich ändern.",
+        "ko": "OpenRouter 키 설정에서 API 키를 만드세요. 실시간 동시통역은 wss://openrouter.ai/api/alpha/realtime에 연결하며 기본 모델은 google/gemini-live-duplex-1입니다. 해당 실시간 모델의 접근 권한과 잔액이 필요합니다. Realtime은 Alpha라서 변경될 수 있습니다.",
+        "fr": "Créez une clé API dans les paramètres de clés OpenRouter. La traduction simultanée temps réel se connecte à wss://openrouter.ai/api/alpha/realtime ; le modèle par défaut est google/gemini-live-duplex-1 et nécessite un accès et un solde pour ce modèle temps réel. Realtime est en Alpha et peut changer.",
+        "th": "สร้าง API Key ในหน้าการตั้งค่าคีย์ของ OpenRouter การแปลแบบเรียลไทม์เชื่อมต่อกับ wss://openrouter.ai/api/alpha/realtime โมเดลเริ่มต้นคือ google/gemini-live-duplex-1 และต้องมีสิทธิ์เข้าถึงและยอดเงินสำหรับโมเดลเรียลไทม์นั้น Realtime เป็น Alpha และอาจเปลี่ยนแปลงได้",
+        "ru": "Создайте API-ключ в настройках ключей OpenRouter. Синхронный перевод в реальном времени подключается к wss://openrouter.ai/api/alpha/realtime; модель по умолчанию — google/gemini-live-duplex-1, нужны доступ и баланс для этой realtime-модели. Realtime находится в Alpha и может измениться.",
+        "es": "Crea una clave API en los ajustes de claves de OpenRouter. La traducción simultánea en tiempo real se conecta a wss://openrouter.ai/api/alpha/realtime; el modelo predeterminado es google/gemini-live-duplex-1 y requiere acceso y saldo para ese modelo en tiempo real. Realtime es Alpha y puede cambiar.",
+        "pt-BR": "Crie uma chave de API nas configurações de chaves do OpenRouter. A tradução simultânea em tempo real conecta a wss://openrouter.ai/api/alpha/realtime; o modelo padrão é google/gemini-live-duplex-1 e requer acesso e saldo para esse modelo em tempo real. Realtime é Alpha e pode mudar.",
+        "it": "Crea una chiave API nelle impostazioni chiavi di OpenRouter. La traduzione simultanea in tempo reale si connette a wss://openrouter.ai/api/alpha/realtime; il modello predefinito è google/gemini-live-duplex-1 e richiede accesso e saldo per quel modello in tempo reale. Realtime è Alpha e può cambiare.",
+        "vi": "Tạo khóa API trong phần cài đặt khóa OpenRouter. Dịch đồng thời theo thời gian thực kết nối tới wss://openrouter.ai/api/alpha/realtime; mô hình mặc định là google/gemini-live-duplex-1 và cần quyền truy cập cùng số dư cho mô hình thời gian thực đó. Realtime hiện là Alpha và có thể thay đổi.",
+        "id": "Buat kunci API di pengaturan kunci OpenRouter. Terjemahan simultan real-time terhubung ke wss://openrouter.ai/api/alpha/realtime; model default adalah google/gemini-live-duplex-1 dan memerlukan akses serta saldo untuk model real-time tersebut. Realtime masih Alpha dan dapat berubah.",
+        "tr": "OpenRouter anahtar ayarlarından bir API anahtarı oluşturun. Gerçek zamanlı eşzamanlı çeviri wss://openrouter.ai/api/alpha/realtime adresine bağlanır; varsayılan model google/gemini-live-duplex-1'dir ve bu gerçek zamanlı model için erişim ve bakiye gerekir. Realtime Alfa aşamasındadır ve değişebilir.",
+        "pl": "Utwórz klucz API w ustawieniach kluczy OpenRouter. Tłumaczenie symultaniczne w czasie rzeczywistym łączy się z wss://openrouter.ai/api/alpha/realtime; domyślny model to google/gemini-live-duplex-1 i wymaga dostępu oraz salda dla tego modelu czasu rzeczywistego. Realtime jest w fazie Alpha i może się zmienić.",
+        "nl": "Maak een API-sleutel aan in de sleutelinstellingen van OpenRouter. Realtime gelijktijdig vertalen verbindt met wss://openrouter.ai/api/alpha/realtime; het standaardmodel is google/gemini-live-duplex-1 en vereist toegang en saldo voor dat realtime model. Realtime is Alpha en kan veranderen.",
+        "uk": "Створіть API-ключ у налаштуваннях ключів OpenRouter. Синхронний переклад у реальному часі підключається до wss://openrouter.ai/api/alpha/realtime; модель за замовчуванням — google/gemini-live-duplex-1, потрібні доступ і баланс для цієї realtime-моделі. Realtime перебуває в Alpha і може змінитися."
+      }
     }
   },
   "compatiblePresets": [
@@ -2440,6 +2522,12 @@
       "label": "DeepL",
       "apiKeyUrl": "https://app.deepl.com/your-account/keys",
       "guideUrl": "https://developers.deepl.com/docs/getting-started/intro"
+    },
+    {
+      "id": "openRouterRealtime",
+      "label": "OpenRouter Realtime",
+      "apiKeyUrl": "https://openrouter.ai/settings/keys",
+      "guideUrl": "https://openrouter.ai/docs/guides/overview/multimodal/realtime"
     }
   ]
 }

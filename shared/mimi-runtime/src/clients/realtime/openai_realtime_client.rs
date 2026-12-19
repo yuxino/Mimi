@@ -11,7 +11,8 @@ use crate::core::models::TargetLanguage;
 use crate::core::protocols::realtime::live_translate::LiveTranslateServerEvent;
 use crate::core::protocols::realtime::openai_realtime::{
     OpenAIRealtimeEndpoint, OpenAIRealtimeFailure, OpenAIRealtimeProtocolError,
-    OpenAIRealtimeRequestEncoder, OpenAIRealtimeServerEvent,
+    OpenAIRealtimeRequestEncoder, OpenAIRealtimeServerEvent, OpenRouterRealtimeEndpoint,
+    OpenRouterRealtimeRequestEncoder,
 };
 use crate::core::subtitles::openai_transcript_committer::OpenAITranscriptPairCommitter;
 use futures_util::StreamExt;
@@ -30,6 +31,12 @@ use tokio_tungstenite::{MaybeTlsStream, WebSocketStream};
 const GENERIC_PROTOCOL_ERROR: &str = "OpenAI Realtime Translation returned an invalid response.";
 const GENERIC_TRANSPORT_ERROR: &str = "The OpenAI Realtime Translation connection failed.";
 const SEND_TIMEOUT: Duration = Duration::from_secs(5);
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum OpenAIRealtimeFamily {
+    Translation,
+    OpenRouter,
+}
 
 #[derive(Debug, Clone, PartialEq, Eq, Error)]
 pub enum OpenAIRealtimeClientError {
@@ -66,6 +73,12 @@ fn encode_audio_append_json(frame: &[u8]) -> Result<String, OpenAIRealtimeClient
         frame,
         "\",\"type\":\"session.input_audio_buffer.append\"}",
     ))
+}
+
+fn encode_openrouter_audio_append_json(frame: &[u8]) -> Result<String, OpenAIRealtimeClientError> {
+    OpenRouterRealtimeRequestEncoder::audio_append(frame)
+        .map(|value| value.to_string())
+        .map_err(|_| OpenAIRealtimeClientError::TransportFailure)
 }
 
 type Sink = WsSink;
@@ -158,6 +171,7 @@ pub struct OpenAIRealtimeClient {
     source_transcription_model: String,
     api_key: String,
     target_language: TargetLanguage,
+    family: OpenAIRealtimeFamily,
     events: ProviderEventSender,
 }
 
@@ -257,6 +271,28 @@ impl OpenAIRealtimeClient {
             source_transcription_model,
             events,
             endpoint,
+            OpenAIRealtimeFamily::Translation,
+        )
+    }
+
+    /// OpenRouter's generic OpenAI Realtime-compatible relay. Translation is
+    /// instructed in the session prompt; ordinary response output transcripts
+    /// are the translated captions.
+    pub fn new_openrouter(
+        api_key: &str,
+        target_language: TargetLanguage,
+        model: &str,
+        events: ProviderEventSender,
+    ) -> Result<Self, OpenAIRealtimeClientError> {
+        let endpoint = OpenRouterRealtimeEndpoint::url_for_model(model)
+            .map_err(|_| OpenAIRealtimeClientError::TransportFailure)?;
+        Self::with_endpoint_and_source_model(
+            api_key,
+            target_language,
+            OpenAIRealtimeEndpoint::SOURCE_TRANSCRIPTION_MODEL,
+            events,
+            endpoint,
+            OpenAIRealtimeFamily::OpenRouter,
         )
     }
 
@@ -273,6 +309,7 @@ impl OpenAIRealtimeClient {
             OpenAIRealtimeEndpoint::SOURCE_TRANSCRIPTION_MODEL,
             events,
             endpoint,
+            OpenAIRealtimeFamily::Translation,
         )
     }
 
@@ -282,6 +319,7 @@ impl OpenAIRealtimeClient {
         source_transcription_model: &str,
         events: ProviderEventSender,
         endpoint: url::Url,
+        family: OpenAIRealtimeFamily,
     ) -> Result<Self, OpenAIRealtimeClientError> {
         let api_key = api_key.trim();
         if api_key.is_empty() {
@@ -296,6 +334,11 @@ impl OpenAIRealtimeClient {
         ) {
             return Err(OpenAIRealtimeClientError::TransportFailure);
         }
+        let committer = if family == OpenAIRealtimeFamily::OpenRouter {
+            OpenAITranscriptPairCommitter::new_gemini()
+        } else {
+            OpenAITranscriptPairCommitter::default()
+        };
         Ok(Self {
             network: crate::clients::transport::provider_network::ProviderNetwork::default(),
             inner: Arc::new(Inner {
@@ -304,7 +347,7 @@ impl OpenAIRealtimeClient {
                 receive_task: Mutex::new(None),
                 audio_send_lock: Mutex::new(()),
                 pending_audio: Mutex::new(Vec::new()),
-                committer: Mutex::new(OpenAITranscriptPairCommitter::default()),
+                committer: Mutex::new(committer),
                 ready: AtomicBool::new(false),
                 is_closing: AtomicBool::new(false),
                 received_session_closed: AtomicBool::new(false),
@@ -317,6 +360,7 @@ impl OpenAIRealtimeClient {
             source_transcription_model: source_transcription_model.to_owned(),
             api_key: api_key.to_string(),
             target_language,
+            family,
             events,
         })
     }
@@ -372,14 +416,22 @@ impl OpenAIRealtimeClient {
             setup: setup_tx,
             setup_event_id: setup_event_id.clone(),
             generation,
+            family: self.family,
         }));
         *self.inner.receive_task.lock().await = Some(task);
 
-        let update = OpenAIRealtimeRequestEncoder::session_update_for_model(
-            self.target_language,
-            &self.source_transcription_model,
-            Some(&setup_event_id),
-        )
+        let update = if self.family == OpenAIRealtimeFamily::OpenRouter {
+            OpenRouterRealtimeRequestEncoder::session_update(
+                self.target_language,
+                Some(&setup_event_id),
+            )
+        } else {
+            OpenAIRealtimeRequestEncoder::session_update_for_model(
+                self.target_language,
+                &self.source_transcription_model,
+                Some(&setup_event_id),
+            )
+        }
         .map_err(|_| OpenAIRealtimeClientError::InvalidTargetLanguage)?;
         // One deadline covers both the update send and the acknowledgement;
         // a socket whose write side stalls cannot make connect unbounded.
@@ -427,9 +479,15 @@ impl OpenAIRealtimeClient {
             frame_size: OpenAIRealtimeEndpoint::AUDIO_FRAME_BYTE_COUNT,
             sample_rate_hz: OpenAIRealtimeEndpoint::SAMPLE_RATE_HZ,
         };
+        let family = self.family;
         sender
             .send_pcm(pcm_data, |frame| {
-                encode_audio_append_json(frame).map_err(|_| ())
+                let encoded = if family == OpenAIRealtimeFamily::OpenRouter {
+                    encode_openrouter_audio_append_json(frame)
+                } else {
+                    encode_audio_append_json(frame)
+                };
+                encoded.map_err(|_| ())
             })
             .await
             .map_err(Into::into)
@@ -457,6 +515,17 @@ impl OpenAIRealtimeClient {
             return;
         }
         let generation = self.inner.generation.load(Ordering::SeqCst);
+        if self.family == OpenAIRealtimeFamily::OpenRouter {
+            // The generic relay has no `session.close`/`session.closed` pair.
+            // Finish any buffered caption pair locally, then close the socket.
+            let events = self.inner.committer.lock().await.finish();
+            for event in events {
+                self.emit(event, generation);
+            }
+            self.emit(LiveTranslateServerEvent::SessionFinished, generation);
+            self.disconnect().await;
+            return;
+        }
         match tokio::time::timeout(timeout, self.finish_operation(generation)).await {
             Ok(Ok(())) => {}
             Ok(Err(_))
@@ -600,6 +669,7 @@ struct ReceiveContext {
     setup: watch::Sender<SetupState>,
     setup_event_id: String,
     generation: u64,
+    family: OpenAIRealtimeFamily,
 }
 
 struct ReceiveEndedGuard {
@@ -627,11 +697,18 @@ async fn receive_loop(mut context: ReceiveContext) {
         if context.inner.generation.load(Ordering::SeqCst) != context.generation {
             return;
         }
+        let decode = |text: &str| {
+            if context.family == OpenAIRealtimeFamily::OpenRouter {
+                OpenAIRealtimeServerEvent::decode_openrouter(text)
+            } else {
+                OpenAIRealtimeServerEvent::decode(text)
+            }
+        };
         let event = match message {
-            Ok(Message::Text(text)) => OpenAIRealtimeServerEvent::decode(&text),
+            Ok(Message::Text(text)) => decode(&text),
             Ok(Message::Binary(data)) => std::str::from_utf8(&data)
                 .map_err(|_| OpenAIRealtimeProtocolError::InvalidJSON)
-                .and_then(OpenAIRealtimeServerEvent::decode),
+                .and_then(decode),
             Ok(Message::Pong(_)) => {
                 context.inner.pong_notify.notify_waiters();
                 continue;
@@ -752,6 +829,17 @@ async fn handle_server_event(context: &ReceiveContext, event: OpenAIRealtimeServ
             } else {
                 emit_if_current(context, LiveTranslateServerEvent::SessionUpdated);
             }
+        }
+        OpenAIRealtimeServerEvent::SessionReady => {
+            if *context.setup.borrow() == SetupState::Awaiting {
+                let _ = context.setup.send(SetupState::Ready);
+            } else {
+                emit_if_current(context, LiveTranslateServerEvent::SessionUpdated);
+            }
+        }
+        OpenAIRealtimeServerEvent::ResponseDone => {
+            let events = context.inner.committer.lock().await.finish();
+            emit_all_if_current(context, events);
         }
         OpenAIRealtimeServerEvent::SourceTranscriptDelta { text, elapsed_ms } => {
             let events = context

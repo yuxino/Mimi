@@ -66,6 +66,22 @@ pub fn speech_model_override_is_valid(model: &str) -> bool {
             .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'.'))
 }
 
+/// OpenRouter model slugs are namespaced (`provider/model`), unlike the
+/// built-in providers' single-segment override names.
+pub fn speech_model_override_is_valid_for(provider: ProviderKind, model: &str) -> bool {
+    speech_model_override_is_valid(model)
+        || (provider == ProviderKind::OpenRouterRealtime
+            && !model.is_empty()
+            && model.len() <= MAXIMUM_SPEECH_MODEL_OVERRIDE_LENGTH
+            && model
+                .as_bytes()
+                .first()
+                .is_some_and(u8::is_ascii_alphanumeric)
+            && model.bytes().all(|byte| {
+                byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'.' | b'/')
+            }))
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct InvalidSpeechModelOverride;
 
@@ -80,6 +96,23 @@ pub fn normalize_speech_model_override(
         return Ok(None);
     }
     if !speech_model_override_is_valid(trimmed) {
+        return Err(InvalidSpeechModelOverride);
+    }
+    Ok(Some(trimmed.to_owned()))
+}
+
+pub fn normalize_speech_model_override_for(
+    provider: ProviderKind,
+    raw: Option<&str>,
+) -> Result<Option<String>, InvalidSpeechModelOverride> {
+    let Some(value) = raw else {
+        return Ok(None);
+    };
+    let trimmed = value.trim();
+    if trimmed.is_empty() {
+        return Ok(None);
+    }
+    if !speech_model_override_is_valid_for(provider, trimmed) {
         return Err(InvalidSpeechModelOverride);
     }
     Ok(Some(trimmed.to_owned()))
@@ -172,6 +205,8 @@ pub enum ProviderKind {
     CustomOpenAIHttpASR,
     #[serde(rename = "openRouter")]
     OpenRouter,
+    #[serde(rename = "openRouterRealtime")]
+    OpenRouterRealtime,
     #[serde(rename = "appleSpeech")]
     AppleSpeech,
 }
@@ -192,6 +227,7 @@ impl ProviderKind {
             Self::CustomOpenAIASR => "customOpenAIASR",
             Self::CustomOpenAIHttpASR => "customOpenAIHttpASR",
             Self::OpenRouter => "openRouter",
+            Self::OpenRouterRealtime => "openRouterRealtime",
             Self::AppleSpeech => "appleSpeech",
         }
     }
@@ -211,6 +247,7 @@ impl ProviderKind {
             Self::CustomOpenAIASR => "Custom OpenAI ASR",
             Self::CustomOpenAIHttpASR => "Custom OpenAI HTTP ASR",
             Self::OpenRouter => "OpenRouter",
+            Self::OpenRouterRealtime => "OpenRouter Realtime",
             Self::AppleSpeech => "Apple Speech",
         }
     }
@@ -254,17 +291,20 @@ impl ProviderKind {
                 | Self::GoogleGeminiLive
                 | Self::VolcanoEngine
                 | Self::XAIRealtime
+                | Self::OpenRouterRealtime
         )
     }
 
     pub const fn default_translation_model(self) -> Option<&'static str> {
         use crate::core::protocols::realtime::{
             gemini_live::GeminiLiveEndpoint, openai_realtime::OpenAIRealtimeEndpoint,
-            tencent_cloud::TencentCloudEndpoint, xai_realtime::XAIRealtimeEndpoint,
+            openai_realtime::OpenRouterRealtimeEndpoint, tencent_cloud::TencentCloudEndpoint,
+            xai_realtime::XAIRealtimeEndpoint,
         };
         match self {
             Self::GoogleGeminiLive => Some(GeminiLiveEndpoint::MODEL),
             Self::OpenAIRealtime => Some(OpenAIRealtimeEndpoint::MODEL),
+            Self::OpenRouterRealtime => Some(OpenRouterRealtimeEndpoint::OPENROUTER_MODEL),
             Self::AlibabaCloud => AlibabaRealtimeMode::LiveTranslate.model_name(),
             Self::XAIRealtime => Some(XAIRealtimeEndpoint::MODEL),
             Self::TencentCloud => Some(TencentCloudEndpoint::TRANSLATION_MODEL),

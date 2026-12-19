@@ -15,7 +15,7 @@ class ServiceCatalogTest {
     private fun config(provider:ServiceProvider, vararg pairs:Pair<String,String>) = ServiceConfiguration(provider,mapOf("apiKey" to "test-key") + pairs)
 
     @Test fun catalogHasAllDesktopServicesAndPreservesExistingIds() {
-        assertEquals(10,ServiceProvider.entries.size)
+        assertEquals(11,ServiceProvider.entries.size)
         assertEquals("customOpenAIHttpASR", ServiceProvider.OPENROUTER.wireProvider)
         val openRouterSources = ServiceProvider.OPENROUTER.sources
         assertTrue(openRouterSources.contains("en") && openRouterSources.contains("zh") && openRouterSources.contains("auto"))
@@ -94,15 +94,15 @@ class ServiceCatalogTest {
 
     @Test fun providerGroupsAndPresetsUseOneInternationalFirstOrderWithoutDroppingAnyService() {
         assertEquals(listOf("cloud", "moreCloud", "custom"), SERVICE_PROVIDER_GROUPS.map { it.id })
-        assertEquals(listOf(ServiceProvider.OPENAI, ServiceProvider.GEMINI, ServiceProvider.XAI, ServiceProvider.OPENROUTER, ServiceProvider.AZURE),
+        assertEquals(listOf(ServiceProvider.OPENAI, ServiceProvider.GEMINI, ServiceProvider.XAI, ServiceProvider.OPENROUTER, ServiceProvider.OPENROUTER_REALTIME, ServiceProvider.AZURE),
             SERVICE_PROVIDER_GROUPS.first().providers)
         assertEquals(listOf(ServiceProvider.CUSTOM_HTTP), SERVICE_PROVIDER_GROUPS.last().providers)
         assertEquals(ServiceProvider.OPENAI, DEFAULT_SERVICE_PROVIDER)
         assertEquals(ServiceProvider.entries.toSet(), ORDERED_SERVICE_PROVIDERS.toSet())
         assertEquals(ServiceProvider.entries.size, ORDERED_SERVICE_PROVIDERS.size)
         assertEquals(
-            listOf(ServiceProvider.OPENAI, ServiceProvider.GEMINI, ServiceProvider.XAI, ServiceProvider.OPENROUTER, ServiceProvider.AZURE),
-            ORDERED_SERVICE_PROVIDERS.take(5),
+            listOf(ServiceProvider.OPENAI, ServiceProvider.GEMINI, ServiceProvider.XAI, ServiceProvider.OPENROUTER, ServiceProvider.OPENROUTER_REALTIME, ServiceProvider.AZURE),
+            ORDERED_SERVICE_PROVIDERS.take(6),
         )
         assertEquals(
             listOf("openai", "gemini", "openrouter", "deepseek", "ollama", "lmStudio"),

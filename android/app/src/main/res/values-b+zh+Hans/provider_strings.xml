@@ -75,4 +75,7 @@
     <string name="speech_models_choose">选择模型</string>
     <string name="speech_custom_model">自定义模型…</string>
     <string name="speech_search_models">搜索模型</string>
+    <string name="speech_openrouter_realtime_detail">通过 OpenRouter 的 Realtime (Alpha) 语音模型直接进行实时翻译：模型会边听边生成译文，不再需要另配文字翻译模型。需要 OpenRouter API Key，可选择实时语音模型。</string>
+    <string name="speech_openrouter_realtime_name">OpenRouter Realtime</string>
+    <string name="speech_openrouter_realtime_help">在 OpenRouter 密钥页创建 API Key。实时同声会连接 wss://openrouter.ai/api/alpha/realtime；默认模型是 google/gemini-live-duplex-1，需要账号有该实时模型的访问权限和余额。Realtime 目前为 Alpha，模型和接口可能变化。</string>
 </resources>

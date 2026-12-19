@@ -68,5 +68,6 @@ export const PROVIDER_COPY = {
   "speechModelsChoose": "Kies een model",
   "speechCustomModel": "Aangepast model…",
   "speechSearchModels": "Modellen zoeken",
-  "recognitionOpenRouterLanguage": "Taalparameter: `language` (ISO-639-1-code van twee letters, zoals en, zh of ja). De servicestandaard laat deze weg zodat het model automatisch detecteert."
+  "recognitionOpenRouterLanguage": "Taalparameter: `language` (ISO-639-1-code van twee letters, zoals en, zh of ja). De servicestandaard laat deze weg zodat het model automatisch detecteert.",
+  "providerOpenRouterRealtimeDescription": "Realtime vertalen rechtstreeks via de stemmodellen Realtime (Alpha) van OpenRouter: het model luistert en produceert de vertaling zelf, zonder afzonderlijk tekstvertaalmodel. Vereist een OpenRouter API-sleutel en een realtime stemmodel."
 } as const;
