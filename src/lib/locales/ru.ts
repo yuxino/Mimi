@@ -623,6 +623,7 @@ export const SETTINGS = {
   speechModelsChoose: PROVIDER_COPY.speechModelsChoose,
   speechCustomModel: PROVIDER_COPY.speechCustomModel,
   speechSearchModels: PROVIDER_COPY.speechSearchModels,
+  recognitionOpenRouterLanguage: PROVIDER_COPY.recognitionOpenRouterLanguage,
 } satisfies SettingsCopy;
 
 export const MODES = {

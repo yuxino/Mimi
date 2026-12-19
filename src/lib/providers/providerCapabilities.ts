@@ -22,6 +22,13 @@ type LanguageSettings = Pick<SettingsSnapshot, "profiles" | "activeProfileId"> &
 const LITE_LANGUAGE_CODES = new Set<string>(QWEN_MT_LITE_TRANSLATION_LANGUAGE_CODES);
 // Protocol values Mimi can encode. This is not any custom endpoint's model catalog.
 const CUSTOM_CONFIGURABLE_SOURCES: readonly SourceLanguage[] = ["auto", ...SOURCE_LANGUAGE_CODES];
+// OpenRouter's `language` parameter only accepts ISO-639-1 two-letter codes.
+// Hide regional, three-letter, and mixed-language catalog values that the
+// OpenRouter request serializer would silently omit.
+const OPENROUTER_RECOGNITION_SOURCES: readonly SourceLanguage[] = [
+  "auto",
+  ...SOURCE_LANGUAGE_CODES.filter((code) => /^[a-z]{2}$/.test(code)),
+];
 const ALIBABA_RECOGNITION_SOURCES: readonly SourceLanguage[] = ["auto", ...AUDIO3_RECOGNITION_LANGUAGE_CODES];
 const ALIBABA_TRANSLATION_SOURCES: readonly SourceLanguage[] = [
   "auto", ...AUDIO3_RECOGNITION_LANGUAGE_CODES.filter((code) => LITE_LANGUAGE_CODES.has(code)),
@@ -107,7 +114,7 @@ const PROVIDER_CAPABILITIES: Readonly<
   customDashScopeASR: { sourceLanguages: CUSTOM_CONFIGURABLE_SOURCES, targetLanguages: ["original"], translationModes: ["turbo"] },
   customOpenAIASR: { sourceLanguages: CUSTOM_CONFIGURABLE_SOURCES, targetLanguages: ["original"], translationModes: ["turbo"] },
   customOpenAIHttpASR: { sourceLanguages: CUSTOM_CONFIGURABLE_SOURCES, targetLanguages: ["original"], translationModes: ["turbo"] },
-  openRouter: { sourceLanguages: CUSTOM_CONFIGURABLE_SOURCES, targetLanguages: ["original"], translationModes: ["turbo"] },
+  openRouter: { sourceLanguages: OPENROUTER_RECOGNITION_SOURCES, targetLanguages: ["original"], translationModes: ["turbo"] },
   deepLX: { sourceLanguages: intersectTranslationSources(ALIBABA_RECOGNITION_SOURCES, "deepLX"), targetLanguages: textTranslationTargetLanguages("deepLX", false), translationModes: ["turbo"] },
   alibabaCloud: {
     sourceLanguages: ALIBABA_TRANSLATION_SOURCES,

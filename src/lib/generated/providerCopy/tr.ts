@@ -67,5 +67,6 @@ export const PROVIDER_COPY = {
   "speechModelsEmpty": "Hizmet hiçbir döküm modeli döndürmedi. Modeli elle girin.",
   "speechModelsChoose": "Bir model seçin",
   "speechCustomModel": "Özel model…",
-  "speechSearchModels": "Modellerde ara"
+  "speechSearchModels": "Modellerde ara",
+  "recognitionOpenRouterLanguage": "Dil parametresi: `language` (en, zh veya ja gibi iki harfli ISO-639-1 kodu). Hizmet varsayılanı bunu atlar; model dili otomatik algılar."
 } as const;

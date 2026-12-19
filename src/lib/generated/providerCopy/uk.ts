@@ -67,5 +67,6 @@ export const PROVIDER_COPY = {
   "speechModelsEmpty": "Сервіс не повернув жодної моделі транскрипції. Введіть модель вручну.",
   "speechModelsChoose": "Виберіть модель",
   "speechCustomModel": "Власна модель…",
-  "speechSearchModels": "Пошук моделей"
+  "speechSearchModels": "Пошук моделей",
+  "recognitionOpenRouterLanguage": "Параметр мови: `language` (дволітерний код ISO-639-1, наприклад en, zh або ja). Значення за замовчуванням сервісу не передає його, щоб модель визначала мову автоматично."
 } as const;

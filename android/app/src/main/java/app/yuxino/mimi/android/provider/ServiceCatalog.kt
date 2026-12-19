@@ -89,8 +89,11 @@ enum class ServiceProvider(
         NativeRuntimeConfiguration.capabilities(wireProvider, route(translation, alibabaRealtimeMode, xaiSpeechMode, speechTranslationMode),
             runtimeTarget(target, translation, alibabaRealtimeMode, xaiSpeechMode, speechTranslationMode), alibabaRealtimeMode, xaiSpeechMode, speechTranslationMode, qwenMtModel)
 
-    fun sourcesForTranslation(translation: TextTranslationProvider, alibabaRealtimeMode: String = "asrMt", xaiSpeechMode: String = "voice", speechTranslationMode: String = "simultaneous", qwenMtModel: String = "lite", target: String = "zh"): List<String> =
-        capabilities(translation, alibabaRealtimeMode, xaiSpeechMode, speechTranslationMode, qwenMtModel, target).strings("sourceLanguages")
+    fun sourcesForTranslation(translation: TextTranslationProvider, alibabaRealtimeMode: String = "asrMt", xaiSpeechMode: String = "voice", speechTranslationMode: String = "simultaneous", qwenMtModel: String = "lite", target: String = "zh"): List<String> {
+        val sources = capabilities(translation, alibabaRealtimeMode, xaiSpeechMode, speechTranslationMode, qwenMtModel, target).strings("sourceLanguages")
+        // OpenRouter forwards only ISO-639-1 two-letter `language` values.
+        return if (this == OPENROUTER) sources.filter { it == "auto" || (it.length == 2 && it.all { ch -> ch in 'a'..'z' }) } else sources
+    }
 
     fun targetsForTranslation(translation: TextTranslationProvider, alibabaRealtimeMode: String = "asrMt", xaiSpeechMode: String = "voice", speechTranslationMode: String = "simultaneous", qwenMtModel: String = "lite"): List<String> =
         capabilities(translation, alibabaRealtimeMode, xaiSpeechMode, speechTranslationMode, qwenMtModel).strings("targetLanguages")

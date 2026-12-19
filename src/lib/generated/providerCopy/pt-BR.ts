@@ -67,5 +67,6 @@ export const PROVIDER_COPY = {
   "speechModelsEmpty": "O serviço não retornou modelos de transcrição. Informe o modelo manualmente.",
   "speechModelsChoose": "Escolha um modelo",
   "speechCustomModel": "Modelo personalizado…",
-  "speechSearchModels": "Pesquisar modelos"
+  "speechSearchModels": "Pesquisar modelos",
+  "recognitionOpenRouterLanguage": "Parâmetro de idioma: `language` (código ISO-639-1 de duas letras, como en, zh ou ja). O padrão do serviço o omite para que o modelo detecte o idioma automaticamente."
 } as const;

@@ -67,5 +67,6 @@ export const PROVIDER_COPY = {
   "speechModelsEmpty": "서비스가 음성 인식 모델을 반환하지 않았습니다. 모델을 직접 입력하세요.",
   "speechModelsChoose": "모델 선택",
   "speechCustomModel": "사용자 지정 모델…",
-  "speechSearchModels": "모델 검색"
+  "speechSearchModels": "모델 검색",
+  "recognitionOpenRouterLanguage": "언어 매개변수: `language`(en, zh, ja 같은 ISO-639-1 두 글자 코드). 서비스 기본값은 이 매개변수를 생략하여 모델이 자동 감지합니다."
 } as const;

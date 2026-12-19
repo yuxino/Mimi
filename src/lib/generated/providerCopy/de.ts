@@ -67,5 +67,6 @@ export const PROVIDER_COPY = {
   "speechModelsEmpty": "Der Dienst hat keine Transkriptionsmodelle zurückgegeben. Geben Sie das Modell manuell ein.",
   "speechModelsChoose": "Modell auswählen",
   "speechCustomModel": "Benutzerdefiniertes Modell…",
-  "speechSearchModels": "Modelle suchen"
+  "speechSearchModels": "Modelle suchen",
+  "recognitionOpenRouterLanguage": "Sprachparameter: `language` (zweistelliger ISO-639-1-Code wie en, zh oder ja). Die Dienstvorgabe lässt ihn weg, damit das Modell automatisch erkennt."
 } as const;

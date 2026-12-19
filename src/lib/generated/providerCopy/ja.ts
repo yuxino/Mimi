@@ -67,5 +67,6 @@ export const PROVIDER_COPY = {
   "speechModelsEmpty": "音声文字起こし用のモデルが返されませんでした。モデルを手動で入力してください。",
   "speechModelsChoose": "モデルを選択",
   "speechCustomModel": "カスタムモデル…",
-  "speechSearchModels": "モデルを検索"
+  "speechSearchModels": "モデルを検索",
+  "recognitionOpenRouterLanguage": "言語パラメーター：`language`（en、zh、ja などの ISO-639-1 2 文字コード）。サービス既定では省略され、モデルが自動検出します。"
 } as const;

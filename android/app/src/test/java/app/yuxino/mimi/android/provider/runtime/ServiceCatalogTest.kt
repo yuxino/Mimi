@@ -17,6 +17,10 @@ class ServiceCatalogTest {
     @Test fun catalogHasAllDesktopServicesAndPreservesExistingIds() {
         assertEquals(10,ServiceProvider.entries.size)
         assertEquals("customOpenAIHttpASR", ServiceProvider.OPENROUTER.wireProvider)
+        val openRouterSources = ServiceProvider.OPENROUTER.sources
+        assertTrue(openRouterSources.contains("en") && openRouterSources.contains("zh") && openRouterSources.contains("auto"))
+        assertTrue(openRouterSources.all { it == "auto" || (it.length == 2 && it.all { ch -> ch in 'a'..'z' }) })
+        assertFalse(openRouterSources.contains("yue") || openRouterSources.contains("zh_tw") || openRouterSources.contains("en-US"))
         assertEquals(ServiceProvider.CUSTOM_HTTP, ServiceProvider.fromId("customOpenAIHttpASR"))
         assertEquals(ServiceProvider.DASHSCOPE,ServiceProvider.fromId("dashscope"))
         assertEquals(ServiceProvider.OPENAI,ServiceProvider.fromId("openai"))

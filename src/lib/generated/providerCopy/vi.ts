@@ -67,5 +67,6 @@ export const PROVIDER_COPY = {
   "speechModelsEmpty": "Dịch vụ không trả về mô hình phiên âm nào. Hãy nhập mô hình thủ công.",
   "speechModelsChoose": "Chọn mô hình",
   "speechCustomModel": "Mô hình tùy chỉnh…",
-  "speechSearchModels": "Tìm kiếm mô hình"
+  "speechSearchModels": "Tìm kiếm mô hình",
+  "recognitionOpenRouterLanguage": "Tham số ngôn ngữ: `language` (mã ISO-639-1 hai chữ cái như en, zh hoặc ja). Mặc định dịch vụ sẽ bỏ qua tham số này để mô hình tự phát hiện."
 } as const;

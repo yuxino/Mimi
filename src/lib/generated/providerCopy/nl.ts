@@ -67,5 +67,6 @@ export const PROVIDER_COPY = {
   "speechModelsEmpty": "De dienst heeft geen transcriptiemodellen teruggegeven. Voer het model handmatig in.",
   "speechModelsChoose": "Kies een model",
   "speechCustomModel": "Aangepast model…",
-  "speechSearchModels": "Modellen zoeken"
+  "speechSearchModels": "Modellen zoeken",
+  "recognitionOpenRouterLanguage": "Taalparameter: `language` (ISO-639-1-code van twee letters, zoals en, zh of ja). De servicestandaard laat deze weg zodat het model automatisch detecteert."
 } as const;

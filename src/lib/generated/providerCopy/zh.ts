@@ -67,5 +67,6 @@ export const PROVIDER_COPY = {
   "speechModelsEmpty": "服务没有返回可用的语音转文字模型，请手动填写模型。",
   "speechModelsChoose": "选择模型",
   "speechCustomModel": "自定义模型…",
-  "speechSearchModels": "搜索模型"
+  "speechSearchModels": "搜索模型",
+  "recognitionOpenRouterLanguage": "语言参数：`language`（ISO-639-1 两位代码，例如 en、zh、ja）。服务默认省略该参数，由模型自动检测。"
 } as const;

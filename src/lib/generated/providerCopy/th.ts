@@ -67,5 +67,6 @@ export const PROVIDER_COPY = {
   "speechModelsEmpty": "บริการไม่ได้ส่งรายการโมเดลถอดเสียงกลับมา กรุณากรอกโมเดลด้วยตนเอง",
   "speechModelsChoose": "เลือกโมเดล",
   "speechCustomModel": "โมเดลที่กำหนดเอง…",
-  "speechSearchModels": "ค้นหาโมเดล"
+  "speechSearchModels": "ค้นหาโมเดล",
+  "recognitionOpenRouterLanguage": "พารามิเตอร์ภาษา: `language` (รหัส ISO-639-1 สองตัวอักษร เช่น en, zh หรือ ja) ค่าเริ่มต้นของบริการจะละเว้นพารามิเตอร์นี้เพื่อให้โมเดลตรวจจับอัตโนมัติ"
 } as const;

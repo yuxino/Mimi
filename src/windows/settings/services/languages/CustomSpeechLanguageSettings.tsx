@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Icon } from "../../../../components/Icon";
 import { I18N } from "../../../../lib/i18n";
+import { capabilitiesForProvider } from "../../../../lib/providers/providerCapabilities";
 import { SOURCE_LANGUAGE_CODES, SOURCE_LANGUAGE_DISPLAY_NAMES, type ServiceProfile, type SourceLanguage } from "../../../../lib/types";
 import { SettingsHelp } from "../../feedback/SettingsHelp";
 import { InlineFeedback, SettingsRow, SettingsSelect } from "../../controls/SettingsPrimitives";
@@ -28,7 +29,8 @@ export function CustomSpeechLanguageSettings({ profile, disabled, onSave }: {
   const dirty = JSON.stringify(value) !== JSON.stringify(saved);
   const locked = disabled || saving;
   const search = query.trim().toLocaleLowerCase();
-  const options = SOURCE_LANGUAGE_CODES.filter(code => !search || code.toLocaleLowerCase().includes(search) || SOURCE_LANGUAGE_DISPLAY_NAMES[code].toLocaleLowerCase().includes(search));
+  const allowed = new Set<SourceLanguage>(capabilitiesForProvider(profile.provider).sourceLanguages);
+  const options = SOURCE_LANGUAGE_CODES.filter(code => allowed.has(code) && (!search || code.toLocaleLowerCase().includes(search) || SOURCE_LANGUAGE_DISPLAY_NAMES[code].toLocaleLowerCase().includes(search)));
   const change = (next: Declaration) => { if (!locked) { setDraft({ value: canonical(next) }); setError(false); } };
   const save = async () => {
     if (locked || pending.current || !dirty) return;

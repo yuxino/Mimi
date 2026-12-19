@@ -67,5 +67,6 @@ export const PROVIDER_COPY = {
   "speechModelsEmpty": "Layanan tidak mengembalikan model transkripsi. Masukkan model secara manual.",
   "speechModelsChoose": "Pilih model",
   "speechCustomModel": "Model kustom…",
-  "speechSearchModels": "Cari model"
+  "speechSearchModels": "Cari model",
+  "recognitionOpenRouterLanguage": "Parameter bahasa: `language` (kode ISO-639-1 dua huruf seperti en, zh, atau ja). Default layanan menghapusnya agar model dapat mendeteksi otomatis."
 } as const;

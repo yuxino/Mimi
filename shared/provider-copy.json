@@ -2225,6 +2225,33 @@
         "nl": "Modellen zoeken",
         "uk": "Пошук моделей"
       }
+    },
+    "recognitionOpenRouterLanguage": {
+      "scope": [
+        "desktop"
+      ],
+      "desktopSetting": "recognitionOpenRouterLanguage",
+      "translations": {
+        "zh": "语言参数：`language`（ISO-639-1 两位代码，例如 en、zh、ja）。服务默认省略该参数，由模型自动检测。",
+        "zh-TW": "語言參數：`language`（ISO-639-1 兩位代碼，例如 en、zh、ja）。服務預設省略此參數，由模型自動偵測。",
+        "en": "Language parameter: `language` (ISO-639-1 two-letter code such as en, zh, or ja). Service default omits it so the model can auto-detect.",
+        "ja": "言語パラメーター：`language`（en、zh、ja などの ISO-639-1 2 文字コード）。サービス既定では省略され、モデルが自動検出します。",
+        "de": "Sprachparameter: `language` (zweistelliger ISO-639-1-Code wie en, zh oder ja). Die Dienstvorgabe lässt ihn weg, damit das Modell automatisch erkennt.",
+        "ko": "언어 매개변수: `language`(en, zh, ja 같은 ISO-639-1 두 글자 코드). 서비스 기본값은 이 매개변수를 생략하여 모델이 자동 감지합니다.",
+        "fr": "Paramètre de langue : `language` (code ISO-639-1 à deux lettres, par exemple en, zh ou ja). La valeur par défaut du service l’omet pour que le modèle détecte automatiquement.",
+        "th": "พารามิเตอร์ภาษา: `language` (รหัส ISO-639-1 สองตัวอักษร เช่น en, zh หรือ ja) ค่าเริ่มต้นของบริการจะละเว้นพารามิเตอร์นี้เพื่อให้โมเดลตรวจจับอัตโนมัติ",
+        "ru": "Параметр языка: `language` (двухбуквенный код ISO-639-1, например en, zh или ja). Значение по умолчанию не передаёт его, и модель определяет язык автоматически.",
+        "es": "Parámetro de idioma: `language` (código ISO-639-1 de dos letras, como en, zh o ja). El valor predeterminado del servicio lo omite para que el modelo detecte el idioma automáticamente.",
+        "pt-BR": "Parâmetro de idioma: `language` (código ISO-639-1 de duas letras, como en, zh ou ja). O padrão do serviço o omite para que o modelo detecte o idioma automaticamente.",
+        "it": "Parametro lingua: `language` (codice ISO-639-1 di due lettere, come en, zh o ja). Il valore predefinito del servizio lo omette affinché il modello rilevi la lingua automaticamente.",
+        "vi": "Tham số ngôn ngữ: `language` (mã ISO-639-1 hai chữ cái như en, zh hoặc ja). Mặc định dịch vụ sẽ bỏ qua tham số này để mô hình tự phát hiện.",
+        "id": "Parameter bahasa: `language` (kode ISO-639-1 dua huruf seperti en, zh, atau ja). Default layanan menghapusnya agar model dapat mendeteksi otomatis.",
+        "tr": "Dil parametresi: `language` (en, zh veya ja gibi iki harfli ISO-639-1 kodu). Hizmet varsayılanı bunu atlar; model dili otomatik algılar.",
+        "pl": "Parametr języka: `language` (dwuliterowy kod ISO-639-1, np. en, zh lub ja). Domyślne ustawienie usługi pomija go, aby model wykrywał język automatycznie.",
+        "nl": "Taalparameter: `language` (ISO-639-1-code van twee letters, zoals en, zh of ja). De servicestandaard laat deze weg zodat het model automatisch detecteert.",
+        "uk": "Параметр мови: `language` (дволітерний код ISO-639-1, наприклад en, zh або ja). Значення за замовчуванням сервісу не передає його, щоб модель визначала мову автоматично."
+      },
+      "androidResource": null
     }
   },
   "compatiblePresets": [

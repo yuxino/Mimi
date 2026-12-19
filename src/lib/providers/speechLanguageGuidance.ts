@@ -19,7 +19,8 @@ export function speechLanguageGuidance(settings: LanguageSettings) {
       : sources.length === 1 && sources[0] === "auto"
         ? I18N.settings.recognitionAutomaticHelp : I18N.settings.recognitionExplicitHelp;
   const parameter = provider === "customDashScopeASR" ? I18N.settings.recognitionDashScopeParameter
-    : provider === "customOpenAIASR" || provider === "customOpenAIHttpASR" || provider === "openRouter" ? I18N.settings.recognitionOpenAIParameter : "";
+    : provider === "openRouter" ? I18N.settings.recognitionOpenRouterLanguage
+      : provider === "customOpenAIASR" || provider === "customOpenAIHttpASR" ? I18N.settings.recognitionOpenAIParameter : "";
   return {
     help: [meaning, parameter, appleTranslation ? I18N.settings.appleTranslationChooseSource : ""].filter(Boolean).join("\n"),
     notice: custom && !httpAsr ? profile?.customSpeechSourceLanguages == null ? I18N.settings.recognitionCustomNotice : I18N.settings.recognitionDeclaredNotice : null,

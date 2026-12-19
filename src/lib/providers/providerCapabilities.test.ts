@@ -604,3 +604,15 @@ it("rejects stale native catalogs from a previous speech translation mode", () =
   expect(sourceLanguagesForSettings(snapshot)).toEqual(languageCatalogs.openAIASR.sourceLanguages);
   expect(targetLanguagesForSettings(snapshot)).toEqual(["original"]);
 });
+
+it("offers OpenRouter only the ISO-639-1 language codes its API accepts", () => {
+  const capabilities = capabilitiesForProfile({ id: "openrouter", name: "OpenRouter", provider: "openRouter", credentialState: "missing" });
+  expect(capabilities.sourceLanguages[0]).toBe("auto");
+  expect(capabilities.sourceLanguages).toContain("en");
+  expect(capabilities.sourceLanguages).toContain("zh");
+  expect(capabilities.sourceLanguages).toContain("ja");
+  expect(capabilities.sourceLanguages.every(code => code === "auto" || /^[a-z]{2}$/.test(code))).toBe(true);
+  for (const omitted of ["en-US", "pt-BR", "zh_tw", "zh_en", "yue", "wuu", "ast"]) {
+    expect(capabilities.sourceLanguages).not.toContain(omitted);
+  }
+});

@@ -67,5 +67,6 @@ export const PROVIDER_COPY = {
   "speechModelsEmpty": "服務沒有回傳可用的語音轉文字模型，請手動填寫模型。",
   "speechModelsChoose": "選擇模型",
   "speechCustomModel": "自訂模型…",
-  "speechSearchModels": "搜尋模型"
+  "speechSearchModels": "搜尋模型",
+  "recognitionOpenRouterLanguage": "語言參數：`language`（ISO-639-1 兩位代碼，例如 en、zh、ja）。服務預設省略此參數，由模型自動偵測。"
 } as const;
