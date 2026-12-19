@@ -39,6 +39,8 @@
 
 対応する Apple シリコン Mac（macOS 26 以降）では、言語リソースをダウンロードすると [Apple のローカルサービスを API キーなしで使えます](../provider-setup.md#apple-speech)。
 
+**OpenRouter** · 音声認識 (`openai/whisper-1`) — 短い区間ごとに原文の字幕を生成します。翻訳するには別途テキスト翻訳サービスを選びます。 同時通訳 (Alpha) — リアルタイム音声モデルが直接翻訳します。別途テキスト翻訳サービスは不要です。
+
 1. **ダウンロードしてインストールする**：[ダウンロードページ](https://github.com/yuxino/mimi/releases/latest)で、macOS 13 以降（Apple シリコン / Intel）は DMG、Windows x64 は EXE、Linux x86_64 は AppImage / DEB を選びます。Android 10 以降のスマートフォンは[専用の手順（英語）](../../android/README.md#start)をご覧ください。
 2. **サービスを設定する**：「設定 → モデルとサービス」で OpenAI、Gemini、xAI などの対応サービスを追加し、自分の API キーなどを入力して保存します。取得方法と入力内容は[設定ガイド（英語）](../provider-setup.md#choose)にあります。
 3. **音源と言語を選ぶ**：音声と言語の設定で、認識言語と翻訳先を選びます。初期設定はパソコンの音声です。自分の声を翻訳する場合はマイク、両方使う場合は二つの音源を選びます。
@@ -71,6 +73,8 @@ PR や AI を活用した貢献を歓迎します。参加する前に[貢献ガ
 
 [@ryannyui](https://github.com/ryannyui) さんによる [Linux AppImage のグラフィックス互換性修正とツールチェーン更新](https://github.com/yuxino/Mimi/pull/312)に感謝します。
 
+[@djdjfjfkeocj](https://github.com/djdjfjfkeocj) さんの OpenRouter 音声認識のご要望と API ドキュメントの共有に感謝します。
+
 <p>
   <a href="https://github.com/yuxino"><img src="../assets/contributors/yuxino.svg" width="40" height="40" alt="@yuxino"></a>
   <a href="https://github.com/LLLin000"><img src="../assets/contributors/LLLin000.svg" width="40" height="40" alt="@LLLin000"></a>
@@ -81,6 +85,7 @@ PR や AI を活用した貢献を歓迎します。参加する前に[貢献ガ
   <a href="https://github.com/wangmian0"><img src="../assets/contributors/wangmian0.svg" width="40" height="40" alt="@wangmian0"></a>
   <a href="https://github.com/hubumulity"><img src="../assets/contributors/hubumulity.svg" width="40" height="40" alt="@hubumulity"></a>
   <a href="https://github.com/ryannyui"><img src="../assets/contributors/ryannyui.svg" width="40" height="40" alt="@ryannyui"></a>
+  <a href="https://github.com/djdjfjfkeocj"><img src="../assets/contributors/djdjfjfkeocj.svg" width="40" height="40" alt="@djdjfjfkeocj"></a>
 </p>
 
 [すべての貢献者を見る](https://github.com/yuxino/mimi/graphs/contributors)

@@ -125,7 +125,7 @@ impl SettingsStore {
             }
             other => other.clone(),
         };
-        let prefer_saved_optional_key = provider == ProviderKind::CustomOpenAIHttpASR
+        let prefer_saved_optional_key = provider.is_openai_http_asr()
             && matches!(
                 &draft,
                 ProviderCredentials::CustomSpeech { api_key, .. } if api_key.trim().is_empty()
@@ -669,6 +669,53 @@ impl SettingsStore {
             configuration = configuration.with_text_credentials(text_credentials);
         }
         configuration.validated().map_err(|error| error.to_string())
+    }
+
+    /// Resolve the endpoint and credential used by an explicit speech model-list
+    /// request. A blank draft key reuses the saved key only for the same fixed
+    /// official destination; changing a custom endpoint never reuses it.
+    pub fn speech_model_catalog_request(
+        &self,
+        profile: &ServiceProfile,
+        endpoint: &str,
+        api_key: &str,
+    ) -> Result<(String, String), String> {
+        if !profile.provider.is_openai_http_asr() {
+            return Err("provider_mismatch".to_string());
+        }
+        let normalized = if profile.provider == ProviderKind::OpenRouter {
+            mimi_runtime::core::protocols::recognition::openai_http_asr::openrouter_endpoint()
+                .to_string()
+        } else {
+            mimi_runtime::core::protocols::recognition::openai_http_asr::endpoint(endpoint)
+                .map_err(|_| "custom_speech_endpoint_invalid".to_string())?
+                .to_string()
+        };
+        let draft_key = api_key.trim();
+        let key = if !draft_key.is_empty() {
+            draft_key.to_owned()
+        } else {
+            match self.credentials_for_profile(profile).ok().flatten() {
+                Some(ProviderCredentials::CustomSpeech {
+                    endpoint: saved_endpoint,
+                    api_key: saved_key,
+                    ..
+                }) => {
+                    let same = profile.provider == ProviderKind::OpenRouter
+                        || mimi_runtime::core::protocols::recognition::openai_http_asr::endpoint(
+                            &saved_endpoint,
+                        )
+                        .is_ok_and(|saved| saved.as_str() == normalized);
+                    if same {
+                        saved_key
+                    } else {
+                        String::new()
+                    }
+                }
+                _ => String::new(),
+            }
+        };
+        Ok((normalized, key))
     }
 
     /// Applies listening-time constraints without changing profile metadata.

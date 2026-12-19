@@ -20,6 +20,7 @@ export function profileTitle(profile: ServiceProfile): string {
 
 export function profileDescription(profile: ServiceProfile): string {
   if(profile.provider === "appleSpeech") return I18N.settings.appleSpeechDescription;
+  if(profile.provider === "openRouter") return I18N.settings.providerOpenRouterDescription;
   if(isCustomSpeechProvider(profile.provider)) {
     return [I18N.settings.customSpeechDescription, I18N.settings.customSpeechLanguages].join("\n");
   }
@@ -64,6 +65,10 @@ export function providerDescription(provider: ServiceProvider): string {
       return [I18N.settings.customSpeechRequirementsOpenAI, I18N.settings.customSpeechLanguages].join("\n");
     case "customOpenAIHttpASR":
       return [I18N.settings.customSpeechRequirementsOpenAIHttp, I18N.settings.customSpeechLanguages].join("\n");
+    case "openRouter":
+      return I18N.settings.providerOpenRouterDescription;
+    case "openRouterRealtime":
+      return I18N.settings.providerOpenRouterRealtimeDescription;
     case "alibabaCloud":
       return I18N.settings.providerAlibabaDescription;
     case "openAIRealtime":

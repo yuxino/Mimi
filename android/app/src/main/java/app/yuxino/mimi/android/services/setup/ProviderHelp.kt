@@ -40,6 +40,15 @@ internal fun providerHelp(provider: ServiceProvider): ProviderHelp = when (provi
     ServiceProvider.XAI -> ProviderHelp(R.string.guide_help_xai,
         "https://docs.x.ai/developers/quickstart",
         "https://docs.x.ai/developers/pricing")
+    ServiceProvider.OPENROUTER -> ProviderHelp(R.string.speech_openrouter_help,
+        "https://openrouter.ai/docs/guides/overview/multimodal/stt",
+        "https://openrouter.ai/models?output_modalities=transcription")
+    ServiceProvider.OPENROUTER_REALTIME -> ProviderHelp(R.string.speech_openrouter_realtime_help,
+        "https://openrouter.ai/docs/guides/overview/multimodal/realtime",
+        "https://openrouter.ai/docs/guides/overview/multimodal/realtime#supported-realtime-models")
+    ServiceProvider.CUSTOM_HTTP -> ProviderHelp(R.string.speech_custom_http_help,
+        "https://platform.openai.com/docs/guides/speech-to-text",
+        "https://platform.openai.com/docs/pricing")
 }
 
 internal fun providerTitle(context: android.content.Context, provider: ServiceProvider): String {
@@ -47,6 +56,7 @@ internal fun providerTitle(context: android.content.Context, provider: ServicePr
     if (provider == configuration.provider && configuration.usesIndependentTextTranslation) {
         when (val translation = runCatching { SettingsStore.textTranslationProvider(context) }.getOrDefault(TextTranslationProvider.BUILTIN)) {
             TextTranslationProvider.BUILTIN -> if (provider == ServiceProvider.XAI) return context.getString(R.string.translation_xai_original)
+                else if (provider.isHttpAsr) return context.getString(R.string.translation_service_original, speechProviderName(context, provider))
             TextTranslationProvider.NONE -> return context.getString(R.string.translation_service_original, speechProviderName(context, provider))
             else -> return context.getString(R.string.translation_service_name, speechProviderName(context, provider), context.getString(
                 if (translation == TextTranslationProvider.OPENAI_COMPATIBLE) R.string.translation_service_custom else translationProviderLabel(translation)))
@@ -65,6 +75,9 @@ internal fun speechProviderName(context: android.content.Context, provider: Serv
     ServiceProvider.TENCENT -> R.string.guide_name_tencent
     ServiceProvider.BAIDU -> R.string.guide_name_baidu
     ServiceProvider.XAI -> R.string.guide_name_xai
+    ServiceProvider.OPENROUTER -> R.string.speech_openrouter_name
+    ServiceProvider.OPENROUTER_REALTIME -> R.string.speech_openrouter_realtime_name
+    ServiceProvider.CUSTOM_HTTP -> R.string.speech_custom_http_name
 })
 
 internal fun providerDescription(context: android.content.Context, provider: ServiceProvider): String = context.getString(when (provider) {
@@ -76,4 +89,7 @@ internal fun providerDescription(context: android.content.Context, provider: Ser
     ServiceProvider.TENCENT -> R.string.guide_detail_tencent
     ServiceProvider.BAIDU -> R.string.guide_detail_baidu
     ServiceProvider.XAI -> R.string.guide_detail_xai
+    ServiceProvider.OPENROUTER -> R.string.speech_openrouter_detail
+    ServiceProvider.OPENROUTER_REALTIME -> R.string.speech_openrouter_realtime_detail
+    ServiceProvider.CUSTOM_HTTP -> R.string.speech_custom_http_detail
 })

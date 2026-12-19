@@ -74,6 +74,76 @@ impl OpenAIRealtimeEndpoint {
     }
 }
 
+/// OpenRouter's generic OpenAI Realtime-compatible relay (alpha).
+/// It is a different protocol family from OpenAI's dedicated translation
+/// endpoint: it uses ordinary OpenAI Realtime client events, instructions, and
+/// `response.*` output transcripts, not the `session.*` translation events.
+pub struct OpenRouterRealtimeEndpoint;
+
+impl OpenRouterRealtimeEndpoint {
+    pub const OPENROUTER_MODEL: &'static str = "google/gemini-live-duplex-1";
+    pub const SAMPLE_RATE_HZ: u32 = 24_000;
+
+    pub fn url_for_model(model: &str) -> Result<url::Url, OpenAIRealtimeProtocolError> {
+        let model = model.trim();
+        if !crate::core::services::provider::speech_model_override_is_valid_for(
+            crate::core::services::provider::ProviderKind::OpenRouterRealtime,
+            model,
+        ) {
+            return Err(OpenAIRealtimeProtocolError::InvalidEndpoint);
+        }
+        let mut endpoint = url::Url::parse("wss://openrouter.ai/api/alpha/realtime")
+            .map_err(|_| OpenAIRealtimeProtocolError::InvalidEndpoint)?;
+        endpoint.query_pairs_mut().append_pair("model", model);
+        Ok(endpoint)
+    }
+}
+
+pub struct OpenRouterRealtimeRequestEncoder;
+
+impl OpenRouterRealtimeRequestEncoder {
+    pub fn session_update(
+        target_language: TargetLanguage,
+        event_id: Option<&str>,
+    ) -> Result<Value, OpenAIRealtimeProtocolError> {
+        if !target_language.translates_audio() {
+            return Err(OpenAIRealtimeProtocolError::InvalidTargetLanguage);
+        }
+        let target = target_language.qwen_mt_name();
+        let instructions = format!(
+            "You are a simultaneous interpreter. Translate the user's speech into {target}. Speak only the translation, do not answer questions or add commentary."
+        );
+        let mut value = json!({
+            "type": "session.update",
+            "session": {
+                "type": "realtime",
+                "instructions": instructions,
+                "audio": {
+                    "input": { "format": { "type": "audio/pcm", "rate": OpenRouterRealtimeEndpoint::SAMPLE_RATE_HZ } }
+                },
+                "output_modalities": ["audio"]
+            }
+        });
+        if let Some(event_id) = event_id {
+            value["event_id"] = json!(event_id);
+        }
+        Ok(value)
+    }
+
+    pub fn audio_append(pcm_data: &[u8]) -> Result<Value, OpenAIRealtimeProtocolError> {
+        if pcm_data.len() != OpenAIRealtimeEndpoint::AUDIO_FRAME_BYTE_COUNT {
+            return Err(OpenAIRealtimeProtocolError::InvalidAudioFrame {
+                expected_bytes: OpenAIRealtimeEndpoint::AUDIO_FRAME_BYTE_COUNT,
+                actual_bytes: pcm_data.len(),
+            });
+        }
+        Ok(json!({
+            "type": "input_audio_buffer.append",
+            "audio": base64::engine::general_purpose::STANDARD.encode(pcm_data)
+        }))
+    }
+}
+
 pub struct OpenAIRealtimeRequestEncoder;
 
 impl OpenAIRealtimeRequestEncoder {
@@ -239,6 +309,11 @@ pub enum OpenAIRealtimeServerEvent {
         elapsed_ms: Option<u64>,
     },
     OutputAudioDelta,
+    /// Generic OpenAI Realtime `session.updated` acknowledgement without the
+    /// translation endpoint's private session fields.
+    SessionReady,
+    /// A generic OpenAI Realtime response turn finished.
+    ResponseDone,
     SessionClosed,
     ProviderError {
         failure: OpenAIRealtimeFailure,
@@ -294,6 +369,61 @@ impl OpenAIRealtimeServerEvent {
                 elapsed_ms: elapsed_ms(value),
             }),
             "session.output_audio.delta" => Ok(Self::OutputAudioDelta),
+            "session.closed" => Ok(Self::SessionClosed),
+            "error" => {
+                let error = &value["error"];
+                let related_event_id = error["event_id"]
+                    .as_str()
+                    .filter(|id| !id.is_empty() && id.len() <= 128)
+                    .map(str::to_owned);
+                Ok(Self::ProviderError {
+                    failure: OpenAIRealtimeFailure::from_error(error),
+                    related_event_id,
+                })
+            }
+            other => Ok(Self::Ignored {
+                kind: sanitize_label(other, 64, "provider_event"),
+            }),
+        }
+    }
+}
+
+impl OpenAIRealtimeServerEvent {
+    /// Decode the generic OpenRouter Realtime relay events that this adapter
+    /// consumes. Unknown or unneeded events remain bounded ignored labels.
+    pub fn decode_openrouter(text: &str) -> Result<Self, OpenAIRealtimeProtocolError> {
+        let value: Value =
+            serde_json::from_str(text).map_err(|_| OpenAIRealtimeProtocolError::InvalidJSON)?;
+        let kind = value
+            .get("type")
+            .and_then(Value::as_str)
+            .filter(|kind| !kind.is_empty())
+            .ok_or(OpenAIRealtimeProtocolError::MissingEventType)?;
+        match kind {
+            "session.created" => Ok(Self::SessionCreated),
+            "session.updated" => Ok(Self::SessionReady),
+            "conversation.item.input_audio_transcription.completed" => {
+                let transcript = value
+                    .get("transcript")
+                    .and_then(Value::as_str)
+                    .ok_or(OpenAIRealtimeProtocolError::MissingEventField("transcript"))?;
+                Ok(Self::SourceTranscriptDelta {
+                    text: transcript.to_string(),
+                    elapsed_ms: None,
+                })
+            }
+            "response.output_audio_transcript.delta" | "response.audio_transcript.delta" => {
+                Ok(Self::TranslationTranscriptDelta {
+                    text: required_string(&value, "delta")?,
+                    elapsed_ms: None,
+                })
+            }
+            "response.output_text.delta" => Ok(Self::TranslationTranscriptDelta {
+                text: required_string(&value, "delta")?,
+                elapsed_ms: None,
+            }),
+            "response.output_audio.delta" | "response.audio.delta" => Ok(Self::OutputAudioDelta),
+            "response.done" => Ok(Self::ResponseDone),
             "session.closed" => Ok(Self::SessionClosed),
             "error" => {
                 let error = &value["error"];

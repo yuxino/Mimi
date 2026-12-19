@@ -64,6 +64,7 @@ commands.allow = [
   "profile_delete",
   "profile_save_credentials",
   "profile_test_connection",
+  "profile_list_speech_models",
   "profile_delete_api_key",
   "profile_reveal_credential",
   "profile_credential_editor_state",

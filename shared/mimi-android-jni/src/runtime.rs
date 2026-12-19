@@ -702,6 +702,26 @@ pub fn exchange(request: &str) -> Result<String, &'static str> {
         }
         "merge_snapshots" => crate::snapshot_merge::merge(&value)?,
         "resolve_credentials_draft" => configuration::resolve_credentials_draft(&value)?,
+        "speech_model_catalog" => {
+            let endpoint = value["endpoint"]
+                .as_str()
+                .ok_or("native_runtime_invalid_request")?;
+            let api_key = value["apiKey"]
+                .as_str()
+                .ok_or("native_runtime_invalid_request")?;
+            let models = executor().block_on(
+                mimi_runtime::clients::recognition::model_catalog::fetch_speech_models(
+                    endpoint, api_key,
+                ),
+            );
+            match models {
+                Ok(models) => json!({"models": models}),
+                Err(mimi_runtime::clients::recognition::model_catalog::SpeechModelCatalogError::Empty) => {
+                    json!({"models": []})
+                }
+                Err(_) => return Err("speech_model_catalog_failed"),
+            }
+        }
         "policy" => {
             json!({"snapshotPublishIntervalMs":mimi_runtime::core::lifecycle::health::SNAPSHOT_PUBLISH_INTERVAL.as_millis() as u64,
                 "sessionFinishTimeoutMs":mimi_runtime::core::lifecycle::health::SESSION_FINISH_TIMEOUT.as_millis() as u64})

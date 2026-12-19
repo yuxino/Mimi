@@ -525,7 +525,7 @@ export const SETTINGS = {
   saveTranslationConfiguration: "Save translation settings",
   customSpeechRequirementsDashScope: "Requires the DashScope run-task bidirectional WebSocket protocol: Bearer API key, 16 kHz mono PCM16 audio, task-started acknowledgement, and result-generated sentence.text / sentence_end results. Enter the full wss:// URL and recognition model. ws:// is allowed only on loopback. File transcription, Chat Completions and arbitrary WebSocket services cannot connect directly.",
   customSpeechRequirementsOpenAI: "Requires OpenAI Realtime standalone transcription: Bearer API key, 24 kHz mono PCM16, session.update (type: transcription), input_audio_buffer.append / commit, and transcription delta / completed events. Enter the full wss:// URL without query parameters and a recognition model. ws:// is allowed only on loopback. File transcription and Chat Completions compatibility alone are insufficient.",
-  customSpeechRequirementsOpenAIHttp: "Requires an OpenAI-compatible HTTP transcription endpoint (POST /v1/audio/transcriptions) accepting multipart WAV audio and a model field, returning JSON with a text field. Works with Groq, SiliconFlow, compatible API gateways, and local Faster-Whisper servers. HTTPS is required remotely; HTTP is allowed on localhost, and an API key is optional.",
+  customSpeechRequirementsOpenAIHttp: "Requires an OpenAI-compatible HTTP transcription endpoint (POST /v1/audio/transcriptions) accepting multipart WAV audio and a model field, returning JSON with a text field. Works with Groq, SiliconFlow, compatible API gateways, and local Faster-Whisper servers. HTTPS is required remotely; HTTP is allowed on localhost, and an API key is optional. OpenRouter (openrouter.ai) sends base64 WAV as JSON input_audio instead of multipart; enter a full provider/model slug such as openai/whisper-1, not a realtime or live model.",
   customSpeechLanguages: "Automatic detection and available languages depend on your service and model. Mimi offers configurable language parameters, not a model support catalog; confirm your model supports the choice. Recognition and translation use separate credentials.",
   customSpeechTranslationHelp: "Configure text translation here. Recognition results go to the selected translation service using its own credentials. Choose No translation to show the original only.",
   customSpeechEndpointInvalid: "Enter a full WSS URL, or a loopback WS URL, without username/password, query parameters or fragments.",
@@ -614,6 +614,18 @@ export const SETTINGS = {
   profileSwitchRecordingRequiresStop: "The new model uses a different audio sample rate. Stop the recording session before switching configurations.",
   profileLimitReached: "You can create up to 20 service configurations.",
   applicationTitle: "General",
+  providerOpenRouterName: PROVIDER_COPY.speechOpenRouterName,
+  providerOpenRouterDescription: PROVIDER_COPY.speechOpenRouterDescription,
+  speechOpenRouterHelp: PROVIDER_COPY.speechOpenRouterHelp,
+  speechFetchModels: PROVIDER_COPY.speechFetchModels,
+  speechFetchingModels: PROVIDER_COPY.speechFetchingModels,
+  speechModelsUnavailable: PROVIDER_COPY.speechModelsUnavailable,
+  speechModelsEmpty: PROVIDER_COPY.speechModelsEmpty,
+  speechModelsChoose: PROVIDER_COPY.speechModelsChoose,
+  speechCustomModel: PROVIDER_COPY.speechCustomModel,
+  speechSearchModels: PROVIDER_COPY.speechSearchModels,
+  recognitionOpenRouterLanguage: PROVIDER_COPY.recognitionOpenRouterLanguage,
+  providerOpenRouterRealtimeDescription: PROVIDER_COPY.providerOpenRouterRealtimeDescription,
 } satisfies SettingsCopy;
 
 export const MODES = {

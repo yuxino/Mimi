@@ -39,6 +39,8 @@ I servizi cloud richiedono una propria chiave API e il fornitore potrebbe addebi
 
 I Mac con Apple silicon supportati su macOS 26+ possono anche usare i [servizi locali Apple (in inglese)](../provider-setup.md#apple-speech) senza chiavi API dopo aver scaricato le risorse linguistiche necessarie.
 
+**OpenRouter** · Riconoscimento vocale (`openai/whisper-1`) — Genera sottotitoli originali in brevi segmenti. Per tradurli, scegli un servizio di traduzione del testo. Traduzione simultanea (Alpha) — Il modello vocale traduce in tempo reale senza un servizio di traduzione del testo separato.
+
 1. **Scarica e installa.** Scegli il pacchetto per il tuo sistema dalla [pagina dei download](https://github.com/yuxino/mimi/releases/latest): DMG per macOS 13+ (Apple silicon o Intel), EXE per Windows x64 o AppImage / DEB per Linux x86_64. Per Android 10+, segui la [guida di configurazione (in inglese)](../../android/README.md#start).
 2. **Configura un servizio.** Apri Impostazioni → Modelli e servizi, aggiungi OpenAI, Gemini, xAI o un altro servizio supportato, inserisci le credenziali e salva. La [guida alla configurazione (in inglese)](../provider-setup.md#choose) spiega dove ottenerle e cosa inserire.
 3. **Scegli audio e lingue.** Apri Audio e lingue e seleziona la lingua parlata e la lingua di traduzione. L'audio del computer è selezionato per impostazione predefinita. Scegli Microfono per tradurre la tua voce, oppure seleziona entrambe le sorgenti.
@@ -71,6 +73,8 @@ Grazie a [@hubumulity](https://github.com/hubumulity) per l'[impostazione del nu
 
 Grazie a [@ryannyui](https://github.com/ryannyui) per le [correzioni di compatibilità grafica di Linux AppImage e l'aggiornamento della toolchain](https://github.com/yuxino/Mimi/pull/312).
 
+Grazie a [@djdjfjfkeocj](https://github.com/djdjfjfkeocj) per aver richiesto il riconoscimento vocale OpenRouter e condiviso la documentazione API.
+
 <p>
   <a href="https://github.com/yuxino"><img src="../assets/contributors/yuxino.svg" width="40" height="40" alt="@yuxino"></a>
   <a href="https://github.com/LLLin000"><img src="../assets/contributors/LLLin000.svg" width="40" height="40" alt="@LLLin000"></a>
@@ -81,6 +85,7 @@ Grazie a [@ryannyui](https://github.com/ryannyui) per le [correzioni di compatib
   <a href="https://github.com/wangmian0"><img src="../assets/contributors/wangmian0.svg" width="40" height="40" alt="@wangmian0"></a>
   <a href="https://github.com/hubumulity"><img src="../assets/contributors/hubumulity.svg" width="40" height="40" alt="@hubumulity"></a>
   <a href="https://github.com/ryannyui"><img src="../assets/contributors/ryannyui.svg" width="40" height="40" alt="@ryannyui"></a>
+  <a href="https://github.com/djdjfjfkeocj"><img src="../assets/contributors/djdjfjfkeocj.svg" width="40" height="40" alt="@djdjfjfkeocj"></a>
 </p>
 
 [Tutti i collaboratori](https://github.com/yuxino/mimi/graphs/contributors)

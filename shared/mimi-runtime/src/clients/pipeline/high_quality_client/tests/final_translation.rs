@@ -707,3 +707,78 @@ async fn apple_translation_and_http_rejection_codes_preserve_classification_with
         })
     );
 }
+
+#[tokio::test]
+async fn openai_compatible_measured_translation_latency_reflects_http_request_time() {
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let endpoint = format!("http://{}", listener.local_addr().unwrap());
+    let server = tokio::spawn(async move {
+        let (mut socket, _) = listener.accept().await.unwrap();
+        let request = String::from_utf8(read_synthetic_request(&mut socket).await).unwrap();
+        assert!(request.contains("Latency synthetic source"));
+        tokio::time::sleep(Duration::from_millis(150)).await;
+        write_synthetic_response(
+            &mut socket,
+            200,
+            r#"{"choices":[{"finish_reason":"stop","message":{"content":"Latency synthetic result"}}]}"#,
+        )
+        .await;
+    });
+    let (sender, mut events) = provider_event_channel();
+    let mut client = HighQualityTranslationClient::new_openai_compatible(
+        "synthetic-asr",
+        &endpoint,
+        "synthetic-translation-key",
+        "synthetic-model",
+        SourceLanguage::English,
+        TargetLanguage::Japanese,
+        sender,
+    )
+    .unwrap();
+    client
+        .set_network(
+            ProviderNetwork::resolve(&crate::core::services::network_proxy::ProxyConfig {
+                mode: crate::core::services::network_proxy::ProxyMode::Direct,
+                url: None,
+            })
+            .unwrap(),
+        )
+        .unwrap();
+    client.stable_draft_delay = Duration::from_secs(60);
+    client.maximum_wait_delay = Duration::from_secs(60);
+    client
+        .handle_asr_event(LiveTranslateServerEvent::SourceFinal {
+            text: "Latency synthetic source".into(),
+            language: Some("en".into()),
+        })
+        .await;
+    tokio::time::timeout(Duration::from_secs(5), async {
+        loop {
+            if let Some(LiveTranslateServerEvent::SubtitleConfirmedPair { translation, .. }) =
+                events.recv().await
+            {
+                assert_eq!(translation, "Latency synthetic result");
+                break;
+            }
+        }
+    })
+    .await
+    .unwrap();
+    client
+        .wait_for_final_translations(Duration::from_secs(1))
+        .await;
+    let latency = client
+        .translation_latency()
+        .expect("latency should be measured");
+    println!(
+        "measured latency = {} ms kind = {:?}",
+        latency.milliseconds, latency.kind
+    );
+    assert!(
+        latency.milliseconds >= 100,
+        "measured latency = {}",
+        latency.milliseconds
+    );
+    client.disconnect().await;
+    server.await.unwrap();
+}

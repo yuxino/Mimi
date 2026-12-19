@@ -16,5 +16,6 @@ internal object ServiceSetups {
         ServiceSetup("baiduTranslate", "Baidu Translate", "https://console.bce.baidu.com/ai-engine/machinetranslation/overview/index", "https://ai.baidu.com/ai-doc/MT/2l317egif"),
         ServiceSetup("xAIRealtime", "xAI Grok", "https://console.x.ai/team/default/api-keys", "https://docs.x.ai/developers/quickstart"),
         ServiceSetup("deepL", "DeepL", "https://app.deepl.com/your-account/keys", "https://developers.deepl.com/docs/getting-started/intro"),
+        ServiceSetup("openRouterRealtime", "OpenRouter Realtime", "https://openrouter.ai/settings/keys", "https://openrouter.ai/docs/guides/overview/multimodal/realtime"),
     )
 }

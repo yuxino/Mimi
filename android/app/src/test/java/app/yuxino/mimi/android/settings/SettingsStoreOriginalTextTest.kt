@@ -30,10 +30,17 @@ class SettingsStoreOriginalTextTest {
             assertTrue(speech.provider.id, SettingsStore.originalTextOnly(speech, TextTranslationProvider.NONE, "fr"))
         }
         assertTrue(SettingsStore.originalTextOnly(configurations.last(), TextTranslationProvider.BUILTIN, "fr"))
+        for (provider in listOf(ServiceProvider.OPENROUTER, ServiceProvider.CUSTOM_HTTP)) {
+            val speech = ServiceConfiguration(provider, emptyMap())
+            assertTrue(provider.id, SettingsStore.originalTextOnly(speech, TextTranslationProvider.NONE, "fr"))
+            assertTrue(provider.id, SettingsStore.originalTextOnly(speech, TextTranslationProvider.BUILTIN, "fr"))
+            assertTrue(provider.id, SettingsStore.originalTextOnly(speech, TextTranslationProvider.OPENAI_COMPATIBLE, "original"))
+            assertFalse(provider.id, SettingsStore.originalTextOnly(speech, TextTranslationProvider.OPENAI_COMPATIBLE, "fr"))
+        }
     }
 
     @Test fun simultaneousModesIgnoreStaleOriginalTargetAndDisabledTextProvider() {
-        for (provider in ServiceProvider.entries.filter { it != ServiceProvider.DASHSCOPE }) {
+        for (provider in ServiceProvider.entries.filter { it != ServiceProvider.DASHSCOPE && !it.isHttpAsr }) {
             val speech = ServiceConfiguration(provider, emptyMap())
             for (translation in listOf(TextTranslationProvider.BUILTIN, TextTranslationProvider.NONE)) {
                 assertFalse(provider.id, SettingsStore.originalTextOnly(speech, translation, "original"))

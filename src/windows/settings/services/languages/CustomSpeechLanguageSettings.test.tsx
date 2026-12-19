@@ -105,3 +105,18 @@ it("retains explicitly declared non-Alibaba languages and regional variants", as
   await click(I18N.settings.customSpeechLanguagesSave);
   expect(save).toHaveBeenCalledExactlyOnceWith(["pt-BR", "uk"]);
 });
+
+
+it("only offers OpenRouter the ISO-639-1 languages its endpoint accepts when declaring a range", async () => {
+  profile = { ...profile, provider: "openRouter", name: "OpenRouter" };
+  await render();
+  await click(I18N.settings.customSpeechLanguagesEdit);
+  await mode(I18N.settings.customSpeechLanguagesManual);
+  expect(host.querySelector("." + "custom-speech-languages__choices button")).toBeTruthy();
+  const labels = [...host.querySelectorAll<HTMLButtonElement>(".custom-speech-languages__choices button")].map(node => node.textContent);
+  expect(labels).toHaveLength(109);
+  expect(labels.some(label => label?.includes("Chinese") && label.endsWith("zh"))).toBe(true);
+  expect(labels.some(label => label?.endsWith("zh_tw"))).toBe(false);
+  expect(labels.some(label => label?.endsWith("yue"))).toBe(false);
+  expect(labels.some(label => label?.endsWith("en-US"))).toBe(false);
+});

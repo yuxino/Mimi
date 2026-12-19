@@ -163,7 +163,7 @@ export function ProviderCredentialEditor(
   const serviceIdentity = <>
     <header className="service-stage__heading">
       <h3>{independentAsr ? I18N.settings.speechRecognition : I18N.settings.voiceTranslation}</h3>
-      {!independentAsr && !supportsSpeechTranslationMode(profile.provider) && (
+      {!independentAsr && !supportsSpeechTranslationMode(profile.provider) && profile.provider !== "openRouterRealtime" && (
         <SettingsHelp text={I18N.settings.textTranslationUnsupported} label={I18N.settings.helpLabel} />
       )}
     </header>

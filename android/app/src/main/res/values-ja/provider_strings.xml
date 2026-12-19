@@ -49,6 +49,7 @@
     <string name="provider_group_cloud">クラウドサービス</string>
     <string name="provider_group_more_cloud">その他のクラウドサービス</string>
     <string name="provider_group_more_cloud_help">これらのサービスは中国本土リージョンのエンドポイントを使用するため、通常は中国本土アカウントと本人確認が必要です。</string>
+    <string name="provider_group_custom">カスタム音声認識</string>
     <string name="translation_setup_lmstudio_help">LM Studio でモデルをダウンロードして読み込み、「Developer」画面でサーバーを起動し、モデル識別子をここにコピーします。初期設定では API キーは不要です。サーバーの認証を有効にした場合は、そのトークンを入力してください。</string>
     <string name="speech_translation_model_label">音声翻訳モデル</string>
     <string name="speech_recognition_model_label">音声認識モデル</string>
@@ -60,4 +61,23 @@
     <string name="speech_endpoint_override_label">カスタム API エンドポイント（任意）</string>
     <string name="speech_endpoint_override_help">空欄のままにすると公式エンドポイントに接続します。独自のリバースプロキシや互換ゲートウェイ経由で接続する場合はベース URL を入力してください（リモートは HTTPS/WSS 必須、localhost は HTTP/WS 対応）。保存済みの API キーが入力先へ送信されるため、信頼できるサービスのみ指定してください。</string>
     <string name="speech_endpoint_override_invalid">有効な HTTPS/WSS URL を入力してください（localhost は HTTP/WS 対応）。認証情報、クエリ、フラグメントは含めないでください。</string>
+    <string name="speech_openrouter_name">OpenRouter</string>
+    <string name="speech_openrouter_detail">短い区間ごとに原文の字幕を生成します。翻訳するには別途テキスト翻訳サービスを選びます。</string>
+    <string name="speech_openrouter_help">OpenRouter のキー設定で API キーを作成し、ここに貼り付けます。モデルページから openai/whisper-1 のような「提供元/モデル」の完全な名前をコピーしてください。Mimi は短い WAV を base64 JSON として /audio/transcriptions に送ります。チャットモデルやリアルタイムモデルは入力しないでください。</string>
+    <string name="speech_custom_http_name">カスタム認識（OpenAI 互換 HTTP）</string>
+    <string name="speech_custom_http_detail">Groq、SiliconFlow、OpenRouter、ローカルの Faster-Whisper など、OpenAI 互換の HTTP 文字起こしエンドポイントで音声を認識します。\n翻訳が必要な場合は別のテキストサービスを選んでください。</string>
+    <string name="speech_custom_http_help">https://api.groq.com/openai/v1 のようなベース URL、または完全な /audio/transcriptions アドレスと認識モデルを入力します。リモートは HTTPS 必須、localhost は HTTP を使えます。サービスで必要な場合は API キーを入力し、認証不要のローカルサーバーでは空欄のままにします。OpenRouter のアドレスは multipart ではなく base64 JSON を送ります。クイック入力で OpenRouter、Groq、SiliconFlow、OpenAI、ローカルサーバーを埋められます。</string>
+    <string name="speech_http_endpoint">文字起こしエンドポイント</string>
+    <string name="speech_fetch_models">モデルを取得</string>
+    <string name="speech_fetching_models">モデルを取得中…</string>
+    <string name="speech_models_unavailable">モデルを取得できません。アドレスと API キーを確認して再試行してください。</string>
+    <string name="speech_models_empty">音声文字起こし用のモデルが返されませんでした。モデルを手動で入力してください。</string>
+    <string name="speech_models_choose">モデルを選択</string>
+    <string name="speech_custom_model">カスタムモデル…</string>
+    <string name="speech_search_models">モデルを検索</string>
+    <string name="speech_openrouter_realtime_detail">リアルタイム音声モデルが直接翻訳します。別途テキスト翻訳サービスは不要です。</string>
+    <string name="speech_openrouter_realtime_name">OpenRouter Realtime</string>
+    <string name="speech_openrouter_realtime_help">OpenRouter のキー設定で API キーを作成してください。リアルタイム同時通訳は wss://openrouter.ai/api/alpha/realtime に接続します。既定モデルは google/gemini-live-duplex-1 で、そのリアルタイムモデルへのアクセス権と残高が必要です。Realtime は Alpha であり変更される可能性があります。</string>
+    <string name="speech_recognition_label">音声認識</string>
+    <string name="speech_openrouter_realtime_model_help">空欄で既定のモデルを使用します。変更するにはリアルタイム翻訳モデルの完全な ID（プロバイダー/モデル、最大 128 文字）を入力します。</string>
 </resources>

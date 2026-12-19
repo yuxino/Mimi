@@ -22,6 +22,13 @@ type LanguageSettings = Pick<SettingsSnapshot, "profiles" | "activeProfileId"> &
 const LITE_LANGUAGE_CODES = new Set<string>(QWEN_MT_LITE_TRANSLATION_LANGUAGE_CODES);
 // Protocol values Mimi can encode. This is not any custom endpoint's model catalog.
 const CUSTOM_CONFIGURABLE_SOURCES: readonly SourceLanguage[] = ["auto", ...SOURCE_LANGUAGE_CODES];
+// OpenRouter's `language` parameter only accepts ISO-639-1 two-letter codes.
+// Hide regional, three-letter, and mixed-language catalog values that the
+// OpenRouter request serializer would silently omit.
+const OPENROUTER_RECOGNITION_SOURCES: readonly SourceLanguage[] = [
+  "auto",
+  ...SOURCE_LANGUAGE_CODES.filter((code) => /^[a-z]{2}$/.test(code)),
+];
 const ALIBABA_RECOGNITION_SOURCES: readonly SourceLanguage[] = ["auto", ...AUDIO3_RECOGNITION_LANGUAGE_CODES];
 const ALIBABA_TRANSLATION_SOURCES: readonly SourceLanguage[] = [
   "auto", ...AUDIO3_RECOGNITION_LANGUAGE_CODES.filter((code) => LITE_LANGUAGE_CODES.has(code)),
@@ -61,6 +68,8 @@ const CLOUD_SERVICE_PROVIDERS: readonly ServiceProvider[] = [
   "openAIRealtime",
   "googleGeminiLive",
   "xAIRealtime",
+  "openRouter",
+  "openRouterRealtime",
   "azureOpenAIRealtime",
 ];
 
@@ -92,7 +101,8 @@ export function serviceProviderGroups(
     ? [{ id: "local", providers: ["appleSpeech"] }]
     : [];
   return [
-    { id: "cloud", providers: CLOUD_SERVICE_PROVIDERS },
+    // Realtime is selected inside OpenRouter, but remains a distinct saved provider.
+    { id: "cloud", providers: CLOUD_SERVICE_PROVIDERS.filter(provider => provider !== "openRouterRealtime") },
     ...local,
     { id: "moreCloud", providers: MORE_CLOUD_SERVICE_PROVIDERS },
     { id: "custom", providers: CUSTOM_SERVICE_PROVIDERS },
@@ -106,6 +116,8 @@ const PROVIDER_CAPABILITIES: Readonly<
   customDashScopeASR: { sourceLanguages: CUSTOM_CONFIGURABLE_SOURCES, targetLanguages: ["original"], translationModes: ["turbo"] },
   customOpenAIASR: { sourceLanguages: CUSTOM_CONFIGURABLE_SOURCES, targetLanguages: ["original"], translationModes: ["turbo"] },
   customOpenAIHttpASR: { sourceLanguages: CUSTOM_CONFIGURABLE_SOURCES, targetLanguages: ["original"], translationModes: ["turbo"] },
+  openRouter: { sourceLanguages: OPENROUTER_RECOGNITION_SOURCES, targetLanguages: ["original"], translationModes: ["turbo"] },
+  openRouterRealtime: { sourceLanguages: ["auto"], targetLanguages: OPENAI_TRANSLATION_TARGETS, translationModes: ["turbo"] },
   deepLX: { sourceLanguages: intersectTranslationSources(ALIBABA_RECOGNITION_SOURCES, "deepLX"), targetLanguages: textTranslationTargetLanguages("deepLX", false), translationModes: ["turbo"] },
   alibabaCloud: {
     sourceLanguages: ALIBABA_TRANSLATION_SOURCES,
@@ -190,6 +202,7 @@ export interface ActiveSpeechModelConfig {
 export const DEFAULT_SPEECH_TRANSLATION_MODELS: Readonly<Partial<Record<ServiceProvider, string>>> = {
   googleGeminiLive: "gemini-4-live-translate",
   openAIRealtime: "gpt-realtime-translate",
+  openRouterRealtime: "google/gemini-live-duplex-1",
   alibabaCloud: "qwen3.8-livetranslate-flash-realtime",
   xAIRealtime: "grok-voice-latest",
   tencentCloud: "hunyuan-translation-lite",
@@ -215,10 +228,11 @@ export function defaultQwenMtModelName(model?: ServiceProfile["qwenMtModel"]): s
 }
 
 const SPEECH_MODEL_OVERRIDE_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/;
+const NAMESPACED_SPEECH_MODEL_OVERRIDE_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._/-]{0,127}$/;
 
-export function isValidSpeechModelOverride(value: string): boolean {
+export function isValidSpeechModelOverride(value: string, allowNamespaced = false): boolean {
   const trimmed = value.trim();
-  return trimmed.length === 0 || SPEECH_MODEL_OVERRIDE_PATTERN.test(trimmed);
+  return trimmed.length === 0 || (allowNamespaced ? NAMESPACED_SPEECH_MODEL_OVERRIDE_PATTERN : SPEECH_MODEL_OVERRIDE_PATTERN).test(trimmed);
 }
 
 export const DEFAULT_SPEECH_ENDPOINT_BASES: Readonly<Partial<Record<ServiceProvider, string>>> = {
@@ -324,7 +338,8 @@ export function isCustomSpeechProvider(provider: ServiceProvider): boolean {
   return (
     provider === "customDashScopeASR" ||
     provider === "customOpenAIASR" ||
-    provider === "customOpenAIHttpASR"
+    provider === "customOpenAIHttpASR" ||
+    provider === "openRouter"
   );
 }
 

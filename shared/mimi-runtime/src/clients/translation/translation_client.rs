@@ -181,6 +181,7 @@ impl TranslationClient {
             ProviderKind::CustomDashScopeASR
             | ProviderKind::CustomOpenAIASR
             | ProviderKind::CustomOpenAIHttpASR
+            | ProviderKind::OpenRouter
             | ProviderKind::AppleSpeech => {
                 return HighQualityTranslationClient::new_custom(configuration, events)
                     .map(Self::HighQuality)
@@ -201,6 +202,19 @@ impl TranslationClient {
                     model,
                     source_transcription_model,
                     configuration.speech_endpoint_override.as_deref(),
+                    events,
+                )
+                .map(Self::OpenAIRealtime)
+                .map_err(TranslationClientError::OpenAI);
+            }
+            ProviderKind::OpenRouterRealtime => {
+                let model = configuration.effective_translation_model().unwrap_or(
+                    crate::core::protocols::realtime::openai_realtime::OpenRouterRealtimeEndpoint::OPENROUTER_MODEL,
+                );
+                return OpenAIRealtimeClient::new_openrouter(
+                    direct_api_key(&credentials)?,
+                    configuration.target_language,
+                    model,
                     events,
                 )
                 .map(Self::OpenAIRealtime)

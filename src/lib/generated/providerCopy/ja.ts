@@ -57,5 +57,18 @@ export const PROVIDER_COPY = {
   "qwenMtModelOverrideLabel": "カスタム Qwen-MT モデル ID",
   "speechEndpointOverrideLabel": "カスタム API エンドポイント（任意）",
   "speechEndpointOverrideHelp": "空欄のままにすると公式エンドポイントに接続します。独自のリバースプロキシや互換ゲートウェイ経由で接続する場合はベース URL を入力してください（リモートは HTTPS/WSS 必須、localhost は HTTP/WS 対応）。保存済みの API キーが入力先へ送信されるため、信頼できるサービスのみ指定してください。",
-  "speechEndpointOverrideInvalid": "有効な HTTPS/WSS URL を入力してください（localhost は HTTP/WS 対応）。認証情報、クエリ、フラグメントは含めないでください。"
+  "speechEndpointOverrideInvalid": "有効な HTTPS/WSS URL を入力してください（localhost は HTTP/WS 対応）。認証情報、クエリ、フラグメントは含めないでください。",
+  "speechOpenRouterName": "OpenRouter",
+  "speechOpenRouterDescription": "短い区間ごとに原文の字幕を生成します。翻訳するには別途テキスト翻訳サービスを選びます。",
+  "speechOpenRouterHelp": "OpenRouter のキー設定で API キーを作成し、ここに貼り付けます。モデルページから openai/whisper-1 のような「提供元/モデル」の完全な名前をコピーしてください。Mimi は短い WAV を base64 JSON として /audio/transcriptions に送ります。チャットモデルやリアルタイムモデルは入力しないでください。",
+  "speechFetchModels": "モデルを取得",
+  "speechFetchingModels": "モデルを取得中…",
+  "speechModelsUnavailable": "モデルを取得できません。アドレスと API キーを確認して再試行してください。",
+  "speechModelsEmpty": "音声文字起こし用のモデルが返されませんでした。モデルを手動で入力してください。",
+  "speechModelsChoose": "モデルを選択",
+  "speechCustomModel": "カスタムモデル…",
+  "speechSearchModels": "モデルを検索",
+  "recognitionOpenRouterLanguage": "言語パラメーター：`language`（en、zh、ja などの ISO-639-1 2 文字コード）。サービス既定では省略され、モデルが自動検出します。",
+  "providerOpenRouterRealtimeDescription": "リアルタイム音声モデルが直接翻訳します。別途テキスト翻訳サービスは不要です。",
+  "openRouterRealtimeModelHelp": "空欄で既定のモデルを使用します。変更するにはリアルタイム翻訳モデルの完全な ID（プロバイダー/モデル、最大 128 文字）を入力します。"
 } as const;

@@ -57,5 +57,18 @@ export const PROVIDER_COPY = {
   "qwenMtModelOverrideLabel": "รหัสโมเดล Qwen-MT แบบกำหนดเอง",
   "speechEndpointOverrideLabel": "ปลายทาง API แบบกำหนดเอง (ไม่บังคับ)",
   "speechEndpointOverrideHelp": "เว้นว่างไว้เพื่อเชื่อมต่อปลายทางทางการ กรอก URL พื้นฐานหากต้องการเชื่อมต่อผ่านพร็อกซีย้อนกลับหรือเกตเวย์ที่รองรับ (ระยะไกลต้องใช้ HTTPS/WSS ส่วน localhost รองรับ HTTP/WS) ระบบจะส่ง API Key ที่บันทึกไว้ไปยังที่อยู่นี้ โปรดใช้เฉพาะบริการที่เชื่อถือได้",
-  "speechEndpointOverrideInvalid": "กรอก URL แบบ HTTPS/WSS ที่ถูกต้อง (localhost รองรับ HTTP/WS) โดยไม่มีข้อมูลรับรอง พารามิเตอร์คิวรี หรือแฟรกเมนต์"
+  "speechEndpointOverrideInvalid": "กรอก URL แบบ HTTPS/WSS ที่ถูกต้อง (localhost รองรับ HTTP/WS) โดยไม่มีข้อมูลรับรอง พารามิเตอร์คิวรี หรือแฟรกเมนต์",
+  "speechOpenRouterName": "OpenRouter",
+  "speechOpenRouterDescription": "สร้างคำบรรยายต้นฉบับเป็นช่วงสั้น ๆ หากต้องการคำแปล ให้เลือกบริการแปลข้อความแยกต่างหาก",
+  "speechOpenRouterHelp": "สร้าง API key ในหน้าตั้งค่าคีย์ของ OpenRouter แล้ววางที่นี่ คัดลอกชื่อผู้ให้บริการ/โมเดลแบบเต็มจากหน้าโมเดล เช่น openai/whisper-1 Mimi จะส่งคลิป WAV สั้น ๆ เป็น JSON base64 ไปที่ /audio/transcriptions อย่ากรอกโมเดลแชทหรือโมเดลเรียลไทม์",
+  "speechFetchModels": "ดึงรายการโมเดล",
+  "speechFetchingModels": "กำลังดึงรายการโมเดล…",
+  "speechModelsUnavailable": "ไม่สามารถดึงรายการโมเดลได้ ตรวจสอบที่อยู่และ API Key แล้วลองอีกครั้ง",
+  "speechModelsEmpty": "บริการไม่ได้ส่งรายการโมเดลถอดเสียงกลับมา กรุณากรอกโมเดลด้วยตนเอง",
+  "speechModelsChoose": "เลือกโมเดล",
+  "speechCustomModel": "โมเดลที่กำหนดเอง…",
+  "speechSearchModels": "ค้นหาโมเดล",
+  "recognitionOpenRouterLanguage": "พารามิเตอร์ภาษา: `language` (รหัส ISO-639-1 สองตัวอักษร เช่น en, zh หรือ ja) ค่าเริ่มต้นของบริการจะละเว้นพารามิเตอร์นี้เพื่อให้โมเดลตรวจจับอัตโนมัติ",
+  "providerOpenRouterRealtimeDescription": "โมเดลเสียงแปลโดยตรงแบบเรียลไทม์ ไม่ต้องใช้บริการแปลข้อความแยกต่างหาก",
+  "openRouterRealtimeModelHelp": "เว้นว่างเพื่อใช้โมเดลเริ่มต้น หรือป้อนรหัสโมเดลแปลแบบเรียลไทม์แบบเต็ม (ผู้ให้บริการ/โมเดล สูงสุด 128 อักขระ)"
 } as const;

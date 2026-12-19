@@ -144,7 +144,7 @@ object SettingsStore {
         val config = contents.speech
         if (!config.provider.configured(config.credentials, config.speechTranslationMode) ||
             config.usesAlibabaLiveTranslate && config.alibabaWorkspaceId.isBlank()) return false
-        if (config.provider.supportsSpeechTranslationMode && config.usesIndependentTextTranslation &&
+        if ((config.provider.supportsSpeechTranslationMode || config.provider.isHttpAsr) && config.usesIndependentTextTranslation &&
             !config.originalOnly(contents.effectiveTranslation) && targetLang(context) != "original") {
             return runCatching {
                 val translation = contents.translations[contents.effectiveTranslation]
@@ -181,6 +181,7 @@ object SettingsStore {
             val selected = if (translationEnabled == false) TextTranslationProvider.BUILTIN else translation?.provider
                 ?: prior?.selectedTranslation ?: if (config.provider == ServiceProvider.XAI && config.usesIndependentTextTranslation)
                     TextTranslationProvider.XAI else if (config.provider.supportsSpeechTranslationMode) TextTranslationProvider.OPENAI_COMPATIBLE
+                    else if (config.provider.isHttpAsr) TextTranslationProvider.NONE
                     else TextTranslationProvider.BUILTIN
             if (config.usesIndependentTextTranslation && translation != null && selected !in setOf(TextTranslationProvider.BUILTIN, TextTranslationProvider.NONE)) {
                 validateTranslationConfiguration(translation)

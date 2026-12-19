@@ -39,6 +39,8 @@
 
 На підтримуваних комп’ютерах Mac із чипом Apple і macOS 26+ після завантаження потрібних мовних ресурсів також можна використовувати [локальні служби Apple (англійською)](../provider-setup.md#apple-speech) без API-ключів.
 
+**OpenRouter** · Розпізнавання мовлення (`openai/whisper-1`) — Створює оригінальні субтитри короткими фрагментами. Для перекладу виберіть окремий сервіс перекладу тексту. Синхронний переклад (Alpha) — Голосова модель перекладає наживо без окремого сервісу перекладу тексту.
+
 1. **Завантажте та встановіть.** Виберіть пакет для своєї системи на [сторінці завантаження](https://github.com/yuxino/mimi/releases/latest): DMG для macOS 13+ (Apple Silicon або Intel), EXE для Windows x64 або AppImage / DEB для Linux x86_64. Для Android 10+ дотримуйтесь [посібника зі встановлення (англійською)](../../android/README.md#start).
 2. **Налаштуйте службу.** Відкрийте «Налаштування → Моделі та служби», додайте OpenAI, Gemini, xAI або іншу підтримувану службу, введіть облікові дані та збережіть. [Посібник із налаштування (англійською)](../provider-setup.md#choose) пояснює, де їх отримати та що вводити.
 3. **Виберіть аудіо й мови.** Відкрийте «Аудіо та мови» й виберіть мову мовлення та мову перекладу. За замовчуванням вибрано звук комп’ютера. Виберіть Мікрофон, щоб перекладати власне мовлення, або ввімкніть обидва джерела.
@@ -71,6 +73,8 @@
 
 Дякуємо [@ryannyui](https://github.com/ryannyui) за [виправлення графічної сумісності Linux AppImage та оновлення інструментарію збірки](https://github.com/yuxino/Mimi/pull/312).
 
+Дякуємо [@djdjfjfkeocj](https://github.com/djdjfjfkeocj) за запит на підтримку розпізнавання мовлення OpenRouter та посилання на документацію API.
+
 <p>
   <a href="https://github.com/yuxino"><img src="../assets/contributors/yuxino.svg" width="40" height="40" alt="@yuxino"></a>
   <a href="https://github.com/LLLin000"><img src="../assets/contributors/LLLin000.svg" width="40" height="40" alt="@LLLin000"></a>
@@ -81,6 +85,7 @@
   <a href="https://github.com/wangmian0"><img src="../assets/contributors/wangmian0.svg" width="40" height="40" alt="@wangmian0"></a>
   <a href="https://github.com/hubumulity"><img src="../assets/contributors/hubumulity.svg" width="40" height="40" alt="@hubumulity"></a>
   <a href="https://github.com/ryannyui"><img src="../assets/contributors/ryannyui.svg" width="40" height="40" alt="@ryannyui"></a>
+  <a href="https://github.com/djdjfjfkeocj"><img src="../assets/contributors/djdjfjfkeocj.svg" width="40" height="40" alt="@djdjfjfkeocj"></a>
 </p>
 
 [Усі учасники](https://github.com/yuxino/mimi/graphs/contributors)

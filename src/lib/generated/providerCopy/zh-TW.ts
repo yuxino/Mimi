@@ -57,5 +57,18 @@ export const PROVIDER_COPY = {
   "qwenMtModelOverrideLabel": "自訂 Qwen-MT 模型 ID",
   "speechEndpointOverrideLabel": "自訂介面位址（選填）",
   "speechEndpointOverrideHelp": "留空預設連線官方介面。如需透過自有反向代理或相容閘道轉發，可填寫基礎位址（遠端須使用 HTTPS/WSS，本機迴圈支援 HTTP/WS）。已儲存的 API Key 將傳送至所填位址，請僅使用您信任的服務。",
-  "speechEndpointOverrideInvalid": "請輸入有效的 HTTPS/WSS 位址（本機迴圈支援 HTTP/WS），且不要包含使用者名稱、密碼、查詢參數或片段。"
+  "speechEndpointOverrideInvalid": "請輸入有效的 HTTPS/WSS 位址（本機迴圈支援 HTTP/WS），且不要包含使用者名稱、密碼、查詢參數或片段。",
+  "speechOpenRouterName": "OpenRouter",
+  "speechOpenRouterDescription": "分段產生原文字幕。需要譯文時，另選文字翻譯服務。",
+  "speechOpenRouterHelp": "在 OpenRouter 的金鑰設定頁建立 API Key 並貼到此處。從語音轉文字模型頁複製完整的「提供商/模型」名稱，例如 openai/whisper-1。Mimi 會把短 WAV 片段以 base64 JSON 傳給 /audio/transcriptions。不要填寫對話模型或即時模型。",
+  "speechFetchModels": "取得模型",
+  "speechFetchingModels": "正在取得模型…",
+  "speechModelsUnavailable": "無法取得模型清單，請檢查位址和 API Key 後重試。",
+  "speechModelsEmpty": "服務沒有回傳可用的語音轉文字模型，請手動填寫模型。",
+  "speechModelsChoose": "選擇模型",
+  "speechCustomModel": "自訂模型…",
+  "speechSearchModels": "搜尋模型",
+  "recognitionOpenRouterLanguage": "語言參數：`language`（ISO-639-1 兩位代碼，例如 en、zh、ja）。服務預設省略此參數，由模型自動偵測。",
+  "providerOpenRouterRealtimeDescription": "即時語音模型直接翻譯，無需另設文字翻譯服務。",
+  "openRouterRealtimeModelHelp": "留空使用預設模型，或填寫完整的即時翻譯模型 ID（供應商/模型，最多 128 個字元）。"
 } as const;

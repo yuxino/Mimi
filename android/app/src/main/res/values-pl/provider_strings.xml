@@ -49,6 +49,7 @@
     <string name="provider_group_cloud">Usługi w chmurze</string>
     <string name="provider_group_more_cloud">Więcej usług w chmurze</string>
     <string name="provider_group_more_cloud_help">Te usługi łączą się z regionalnymi punktami końcowymi w Chinach kontynentalnych i zwykle wymagają tamtejszego konta z weryfikacją tożsamości.</string>
+    <string name="provider_group_custom">Własne rozpoznawanie</string>
     <string name="translation_setup_lmstudio_help">Pobierz i załaduj model w LM Studio, uruchom serwer na stronie Developer i skopiuj tutaj identyfikator modelu. Domyślnie klucz API nie jest wymagany. Jeśli uwierzytelnianie serwera jest włączone, wpisz token tego serwera.</string>
     <string name="speech_translation_model_label">Model tłumaczenia mowy</string>
     <string name="speech_recognition_model_label">Model rozpoznawania mowy</string>
@@ -60,4 +61,23 @@
     <string name="speech_endpoint_override_label">Własny punkt końcowy API (opcjonalnie)</string>
     <string name="speech_endpoint_override_help">Pozostaw puste, aby połączyć się z oficjalnym adresem. Wpisz bazowy adres URL dla własnego reverse proxy lub zgodnej bramy (zdalnie wymagane HTTPS/WSS; dla localhost dozwolone HTTP/WS). Zapisany klucz API zostanie wysłany pod ten adres — korzystaj wyłącznie z zaufanych usług.</string>
     <string name="speech_endpoint_override_invalid">Wpisz prawidłowy adres HTTPS/WSS (dla localhost dozwolone HTTP/WS) bez danych logowania, parametrów zapytania ani fragmentów.</string>
+    <string name="speech_openrouter_name">OpenRouter</string>
+    <string name="speech_openrouter_detail">Tworzy oryginalne napisy w krótkich fragmentach. Aby je przetłumaczyć, wybierz osobną usługę tłumaczenia tekstu.</string>
+    <string name="speech_openrouter_help">Utwórz klucz API w ustawieniach kluczy OpenRouter i wklej go tutaj. Skopiuj ze strony modelu pełny identyfikator provider/model, na przykład openai/whisper-1. Mimi wysyła krótkie klipy WAV jako JSON w base64 na /audio/transcriptions. Nie wpisuj modelu czatu ani realtime.</string>
+    <string name="speech_custom_http_name">Niestandardowe rozpoznawanie (HTTP zgodne z OpenAI)</string>
+    <string name="speech_custom_http_detail">Rozpoznaje mowę przez punkt końcowy transkrypcji HTTP zgodny z OpenAI, w tym Groq, SiliconFlow, OpenRouter i lokalny serwer Faster-Whisper.\nJeśli potrzebujesz tłumaczenia, wybierz osobną usługę tekstową.</string>
+    <string name="speech_custom_http_help">Wpisz bazowy adres, na przykład https://api.groq.com/openai/v1, albo pełny adres /audio/transcriptions oraz model rozpoznawania. Zdalnie wymagane jest HTTPS, na localhost dozwolone jest HTTP. Wpisz klucz API, jeśli wymaga tego usługa, albo zostaw pole puste dla lokalnego serwera bez uwierzytelniania. Adresy OpenRouter wysyłają JSON w base64 zamiast multipart. Szybkie wypełnianie może uzupełnić OpenRouter, Groq, SiliconFlow, OpenAI lub serwer lokalny.</string>
+    <string name="speech_http_endpoint">Adres transkrypcji</string>
+    <string name="speech_fetch_models">Pobierz modele</string>
+    <string name="speech_fetching_models">Pobieranie modeli…</string>
+    <string name="speech_models_unavailable">Nie udało się pobrać modeli. Sprawdź adres i klucz API, a następnie spróbuj ponownie.</string>
+    <string name="speech_models_empty">Usługa nie zwróciła żadnych modeli transkrypcji. Wpisz model ręcznie.</string>
+    <string name="speech_models_choose">Wybierz model</string>
+    <string name="speech_custom_model">Model niestandardowy…</string>
+    <string name="speech_search_models">Szukaj modeli</string>
+    <string name="speech_openrouter_realtime_detail">Model głosowy tłumaczy na żywo bez osobnej usługi tłumaczenia tekstu.</string>
+    <string name="speech_openrouter_realtime_name">OpenRouter Realtime</string>
+    <string name="speech_openrouter_realtime_help">Utwórz klucz API w ustawieniach kluczy OpenRouter. Tłumaczenie symultaniczne w czasie rzeczywistym łączy się z wss://openrouter.ai/api/alpha/realtime; domyślny model to google/gemini-live-duplex-1 i wymaga dostępu oraz salda dla tego modelu czasu rzeczywistego. Realtime jest w fazie Alpha i może się zmienić.</string>
+    <string name="speech_recognition_label">Rozpoznawanie mowy</string>
+    <string name="speech_openrouter_realtime_model_help">Pozostaw puste, aby użyć modelu domyślnego, lub wpisz pełny identyfikator modelu tłumaczenia na żywo (dostawca/model, do 128 znaków).</string>
 </resources>

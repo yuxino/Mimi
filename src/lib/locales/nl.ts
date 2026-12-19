@@ -525,7 +525,7 @@ export const SETTINGS = {
   saveTranslationConfiguration: "Vertaalinstellingen opslaan",
   customSpeechRequirementsDashScope: "Vereist het bidirectionele DashScope run-task-WebSocket-protocol: Bearer-API-sleutel, 16 kHz mono PCM16-audio, task-started-bevestiging en result-generated-resultaten met sentence.text / sentence_end. Voer de volledige wss://-URL en het herkenningsmodel in. ws:// is alleen toegestaan op loopback. Bestandstranscriptie, Chat Completions en willekeurige WebSocket-diensten kunnen niet rechtstreeks verbinden.",
   customSpeechRequirementsOpenAI: "Vereist zelfstandige transcriptie van OpenAI Realtime: Bearer-API-sleutel, 24 kHz mono PCM16, session.update (type: transcription), input_audio_buffer.append / commit en transcription delta / completed-gebeurtenissen. Voer de volledige wss://-URL zonder queryparameters en een herkenningsmodel in. ws:// is alleen toegestaan op loopback. Alleen compatibiliteit met bestandstranscriptie en Chat Completions is niet genoeg.",
-  customSpeechRequirementsOpenAIHttp: "Vereist een OpenAI-compatibel HTTP-transcriptie-eindpunt (POST /v1/audio/transcriptions) dat multipart WAV-audio en een model-veld accepteert en JSON met een text-veld teruggeeft. Werkt met Groq, SiliconFlow, compatibele API-gateways en lokale Faster-Whisper-servers. Extern is HTTPS vereist; op localhost is HTTP toegestaan en een API-sleutel is optioneel.",
+  customSpeechRequirementsOpenAIHttp: "Vereist een OpenAI-compatibel HTTP-transcriptie-eindpunt (POST /v1/audio/transcriptions) dat multipart WAV-audio en een model-veld accepteert en JSON met een text-veld teruggeeft. Werkt met Groq, SiliconFlow, compatibele API-gateways en lokale Faster-Whisper-servers. Extern is HTTPS vereist; op localhost is HTTP toegestaan en een API-sleutel is optioneel. OpenRouter (openrouter.ai) stuurt WAV als base64 JSON input_audio in plaats van multipart. Vul de volledige provider/model-naam in, bijvoorbeeld openai/whisper-1, en gebruik geen realtime- of live-model.",
   customSpeechLanguages: "Automatische herkenning en beschikbare talen hangen af van je dienst en model. Mimi biedt instelbare taalparameters, geen overzicht van modelondersteuning; controleer of je model de keuze ondersteunt. Herkenning en vertaling gebruiken afzonderlijke toegangsgegevens.",
   customSpeechTranslationHelp: "Stel hier tekstvertaling in. Herkenningsresultaten gaan naar de gekozen vertaaldienst met eigen toegangsgegevens. Kies Geen vertaling om alleen het origineel te tonen.",
   customSpeechEndpointInvalid: "Voer een volledige WSS-URL of een loopback-WS-URL in, zonder gebruikersnaam/wachtwoord, queryparameters of fragmenten.",
@@ -614,6 +614,18 @@ export const SETTINGS = {
   profileSwitchRecordingRequiresStop: "Het nieuwe model gebruikt een andere audiosamplefrequentie. Stop de opnamesessie voordat je van configuratie wisselt.",
   profileLimitReached: "Je kunt maximaal 20 dienstconfiguraties aanmaken.",
   applicationTitle: "Algemeen",
+  providerOpenRouterName: PROVIDER_COPY.speechOpenRouterName,
+  providerOpenRouterDescription: PROVIDER_COPY.speechOpenRouterDescription,
+  speechOpenRouterHelp: PROVIDER_COPY.speechOpenRouterHelp,
+  speechFetchModels: PROVIDER_COPY.speechFetchModels,
+  speechFetchingModels: PROVIDER_COPY.speechFetchingModels,
+  speechModelsUnavailable: PROVIDER_COPY.speechModelsUnavailable,
+  speechModelsEmpty: PROVIDER_COPY.speechModelsEmpty,
+  speechModelsChoose: PROVIDER_COPY.speechModelsChoose,
+  speechCustomModel: PROVIDER_COPY.speechCustomModel,
+  speechSearchModels: PROVIDER_COPY.speechSearchModels,
+  recognitionOpenRouterLanguage: PROVIDER_COPY.recognitionOpenRouterLanguage,
+  providerOpenRouterRealtimeDescription: PROVIDER_COPY.providerOpenRouterRealtimeDescription,
 } satisfies SettingsCopy;
 
 export const MODES = {

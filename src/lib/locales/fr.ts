@@ -516,7 +516,7 @@ export const SETTINGS = {
   saveTranslationConfiguration: "Enregistrer les réglages de traduction",
   customSpeechRequirementsDashScope: "Nécessite le protocole WebSocket bidirectionnel run-task de DashScope : clé API Bearer, audio PCM16 mono à 16 kHz, confirmation task-started et résultats result-generated avec sentence.text / sentence_end. Saisissez l’URL wss:// complète et le modèle de reconnaissance. ws:// est autorisé uniquement sur l’adresse de bouclage. Les services de transcription de fichiers, Chat Completions et WebSocket quelconques ne peuvent pas se connecter directement.",
   customSpeechRequirementsOpenAI: "Nécessite la transcription autonome OpenAI Realtime : clé API Bearer, PCM16 mono à 24 kHz, session.update (type: transcription), input_audio_buffer.append / commit et événements de transcription delta / completed. Saisissez l’URL wss:// complète sans paramètres de requête et un modèle de reconnaissance. ws:// est autorisé uniquement sur l’adresse de bouclage. La seule compatibilité avec la transcription de fichiers et Chat Completions ne suffit pas.",
-  customSpeechRequirementsOpenAIHttp: "Requiert un point de terminaison HTTP de transcription compatible OpenAI (POST /v1/audio/transcriptions) acceptant l’audio WAV multipart et le champ model, et renvoyant un JSON contenant text. Fonctionne avec Groq, SiliconFlow, les passerelles API compatibles et Faster-Whisper en local. HTTPS est requis à distance ; HTTP est autorisé sur localhost et la clé API est facultative.",
+  customSpeechRequirementsOpenAIHttp: "Requiert un point de terminaison HTTP de transcription compatible OpenAI (POST /v1/audio/transcriptions) acceptant l’audio WAV multipart et le champ model, et renvoyant un JSON contenant text. Fonctionne avec Groq, SiliconFlow, les passerelles API compatibles et Faster-Whisper en local. HTTPS est requis à distance ; HTTP est autorisé sur localhost et la clé API est facultative. OpenRouter (openrouter.ai) envoie le WAV en base64 dans un JSON input_audio, et non en multipart. Indiquez le nom complet fournisseur/modèle, par exemple openai/whisper-1, et n’utilisez pas de modèle temps réel ou live.",
   customSpeechLanguages: "La détection automatique et les langues disponibles dépendent de votre service et de votre modèle. Mimi propose des paramètres de langue configurables, pas un catalogue des langues prises en charge par les modèles ; vérifiez que votre modèle accepte le choix. La reconnaissance et la traduction utilisent des identifiants séparés.",
   customSpeechTranslationHelp: "Configurez ici la traduction du texte. Les résultats de reconnaissance sont envoyés au service de traduction sélectionné avec ses propres identifiants. Choisissez Sans traduction pour afficher uniquement l’original.",
   customSpeechEndpointInvalid: "Saisissez une URL WSS complète ou une URL WS de bouclage, sans nom d’utilisateur, mot de passe, paramètres de requête ni fragment.",
@@ -604,6 +604,18 @@ export const SETTINGS = {
   profileSwitchRecordingRequiresStop: "Le nouveau modèle utilise une fréquence d’échantillonnage audio différente. Arrêtez la session d’enregistrement avant de changer de configuration.",
   profileLimitReached: "Vous pouvez créer jusqu’à 20 configurations de service.",
   applicationTitle: "Général",
+  providerOpenRouterName: PROVIDER_COPY.speechOpenRouterName,
+  providerOpenRouterDescription: PROVIDER_COPY.speechOpenRouterDescription,
+  speechOpenRouterHelp: PROVIDER_COPY.speechOpenRouterHelp,
+  speechFetchModels: PROVIDER_COPY.speechFetchModels,
+  speechFetchingModels: PROVIDER_COPY.speechFetchingModels,
+  speechModelsUnavailable: PROVIDER_COPY.speechModelsUnavailable,
+  speechModelsEmpty: PROVIDER_COPY.speechModelsEmpty,
+  speechModelsChoose: PROVIDER_COPY.speechModelsChoose,
+  speechCustomModel: PROVIDER_COPY.speechCustomModel,
+  speechSearchModels: PROVIDER_COPY.speechSearchModels,
+  recognitionOpenRouterLanguage: PROVIDER_COPY.recognitionOpenRouterLanguage,
+  providerOpenRouterRealtimeDescription: PROVIDER_COPY.providerOpenRouterRealtimeDescription,
 } satisfies SettingsCopy;
 
 export const MODES = {

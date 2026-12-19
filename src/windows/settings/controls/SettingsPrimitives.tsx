@@ -70,6 +70,11 @@ export function SettingsSelect({
   onChange,
   options,
   label,
+  searchLabel,
+  emptyMessage,
+  loadingMessage,
+  valueLabel,
+  onOpen,
 }: {
   value: string;
   disabled?: boolean;
@@ -77,10 +82,15 @@ export function SettingsSelect({
   onChange: (value: string) => void;
   options: readonly SelectOption[];
   label: string;
+  searchLabel?: string;
+  emptyMessage?: string;
+  loadingMessage?: string;
+  valueLabel?: string;
+  onOpen?: () => void;
 }) {
   return (
     <span className="settings-select-wrap">
-      <Select label={label} value={value} disabled={disabled} busy={busy} options={options} onChange={onChange} />
+      <Select label={label} value={value} disabled={disabled} busy={busy} options={options} onChange={onChange} searchLabel={searchLabel} emptyMessage={emptyMessage} loadingMessage={loadingMessage} valueLabel={valueLabel} onOpen={onOpen} />
     </span>
   );
 }

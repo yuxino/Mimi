@@ -57,5 +57,18 @@ export const PROVIDER_COPY = {
   "qwenMtModelOverrideLabel": "Własny ID modelu Qwen-MT",
   "speechEndpointOverrideLabel": "Własny punkt końcowy API (opcjonalnie)",
   "speechEndpointOverrideHelp": "Pozostaw puste, aby połączyć się z oficjalnym adresem. Wpisz bazowy adres URL dla własnego reverse proxy lub zgodnej bramy (zdalnie wymagane HTTPS/WSS; dla localhost dozwolone HTTP/WS). Zapisany klucz API zostanie wysłany pod ten adres — korzystaj wyłącznie z zaufanych usług.",
-  "speechEndpointOverrideInvalid": "Wpisz prawidłowy adres HTTPS/WSS (dla localhost dozwolone HTTP/WS) bez danych logowania, parametrów zapytania ani fragmentów."
+  "speechEndpointOverrideInvalid": "Wpisz prawidłowy adres HTTPS/WSS (dla localhost dozwolone HTTP/WS) bez danych logowania, parametrów zapytania ani fragmentów.",
+  "speechOpenRouterName": "OpenRouter",
+  "speechOpenRouterDescription": "Tworzy oryginalne napisy w krótkich fragmentach. Aby je przetłumaczyć, wybierz osobną usługę tłumaczenia tekstu.",
+  "speechOpenRouterHelp": "Utwórz klucz API w ustawieniach kluczy OpenRouter i wklej go tutaj. Skopiuj ze strony modelu pełny identyfikator provider/model, na przykład openai/whisper-1. Mimi wysyła krótkie klipy WAV jako JSON w base64 na /audio/transcriptions. Nie wpisuj modelu czatu ani realtime.",
+  "speechFetchModels": "Pobierz modele",
+  "speechFetchingModels": "Pobieranie modeli…",
+  "speechModelsUnavailable": "Nie udało się pobrać modeli. Sprawdź adres i klucz API, a następnie spróbuj ponownie.",
+  "speechModelsEmpty": "Usługa nie zwróciła żadnych modeli transkrypcji. Wpisz model ręcznie.",
+  "speechModelsChoose": "Wybierz model",
+  "speechCustomModel": "Model niestandardowy…",
+  "speechSearchModels": "Szukaj modeli",
+  "recognitionOpenRouterLanguage": "Parametr języka: `language` (dwuliterowy kod ISO-639-1, np. en, zh lub ja). Domyślne ustawienie usługi pomija go, aby model wykrywał język automatycznie.",
+  "providerOpenRouterRealtimeDescription": "Model głosowy tłumaczy na żywo bez osobnej usługi tłumaczenia tekstu.",
+  "openRouterRealtimeModelHelp": "Pozostaw puste, aby użyć modelu domyślnego, lub wpisz pełny identyfikator modelu tłumaczenia na żywo (dostawca/model, do 128 znaków)."
 } as const;

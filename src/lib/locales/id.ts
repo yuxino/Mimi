@@ -525,7 +525,7 @@ export const SETTINGS = {
   saveTranslationConfiguration: "Simpan pengaturan terjemahan",
   customSpeechRequirementsDashScope: "Memerlukan protokol WebSocket dua arah run-task DashScope: kunci API Bearer, audio PCM16 mono 16 kHz, konfirmasi task-started, dan hasil result-generated sentence.text / sentence_end. Masukkan URL wss:// lengkap dan model pengenalan. ws:// hanya diizinkan pada loopback. Transkripsi berkas, Chat Completions, dan layanan WebSocket sembarang tidak dapat dihubungkan langsung.",
   customSpeechRequirementsOpenAI: "Memerlukan transkripsi mandiri OpenAI Realtime: kunci API Bearer, PCM16 mono 24 kHz, session.update (type: transcription), input_audio_buffer.append / commit, serta peristiwa transcription delta / completed. Masukkan URL wss:// lengkap tanpa parameter kueri dan model pengenalan. ws:// hanya diizinkan pada loopback. Kompatibilitas transkripsi berkas dan Chat Completions saja tidak cukup.",
-  customSpeechRequirementsOpenAIHttp: "Memerlukan endpoint transkripsi HTTP yang kompatibel dengan OpenAI (POST /v1/audio/transcriptions) yang menerima audio WAV multipart dan bidang model, lalu mengembalikan JSON dengan bidang text. Berfungsi dengan Groq, SiliconFlow, gateway API yang kompatibel, dan Faster-Whisper lokal. HTTPS wajib untuk jarak jauh; HTTP diizinkan di localhost, dan kunci API bersifat opsional.",
+  customSpeechRequirementsOpenAIHttp: "Memerlukan endpoint transkripsi HTTP yang kompatibel dengan OpenAI (POST /v1/audio/transcriptions) yang menerima audio WAV multipart dan bidang model, lalu mengembalikan JSON dengan bidang text. Berfungsi dengan Groq, SiliconFlow, gateway API yang kompatibel, dan Faster-Whisper lokal. HTTPS wajib untuk jarak jauh; HTTP diizinkan di localhost, dan kunci API bersifat opsional. OpenRouter (openrouter.ai) mengirim WAV base64 sebagai JSON input_audio, bukan multipart. Masukkan nama lengkap provider/model, misalnya openai/whisper-1, dan jangan gunakan model realtime atau live.",
   customSpeechLanguages: "Deteksi otomatis dan bahasa yang tersedia bergantung pada layanan dan model Anda. Mimi menyediakan parameter bahasa yang dapat diatur, bukan katalog dukungan model; pastikan model Anda mendukung pilihan tersebut. Pengenalan dan terjemahan menggunakan kredensial terpisah.",
   customSpeechTranslationHelp: "Konfigurasikan terjemahan teks di sini. Hasil pengenalan dikirim ke layanan terjemahan yang dipilih menggunakan kredensialnya sendiri. Pilih Tanpa terjemahan untuk menampilkan teks asli saja.",
   customSpeechEndpointInvalid: "Masukkan URL WSS lengkap, atau URL WS loopback, tanpa nama pengguna/kata sandi, parameter kueri, atau fragmen.",
@@ -614,6 +614,18 @@ export const SETTINGS = {
   profileSwitchRecordingRequiresStop: "Model baru menggunakan laju sampel audio berbeda. Hentikan sesi perekaman sebelum berganti konfigurasi.",
   profileLimitReached: "Anda dapat membuat hingga 20 konfigurasi layanan.",
   applicationTitle: "Umum",
+  providerOpenRouterName: PROVIDER_COPY.speechOpenRouterName,
+  providerOpenRouterDescription: PROVIDER_COPY.speechOpenRouterDescription,
+  speechOpenRouterHelp: PROVIDER_COPY.speechOpenRouterHelp,
+  speechFetchModels: PROVIDER_COPY.speechFetchModels,
+  speechFetchingModels: PROVIDER_COPY.speechFetchingModels,
+  speechModelsUnavailable: PROVIDER_COPY.speechModelsUnavailable,
+  speechModelsEmpty: PROVIDER_COPY.speechModelsEmpty,
+  speechModelsChoose: PROVIDER_COPY.speechModelsChoose,
+  speechCustomModel: PROVIDER_COPY.speechCustomModel,
+  speechSearchModels: PROVIDER_COPY.speechSearchModels,
+  recognitionOpenRouterLanguage: PROVIDER_COPY.recognitionOpenRouterLanguage,
+  providerOpenRouterRealtimeDescription: PROVIDER_COPY.providerOpenRouterRealtimeDescription,
 } satisfies SettingsCopy;
 
 export const MODES = {

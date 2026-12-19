@@ -7,9 +7,9 @@ use crate::core::services::credentials::{
 };
 use crate::core::services::network_proxy::{ProxyConfig, ProxyConfigError};
 use crate::core::services::provider::{
-    alibaba_workspace_id_is_valid, normalize_speech_model_override, AlibabaRealtimeMode,
-    ProviderCapabilities, ProviderKind, SpeechModelOverrides, SpeechTranslationMode,
-    TextTranslation, XAISpeechMode,
+    alibaba_workspace_id_is_valid, normalize_speech_model_override,
+    normalize_speech_model_override_for, AlibabaRealtimeMode, ProviderCapabilities, ProviderKind,
+    SpeechModelOverrides, SpeechTranslationMode, TextTranslation, XAISpeechMode,
 };
 use std::fmt;
 use thiserror::Error;
@@ -198,7 +198,9 @@ impl LiveTranslationConfiguration {
             ProviderKind::OpenAIRealtime if self.uses_realtime_asr() => {
                 self.effective_recognition_model().unwrap_or("")
             }
-            ProviderKind::OpenAIRealtime => self.effective_translation_model().unwrap_or(""),
+            ProviderKind::OpenAIRealtime | ProviderKind::OpenRouterRealtime => {
+                self.effective_translation_model().unwrap_or("")
+            }
             ProviderKind::GoogleGeminiLive if self.uses_realtime_asr() => {
                 self.effective_recognition_model().unwrap_or("")
             }
@@ -210,7 +212,8 @@ impl LiveTranslationConfiguration {
             ProviderKind::TencentCloud => self.effective_translation_model().unwrap_or(""),
             ProviderKind::CustomDashScopeASR
             | ProviderKind::CustomOpenAIASR
-            | ProviderKind::CustomOpenAIHttpASR => match &self.credentials {
+            | ProviderKind::CustomOpenAIHttpASR
+            | ProviderKind::OpenRouter => match &self.credentials {
                 ProviderCredentials::CustomSpeech { model, .. } => model,
                 _ => "",
             },
@@ -251,6 +254,7 @@ impl LiveTranslationConfiguration {
                         | ProviderKind::CustomDashScopeASR
                         | ProviderKind::CustomOpenAIASR
                         | ProviderKind::CustomOpenAIHttpASR
+                        | ProviderKind::OpenRouter
                 ))
         {
             let text = match &self.text_credentials {
@@ -513,13 +517,18 @@ impl LiveTranslationConfiguration {
         {
             return Err(LiveTranslationConfigurationError::UnsupportedSpeechTranslationMode);
         }
-        let translation_override =
-            normalize_speech_model_override(self.speech_model_overrides.translation.as_deref())
-                .map_err(|_| LiveTranslationConfigurationError::InvalidSpeechModelOverride)?;
-        let recognition_override =
-            normalize_speech_model_override(self.speech_model_overrides.recognition.as_deref())
-                .map_err(|_| LiveTranslationConfigurationError::InvalidSpeechModelOverride)?;
-        let source_transcription_override = normalize_speech_model_override(
+        let translation_override = normalize_speech_model_override_for(
+            self.provider,
+            self.speech_model_overrides.translation.as_deref(),
+        )
+        .map_err(|_| LiveTranslationConfigurationError::InvalidSpeechModelOverride)?;
+        let recognition_override = normalize_speech_model_override_for(
+            self.provider,
+            self.speech_model_overrides.recognition.as_deref(),
+        )
+        .map_err(|_| LiveTranslationConfigurationError::InvalidSpeechModelOverride)?;
+        let source_transcription_override = normalize_speech_model_override_for(
+            self.provider,
             self.speech_model_overrides.source_transcription.as_deref(),
         )
         .map_err(|_| LiveTranslationConfigurationError::InvalidSpeechModelOverride)?;

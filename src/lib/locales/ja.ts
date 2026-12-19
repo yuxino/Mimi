@@ -528,7 +528,7 @@ export const SETTINGS = {
   saveTranslationConfiguration: "翻訳設定を保存",
   customSpeechRequirementsDashScope: "DashScope run-task 双方向 WebSocket に対応するサービスが必要です。Bearer API Key、16 kHz モノラル PCM16、task-started の確認と result-generated の sentence.text / sentence_end に対応してください。完全な wss:// URL と認識モデルを指定します。ws:// はループバックのみ使用できます。ファイル転写、Chat Completions、任意の WebSocket には直接接続できません。",
   customSpeechRequirementsOpenAI: "OpenAI Realtime の独立した文字起こしに対応するサービスが必要です。Bearer API Key、24 kHz モノラル PCM16、session.update（type: transcription）、input_audio_buffer.append / commit、transcription delta / completed に対応してください。クエリなしの完全な wss:// URL と認識モデルを指定します。ws:// はループバックのみ使用できます。ファイル転写や Chat Completions の互換性だけでは使用できません。",
-  customSpeechRequirementsOpenAIHttp: "OpenAI 互換の HTTP 音声文字起こしエンドポイント（POST /v1/audio/transcriptions）に対応している必要があります。multipart WAV 音声と model を受け取り、text を含む JSON を返すサービス（Groq、SiliconFlow、互換 API ゲートウェイ、ローカル Faster-Whisper など）で利用できます。リモートは HTTPS 必須、localhost は HTTP 対応、API キーは任意です。",
+  customSpeechRequirementsOpenAIHttp: "OpenAI 互換の HTTP 音声文字起こしエンドポイント（POST /v1/audio/transcriptions）に対応している必要があります。multipart WAV 音声と model を受け取り、text を含む JSON を返すサービス（Groq、SiliconFlow、互換 API ゲートウェイ、ローカル Faster-Whisper など）で利用できます。リモートは HTTPS 必須、localhost は HTTP 対応、API キーは任意です。 OpenRouter（openrouter.ai）では multipart ではなく、base64 の WAV を JSON の input_audio として送ります。openai/whisper-1 のような「提供元/モデル」の完全な名前を入力し、リアルタイムやライブのモデルは使わないでください。",
   customSpeechLanguages: "自動検出と利用できる言語はサービスと認識モデルによって異なります。Mimi の選択肢は送信できるパラメータであり、モデルの対応言語一覧ではありません。モデルの対応を確認してください。認識と翻訳の認証情報は別々に保存します。",
   customSpeechTranslationHelp: "ここでは文字翻訳を設定します。認識結果は専用の認証情報を使用して選択した翻訳サービスに送信されます。「翻訳なし」は原文のみ表示します。",
   customSpeechEndpointInvalid: "完全な WSS URL またはループバックの WS URL を入力してください。ユーザー名・パスワード、クエリ、フラグメントは使用できません。",
@@ -617,6 +617,18 @@ export const SETTINGS = {
   profileSwitchRecordingRequiresStop: "新しいモデルは音声サンプルレートが異なります。録音中のセッションを停止してから切り替えてください。",
   profileLimitReached: "サービス設定は最大 20 件まで作成できます。",
   applicationTitle: "一般",
+  providerOpenRouterName: PROVIDER_COPY.speechOpenRouterName,
+  providerOpenRouterDescription: PROVIDER_COPY.speechOpenRouterDescription,
+  speechOpenRouterHelp: PROVIDER_COPY.speechOpenRouterHelp,
+  speechFetchModels: PROVIDER_COPY.speechFetchModels,
+  speechFetchingModels: PROVIDER_COPY.speechFetchingModels,
+  speechModelsUnavailable: PROVIDER_COPY.speechModelsUnavailable,
+  speechModelsEmpty: PROVIDER_COPY.speechModelsEmpty,
+  speechModelsChoose: PROVIDER_COPY.speechModelsChoose,
+  speechCustomModel: PROVIDER_COPY.speechCustomModel,
+  speechSearchModels: PROVIDER_COPY.speechSearchModels,
+  recognitionOpenRouterLanguage: PROVIDER_COPY.recognitionOpenRouterLanguage,
+  providerOpenRouterRealtimeDescription: PROVIDER_COPY.providerOpenRouterRealtimeDescription,
 } satisfies SettingsCopy;
 
 export const MODES = {

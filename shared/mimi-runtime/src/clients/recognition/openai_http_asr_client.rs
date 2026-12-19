@@ -510,20 +510,29 @@ impl OpenAIHttpAsrClient {
         self.inner.progress.notify_waiters();
     }
 
+    fn transcription_body(
+        &self,
+        wav: &[u8],
+        sequence: u64,
+    ) -> Result<(String, Vec<u8>), OpenAIHttpAsrClientError> {
+        let language = openai_http_asr::language_hint(self.source);
+        if openai_http_asr::uses_openrouter_json_body(&self.endpoint) {
+            let body = openai_http_asr::encode_openrouter_json_request(wav, &self.model, language)
+                .map_err(|_| OpenAIHttpAsrClientError::InvalidAudio)?;
+            return Ok(("application/json".to_owned(), body));
+        }
+        let boundary = format!("mimi-http-asr-{sequence}");
+        let body = openai_http_asr::encode_multipart_request(&boundary, wav, &self.model, language);
+        Ok((format!("multipart/form-data; boundary={boundary}"), body))
+    }
+
     async fn post_wav(
         &self,
         wav: &[u8],
         sequence: u64,
         timeout: Duration,
     ) -> Result<String, OpenAIHttpAsrClientError> {
-        let boundary = format!("mimi-http-asr-{sequence}");
-        let body = openai_http_asr::encode_multipart_request(
-            &boundary,
-            wav,
-            &self.model,
-            openai_http_asr::language_hint(self.source),
-        );
-        let content_type = format!("multipart/form-data; boundary={boundary}");
+        let (content_type, body) = self.transcription_body(wav, sequence)?;
         tokio::time::timeout(timeout, async {
             let mut request = self
                 .http
@@ -703,6 +712,66 @@ mod tests {
             body.len()
         );
         socket.write_all(response.as_bytes()).await.unwrap();
+    }
+
+    #[test]
+    fn openrouter_requests_are_json_and_other_gateways_stay_multipart() {
+        let openrouter = OpenAIHttpAsrClient::new(
+            "https://openrouter.ai/api/v1",
+            "openai/whisper-1",
+            "synthetic-key",
+            SourceLanguage::English,
+        )
+        .unwrap();
+        let wav = openai_http_asr::probe_silence_wav();
+        let (content_type, body) = openrouter.transcription_body(&wav, 3).unwrap();
+        assert_eq!(content_type, "application/json");
+        let value: serde_json::Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(
+            openrouter.network_endpoint().as_str(),
+            "https://openrouter.ai/api/v1/audio/transcriptions"
+        );
+        assert_eq!(value["model"], "openai/whisper-1");
+        assert_eq!(value["language"], "en");
+        assert_eq!(value["input_audio"]["format"], "wav");
+        assert!(!value["input_audio"]["data"]
+            .as_str()
+            .unwrap()
+            .starts_with("data:"));
+        assert!(value["input_audio"]["data"].as_str().unwrap().len() > 16);
+
+        let groq = OpenAIHttpAsrClient::new(
+            "https://api.groq.com/openai/v1",
+            "whisper-large-v3-turbo",
+            "synthetic-key",
+            SourceLanguage::Automatic,
+        )
+        .unwrap();
+        let (content_type, body) = groq.transcription_body(&wav, 4).unwrap();
+        assert!(content_type.starts_with("multipart/form-data; boundary=mimi-http-asr-4"));
+        let text = String::from_utf8_lossy(&body);
+        assert!(text.contains("name=\"model\"\r\n\r\nwhisper-large-v3-turbo\r\n"));
+        assert!(!text.contains("name=\"language\""));
+
+        let cantonese = OpenAIHttpAsrClient::new(
+            "https://openrouter.ai/api/v1",
+            "openai/whisper-1",
+            "synthetic-key",
+            SourceLanguage::Cantonese,
+        )
+        .unwrap();
+        let (_, body) = cantonese.transcription_body(&wav, 5).unwrap();
+        let value: serde_json::Value = serde_json::from_slice(&body).unwrap();
+        assert!(value.get("language").is_none());
+        let groq_cantonese = OpenAIHttpAsrClient::new(
+            "https://api.groq.com/openai/v1",
+            "whisper-large-v3-turbo",
+            "synthetic-key",
+            SourceLanguage::Cantonese,
+        )
+        .unwrap();
+        let (_, body) = groq_cantonese.transcription_body(&wav, 6).unwrap();
+        assert!(String::from_utf8_lossy(&body).contains("name=\"language\"\r\n\r\nyue\r\n"));
     }
 
     fn direct_client(endpoint: &str, api_key: &str) -> OpenAIHttpAsrClient {

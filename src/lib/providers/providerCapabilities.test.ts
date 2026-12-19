@@ -179,11 +179,13 @@ describe("provider capabilities", () => {
   );
 
   it("lists every provider exactly once with custom recognition protocols after built-in services", () => {
-    expect(new Set(SERVICE_PROVIDERS).size).toBe(12);
+    expect(new Set(SERVICE_PROVIDERS).size).toBe(14);
     expect(SERVICE_PROVIDERS).toEqual([
       "openAIRealtime",
       "googleGeminiLive",
       "xAIRealtime",
+      "openRouter",
+      "openRouterRealtime",
       "azureOpenAIRealtime",
       "appleSpeech",
       "alibabaCloud",
@@ -218,7 +220,7 @@ describe("provider capabilities", () => {
   it("groups speech services in one international-first order across every UI language", () => {
     const withApple = serviceProviderGroups({ includeAppleSpeech: true });
     expect(withApple.map(group => group.id)).toEqual(["cloud", "local", "moreCloud", "custom"]);
-    expect(withApple.flatMap(group => group.providers)).toEqual(SERVICE_PROVIDERS);
+    expect(withApple.flatMap(group => group.providers)).toEqual(SERVICE_PROVIDERS.filter(provider => provider !== "openRouterRealtime"));
 
     const withoutApple = serviceProviderGroups({ includeAppleSpeech: false });
     expect(withoutApple.map(group => group.id)).toEqual(["cloud", "moreCloud", "custom"]);
@@ -602,4 +604,16 @@ it("rejects stale native catalogs from a previous speech translation mode", () =
     languageCapabilities: { profileId: profile.id, provider: profile.provider, textTranslation: "followService" as const, targetLanguage: "original" as const, sourceLanguages: ["auto"] as const, targetLanguages: ["zh"] as const } };
   expect(sourceLanguagesForSettings(snapshot)).toEqual(languageCatalogs.openAIASR.sourceLanguages);
   expect(targetLanguagesForSettings(snapshot)).toEqual(["original"]);
+});
+
+it("offers OpenRouter only the ISO-639-1 language codes its API accepts", () => {
+  const capabilities = capabilitiesForProfile({ id: "openrouter", name: "OpenRouter", provider: "openRouter", credentialState: "missing" });
+  expect(capabilities.sourceLanguages[0]).toBe("auto");
+  expect(capabilities.sourceLanguages).toContain("en");
+  expect(capabilities.sourceLanguages).toContain("zh");
+  expect(capabilities.sourceLanguages).toContain("ja");
+  expect(capabilities.sourceLanguages.every(code => code === "auto" || /^[a-z]{2}$/.test(code))).toBe(true);
+  for (const omitted of ["en-US", "pt-BR", "zh_tw", "zh_en", "yue", "wuu", "ast"]) {
+    expect(capabilities.sourceLanguages).not.toContain(omitted);
+  }
 });

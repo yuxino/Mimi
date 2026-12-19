@@ -15,6 +15,7 @@ import app.yuxino.mimi.android.provider.SERVICE_PROVIDER_GROUPS
 import app.yuxino.mimi.android.provider.ServiceProvider
 import app.yuxino.mimi.android.services.presentation.serviceProviderIcon
 import app.yuxino.mimi.android.services.profiles.ServiceProfile
+import app.yuxino.mimi.android.services.setup.providerDescription
 import app.yuxino.mimi.android.services.setup.speechProviderName
 import app.yuxino.mimi.android.settings.SettingsStore
 import app.yuxino.mimi.android.ui.HelpUi
@@ -198,8 +199,8 @@ internal object ServiceSettingsUi {
 
     private fun addProviderPicker(activity: AppCompatActivity, container: LinearLayout, onChoose: (() -> Unit)? = null) {
         SERVICE_PROVIDER_GROUPS.forEachIndexed { index, group ->
-            val headingView: View = if (group.id == "moreCloud") {
-                HelpUi.heading(
+            val headingView: View = when (group.id) {
+                "moreCloud" -> HelpUi.heading(
                     activity,
                     activity.getString(R.string.provider_group_more_cloud),
                     activity.getString(R.string.provider_group_more_cloud_help),
@@ -209,8 +210,8 @@ internal object ServiceSettingsUi {
                     ((row as? android.view.ViewGroup)?.getChildAt(0) as? TextView)
                         ?.setTextColor(ContextCompat.getColor(activity, R.color.mimi_muted))
                 }
-            } else {
-                label(activity, activity.getString(R.string.provider_group_cloud), 14f, true)
+                "custom" -> label(activity, activity.getString(R.string.provider_group_custom), 14f, true)
+                else -> label(activity, activity.getString(R.string.provider_group_cloud), 14f, true)
             }
             container.addView(
                 headingView,
@@ -235,15 +236,57 @@ internal object ServiceSettingsUi {
                     setImageResource(R.drawable.ic_chevron); imageTintList = ContextCompat.getColorStateList(activity, R.color.mimi_muted)
                     importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
                 }, LinearLayout.LayoutParams(dp(activity, 20), dp(activity, 20)))
+                fun openEditor(selected: ServiceProvider) {
+                    if (MimiService.isSessionBusy) return
+                    onChoose?.invoke()
+                    activity.startActivity(Intent(activity, ServiceSettingsActivity::class.java).putExtra("provider", selected.id))
+                }
                 choice.setOnClickListener {
                     if (MimiService.isSessionBusy) return@setOnClickListener
-                    onChoose?.invoke()
-                    activity.startActivity(Intent(activity, ServiceSettingsActivity::class.java).putExtra("provider", provider.id))
+                    if (provider == ServiceProvider.OPENROUTER) {
+                        var selected = provider
+                        val modes = openRouterModes(activity, selected) { selected = it }
+                        val padding = dp(activity, 20)
+                        modes.setPadding(padding, 0, padding, 0)
+                        com.google.android.material.dialog.MaterialAlertDialogBuilder(activity)
+                            .setTitle(R.string.speech_openrouter_name)
+                            .setView(ControlScrollView(activity).apply { addView(modes) })
+                            .setNegativeButton(android.R.string.cancel, null)
+                            .setPositiveButton(R.string.profiles_add_short) { _, _ -> openEditor(selected) }
+                            .show()
+                    } else openEditor(provider)
                 }
                 container.addView(choice, LinearLayout.LayoutParams(-1, -2))
             }
         }
     }
+
+    fun openRouterModes(activity: AppCompatActivity, selected: ServiceProvider, onSelect: (ServiceProvider) -> Unit) =
+        android.widget.RadioGroup(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            val modes = listOf(ServiceProvider.OPENROUTER, ServiceProvider.OPENROUTER_REALTIME)
+            for (mode in modes) {
+                val title = if (mode == ServiceProvider.OPENROUTER) activity.getString(R.string.speech_recognition_label)
+                    else "${activity.getString(R.string.speech_translation_simultaneous)} (Alpha)"
+                val option = com.google.android.material.radiobutton.MaterialRadioButton(activity).apply {
+                    id = View.generateViewId()
+                    tag = "openrouter-mode-${mode.id}"
+                    isSingleLine = false
+                    textSize = 16f
+                    setPadding(dp(activity, 8), dp(activity, 12), 0, dp(activity, 12))
+                    text = android.text.SpannableString("$title\n${providerDescription(activity, mode)}").apply {
+                        setSpan(android.text.style.StyleSpan(Typeface.BOLD), 0, title.length, 0)
+                        setSpan(android.text.style.RelativeSizeSpan(0.875f), title.length, length, 0)
+                    }
+                }
+                addView(option, android.widget.RadioGroup.LayoutParams(-1, -2))
+                if (mode == selected) check(option.id)
+            }
+            setOnCheckedChangeListener { group, id ->
+                val choice = group.indexOfChild(group.findViewById<View>(id))
+                modes.getOrNull(choice)?.let(onSelect)
+            }
+        }
 
     private fun showProviderPicker(activity: AppCompatActivity) {
         val body = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(activity, 24), 0, dp(activity, 24), dp(activity, 8)) }

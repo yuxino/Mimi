@@ -57,5 +57,18 @@ export const PROVIDER_COPY = {
   "qwenMtModelOverrideLabel": "Aangepaste Qwen-MT-model-ID",
   "speechEndpointOverrideLabel": "Aangepast API-eindpunt (optioneel)",
   "speechEndpointOverrideHelp": "Laat leeg om het officiële eindpunt te gebruiken. Voer een basis-URL in voor een eigen reverse proxy of compatibele gateway (extern is HTTPS/WSS vereist; lokaal is HTTP/WS toegestaan). Je opgeslagen API-sleutel wordt naar dit adres verzonden; gebruik alleen vertrouwde diensten.",
-  "speechEndpointOverrideInvalid": "Voer een geldige HTTPS/WSS-URL in (HTTP/WS toegestaan op localhost), zonder inloggegevens, queryparameters of fragmenten."
+  "speechEndpointOverrideInvalid": "Voer een geldige HTTPS/WSS-URL in (HTTP/WS toegestaan op localhost), zonder inloggegevens, queryparameters of fragmenten.",
+  "speechOpenRouterName": "OpenRouter",
+  "speechOpenRouterDescription": "Maakt originele ondertitels in korte segmenten. Kies voor vertaling een aparte tekstvertaaldienst.",
+  "speechOpenRouterHelp": "Maak een API-sleutel aan in de sleutelinstellingen van OpenRouter en plak deze hier. Kopieer van de modelpagina de volledige provider/model-naam, bijvoorbeeld openai/whisper-1. Mimi stuurt korte WAV-fragmenten als base64-JSON naar /audio/transcriptions. Voer geen chat- of realtime-model in.",
+  "speechFetchModels": "Modellen ophalen",
+  "speechFetchingModels": "Modellen ophalen…",
+  "speechModelsUnavailable": "Kan modellen niet ophalen. Controleer het adres en de API-sleutel en probeer het opnieuw.",
+  "speechModelsEmpty": "De dienst heeft geen transcriptiemodellen teruggegeven. Voer het model handmatig in.",
+  "speechModelsChoose": "Kies een model",
+  "speechCustomModel": "Aangepast model…",
+  "speechSearchModels": "Modellen zoeken",
+  "recognitionOpenRouterLanguage": "Taalparameter: `language` (ISO-639-1-code van twee letters, zoals en, zh of ja). De servicestandaard laat deze weg zodat het model automatisch detecteert.",
+  "providerOpenRouterRealtimeDescription": "Het spraakmodel vertaalt rechtstreeks in realtime. Er is geen aparte tekstvertaaldienst nodig.",
+  "openRouterRealtimeModelHelp": "Laat leeg voor het standaardmodel of voer de volledige ID van het livevertaalmodel in (aanbieder/model, maximaal 128 tekens)."
 } as const;

@@ -18,8 +18,10 @@ import app.yuxino.mimi.android.services.presentation.serviceProviderIcon
 import app.yuxino.mimi.android.services.setup.ServiceSetups
 import app.yuxino.mimi.android.services.setup.TextTranslationSetupPage
 import app.yuxino.mimi.android.services.setup.openServiceSetup
+import app.yuxino.mimi.android.services.setup.openTextTranslationSetup
 import app.yuxino.mimi.android.services.setup.providerHelp
 import app.yuxino.mimi.android.services.setup.speechProviderName
+import app.yuxino.mimi.android.services.translation.HttpAsrPresetAdapter
 import app.yuxino.mimi.android.services.translation.TextTranslationSettings
 import app.yuxino.mimi.android.settings.SettingsStore
 import app.yuxino.mimi.android.ui.HelpUi
@@ -54,8 +56,27 @@ class ServiceSettingsActivity : AppCompatActivity() {
     private lateinit var status: android.widget.TextView
     private var sessionBlocked = false
     private var setupKey: MaterialButton? = null
+    private var httpPreset: android.widget.Spinner? = null
+    private var httpPresetSelection = 0
+    private var httpCustomPreset = false
+    private var syncingHttpPreset = false
+    private var httpPresetKeyButton: MaterialButton? = null
+    private var httpPresetGuideButton: MaterialButton? = null
+    private var removeSpeechKey: MaterialButton? = null
+    private var forgetSpeechKey = false
+    private var httpModelFetchButton: MaterialButton? = null
+    private var httpModelFetching = false
+    private val httpModelExecutor = java.util.concurrent.Executors.newSingleThreadExecutor { action ->
+        Thread(action, "mimi-speech-model-list").apply { isDaemon = true }
+    }
     private val sessionListener: () -> Unit = { runOnUiThread { refreshSessionUi() } }
     private fun dp(value:Int)=ServiceSettingsUi.dp(this,value)
+    private val speechModelHelp get() = if (provider == ServiceProvider.OPENROUTER_REALTIME)
+        R.string.speech_openrouter_realtime_model_help else R.string.speech_model_override_help
+    private val speechModelError get() = if (provider == ServiceProvider.OPENROUTER_REALTIME)
+        R.string.speech_openrouter_realtime_model_help else R.string.speech_model_override_invalid
+    private fun isValidSpeechModelOverrideForProvider(value: String): Boolean =
+        isValidSpeechModelOverride(value, allowNamespaced = provider == ServiceProvider.OPENROUTER_REALTIME)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -71,6 +92,8 @@ class ServiceSettingsActivity : AppCompatActivity() {
                     xaiSpeechMode = if (provider == ServiceProvider.XAI) "asrMt" else "voice")
         }.getOrElse { storageUnavailable = true; ServiceConfiguration(provider, emptyMap()) }
         val editorDraft = draftHolder.restore(profileId, provider)
+        httpCustomPreset = editorDraft?.httpCustomPreset ?: false
+        forgetSpeechKey = editorDraft?.forgetSpeechKey ?: false
         translationModelDraft = editorDraft?.speechTranslationModel ?: saved.speechModelOverrides.translation
         recognitionModelDraft = editorDraft?.speechRecognitionModel ?: saved.speechModelOverrides.recognition
         sourceTranscriptionDraft = editorDraft?.speechSourceTranscriptionModel ?: saved.speechModelOverrides.sourceTranscription
@@ -149,11 +172,14 @@ class ServiceSettingsActivity : AppCompatActivity() {
             content.addView(alibabaMode, LinearLayout.LayoutParams(-1, dp(56)).apply { bottomMargin = dp(16) })
             workspaceInput = field(content, "alibaba-workspace", getString(R.string.profiles_alibaba_workspace), false).also { it.second.setText(editorDraft?.workspace ?: saved.alibabaWorkspaceId) }
         }
+        val fieldInsertAt = content.childCount
         provider.fields.forEach { field ->
-            val title = when (field.id) {
-                "endpoint" -> getString(R.string.guide_field_endpoint)
-                "deployment" -> getString(R.string.guide_field_deployment)
-                "transcriptionDeployment" -> getString(R.string.guide_field_transcription)
+            val title = when {
+                provider.isHttpAsr && field.id == "endpoint" -> getString(R.string.speech_http_endpoint)
+                provider.isHttpAsr && field.id == "model" -> getString(R.string.speech_recognition_model_label)
+                field.id == "endpoint" -> getString(R.string.guide_field_endpoint)
+                field.id == "deployment" -> getString(R.string.guide_field_deployment)
+                field.id == "transcriptionDeployment" -> getString(R.string.guide_field_transcription)
                 else -> field.label
             }
             val pair=field(content,field.id,title,field.secret)
@@ -164,25 +190,61 @@ class ServiceSettingsActivity : AppCompatActivity() {
                 }
             } else pair.second.setText(saved.value(field.id))
             editorDraft?.speechValues?.get(field.id)?.let { pair.second.setText(it) }
+            if (provider == ServiceProvider.OPENROUTER && field.id == "model" && pair.second.text.isNullOrBlank()) {
+                pair.second.setText(OPENROUTER_SPEECH_MODEL)
+            }
+            if (provider == ServiceProvider.CUSTOM_HTTP && field.id == "endpoint") pair.first.placeholderText = "https://api.openai.com/v1"
+            if (provider.isHttpAsr && field.id == "model") pair.first.placeholderText = if (provider == ServiceProvider.OPENROUTER) OPENROUTER_SPEECH_MODEL else "whisper-large-v3-turbo"
             inputs[field.id]=pair
             val keyField = when (provider) {
                 ServiceProvider.TENCENT -> "secretKey"
                 ServiceProvider.BAIDU -> "appKey"
                 else -> "apiKey"
             }
-            if (field.id == keyField) {
-                val setup = ServiceSetups.entries.firstOrNull { it.id == provider.wireProvider }
-                if (setup != null) {
+            if (provider == ServiceProvider.CUSTOM_HTTP && field.id == "apiKey") {
+                removeSpeechKey = MaterialButton(this, null, com.google.android.material.R.attr.borderlessButtonStyle).apply {
+                    tag = "speech-remove-key"; setText(R.string.translation_remove_key)
+                    textSize = 16f; isAllCaps = false; isSingleLine = false; minimumHeight = dp(48)
+                    setTextColor(ContextCompat.getColor(context, R.color.mimi_text))
+                    setOnClickListener {
+                        if (!isEnabled) return@setOnClickListener
+                        forgetSpeechKey = true
+                        inputs["apiKey"]?.second?.setText("")
+                        updateCustomHttpKeyUi()
+                    }
+                }
+                content.addView(removeSpeechKey, LinearLayout.LayoutParams(-2, -2).apply { gravity = Gravity.END; bottomMargin = dp(8) })
+                pair.second.addTextChangedListener(object : android.text.TextWatcher {
+                    override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+                    override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                        if (!s.isNullOrBlank()) forgetSpeechKey = false
+                        updateCustomHttpKeyUi()
+                    }
+                    override fun afterTextChanged(s: android.text.Editable?) = Unit
+                })
+            }
+            if (field.id == keyField && provider != ServiceProvider.CUSTOM_HTTP) {
+                val setup = if (provider == ServiceProvider.OPENROUTER) null else ServiceSetups.entries.firstOrNull { it.id == provider.wireProvider }
+                if (provider == ServiceProvider.OPENROUTER || setup != null) {
                     setupKey = MaterialButton(this, null, com.google.android.material.R.attr.borderlessButtonStyle).apply {
                         tag = "speech-setup-key"; setText(R.string.translation_setup_get_key)
                         textSize = 16f; isAllCaps = false; isSingleLine = false; minimumHeight = dp(48)
                         setTextColor(ContextCompat.getColor(context, R.color.mimi_text))
-                        contentDescription = "${setup.label}: ${getString(R.string.translation_setup_get_key)}"
-                        setOnClickListener { if (isEnabled) openServiceSetup(this@ServiceSettingsActivity, setup.id, TextTranslationSetupPage.API_KEY) }
+                        contentDescription = "${if (provider == ServiceProvider.OPENROUTER) getString(R.string.speech_openrouter_name) else setup!!.label}: ${getString(R.string.translation_setup_get_key)}"
+                        setOnClickListener {
+                            if (!isEnabled) return@setOnClickListener
+                            if (provider == ServiceProvider.OPENROUTER) openTextTranslationSetup(this@ServiceSettingsActivity, "openrouter", TextTranslationSetupPage.API_KEY)
+                            else openServiceSetup(this@ServiceSettingsActivity, setup!!.id, TextTranslationSetupPage.API_KEY)
+                        }
                     }
                     content.addView(setupKey, LinearLayout.LayoutParams(-2, -2).apply { gravity = Gravity.END; bottomMargin = dp(8) })
                 }
             }
+        }
+        if (provider.isHttpAsr) addHttpModelFetchButton(content)
+        if (provider == ServiceProvider.CUSTOM_HTTP) {
+            addHttpPreset(content, fieldInsertAt, editorDraft?.speechValues?.get("endpoint") ?: saved.value("endpoint"))
+            updateCustomHttpKeyUi()
         }
         if (provider == ServiceProvider.XAI || provider.supportsSpeechTranslationMode) {
             speechSettings = SpeechModeSettings(this, saved, editorDraft, ::speechProbeConfiguration, ::updateSpeechMode)
@@ -197,7 +259,7 @@ class ServiceSettingsActivity : AppCompatActivity() {
             val heading = HelpUi.heading(
                 this,
                 getString(R.string.speech_translation_model_label),
-                getString(R.string.speech_model_override_help),
+                getString(speechModelHelp),
                 18f,
                 "speech-model-help",
             )
@@ -212,7 +274,7 @@ class ServiceSettingsActivity : AppCompatActivity() {
                     val value = s?.toString().orEmpty()
                     if (activeSpeechModelSlot == "recognition") recognitionModelDraft = value
                     else translationModelDraft = value
-                    modelField.first.error = if (isValidSpeechModelOverride(value)) null else getString(R.string.speech_model_override_invalid)
+                    modelField.first.error = if (isValidSpeechModelOverrideForProvider(value)) null else getString(speechModelError)
                     speechSettings?.invalidate()
                 }
                 override fun afterTextChanged(s: android.text.Editable?) = Unit
@@ -222,7 +284,7 @@ class ServiceSettingsActivity : AppCompatActivity() {
                 val sourceHeading = HelpUi.heading(
                     this,
                     getString(R.string.speech_source_transcription_model_label),
-                    getString(R.string.speech_model_override_help),
+                    getString(speechModelHelp),
                     18f,
                     "speech-source-transcription-help",
                 )
@@ -237,7 +299,7 @@ class ServiceSettingsActivity : AppCompatActivity() {
                     override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
                         val value = s?.toString().orEmpty()
                         sourceTranscriptionDraft = value
-                        sourceField.first.error = if (isValidSpeechModelOverride(value)) null else getString(R.string.speech_model_override_invalid)
+                        sourceField.first.error = if (isValidSpeechModelOverrideForProvider(value)) null else getString(speechModelError)
                         speechSettings?.invalidate()
                     }
                     override fun afterTextChanged(s: android.text.Editable?) = Unit
@@ -245,7 +307,7 @@ class ServiceSettingsActivity : AppCompatActivity() {
                 sourceTranscriptionInput = sourceField
             }
         }
-        if ((provider in listOf(ServiceProvider.DASHSCOPE, ServiceProvider.XAI) || provider.supportsSpeechTranslationMode) && !storageUnavailable) {
+        if ((provider in listOf(ServiceProvider.DASHSCOPE, ServiceProvider.XAI) || provider.supportsSpeechTranslationMode || provider.isHttpAsr) && !storageUnavailable) {
             translationSettings = runCatching { TextTranslationSettings(this, profileId, editorDraft?.translation, provider) }.getOrElse {
                 storageUnavailable = true; status.setText(R.string.guide_storage_unavailable); status.visibility = View.VISIBLE; null
             }
@@ -265,6 +327,192 @@ class ServiceSettingsActivity : AppCompatActivity() {
         root.addView(footer); setContentView(root); applySystemBarInsets()
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
     }
+    private fun addHttpPreset(content: LinearLayout, index: Int, savedEndpoint: String) {
+        val block = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; tag = "http-asr-preset" }
+        block.addView(ServiceSettingsUi.label(this, getString(R.string.translation_preset), 16f),
+            LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
+        val spinner = android.widget.Spinner(this).apply {
+            tag = "http-asr-preset-spinner"; background = null; minimumHeight = dp(56); isSaveEnabled = false
+            adapter = HttpAsrPresetAdapter(this@ServiceSettingsActivity)
+            contentDescription = getString(R.string.translation_preset)
+        }
+        val key = presetLinkButton("http-asr-preset-key", R.string.translation_setup_get_key) { preset ->
+            if (preset.apiKeyUrl.isNotBlank()) openHelp(preset.apiKeyUrl)
+        }
+        val guide = presetLinkButton("http-asr-preset-guide", R.string.translation_setup_guide) { preset ->
+            if (preset.guideUrl.isNotBlank()) openHelp(preset.guideUrl)
+        }
+        httpPresetKeyButton = key
+        httpPresetGuideButton = guide
+        spinner.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
+                if (syncingHttpPreset || position != spinner.selectedItemPosition) return
+                applyPendingHttpPreset()
+            }
+            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
+        }
+        inputs["endpoint"]?.second?.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                if (syncingHttpPreset) return
+                syncHttpPresetSelection(s?.toString().orEmpty())
+                updateCustomHttpKeyUi()
+            }
+            override fun afterTextChanged(s: android.text.Editable?) = Unit
+        })
+        httpPreset = spinner
+        syncHttpPresetSelection(savedEndpoint)
+        block.addView(spinner, LinearLayout.LayoutParams(-1, dp(56)).apply { bottomMargin = dp(4) })
+        block.addView(LinearLayout(this).apply {
+            gravity = Gravity.END; addView(key); addView(guide)
+        }, LinearLayout.LayoutParams(-1, -2))
+        content.addView(block, index, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
+    }
+    private fun syncHttpPresetSelection(endpointValue: String) {
+        val spinner = httpPreset ?: return
+        val matched = if (httpCustomPreset) null else httpAsrPresetForEndpoint(endpointValue)
+        httpPresetSelection = if (matched == null) 0 else HTTP_ASR_PRESETS.indexOf(matched) + 1
+        if (spinner.selectedItemPosition != httpPresetSelection) {
+            syncingHttpPreset = true
+            spinner.setSelection(httpPresetSelection)
+            syncingHttpPreset = false
+        }
+        syncHttpPresetLinks()
+    }
+    private fun syncHttpPresetLinks() {
+        val preset = HTTP_ASR_PRESETS.getOrNull(httpPresetSelection - 1)
+        httpPresetKeyButton?.apply {
+            visibility = if (preset?.apiKeyUrl?.isNotBlank() == true) View.VISIBLE else View.GONE
+            contentDescription = preset?.let { "${it.label}: $text" }
+        }
+        httpPresetGuideButton?.apply {
+            visibility = if (preset?.guideUrl?.isNotBlank() == true) View.VISIBLE else View.GONE
+            contentDescription = preset?.let { "${it.label}: $text" }
+        }
+    }
+    private fun applyPendingHttpPreset() {
+        val spinner = httpPreset ?: return
+        if (syncingHttpPreset) return
+        val position = spinner.selectedItemPosition
+        if (position == httpPresetSelection) {
+            syncHttpPresetLinks()
+            return
+        }
+        httpPresetSelection = position
+        val preset = HTTP_ASR_PRESETS.getOrNull(position - 1)
+        httpCustomPreset = preset == null
+        syncHttpPresetLinks()
+        if (preset == null) return
+        syncingHttpPreset = true
+        inputs["endpoint"]?.let { (layout, edit) -> edit.setText(preset.endpoint); layout.error = null }
+        inputs["model"]?.let { (layout, edit) -> edit.setText(preset.model); layout.error = null }
+        syncingHttpPreset = false
+        updateCustomHttpKeyUi()
+    }
+    private fun addHttpModelFetchButton(container: LinearLayout) {
+        val fetch = MaterialButton(this, null, com.google.android.material.R.attr.borderlessButtonStyle).apply {
+            tag = "speech-model-list"; setText(R.string.speech_fetch_models)
+            textSize = 16f; isAllCaps = false; isSingleLine = false; minimumHeight = dp(48)
+            setTextColor(ContextCompat.getColor(context, R.color.mimi_text))
+            setOnClickListener { if (isEnabled) fetchHttpModelList() }
+        }
+        httpModelFetchButton = fetch
+        container.addView(fetch, LinearLayout.LayoutParams(-2, -2).apply {
+            gravity = Gravity.END
+            bottomMargin = dp(4)
+        })
+    }
+
+    private fun showHttpModelDialog(models: List<String>) {
+        val current = inputs["model"]?.second?.text?.toString()?.trim().orEmpty()
+        val checked = models.indexOf(current)
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle(R.string.speech_models_choose)
+            .setSingleChoiceItems(models.toTypedArray(), checked) { dialog, which ->
+                val choice = models.getOrNull(which) ?: return@setSingleChoiceItems
+                inputs["model"]?.let { (layout, edit) -> edit.setText(choice); layout.error = null }
+                dialog.dismiss()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun fetchHttpModelList() {
+        if (httpModelFetching || storageUnavailable || MimiService.isSessionBusy) return
+        val endpoint = if (provider == ServiceProvider.OPENROUTER) OPENROUTER_SPEECH_ENDPOINT
+            else inputs["endpoint"]?.second?.text?.toString()?.trim().orEmpty()
+        if (endpoint.isEmpty()) {
+            Toast.makeText(this, R.string.speech_models_unavailable, Toast.LENGTH_LONG).show()
+            return
+        }
+        val draftKey = inputs["apiKey"]?.second?.text?.toString()?.trim().orEmpty()
+        val apiKey = when {
+            draftKey.isNotEmpty() -> draftKey
+            provider == ServiceProvider.OPENROUTER -> saved.value("apiKey")
+            !forgetSpeechKey && sameCustomHttpEndpoint(saved.value("endpoint"), endpoint) -> saved.value("apiKey")
+            else -> ""
+        }
+        httpModelFetching = true
+        refreshSessionUi()
+        httpModelExecutor.execute {
+            val result = runCatching {
+                val models = NativeRuntimeConfiguration.exchange(
+                    org.json.JSONObject().put("operation", "speech_model_catalog")
+                        .put("endpoint", endpoint).put("apiKey", apiKey)
+                ).getJSONArray("models")
+                (0 until models.length()).map { models.getString(it) }
+            }
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                httpModelFetching = false
+                result.onSuccess { models ->
+                    if (models.isEmpty()) {
+                        Toast.makeText(this, R.string.speech_models_empty, Toast.LENGTH_LONG).show()
+                    } else {
+                        showHttpModelDialog(models)
+                    }
+                }.onFailure {
+                    Toast.makeText(this, R.string.speech_models_unavailable, Toast.LENGTH_LONG).show()
+                }
+                refreshSessionUi()
+            }
+        }
+    }
+
+    private fun sameCustomHttpEndpoint(savedEndpoint: String, draftEndpoint: String): Boolean {
+        fun canonical(value: String): String {
+            val trimmed = value.trim().trimEnd('/').removeSuffix("/audio/transcriptions")
+            val schemeEnd = trimmed.indexOf("://")
+            if (schemeEnd < 0) return trimmed
+            val hostEnd = trimmed.indexOf('/', schemeEnd + 3).let { if (it < 0) trimmed.length else it }
+            return trimmed.substring(0, hostEnd).lowercase(java.util.Locale.ROOT) + trimmed.substring(hostEnd)
+        }
+        val previous = canonical(savedEndpoint)
+        val current = canonical(draftEndpoint)
+        return previous.isNotEmpty() && previous == current
+    }
+    private fun updateCustomHttpKeyUi() {
+        if (provider != ServiceProvider.CUSTOM_HTTP) return
+        val (layout, edit) = inputs["apiKey"] ?: return
+        val currentEndpoint = inputs["endpoint"]?.second?.text?.toString().orEmpty()
+        val hasSavedKey = !forgetSpeechKey && saved.value("apiKey").isNotBlank() &&
+            sameCustomHttpEndpoint(saved.value("endpoint"), currentEndpoint)
+        val blankInput = edit.text.isNullOrBlank()
+        ServiceSettingsUi.fieldLabel(layout, if (hasSavedKey && blankInput) getString(R.string.translation_saved_field, "API Key") else "API Key")
+        layout.placeholderText = if (hasSavedKey && blankInput) getString(R.string.service_secret_saved) else getString(R.string.translation_key_optional)
+        removeSpeechKey?.visibility = if (hasSavedKey) View.VISIBLE else View.GONE
+    }
+    private fun presetLinkButton(tag: String, label: Int, click: (HttpAsrPreset) -> Unit) =
+        MaterialButton(this, null, com.google.android.material.R.attr.borderlessButtonStyle).apply {
+            this.tag = tag; setText(label); textSize = 16f; isAllCaps = false; isSingleLine = false; minimumHeight = dp(48)
+            setTextColor(ContextCompat.getColor(context, R.color.mimi_text))
+            setOnClickListener {
+                if (!isEnabled) return@setOnClickListener
+                applyPendingHttpPreset()
+                val preset = HTTP_ASR_PRESETS.getOrNull(httpPresetSelection - 1) ?: return@setOnClickListener
+                click(preset)
+            }
+        }
     private fun field(container:LinearLayout, tag:String, title:String, secret:Boolean):Pair<TextInputLayout,TextInputEditText> {
         val box=TextInputLayout(this).apply {
             hint=title; if(secret) endIconMode=TextInputLayout.END_ICON_PASSWORD_TOGGLE
@@ -286,25 +534,30 @@ class ServiceSettingsActivity : AppCompatActivity() {
     }
     override fun onDestroy() {
         if (isFinishing && ::draftHolder.isInitialized) draftHolder.clearDraft()
-        translationSettings?.dispose(); speechSettings?.dispose(); super.onDestroy()
+        translationSettings?.dispose(); speechSettings?.dispose(); httpModelExecutor.shutdownNow(); super.onDestroy()
     }
     override fun onStart() { super.onStart(); MimiService.addStateListener(sessionListener); refreshSessionUi() }
     override fun onStop() {
         MimiService.removeStateListener(sessionListener)
         if (::draftHolder.isInitialized && ::nameInput.isInitialized) {
             if (isFinishing) draftHolder.clearDraft()
-            else draftHolder.remember(profileId, provider, ServiceEditorDraft(
-                nameInput.text.toString(), inputs.mapValues { (_, field) -> field.second.text.toString() },
-                workspaceInput?.second?.text?.toString(), alibabaMode?.selectedItemPosition,
-                // An unavailable credential store must not erase the previous
-                // route drafts; all storage/session guards still disable saves.
-                translationSettings?.editorDraft() ?: draftHolder.restore(profileId, provider)?.translation,
-                speechSettings?.selectedPosition?.takeIf { provider == ServiceProvider.XAI },
-                speechSettings?.selectedPosition?.takeIf { provider.supportsSpeechTranslationMode },
-                translationModelDraft,
-                recognitionModelDraft,
-                sourceTranscriptionDraft,
-            ))
+            else {
+                applyPendingHttpPreset()
+                draftHolder.remember(profileId, provider, ServiceEditorDraft(
+                    nameInput.text.toString(), inputs.mapValues { (_, field) -> field.second.text.toString() },
+                    workspaceInput?.second?.text?.toString(), alibabaMode?.selectedItemPosition,
+                    // An unavailable credential store must not erase the previous
+                    // route drafts; all storage/session guards still disable saves.
+                    translationSettings?.editorDraft() ?: draftHolder.restore(profileId, provider)?.translation,
+                    speechSettings?.selectedPosition?.takeIf { provider == ServiceProvider.XAI },
+                    speechSettings?.selectedPosition?.takeIf { provider.supportsSpeechTranslationMode },
+                    translationModelDraft,
+                    recognitionModelDraft,
+                    sourceTranscriptionDraft,
+                    httpCustomPreset,
+                    forgetSpeechKey,
+                ))
+            }
         }
         translationSettings?.dispose()
         speechSettings?.dispose()
@@ -322,6 +575,13 @@ class ServiceSettingsActivity : AppCompatActivity() {
         speechModelInput?.second?.isEnabled = !running && !storageUnavailable
         sourceTranscriptionInput?.second?.isEnabled = !running && !storageUnavailable
         inputs.values.forEach { (_, edit) -> edit.isEnabled = !running && !storageUnavailable }
+        httpPreset?.isEnabled = !running && !storageUnavailable
+        val presetEditing = !running && !storageUnavailable
+        httpPresetKeyButton?.isEnabled = presetEditing
+        httpPresetGuideButton?.isEnabled = presetEditing
+        httpModelFetchButton?.isEnabled = presetEditing && !httpModelFetching
+        httpModelFetchButton?.setText(if (httpModelFetching) R.string.speech_fetching_models else R.string.speech_fetch_models)
+        removeSpeechKey?.isEnabled = presetEditing
         setupKey?.isEnabled = !running && !storageUnavailable
         translationSettings?.setEditingEnabled(!running && !storageUnavailable)
         speechSettings?.setEditingEnabled(!running && !storageUnavailable)
@@ -360,7 +620,7 @@ class ServiceSettingsActivity : AppCompatActivity() {
                 (speechModelHeading as? android.view.ViewGroup)?.let { heading ->
                     (heading.getChildAt(0) as? android.widget.TextView)?.text = title
                     heading.findViewWithTag<ImageButton>("speech-model-help")?.let { button ->
-                        HelpUi.bind(this, button, title, getString(R.string.speech_model_override_help))
+                        HelpUi.bind(this, button, title, getString(speechModelHelp))
                     }
                 }
                 ServiceSettingsUi.fieldLabel(layout, title)
@@ -371,7 +631,7 @@ class ServiceSettingsActivity : AppCompatActivity() {
                     updatingSpeechModelField = true
                     edit.setText(value)
                     updatingSpeechModelField = false
-                    layout.error = if (isValidSpeechModelOverride(value)) null else getString(R.string.speech_model_override_invalid)
+                    layout.error = if (isValidSpeechModelOverrideForProvider(value)) null else getString(speechModelError)
                 }
             }
             sourceTranscriptionInput?.let { (sourceLayout, _) ->
@@ -379,7 +639,7 @@ class ServiceSettingsActivity : AppCompatActivity() {
                 sourceTranscriptionHeading?.visibility = if (showSource) View.VISIBLE else View.GONE
                 ServiceSettingsUi.fieldVisible(sourceLayout, showSource)
                 if (showSource) {
-                    sourceLayout.error = if (isValidSpeechModelOverride(sourceTranscriptionDraft)) null else getString(R.string.speech_model_override_invalid)
+                    sourceLayout.error = if (isValidSpeechModelOverrideForProvider(sourceTranscriptionDraft)) null else getString(speechModelError)
                 }
             }
         }
@@ -387,6 +647,7 @@ class ServiceSettingsActivity : AppCompatActivity() {
         if (integrated) translationSettings?.dispose()
     }
     private fun speechDraftValues(mode: String): Map<String, String>? {
+        applyPendingHttpPreset()
         var valid = true
         val values = provider.fields.associate { field ->
             val (layout, edit) = inputs.getValue(field.id)
@@ -396,9 +657,23 @@ class ServiceSettingsActivity : AppCompatActivity() {
             if (required && value.isBlank()) valid = false
             field.id to value
         }
+        if (provider == ServiceProvider.OPENROUTER && values["apiKey"].isNullOrBlank() && saved.value("apiKey").isBlank()) {
+            inputs.getValue("apiKey").first.error = getString(R.string.service_required)
+            valid = false
+        }
         if (!valid) return null
+        val savedForResolve = if (provider == ServiceProvider.CUSTOM_HTTP && forgetSpeechKey && values["apiKey"].isNullOrBlank()) {
+            ServiceConfiguration(saved.provider, saved.credentials + ("apiKey" to ""), saved.endpoint, saved.model,
+                saved.alibabaRealtimeMode, saved.alibabaWorkspaceId, saved.xaiSpeechMode, saved.xaiTextModel,
+                saved.speechTranslationMode, saved.speechModelOverrides)
+        } else saved
         return try {
-            resolveSpeechCredentialDraft(saved, values, mode)
+            val resolved = resolveSpeechCredentialDraft(savedForResolve, values, mode)
+            if (provider == ServiceProvider.OPENROUTER && resolved["apiKey"].isNullOrBlank()) {
+                inputs.getValue("apiKey").first.error = getString(R.string.service_required)
+                return null
+            }
+            resolved
         } catch (error: Exception) {
             // Blank secrets can be retained only by the shared owner rules.
             // An address/account change requires an explicit replacement.
@@ -415,19 +690,19 @@ class ServiceSettingsActivity : AppCompatActivity() {
         if (storageUnavailable || MimiService.isSessionBusy || speechSettings == null) return null
         val modelOverrides = currentSpeechModelOverrides()
         val activeModelText = if (activeSpeechModelSlot == "recognition") recognitionModelDraft else translationModelDraft
-        val activeModelValid = isValidSpeechModelOverride(activeModelText)
+        val activeModelValid = isValidSpeechModelOverrideForProvider(activeModelText)
         val sourceModelVisible = activeSpeechModelSlot != "recognition" && sourceTranscriptionInput != null
-        val sourceModelValid = isValidSpeechModelOverride(sourceTranscriptionDraft)
-        val allModelsValid = isValidSpeechModelOverride(modelOverrides.translation) &&
-            isValidSpeechModelOverride(modelOverrides.recognition) &&
-            isValidSpeechModelOverride(modelOverrides.sourceTranscription)
-        speechModelInput?.first?.error = if (activeModelValid) null else getString(R.string.speech_model_override_invalid)
+        val sourceModelValid = isValidSpeechModelOverrideForProvider(sourceTranscriptionDraft)
+        val allModelsValid = isValidSpeechModelOverrideForProvider(modelOverrides.translation) &&
+            isValidSpeechModelOverrideForProvider(modelOverrides.recognition) &&
+            isValidSpeechModelOverrideForProvider(modelOverrides.sourceTranscription)
+        speechModelInput?.first?.error = if (activeModelValid) null else getString(speechModelError)
         if (sourceModelVisible) {
-            sourceTranscriptionInput?.first?.error = if (sourceModelValid) null else getString(R.string.speech_model_override_invalid)
+            sourceTranscriptionInput?.first?.error = if (sourceModelValid) null else getString(speechModelError)
         }
         if (!activeModelValid || (sourceModelVisible && !sourceModelValid) || !allModelsValid) {
             if (activeModelValid && (!sourceModelVisible || sourceModelValid)) {
-                status.setText(R.string.speech_model_override_invalid)
+                status.setText(speechModelError)
                 status.visibility = View.VISIBLE
             }
             return null
@@ -443,7 +718,7 @@ class ServiceSettingsActivity : AppCompatActivity() {
                 xaiSpeechMode = config.xaiSpeechMode, speechTranslationMode = config.speechTranslationMode)
             buildSpeechProbeConfiguration(config, source).also {
                 if (status.text.toString() == getString(R.string.service_invalid) ||
-                    status.text.toString() == getString(R.string.speech_model_override_invalid)) {
+                    status.text.toString() == getString(speechModelError)) {
                     status.visibility = View.GONE
                 }
             }
@@ -467,19 +742,19 @@ class ServiceSettingsActivity : AppCompatActivity() {
         if (live && workspace.isBlank()) valid = false
         val modelOverrides = currentSpeechModelOverrides()
         val activeModelText = if (activeSpeechModelSlot == "recognition") recognitionModelDraft else translationModelDraft
-        val activeModelValid = isValidSpeechModelOverride(activeModelText)
+        val activeModelValid = isValidSpeechModelOverrideForProvider(activeModelText)
         val sourceModelVisible = activeSpeechModelSlot != "recognition" && sourceTranscriptionInput != null
-        val sourceModelValid = isValidSpeechModelOverride(sourceTranscriptionDraft)
-        val allModelsValid = isValidSpeechModelOverride(modelOverrides.translation) &&
-            isValidSpeechModelOverride(modelOverrides.recognition) &&
-            isValidSpeechModelOverride(modelOverrides.sourceTranscription)
-        speechModelInput?.first?.error = if (activeModelValid) null else getString(R.string.speech_model_override_invalid)
+        val sourceModelValid = isValidSpeechModelOverrideForProvider(sourceTranscriptionDraft)
+        val allModelsValid = isValidSpeechModelOverrideForProvider(modelOverrides.translation) &&
+            isValidSpeechModelOverrideForProvider(modelOverrides.recognition) &&
+            isValidSpeechModelOverrideForProvider(modelOverrides.sourceTranscription)
+        speechModelInput?.first?.error = if (activeModelValid) null else getString(speechModelError)
         if (sourceModelVisible) {
-            sourceTranscriptionInput?.first?.error = if (sourceModelValid) null else getString(R.string.speech_model_override_invalid)
+            sourceTranscriptionInput?.first?.error = if (sourceModelValid) null else getString(speechModelError)
         }
         if (!activeModelValid || (sourceModelVisible && !sourceModelValid)) valid = false
         if (activeModelValid && (!sourceModelVisible || sourceModelValid) && !allModelsValid) {
-            status.setText(R.string.speech_model_override_invalid)
+            status.setText(speechModelError)
             status.visibility = View.VISIBLE
             return
         }

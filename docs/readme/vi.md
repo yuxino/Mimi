@@ -39,6 +39,8 @@ Các dịch vụ đám mây cần khóa API của riêng bạn và nhà cung c�
 
 Các máy Mac dùng chip Apple Silicon được hỗ trợ trên macOS 26+ cũng có thể dùng [dịch vụ cục bộ của Apple (tiếng Anh)](../provider-setup.md#apple-speech) mà không cần khóa API sau khi tải xuống các gói ngôn ngữ cần thiết.
 
+**OpenRouter** · Nhận dạng giọng nói (`openai/whisper-1`) — Tạo phụ đề gốc theo từng đoạn ngắn. Để dịch, hãy chọn thêm dịch vụ dịch văn bản. Dịch đồng thời (Alpha) — Mô hình giọng nói dịch trực tiếp mà không cần dịch vụ dịch văn bản riêng.
+
 1. **Tải xuống và cài đặt.** Chọn gói phù hợp với hệ điều hành trên [trang tải xuống](https://github.com/yuxino/mimi/releases/latest): DMG cho macOS 13+ (Apple Silicon hoặc Intel), EXE cho Windows x64, hoặc AppImage / DEB cho Linux x86_64. Với Android 10+, hãy làm theo [hướng dẫn cài đặt (tiếng Anh)](../../android/README.md#start).
 2. **Thiết lập dịch vụ.** Mở Cài đặt → Mô hình & dịch vụ, thêm OpenAI, Gemini, xAI hoặc dịch vụ được hỗ trợ khác, nhập thông tin xác thực rồi lưu. [Hướng dẫn thiết lập (tiếng Anh)](../provider-setup.md#choose) giải thích cách lấy và nhập thông tin.
 3. **Chọn âm thanh và ngôn ngữ.** Mở Âm thanh & ngôn ngữ rồi chọn ngôn ngữ nói và ngôn ngữ dịch. Âm thanh máy tính được chọn mặc định. Chọn Micrô để dịch giọng nói của chính bạn, hoặc chọn cả hai nguồn.
@@ -71,6 +73,8 @@ Cảm ơn [@hubumulity](https://github.com/hubumulity) với [tùy chọn số l
 
 Cảm ơn [@ryannyui](https://github.com/ryannyui) với [các bản sửa lỗi tương thích đồ họa cho Linux AppImage và nâng cấp bộ công cụ biên dịch](https://github.com/yuxino/Mimi/pull/312).
 
+Cảm ơn [@djdjfjfkeocj](https://github.com/djdjfjfkeocj) đã đề xuất nhận dạng giọng nói OpenRouter và chia sẻ tài liệu API.
+
 <p>
   <a href="https://github.com/yuxino"><img src="../assets/contributors/yuxino.svg" width="40" height="40" alt="@yuxino"></a>
   <a href="https://github.com/LLLin000"><img src="../assets/contributors/LLLin000.svg" width="40" height="40" alt="@LLLin000"></a>
@@ -81,6 +85,7 @@ Cảm ơn [@ryannyui](https://github.com/ryannyui) với [các bản sửa lỗi
   <a href="https://github.com/wangmian0"><img src="../assets/contributors/wangmian0.svg" width="40" height="40" alt="@wangmian0"></a>
   <a href="https://github.com/hubumulity"><img src="../assets/contributors/hubumulity.svg" width="40" height="40" alt="@hubumulity"></a>
   <a href="https://github.com/ryannyui"><img src="../assets/contributors/ryannyui.svg" width="40" height="40" alt="@ryannyui"></a>
+  <a href="https://github.com/djdjfjfkeocj"><img src="../assets/contributors/djdjfjfkeocj.svg" width="40" height="40" alt="@djdjfjfkeocj"></a>
 </p>
 
 [Tất cả người đóng góp](https://github.com/yuxino/mimi/graphs/contributors)

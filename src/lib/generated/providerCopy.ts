@@ -186,5 +186,11 @@ export const SERVICE_SETUPS = [
     "label": "DeepL",
     "apiKeyUrl": "https://app.deepl.com/your-account/keys",
     "guideUrl": "https://developers.deepl.com/docs/getting-started/intro"
+  },
+  {
+    "id": "openRouterRealtime",
+    "label": "OpenRouter Realtime",
+    "apiKeyUrl": "https://openrouter.ai/settings/keys",
+    "guideUrl": "https://openrouter.ai/docs/guides/overview/multimodal/realtime"
   }
 ] as const;

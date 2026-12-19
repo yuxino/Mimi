@@ -39,6 +39,8 @@ Clouddiensten vereisen je eigen API-sleutel en de aanbieder kan gebruikskosten i
 
 Ondersteunde Macs met Apple silicon op macOS 26+ kunnen na het downloaden van de vereiste taalpakketten ook [lokale Apple-diensten (Engels)](../provider-setup.md#apple-speech) gebruiken zonder API-sleutels.
 
+**OpenRouter** · Spraakherkenning (`openai/whisper-1`) — Maakt originele ondertitels in korte segmenten. Kies voor vertaling een aparte tekstvertaaldienst. Simultane vertaling (Alpha) — Het spraakmodel vertaalt rechtstreeks in realtime. Er is geen aparte tekstvertaaldienst nodig.
+
 1. **Downloaden en installeren.** Kies het pakket voor jouw systeem op de [downloadpagina](https://github.com/yuxino/mimi/releases/latest): DMG voor macOS 13+ (Apple silicon of Intel), EXE voor Windows x64 of AppImage / DEB voor Linux x86_64. Volg voor Android 10+ de [installatiehandleiding (Engels)](../../android/README.md#start).
 2. **Een dienst instellen.** Open Instellingen → Modellen en diensten, voeg OpenAI, Gemini, xAI of een andere ondersteunde dienst toe, vul je toegangsgegevens in en sla op. De [configuratiehandleiding (Engels)](../provider-setup.md#choose) legt uit waar je die krijgt en wat je moet invullen.
 3. **Audio en talen kiezen.** Open Audio en talen en kies de gesproken taal en de vertaaltaal. Computeraudio is standaard geselecteerd. Kies Microfoon om je eigen spraak te vertalen, of selecteer beide bronnen.
@@ -71,6 +73,8 @@ Bedankt aan [@hubumulity](https://github.com/hubumulity) voor de [instelling voo
 
 Bedankt aan [@ryannyui](https://github.com/ryannyui) voor de [grafische compatibiliteitsoplossingen voor Linux AppImage en de toolchain-upgrade](https://github.com/yuxino/Mimi/pull/312).
 
+Dank aan [@djdjfjfkeocj](https://github.com/djdjfjfkeocj) voor het aanvragen van OpenRouter-spraakherkenning en het delen van de API-documentatie.
+
 <p>
   <a href="https://github.com/yuxino"><img src="../assets/contributors/yuxino.svg" width="40" height="40" alt="@yuxino"></a>
   <a href="https://github.com/LLLin000"><img src="../assets/contributors/LLLin000.svg" width="40" height="40" alt="@LLLin000"></a>
@@ -81,6 +85,7 @@ Bedankt aan [@ryannyui](https://github.com/ryannyui) voor de [grafische compatib
   <a href="https://github.com/wangmian0"><img src="../assets/contributors/wangmian0.svg" width="40" height="40" alt="@wangmian0"></a>
   <a href="https://github.com/hubumulity"><img src="../assets/contributors/hubumulity.svg" width="40" height="40" alt="@hubumulity"></a>
   <a href="https://github.com/ryannyui"><img src="../assets/contributors/ryannyui.svg" width="40" height="40" alt="@ryannyui"></a>
+  <a href="https://github.com/djdjfjfkeocj"><img src="../assets/contributors/djdjfjfkeocj.svg" width="40" height="40" alt="@djdjfjfkeocj"></a>
 </p>
 
 [Alle bijdragers](https://github.com/yuxino/mimi/graphs/contributors)

@@ -2,6 +2,8 @@
 //!
 //! Works with standard Whisper / SenseVoice / Groq / SiliconFlow / Faster-Whisper
 //! and compatible HTTP API gateways without requiring WebSocket Realtime support.
+//! OpenRouter's speech-to-text endpoint uses the same path but expects base64 WAV
+//! inside a JSON `input_audio` object, so that host is encoded separately.
 //! Audio is segmented locally via bounded RMS VAD and encoded as in-memory 16 kHz
 //! mono PCM16 WAV; full recordings and raw transcripts are never retained.
 
@@ -9,6 +11,7 @@ use crate::core::models::{subtitle_text_within_limit, SourceLanguage};
 use crate::core::protocols::endpoint::{
     normalize_http_endpoint, HttpEndpointError, HttpEndpointPolicy,
 };
+use base64::Engine;
 use serde_json::Value;
 use std::collections::VecDeque;
 use thiserror::Error;
@@ -16,6 +19,7 @@ use thiserror::Error;
 pub const PCM_SAMPLE_RATE: u32 = 16_000;
 pub const MAX_PCM_CHUNK_BYTES: usize = 128 * 1024;
 pub const MAX_RESPONSE_BYTES: usize = 1024 * 1024;
+pub const MAX_MODEL_CATALOG_BYTES: usize = 1024 * 1024;
 
 const VAD_FRAME_BYTES: usize = 640; // 20 ms of mono PCM16 at 16 kHz.
 const PREROLL_FRAMES: usize = 25; // 500 ms pre-roll.
@@ -36,6 +40,12 @@ pub enum OpenAIHttpAsrProtocolError {
     Response,
     #[error("custom_speech_audio_invalid")]
     Audio,
+}
+
+/// Official OpenRouter transcription base. The dedicated desktop provider
+/// fixes the destination; custom HTTP recognition may still point anywhere.
+pub fn openrouter_endpoint() -> url::Url {
+    endpoint("https://openrouter.ai/api/v1").expect("OpenRouter endpoint is valid")
 }
 
 /// Normalize an OpenAI-compatible HTTP transcription endpoint, completing
@@ -139,6 +149,128 @@ pub fn encode_multipart_request(
     body.extend_from_slice(boundary.as_bytes());
     body.extend_from_slice(b"--\r\n");
     body
+}
+
+/// OpenRouter documents `/audio/transcriptions` as JSON with base64 audio.
+/// Its realtime API is a separate alpha surface and is not used here.
+pub fn uses_openrouter_json_body(endpoint: &url::Url) -> bool {
+    let Some(host) = endpoint.host_str() else {
+        return false;
+    };
+    let host = host.trim_end_matches('.').to_ascii_lowercase();
+    host == "openrouter.ai" || host.ends_with(".openrouter.ai")
+}
+
+/// OpenRouter documents `language` as an ISO-639-1 code. Longer catalog codes
+/// such as `yue` are omitted so the service can detect the language instead of
+/// rejecting the request.
+pub fn openrouter_language_hint(language: Option<&str>) -> Option<&str> {
+    language.filter(|code| code.len() == 2 && code.bytes().all(|byte| byte.is_ascii_lowercase()))
+}
+
+/// Build the JSON body OpenRouter accepts: `{ model, input_audio: { data, format }, language? }`.
+pub fn encode_openrouter_json_request(
+    wav: &[u8],
+    model: &str,
+    language: Option<&str>,
+) -> Result<Vec<u8>, OpenAIHttpAsrProtocolError> {
+    let mut body = serde_json::json!({
+        "model": model,
+        "input_audio": {
+            "data": base64::engine::general_purpose::STANDARD.encode(wav),
+            "format": "wav",
+        },
+    });
+    if let Some(language) = openrouter_language_hint(language) {
+        body["language"] = Value::String(language.to_owned());
+    }
+    serde_json::to_vec(&body).map_err(|_| OpenAIHttpAsrProtocolError::Audio)
+}
+
+/// Model discovery URL for an OpenAI-compatible transcription endpoint.
+/// OpenRouter exposes a dedicated STT catalog; other services use `/models`.
+pub fn model_catalog_url(endpoint: &url::Url) -> url::Url {
+    let mut url = endpoint.clone();
+    let path = url.path().trim_end_matches('/');
+    let base = path.strip_suffix("/audio/transcriptions").unwrap_or(path);
+    let suffix = if uses_openrouter_json_body(endpoint) {
+        "/audio/transcriptions/models"
+    } else {
+        "/models"
+    };
+    url.set_path(&format!("{base}{suffix}"));
+    url
+}
+
+fn filtered_model_catalog_host(host: &str) -> bool {
+    matches!(
+        host,
+        "api.openai.com" | "api.groq.com" | "api.siliconflow.cn" | "api.siliconflow.com"
+    )
+}
+
+fn is_likely_transcription_model(id: &str) -> bool {
+    let id = id.to_ascii_lowercase();
+    [
+        "whisper",
+        "transcribe",
+        "sensevoice",
+        "sense-voice",
+        "asr",
+        "speech-to-text",
+        "speech_to_text",
+        "parakeet",
+    ]
+    .iter()
+    .any(|needle| id.contains(needle))
+}
+
+/// Parse a transcription model list from `/models` or OpenRouter's dedicated
+/// STT catalog. Known cloud providers filter out chat and embedding models;
+/// unknown/custom gateways keep the service's own list intact.
+pub fn parse_model_catalog(
+    endpoint: &url::Url,
+    bytes: &[u8],
+) -> Result<Vec<String>, OpenAIHttpAsrProtocolError> {
+    if bytes.len() > MAX_MODEL_CATALOG_BYTES {
+        return Err(OpenAIHttpAsrProtocolError::Response);
+    }
+    let value: Value =
+        serde_json::from_slice(bytes).map_err(|_| OpenAIHttpAsrProtocolError::Response)?;
+    let data = value
+        .get("data")
+        .and_then(Value::as_array)
+        .ok_or(OpenAIHttpAsrProtocolError::Response)?;
+    let host = endpoint
+        .host_str()
+        .unwrap_or_default()
+        .trim_end_matches('.')
+        .to_ascii_lowercase();
+    let filter = !uses_openrouter_json_body(endpoint) && filtered_model_catalog_host(&host);
+    let mut models = Vec::new();
+    let mut seen = std::collections::HashSet::new();
+    let mut fallback = Vec::new();
+    for item in data {
+        let Some(raw) = item.get("id").and_then(Value::as_str) else {
+            continue;
+        };
+        let id = raw.trim();
+        if id.is_empty() || id.len() > 256 || id.chars().any(char::is_control) {
+            continue;
+        }
+        if !seen.insert(id.to_owned()) {
+            continue;
+        }
+        if !filter || is_likely_transcription_model(id) {
+            models.push(id.to_owned());
+        } else {
+            fallback.push(id.to_owned());
+        }
+    }
+    if filter && models.is_empty() {
+        models = fallback;
+    }
+    Ok(models)
 }
 
 /// Decode a JSON transcription response (`{"text": "..."}`). Empty trimmed text
@@ -380,6 +512,53 @@ mod tests {
     }
 
     #[test]
+    fn openrouter_uses_json_base64_audio_and_other_hosts_stay_multipart() {
+        let openrouter = endpoint("https://openrouter.ai/api/v1").unwrap();
+        assert_eq!(
+            openrouter.as_str(),
+            "https://openrouter.ai/api/v1/audio/transcriptions"
+        );
+        assert!(uses_openrouter_json_body(&openrouter));
+        assert!(uses_openrouter_json_body(
+            &endpoint("https://OpenRouter.ai./api/v1/audio/transcriptions").unwrap()
+        ));
+        assert!(!uses_openrouter_json_body(
+            &endpoint("https://api.groq.com/openai/v1").unwrap()
+        ));
+        assert!(!uses_openrouter_json_body(
+            &endpoint("https://notopenrouter.ai/v1").unwrap()
+        ));
+
+        let wav = encode_wav_pcm16_mono(&[0, 0, 1, 0], PCM_SAMPLE_RATE);
+        let body = encode_openrouter_json_request(&wav, "openai/whisper-1", Some("zh")).unwrap();
+        let value: Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(value["model"], "openai/whisper-1");
+        assert_eq!(value["language"], "zh");
+        assert_eq!(value["input_audio"]["format"], "wav");
+        let audio = value["input_audio"]["data"].as_str().unwrap();
+        assert!(!audio.starts_with("data:"));
+        assert_eq!(
+            base64::engine::general_purpose::STANDARD
+                .decode(audio)
+                .unwrap(),
+            wav
+        );
+        let without_language =
+            encode_openrouter_json_request(&wav, "elevenlabs/scribe-v2", None).unwrap();
+        let omitted: Value = serde_json::from_slice(&without_language).unwrap();
+        assert!(omitted.get("language").is_none());
+        let cantonese =
+            encode_openrouter_json_request(&wav, "openai/whisper-1", Some("yue")).unwrap();
+        let detected: Value = serde_json::from_slice(&cantonese).unwrap();
+        assert!(detected.get("language").is_none());
+        assert_eq!(detected["input_audio"]["format"], "wav");
+        assert!(detected["input_audio"]["data"]
+            .as_str()
+            .unwrap()
+            .starts_with("UklGR"));
+    }
+
+    #[test]
     fn response_decoder_accepts_empty_and_valid_text_and_rejects_errors_or_html() {
         assert_eq!(
             decode_response(br#"{"text":"  hello world  "}"#).unwrap(),
@@ -428,5 +607,63 @@ mod tests {
             language_hint(SourceLanguage::BrazilianPortuguese),
             Some("pt")
         );
+    }
+
+    #[test]
+    fn model_catalog_urls_and_filtering_follow_transcription_services() {
+        let openrouter = endpoint("https://openrouter.ai/api/v1").unwrap();
+        assert_eq!(
+            model_catalog_url(&openrouter).as_str(),
+            "https://openrouter.ai/api/v1/audio/transcriptions/models"
+        );
+        let openai = endpoint("https://api.openai.com/v1").unwrap();
+        assert_eq!(
+            model_catalog_url(&openai).as_str(),
+            "https://api.openai.com/v1/models"
+        );
+        let groq = endpoint("https://api.groq.com/openai/v1").unwrap();
+        assert_eq!(
+            model_catalog_url(&groq).as_str(),
+            "https://api.groq.com/openai/v1/models"
+        );
+        let local = endpoint("http://127.0.0.1:8000/v1").unwrap();
+        assert_eq!(
+            model_catalog_url(&local).as_str(),
+            "http://127.0.0.1:8000/v1/models"
+        );
+
+        let catalog = br#"{"data":[{"id":"whisper-1"},{"id":"gpt-4o"},{"id":"gpt-4o-mini-transcribe"},{"id":"whisper-1"},{"id":"FunAudioLLM/SenseVoiceSmall"}]}"#;
+        assert_eq!(
+            parse_model_catalog(&openai, catalog).unwrap(),
+            vec![
+                "whisper-1".to_owned(),
+                "gpt-4o-mini-transcribe".to_owned(),
+                "FunAudioLLM/SenseVoiceSmall".to_owned()
+            ]
+        );
+        assert_eq!(
+            parse_model_catalog(
+                &groq,
+                br#"{"data":[{"id":"whisper-large-v3-turbo"},{"id":"openai/gpt-oss-20b"}]}"#
+            )
+            .unwrap(),
+            vec!["whisper-large-v3-turbo".to_owned()]
+        );
+        assert_eq!(
+            parse_model_catalog(
+                &openrouter,
+                br#"{"data":[{"id":"openai/whisper-1"},{"id":"deepgram/nova-3"}]}"#
+            )
+            .unwrap(),
+            vec!["openai/whisper-1".to_owned(), "deepgram/nova-3".to_owned()]
+        );
+        assert_eq!(
+            parse_model_catalog(&local, br#"{"data":[{"id":"my-custom-model"}]}"#).unwrap(),
+            vec!["my-custom-model".to_owned()]
+        );
+        assert!(parse_model_catalog(&local, br#"{"data":[]}"#)
+            .unwrap()
+            .is_empty());
+        assert!(parse_model_catalog(&local, b"not json").is_err());
     }
 }

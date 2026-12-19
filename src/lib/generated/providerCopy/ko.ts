@@ -57,5 +57,18 @@ export const PROVIDER_COPY = {
   "qwenMtModelOverrideLabel": "사용자 지정 Qwen-MT 모델 ID",
   "speechEndpointOverrideLabel": "사용자 지정 API 엔드포인트 (선택)",
   "speechEndpointOverrideHelp": "비워 두면 공식 엔드포인트에 연결합니다. 자체 리버스 프록시나 호환 게이트웨이를 사용하려면 기본 URL을 입력하세요(원격은 HTTPS/WSS 필수, localhost는 HTTP/WS 허용). 저장된 API 키가 입력한 주소로 전송되므로 신뢰할 수 있는 서비스만 사용하세요.",
-  "speechEndpointOverrideInvalid": "유효한 HTTPS/WSS URL을 입력하세요(localhost는 HTTP/WS 허용). 자격 증명, 쿼리 매개변수, 프래그먼트는 포함할 수 없습니다."
+  "speechEndpointOverrideInvalid": "유효한 HTTPS/WSS URL을 입력하세요(localhost는 HTTP/WS 허용). 자격 증명, 쿼리 매개변수, 프래그먼트는 포함할 수 없습니다.",
+  "speechOpenRouterName": "OpenRouter",
+  "speechOpenRouterDescription": "짧은 구간별로 원문 자막을 만듭니다. 번역하려면 별도의 텍스트 번역 서비스를 선택하세요.",
+  "speechOpenRouterHelp": "OpenRouter 키 설정에서 API 키를 만들어 여기에 붙여넣으세요. 모델 페이지에서 openai/whisper-1처럼 제공업체/모델 전체 이름을 복사하세요. Mimi는 짧은 WAV를 base64 JSON으로 /audio/transcriptions에 보냅니다. 대화 모델이나 실시간 모델은 입력하지 마세요.",
+  "speechFetchModels": "모델 가져오기",
+  "speechFetchingModels": "모델을 가져오는 중…",
+  "speechModelsUnavailable": "모델을 가져올 수 없습니다. 주소와 API 키를 확인한 뒤 다시 시도하세요.",
+  "speechModelsEmpty": "서비스가 음성 인식 모델을 반환하지 않았습니다. 모델을 직접 입력하세요.",
+  "speechModelsChoose": "모델 선택",
+  "speechCustomModel": "사용자 지정 모델…",
+  "speechSearchModels": "모델 검색",
+  "recognitionOpenRouterLanguage": "언어 매개변수: `language`(en, zh, ja 같은 ISO-639-1 두 글자 코드). 서비스 기본값은 이 매개변수를 생략하여 모델이 자동 감지합니다.",
+  "providerOpenRouterRealtimeDescription": "실시간 음성 모델이 직접 번역합니다. 별도의 텍스트 번역 서비스가 필요 없습니다.",
+  "openRouterRealtimeModelHelp": "기본 모델을 사용하려면 비워 두세요. 또는 실시간 번역 모델의 전체 ID를 입력하세요(제공업체/모델, 최대 128자)."
 } as const;

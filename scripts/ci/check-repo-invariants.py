@@ -358,6 +358,10 @@ def check(root: Path = ROOT) -> list[str]:
                     "shared/mimi-runtime/src/core/protocols/realtime/openai_realtime.rs",
                     r'pub const MODEL:\s*&\'static str\s*=\s*"([^"]+)"',
                 ),
+                "openRouterRealtime": rust_const(
+                    "shared/mimi-runtime/src/core/protocols/realtime/openai_realtime.rs",
+                    r'pub const OPENROUTER_MODEL:\s*&\'static str\s*=\s*"([^"]+)"',
+                ),
                 "alibabaCloud": rust_const(
                     "shared/mimi-runtime/src/core/services/provider.rs",
                     r'Self::LiveTranslate\s*=>\s*Some\("([^"]+)"\)',
@@ -416,6 +420,7 @@ def check(root: Path = ROOT) -> list[str]:
             kt_to_wire = {
                 "GEMINI": "googleGeminiLive",
                 "OPENAI": "openAIRealtime",
+                "OPENROUTER_REALTIME": "openRouterRealtime",
                 "DASHSCOPE": "alibabaCloud",
                 "XAI": "xAIRealtime",
                 "TENCENT": "tencentCloud",

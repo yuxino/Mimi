@@ -198,7 +198,7 @@ export function ServiceProfileEditor({
         {speechModelOverrideControl}
         {speechEndpointOverrideControl}
       </>
-    ) : undefined;
+    ) : profile.provider === "openRouterRealtime" ? speechModelOverrideControl : undefined;
 
   return (
     <div className="service-detail" hidden={hidden}>

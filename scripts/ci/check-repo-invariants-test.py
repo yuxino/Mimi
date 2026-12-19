@@ -39,7 +39,7 @@ def build_minimal_valid_repo(root: Path) -> None:
         "shared/mimi-core/src/lib.rs": "pub fn core_ok() {}\n",
         "shared/mimi-runtime/src/lib.rs": "pub fn runtime_ok() {}\n",
         "shared/mimi-runtime/src/core/protocols/realtime/gemini_live.rs": 'pub const MODEL: &\'static str = "gemini-4-live-translate";\n',
-        "shared/mimi-runtime/src/core/protocols/realtime/openai_realtime.rs": 'pub const MODEL: &\'static str = "gpt-realtime-translate";\npub const SOURCE_TRANSCRIPTION_MODEL: &\'static str = "gpt-realtime-whisper";\n',
+        "shared/mimi-runtime/src/core/protocols/realtime/openai_realtime.rs": 'pub const MODEL: &\'static str = "gpt-realtime-translate";\npub const OPENROUTER_MODEL: &\'static str = "google/gemini-live-duplex-1";\npub const SOURCE_TRANSCRIPTION_MODEL: &\'static str = "gpt-realtime-whisper";\n',
         "shared/mimi-runtime/src/core/protocols/realtime/xai_realtime.rs": 'pub const MODEL: &\'static str = "grok-voice-latest";\npub const TRANSCRIPTION_MODEL: &\'static str = "grok-transcribe";\n',
         "shared/mimi-runtime/src/core/protocols/realtime/tencent_cloud.rs": 'pub const TRANSLATION_MODEL: &\'static str = "hunyuan-translation-lite";\n',
         "shared/mimi-runtime/src/core/protocols/recognition/gemini_transcribe.rs": 'pub const MODEL: &str = "gemini-3.5-transcribe-live";\n',
@@ -50,6 +50,7 @@ def build_minimal_valid_repo(root: Path) -> None:
             'export const DEFAULT_SPEECH_TRANSLATION_MODELS = {\n'
             '  googleGeminiLive: "gemini-4-live-translate",\n'
             '  openAIRealtime: "gpt-realtime-translate",\n'
+            '  openRouterRealtime: "google/gemini-live-duplex-1",\n'
             '  alibabaCloud: "qwen3.8-livetranslate-flash-realtime",\n'
             '  xAIRealtime: "grok-voice-latest",\n'
             '  tencentCloud: "hunyuan-translation-lite",\n'
@@ -70,6 +71,7 @@ def build_minimal_valid_repo(root: Path) -> None:
             'val defaultTranslationModel: String? get() = when (this) {\n'
             '  GEMINI -> "gemini-4-live-translate"\n'
             '  OPENAI -> "gpt-realtime-translate"\n'
+            '  OPENROUTER_REALTIME -> "google/gemini-live-duplex-1"\n'
             '  DASHSCOPE -> "qwen3.8-livetranslate-flash-realtime"\n'
             '  XAI -> "grok-voice-latest"\n'
             '  TENCENT -> "hunyuan-translation-lite"\n'

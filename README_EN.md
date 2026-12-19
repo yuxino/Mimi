@@ -39,6 +39,8 @@ Cloud services need your own API key and may charge for usage. Captured audio or
 
 Supported Apple silicon Macs on macOS 26+ can also use [Apple local services](docs/provider-setup.md#apple-speech) without API keys after downloading the required language resources.
 
+Choose **Cloud services → OpenRouter**, select a mode and enter your API key. **Speech recognition** uses `openai/whisper-1` by default for original captions, with an optional text translator. **Simultaneous translation (Alpha)** translates directly through a live voice model.
+
 1. **Download and install.** Choose the package for your system on the [download page](https://github.com/yuxino/mimi/releases/latest): DMG for macOS 13+ (Apple silicon or Intel), EXE for Windows x64, or AppImage / DEB for Linux x86_64. For Android 10+, follow the [setup guide](android/README.md#start).
 2. **Set up a service.** Open Settings → Models & Services, add OpenAI, Gemini, xAI or another supported service, enter its credentials, and save. The [setup guide](docs/provider-setup.md#choose) explains where to get them and what to enter.
 3. **Choose audio and languages.** Open Audio & Languages and choose the spoken and translation languages. Computer audio is selected by default. Choose Microphone to translate your own speech, or select both sources.
@@ -71,6 +73,8 @@ Thanks to [@hubumulity](https://github.com/hubumulity) for the [visible subtitle
 
 Thanks to [@ryannyui](https://github.com/ryannyui) for [Linux AppImage graphics compatibility fixes and the toolchain upgrade](https://github.com/yuxino/Mimi/pull/312).
 
+Thanks to [@djdjfjfkeocj](https://github.com/djdjfjfkeocj) for requesting OpenRouter speech recognition and sharing the API documentation.
+
 <p>
   <a href="https://github.com/yuxino"><img src="docs/assets/contributors/yuxino.svg" width="40" height="40" alt="@yuxino"></a>
   <a href="https://github.com/LLLin000"><img src="docs/assets/contributors/LLLin000.svg" width="40" height="40" alt="@LLLin000"></a>
@@ -81,6 +85,7 @@ Thanks to [@ryannyui](https://github.com/ryannyui) for [Linux AppImage graphics 
   <a href="https://github.com/wangmian0"><img src="docs/assets/contributors/wangmian0.svg" width="40" height="40" alt="@wangmian0"></a>
   <a href="https://github.com/hubumulity"><img src="docs/assets/contributors/hubumulity.svg" width="40" height="40" alt="@hubumulity"></a>
   <a href="https://github.com/ryannyui"><img src="docs/assets/contributors/ryannyui.svg" width="40" height="40" alt="@ryannyui"></a>
+  <a href="https://github.com/djdjfjfkeocj"><img src="docs/assets/contributors/djdjfjfkeocj.svg" width="40" height="40" alt="@djdjfjfkeocj"></a>
 </p>
 
 [All contributors](https://github.com/yuxino/mimi/graphs/contributors)

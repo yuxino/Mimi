@@ -40,6 +40,8 @@ internal class ServiceEditorDraft(
     val speechTranslationModel: String? = null,
     val speechRecognitionModel: String? = null,
     val speechSourceTranscriptionModel: String? = null,
+    val httpCustomPreset: Boolean = false,
+    val forgetSpeechKey: Boolean = false,
 )
 
 internal class TextTranslationEditorDraft(

@@ -49,6 +49,7 @@
     <string name="provider_group_cloud">Cloud-Dienste</string>
     <string name="provider_group_more_cloud">Weitere Cloud-Dienste</string>
     <string name="provider_group_more_cloud_help">Diese Dienste nutzen regionale Endpunkte in Festlandchina und erfordern in der Regel ein dortiges Konto mit Klarnamen-Verifizierung.</string>
+    <string name="provider_group_custom">Eigene Spracherkennung</string>
     <string name="translation_setup_lmstudio_help">Laden Sie in LM Studio ein Modell herunter und laden Sie es in den Speicher. Starten Sie auf der Developer-Seite den Server und kopieren Sie die Modellkennung hierher. Standardmäßig ist kein API-Schlüssel nötig. Bei aktivierter Serverauthentifizierung tragen Sie dessen Token ein.</string>
     <string name="speech_translation_model_label">Sprachübersetzungsmodell</string>
     <string name="speech_recognition_model_label">Spracherkennungsmodell</string>
@@ -60,4 +61,23 @@
     <string name="speech_endpoint_override_label">Eigener API-Endpunkt (optional)</string>
     <string name="speech_endpoint_override_help">Leer lassen, um den offiziellen Endpunkt zu verwenden. Gib eine Basis-URL für einen eigenen Reverse-Proxy oder ein kompatibles Gateway ein (remote ist HTTPS/WSS erforderlich; lokal ist HTTP/WS zulässig). Dein gespeicherter API-Schlüssel wird an diese Adresse gesendet – nutze nur vertrauenswürdige Dienste.</string>
     <string name="speech_endpoint_override_invalid">Gib eine gültige HTTPS/WSS-URL ein (HTTP/WS lokal zulässig), ohne Anmeldedaten, Abfrageparameter oder Fragmente.</string>
+    <string name="speech_openrouter_name">OpenRouter</string>
+    <string name="speech_openrouter_detail">Erstellt Originaluntertitel in kurzen Abschnitten. Wählen Sie für Übersetzungen einen separaten Textdienst.</string>
+    <string name="speech_openrouter_help">Erstellen Sie in den OpenRouter-Schlüsseleinstellungen einen API-Schlüssel und fügen Sie ihn hier ein. Kopieren Sie von der Modellseite den vollständigen Anbieter/Modell-Namen, zum Beispiel openai/whisper-1. Mimi sendet kurze WAV-Clips als Base64-JSON an /audio/transcriptions. Geben Sie kein Chat- oder Realtime-Modell ein.</string>
+    <string name="speech_custom_http_name">Eigene Erkennung (OpenAI-kompatibles HTTP)</string>
+    <string name="speech_custom_http_detail">Erkennt Sprache über einen OpenAI-kompatiblen HTTP-Transkriptionsendpunkt, einschließlich Groq, SiliconFlow, OpenRouter und einem lokalen Faster-Whisper-Server.\nWählen Sie bei Bedarf einen separaten Textdienst.</string>
+    <string name="speech_custom_http_help">Geben Sie eine Basisadresse wie https://api.groq.com/openai/v1 oder die vollständige /audio/transcriptions-Adresse sowie das Erkennungsmodell ein. Remote ist HTTPS erforderlich, lokal ist HTTP erlaubt. Geben Sie einen API-Schlüssel ein, falls der Dienst ihn verlangt, oder lassen Sie das Feld bei lokalen Servern ohne Authentifizierung leer. OpenRouter-Adressen senden Base64-JSON statt multipart. Die Schnellauswahl füllt OpenRouter, Groq, SiliconFlow, OpenAI oder einen lokalen Server.</string>
+    <string name="speech_http_endpoint">Transkriptionsadresse</string>
+    <string name="speech_fetch_models">Modelle abrufen</string>
+    <string name="speech_fetching_models">Modelle werden abgerufen…</string>
+    <string name="speech_models_unavailable">Modelle konnten nicht abgerufen werden. Prüfen Sie Adresse und API-Schlüssel und versuchen Sie es erneut.</string>
+    <string name="speech_models_empty">Der Dienst hat keine Transkriptionsmodelle zurückgegeben. Geben Sie das Modell manuell ein.</string>
+    <string name="speech_models_choose">Modell auswählen</string>
+    <string name="speech_custom_model">Benutzerdefiniertes Modell…</string>
+    <string name="speech_search_models">Modelle suchen</string>
+    <string name="speech_openrouter_realtime_detail">Das Live-Sprachmodell übersetzt direkt. Ein separater Textdienst ist nicht nötig.</string>
+    <string name="speech_openrouter_realtime_name">OpenRouter Realtime</string>
+    <string name="speech_openrouter_realtime_help">Erstellen Sie in den OpenRouter-Schlüsseleinstellungen einen API-Schlüssel. Echtzeit-Simultanübersetzung verbindet sich mit wss://openrouter.ai/api/alpha/realtime; Standardmodell ist google/gemini-live-duplex-1 und erfordert Zugriff und Guthaben für dieses Realtime-Modell. Realtime ist Alpha und kann sich ändern.</string>
+    <string name="speech_recognition_label">Spracherkennung</string>
+    <string name="speech_openrouter_realtime_model_help">Für das Standardmodell leer lassen oder die vollständige ID eines Echtzeitübersetzungsmodells eingeben (Anbieter/Modell, bis zu 128 Zeichen).</string>
 </resources>

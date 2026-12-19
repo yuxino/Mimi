@@ -57,5 +57,18 @@ export const PROVIDER_COPY = {
   "qwenMtModelOverrideLabel": "ID de modelo Qwen-MT personalizado",
   "speechEndpointOverrideLabel": "Punto de conexión API personalizado (opcional)",
   "speechEndpointOverrideHelp": "Déjalo vacío para conectarte al punto de conexión oficial. Introduce una URL base para usar tu propio proxy inverso o una pasarela compatible (HTTPS/WSS obligatorio en remoto; HTTP/WS permitido en localhost). Tu clave API guardada se enviará a esta dirección; usa solo servicios de confianza.",
-  "speechEndpointOverrideInvalid": "Introduce una URL HTTPS/WSS válida (se permite HTTP/WS en localhost), sin credenciales, parámetros de consulta ni fragmentos."
+  "speechEndpointOverrideInvalid": "Introduce una URL HTTPS/WSS válida (se permite HTTP/WS en localhost), sin credenciales, parámetros de consulta ni fragmentos.",
+  "speechOpenRouterName": "OpenRouter",
+  "speechOpenRouterDescription": "Genera subtítulos originales por segmentos cortos. Para traducirlos, elige un servicio de traducción de texto.",
+  "speechOpenRouterHelp": "Crea una clave API en los ajustes de claves de OpenRouter y pégala aquí. Copia desde la página del modelo el identificador completo provider/model, por ejemplo openai/whisper-1. Mimi envía clips WAV cortos como JSON en base64 a /audio/transcriptions. No introduzcas un modelo de chat ni realtime.",
+  "speechFetchModels": "Obtener modelos",
+  "speechFetchingModels": "Obteniendo modelos…",
+  "speechModelsUnavailable": "No se pudieron obtener los modelos. Comprueba la dirección y la clave API e inténtalo de nuevo.",
+  "speechModelsEmpty": "El servicio no devolvió modelos de transcripción. Introduce el modelo manualmente.",
+  "speechModelsChoose": "Elige un modelo",
+  "speechCustomModel": "Modelo personalizado…",
+  "speechSearchModels": "Buscar modelos",
+  "recognitionOpenRouterLanguage": "Parámetro de idioma: `language` (código ISO-639-1 de dos letras, como en, zh o ja). El valor predeterminado del servicio lo omite para que el modelo detecte el idioma automáticamente.",
+  "providerOpenRouterRealtimeDescription": "El modelo de voz traduce en directo sin un servicio de traducción de texto adicional.",
+  "openRouterRealtimeModelHelp": "Deja el campo vacío para usar el modelo predeterminado o indica el ID completo del modelo de traducción en directo (proveedor/modelo, hasta 128 caracteres)."
 } as const;

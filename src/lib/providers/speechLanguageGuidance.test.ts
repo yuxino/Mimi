@@ -32,6 +32,18 @@ it.each(["zh", "en", "ja"] as const)("separates automatic, hint, explicit and un
   }
 });
 
+it("keeps the HTTP ASR language caveat in help without an inline unknown-support badge", () => {
+  const http = speechLanguageGuidance(settings("customOpenAIHttpASR"));
+  expect(http.notice).toBeNull();
+  expect(http.help).toContain(I18N.settings.recognitionCustomHelp);
+  expect(http.help).toContain(I18N.settings.recognitionOpenAIParameter);
+  const openRouter = speechLanguageGuidance(settings("openRouter"));
+  expect(openRouter.notice).toBeNull();
+  expect(openRouter.help).toContain(I18N.settings.recognitionCustomHelp);
+  expect(openRouter.help).toContain(I18N.settings.recognitionOpenRouterLanguage);
+  expect(openRouter.help).not.toContain(I18N.settings.recognitionOpenAIParameter);
+});
+
 it("labels explicit declarations without claiming discovered or verified support", () => {
   const unknown = settings("customOpenAIASR");
   const declared = { ...unknown, profiles: [{ ...unknown.profiles[0], customSpeechSourceLanguages: ["fr" as const] }] };
