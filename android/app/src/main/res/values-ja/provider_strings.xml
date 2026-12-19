@@ -73,4 +73,6 @@
     <string name="speech_models_unavailable">モデルを取得できません。アドレスと API キーを確認して再試行してください。</string>
     <string name="speech_models_empty">音声文字起こし用のモデルが返されませんでした。モデルを手動で入力してください。</string>
     <string name="speech_models_choose">モデルを選択</string>
+    <string name="speech_custom_model">カスタムモデル…</string>
+    <string name="speech_search_models">モデルを検索</string>
 </resources>

@@ -65,5 +65,7 @@ export const PROVIDER_COPY = {
   "speechFetchingModels": "Fetching models…",
   "speechModelsUnavailable": "Could not fetch models. Check the address and API key, then try again.",
   "speechModelsEmpty": "The service returned no transcription models. Enter the model manually.",
-  "speechModelsChoose": "Choose a model"
+  "speechModelsChoose": "Choose a model",
+  "speechCustomModel": "Custom model…",
+  "speechSearchModels": "Search models"
 } as const;

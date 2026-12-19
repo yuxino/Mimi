@@ -3628,3 +3628,22 @@
 }
 
 .service-credential-toolbar__actions { display: contents; }
+
+.service-stage .settings-field > .model-catalog-picker {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.model-catalog-picker .settings-select-wrap {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.model-catalog-picker > .settings-button {
+  flex: 0 0 auto;
+}
+.service-stage .settings-field > .model-catalog-custom {
+  grid-column: 2;
+  min-width: 0;
+}

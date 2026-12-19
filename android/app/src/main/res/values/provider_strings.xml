@@ -73,4 +73,6 @@
     <string name="speech_models_unavailable">Could not fetch models. Check the address and API key, then try again.</string>
     <string name="speech_models_empty">The service returned no transcription models. Enter the model manually.</string>
     <string name="speech_models_choose">Choose a model</string>
+    <string name="speech_custom_model">Custom model…</string>
+    <string name="speech_search_models">Search models</string>
 </resources>

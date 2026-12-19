@@ -73,4 +73,6 @@
     <string name="speech_models_unavailable">ไม่สามารถดึงรายการโมเดลได้ ตรวจสอบที่อยู่และ API Key แล้วลองอีกครั้ง</string>
     <string name="speech_models_empty">บริการไม่ได้ส่งรายการโมเดลถอดเสียงกลับมา กรุณากรอกโมเดลด้วยตนเอง</string>
     <string name="speech_models_choose">เลือกโมเดล</string>
+    <string name="speech_custom_model">โมเดลที่กำหนดเอง…</string>
+    <string name="speech_search_models">ค้นหาโมเดล</string>
 </resources>

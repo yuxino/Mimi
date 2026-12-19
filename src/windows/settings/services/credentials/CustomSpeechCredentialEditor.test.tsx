@@ -262,6 +262,10 @@ it("supports keyless local Faster-Whisper and HTTPS endpoints for customOpenAIHt
   );
   // Keyless local HTTP endpoint submits without requiring an API key.
   await change("#test-speech-endpoint", "http://127.0.0.1:8000/v1");
+  const picker = host.querySelector<HTMLButtonElement>(`button[role="combobox"][aria-label="${I18N.settings.customSpeechModel}"]`)!;
+  await act(async () => picker.click());
+  const custom = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find(node => node.querySelector(".mimi-select__label")?.textContent === I18N.settings.speechCustomModel)!;
+  await act(async () => custom.click());
   await change("#test-speech-model", "whisper-1");
   expect(host.querySelector<HTMLInputElement>("#test-speech-key")!.required).toBe(false);
   expect(host.querySelector<HTMLButtonElement>('button[type="submit"]')!.disabled).toBe(false);
@@ -290,7 +294,8 @@ it("renders OpenRouter as its own branded recognition provider with a prefilled 
   await act(async () => { await Promise.resolve(); });
   expect(host.querySelector('[data-provider="openRouter"]')).not.toBeNull();
   expect(host.querySelector("#test-speech-endpoint")).toBeNull();
-  expect(host.querySelector<HTMLInputElement>("#test-speech-model")?.value).toBe("openai/whisper-1");
+  const modelPicker = host.querySelector<HTMLButtonElement>(`button[role="combobox"][aria-label="${I18N.settings.customSpeechModel}"]`)!;
+  expect(modelPicker.textContent).toContain("openai/whisper-1");
   expect(host.querySelector<HTMLInputElement>("#test-speech-key")?.required).toBe(true);
   await change("#test-speech-key", "synthetic-openrouter-key"); await submit();
   expect(props.onSave).toHaveBeenCalledExactlyOnceWith({
@@ -303,20 +308,31 @@ it("fetches transcription models into a dropdown and saves the selected model", 
   vi.mocked(listSpeechModels).mockResolvedValue(["openai/whisper-1", "deepgram/nova-3"]);
   await render({ ...props, profile: { ...props.profile, provider: "openRouter", name: "OpenRouter" } });
   await act(async () => { await Promise.resolve(); });
-  const fetchButton = [...host.querySelectorAll<HTMLButtonElement>("button")].find(button => button.textContent?.includes(I18N.settings.speechFetchModels))!;
+  const fetchButton = host.querySelector<HTMLButtonElement>(`button[aria-label="${I18N.settings.speechFetchModels}"]`)!;
   expect(fetchButton).toBeTruthy();
   await act(async () => { fetchButton.click(); await Promise.resolve(); });
   expect(listSpeechModels).toHaveBeenCalledExactlyOnceWith("custom", "https://openrouter.ai/api/v1", "");
-  const picker = host.querySelector<HTMLButtonElement>(`button[role="combobox"][aria-label="${I18N.settings.speechModelsChoose}"]`)!;
+  const picker = host.querySelector<HTMLButtonElement>(`button[role="combobox"][aria-label="${I18N.settings.customSpeechModel}"]`)!;
   expect(picker).toBeTruthy();
   await act(async () => picker.click());
   const option = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find(node => node.querySelector(".mimi-select__label")?.textContent === "deepgram/nova-3")!;
   expect(option).toBeTruthy();
   await act(async () => option.click());
-  expect(host.querySelector<HTMLInputElement>("#test-speech-model")?.value).toBe("deepgram/nova-3");
+  expect(host.querySelector<HTMLButtonElement>(`button[role="combobox"][aria-label="${I18N.settings.customSpeechModel}"]`)!.textContent).toContain("deepgram/nova-3");
   await change("#test-speech-key", "synthetic-openrouter-key");
   await submit();
   expect(props.onSave).toHaveBeenCalledExactlyOnceWith({
     kind: "customSpeech", endpoint: "https://openrouter.ai/api/v1", model: "deepgram/nova-3", apiKey: "synthetic-openrouter-key",
   });
+});
+
+
+it("loads transcription models when the model dropdown is opened", async () => {
+  vi.mocked(listSpeechModels).mockResolvedValue(["openai/whisper-1", "deepgram/nova-3"]);
+  await render({ ...props, profile: { ...props.profile, provider: "openRouter", name: "OpenRouter" } });
+  await act(async () => { await Promise.resolve(); });
+  const picker = host.querySelector<HTMLButtonElement>(`button[role="combobox"][aria-label="${I18N.settings.customSpeechModel}"]`)!;
+  await act(async () => { picker.click(); await Promise.resolve(); });
+  expect(listSpeechModels).toHaveBeenCalledExactlyOnceWith("custom", "https://openrouter.ai/api/v1", "");
+  expect([...document.querySelectorAll<HTMLElement>('[role="option"]')].some(node => node.querySelector(".mimi-select__label")?.textContent === "deepgram/nova-3")).toBe(true);
 });

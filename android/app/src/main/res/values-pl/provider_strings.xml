@@ -73,4 +73,6 @@
     <string name="speech_models_unavailable">Nie udało się pobrać modeli. Sprawdź adres i klucz API, a następnie spróbuj ponownie.</string>
     <string name="speech_models_empty">Usługa nie zwróciła żadnych modeli transkrypcji. Wpisz model ręcznie.</string>
     <string name="speech_models_choose">Wybierz model</string>
+    <string name="speech_custom_model">Model niestandardowy…</string>
+    <string name="speech_search_models">Szukaj modeli</string>
 </resources>

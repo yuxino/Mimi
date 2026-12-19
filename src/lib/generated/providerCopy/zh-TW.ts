@@ -65,5 +65,7 @@ export const PROVIDER_COPY = {
   "speechFetchingModels": "正在取得模型…",
   "speechModelsUnavailable": "無法取得模型清單，請檢查位址和 API Key 後重試。",
   "speechModelsEmpty": "服務沒有回傳可用的語音轉文字模型，請手動填寫模型。",
-  "speechModelsChoose": "選擇模型"
+  "speechModelsChoose": "選擇模型",
+  "speechCustomModel": "自訂模型…",
+  "speechSearchModels": "搜尋模型"
 } as const;

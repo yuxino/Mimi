@@ -73,4 +73,6 @@
     <string name="speech_models_unavailable">Kan modellen niet ophalen. Controleer het adres en de API-sleutel en probeer het opnieuw.</string>
     <string name="speech_models_empty">De dienst heeft geen transcriptiemodellen teruggegeven. Voer het model handmatig in.</string>
     <string name="speech_models_choose">Kies een model</string>
+    <string name="speech_custom_model">Aangepast model…</string>
+    <string name="speech_search_models">Modellen zoeken</string>
 </resources>

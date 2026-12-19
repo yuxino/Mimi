@@ -26,6 +26,8 @@ import { InlineFeedback, SettingsSelect } from "../../controls/SettingsPrimitive
 import { SettingsConfirmation } from "../../controls/SettingsConfirmation";
 import { AutoSaveNameField } from "../profiles/AutoSaveNameField";
 
+const CUSTOM_MODEL_OPTION = "__custom_model__";
+
 /** Independent ASR and text credentials; neither form can write the other's key. */
 export function CustomSpeechCredentialEditor(props: ComponentProps<typeof SpeechAndTextCredentialEditor> & {
   onSaveRecognitionName?: (name: string) => Promise<unknown>;
@@ -39,6 +41,7 @@ export function CustomSpeechCredentialEditor(props: ComponentProps<typeof Speech
   const [customPresetSelected, setCustomPresetSelected] = useState(false);
   const [modelChoices, setModelChoices] = useState<string[]>([]);
   const [modelFetchState, setModelFetchState] = useState<"idle" | "loading" | "error" | "empty">("idle");
+  const [customModelMode, setCustomModelMode] = useState(false);
   const modelFetchRequest = useRef(0);
   const modelFetchAlive = useRef(true);
   const saved = profile.speechCredentialState === "present";
@@ -129,6 +132,7 @@ export function CustomSpeechCredentialEditor(props: ComponentProps<typeof Speech
     setCustomPresetSelected(false);
     setSpeechEpoch(current => current + 1);
     setInvalid(null);
+    setCustomModelMode(false);
     resetModelChoices();
   };
   useEffect(() => {
@@ -197,6 +201,7 @@ export function CustomSpeechCredentialEditor(props: ComponentProps<typeof Speech
                 setChangedFields({ endpoint: true, model: true });
                 setDraft((current) => ({ ...current, endpoint: chosen.endpoint, model: chosen.model, apiKey: "" }));
                 setInvalid(null);
+                setCustomModelMode(false);
                 resetModelChoices();
               }}
             />
@@ -206,27 +211,41 @@ export function CustomSpeechCredentialEditor(props: ComponentProps<typeof Speech
             <ConfigInput copyable expandable ref={endpointRef} id={`${speechId}-endpoint`} type="text" autoComplete="off" spellCheck={false} disabled={disabled} required value={endpoint} placeholder={openAIHttp ? "https://api.openai.com/v1" : openAI ? "wss://api.openai.com/v1/realtime" : "wss://dashscope.aliyuncs.com/api-ws/v1/inference"} aria-describedby={invalid === "endpoint" ? `${speechId}-endpoint-error ${helpId}` : helpId} aria-invalid={invalid === "endpoint" || undefined} onValueChange={endpoint => { setChangedFields(current => ({ ...current, endpoint: true })); setDraft(current => ({ ...current, endpoint })); if (invalid === "endpoint" && endpointValid(endpoint)) setInvalid(null); resetModelChoices(); }} />
             {invalid === "endpoint" && <span id={`${speechId}-endpoint-error`} role="alert" className="credential-unavailable">{openAIHttp ? I18N.settings.customSpeechEndpointHttpInvalid : I18N.settings.customSpeechEndpointInvalid}</span>}
           </label>}
-          <label className="settings-field" htmlFor={`${speechId}-model`}>
+          {!httpAsr && <label className="settings-field" htmlFor={`${speechId}-model`}>
             <span className="service-stage__field-label">{I18N.settings.customSpeechModel}<SettingsHelp text={I18N.settings.customSpeechModelHelp} label={I18N.settings.helpLabel} /></span>
             <ConfigInput copyable expandable ref={modelRef} id={`${speechId}-model`} type="text" autoComplete="off" spellCheck={false} disabled={disabled} required value={model} placeholder={isOpenRouter ? OPENROUTER_SPEECH_MODEL : openAIHttp ? (matchedHttpPreset?.id === "openrouter" && !customPresetSelected ? OPENROUTER_SPEECH_MODEL : "whisper-large-v3-turbo") : openAI ? "gpt-4o-mini-transcribe" : "qwen-audio-3.0-asr-flash-streaming"} aria-describedby={invalid === "model" ? `${speechId}-model-error ${helpId}` : helpId} aria-invalid={invalid === "model" || undefined} onValueChange={model => { setChangedFields(current => ({ ...current, model: true })); setDraft(current => ({ ...current, model })); if (invalid === "model" && openAICompatibleModelIsValid(model)) setInvalid(null); }} />
             {invalid === "model" && <span id={`${speechId}-model-error`} role="alert" className="credential-unavailable">{I18N.settings.customSpeechModelInvalid}</span>}
-          </label>
+          </label>}
           {httpAsr && <div className="settings-field model-catalog-field">
-            <div className="model-catalog-field__actions">
-              <button type="button" className="settings-button settings-button--quiet settings-button--compact" disabled={disabled || editorState.loading || !endpoint.trim() || modelFetchState === "loading"} onClick={fetchModels}><Icon name="download" />{modelFetchState === "loading" ? I18N.settings.speechFetchingModels : I18N.settings.speechFetchModels}</button>
+            <span className="service-stage__field-label">{I18N.settings.customSpeechModel}<SettingsHelp text={I18N.settings.customSpeechModelHelp} label={I18N.settings.helpLabel} /></span>
+            <div className="model-catalog-picker">
+              <SettingsSelect
+                label={I18N.settings.customSpeechModel}
+                disabled={disabled || editorState.loading}
+                value={customModelMode ? CUSTOM_MODEL_OPTION : model}
+                options={[
+                  ...Array.from(new Set([...(model ? [model] : []), ...modelChoices])).map((id) => ({ value: id, label: id })),
+                  { value: CUSTOM_MODEL_OPTION, label: I18N.settings.speechCustomModel },
+                ]}
+                valueLabel={I18N.settings.speechModelsChoose}
+                searchLabel={I18N.settings.speechSearchModels}
+                emptyMessage={I18N.settings.speechModelsEmpty}
+                loadingMessage={modelFetchState === "loading" ? I18N.settings.speechFetchingModels : undefined}
+                onOpen={() => { if (modelFetchState !== "loading" && (modelChoices.length === 0 || modelFetchState === "error")) void fetchModels(); }}
+                onChange={(value) => {
+                  if (value === CUSTOM_MODEL_OPTION) { setCustomModelMode(true); return; }
+                  setCustomModelMode(false);
+                  setChangedFields((current) => ({ ...current, model: true }));
+                  setDraft((current) => ({ ...current, model: value }));
+                  if (invalid === "model" && openAICompatibleModelIsValid(value)) setInvalid(null);
+                }}
+              />
+              <button type="button" className="settings-button settings-button--quiet settings-button--compact" aria-label={I18N.settings.speechFetchModels} title={I18N.settings.speechFetchModels} disabled={disabled || editorState.loading || !endpoint.trim() || modelFetchState === "loading"} onClick={fetchModels}><Icon name="download" /></button>
             </div>
-            {modelChoices.length > 0 && <SettingsSelect
-              label={I18N.settings.speechModelsChoose}
-              disabled={disabled}
-              value={modelChoices.includes(model) ? model : ""}
-              options={[{ value: "", label: I18N.settings.speechModelsChoose }, ...modelChoices.map((id) => ({ value: id, label: id }))]}
-              onChange={(value) => {
-                if (!value) return;
-                setChangedFields((current) => ({ ...current, model: true }));
-                setDraft((current) => ({ ...current, model: value }));
-                if (invalid === "model" && openAICompatibleModelIsValid(value)) setInvalid(null);
-              }}
-            />}
+            {customModelMode && <div className="model-catalog-custom">
+              <ConfigInput copyable expandable ref={modelRef} id={`${speechId}-model`} type="text" autoComplete="off" spellCheck={false} disabled={disabled} required value={model} placeholder={isOpenRouter ? OPENROUTER_SPEECH_MODEL : openAIHttp ? (matchedHttpPreset?.id === "openrouter" && !customPresetSelected ? OPENROUTER_SPEECH_MODEL : "whisper-large-v3-turbo") : openAI ? "gpt-4o-mini-transcribe" : "qwen-audio-3.0-asr-flash-streaming"} aria-describedby={invalid === "model" ? `${speechId}-model-error ${helpId}` : helpId} aria-invalid={invalid === "model" || undefined} onValueChange={model => { setChangedFields(current => ({ ...current, model: true })); setDraft(current => ({ ...current, model })); if (invalid === "model" && openAICompatibleModelIsValid(model)) setInvalid(null); }} />
+            </div>}
+            {invalid === "model" && <span id={`${speechId}-model-error`} role="alert" className="credential-unavailable">{I18N.settings.customSpeechModelInvalid}</span>}
             {modelFetchState === "empty" && <span className="credential-unavailable" role="status">{I18N.settings.speechModelsEmpty}</span>}
             {modelFetchState === "error" && <span className="credential-unavailable" role="alert">{I18N.settings.speechModelsUnavailable}</span>}
           </div>}

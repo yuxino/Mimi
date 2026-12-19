@@ -65,10 +65,7 @@ class ServiceSettingsActivity : AppCompatActivity() {
     private var removeSpeechKey: MaterialButton? = null
     private var forgetSpeechKey = false
     private var httpModelFetchButton: MaterialButton? = null
-    private var httpModelSpinner: android.widget.Spinner? = null
     private var httpModelFetching = false
-    private var syncingHttpModelSpinner = false
-    private val httpModelChoices = mutableListOf<String>()
     private val httpModelExecutor = java.util.concurrent.Executors.newSingleThreadExecutor { action ->
         Thread(action, "mimi-speech-model-list").apply { isDaemon = true }
     }
@@ -238,7 +235,7 @@ class ServiceSettingsActivity : AppCompatActivity() {
                 }
             }
         }
-        if (provider.isHttpAsr) addHttpModelPicker(content)
+        if (provider.isHttpAsr) addHttpModelFetchButton(content)
         if (provider == ServiceProvider.CUSTOM_HTTP) {
             addHttpPreset(content, fieldInsertAt, editorDraft?.speechValues?.get("endpoint") ?: saved.value("endpoint"))
             updateCustomHttpKeyUi()
@@ -406,7 +403,7 @@ class ServiceSettingsActivity : AppCompatActivity() {
         syncingHttpPreset = false
         updateCustomHttpKeyUi()
     }
-    private fun addHttpModelPicker(container: LinearLayout) {
+    private fun addHttpModelFetchButton(container: LinearLayout) {
         val fetch = MaterialButton(this, null, com.google.android.material.R.attr.borderlessButtonStyle).apply {
             tag = "speech-model-list"; setText(R.string.speech_fetch_models)
             textSize = 16f; isAllCaps = false; isSingleLine = false; minimumHeight = dp(48)
@@ -418,41 +415,20 @@ class ServiceSettingsActivity : AppCompatActivity() {
             gravity = Gravity.END
             bottomMargin = dp(4)
         })
-        val spinner = android.widget.Spinner(this).apply {
-            tag = "speech-model-list-spinner"; visibility = View.GONE; isSaveEnabled = false
-            contentDescription = getString(R.string.speech_models_choose); minimumHeight = dp(56)
-            background = null; setPadding(0, 0, 0, 0)
-        }
-        spinner.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
-                if (syncingHttpModelSpinner) return
-                val choice = httpModelChoices.getOrNull(position - 1) ?: return
-                val pair = inputs["model"] ?: return
-                if (pair.second.text.toString() != choice) {
-                    pair.second.setText(choice)
-                    pair.first.error = null
-                }
-            }
-            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
-        }
-        httpModelSpinner = spinner
-        container.addView(spinner, LinearLayout.LayoutParams(-1, dp(56)).apply { bottomMargin = dp(8) })
     }
 
-    private fun setHttpModelChoices(models: List<String>) {
-        httpModelChoices.clear()
-        httpModelChoices.addAll(models)
-        val spinner = httpModelSpinner ?: return
-        val labels = listOf(getString(R.string.speech_models_choose)) + models
-        spinner.adapter = android.widget.ArrayAdapter(this, R.layout.mimi_spinner_item, labels).apply {
-            setDropDownViewResource(R.layout.mimi_spinner_dropdown)
-        }
+    private fun showHttpModelDialog(models: List<String>) {
         val current = inputs["model"]?.second?.text?.toString()?.trim().orEmpty()
-        val selected = httpModelChoices.indexOf(current).takeIf { it >= 0 }?.plus(1) ?: 0
-        syncingHttpModelSpinner = true
-        spinner.setSelection(selected)
-        syncingHttpModelSpinner = false
-        spinner.visibility = View.VISIBLE
+        val checked = models.indexOf(current)
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle(R.string.speech_models_choose)
+            .setSingleChoiceItems(models.toTypedArray(), checked) { dialog, which ->
+                val choice = models.getOrNull(which) ?: return@setSingleChoiceItems
+                inputs["model"]?.let { (layout, edit) -> edit.setText(choice); layout.error = null }
+                dialog.dismiss()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     private fun fetchHttpModelList() {
@@ -485,13 +461,11 @@ class ServiceSettingsActivity : AppCompatActivity() {
                 httpModelFetching = false
                 result.onSuccess { models ->
                     if (models.isEmpty()) {
-                        httpModelSpinner?.visibility = View.GONE
                         Toast.makeText(this, R.string.speech_models_empty, Toast.LENGTH_LONG).show()
                     } else {
-                        setHttpModelChoices(models)
+                        showHttpModelDialog(models)
                     }
                 }.onFailure {
-                    httpModelSpinner?.visibility = View.GONE
                     Toast.makeText(this, R.string.speech_models_unavailable, Toast.LENGTH_LONG).show()
                 }
                 refreshSessionUi()
@@ -601,7 +575,6 @@ class ServiceSettingsActivity : AppCompatActivity() {
         httpPresetGuideButton?.isEnabled = presetEditing
         httpModelFetchButton?.isEnabled = presetEditing && !httpModelFetching
         httpModelFetchButton?.setText(if (httpModelFetching) R.string.speech_fetching_models else R.string.speech_fetch_models)
-        httpModelSpinner?.isEnabled = presetEditing
         removeSpeechKey?.isEnabled = presetEditing
         setupKey?.isEnabled = !running && !storageUnavailable
         translationSettings?.setEditingEnabled(!running && !storageUnavailable)

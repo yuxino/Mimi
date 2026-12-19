@@ -73,4 +73,6 @@
     <string name="speech_models_unavailable">Não foi possível buscar os modelos. Verifique o endereço e a chave de API e tente novamente.</string>
     <string name="speech_models_empty">O serviço não retornou modelos de transcrição. Informe o modelo manualmente.</string>
     <string name="speech_models_choose">Escolha um modelo</string>
+    <string name="speech_custom_model">Modelo personalizado…</string>
+    <string name="speech_search_models">Pesquisar modelos</string>
 </resources>

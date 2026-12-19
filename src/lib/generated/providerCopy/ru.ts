@@ -65,5 +65,7 @@ export const PROVIDER_COPY = {
   "speechFetchingModels": "Загрузка моделей…",
   "speechModelsUnavailable": "Не удалось загрузить модели. Проверьте адрес и API-ключ и повторите попытку.",
   "speechModelsEmpty": "Сервис не вернул модели транскрипции. Введите модель вручную.",
-  "speechModelsChoose": "Выберите модель"
+  "speechModelsChoose": "Выберите модель",
+  "speechCustomModel": "Своя модель…",
+  "speechSearchModels": "Поиск моделей"
 } as const;

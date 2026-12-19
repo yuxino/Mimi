@@ -2169,6 +2169,62 @@
         "nl": "Kies een model",
         "uk": "Виберіть модель"
       }
+    },
+    "speechCustomModel": {
+      "scope": [
+        "desktop",
+        "android"
+      ],
+      "androidResource": "speech_custom_model",
+      "desktopSetting": "speechCustomModel",
+      "translations": {
+        "zh": "自定义模型…",
+        "zh-TW": "自訂模型…",
+        "en": "Custom model…",
+        "ja": "カスタムモデル…",
+        "de": "Benutzerdefiniertes Modell…",
+        "ko": "사용자 지정 모델…",
+        "fr": "Modèle personnalisé…",
+        "th": "โมเดลที่กำหนดเอง…",
+        "ru": "Своя модель…",
+        "es": "Modelo personalizado…",
+        "pt-BR": "Modelo personalizado…",
+        "it": "Modello personalizzato…",
+        "vi": "Mô hình tùy chỉnh…",
+        "id": "Model kustom…",
+        "tr": "Özel model…",
+        "pl": "Model niestandardowy…",
+        "nl": "Aangepast model…",
+        "uk": "Власна модель…"
+      }
+    },
+    "speechSearchModels": {
+      "scope": [
+        "desktop",
+        "android"
+      ],
+      "androidResource": "speech_search_models",
+      "desktopSetting": "speechSearchModels",
+      "translations": {
+        "zh": "搜索模型",
+        "zh-TW": "搜尋模型",
+        "en": "Search models",
+        "ja": "モデルを検索",
+        "de": "Modelle suchen",
+        "ko": "모델 검색",
+        "fr": "Rechercher des modèles",
+        "th": "ค้นหาโมเดล",
+        "ru": "Поиск моделей",
+        "es": "Buscar modelos",
+        "pt-BR": "Pesquisar modelos",
+        "it": "Cerca modelli",
+        "vi": "Tìm kiếm mô hình",
+        "id": "Cari model",
+        "tr": "Modellerde ara",
+        "pl": "Szukaj modeli",
+        "nl": "Modellen zoeken",
+        "uk": "Пошук моделей"
+      }
     }
   },
   "compatiblePresets": [

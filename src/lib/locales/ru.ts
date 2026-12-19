@@ -621,6 +621,8 @@ export const SETTINGS = {
   speechModelsUnavailable: PROVIDER_COPY.speechModelsUnavailable,
   speechModelsEmpty: PROVIDER_COPY.speechModelsEmpty,
   speechModelsChoose: PROVIDER_COPY.speechModelsChoose,
+  speechCustomModel: PROVIDER_COPY.speechCustomModel,
+  speechSearchModels: PROVIDER_COPY.speechSearchModels,
 } satisfies SettingsCopy;
 
 export const MODES = {

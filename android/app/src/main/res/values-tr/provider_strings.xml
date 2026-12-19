@@ -73,4 +73,6 @@
     <string name="speech_models_unavailable">Modeller getirilemedi. Adresi ve API anahtarını kontrol edip yeniden deneyin.</string>
     <string name="speech_models_empty">Hizmet hiçbir döküm modeli döndürmedi. Modeli elle girin.</string>
     <string name="speech_models_choose">Bir model seçin</string>
+    <string name="speech_custom_model">Özel model…</string>
+    <string name="speech_search_models">Modellerde ara</string>
 </resources>

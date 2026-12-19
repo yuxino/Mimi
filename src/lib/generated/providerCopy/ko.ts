@@ -65,5 +65,7 @@ export const PROVIDER_COPY = {
   "speechFetchingModels": "모델을 가져오는 중…",
   "speechModelsUnavailable": "모델을 가져올 수 없습니다. 주소와 API 키를 확인한 뒤 다시 시도하세요.",
   "speechModelsEmpty": "서비스가 음성 인식 모델을 반환하지 않았습니다. 모델을 직접 입력하세요.",
-  "speechModelsChoose": "모델 선택"
+  "speechModelsChoose": "모델 선택",
+  "speechCustomModel": "사용자 지정 모델…",
+  "speechSearchModels": "모델 검색"
 } as const;

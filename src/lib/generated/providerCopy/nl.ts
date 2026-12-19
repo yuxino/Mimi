@@ -65,5 +65,7 @@ export const PROVIDER_COPY = {
   "speechFetchingModels": "Modellen ophalen…",
   "speechModelsUnavailable": "Kan modellen niet ophalen. Controleer het adres en de API-sleutel en probeer het opnieuw.",
   "speechModelsEmpty": "De dienst heeft geen transcriptiemodellen teruggegeven. Voer het model handmatig in.",
-  "speechModelsChoose": "Kies een model"
+  "speechModelsChoose": "Kies een model",
+  "speechCustomModel": "Aangepast model…",
+  "speechSearchModels": "Modellen zoeken"
 } as const;
