@@ -57,5 +57,8 @@ export const PROVIDER_COPY = {
   "qwenMtModelOverrideLabel": "Aangepaste Qwen-MT-model-ID",
   "speechEndpointOverrideLabel": "Aangepast API-eindpunt (optioneel)",
   "speechEndpointOverrideHelp": "Laat leeg om het officiële eindpunt te gebruiken. Voer een basis-URL in voor een eigen reverse proxy of compatibele gateway (extern is HTTPS/WSS vereist; lokaal is HTTP/WS toegestaan). Je opgeslagen API-sleutel wordt naar dit adres verzonden; gebruik alleen vertrouwde diensten.",
-  "speechEndpointOverrideInvalid": "Voer een geldige HTTPS/WSS-URL in (HTTP/WS toegestaan op localhost), zonder inloggegevens, queryparameters of fragmenten."
+  "speechEndpointOverrideInvalid": "Voer een geldige HTTPS/WSS-URL in (HTTP/WS toegestaan op localhost), zonder inloggegevens, queryparameters of fragmenten.",
+  "speechOpenRouterName": "OpenRouter",
+  "speechOpenRouterDescription": "Zet spraak om met een OpenRouter-spraak-naar-tekstmodel en vertaalt daarna met een tekstdienst naar keuze.\nRealtime- en live-modellen worden niet gebruikt.",
+  "speechOpenRouterHelp": "Maak een API-sleutel aan in de sleutelinstellingen van OpenRouter en plak deze hier. Kopieer van de modelpagina de volledige provider/model-naam, bijvoorbeeld openai/whisper-1. Mimi stuurt korte WAV-fragmenten als base64-JSON naar /audio/transcriptions. Voer geen chat- of realtime-model in."
 } as const;

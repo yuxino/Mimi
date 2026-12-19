@@ -614,6 +614,9 @@ export const SETTINGS = {
   profileSwitchRecordingRequiresStop: "O novo modelo usa outra taxa de amostragem de áudio. Pare a sessão de gravação antes de trocar de configuração.",
   profileLimitReached: "Você pode criar até 20 configurações de serviço.",
   applicationTitle: "Geral",
+  providerOpenRouterName: PROVIDER_COPY.speechOpenRouterName,
+  providerOpenRouterDescription: PROVIDER_COPY.speechOpenRouterDescription,
+  speechOpenRouterHelp: PROVIDER_COPY.speechOpenRouterHelp,
 } satisfies SettingsCopy;
 
 export const MODES = {

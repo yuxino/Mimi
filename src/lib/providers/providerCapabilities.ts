@@ -61,6 +61,7 @@ const CLOUD_SERVICE_PROVIDERS: readonly ServiceProvider[] = [
   "openAIRealtime",
   "googleGeminiLive",
   "xAIRealtime",
+  "openRouter",
   "azureOpenAIRealtime",
 ];
 
@@ -106,6 +107,7 @@ const PROVIDER_CAPABILITIES: Readonly<
   customDashScopeASR: { sourceLanguages: CUSTOM_CONFIGURABLE_SOURCES, targetLanguages: ["original"], translationModes: ["turbo"] },
   customOpenAIASR: { sourceLanguages: CUSTOM_CONFIGURABLE_SOURCES, targetLanguages: ["original"], translationModes: ["turbo"] },
   customOpenAIHttpASR: { sourceLanguages: CUSTOM_CONFIGURABLE_SOURCES, targetLanguages: ["original"], translationModes: ["turbo"] },
+  openRouter: { sourceLanguages: CUSTOM_CONFIGURABLE_SOURCES, targetLanguages: ["original"], translationModes: ["turbo"] },
   deepLX: { sourceLanguages: intersectTranslationSources(ALIBABA_RECOGNITION_SOURCES, "deepLX"), targetLanguages: textTranslationTargetLanguages("deepLX", false), translationModes: ["turbo"] },
   alibabaCloud: {
     sourceLanguages: ALIBABA_TRANSLATION_SOURCES,
@@ -324,7 +326,8 @@ export function isCustomSpeechProvider(provider: ServiceProvider): boolean {
   return (
     provider === "customDashScopeASR" ||
     provider === "customOpenAIASR" ||
-    provider === "customOpenAIHttpASR"
+    provider === "customOpenAIHttpASR" ||
+    provider === "openRouter"
   );
 }
 

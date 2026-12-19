@@ -614,6 +614,9 @@ export const SETTINGS = {
   profileSwitchRecordingRequiresStop: "Il nuovo modello usa una frequenza di campionamento audio diversa. Interrompi la sessione di registrazione prima di cambiare configurazione.",
   profileLimitReached: "Puoi creare fino a 20 configurazioni di servizio.",
   applicationTitle: "Generali",
+  providerOpenRouterName: PROVIDER_COPY.speechOpenRouterName,
+  providerOpenRouterDescription: PROVIDER_COPY.speechOpenRouterDescription,
+  speechOpenRouterHelp: PROVIDER_COPY.speechOpenRouterHelp,
 } satisfies SettingsCopy;
 
 export const MODES = {

@@ -194,6 +194,7 @@ pub async fn check_speech_service(
         ProviderKind::CustomDashScopeASR
         | ProviderKind::CustomOpenAIASR
         | ProviderKind::CustomOpenAIHttpASR
+        | ProviderKind::OpenRouter
         | ProviderKind::AppleSpeech => {
             probe_custom_speech(configuration, include_translation).await
         }

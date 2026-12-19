@@ -614,6 +614,9 @@ export const SETTINGS = {
   profileSwitchRecordingRequiresStop: "Yeni model farklı bir ses örnekleme hızı kullanıyor. Yapılandırma değiştirmeden önce kayıt oturumunu durdurun.",
   profileLimitReached: "En fazla 20 hizmet yapılandırması oluşturabilirsiniz.",
   applicationTitle: "Genel",
+  providerOpenRouterName: PROVIDER_COPY.speechOpenRouterName,
+  providerOpenRouterDescription: PROVIDER_COPY.speechOpenRouterDescription,
+  speechOpenRouterHelp: PROVIDER_COPY.speechOpenRouterHelp,
 } satisfies SettingsCopy;
 
 export const MODES = {

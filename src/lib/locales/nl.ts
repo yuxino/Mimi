@@ -614,6 +614,9 @@ export const SETTINGS = {
   profileSwitchRecordingRequiresStop: "Het nieuwe model gebruikt een andere audiosamplefrequentie. Stop de opnamesessie voordat je van configuratie wisselt.",
   profileLimitReached: "Je kunt maximaal 20 dienstconfiguraties aanmaken.",
   applicationTitle: "Algemeen",
+  providerOpenRouterName: PROVIDER_COPY.speechOpenRouterName,
+  providerOpenRouterDescription: PROVIDER_COPY.speechOpenRouterDescription,
+  speechOpenRouterHelp: PROVIDER_COPY.speechOpenRouterHelp,
 } satisfies SettingsCopy;
 
 export const MODES = {

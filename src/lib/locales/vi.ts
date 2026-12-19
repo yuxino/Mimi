@@ -614,6 +614,9 @@ export const SETTINGS = {
   profileSwitchRecordingRequiresStop: "Mô hình mới dùng tần số lấy mẫu âm thanh khác. Hãy dừng phiên ghi âm trước khi chuyển cấu hình.",
   profileLimitReached: "Bạn có thể tạo tối đa 20 cấu hình dịch vụ.",
   applicationTitle: "Chung",
+  providerOpenRouterName: PROVIDER_COPY.speechOpenRouterName,
+  providerOpenRouterDescription: PROVIDER_COPY.speechOpenRouterDescription,
+  speechOpenRouterHelp: PROVIDER_COPY.speechOpenRouterHelp,
 } satisfies SettingsCopy;
 
 export const MODES = {

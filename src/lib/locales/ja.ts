@@ -617,6 +617,9 @@ export const SETTINGS = {
   profileSwitchRecordingRequiresStop: "新しいモデルは音声サンプルレートが異なります。録音中のセッションを停止してから切り替えてください。",
   profileLimitReached: "サービス設定は最大 20 件まで作成できます。",
   applicationTitle: "一般",
+  providerOpenRouterName: PROVIDER_COPY.speechOpenRouterName,
+  providerOpenRouterDescription: PROVIDER_COPY.speechOpenRouterDescription,
+  speechOpenRouterHelp: PROVIDER_COPY.speechOpenRouterHelp,
 } satisfies SettingsCopy;
 
 export const MODES = {

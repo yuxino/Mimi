@@ -296,9 +296,9 @@ impl RecognitionClient {
             ProviderKind::CustomOpenAIASR => Ok(Self::OpenAI(CustomSpeechClient::new(
                 endpoint, model, api_key, source,
             )?)),
-            ProviderKind::CustomOpenAIHttpASR => Ok(Self::OpenAIHttp(OpenAIHttpAsrClient::new(
-                endpoint, model, api_key, source,
-            )?)),
+            ProviderKind::CustomOpenAIHttpASR | ProviderKind::OpenRouter => Ok(Self::OpenAIHttp(
+                OpenAIHttpAsrClient::new(endpoint, model, api_key, source)?,
+            )),
             _ => Err(CustomSpeechClientError::InvalidEndpoint.into()),
         }
     }

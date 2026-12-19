@@ -7,6 +7,10 @@ import type {
 } from "../types";
 import { isChatCompletionsTranslation, isCustomSpeechProvider, isIndependentAsrProfile, textTranslationForProfile } from "./providerCapabilities";
 
+/** Dedicated desktop OpenRouter recognition uses the official HTTP transcription API. */
+export const OPENROUTER_SPEECH_ENDPOINT = "https://openrouter.ai/api/v1";
+export const OPENROUTER_SPEECH_MODEL = "openai/whisper-1";
+
 export type CredentialFieldName =
   | "asrApiKey"
   | "token"
@@ -48,6 +52,7 @@ export function credentialFieldsForProvider(
     case "customDashScopeASR":
     case "customOpenAIASR":
     case "customOpenAIHttpASR":
+    case "openRouter":
       return ["endpoint", "model", "apiKey"];
     case "deepLX":
       return ["asrApiKey", "endpoint", "token"];
@@ -90,6 +95,11 @@ function buildProviderInput(provider: ServiceProvider, draft: CredentialDraft, s
   const values = Object.fromEntries(
     Object.entries(draft).map(([key, value]) => [key, value.trim()]),
   ) as CredentialDraft;
+  if (provider === "openRouter") {
+    if (!values.model) return null;
+    if (!values.apiKey && !savedFields.includes("apiKey")) return null;
+    return { kind: "customSpeech", endpoint: OPENROUTER_SPEECH_ENDPOINT, model: values.model, apiKey: values.apiKey };
+  }
   if (
     credentialFieldsForProvider(provider, speechTranslationMode).some(
       (field) =>
@@ -211,6 +221,7 @@ export function customSpeechEndpointIsLoopback(value: string): boolean {
 }
 
 export function customSpeechRequiresApiKey(provider: ServiceProvider, endpoint: string): boolean {
+  if (provider === "openRouter") return true;
   if (provider === "customOpenAIHttpASR") return false;
   if (endpoint.trim() && customSpeechEndpointIsLoopback(endpoint)) return false;
   return true;
@@ -218,8 +229,14 @@ export function customSpeechRequiresApiKey(provider: ServiceProvider, endpoint: 
 
 export function buildCustomSpeechCredentials(profile: ServiceProfile, draft: Pick<CredentialDraft, "endpoint" | "model" | "apiKey">): ProviderCredentialsInput | null {
   if (!isCustomSpeechProvider(profile.provider)) return null;
-  const endpoint = draft.endpoint.trim(), model = draft.model.trim(), apiKey = draft.apiKey.trim();
+  const model = draft.model.trim(), apiKey = draft.apiKey.trim();
   const saved = profile.speechCredentialState === "present";
+  if (profile.provider === "openRouter") {
+    if (!saved && (!model || !apiKey)) return null;
+    if (saved && !model && !apiKey) return null;
+    return { kind: "customSpeech", endpoint: OPENROUTER_SPEECH_ENDPOINT, model, apiKey };
+  }
+  const endpoint = draft.endpoint.trim();
   const needsKey = customSpeechRequiresApiKey(profile.provider, endpoint);
   if ((!saved && (!endpoint || !model || (needsKey && !apiKey))) || (endpoint && (!model || (needsKey && !apiKey)))) return null;
   if (saved && !endpoint && !model && !apiKey) return null;
@@ -238,7 +255,7 @@ export function customSpeechEndpointIsValid(value: string): boolean {
 }
 
 export function customSpeechEndpointIsValidForProvider(provider: ServiceProvider, value: string): boolean {
-  return provider === "customOpenAIHttpASR"
+  return provider === "customOpenAIHttpASR" || provider === "openRouter"
     ? deepLXEndpointIsValid(value)
     : customSpeechEndpointIsValid(value);
 }

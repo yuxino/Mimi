@@ -614,6 +614,9 @@ export const SETTINGS = {
   profileSwitchRecordingRequiresStop: "Model baru menggunakan laju sampel audio berbeda. Hentikan sesi perekaman sebelum berganti konfigurasi.",
   profileLimitReached: "Anda dapat membuat hingga 20 konfigurasi layanan.",
   applicationTitle: "Umum",
+  providerOpenRouterName: PROVIDER_COPY.speechOpenRouterName,
+  providerOpenRouterDescription: PROVIDER_COPY.speechOpenRouterDescription,
+  speechOpenRouterHelp: PROVIDER_COPY.speechOpenRouterHelp,
 } satisfies SettingsCopy;
 
 export const MODES = {

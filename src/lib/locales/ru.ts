@@ -613,6 +613,9 @@ export const SETTINGS = {
   profileSwitchRecordingRequiresStop: "Новая модель использует другую частоту дискретизации звука. Остановите сеанс записи перед переключением конфигурации.",
   profileLimitReached: "Можно создать не более 20 конфигураций сервисов.",
   applicationTitle: "Общие",
+  providerOpenRouterName: PROVIDER_COPY.speechOpenRouterName,
+  providerOpenRouterDescription: PROVIDER_COPY.speechOpenRouterDescription,
+  speechOpenRouterHelp: PROVIDER_COPY.speechOpenRouterHelp,
 } satisfies SettingsCopy;
 
 export const MODES = {

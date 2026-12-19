@@ -604,6 +604,9 @@ export const SETTINGS = {
   profileSwitchRecordingRequiresStop: "โมเดลใหม่ใช้อัตราสุ่มตัวอย่างเสียงต่างกัน หยุดเซสชันที่บันทึกเสียงก่อนสลับการกำหนดค่า",
   profileLimitReached: "สร้างการกำหนดค่าบริการได้สูงสุด 20 รายการ",
   applicationTitle: "ทั่วไป",
+  providerOpenRouterName: PROVIDER_COPY.speechOpenRouterName,
+  providerOpenRouterDescription: PROVIDER_COPY.speechOpenRouterDescription,
+  speechOpenRouterHelp: PROVIDER_COPY.speechOpenRouterHelp,
 } satisfies SettingsCopy;
 
 export const MODES = {

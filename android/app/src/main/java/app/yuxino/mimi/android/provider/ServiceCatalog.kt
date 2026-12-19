@@ -137,7 +137,7 @@ internal val DEFAULT_SERVICE_PROVIDER: ServiceProvider = ServiceProvider.OPENAI
 internal val SERVICE_PROVIDER_GROUPS: List<ServiceProviderGroup> = listOf(
     ServiceProviderGroup(
         "cloud",
-        listOf(ServiceProvider.OPENAI, ServiceProvider.GEMINI, ServiceProvider.XAI, ServiceProvider.AZURE),
+        listOf(ServiceProvider.OPENAI, ServiceProvider.GEMINI, ServiceProvider.XAI, ServiceProvider.OPENROUTER, ServiceProvider.AZURE),
     ),
     ServiceProviderGroup(
         "moreCloud",
@@ -145,7 +145,7 @@ internal val SERVICE_PROVIDER_GROUPS: List<ServiceProviderGroup> = listOf(
     ),
     ServiceProviderGroup(
         "custom",
-        listOf(ServiceProvider.OPENROUTER, ServiceProvider.CUSTOM_HTTP),
+        listOf(ServiceProvider.CUSTOM_HTTP),
     ),
 )
 

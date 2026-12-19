@@ -614,6 +614,9 @@ export const SETTINGS = {
   profileSwitchRecordingRequiresStop: "Nowy model używa innej częstotliwości próbkowania dźwięku. Zatrzymaj sesję nagrywania przed zmianą konfiguracji.",
   profileLimitReached: "Możesz utworzyć maksymalnie 20 konfiguracji usług.",
   applicationTitle: "Ogólne",
+  providerOpenRouterName: PROVIDER_COPY.speechOpenRouterName,
+  providerOpenRouterDescription: PROVIDER_COPY.speechOpenRouterDescription,
+  speechOpenRouterHelp: PROVIDER_COPY.speechOpenRouterHelp,
 } satisfies SettingsCopy;
 
 export const MODES = {

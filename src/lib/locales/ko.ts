@@ -604,6 +604,9 @@ export const SETTINGS = {
   profileSwitchRecordingRequiresStop: "새 모델의 오디오 샘플 레이트가 다릅니다. 구성을 전환하기 전에 녹음 세션을 중지하세요.",
   profileLimitReached: "서비스 구성은 최대 20개까지 만들 수 있습니다.",
   applicationTitle: "일반",
+  providerOpenRouterName: PROVIDER_COPY.speechOpenRouterName,
+  providerOpenRouterDescription: PROVIDER_COPY.speechOpenRouterDescription,
+  speechOpenRouterHelp: PROVIDER_COPY.speechOpenRouterHelp,
 } satisfies SettingsCopy;
 
 export const MODES = {

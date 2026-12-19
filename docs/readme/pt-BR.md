@@ -39,6 +39,8 @@ Os serviços em nuvem exigem sua própria chave de API e o provedor pode cobrar 
 
 Macs compatíveis com Apple silicon no macOS 26+ também podem usar os [serviços locais da Apple (em inglês)](../provider-setup.md#apple-speech) sem chaves de API após baixar os recursos de idioma necessários.
 
+**Reconhecimento de fala OpenRouter:** O OpenRouter é uma opção de provedor separada no grupo Serviços na nuvem, com ícone de marca próprio ao lado de OpenAI, Gemini, xAI, Azure e outros. No computador e no Android, ele aparece nesse grupo. Informe sua chave de API do OpenRouter; o modelo padrão é `openai/whisper-1`. O endpoint é fixo em `https://openrouter.ai/api/v1`, e o áudio é enviado como JSON em base64 para `/api/v1/audio/transcriptions`. O texto reconhecido é traduzido por um serviço de tradução de texto separado (a predefinição de texto OpenRouter existente continua funcionando para tradução).
+
 1. **Baixe e instale.** Escolha o pacote para o seu sistema na [página de downloads](https://github.com/yuxino/mimi/releases/latest): DMG para macOS 13+ (Apple silicon ou Intel), EXE para Windows x64 ou AppImage / DEB para Linux x86_64. Para Android 10+, siga o [guia de configuração (em inglês)](../../android/README.md#start).
 2. **Configure um serviço.** Abra Configurações → Modelos e serviços, adicione OpenAI, Gemini, xAI ou outro serviço compatível, insira suas credenciais e salve. O [guia de configuração (em inglês)](../provider-setup.md#choose) explica onde obtê-las e o que preencher.
 3. **Escolha áudio e idiomas.** Abra Áudio e idiomas e escolha o idioma falado e o idioma de tradução. O áudio do computador vem selecionado por padrão. Escolha Microfone para traduzir sua própria fala ou selecione ambas as fontes.
@@ -71,6 +73,8 @@ Obrigado a [@hubumulity](https://github.com/hubumulity) pela [configuração de 
 
 Obrigado a [@ryannyui](https://github.com/ryannyui) pelas [correções de compatibilidade gráfica do Linux AppImage e pela atualização do toolchain](https://github.com/yuxino/Mimi/pull/312).
 
+Obrigado a [@djdjfjfkeocj](https://github.com/djdjfjfkeocj) por pedir o reconhecimento de fala do OpenRouter e compartilhar a documentação da API.
+
 <p>
   <a href="https://github.com/yuxino"><img src="../assets/contributors/yuxino.svg" width="40" height="40" alt="@yuxino"></a>
   <a href="https://github.com/LLLin000"><img src="../assets/contributors/LLLin000.svg" width="40" height="40" alt="@LLLin000"></a>
@@ -81,6 +85,7 @@ Obrigado a [@ryannyui](https://github.com/ryannyui) pelas [correções de compat
   <a href="https://github.com/wangmian0"><img src="../assets/contributors/wangmian0.svg" width="40" height="40" alt="@wangmian0"></a>
   <a href="https://github.com/hubumulity"><img src="../assets/contributors/hubumulity.svg" width="40" height="40" alt="@hubumulity"></a>
   <a href="https://github.com/ryannyui"><img src="../assets/contributors/ryannyui.svg" width="40" height="40" alt="@ryannyui"></a>
+  <a href="https://github.com/djdjfjfkeocj"><img src="../assets/contributors/djdjfjfkeocj.svg" width="40" height="40" alt="@djdjfjfkeocj"></a>
 </p>
 
 [Todos os colaboradores](https://github.com/yuxino/mimi/graphs/contributors)

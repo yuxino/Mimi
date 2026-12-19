@@ -604,6 +604,9 @@ export const SETTINGS = {
   profileSwitchRecordingRequiresStop: "Das neue Modell verwendet eine andere Audioabtastrate. Stoppe die Aufnahmesitzung, bevor du die Konfiguration wechselst.",
   profileLimitReached: "Du kannst bis zu 20 Dienstkonfigurationen erstellen.",
   applicationTitle: "Allgemein",
+  providerOpenRouterName: PROVIDER_COPY.speechOpenRouterName,
+  providerOpenRouterDescription: PROVIDER_COPY.speechOpenRouterDescription,
+  speechOpenRouterHelp: PROVIDER_COPY.speechOpenRouterHelp,
 } satisfies SettingsCopy;
 
 export const MODES = {

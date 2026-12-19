@@ -210,7 +210,8 @@ impl LiveTranslationConfiguration {
             ProviderKind::TencentCloud => self.effective_translation_model().unwrap_or(""),
             ProviderKind::CustomDashScopeASR
             | ProviderKind::CustomOpenAIASR
-            | ProviderKind::CustomOpenAIHttpASR => match &self.credentials {
+            | ProviderKind::CustomOpenAIHttpASR
+            | ProviderKind::OpenRouter => match &self.credentials {
                 ProviderCredentials::CustomSpeech { model, .. } => model,
                 _ => "",
             },
@@ -251,6 +252,7 @@ impl LiveTranslationConfiguration {
                         | ProviderKind::CustomDashScopeASR
                         | ProviderKind::CustomOpenAIASR
                         | ProviderKind::CustomOpenAIHttpASR
+                        | ProviderKind::OpenRouter
                 ))
         {
             let text = match &self.text_credentials {

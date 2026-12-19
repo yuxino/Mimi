@@ -614,6 +614,9 @@ export const SETTINGS = {
   profileSwitchRecordingRequiresStop: "Нова модель використовує іншу частоту дискретизації аудіо. Зупиніть сеанс запису, перш ніж перемикати конфігурації.",
   profileLimitReached: "Можна створити до 20 конфігурацій служб.",
   applicationTitle: "Загальні",
+  providerOpenRouterName: PROVIDER_COPY.speechOpenRouterName,
+  providerOpenRouterDescription: PROVIDER_COPY.speechOpenRouterDescription,
+  speechOpenRouterHelp: PROVIDER_COPY.speechOpenRouterHelp,
 } satisfies SettingsCopy;
 
 export const MODES = {

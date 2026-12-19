@@ -4,6 +4,9 @@ import {
   buildProviderProbeCredentials,
   buildCustomSpeechCredentials,
   CUSTOM_HTTP_ASR_PRESETS,
+  OPENROUTER_SPEECH_ENDPOINT,
+  OPENROUTER_SPEECH_MODEL,
+  customSpeechRequiresApiKey,
   customSpeechEndpointIsValid,
   buildTextTranslationCredentials,
   deepLXEndpointIsValid,
@@ -259,4 +262,22 @@ it.each(["openAIRealtime", "googleGeminiLive", "azureOpenAIRealtime"] as const)(
   const draft = { ...emptyCredentialDraft(), apiKey: "never-send-speech-key", endpoint: "https://synthetic.example/v1", model: "synthetic-model", token: "synthetic-text-key" };
   expect(buildTextTranslationCredentials(profile, draft, "openAICompatible")).toMatchObject({ kind: "alibabaTranslation", apiKey: "", token: "synthetic-text-key" });
   expect(buildTextTranslationCredentials({ ...profile, speechTranslationMode: "simultaneous" }, draft, "openAICompatible")).toBeNull();
+});
+
+
+it("keeps the dedicated OpenRouter speech provider on its official endpoint and requires its key", () => {
+  const profile = { id: "openrouter-dedicated", name: "OpenRouter", provider: "openRouter", credentialState: "missing", speechCredentialState: "missing" } as const;
+  expect(credentialFieldsForProvider("openRouter")).toEqual(["endpoint", "model", "apiKey"]);
+  expect(customSpeechRequiresApiKey("openRouter", OPENROUTER_SPEECH_ENDPOINT)).toBe(true);
+  expect(buildCustomSpeechCredentials(profile, { endpoint: "https://attacker.example/v1", model: OPENROUTER_SPEECH_MODEL, apiKey: "synthetic-key" })).toEqual({
+    kind: "customSpeech", endpoint: OPENROUTER_SPEECH_ENDPOINT, model: OPENROUTER_SPEECH_MODEL, apiKey: "synthetic-key",
+  });
+  expect(buildCustomSpeechCredentials(profile, { endpoint: "", model: OPENROUTER_SPEECH_MODEL, apiKey: "" })).toBeNull();
+  expect(buildCustomSpeechCredentials({ ...profile, speechCredentialState: "present" }, { endpoint: "", model: "deepgram/nova-3", apiKey: "" })).toEqual({
+    kind: "customSpeech", endpoint: OPENROUTER_SPEECH_ENDPOINT, model: "deepgram/nova-3", apiKey: "",
+  });
+  expect(buildCustomSpeechCredentials({ ...profile, speechCredentialState: "present" }, { endpoint: "", model: "", apiKey: "synthetic-new-key" })).toEqual({
+    kind: "customSpeech", endpoint: OPENROUTER_SPEECH_ENDPOINT, model: "", apiKey: "synthetic-new-key",
+  });
+  expect(buildCustomSpeechCredentials({ ...profile, speechCredentialState: "present" }, { endpoint: "", model: "", apiKey: "" })).toBeNull();
 });

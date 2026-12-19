@@ -604,6 +604,9 @@ export const SETTINGS = {
   profileSwitchRecordingRequiresStop: "Le nouveau modèle utilise une fréquence d’échantillonnage audio différente. Arrêtez la session d’enregistrement avant de changer de configuration.",
   profileLimitReached: "Vous pouvez créer jusqu’à 20 configurations de service.",
   applicationTitle: "Général",
+  providerOpenRouterName: PROVIDER_COPY.speechOpenRouterName,
+  providerOpenRouterDescription: PROVIDER_COPY.speechOpenRouterDescription,
+  speechOpenRouterHelp: PROVIDER_COPY.speechOpenRouterHelp,
 } satisfies SettingsCopy;
 
 export const MODES = {

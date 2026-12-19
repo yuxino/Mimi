@@ -39,6 +39,8 @@
 
 На поддерживаемых Mac с чипом Apple и macOS 26+ после загрузки необходимых языковых ресурсов также можно использовать [локальные сервисы Apple (на английском)](../provider-setup.md#apple-speech) без API-ключей.
 
+**Распознавание речи OpenRouter:** OpenRouter — отдельная опция поставщика в группе «Облачные сервисы», со своим фирменным значком рядом с OpenAI, Gemini, xAI, Azure и другими. Она доступна в этой группе и на компьютере, и в Android. Введите свой API-ключ OpenRouter; модель по умолчанию — `openai/whisper-1`. Конечная точка зафиксирована: `https://openrouter.ai/api/v1`, а аудио отправляется в виде JSON с base64 на `/api/v1/audio/transcriptions`. Распознанный текст переводится отдельной службой перевода текста (существующий текстовый пресет OpenRouter по-прежнему подходит для перевода).
+
 1. **Скачайте и установите.** Выберите пакет для своей системы на [странице загрузки](https://github.com/yuxino/mimi/releases/latest): DMG для macOS 13+ (Apple silicon или Intel), EXE для Windows x64 либо AppImage / DEB для Linux x86_64. Инструкции для Android 10+ приведены в [руководстве по установке (на английском)](../../android/README.md#start).
 2. **Настройте сервис.** Откройте «Настройки → Модели и сервисы», добавьте OpenAI, Gemini, xAI или другой поддерживаемый сервис, введите учётные данные и сохраните. [Руководство по настройке (на английском)](../provider-setup.md#choose) объясняет, где их получить и что вводить.
 3. **Выберите звук и языки.** Откройте «Аудио и языки» и выберите язык речи и язык перевода. По умолчанию выбран звук компьютера. Выберите микрофон, чтобы переводить собственную речь, или включите оба источника.
@@ -71,6 +73,8 @@
 
 Спасибо [@ryannyui](https://github.com/ryannyui) за [исправления графической совместимости Linux AppImage и обновление инструментария сборки](https://github.com/yuxino/Mimi/pull/312).
 
+Спасибо [@djdjfjfkeocj](https://github.com/djdjfjfkeocj) за предложение поддержки распознавания речи OpenRouter и ссылки на документацию API.
+
 <p>
   <a href="https://github.com/yuxino"><img src="../assets/contributors/yuxino.svg" width="40" height="40" alt="@yuxino"></a>
   <a href="https://github.com/LLLin000"><img src="../assets/contributors/LLLin000.svg" width="40" height="40" alt="@LLLin000"></a>
@@ -81,6 +85,7 @@
   <a href="https://github.com/wangmian0"><img src="../assets/contributors/wangmian0.svg" width="40" height="40" alt="@wangmian0"></a>
   <a href="https://github.com/hubumulity"><img src="../assets/contributors/hubumulity.svg" width="40" height="40" alt="@hubumulity"></a>
   <a href="https://github.com/ryannyui"><img src="../assets/contributors/ryannyui.svg" width="40" height="40" alt="@ryannyui"></a>
+  <a href="https://github.com/djdjfjfkeocj"><img src="../assets/contributors/djdjfjfkeocj.svg" width="40" height="40" alt="@djdjfjfkeocj"></a>
 </p>
 
 [Все участники](https://github.com/yuxino/mimi/graphs/contributors)

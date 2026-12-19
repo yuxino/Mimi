@@ -90,13 +90,15 @@ class ServiceCatalogTest {
 
     @Test fun providerGroupsAndPresetsUseOneInternationalFirstOrderWithoutDroppingAnyService() {
         assertEquals(listOf("cloud", "moreCloud", "custom"), SERVICE_PROVIDER_GROUPS.map { it.id })
-        assertEquals(listOf(ServiceProvider.OPENROUTER, ServiceProvider.CUSTOM_HTTP), SERVICE_PROVIDER_GROUPS.last().providers)
+        assertEquals(listOf(ServiceProvider.OPENAI, ServiceProvider.GEMINI, ServiceProvider.XAI, ServiceProvider.OPENROUTER, ServiceProvider.AZURE),
+            SERVICE_PROVIDER_GROUPS.first().providers)
+        assertEquals(listOf(ServiceProvider.CUSTOM_HTTP), SERVICE_PROVIDER_GROUPS.last().providers)
         assertEquals(ServiceProvider.OPENAI, DEFAULT_SERVICE_PROVIDER)
         assertEquals(ServiceProvider.entries.toSet(), ORDERED_SERVICE_PROVIDERS.toSet())
         assertEquals(ServiceProvider.entries.size, ORDERED_SERVICE_PROVIDERS.size)
         assertEquals(
-            listOf(ServiceProvider.OPENAI, ServiceProvider.GEMINI, ServiceProvider.XAI, ServiceProvider.AZURE),
-            ORDERED_SERVICE_PROVIDERS.take(4),
+            listOf(ServiceProvider.OPENAI, ServiceProvider.GEMINI, ServiceProvider.XAI, ServiceProvider.OPENROUTER, ServiceProvider.AZURE),
+            ORDERED_SERVICE_PROVIDERS.take(5),
         )
         assertEquals(
             listOf("openai", "gemini", "openrouter", "deepseek", "ollama", "lmStudio"),

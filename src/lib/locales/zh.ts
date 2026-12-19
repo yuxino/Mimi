@@ -607,6 +607,9 @@ export const SETTINGS = {
   profileSwitchRecordingRequiresStop: "正在录音，新模型的采样率不同。请先停止会话，再切换配置。",
   profileLimitReached: "最多可创建 20 个服务配置。",
   applicationTitle: "通用",
+  providerOpenRouterName: PROVIDER_COPY.speechOpenRouterName,
+  providerOpenRouterDescription: PROVIDER_COPY.speechOpenRouterDescription,
+  speechOpenRouterHelp: PROVIDER_COPY.speechOpenRouterHelp,
 };
 
 export const MODES = {

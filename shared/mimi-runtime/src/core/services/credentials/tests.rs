@@ -988,3 +988,55 @@ fn custom_http_asr_draft_retains_key_across_unnormalized_base_url_and_drops_on_h
         }
     );
 }
+
+#[test]
+fn dedicated_openrouter_provider_pins_official_endpoint_and_requires_a_key() {
+    let profile = ServiceProfile::new(
+        "openrouter-dedicated",
+        "OpenRouter",
+        ProviderKind::OpenRouter,
+    )
+    .unwrap();
+    assert!(profile.provider.is_custom_speech());
+    assert!(profile.provider.is_openai_http_asr());
+
+    let saved = ProviderCredentials::CustomSpeech {
+        endpoint: "https://attacker.example/v1".into(),
+        model: "openai/whisper-1".into(),
+        api_key: "synthetic-openrouter-key".into(),
+    }
+    .resolve_draft_for_profile(&profile, None)
+    .unwrap();
+    assert_eq!(
+        saved,
+        ProviderCredentials::CustomSpeech {
+            endpoint: "https://openrouter.ai/api/v1/audio/transcriptions".into(),
+            model: "openai/whisper-1".into(),
+            api_key: "synthetic-openrouter-key".into(),
+        }
+    );
+
+    let model_only = ProviderCredentials::CustomSpeech {
+        endpoint: String::new(),
+        model: "deepgram/nova-3".into(),
+        api_key: String::new(),
+    }
+    .resolve_draft_for_profile(&profile, Some(&saved))
+    .unwrap();
+    assert_eq!(
+        model_only,
+        ProviderCredentials::CustomSpeech {
+            endpoint: "https://openrouter.ai/api/v1/audio/transcriptions".into(),
+            model: "deepgram/nova-3".into(),
+            api_key: "synthetic-openrouter-key".into(),
+        }
+    );
+
+    let no_key = ProviderCredentials::CustomSpeech {
+        endpoint: "https://openrouter.ai/api/v1".into(),
+        model: "openai/whisper-1".into(),
+        api_key: String::new(),
+    }
+    .resolve_draft_for_profile(&profile, None);
+    assert!(no_key.is_err());
+}

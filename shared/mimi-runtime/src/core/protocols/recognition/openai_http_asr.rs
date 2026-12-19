@@ -41,6 +41,12 @@ pub enum OpenAIHttpAsrProtocolError {
     Audio,
 }
 
+/// Official OpenRouter transcription base. The dedicated desktop provider
+/// fixes the destination; custom HTTP recognition may still point anywhere.
+pub fn openrouter_endpoint() -> url::Url {
+    endpoint("https://openrouter.ai/api/v1").expect("OpenRouter endpoint is valid")
+}
+
 /// Normalize an OpenAI-compatible HTTP transcription endpoint, completing
 /// `/audio/transcriptions` while preserving reverse-proxy path prefixes.
 pub fn endpoint(value: &str) -> Result<url::Url, OpenAIHttpAsrProtocolError> {

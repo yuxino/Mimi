@@ -39,6 +39,8 @@ Layanan cloud memerlukan kunci API Anda sendiri dan penyedia layanan mungkin men
 
 Mac dengan Apple silicon yang didukung pada macOS 26+ juga dapat menggunakan [layanan lokal Apple (bahasa Inggris)](../provider-setup.md#apple-speech) tanpa kunci API setelah mengunduh sumber daya bahasa yang diperlukan.
 
+**Pengenalan suara OpenRouter:** OpenRouter adalah opsi penyedia terpisah di grup Layanan cloud, dengan ikon mereknya sendiri bersama OpenAI, Gemini, xAI, Azure, dan lainnya. Di desktop dan Android, opsi ini ada di grup tersebut. Masukkan kunci API OpenRouter Anda; model bawaannya `openai/whisper-1`. Endpoint ditetapkan ke `https://openrouter.ai/api/v1`, dan audio dikirim sebagai JSON base64 ke `/api/v1/audio/transcriptions`. Teks yang dikenali diterjemahkan oleh layanan terjemahan teks terpisah (preset teks OpenRouter yang sudah ada tetap dapat dipakai untuk terjemahan).
+
 1. **Unduh dan pasang.** Pilih paket untuk sistem Anda di [halaman unduhan](https://github.com/yuxino/mimi/releases/latest): DMG untuk macOS 13+ (Apple silicon atau Intel), EXE untuk Windows x64, atau AppImage / DEB untuk Linux x86_64. Untuk Android 10+, ikuti [panduan pemasangan (bahasa Inggris)](../../android/README.md#start).
 2. **Siapkan layanan.** Buka Pengaturan → Model & Layanan, tambahkan OpenAI, Gemini, xAI, atau layanan lain yang didukung, masukkan kredensialnya, lalu simpan. [Panduan penyiapan (bahasa Inggris)](../provider-setup.md#choose) menjelaskan cara mendapatkannya dan apa yang harus diisi.
 3. **Pilih audio dan bahasa.** Buka Audio & Bahasa lalu pilih bahasa lisan dan bahasa terjemahan. Audio komputer dipilih secara bawaan. Pilih Mikrofon untuk menerjemahkan suara Anda sendiri, atau pilih kedua sumber.
@@ -71,6 +73,8 @@ Terima kasih kepada [@hubumulity](https://github.com/hubumulity) atas [pengatura
 
 Terima kasih kepada [@ryannyui](https://github.com/ryannyui) atas [perbaikan kompatibilitas grafis Linux AppImage dan pembaruan toolchain](https://github.com/yuxino/Mimi/pull/312).
 
+Terima kasih kepada [@djdjfjfkeocj](https://github.com/djdjfjfkeocj) yang meminta pengenalan suara OpenRouter dan membagikan dokumentasi API.
+
 <p>
   <a href="https://github.com/yuxino"><img src="../assets/contributors/yuxino.svg" width="40" height="40" alt="@yuxino"></a>
   <a href="https://github.com/LLLin000"><img src="../assets/contributors/LLLin000.svg" width="40" height="40" alt="@LLLin000"></a>
@@ -81,6 +85,7 @@ Terima kasih kepada [@ryannyui](https://github.com/ryannyui) atas [perbaikan kom
   <a href="https://github.com/wangmian0"><img src="../assets/contributors/wangmian0.svg" width="40" height="40" alt="@wangmian0"></a>
   <a href="https://github.com/hubumulity"><img src="../assets/contributors/hubumulity.svg" width="40" height="40" alt="@hubumulity"></a>
   <a href="https://github.com/ryannyui"><img src="../assets/contributors/ryannyui.svg" width="40" height="40" alt="@ryannyui"></a>
+  <a href="https://github.com/djdjfjfkeocj"><img src="../assets/contributors/djdjfjfkeocj.svg" width="40" height="40" alt="@djdjfjfkeocj"></a>
 </p>
 
 [Semua kontributor](https://github.com/yuxino/mimi/graphs/contributors)

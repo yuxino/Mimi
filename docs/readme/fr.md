@@ -39,6 +39,8 @@ Les services cloud nécessitent vos propres identifiants API et peuvent être pa
 
 Sur un Mac compatible avec puce Apple et macOS 26+, les [services locaux Apple](../provider-setup.md#apple-speech) fonctionnent sans clé API après le téléchargement des ressources linguistiques.
 
+**Reconnaissance vocale OpenRouter :** OpenRouter est une option de fournisseur distincte dans le groupe Services cloud, avec sa propre icône de marque aux côtés d’OpenAI, Gemini, xAI, Azure et d’autres. Elle apparaît dans ce groupe sur ordinateur comme sur Android. Saisissez votre clé API OpenRouter ; le modèle par défaut est `openai/whisper-1`. Le point d’accès est fixé à `https://openrouter.ai/api/v1` et l’audio est envoyé en JSON base64 vers `/api/v1/audio/transcriptions`. Le texte reconnu est traduit par un service de traduction de texte distinct (le préréglage texte OpenRouter existant reste utilisable pour la traduction).
+
 1. **Téléchargez et installez Mimi** : choisissez le fichier adapté sur la [page de téléchargement](https://github.com/yuxino/mimi/releases/latest) : DMG pour macOS 13+ (puce Apple / Intel), EXE pour Windows x64 ou AppImage / DEB pour Linux x86_64. Pour les téléphones sous Android 10 ou ultérieur, suivez le [guide Android (anglais)](../../android/README.md#start).
 2. **Configurez un service** dans Réglages → Modèles et services. Ajoutez OpenAI, Gemini, xAI ou un autre service pris en charge, saisissez vos identifiants API, puis enregistrez. Le [guide de configuration (anglais)](../provider-setup.md#choose) explique où les obtenir et quoi saisir.
 3. **Choisissez le son et les langues** dans les réglages audio : langue parlée et langue de traduction. Le son de l’ordinateur est sélectionné par défaut. Choisissez le microphone pour votre propre voix, ou activez les deux sources.
@@ -71,6 +73,8 @@ Merci à [@hubumulity](https://github.com/hubumulity) pour le [réglage du nombr
 
 Merci à [@ryannyui](https://github.com/ryannyui) pour les [correctifs de compatibilité graphique de l’AppImage Linux et la mise à jour des outils de compilation](https://github.com/yuxino/Mimi/pull/312).
 
+Merci à [@djdjfjfkeocj](https://github.com/djdjfjfkeocj) d’avoir demandé la reconnaissance vocale OpenRouter et partagé la documentation de l’API.
+
 <p>
   <a href="https://github.com/yuxino"><img src="../assets/contributors/yuxino.svg" width="40" height="40" alt="@yuxino"></a>
   <a href="https://github.com/LLLin000"><img src="../assets/contributors/LLLin000.svg" width="40" height="40" alt="@LLLin000"></a>
@@ -81,6 +85,7 @@ Merci à [@ryannyui](https://github.com/ryannyui) pour les [correctifs de compat
   <a href="https://github.com/wangmian0"><img src="../assets/contributors/wangmian0.svg" width="40" height="40" alt="@wangmian0"></a>
   <a href="https://github.com/hubumulity"><img src="../assets/contributors/hubumulity.svg" width="40" height="40" alt="@hubumulity"></a>
   <a href="https://github.com/ryannyui"><img src="../assets/contributors/ryannyui.svg" width="40" height="40" alt="@ryannyui"></a>
+  <a href="https://github.com/djdjfjfkeocj"><img src="../assets/contributors/djdjfjfkeocj.svg" width="40" height="40" alt="@djdjfjfkeocj"></a>
 </p>
 
 [Tous les contributeurs](https://github.com/yuxino/mimi/graphs/contributors)
