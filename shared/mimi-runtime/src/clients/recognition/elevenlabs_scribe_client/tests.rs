@@ -1150,3 +1150,114 @@ fn safety_commit_prefers_a_quiet_pause_with_background_noise_and_caps_unbroken_s
     }
     assert!(segment.push(&speech));
 }
+
+#[test]
+fn distinguishes_empty_ack_withdrawal_and_late_text_after_silence() {
+    let stream = StreamProgress::default();
+    let silence = [0; elevenlabs_scribe::FRAME_BYTES];
+    stream.record_frame(&silence, false);
+    assert_eq!(stream.classify_commit("  ", false), CommitKind::EmptyAck);
+    assert_eq!(
+        stream.classify_commit("noise", false),
+        CommitKind::SilenceOnly
+    );
+
+    // A single low-amplitude sample suffices. Never use the pause detector
+    // to discard quiet speech or assume a later result is a hallucination.
+    let mut quiet = silence;
+    quiet[0] = 1;
+    stream.record_frame(&quiet, false);
+    assert_eq!(stream.classify_commit("word", true), CommitKind::Transcript);
+    for _ in 0..43 {
+        stream.record_frame(&silence, false);
+    }
+    assert_eq!(
+        stream.classify_commit("  ", true),
+        CommitKind::WithdrawDraft
+    );
+    assert_eq!(
+        stream.classify_commit("tail", true),
+        CommitKind::AfterSilence
+    );
+    assert_eq!(
+        stream.classify_commit("late", false),
+        CommitKind::AfterSilence
+    );
+    stream.record_frame(&quiet, false);
+    assert_eq!(
+        stream.classify_commit("word", false),
+        CommitKind::Transcript
+    );
+}
+
+#[tokio::test]
+async fn zero_only_stream_cannot_create_phantom_captions_or_consume_utterance_ids() {
+    let (client, mut rx, listener) = fixture().await;
+    let server = tokio::spawn(async move {
+        let (mut socket, _) = accept(&listener).await;
+        send(&mut socket, started()).await;
+        assert!(matches!(socket.next().await, Some(Ok(Message::Text(_)))));
+        for kind in ["partial_transcript", "committed_transcript"] {
+            send(&mut socket, json!({"message_type":kind,"text":"phantom"})).await;
+        }
+        // A pong sent after both messages provides an ordering barrier.
+        let Some(Ok(Message::Ping(payload))) = socket.next().await else {
+            panic!("expected ping")
+        };
+        socket.send(Message::Pong(payload)).await.unwrap();
+        assert!(matches!(socket.next().await, Some(Ok(Message::Text(_)))));
+        send(
+            &mut socket,
+            json!({"message_type":"committed_transcript","text":"first word"}),
+        )
+        .await;
+        assert!(matches!(socket.next().await, Some(Ok(Message::Close(_)))));
+    });
+    client.connect("task").await.unwrap();
+    assert!(matches!(
+        rx.recv().await,
+        Some(LiveTranslateServerEvent::SessionCreated)
+    ));
+    client
+        .send_audio(&[0; elevenlabs_scribe::FRAME_BYTES])
+        .await
+        .unwrap();
+    client.ping(Duration::from_secs(2)).await.unwrap();
+    assert!(rx.try_recv().is_err());
+    client
+        .send_audio(&[1; elevenlabs_scribe::FRAME_BYTES])
+        .await
+        .unwrap();
+    assert!(matches!(next_content(&mut rx).await,
+        LiveTranslateServerEvent::SourceUtteranceFinal {utterance_id:1,text,..} if text=="first word"));
+    client.disconnect().await;
+    server.await.unwrap();
+}
+
+#[test]
+fn an_empty_commit_after_speech_retracts_once_and_does_not_swallow_late_text() {
+    let progress = StreamProgress::default();
+    let mut transcript = TranscriptAssembler::default();
+    let mut apply = |event| {
+        let filtered = progress.filter_event(event, transcript.has_draft());
+        transcript.apply(filtered).unwrap()
+    };
+    let commit = |text: &str| ServerEvent::Committed { text: text.into() };
+    progress.record_frame(&[1; elevenlabs_scribe::FRAME_BYTES], false);
+    let first = apply(commit("first")).unwrap();
+    assert_eq!(first.sequence, 1);
+    let draft = apply(ServerEvent::Partial {
+        text: "tentative".into(),
+    })
+    .unwrap();
+    for _ in 0..43 {
+        progress.record_frame(&[0; elevenlabs_scribe::FRAME_BYTES], false);
+    }
+    let withdrawn = apply(commit("  ")).unwrap();
+    assert!(withdrawn.is_final && withdrawn.text.is_empty());
+    assert_eq!(withdrawn.sequence, draft.sequence);
+    assert!(apply(commit("")).is_none());
+    let late = apply(commit("tail")).unwrap();
+    assert_eq!(late.sequence, draft.sequence + 1);
+    assert_eq!(late.text, "tail");
+}

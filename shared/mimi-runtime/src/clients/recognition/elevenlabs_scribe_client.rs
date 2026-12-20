@@ -38,7 +38,88 @@ struct AudioState {
     framer: PcmFramer,
     next_frame_at: Option<tokio::time::Instant>,
     // Each reader acknowledges only its own writer, including during handoff.
-    pending: Arc<AtomicBool>,
+    stream: Arc<StreamProgress>,
+}
+
+/// One per WebSocket. During handoff, incoming audio on the new writer must
+/// not change how a late acknowledgement on the old reader is classified.
+#[derive(Default)]
+struct StreamProgress {
+    pending: AtomicBool,
+    has_signal: AtomicBool,
+    trailing_zero_ms: AtomicU64,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+enum CommitKind {
+    EmptyAck,
+    WithdrawDraft,
+    SilenceOnly,
+    AfterSilence,
+    Transcript,
+}
+
+impl StreamProgress {
+    fn record_frame(&self, pcm: &[u8], commit: bool) {
+        let signal = pcm.iter().any(|&byte| byte != 0);
+        if signal {
+            self.has_signal.store(true, Ordering::SeqCst);
+            self.trailing_zero_ms.store(0, Ordering::SeqCst);
+        } else {
+            self.trailing_zero_ms
+                .fetch_add(elevenlabs_scribe::FRAME_DURATION_MS, Ordering::SeqCst);
+        }
+        if commit || signal {
+            self.pending.store(true, Ordering::SeqCst);
+        }
+    }
+
+    // Only exact zero PCM for the entire stream rules out speech. A quiet
+    // voice or a delayed result after a pause must still be accepted.
+    fn silence_only(&self) -> bool {
+        self.trailing_zero_ms.load(Ordering::SeqCst) > 0 && !self.has_signal.load(Ordering::SeqCst)
+    }
+
+    fn filter_event(&self, event: ServerEvent, has_draft: bool) -> ServerEvent {
+        match &event {
+            ServerEvent::Partial { .. } if self.silence_only() => ServerEvent::Ignored,
+            ServerEvent::Committed { text } => {
+                let kind = self.classify_commit(text, has_draft);
+                crate::pipeline_log!(
+                    "scribe commit kind={:?} zeroPcmMs={} hadDraft={}",
+                    kind,
+                    self.trailing_zero_ms.load(Ordering::SeqCst),
+                    has_draft
+                );
+                // Suppress only the subtitle. Even a spurious response must
+                // acknowledge the pending commit and wake a waiting drain.
+                if kind == CommitKind::SilenceOnly {
+                    ServerEvent::Ignored
+                } else {
+                    event
+                }
+            }
+            _ => event,
+        }
+    }
+
+    fn classify_commit(&self, text: &str, has_draft: bool) -> CommitKind {
+        if text.trim().is_empty() {
+            if has_draft {
+                CommitKind::WithdrawDraft
+            } else {
+                CommitKind::EmptyAck
+            }
+        } else if self.silence_only() {
+            CommitKind::SilenceOnly
+        } else if self.trailing_zero_ms.load(Ordering::SeqCst)
+            >= elevenlabs_scribe::SAFETY_COMMIT_AFTER_MS
+        {
+            CommitKind::AfterSilence
+        } else {
+            CommitKind::Transcript
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Error)]
@@ -372,8 +453,8 @@ impl ElevenLabsScribeClient {
         *self.inner.failure.lock().unwrap() = None;
         *self.inner.connected_at.lock().unwrap() = Some(started_at);
         let (setup, mut acknowledgement) = watch::channel(Setup::Awaiting);
-        let pending = self.inner.audio.lock().await.pending.clone();
-        self.spawn_reader(stream, events, setup, generation, pending);
+        let progress = self.inner.audio.lock().await.stream.clone();
+        self.spawn_reader(stream, events, setup, generation, progress);
         let result = tokio::time::timeout(SETUP_TIMEOUT, async {
             loop {
                 match *acknowledgement.borrow() {
@@ -485,7 +566,7 @@ impl ElevenLabsScribeClient {
                     let mut content = self.inner.content.lock().unwrap();
                     content.transcript.has_draft() && content.segment.push(&frame)
                 };
-                self.send_frame(&frame, commit, &audio.pending).await?;
+                self.send_frame(&frame, commit, &audio.stream).await?;
                 *self.inner.last_pcm.lock().unwrap() = Some(Instant::now());
             }
             Ok(())
@@ -499,15 +580,13 @@ impl ElevenLabsScribeClient {
         &self,
         pcm: &[u8],
         commit: bool,
-        pending: &AtomicBool,
+        progress: &StreamProgress,
     ) -> Result<(), ElevenLabsScribeClientError> {
         let payload = elevenlabs_scribe::encode_audio_chunk(pcm, commit)
             .map_err(|_| ElevenLabsScribeClientError::InvalidAudio)?;
         // Writing commit is a request, never an acknowledgement. Mark it before
         // the write so even an immediate server final cannot be overwritten.
-        if commit || pcm.iter().any(|&byte| byte != 0) {
-            pending.store(true, Ordering::SeqCst);
-        }
+        progress.record_frame(pcm, commit);
         self.send_message(Message::Text(payload.into())).await
     }
 
@@ -577,6 +656,7 @@ impl ElevenLabsScribeClient {
         let Some(text) = content.transcript.draft_text().map(str::to_owned) else {
             return;
         };
+        crate::pipeline_log!("scribe commit kind=StopDraftFallback");
         match content.transcript.apply(ServerEvent::Committed { text }) {
             Ok(Some(output)) if output.is_final && !output.text.is_empty() => {
                 let language = elevenlabs_scribe::language_code(self.source)
@@ -604,7 +684,7 @@ impl ElevenLabsScribeClient {
     async fn drain_tail(&self) -> Result<(), ElevenLabsScribeClientError> {
         let mut audio = self.inner.audio.lock().await;
         let tail = audio.framer.finish_with_silence_pad();
-        if !self.has_pending(&audio.pending)
+        if !self.has_pending(&audio.stream.pending)
             && !tail
                 .as_ref()
                 .is_some_and(|(data, _)| data.iter().any(|&b| b != 0))
@@ -614,8 +694,8 @@ impl ElevenLabsScribeClient {
         let pcm = tail
             .map(|(data, _)| data)
             .unwrap_or_else(|| vec![0; elevenlabs_scribe::FRAME_BYTES]);
-        self.send_frame(&pcm, true, &audio.pending).await?;
-        self.wait_for_final(&audio.pending).await;
+        self.send_frame(&pcm, true, &audio.stream).await?;
+        self.wait_for_final(&audio.stream.pending).await;
         Ok(())
     }
 
@@ -707,7 +787,7 @@ impl ElevenLabsScribeClient {
         events: ProviderEventSender,
         setup: watch::Sender<Setup>,
         generation: u64,
-        pending: Arc<AtomicBool>,
+        progress: Arc<StreamProgress>,
     ) {
         let (client, mut shutdown) = self.background_clone();
         let task = tokio::spawn(crate::development_audio::scope_context(
@@ -715,7 +795,7 @@ impl ElevenLabsScribeClient {
             async move {
                 tokio::select! {
                     _ = shutdown.changed() => {},
-                    _ = client.receive(stream, events, setup, generation, pending) => {},
+                    _ = client.receive(stream, events, setup, generation, progress) => {},
                 }
                 // If the provider or the event consumer exited, release the
                 // connection even before the controller schedules recovery.
@@ -738,7 +818,7 @@ impl ElevenLabsScribeClient {
         events: ProviderEventSender,
         setup: watch::Sender<Setup>,
         generation: u64,
-        pending: Arc<AtomicBool>,
+        progress: Arc<StreamProgress>,
     ) {
         // open_candidate consumes the replacement's session_started. Only
         // the original reader waits for it and announces SessionCreated.
@@ -808,6 +888,7 @@ impl ElevenLabsScribeClient {
                 event if started => {
                     let mut content = self.inner.content.lock().unwrap();
                     let committed = matches!(event, ServerEvent::Committed { .. });
+                    let event = progress.filter_event(event, content.transcript.has_draft());
                     match content.transcript.apply(event) {
                         Ok(Some(output)) => {
                             let language = elevenlabs_scribe::language_code(self.source)
@@ -845,7 +926,7 @@ impl ElevenLabsScribeClient {
                         }
                     }
                     if committed {
-                        pending.store(false, Ordering::SeqCst);
+                        progress.pending.store(false, Ordering::SeqCst);
                         content.segment = Segment::default();
                     }
                     drop(content);
