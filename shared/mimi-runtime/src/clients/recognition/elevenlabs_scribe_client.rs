@@ -923,6 +923,7 @@ mod tests {
     };
     use crate::core::services::network_proxy::{ProxyConfig, ProxyMode};
     use serde_json::{json, Value};
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
     use tokio::net::TcpListener;
     use tokio_tungstenite::accept_hdr_async;
     use tokio_tungstenite::tungstenite::handshake::server::{Request, Response};
@@ -1223,13 +1224,24 @@ mod tests {
         ] {
             let (client, _receiver, listener) = fixture().await;
             let server = tokio::spawn(async move {
-                let (stream, _) = listener.accept().await.unwrap();
+                let (mut stream, _) = listener.accept().await.unwrap();
+                let mut request = Vec::new();
+                loop {
+                    let mut buf = [0u8; 1024];
+                    let n = stream.read(&mut buf).await.unwrap();
+                    assert!(n > 0, "client closed before sending the handshake");
+                    request.extend_from_slice(&buf[..n]);
+                    if request.windows(4).any(|window| window == b"\r\n\r\n") {
+                        break;
+                    }
+                }
                 let response = format!(
                     "HTTP/1.1 {status} X\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
                 );
-                let mut stream = stream;
-                use tokio::io::AsyncWriteExt;
-                let _ = stream.write_all(response.as_bytes()).await;
+                stream.write_all(response.as_bytes()).await.unwrap();
+                stream.flush().await.unwrap();
+                let mut drain = [0u8; 64];
+                let _ = tokio::time::timeout(Duration::from_secs(2), stream.read(&mut drain)).await;
             });
             let error = client.connect("task").await.unwrap_err();
             assert_eq!(error, expected, "status {status}");
