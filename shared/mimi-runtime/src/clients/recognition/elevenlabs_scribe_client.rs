@@ -953,6 +953,7 @@ mod tests {
         (client, receiver, listener)
     }
 
+    #[allow(clippy::result_large_err)] // Tungstenite requires this callback signature.
     async fn accept(listener: &TcpListener) -> (Server, Request) {
         let (stream, _) = listener.accept().await.unwrap();
         let request_slot = Arc::new(std::sync::Mutex::new(None));
