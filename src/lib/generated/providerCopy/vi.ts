@@ -70,5 +70,13 @@ export const PROVIDER_COPY = {
   "speechSearchModels": "Tìm kiếm mô hình",
   "recognitionOpenRouterLanguage": "Tham số ngôn ngữ: `language` (mã ISO-639-1 hai chữ cái như en, zh hoặc ja). Mặc định dịch vụ sẽ bỏ qua tham số này để mô hình tự phát hiện.",
   "providerOpenRouterRealtimeDescription": "Mô hình giọng nói dịch trực tiếp mà không cần dịch vụ dịch văn bản riêng.",
-  "openRouterRealtimeModelHelp": "Để trống để dùng mô hình mặc định hoặc nhập ID đầy đủ của mô hình dịch trực tiếp (nhà cung cấp/mô hình, tối đa 128 ký tự)."
+  "openRouterRealtimeModelHelp": "Để trống để dùng mô hình mặc định hoặc nhập ID đầy đủ của mô hình dịch trực tiếp (nhà cung cấp/mô hình, tối đa 128 ký tự).",
+  "speechRecognitionRealtimeLabel": "Nhận dạng giọng nói thời gian thực (Alpha)",
+  "providerOpenRouterRealtimeAsrDescription": "Hiển thị phụ đề gốc khi bạn nói. Nếu cần bản dịch, hãy chọn dịch vụ văn bản riêng.",
+  "speechOpenRouterRealtimeAsrHelp": "Tạo khóa API trong phần cài đặt khóa OpenRouter. Nhận dạng giọng nói thời gian thực kết nối tới wss://openrouter.ai/api/alpha/realtime và luôn dùng elevenlabs/scribe-v3-live. Tài khoản cần quyền truy cập mô hình Alpha này. Phí tính theo thời gian kết nối, kể cả lúc im lặng. Phiên dài sẽ tự kết nối lại và có thể tính phí hai kết nối trong thời gian ngắn.",
+  "openRouterRealtimeAsrModelHelp": "Luôn dùng elevenlabs/scribe-v3-live. Không thể nhập mô hình khác.",
+  "openRouterScribePermissionDenied": "OpenRouter từ chối truy cập. Hãy kiểm tra quyền dùng mô hình thời gian thực, điều khoản và giới hạn của không gian làm việc.",
+  "openRouterScribeQuotaExhausted": "Đã hết số dư hoặc hạn mức OpenRouter. Hãy kiểm tra thanh toán và mức sử dụng.",
+  "openRouterScribeRateLimited": "Đã đạt giới hạn yêu cầu của OpenRouter. Hãy giảm số kết nối đồng thời và thử lại sau.",
+  "openRouterScribeWrongMode": "Để dùng Scribe v3 Live, chọn nhận dạng giọng nói theo thời gian thực (Alpha) trong OpenRouter."
 } as const;

@@ -80,4 +80,13 @@
     <string name="speech_openrouter_realtime_help">Create an API key in OpenRouter key settings. Realtime simultaneous translation connects to wss://openrouter.ai/api/alpha/realtime; the default model is google/gemini-live-duplex-1 and requires account access and balance for that realtime model. Realtime is Alpha and may change.</string>
     <string name="speech_recognition_label">Speech recognition</string>
     <string name="speech_openrouter_realtime_model_help">Leave blank for the default or enter a full realtime translation model ID (provider/model, up to 128 characters).</string>
+    <string name="speech_recognition_realtime_label">Realtime speech recognition (Alpha)</string>
+    <string name="speech_openrouter_realtime_asr_detail">Shows original captions as you speak. For translations, choose a separate text service.</string>
+    <string name="speech_openrouter_realtime_asr_help">Create an API key in OpenRouter key settings. Realtime speech recognition connects to wss://openrouter.ai/api/alpha/realtime and always uses elevenlabs/scribe-v3-live. Your account needs access to this Alpha model. Billing is based on connection time, including silence. Long sessions reconnect automatically and may briefly bill two connections.</string>
+    <string name="speech_openrouter_realtime_asr_name">OpenRouter · Realtime speech recognition</string>
+    <string name="speech_openrouter_realtime_asr_model_help">Always uses elevenlabs/scribe-v3-live. Other models cannot be entered.</string>
+    <string name="openrouter_scribe_permission_denied">OpenRouter denied access. Check realtime model permissions, terms and workspace restrictions.</string>
+    <string name="openrouter_scribe_quota_exhausted">OpenRouter credits or quota exhausted. Check billing and usage.</string>
+    <string name="openrouter_scribe_rate_limited">OpenRouter rate limit reached. Reduce concurrent connections and try again later.</string>
+    <string name="openrouter_scribe_wrong_mode">To use Scribe v3 Live, select Realtime speech recognition (Alpha) in OpenRouter.</string>
 </resources>

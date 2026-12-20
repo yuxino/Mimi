@@ -592,6 +592,31 @@ fn failed_custom_language_write_rolls_back_preferences_and_profile() {
 }
 
 #[test]
+fn scribe_saved_and_draft_probes_only_use_the_speech_slot() {
+    let fake = FakeSecretStore::default();
+    let store = settings(&fake);
+    let profile = store
+        .create_profile(ProviderKind::OpenRouterRealtimeAsr, "Synthetic")
+        .unwrap();
+    let speech = ProviderCredentials::api_key("synthetic");
+    store.save_credentials(&profile.id, &speech).unwrap();
+    for config in [
+        store.configuration_for_speech_probe(&profile).unwrap(),
+        store
+            .configuration_for_speech_draft_probe(&profile, &speech, true)
+            .unwrap(),
+    ] {
+        assert_eq!(config.provider, ProviderKind::OpenRouterRealtimeAsr);
+        assert_eq!(config.target_language, TargetLanguage::Original);
+        assert!(config.text_credentials.is_none());
+        assert_eq!(
+            config.network_endpoints().unwrap(),
+            ("wss://openrouter.ai/api/alpha/realtime".into(), None)
+        );
+    }
+}
+
+#[test]
 fn speech_probes_and_listening_honor_declared_languages_without_widening_them() {
     let fake = FakeSecretStore::default();
     let store = settings(&fake);

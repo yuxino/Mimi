@@ -39,7 +39,7 @@ Các dịch vụ đám mây cần khóa API của riêng bạn và nhà cung c�
 
 Các máy Mac dùng chip Apple Silicon được hỗ trợ trên macOS 26+ cũng có thể dùng [dịch vụ cục bộ của Apple (tiếng Anh)](../provider-setup.md#apple-speech) mà không cần khóa API sau khi tải xuống các gói ngôn ngữ cần thiết.
 
-**OpenRouter** · Nhận dạng giọng nói (`openai/whisper-1`) — Tạo phụ đề gốc theo từng đoạn ngắn. Để dịch, hãy chọn thêm dịch vụ dịch văn bản. Dịch đồng thời (Alpha) — Mô hình giọng nói dịch trực tiếp mà không cần dịch vụ dịch văn bản riêng.
+**OpenRouter** · Nhận dạng giọng nói (`openai/whisper-1`) — Tạo phụ đề gốc theo từng đoạn ngắn. Để dịch, hãy chọn thêm dịch vụ dịch văn bản. Dịch đồng thời (Alpha) — Mô hình giọng nói dịch trực tiếp mà không cần dịch vụ dịch văn bản riêng. Nhận dạng giọng nói thời gian thực (Alpha) — dùng `elevenlabs/scribe-v3-live` để hiện nguyên văn khi bạn nói. Chế độ này có trong bản phát triển và chưa phát hành.
 
 1. **Tải xuống và cài đặt.** Chọn gói phù hợp với hệ điều hành trên [trang tải xuống](https://github.com/yuxino/mimi/releases/latest): DMG cho macOS 13+ (Apple Silicon hoặc Intel), EXE cho Windows x64, hoặc AppImage / DEB cho Linux x86_64. Với Android 10+, hãy làm theo [hướng dẫn cài đặt (tiếng Anh)](../../android/README.md#start).
 2. **Thiết lập dịch vụ.** Mở Cài đặt → Mô hình & dịch vụ, thêm OpenAI, Gemini, xAI hoặc dịch vụ được hỗ trợ khác, nhập thông tin xác thực rồi lưu. [Hướng dẫn thiết lập (tiếng Anh)](../provider-setup.md#choose) giải thích cách lấy và nhập thông tin.

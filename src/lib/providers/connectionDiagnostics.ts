@@ -112,6 +112,7 @@ export function diagnosticCopy(platform: DiagnosticPlatform = diagnosticPlatform
     ...labels,
     storage: labels.storage,
     reasons: { ...labels.reasons, credentialsAccessDenied: recovery,
+      openRouterPermissionDenied: I18N.provider.openRouterScribePermissionDenied,
       protocolInvalid: I18N.settings.customSpeechProtocolInvalid,
       appleSpeechAssetsMissing: I18N.settings.appleSpeechAssetsMissing,
       appleSpeechPreparing: I18N.settings.appleSpeechPreparationInProgress,
@@ -301,6 +302,18 @@ const tencentErrorReasons = {
   tencent_provider_rejected: "serviceRejected",
 } as const;
 
+export function scribeErrorMessage(code: string): string | null {
+  switch (code) {
+    case "openrouter_scribe_wrong_mode": return I18N.provider.openRouterScribeWrongMode;
+    case "openrouter_scribe_permission_denied": return I18N.provider.openRouterScribePermissionDenied;
+    case "openrouter_scribe_quota_exhausted": return I18N.provider.openRouterScribeQuotaExhausted;
+    case "openrouter_scribe_rate_limited":
+    case "openrouter_scribe_retry_later": return I18N.provider.openRouterScribeRateLimited;
+    case "openrouter_scribe_protocol_invalid": return I18N.settings.customSpeechProtocolInvalid;
+    default: return null;
+  }
+}
+
 function builtinServiceErrorMessage(error: string): string | null {
   const labels = diagnosticCopy();
   if (["alibaba_realtime_provider_error", "openai_realtime_provider_error", "xai_realtime_provider_error", "gemini_live_provider_error", "baidu_realtime_provider_error", "audio3_provider_error", "The Alibaba realtime service rejected the request."].includes(error)) return labels.reasons.serviceRejected;
@@ -415,7 +428,7 @@ export function credentialErrorMessage(error: unknown, platform?: DiagnosticPlat
   // Match exactly: native transport details or provider bodies are never safe copy.
   if (["The speech recognition transport failed.", "The speech recognition session is not connected.", "The speech recognition connection closed."].includes(error)) return diagnosticCopy().speechUnreachable;
   if (["The speech recognition connection could not be established in time.", "The speech recognition connection stopped responding."].includes(error)) return diagnosticCopy().speechTimeout;
-  const builtinMessage = openAIRealtimeErrorMessage(error) ?? builtinServiceErrorMessage(error);
+  const builtinMessage = openAIRealtimeErrorMessage(error) ?? scribeErrorMessage(error) ?? builtinServiceErrorMessage(error);
   if (builtinMessage) return builtinMessage;
   if (error === "credential_authentication_failed") return diagnosticCopy().auth;
   if (/^Add the connection credentials for .+ in Settings\.$/.test(error)) return diagnosticCopy().missing;
@@ -469,6 +482,9 @@ export function sessionErrorSettingsTarget(error: unknown): SettingsNavigationTa
     "Invalid xAI speech mode or text model.",
     "tencent_configuration_rejected",
     "tencent_service_activation_required",
+    "openrouter_scribe_wrong_mode",
+    "openrouter_scribe_quota_exhausted",
+    "openrouter_scribe_permission_denied",
     "openai_realtime_permission_denied",
     "openai_realtime_quota_exhausted",
     "openai_realtime_model_unavailable",

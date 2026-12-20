@@ -70,5 +70,13 @@ export const PROVIDER_COPY = {
   "speechSearchModels": "Modelle suchen",
   "recognitionOpenRouterLanguage": "Sprachparameter: `language` (zweistelliger ISO-639-1-Code wie en, zh oder ja). Die Dienstvorgabe lässt ihn weg, damit das Modell automatisch erkennt.",
   "providerOpenRouterRealtimeDescription": "Das Live-Sprachmodell übersetzt direkt. Ein separater Textdienst ist nicht nötig.",
-  "openRouterRealtimeModelHelp": "Für das Standardmodell leer lassen oder die vollständige ID eines Echtzeitübersetzungsmodells eingeben (Anbieter/Modell, bis zu 128 Zeichen)."
+  "openRouterRealtimeModelHelp": "Für das Standardmodell leer lassen oder die vollständige ID eines Echtzeitübersetzungsmodells eingeben (Anbieter/Modell, bis zu 128 Zeichen).",
+  "speechRecognitionRealtimeLabel": "Echtzeit-Spracherkennung (Alpha)",
+  "providerOpenRouterRealtimeAsrDescription": "Zeigt Originaluntertitel während des Sprechens. Wählen Sie für Übersetzungen einen separaten Textdienst.",
+  "speechOpenRouterRealtimeAsrHelp": "Erstellen Sie in den OpenRouter-Schlüsseleinstellungen einen API-Schlüssel. Die Echtzeit-Spracherkennung verbindet sich mit wss://openrouter.ai/api/alpha/realtime und verwendet immer elevenlabs/scribe-v3-live. Ihr Konto benötigt Zugriff auf dieses Alpha-Modell. Die Abrechnung erfolgt nach Verbindungsdauer, einschließlich Stille. Lange Sitzungen verbinden sich automatisch neu und können kurz zwei Verbindungen abrechnen.",
+  "openRouterRealtimeAsrModelHelp": "Verwendet immer elevenlabs/scribe-v3-live. Andere Modelle können nicht angegeben werden.",
+  "openRouterScribePermissionDenied": "OpenRouter hat den Zugriff verweigert. Prüfe die Berechtigungen für das Echtzeitmodell, die Nutzungsbedingungen und die Einschränkungen des Arbeitsbereichs.",
+  "openRouterScribeQuotaExhausted": "OpenRouter-Guthaben oder Kontingent aufgebraucht. Prüfe Abrechnung und Nutzung.",
+  "openRouterScribeRateLimited": "OpenRouter-Anfragelimit erreicht. Reduziere die Anzahl gleichzeitiger Verbindungen und versuche es später erneut.",
+  "openRouterScribeWrongMode": "Wähle für Scribe v3 Live die Echtzeit-Spracherkennung (Alpha) in OpenRouter."
 } as const;

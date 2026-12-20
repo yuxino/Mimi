@@ -80,4 +80,13 @@
     <string name="speech_openrouter_realtime_help">Crea una chiave API nelle impostazioni chiavi di OpenRouter. La traduzione simultanea in tempo reale si connette a wss://openrouter.ai/api/alpha/realtime; il modello predefinito è google/gemini-live-duplex-1 e richiede accesso e saldo per quel modello in tempo reale. Realtime è Alpha e può cambiare.</string>
     <string name="speech_recognition_label">Riconoscimento vocale</string>
     <string name="speech_openrouter_realtime_model_help">Lascia vuoto per il modello predefinito o inserisci l’ID completo del modello di traduzione in tempo reale (fornitore/modello, massimo 128 caratteri).</string>
+    <string name="speech_recognition_realtime_label">Riconoscimento vocale in tempo reale (Alpha)</string>
+    <string name="speech_openrouter_realtime_asr_detail">Mostra i sottotitoli originali mentre parli. Per le traduzioni scegli un servizio di testo separato.</string>
+    <string name="speech_openrouter_realtime_asr_help">Crea una chiave API nelle impostazioni chiavi di OpenRouter. Il riconoscimento vocale in tempo reale si connette a wss://openrouter.ai/api/alpha/realtime e usa sempre elevenlabs/scribe-v3-live. L’account deve avere accesso a questo modello Alpha. L’addebito segue la durata della connessione, silenzio incluso. Le sessioni lunghe si riconnettono automaticamente e possono addebitare due connessioni per un breve periodo.</string>
+    <string name="speech_openrouter_realtime_asr_name">OpenRouter · Riconoscimento vocale in tempo reale</string>
+    <string name="speech_openrouter_realtime_asr_model_help">Usa sempre elevenlabs/scribe-v3-live. Non è possibile inserire altri modelli.</string>
+    <string name="openrouter_scribe_permission_denied">OpenRouter ha negato l’accesso. Verifica i permessi del modello in tempo reale, i termini e le restrizioni dell’area di lavoro.</string>
+    <string name="openrouter_scribe_quota_exhausted">Credito o quota OpenRouter esauriti. Controlla fatturazione e utilizzo.</string>
+    <string name="openrouter_scribe_rate_limited">Limite di richieste OpenRouter raggiunto. Riduci le connessioni simultanee e riprova più tardi.</string>
+    <string name="openrouter_scribe_wrong_mode">Per usare Scribe v3 Live, seleziona il riconoscimento vocale in tempo reale (Alpha) in OpenRouter.</string>
 </resources>

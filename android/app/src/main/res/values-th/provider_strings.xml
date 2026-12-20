@@ -80,4 +80,13 @@
     <string name="speech_openrouter_realtime_help">สร้าง API Key ในหน้าการตั้งค่าคีย์ของ OpenRouter การแปลแบบเรียลไทม์เชื่อมต่อกับ wss://openrouter.ai/api/alpha/realtime โมเดลเริ่มต้นคือ google/gemini-live-duplex-1 และต้องมีสิทธิ์เข้าถึงและยอดเงินสำหรับโมเดลเรียลไทม์นั้น Realtime เป็น Alpha และอาจเปลี่ยนแปลงได้</string>
     <string name="speech_recognition_label">การรู้จำเสียง</string>
     <string name="speech_openrouter_realtime_model_help">เว้นว่างเพื่อใช้โมเดลเริ่มต้น หรือป้อนรหัสโมเดลแปลแบบเรียลไทม์แบบเต็ม (ผู้ให้บริการ/โมเดล สูงสุด 128 อักขระ)</string>
+    <string name="speech_recognition_realtime_label">การรู้จำเสียงแบบเรียลไทม์ (Alpha)</string>
+    <string name="speech_openrouter_realtime_asr_detail">แสดงคำบรรยายต้นฉบับขณะพูด หากต้องการคำแปล ให้เลือกบริการแปลข้อความแยกต่างหาก</string>
+    <string name="speech_openrouter_realtime_asr_help">สร้าง API Key ในหน้าการตั้งค่าคีย์ของ OpenRouter การรู้จำเสียงแบบเรียลไทม์เชื่อมต่อกับ wss://openrouter.ai/api/alpha/realtime และใช้ elevenlabs/scribe-v3-live เสมอ บัญชีต้องมีสิทธิ์เข้าถึงโมเดล Alpha นี้ คิดค่าบริการตามระยะเวลาการเชื่อมต่อ รวมช่วงเงียบ การใช้งานนานจะเชื่อมต่อใหม่อัตโนมัติ และอาจคิดค่าบริการสองการเชื่อมต่อในช่วงสั้น ๆ</string>
+    <string name="speech_openrouter_realtime_asr_name">OpenRouter · การรู้จำเสียงแบบเรียลไทม์</string>
+    <string name="speech_openrouter_realtime_asr_model_help">ใช้ elevenlabs/scribe-v3-live เสมอ ไม่สามารถใส่โมเดลอื่นได้</string>
+    <string name="openrouter_scribe_permission_denied">OpenRouter ปฏิเสธการเข้าถึง โปรดตรวจสอบสิทธิ์โมเดลแบบเรียลไทม์ ข้อกำหนด และข้อจำกัดของพื้นที่ทำงาน</string>
+    <string name="openrouter_scribe_quota_exhausted">เครดิตหรือโควตา OpenRouter หมดแล้ว ตรวจสอบการเรียกเก็บเงินและการใช้งาน</string>
+    <string name="openrouter_scribe_rate_limited">ถึงขีดจำกัดคำขอของ OpenRouter แล้ว ลดการเชื่อมต่อพร้อมกันแล้วลองอีกครั้งภายหลัง</string>
+    <string name="openrouter_scribe_wrong_mode">หากต้องการใช้ Scribe v3 Live ให้เลือกการรู้จำเสียงแบบเรียลไทม์ (Alpha) ใน OpenRouter</string>
 </resources>

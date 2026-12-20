@@ -80,4 +80,13 @@
     <string name="speech_openrouter_realtime_help">Tạo khóa API trong phần cài đặt khóa OpenRouter. Dịch đồng thời theo thời gian thực kết nối tới wss://openrouter.ai/api/alpha/realtime; mô hình mặc định là google/gemini-live-duplex-1 và cần quyền truy cập cùng số dư cho mô hình thời gian thực đó. Realtime hiện là Alpha và có thể thay đổi.</string>
     <string name="speech_recognition_label">Nhận dạng giọng nói</string>
     <string name="speech_openrouter_realtime_model_help">Để trống để dùng mô hình mặc định hoặc nhập ID đầy đủ của mô hình dịch trực tiếp (nhà cung cấp/mô hình, tối đa 128 ký tự).</string>
+    <string name="speech_recognition_realtime_label">Nhận dạng giọng nói thời gian thực (Alpha)</string>
+    <string name="speech_openrouter_realtime_asr_detail">Hiển thị phụ đề gốc khi bạn nói. Nếu cần bản dịch, hãy chọn dịch vụ văn bản riêng.</string>
+    <string name="speech_openrouter_realtime_asr_help">Tạo khóa API trong phần cài đặt khóa OpenRouter. Nhận dạng giọng nói thời gian thực kết nối tới wss://openrouter.ai/api/alpha/realtime và luôn dùng elevenlabs/scribe-v3-live. Tài khoản cần quyền truy cập mô hình Alpha này. Phí tính theo thời gian kết nối, kể cả lúc im lặng. Phiên dài sẽ tự kết nối lại và có thể tính phí hai kết nối trong thời gian ngắn.</string>
+    <string name="speech_openrouter_realtime_asr_name">OpenRouter · Nhận dạng giọng nói thời gian thực</string>
+    <string name="speech_openrouter_realtime_asr_model_help">Luôn dùng elevenlabs/scribe-v3-live. Không thể nhập mô hình khác.</string>
+    <string name="openrouter_scribe_permission_denied">OpenRouter từ chối truy cập. Hãy kiểm tra quyền dùng mô hình thời gian thực, điều khoản và giới hạn của không gian làm việc.</string>
+    <string name="openrouter_scribe_quota_exhausted">Đã hết số dư hoặc hạn mức OpenRouter. Hãy kiểm tra thanh toán và mức sử dụng.</string>
+    <string name="openrouter_scribe_rate_limited">Đã đạt giới hạn yêu cầu của OpenRouter. Hãy giảm số kết nối đồng thời và thử lại sau.</string>
+    <string name="openrouter_scribe_wrong_mode">Để dùng Scribe v3 Live, chọn nhận dạng giọng nói theo thời gian thực (Alpha) trong OpenRouter.</string>
 </resources>

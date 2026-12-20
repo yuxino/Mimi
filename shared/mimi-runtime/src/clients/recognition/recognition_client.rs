@@ -3,6 +3,7 @@
 use super::apple_speech_client::AppleSpeechClient;
 use super::audio3_client::{Audio3ASRClient, Audio3ASRClientError};
 use super::custom_speech_client::{CustomSpeechClient, CustomSpeechClientError};
+use super::elevenlabs_scribe_client::{ElevenLabsScribeClient, ElevenLabsScribeClientError};
 use super::gemini_transcribe_client::{GeminiTranscribeClient, GeminiTranscribeClientError};
 use super::openai_http_asr_client::{OpenAIHttpAsrClient, OpenAIHttpAsrClientError};
 use super::xai_stt_client::{XaiSttClient, XaiSttClientError};
@@ -28,6 +29,8 @@ pub enum RecognitionClientError {
     Xai(#[from] XaiSttClientError),
     #[error("{0}")]
     Gemini(#[from] GeminiTranscribeClientError),
+    #[error("{0}")]
+    Scribe(#[from] ElevenLabsScribeClientError),
 }
 
 impl RecognitionClientError {
@@ -40,6 +43,7 @@ impl RecognitionClientError {
             self,
             Self::Xai(XaiSttClientError::AuthenticationFailed)
                 | Self::Gemini(GeminiTranscribeClientError::AuthenticationFailed)
+                | Self::Scribe(ElevenLabsScribeClientError::AuthenticationFailed)
         ) || matches!(self, Self::Alibaba(Audio3ASRClientError::Task(label)) if label.contains(".authentication."))
     }
 
@@ -53,6 +57,10 @@ impl RecognitionClientError {
                 GeminiTranscribeClientError::SetupTimeout
                     | GeminiTranscribeClientError::HealthTimeout
             ) | Self::Xai(XaiSttClientError::SetupTimeout | XaiSttClientError::HealthTimeout)
+                | Self::Scribe(
+                    ElevenLabsScribeClientError::SetupTimeout
+                        | ElevenLabsScribeClientError::HealthTimeout
+                )
                 | Self::Custom(
                     CustomSpeechClientError::SetupTimeout | CustomSpeechClientError::HealthTimeout
                 )
@@ -74,6 +82,7 @@ impl RecognitionClientError {
             self,
             Self::Gemini(GeminiTranscribeClientError::UnsupportedLanguage)
                 | Self::Xai(XaiSttClientError::UnsupportedLanguage)
+                | Self::Scribe(ElevenLabsScribeClientError::UnsupportedLanguage)
                 | Self::Custom(
                     CustomSpeechClientError::InvalidEndpoint
                         | CustomSpeechClientError::InvalidModel
@@ -94,6 +103,7 @@ impl RecognitionClientError {
             self,
             Self::Gemini(GeminiTranscribeClientError::MissingAPIKey)
                 | Self::Xai(XaiSttClientError::MissingAPIKey)
+                | Self::Scribe(ElevenLabsScribeClientError::MissingAPIKey)
                 | Self::Custom(CustomSpeechClientError::MissingAPIKey)
                 | Self::OpenAIHttp(OpenAIHttpAsrClientError::MissingAPIKey)
                 | Self::Alibaba(Audio3ASRClientError::MissingAPIKey)
@@ -107,6 +117,10 @@ impl RecognitionClientError {
                 GeminiTranscribeClientError::Unreachable
                     | GeminiTranscribeClientError::NotConnected
             ) | Self::Xai(XaiSttClientError::Unreachable | XaiSttClientError::NotConnected)
+                | Self::Scribe(
+                    ElevenLabsScribeClientError::Unreachable
+                        | ElevenLabsScribeClientError::NotConnected
+                )
                 | Self::Custom(
                     CustomSpeechClientError::Unreachable | CustomSpeechClientError::NotConnected
                 )
@@ -114,6 +128,13 @@ impl RecognitionClientError {
                     OpenAIHttpAsrClientError::Unreachable | OpenAIHttpAsrClientError::NotConnected
                 )
         ) || matches!(self, Self::Alibaba(error) if error.is_unreachable())
+    }
+
+    pub fn recognition_http_status(&self) -> Option<u16> {
+        match self {
+            Self::Scribe(error) => Some(error.http_status()),
+            _ => None,
+        }
     }
 }
 
@@ -125,6 +146,7 @@ pub enum RecognitionClient {
     OpenAIHttp(OpenAIHttpAsrClient),
     Xai(XaiSttClient),
     Gemini(GeminiTranscribeClient),
+    Scribe(ElevenLabsScribeClient),
 }
 
 impl RecognitionClient {
@@ -136,6 +158,7 @@ impl RecognitionClient {
             Self::OpenAIHttp(client) => Some(client.network_endpoint()),
             Self::Xai(client) => Some(client.network_endpoint()),
             Self::Gemini(client) => Some(client.network_endpoint()),
+            Self::Scribe(client) => Some(client.network_endpoint()),
         }
     }
 
@@ -206,6 +229,13 @@ impl RecognitionClient {
             );
         }
         match (&configuration.provider, &configuration.credentials) {
+            (
+                ProviderKind::OpenRouterRealtimeAsr,
+                crate::core::services::credentials::ProviderCredentials::ApiKey { api_key },
+            ) => Ok(Self::Scribe(ElevenLabsScribeClient::new(
+                api_key,
+                configuration.source_language,
+            )?)),
             (
                 ProviderKind::AppleSpeech,
                 crate::core::services::credentials::ProviderCredentials::AppleSpeech,
@@ -311,6 +341,7 @@ impl RecognitionClient {
             Self::OpenAIHttp(client) => client.set_network(network),
             Self::Xai(client) => client.set_network(network),
             Self::Gemini(client) => client.set_network(network),
+            Self::Scribe(client) => client.set_network(network),
         }
     }
 
@@ -322,6 +353,7 @@ impl RecognitionClient {
             Self::OpenAIHttp(client) => client.set_audio_pending_gate(gate),
             Self::Xai(client) => client.set_audio_pending_gate(gate),
             Self::Gemini(client) => client.set_audio_pending_gate(gate),
+            Self::Scribe(client) => client.set_audio_pending_gate(gate),
         }
     }
 
@@ -333,6 +365,7 @@ impl RecognitionClient {
             Self::OpenAIHttp(client) => client.set_event_sender(events).await,
             Self::Xai(client) => client.set_event_sender(events).await,
             Self::Gemini(client) => client.set_event_sender(events).await,
+            Self::Scribe(client) => client.set_event_sender(events).await,
         }
     }
 
@@ -344,6 +377,7 @@ impl RecognitionClient {
             Self::OpenAIHttp(client) => client.connect(task_id).await.map_err(Into::into),
             Self::Xai(client) => client.connect(task_id).await.map_err(Into::into),
             Self::Gemini(client) => client.connect(task_id).await.map_err(Into::into),
+            Self::Scribe(client) => client.connect(task_id).await.map_err(Into::into),
         }
     }
 
@@ -355,6 +389,7 @@ impl RecognitionClient {
             Self::OpenAIHttp(client) => client.connect_for_probe(task_id).await.map_err(Into::into),
             Self::Xai(client) => client.connect_for_probe(task_id).await.map_err(Into::into),
             Self::Gemini(client) => client.connect_for_probe(task_id).await.map_err(Into::into),
+            Self::Scribe(client) => client.connect_for_probe(task_id).await.map_err(Into::into),
         }
     }
 
@@ -366,6 +401,7 @@ impl RecognitionClient {
             Self::OpenAIHttp(client) => client.send_audio(pcm).await.map_err(Into::into),
             Self::Xai(client) => client.send_audio(pcm).await.map_err(Into::into),
             Self::Gemini(client) => client.send_audio(pcm).await.map_err(Into::into),
+            Self::Scribe(client) => client.send_audio(pcm).await.map_err(Into::into),
         }
     }
 
@@ -377,6 +413,7 @@ impl RecognitionClient {
             Self::OpenAIHttp(client) => client.ping(timeout).await.map_err(Into::into),
             Self::Xai(client) => client.ping(timeout).await.map_err(Into::into),
             Self::Gemini(client) => client.ping(timeout).await.map_err(Into::into),
+            Self::Scribe(client) => client.ping(timeout).await.map_err(Into::into),
         }
     }
 
@@ -388,6 +425,7 @@ impl RecognitionClient {
             Self::OpenAIHttp(client) => client.finish(timeout).await,
             Self::Xai(client) => client.finish(timeout).await,
             Self::Gemini(client) => client.finish(timeout).await,
+            Self::Scribe(client) => client.finish(timeout).await,
         }
     }
 
@@ -399,6 +437,7 @@ impl RecognitionClient {
             Self::OpenAIHttp(client) => client.disconnect().await,
             Self::Xai(client) => client.disconnect().await,
             Self::Gemini(client) => client.disconnect().await,
+            Self::Scribe(client) => client.disconnect().await,
         }
     }
 
@@ -410,6 +449,7 @@ impl RecognitionClient {
             Self::OpenAIHttp(client) => client.clear_content().await,
             Self::Xai(client) => client.clear_content().await,
             Self::Gemini(client) => client.clear_content().await,
+            Self::Scribe(client) => client.clear_content().await,
         }
     }
 
@@ -421,6 +461,18 @@ impl RecognitionClient {
             Self::OpenAIHttp(client) => client.content_revision(),
             Self::Xai(client) => client.content_revision(),
             Self::Gemini(client) => client.content_revision(),
+            Self::Scribe(client) => client.content_revision(),
+        }
+    }
+
+    pub fn recognition_finish_timeout(&self) -> Duration {
+        match self {
+            Self::Scribe(_) => Duration::from_millis(
+                crate::core::protocols::recognition::elevenlabs_scribe::FINISH_TIMEOUT_MS,
+            ),
+            _ => {
+                Duration::from_millis(mimi_core::translation_policy::RECOGNITION_FINISH_TIMEOUT_MS)
+            }
         }
     }
 }

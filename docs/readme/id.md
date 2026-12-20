@@ -39,7 +39,7 @@ Layanan cloud memerlukan kunci API Anda sendiri dan penyedia layanan mungkin men
 
 Mac dengan Apple silicon yang didukung pada macOS 26+ juga dapat menggunakan [layanan lokal Apple (bahasa Inggris)](../provider-setup.md#apple-speech) tanpa kunci API setelah mengunduh sumber daya bahasa yang diperlukan.
 
-**OpenRouter** · Pengenalan ucapan (`openai/whisper-1`) — Buat takarir asli per segmen pendek. Untuk menerjemahkannya, pilih layanan terjemahan teks terpisah. Terjemahan simultan (Alpha) — Model suara menerjemahkan secara langsung tanpa layanan terjemahan teks terpisah.
+**OpenRouter** · Pengenalan ucapan (`openai/whisper-1`) — Buat takarir asli per segmen pendek. Untuk menerjemahkannya, pilih layanan terjemahan teks terpisah. Terjemahan simultan (Alpha) — Model suara menerjemahkan secara langsung tanpa layanan terjemahan teks terpisah. Pengenalan ucapan real-time (Alpha) — menampilkan teks asli dengan `elevenlabs/scribe-v3-live` saat Anda berbicara. Mode ini ada di build pengembangan dan belum dirilis.
 
 1. **Unduh dan pasang.** Pilih paket untuk sistem Anda di [halaman unduhan](https://github.com/yuxino/mimi/releases/latest): DMG untuk macOS 13+ (Apple silicon atau Intel), EXE untuk Windows x64, atau AppImage / DEB untuk Linux x86_64. Untuk Android 10+, ikuti [panduan pemasangan (bahasa Inggris)](../../android/README.md#start).
 2. **Siapkan layanan.** Buka Pengaturan → Model & Layanan, tambahkan OpenAI, Gemini, xAI, atau layanan lain yang didukung, masukkan kredensialnya, lalu simpan. [Panduan penyiapan (bahasa Inggris)](../provider-setup.md#choose) menjelaskan cara mendapatkannya dan apa yang harus diisi.

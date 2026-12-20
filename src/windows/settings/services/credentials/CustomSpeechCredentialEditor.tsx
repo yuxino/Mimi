@@ -1,3 +1,4 @@
+import { DEFAULT_SPEECH_RECOGNITION_MODELS } from "../../../../lib/providers/providerCapabilities";
 import { useEffect, useRef, useState, type ComponentProps, type FormEvent } from "react";
 import { ProviderIcon } from "../../../../components/providers/ProviderIcon";
 import { TextTranslationPresetIcon } from "../../../../components/providers/TextTranslationPresetIcon";
@@ -55,6 +56,7 @@ export function CustomSpeechCredentialEditor(props: ComponentProps<typeof Speech
   const savedModel = savedValues?.model ?? "";
   const endpoint = isOpenRouter ? OPENROUTER_SPEECH_ENDPOINT : changedFields.endpoint ? draft.endpoint : savedEndpoint;
   const model = changedFields.model ? draft.model : savedModel || (isOpenRouter ? OPENROUTER_SPEECH_MODEL : "");
+  const wrongMode = isOpenRouter && model.trim() === DEFAULT_SPEECH_RECOGNITION_MODELS.openRouterRealtimeAsr;
   const changedEndpoint = !isOpenRouter && changedFields.endpoint && endpoint.trim() !== savedEndpoint;
   const changedModel = changedFields.model && model.trim() !== (savedModel || (isOpenRouter ? OPENROUTER_SPEECH_MODEL : ""));
   const speechDraft = {
@@ -70,7 +72,7 @@ export function CustomSpeechCredentialEditor(props: ComponentProps<typeof Speech
   const retrySavedSpeech = (profile.speechCredentialState ?? profile.credentialState) === "unavailable" && !changedFields.endpoint && !changedFields.model && !draft.apiKey;
   const endpointValid = (value: string) => customSpeechEndpointIsValidForProvider(profile.provider, value);
   const invalidSpeechDraft = ((changedFields.endpoint || !saved) && !endpointValid(endpoint)) || ((changedFields.model || !saved) && !openAICompatibleModelIsValid(model));
-  const speechCheckDraft: ProviderCredentialsInput | null | undefined = retrySavedSpeech || (saved && !speechChanged)
+  const speechCheckDraft: ProviderCredentialsInput | null | undefined = wrongMode ? null : retrySavedSpeech || (saved && !speechChanged)
     ? undefined : invalidSpeechDraft ? null : credentials ?? completeSpeechDraft;
   const endpointRef = useRef<ConfigInputElement>(null);
   const modelRef = useRef<ConfigInputElement>(null);
@@ -151,7 +153,7 @@ export function CustomSpeechCredentialEditor(props: ComponentProps<typeof Speech
   }, [feedback]);
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (!credentials || disabled) return;
+    if (!credentials || disabled || wrongMode) return;
     if ((changedFields.endpoint || !saved) && !endpointValid(endpoint)) { setInvalid("endpoint"); return; }
     if ((changedFields.model || !saved) && !openAICompatibleModelIsValid(model)) { setInvalid("model"); return; }
     setInvalid(null);
@@ -249,6 +251,7 @@ export function CustomSpeechCredentialEditor(props: ComponentProps<typeof Speech
               <ConfigInput copyable expandable ref={modelRef} id={`${speechId}-model`} type="text" autoComplete="off" spellCheck={false} disabled={disabled} required value={model} placeholder={isOpenRouter ? OPENROUTER_SPEECH_MODEL : openAIHttp ? (matchedHttpPreset?.id === "openrouter" && !customPresetSelected ? OPENROUTER_SPEECH_MODEL : "whisper-large-v3-turbo") : openAI ? "gpt-4o-mini-transcribe" : "qwen-audio-3.0-asr-flash-streaming"} aria-describedby={invalid === "model" ? `${speechId}-model-error ${helpId}` : helpId} aria-invalid={invalid === "model" || undefined} onValueChange={model => { setChangedFields(current => ({ ...current, model: true })); setDraft(current => ({ ...current, model })); if (invalid === "model" && openAICompatibleModelIsValid(model)) setInvalid(null); }} />
             </div>}
             {invalid === "model" && <span id={`${speechId}-model-error`} role="alert" className="credential-unavailable">{I18N.settings.customSpeechModelInvalid}</span>}
+            {wrongMode && <span role="alert" className="credential-unavailable">{I18N.provider.openRouterScribeWrongMode}</span>}
             {modelFetchState === "empty" && <span className="credential-unavailable" role="status">{I18N.settings.speechModelsEmpty}</span>}
             {modelFetchState === "error" && <span className="credential-unavailable" role="alert">{I18N.settings.speechModelsUnavailable}</span>}
           </div>}
@@ -262,7 +265,7 @@ export function CustomSpeechCredentialEditor(props: ComponentProps<typeof Speech
         </div>
         {(!saved || speechChanged) && <span className="credential-form__actions">
           {saved && <button type="button" className="settings-button settings-button--quiet settings-button--compact" disabled={disabled} onClick={discard}>{I18N.settings.cancel}</button>}
-          <button type="submit" className="settings-button settings-button--primary settings-button--compact" disabled={disabled || !credentials}><Icon name="key" />{I18N.settings.saveSpeechConfiguration}</button>
+          <button type="submit" className="settings-button settings-button--primary settings-button--compact" disabled={disabled || !credentials || wrongMode}><Icon name="key" />{I18N.settings.saveSpeechConfiguration}</button>
         </span>}
       </form>}
     </section>

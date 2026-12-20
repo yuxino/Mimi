@@ -70,5 +70,13 @@ export const PROVIDER_COPY = {
   "speechSearchModels": "ค้นหาโมเดล",
   "recognitionOpenRouterLanguage": "พารามิเตอร์ภาษา: `language` (รหัส ISO-639-1 สองตัวอักษร เช่น en, zh หรือ ja) ค่าเริ่มต้นของบริการจะละเว้นพารามิเตอร์นี้เพื่อให้โมเดลตรวจจับอัตโนมัติ",
   "providerOpenRouterRealtimeDescription": "โมเดลเสียงแปลโดยตรงแบบเรียลไทม์ ไม่ต้องใช้บริการแปลข้อความแยกต่างหาก",
-  "openRouterRealtimeModelHelp": "เว้นว่างเพื่อใช้โมเดลเริ่มต้น หรือป้อนรหัสโมเดลแปลแบบเรียลไทม์แบบเต็ม (ผู้ให้บริการ/โมเดล สูงสุด 128 อักขระ)"
+  "openRouterRealtimeModelHelp": "เว้นว่างเพื่อใช้โมเดลเริ่มต้น หรือป้อนรหัสโมเดลแปลแบบเรียลไทม์แบบเต็ม (ผู้ให้บริการ/โมเดล สูงสุด 128 อักขระ)",
+  "speechRecognitionRealtimeLabel": "การรู้จำเสียงแบบเรียลไทม์ (Alpha)",
+  "providerOpenRouterRealtimeAsrDescription": "แสดงคำบรรยายต้นฉบับขณะพูด หากต้องการคำแปล ให้เลือกบริการแปลข้อความแยกต่างหาก",
+  "speechOpenRouterRealtimeAsrHelp": "สร้าง API Key ในหน้าการตั้งค่าคีย์ของ OpenRouter การรู้จำเสียงแบบเรียลไทม์เชื่อมต่อกับ wss://openrouter.ai/api/alpha/realtime และใช้ elevenlabs/scribe-v3-live เสมอ บัญชีต้องมีสิทธิ์เข้าถึงโมเดล Alpha นี้ คิดค่าบริการตามระยะเวลาการเชื่อมต่อ รวมช่วงเงียบ การใช้งานนานจะเชื่อมต่อใหม่อัตโนมัติ และอาจคิดค่าบริการสองการเชื่อมต่อในช่วงสั้น ๆ",
+  "openRouterRealtimeAsrModelHelp": "ใช้ elevenlabs/scribe-v3-live เสมอ ไม่สามารถใส่โมเดลอื่นได้",
+  "openRouterScribePermissionDenied": "OpenRouter ปฏิเสธการเข้าถึง โปรดตรวจสอบสิทธิ์โมเดลแบบเรียลไทม์ ข้อกำหนด และข้อจำกัดของพื้นที่ทำงาน",
+  "openRouterScribeQuotaExhausted": "เครดิตหรือโควตา OpenRouter หมดแล้ว ตรวจสอบการเรียกเก็บเงินและการใช้งาน",
+  "openRouterScribeRateLimited": "ถึงขีดจำกัดคำขอของ OpenRouter แล้ว ลดการเชื่อมต่อพร้อมกันแล้วลองอีกครั้งภายหลัง",
+  "openRouterScribeWrongMode": "หากต้องการใช้ Scribe v3 Live ให้เลือกการรู้จำเสียงแบบเรียลไทม์ (Alpha) ใน OpenRouter"
 } as const;

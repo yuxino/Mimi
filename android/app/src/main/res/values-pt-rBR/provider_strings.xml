@@ -80,4 +80,13 @@
     <string name="speech_openrouter_realtime_help">Crie uma chave de API nas configurações de chaves do OpenRouter. A tradução simultânea em tempo real conecta a wss://openrouter.ai/api/alpha/realtime; o modelo padrão é google/gemini-live-duplex-1 e requer acesso e saldo para esse modelo em tempo real. Realtime é Alpha e pode mudar.</string>
     <string name="speech_recognition_label">Reconhecimento de voz</string>
     <string name="speech_openrouter_realtime_model_help">Deixe em branco para usar o modelo padrão ou insira o ID completo do modelo de tradução em tempo real (provedor/modelo, até 128 caracteres).</string>
+    <string name="speech_recognition_realtime_label">Reconhecimento de voz em tempo real (Alpha)</string>
+    <string name="speech_openrouter_realtime_asr_detail">Mostra legendas originais enquanto você fala. Para traduzir, escolha um serviço de texto separado.</string>
+    <string name="speech_openrouter_realtime_asr_help">Crie uma chave de API nas configurações de chaves do OpenRouter. O reconhecimento de voz em tempo real conecta a wss://openrouter.ai/api/alpha/realtime e sempre usa elevenlabs/scribe-v3-live. Sua conta precisa de acesso a esse modelo Alpha. A cobrança segue o tempo de conexão, inclusive o silêncio. Sessões longas reconectam automaticamente e podem cobrar duas conexões por um curto período.</string>
+    <string name="speech_openrouter_realtime_asr_name">OpenRouter · Reconhecimento de voz em tempo real</string>
+    <string name="speech_openrouter_realtime_asr_model_help">Sempre usa elevenlabs/scribe-v3-live. Outros modelos não podem ser informados.</string>
+    <string name="openrouter_scribe_permission_denied">O OpenRouter negou o acesso. Verifique as permissões do modelo em tempo real, os termos e as restrições do espaço de trabalho.</string>
+    <string name="openrouter_scribe_quota_exhausted">Saldo ou cota do OpenRouter esgotados. Verifique o faturamento e o uso.</string>
+    <string name="openrouter_scribe_rate_limited">Limite de solicitações do OpenRouter atingido. Reduza as conexões simultâneas e tente novamente mais tarde.</string>
+    <string name="openrouter_scribe_wrong_mode">Para usar o Scribe v3 Live, selecione o reconhecimento de fala em tempo real (Alpha) no OpenRouter.</string>
 </resources>

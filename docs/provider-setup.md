@@ -243,9 +243,10 @@ Billing: see [realtime speech translation pricing](https://ai.baidu.com/ai-doc/M
 
 **Requires Mimi 1.8.1 or later.** If OpenRouter only appears under Text translation, [update Mimi](https://github.com/yuxino/Mimi/releases/latest) before adding a speech configuration. You can keep your existing text translation settings.
 
-On desktop or Android, select **Models & Services → Add configuration → Cloud services → OpenRouter**. Both modes require an OpenRouter API key. Choose a mode when adding a configuration. You can keep a separate configuration for each mode.
+On desktop or Android, select **Models & Services → Add configuration → Cloud services → OpenRouter**. All three modes require an OpenRouter API key. Choose a mode when adding a configuration. You can keep a separate configuration for each mode. Version 1.8.1 includes only Speech recognition and Simultaneous translation; Realtime speech recognition is in development builds and is not yet released.
 
 - **Speech recognition** is selected by default and uses `openai/whisper-1` to transcribe short segments. For translations, add a [text translation service](#text-translation). Search the model dropdown on desktop or tap **Fetch models** on Android. Both also accept a model ID entered by hand.
+- **Realtime speech recognition (Alpha)** streams 16 kHz audio to `elevenlabs/scribe-v3-live` and shows original captions as you speak. The model ID is fixed. For translations, add a [text translation service](#text-translation). Billing follows connection time, including silence. Long sessions reconnect automatically and may briefly bill two connections.
 - **Simultaneous translation (Alpha)** translates directly with a live voice model. No separate text service is needed. The default model is `google/gemini-live-duplex-1` at `wss://openrouter.ai/api/alpha/realtime`. To override it, enter the full `provider/model` ID of a realtime translation model available to your account. The Alpha interface and available models may change.
 
 <a id="custom-recognition"></a>
@@ -423,7 +424,7 @@ In configurations that support independent text translation, enable **Skip trans
 
 ## Android setup notes
 
-Android's built-in cloud speech services use the corresponding credentials described above. [OpenRouter](#openrouter) supports Simultaneous translation (Alpha) for direct speech translation. **OpenRouter → Speech recognition** and **Custom recognition (OpenAI-compatible HTTP)** can both use a separate text translator, including the OpenRouter text preset.
+Android's built-in cloud speech services use the corresponding credentials described above. [OpenRouter](#openrouter) supports Simultaneous translation (Alpha) for direct speech translation. **OpenRouter → Speech recognition**, **OpenRouter → Realtime speech recognition (Alpha)**, and **Custom recognition (OpenAI-compatible HTTP)** can use a separate text translator, including the OpenRouter text preset.
 
 Apple Speech, custom OpenAI Realtime and DashScope WebSocket recognition, and the optional custom endpoint field on built-in cloud services are still desktop-only. The [Alibaba Cloud table](#alibaba-cloud) describes the shared production models.
 
@@ -466,6 +467,7 @@ This table describes the desktop app's default and optional request paths. Model
 | xAI ASR | Recognition: `grok-voice-transcribe-2.0`; text translation is configured separately | Select ASR (optional recognition model override), then choose a text service and save each stage’s key |
 | xAI Grok Voice | `grok-voice-latest`; recognition and translation share one Voice session | Existing Voice configurations retain this mode (optional model override) |
 | [OpenRouter](#openrouter) — Speech recognition | `openai/whisper-1` by default for short audio segments | Fetch transcription models or enter a model ID. Add a text translator for translated captions |
+| [OpenRouter](#openrouter) — Realtime speech recognition (Alpha, development builds) | `elevenlabs/scribe-v3-live` fixed streaming recognition | API key only. Add a text translator for translated captions |
 | [OpenRouter](#openrouter) — Simultaneous translation (Alpha) | `google/gemini-live-duplex-1` by default for direct speech translation | Requires access to a realtime translation model. Availability may change |
 | Apple Speech | macOS `SpeechTranscriber` with downloaded language packs; text translation is configured separately | Select a local language pack; there is no cloud model ID |
 | Custom Recognition (OpenAI-Compatible HTTP) | Recognition: `POST /audio/transcriptions` (local RMS VAD segmentation + the model ID you enter); text translation is configured separately | Includes Groq / SiliconFlow / OpenAI / OpenRouter / Faster-Whisper (Local) presets or a custom URL. OpenRouter sends base64 JSON; other addresses stay multipart. API key is optional except where the service requires one |

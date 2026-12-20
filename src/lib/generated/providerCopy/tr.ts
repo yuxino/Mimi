@@ -70,5 +70,13 @@ export const PROVIDER_COPY = {
   "speechSearchModels": "Modellerde ara",
   "recognitionOpenRouterLanguage": "Dil parametresi: `language` (en, zh veya ja gibi iki harfli ISO-639-1 kodu). Hizmet varsayılanı bunu atlar; model dili otomatik algılar.",
   "providerOpenRouterRealtimeDescription": "Ses modeli anında çeviri yapar. Ayrı bir metin çevirisi hizmeti gerekmez.",
-  "openRouterRealtimeModelHelp": "Varsayılan model için boş bırakın veya anlık çeviri modelinin tam kimliğini girin (sağlayıcı/model, en fazla 128 karakter)."
+  "openRouterRealtimeModelHelp": "Varsayılan model için boş bırakın veya anlık çeviri modelinin tam kimliğini girin (sağlayıcı/model, en fazla 128 karakter).",
+  "speechRecognitionRealtimeLabel": "Gerçek zamanlı konuşma tanıma (Alfa)",
+  "providerOpenRouterRealtimeAsrDescription": "Konuşurken özgün altyazıları gösterir. Çeviri için ayrı bir metin hizmeti seçin.",
+  "speechOpenRouterRealtimeAsrHelp": "OpenRouter anahtar ayarlarından bir API anahtarı oluşturun. Gerçek zamanlı konuşma tanıma wss://openrouter.ai/api/alpha/realtime adresine bağlanır ve her zaman elevenlabs/scribe-v3-live kullanır. Hesabınızın bu Alfa modele erişimi olmalıdır. Ücretlendirme sessizlik dahil bağlantı süresine göredir. Uzun oturumlar otomatik yeniden bağlanır ve kısa süre iki bağlantı ücretlendirilebilir.",
+  "openRouterRealtimeAsrModelHelp": "Her zaman elevenlabs/scribe-v3-live kullanır. Başka model girilemez.",
+  "openRouterScribePermissionDenied": "OpenRouter erişimi reddetti. Gerçek zamanlı model izinlerini, koşulları ve çalışma alanı kısıtlamalarını kontrol edin.",
+  "openRouterScribeQuotaExhausted": "OpenRouter bakiyesi veya kotası tükendi. Faturalandırmayı ve kullanımı kontrol edin.",
+  "openRouterScribeRateLimited": "OpenRouter istek sınırına ulaşıldı. Eş zamanlı bağlantıları azaltıp daha sonra tekrar deneyin.",
+  "openRouterScribeWrongMode": "Scribe v3 Live için OpenRouter’da gerçek zamanlı konuşma tanımayı (Alfa) seçin."
 } as const;

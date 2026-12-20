@@ -39,7 +39,7 @@ Bulut hizmetleri kendi API anahtarınızı gerektirir ve sağlayıcı kullanım 
 
 macOS 26+ çalıştıran desteklenen Apple silicon Mac’lerde, gerekli dil kaynaklarını indirdikten sonra API anahtarı olmadan [Apple yerel hizmetlerini (İngilizce)](../provider-setup.md#apple-speech) de kullanabilirsiniz.
 
-**OpenRouter** · Konuşma tanıma (`openai/whisper-1`) — Kısa bölümler hâlinde özgün altyazı oluşturur. Çeviri için ayrı bir metin çevirisi hizmeti seçin. Eşzamanlı çeviri (Alpha) — Ses modeli anında çeviri yapar. Ayrı bir metin çevirisi hizmeti gerekmez.
+**OpenRouter** · Konuşma tanıma (`openai/whisper-1`) — Kısa bölümler hâlinde özgün altyazı oluşturur. Çeviri için ayrı bir metin çevirisi hizmeti seçin. Eşzamanlı çeviri (Alpha) — Ses modeli anında çeviri yapar. Ayrı bir metin çevirisi hizmeti gerekmez. Gerçek zamanlı konuşma tanıma (Alfa) — `elevenlabs/scribe-v3-live` ile konuşurken özgün metni gösterir. Bu mod geliştirme derlemelerindedir ve henüz yayımlanmamıştır.
 
 1. **İndirin ve kurun.** [İndirme sayfasından](https://github.com/yuxino/mimi/releases/latest) sisteminize uygun paketi seçin: macOS 13+ (Apple silicon veya Intel) için DMG, Windows x64 için EXE veya Linux x86_64 için AppImage / DEB. Android 10+ için [kurulum kılavuzunu (İngilizce)](../../android/README.md#start) izleyin.
 2. **Bir hizmet ayarlayın.** Ayarlar → Modeller ve hizmetler bölümünü açın, OpenAI, Gemini, xAI veya desteklenen başka bir hizmeti ekleyin, kimlik bilgilerini girip kaydedin. [Kurulum kılavuzu (İngilizce)](../provider-setup.md#choose) bunları nereden alacağınızı ve ne gireceğinizi açıklar.

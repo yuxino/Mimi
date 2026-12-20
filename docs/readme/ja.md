@@ -39,7 +39,7 @@
 
 対応する Apple シリコン Mac（macOS 26 以降）では、言語リソースをダウンロードすると [Apple のローカルサービスを API キーなしで使えます](../provider-setup.md#apple-speech)。
 
-**OpenRouter** · 音声認識 (`openai/whisper-1`) — 短い区間ごとに原文の字幕を生成します。翻訳するには別途テキスト翻訳サービスを選びます。 同時通訳 (Alpha) — リアルタイム音声モデルが直接翻訳します。別途テキスト翻訳サービスは不要です。
+**OpenRouter** · 音声認識 (`openai/whisper-1`) — 短い区間ごとに原文の字幕を生成します。翻訳するには別途テキスト翻訳サービスを選びます。 同時通訳 (Alpha) — リアルタイム音声モデルが直接翻訳します。別途テキスト翻訳サービスは不要です。 リアルタイム音声認識 (Alpha) — `elevenlabs/scribe-v3-live` で話しながら原文を表示します。このモードは開発版／未公開です。
 
 1. **ダウンロードしてインストールする**：[ダウンロードページ](https://github.com/yuxino/mimi/releases/latest)で、macOS 13 以降（Apple シリコン / Intel）は DMG、Windows x64 は EXE、Linux x86_64 は AppImage / DEB を選びます。Android 10 以降のスマートフォンは[専用の手順（英語）](../../android/README.md#start)をご覧ください。
 2. **サービスを設定する**：「設定 → モデルとサービス」で OpenAI、Gemini、xAI などの対応サービスを追加し、自分の API キーなどを入力して保存します。取得方法と入力内容は[設定ガイド（英語）](../provider-setup.md#choose)にあります。

@@ -337,3 +337,18 @@ it("loads transcription models when the model dropdown is opened", async () => {
   expect(listSpeechModels).toHaveBeenCalledExactlyOnceWith("custom", "https://openrouter.ai/api/v1", "");
   expect([...document.querySelectorAll<HTMLElement>('[role="option"]')].some(node => node.querySelector(".mimi-select__label")?.textContent === "deepgram/nova-3")).toBe(true);
 });
+
+it("redirects an exact Scribe model in HTTP OpenRouter to the realtime ASR mode", async () => {
+  await render({ ...props, profile: { ...props.profile, provider: "openRouter", name: "OpenRouter" } });
+  const picker = host.querySelector<HTMLButtonElement>(`button[role="combobox"][aria-label="${I18N.settings.customSpeechModel}"]`)!;
+  await act(async () => picker.click());
+  const custom = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find(node => node.querySelector(".mimi-select__label")?.textContent === I18N.settings.speechCustomModel)!;
+  await act(async () => custom.click());
+  await change("#test-speech-model", "elevenlabs/scribe-v3-live");
+  await change("#test-speech-key", "synthetic-openrouter-key");
+  expect(host.textContent).toContain(I18N.provider.openRouterScribeWrongMode);
+  await submit();
+  expect(props.onSave).not.toHaveBeenCalled();
+  await change("#test-speech-model", "openai/whisper-1");
+  expect(host.textContent).not.toContain(I18N.provider.openRouterScribeWrongMode);
+});

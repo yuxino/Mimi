@@ -70,5 +70,13 @@ export const PROVIDER_COPY = {
   "speechSearchModels": "Cerca modelli",
   "recognitionOpenRouterLanguage": "Parametro lingua: `language` (codice ISO-639-1 di due lettere, come en, zh o ja). Il valore predefinito del servizio lo omette affinché il modello rilevi la lingua automaticamente.",
   "providerOpenRouterRealtimeDescription": "Il modello vocale traduce in tempo reale senza un servizio di traduzione del testo separato.",
-  "openRouterRealtimeModelHelp": "Lascia vuoto per il modello predefinito o inserisci l’ID completo del modello di traduzione in tempo reale (fornitore/modello, massimo 128 caratteri)."
+  "openRouterRealtimeModelHelp": "Lascia vuoto per il modello predefinito o inserisci l’ID completo del modello di traduzione in tempo reale (fornitore/modello, massimo 128 caratteri).",
+  "speechRecognitionRealtimeLabel": "Riconoscimento vocale in tempo reale (Alpha)",
+  "providerOpenRouterRealtimeAsrDescription": "Mostra i sottotitoli originali mentre parli. Per le traduzioni scegli un servizio di testo separato.",
+  "speechOpenRouterRealtimeAsrHelp": "Crea una chiave API nelle impostazioni chiavi di OpenRouter. Il riconoscimento vocale in tempo reale si connette a wss://openrouter.ai/api/alpha/realtime e usa sempre elevenlabs/scribe-v3-live. L’account deve avere accesso a questo modello Alpha. L’addebito segue la durata della connessione, silenzio incluso. Le sessioni lunghe si riconnettono automaticamente e possono addebitare due connessioni per un breve periodo.",
+  "openRouterRealtimeAsrModelHelp": "Usa sempre elevenlabs/scribe-v3-live. Non è possibile inserire altri modelli.",
+  "openRouterScribePermissionDenied": "OpenRouter ha negato l’accesso. Verifica i permessi del modello in tempo reale, i termini e le restrizioni dell’area di lavoro.",
+  "openRouterScribeQuotaExhausted": "Credito o quota OpenRouter esauriti. Controlla fatturazione e utilizzo.",
+  "openRouterScribeRateLimited": "Limite di richieste OpenRouter raggiunto. Riduci le connessioni simultanee e riprova più tardi.",
+  "openRouterScribeWrongMode": "Per usare Scribe v3 Live, seleziona il riconoscimento vocale in tempo reale (Alpha) in OpenRouter."
 } as const;

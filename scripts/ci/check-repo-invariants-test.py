@@ -45,6 +45,7 @@ def build_minimal_valid_repo(root: Path) -> None:
         "shared/mimi-runtime/src/core/protocols/recognition/gemini_transcribe.rs": 'pub const MODEL: &str = "gemini-3.5-transcribe-live";\n',
         "shared/mimi-runtime/src/core/protocols/recognition/audio3.rs": 'pub const MODEL: &\'static str = "qwen-audio-3.0-asr-flash-streaming";\n',
         "shared/mimi-runtime/src/core/protocols/recognition/xai_stt.rs": 'pub const MODEL: &str = "grok-voice-transcribe-2.0";\n',
+        "shared/mimi-runtime/src/core/protocols/recognition/elevenlabs_scribe.rs": 'pub const MODEL: &str = "elevenlabs/scribe-v3-live";\n',
         "shared/mimi-runtime/src/core/services/provider.rs": 'pub const DEFAULT_OPENAI_ASR_MODEL: &str = "gpt-live-transcribe";\nSelf::LiveTranslate => Some("qwen3.8-livetranslate-flash-realtime"),\n',
         "src/lib/providers/providerCapabilities.ts": (
             'export const DEFAULT_SPEECH_TRANSLATION_MODELS = {\n'
@@ -61,6 +62,7 @@ def build_minimal_valid_repo(root: Path) -> None:
             '  alibabaCloud: "qwen-audio-3.0-asr-flash-streaming",\n'
             '  deepLX: "qwen-audio-3.0-asr-flash-streaming",\n'
             '  xAIRealtime: "grok-voice-transcribe-2.0",\n'
+            '  openRouterRealtimeAsr: "elevenlabs/scribe-v3-live",\n'
             '};\n'
             'export const DEFAULT_SPEECH_SOURCE_TRANSCRIPTION_MODELS = {\n'
             '  openAIRealtime: "gpt-realtime-whisper",\n'
@@ -82,6 +84,7 @@ def build_minimal_valid_repo(root: Path) -> None:
             '  OPENAI -> "gpt-live-transcribe"\n'
             '  DASHSCOPE -> "qwen-audio-3.0-asr-flash-streaming"\n'
             '  XAI -> "grok-voice-transcribe-2.0"\n'
+            '  OPENROUTER_REALTIME_ASR -> "elevenlabs/scribe-v3-live"\n'
             '  else -> null\n'
             '}\n'
             'val defaultSourceTranscriptionModel: String? get() = when (this) {\n'

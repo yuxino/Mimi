@@ -70,5 +70,13 @@ export const PROVIDER_COPY = {
   "speechSearchModels": "Поиск моделей",
   "recognitionOpenRouterLanguage": "Параметр языка: `language` (двухбуквенный код ISO-639-1, например en, zh или ja). Значение по умолчанию не передаёт его, и модель определяет язык автоматически.",
   "providerOpenRouterRealtimeDescription": "Голосовая модель переводит в реальном времени. Отдельный сервис перевода текста не нужен.",
-  "openRouterRealtimeModelHelp": "Оставьте поле пустым для модели по умолчанию или укажите полный ID модели синхронного перевода (поставщик/модель, до 128 символов)."
+  "openRouterRealtimeModelHelp": "Оставьте поле пустым для модели по умолчанию или укажите полный ID модели синхронного перевода (поставщик/модель, до 128 символов).",
+  "speechRecognitionRealtimeLabel": "Распознавание речи в реальном времени (Alpha)",
+  "providerOpenRouterRealtimeAsrDescription": "Показывает оригинальные субтитры по мере речи. Для перевода выберите отдельный текстовый сервис.",
+  "speechOpenRouterRealtimeAsrHelp": "Создайте API-ключ в настройках ключей OpenRouter. Распознавание речи в реальном времени подключается к wss://openrouter.ai/api/alpha/realtime и всегда использует elevenlabs/scribe-v3-live. Аккаунту нужен доступ к этой модели Alpha. Оплата зависит от времени соединения, включая тишину. Длинные сеансы переподключаются автоматически и могут ненадолго тарифицировать два соединения.",
+  "openRouterRealtimeAsrModelHelp": "Всегда использует elevenlabs/scribe-v3-live. Другие модели указать нельзя.",
+  "openRouterScribePermissionDenied": "OpenRouter отказал в доступе. Проверьте права на модель реального времени, условия и ограничения рабочей области.",
+  "openRouterScribeQuotaExhausted": "Средства или квота OpenRouter исчерпаны. Проверьте оплату и расход.",
+  "openRouterScribeRateLimited": "Достигнут лимит запросов OpenRouter. Сократите число одновременных подключений и повторите позже.",
+  "openRouterScribeWrongMode": "Для Scribe v3 Live выберите распознавание речи в реальном времени (Alpha) в OpenRouter."
 } as const;

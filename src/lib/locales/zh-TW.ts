@@ -620,6 +620,10 @@ export const SETTINGS = {
   speechSearchModels: PROVIDER_COPY.speechSearchModels,
   recognitionOpenRouterLanguage: PROVIDER_COPY.recognitionOpenRouterLanguage,
   providerOpenRouterRealtimeDescription: PROVIDER_COPY.providerOpenRouterRealtimeDescription,
+  speechRecognitionRealtime: PROVIDER_COPY.speechRecognitionRealtimeLabel,
+  providerOpenRouterRealtimeAsrDescription: PROVIDER_COPY.providerOpenRouterRealtimeAsrDescription,
+  speechOpenRouterRealtimeAsrHelp: PROVIDER_COPY.speechOpenRouterRealtimeAsrHelp,
+  openRouterRealtimeAsrModelHelp: PROVIDER_COPY.openRouterRealtimeAsrModelHelp,
 } satisfies SettingsCopy;
 
 export const MODES = {

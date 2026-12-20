@@ -46,6 +46,9 @@ internal fun providerHelp(provider: ServiceProvider): ProviderHelp = when (provi
     ServiceProvider.OPENROUTER_REALTIME -> ProviderHelp(R.string.speech_openrouter_realtime_help,
         "https://openrouter.ai/docs/guides/overview/multimodal/realtime",
         "https://openrouter.ai/docs/guides/overview/multimodal/realtime#supported-realtime-models")
+    ServiceProvider.OPENROUTER_REALTIME_ASR -> ProviderHelp(R.string.speech_openrouter_realtime_asr_help,
+        "https://openrouter.ai/docs/guides/overview/multimodal/realtime",
+        "https://openrouter.ai/elevenlabs/scribe-v3-live")
     ServiceProvider.CUSTOM_HTTP -> ProviderHelp(R.string.speech_custom_http_help,
         "https://platform.openai.com/docs/guides/speech-to-text",
         "https://platform.openai.com/docs/pricing")
@@ -56,7 +59,7 @@ internal fun providerTitle(context: android.content.Context, provider: ServicePr
     if (provider == configuration.provider && configuration.usesIndependentTextTranslation) {
         when (val translation = runCatching { SettingsStore.textTranslationProvider(context) }.getOrDefault(TextTranslationProvider.BUILTIN)) {
             TextTranslationProvider.BUILTIN -> if (provider == ServiceProvider.XAI) return context.getString(R.string.translation_xai_original)
-                else if (provider.isHttpAsr) return context.getString(R.string.translation_service_original, speechProviderName(context, provider))
+                else if (provider.defaultsToOriginalCaptions) return context.getString(R.string.translation_service_original, speechProviderName(context, provider))
             TextTranslationProvider.NONE -> return context.getString(R.string.translation_service_original, speechProviderName(context, provider))
             else -> return context.getString(R.string.translation_service_name, speechProviderName(context, provider), context.getString(
                 if (translation == TextTranslationProvider.OPENAI_COMPATIBLE) R.string.translation_service_custom else translationProviderLabel(translation)))
@@ -77,6 +80,7 @@ internal fun speechProviderName(context: android.content.Context, provider: Serv
     ServiceProvider.XAI -> R.string.guide_name_xai
     ServiceProvider.OPENROUTER -> R.string.speech_openrouter_name
     ServiceProvider.OPENROUTER_REALTIME -> R.string.speech_openrouter_realtime_name
+    ServiceProvider.OPENROUTER_REALTIME_ASR -> R.string.speech_openrouter_realtime_asr_name
     ServiceProvider.CUSTOM_HTTP -> R.string.speech_custom_http_name
 })
 
@@ -91,5 +95,6 @@ internal fun providerDescription(context: android.content.Context, provider: Ser
     ServiceProvider.XAI -> R.string.guide_detail_xai
     ServiceProvider.OPENROUTER -> R.string.speech_openrouter_detail
     ServiceProvider.OPENROUTER_REALTIME -> R.string.speech_openrouter_realtime_detail
+    ServiceProvider.OPENROUTER_REALTIME_ASR -> R.string.speech_openrouter_realtime_asr_detail
     ServiceProvider.CUSTOM_HTTP -> R.string.speech_custom_http_detail
 })

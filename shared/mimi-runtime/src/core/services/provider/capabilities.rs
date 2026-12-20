@@ -168,6 +168,7 @@ impl ProviderKind {
             | Self::CustomOpenAIASR
             | Self::CustomOpenAIHttpASR
             | Self::OpenRouter
+            | Self::OpenRouterRealtimeAsr
             | Self::AppleSpeech => custom_speech_capabilities(
                 self,
                 TextTranslation::FollowService,
@@ -215,6 +216,11 @@ pub(super) fn custom_speech_capabilities(
         capabilities
             .source_languages
             .insert(0, SourceLanguage::Automatic);
+    }
+    if provider == ProviderKind::OpenRouterRealtimeAsr {
+        capabilities.source_languages.retain(|language| {
+            crate::core::protocols::recognition::elevenlabs_scribe::supports_language(*language)
+        });
     }
     if provider == ProviderKind::CustomOpenAIASR {
         capabilities.input_sample_rate_hz = 24_000;

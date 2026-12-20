@@ -174,6 +174,19 @@ class RuntimeConfigurationTest {
         assertTrue(NativeRuntimeConfiguration.endpoints(config).getString("speechEndpoint").startsWith("wss://openrouter.ai/api/alpha/realtime"))
     }
 
+    @Test fun openRouterRealtimeAsrUsesApiKeyOriginalCaptionsAndFixedScribeModel() {
+        val speech = ServiceConfiguration(ServiceProvider.OPENROUTER_REALTIME_ASR, mapOf("apiKey" to "synthetic-key"))
+        val config = buildRuntimeConfiguration(speech, TranslationConfiguration(provider = TextTranslationProvider.NONE),
+            "auto", "zh", "lite")
+        assertEquals("openRouterRealtimeAsr", config.getString("provider"))
+        assertEquals("original", config.getString("targetLanguage"))
+        assertTrue(config.isNull("textCredentials"))
+        assertEquals("apiKey", config.getJSONObject("credentials").getString("kind"))
+        assertEquals("wss://openrouter.ai/api/alpha/realtime", NativeRuntimeConfiguration.endpoints(config).getString("speechEndpoint").substringBefore("?"))
+        assertTrue(speech.originalOnly(TextTranslationProvider.NONE))
+        assertFalse(ServiceProvider.OPENROUTER_REALTIME_ASR.supportsSpeechModelOverride)
+    }
+
     @Test fun openRouterSpeechUsesTheSharedHttpRuntimeWithAFixedEndpoint() {
         val speech = ServiceConfiguration(ServiceProvider.OPENROUTER, mapOf("model" to "openai/whisper-1", "apiKey" to "synthetic-key"))
         val config = buildRuntimeConfiguration(speech, TranslationConfiguration(provider = TextTranslationProvider.NONE), "en", "original", "lite")

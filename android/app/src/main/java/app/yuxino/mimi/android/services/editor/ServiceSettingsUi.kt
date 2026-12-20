@@ -264,10 +264,13 @@ internal object ServiceSettingsUi {
     fun openRouterModes(activity: AppCompatActivity, selected: ServiceProvider, onSelect: (ServiceProvider) -> Unit) =
         android.widget.RadioGroup(activity).apply {
             orientation = LinearLayout.VERTICAL
-            val modes = listOf(ServiceProvider.OPENROUTER, ServiceProvider.OPENROUTER_REALTIME)
+            val modes = listOf(ServiceProvider.OPENROUTER, ServiceProvider.OPENROUTER_REALTIME_ASR, ServiceProvider.OPENROUTER_REALTIME)
             for (mode in modes) {
-                val title = if (mode == ServiceProvider.OPENROUTER) activity.getString(R.string.speech_recognition_label)
-                    else "${activity.getString(R.string.speech_translation_simultaneous)} (Alpha)"
+                val title = when (mode) {
+                    ServiceProvider.OPENROUTER -> activity.getString(R.string.speech_recognition_label)
+                    ServiceProvider.OPENROUTER_REALTIME_ASR -> activity.getString(R.string.speech_recognition_realtime_label)
+                    else -> "${activity.getString(R.string.speech_translation_simultaneous)} (Alpha)"
+                }
                 val option = com.google.android.material.radiobutton.MaterialRadioButton(activity).apply {
                     id = View.generateViewId()
                     tag = "openrouter-mode-${mode.id}"

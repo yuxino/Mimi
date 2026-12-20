@@ -21,7 +21,7 @@ import {
 } from "../../../lib/types";
 
 const ATOMIC_SUBTITLE_PROVIDERS = [
-  "alibabaCloud", "deepLX", "customDashScopeASR", "customOpenAIASR", "customOpenAIHttpASR", "openRouter", "appleSpeech",
+  "alibabaCloud", "deepLX", "customDashScopeASR", "customOpenAIASR", "customOpenAIHttpASR", "openRouter", "openRouterRealtimeAsr", "appleSpeech",
 ] as const satisfies readonly ServiceProvider[];
 type AtomicSubtitleProvider = typeof ATOMIC_SUBTITLE_PROVIDERS[number];
 

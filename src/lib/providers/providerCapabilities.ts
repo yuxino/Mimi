@@ -29,6 +29,12 @@ const OPENROUTER_RECOGNITION_SOURCES: readonly SourceLanguage[] = [
   "auto",
   ...SOURCE_LANGUAGE_CODES.filter((code) => /^[a-z]{2}$/.test(code)),
 ];
+const OPENROUTER_SCRIBE_RECOGNITION_SOURCES: readonly SourceLanguage[] = [
+  "auto",
+  "zh", "en", "ja", "ko", "vi", "th", "id", "ms", "tl", "hi", "ar", "fr", "de", "es", "pt", "ru", "it", "nl",
+  "sv", "da", "fi", "no", "el", "pl", "cs", "hu", "ro", "bg", "hr", "sk", "af", "ca", "he", "tr", "uk", "fa",
+  "bn", "ta", "te", "ml", "mr", "gu", "kn", "pa", "ur", "sw", "zh_tw", "en-GB", "en-US",
+];
 const ALIBABA_RECOGNITION_SOURCES: readonly SourceLanguage[] = ["auto", ...AUDIO3_RECOGNITION_LANGUAGE_CODES];
 const ALIBABA_TRANSLATION_SOURCES: readonly SourceLanguage[] = [
   "auto", ...AUDIO3_RECOGNITION_LANGUAGE_CODES.filter((code) => LITE_LANGUAGE_CODES.has(code)),
@@ -70,6 +76,7 @@ const CLOUD_SERVICE_PROVIDERS: readonly ServiceProvider[] = [
   "xAIRealtime",
   "openRouter",
   "openRouterRealtime",
+  "openRouterRealtimeAsr",
   "azureOpenAIRealtime",
 ];
 
@@ -102,7 +109,7 @@ export function serviceProviderGroups(
     : [];
   return [
     // Realtime is selected inside OpenRouter, but remains a distinct saved provider.
-    { id: "cloud", providers: CLOUD_SERVICE_PROVIDERS.filter(provider => provider !== "openRouterRealtime") },
+    { id: "cloud", providers: CLOUD_SERVICE_PROVIDERS.filter(provider => provider !== "openRouterRealtime" && provider !== "openRouterRealtimeAsr") },
     ...local,
     { id: "moreCloud", providers: MORE_CLOUD_SERVICE_PROVIDERS },
     { id: "custom", providers: CUSTOM_SERVICE_PROVIDERS },
@@ -118,6 +125,7 @@ const PROVIDER_CAPABILITIES: Readonly<
   customOpenAIHttpASR: { sourceLanguages: CUSTOM_CONFIGURABLE_SOURCES, targetLanguages: ["original"], translationModes: ["turbo"] },
   openRouter: { sourceLanguages: OPENROUTER_RECOGNITION_SOURCES, targetLanguages: ["original"], translationModes: ["turbo"] },
   openRouterRealtime: { sourceLanguages: ["auto"], targetLanguages: OPENAI_TRANSLATION_TARGETS, translationModes: ["turbo"] },
+  openRouterRealtimeAsr: { sourceLanguages: OPENROUTER_SCRIBE_RECOGNITION_SOURCES, targetLanguages: ["original"], translationModes: ["turbo"] },
   deepLX: { sourceLanguages: intersectTranslationSources(ALIBABA_RECOGNITION_SOURCES, "deepLX"), targetLanguages: textTranslationTargetLanguages("deepLX", false), translationModes: ["turbo"] },
   alibabaCloud: {
     sourceLanguages: ALIBABA_TRANSLATION_SOURCES,
@@ -214,6 +222,7 @@ export const DEFAULT_SPEECH_RECOGNITION_MODELS: Readonly<Partial<Record<ServiceP
   alibabaCloud: "qwen-audio-3.0-asr-flash-streaming",
   deepLX: "qwen-audio-3.0-asr-flash-streaming",
   xAIRealtime: "grok-voice-transcribe-2.0",
+  openRouterRealtimeAsr: "elevenlabs/scribe-v3-live",
 };
 
 export const DEFAULT_SPEECH_SOURCE_TRANSCRIPTION_MODELS: Readonly<Partial<Record<ServiceProvider, string>>> = {
@@ -358,7 +367,7 @@ function declaredCustomSources(profile: ServiceProfile, sources: readonly Source
 }
 
 export function isStandaloneAsrProvider(provider: ServiceProvider): boolean {
-  return provider === "appleSpeech" || isCustomSpeechProvider(provider);
+  return provider === "appleSpeech" || provider === "openRouterRealtimeAsr" || isCustomSpeechProvider(provider);
 }
 
 export function credentialStateForTarget(profile: ServiceProfile | undefined, target: TargetLanguage): CredentialState {

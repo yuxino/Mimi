@@ -3,7 +3,7 @@ import { Icon } from "../../../../components/Icon";
 import { I18N } from "../../../../lib/i18n";
 import { diagnosticCopy } from "../../../../lib/providers/connectionDiagnostics";
 import { SettingsConfirmation } from "../../controls/SettingsConfirmation";
-import { isIndependentAsrProfile, supportsSpeechTranslationMode } from "../../../../lib/providers/providerCapabilities";
+import { DEFAULT_SPEECH_RECOGNITION_MODELS, isIndependentAsrProfile, supportsSpeechTranslationMode } from "../../../../lib/providers/providerCapabilities";
 import {
   buildProviderCredentials,
   buildProviderProbeCredentials,
@@ -222,6 +222,21 @@ export function ProviderCredentialEditor(
               onClick={() => setEditorEpoch(current => current + 1)}
             >{I18N.settings.retryLoadingSettings}</button></InlineFeedback>}
           <div className="credential-form__fields">
+            {profile.provider === "openRouterRealtimeAsr" && (
+              <div className="settings-field">
+                <label htmlFor={`${inputId}-scribe-model`}>{I18N.settings.customSpeechModel}</label>
+                <ConfigInput
+                  copyable
+                  id={`${inputId}-scribe-model`}
+                  type="text"
+                  value={DEFAULT_SPEECH_RECOGNITION_MODELS.openRouterRealtimeAsr ?? ""}
+                  readOnly
+                  onValueChange={() => undefined}
+                />
+                <SettingsHelp text={I18N.settings.openRouterRealtimeAsrModelHelp} label={I18N.settings.helpLabel} />
+                <p className="settings-help-copy">{I18N.settings.speechOpenRouterRealtimeAsrHelp}</p>
+              </div>
+            )}
             {credentialFieldsForProvider(profile.provider, profile.speechTranslationMode).map(
               (field) => {
                 const copy = credentialFieldCopy(field);

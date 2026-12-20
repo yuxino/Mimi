@@ -6,6 +6,9 @@ import app.yuxino.mimi.android.provider.CREDENTIAL_AUTHENTICATION_FAILED
 /** Provider messages are deliberately excluded from user-facing feedback. */
 internal fun providerErrorMessageResource(code: String): Int = when (code) {
     CREDENTIAL_AUTHENTICATION_FAILED -> R.string.service_authentication_failed
+    "openrouter_scribe_permission_denied" -> R.string.openrouter_scribe_permission_denied
+    "openrouter_scribe_quota_exhausted" -> R.string.openrouter_scribe_quota_exhausted
+    "openrouter_scribe_rate_limited", "openrouter_scribe_retry_later" -> R.string.openrouter_scribe_rate_limited
     "openai_realtime_setup_expired", "openai_realtime_session_expired" -> R.string.openai_realtime_session_expired
     "openai_realtime_permission_denied" -> R.string.openai_realtime_permission_denied
     "openai_realtime_quota_exhausted" -> R.string.openai_realtime_quota_exhausted

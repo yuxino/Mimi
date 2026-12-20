@@ -17,5 +17,6 @@ internal object ServiceSetups {
         ServiceSetup("xAIRealtime", "xAI Grok", "https://console.x.ai/team/default/api-keys", "https://docs.x.ai/developers/quickstart"),
         ServiceSetup("deepL", "DeepL", "https://app.deepl.com/your-account/keys", "https://developers.deepl.com/docs/getting-started/intro"),
         ServiceSetup("openRouterRealtime", "OpenRouter Realtime", "https://openrouter.ai/settings/keys", "https://openrouter.ai/docs/guides/overview/multimodal/realtime"),
+        ServiceSetup("openRouterRealtimeAsr", "OpenRouter Realtime ASR", "https://openrouter.ai/settings/keys", "https://openrouter.ai/docs/guides/overview/multimodal/realtime"),
     )
 }

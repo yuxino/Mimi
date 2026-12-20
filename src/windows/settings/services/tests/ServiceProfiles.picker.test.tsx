@@ -95,7 +95,7 @@ it.each(["en"] as const)("previews a provider and leaves settings unchanged when
   expect(actions.saveProfileCredentials).not.toHaveBeenCalled();
 });
 
-it.each(["openRouter", "openRouterRealtime"] as const)("creates %s only after confirming the OpenRouter mode", async provider => {
+it.each(["openRouter", "openRouterRealtimeAsr", "openRouterRealtime"] as const)("creates %s only after confirming the OpenRouter mode", async provider => {
   await render({ ...settings, profiles: [], activeProfileId: "" });
   expect(harness.host.querySelectorAll('.provider-option[data-provider^="openRouter"]')).toHaveLength(1);
   await previewProvider("openRouter");
@@ -107,16 +107,17 @@ it.each(["openRouter", "openRouterRealtime"] as const)("creates %s only after co
   expect(actions.createProfile).not.toHaveBeenCalled();
   await previewProvider("openRouter");
   expect(mode("openRouter").checked).toBe(true);
-  if (provider === "openRouterRealtime") await act(async () => mode(provider).click());
+  if (provider !== "openRouter") await act(async () => mode(provider).click());
   expect(mode(provider).checked).toBe(true);
   const created = { ...settings, profiles: [{ ...profile, credentialState: "missing" as const, provider, name: providerDisplayName(provider) }] };
   actions.createProfile.mockResolvedValueOnce(created);
   await click(I18N.settings.confirmAddProfile);
   expect(actions.createProfile).toHaveBeenCalledExactlyOnceWith(provider, providerDisplayName(provider));
   await render(created);
-  expect(harness.host.querySelector(".service-stage--translation") !== null).toBe(provider === "openRouter");
+  expect(harness.host.querySelector(".service-stage--translation") !== null).toBe(provider === "openRouter" || provider === "openRouterRealtimeAsr");
   expect(harness.host.querySelector(".model-catalog-picker") !== null).toBe(provider === "openRouter");
   if (provider === "openRouterRealtime") expect(harness.host.textContent).toContain(I18N.provider.openRouterRealtimeModelHelp);
+  if (provider === "openRouterRealtimeAsr") expect(harness.host.textContent).toContain("elevenlabs/scribe-v3-live");
 });
 
 it.each([

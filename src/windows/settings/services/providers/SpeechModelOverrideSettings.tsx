@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { Icon } from "../../../../components/Icon";
 import { effectiveUiLanguage, I18N } from "../../../../lib/i18n";
 import {
+  DEFAULT_SPEECH_RECOGNITION_MODELS,
   activeSpeechModelConfig,
   activeSpeechSourceTranscriptionConfig,
   isValidSpeechModelOverride,
@@ -77,7 +78,8 @@ export function ModelOverrideField({
 
   const trimmed = draft.trim();
   const dirty = trimmed !== savedValue;
-  const valid = isValidSpeechModelOverride(trimmed, allowNamespaced);
+  const wrongMode = allowNamespaced && trimmed === DEFAULT_SPEECH_RECOGNITION_MODELS.openRouterRealtimeAsr;
+  const valid = !wrongMode && isValidSpeechModelOverride(trimmed, allowNamespaced);
 
   const commit = async (nextValue: string) => {
     if (disabled || inFlight.current) return;
@@ -129,7 +131,7 @@ export function ModelOverrideField({
           }}
         />
       </div>
-      {!valid && <InlineFeedback tone="error">{strings.invalid}</InlineFeedback>}
+      {!valid && <InlineFeedback tone="error">{wrongMode ? shared.openRouterScribeWrongMode : strings.invalid}</InlineFeedback>}
       {valid && saveError && <InlineFeedback tone="error">{strings.failed}</InlineFeedback>}
       {(dirty || savedValue.length > 0) && (
         <span className="credential-form__actions">

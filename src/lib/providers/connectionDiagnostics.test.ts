@@ -616,3 +616,22 @@ it.each(UI_LANGUAGES)("adds a Volcano setup status without inventing punctuation
   expect(summary).toContain(`(45000001)${trailing}`);
   expect(summary).toBe(`${reasons.serviceRejected.replace(/[.。]$/, "")} (45000001)${trailing} ${reasons.invalidConfiguration}`);
 });
+
+it.each(UI_LANGUAGES)("keeps OpenRouter speech failures distinct and sanitized in %s", language => {
+  setStoredUiLanguage(language);
+  const messages = {
+    openrouter_scribe_permission_denied: I18N.provider.openRouterScribePermissionDenied,
+    openrouter_scribe_quota_exhausted: I18N.provider.openRouterScribeQuotaExhausted,
+    openrouter_scribe_rate_limited: I18N.provider.openRouterScribeRateLimited,
+    openrouter_scribe_retry_later: I18N.provider.openRouterScribeRateLimited,
+  };
+  for (const [code, message] of Object.entries(messages)) {
+    expect(credentialErrorMessage(code)).toBe(message);
+    expect(message).toContain("OpenRouter");
+    expect(credentialErrorMessage(code + ": private")).toBeNull();
+  }
+  expect(connectionDiagnosticMessage({
+    credential: "present", service: "unavailable", reason: "openRouterPermissionDenied",
+  })).toContain(messages.openrouter_scribe_permission_denied);
+  expect(sessionErrorSettingsTarget("openrouter_scribe_permission_denied")).toBe("service");
+});

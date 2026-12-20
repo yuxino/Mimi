@@ -2389,6 +2389,257 @@
         "nl": "Laat leeg voor het standaardmodel of voer de volledige ID van het livevertaalmodel in (aanbieder/model, maximaal 128 tekens).",
         "uk": "Залиште поле порожнім для типової моделі або введіть повний ID моделі синхронного перекладу (постачальник/модель, до 128 символів)."
       }
+    },
+    "speechRecognitionRealtimeLabel": {
+      "scope": [
+        "desktop",
+        "android"
+      ],
+      "androidResource": "speech_recognition_realtime_label",
+      "desktopSetting": "speechRecognitionRealtime",
+      "translations": {
+        "zh": "实时语音识别（Alpha）",
+        "zh-TW": "即時語音辨識（Alpha）",
+        "en": "Realtime speech recognition (Alpha)",
+        "ja": "リアルタイム音声認識（Alpha）",
+        "de": "Echtzeit-Spracherkennung (Alpha)",
+        "ko": "실시간 음성 인식(Alpha)",
+        "fr": "Reconnaissance vocale en temps réel (Alpha)",
+        "th": "การรู้จำเสียงแบบเรียลไทม์ (Alpha)",
+        "ru": "Распознавание речи в реальном времени (Alpha)",
+        "es": "Reconocimiento de voz en tiempo real (Alpha)",
+        "pt-BR": "Reconhecimento de voz em tempo real (Alpha)",
+        "it": "Riconoscimento vocale in tempo reale (Alpha)",
+        "vi": "Nhận dạng giọng nói thời gian thực (Alpha)",
+        "id": "Pengenalan ucapan real-time (Alpha)",
+        "tr": "Gerçek zamanlı konuşma tanıma (Alfa)",
+        "pl": "Rozpoznawanie mowy w czasie rzeczywistym (Alpha)",
+        "nl": "Realtime spraakherkenning (Alpha)",
+        "uk": "Розпізнавання мовлення в реальному часі (Alpha)"
+      }
+    },
+    "providerOpenRouterRealtimeAsrDescription": {
+      "scope": [
+        "desktop",
+        "android"
+      ],
+      "androidResource": "speech_openrouter_realtime_asr_detail",
+      "desktopSetting": "providerOpenRouterRealtimeAsrDescription",
+      "translations": {
+        "zh": "边说边显示原文字幕。需要译文时，另选文字翻译服务。",
+        "zh-TW": "邊說邊顯示原文字幕。需要譯文時，另選文字翻譯服務。",
+        "en": "Shows original captions as you speak. For translations, choose a separate text service.",
+        "ja": "話しながら原文の字幕を表示します。翻訳するには別途テキスト翻訳サービスを選びます。",
+        "de": "Zeigt Originaluntertitel während des Sprechens. Wählen Sie für Übersetzungen einen separaten Textdienst.",
+        "ko": "말하는 동안 원문 자막을 표시합니다. 번역하려면 별도의 텍스트 번역 서비스를 선택하세요.",
+        "fr": "Affiche les sous-titres originaux pendant que vous parlez. Pour les traduire, choisissez un service de texte distinct.",
+        "th": "แสดงคำบรรยายต้นฉบับขณะพูด หากต้องการคำแปล ให้เลือกบริการแปลข้อความแยกต่างหาก",
+        "ru": "Показывает оригинальные субтитры по мере речи. Для перевода выберите отдельный текстовый сервис.",
+        "es": "Muestra subtítulos originales mientras hablas. Para traducirlos, elige un servicio de texto aparte.",
+        "pt-BR": "Mostra legendas originais enquanto você fala. Para traduzir, escolha um serviço de texto separado.",
+        "it": "Mostra i sottotitoli originali mentre parli. Per le traduzioni scegli un servizio di testo separato.",
+        "vi": "Hiển thị phụ đề gốc khi bạn nói. Nếu cần bản dịch, hãy chọn dịch vụ văn bản riêng.",
+        "id": "Menampilkan takarir asli saat Anda berbicara. Untuk terjemahan, pilih layanan teks terpisah.",
+        "tr": "Konuşurken özgün altyazıları gösterir. Çeviri için ayrı bir metin hizmeti seçin.",
+        "pl": "Pokazuje oryginalne napisy podczas mówienia. Aby je przetłumaczyć, wybierz osobną usługę tekstową.",
+        "nl": "Toont originele ondertitels terwijl u spreekt. Kies voor vertaling een aparte tekstdienst.",
+        "uk": "Показує оригінальні субтитри під час мовлення. Для перекладу виберіть окремий текстовий сервіс."
+      }
+    },
+    "speechOpenRouterRealtimeAsrHelp": {
+      "scope": [
+        "desktop",
+        "android"
+      ],
+      "androidResource": "speech_openrouter_realtime_asr_help",
+      "desktopSetting": "speechOpenRouterRealtimeAsrHelp",
+      "translations": {
+        "zh": "在 OpenRouter 密钥页创建 API Key。实时语音识别连接 wss://openrouter.ai/api/alpha/realtime，固定使用 elevenlabs/scribe-v3-live。需要账号具备该 Alpha 模型的访问权限。按连接时长计费，静音期间也会计费。长时间使用时会自动续接，短时间内可能同时计费两个连接。",
+        "zh-TW": "在 OpenRouter 金鑰頁建立 API Key。即時語音辨識連線 wss://openrouter.ai/api/alpha/realtime，固定使用 elevenlabs/scribe-v3-live。需要帳號具備該 Alpha 模型的存取權限。按連線時長計費，靜音期間也會計費。長時間使用時會自動續接，短時間內可能同時計費兩個連線。",
+        "en": "Create an API key in OpenRouter key settings. Realtime speech recognition connects to wss://openrouter.ai/api/alpha/realtime and always uses elevenlabs/scribe-v3-live. Your account needs access to this Alpha model. Billing is based on connection time, including silence. Long sessions reconnect automatically and may briefly bill two connections.",
+        "ja": "OpenRouter のキー設定で API キーを作成してください。リアルタイム音声認識は wss://openrouter.ai/api/alpha/realtime に接続し、常に elevenlabs/scribe-v3-live を使います。この Alpha モデルへのアクセス権が必要です。課金は無音を含む接続時間に基づきます。長時間利用時は自動で再接続し、短時間だけ 2 接続分が課金されることがあります。",
+        "de": "Erstellen Sie in den OpenRouter-Schlüsseleinstellungen einen API-Schlüssel. Die Echtzeit-Spracherkennung verbindet sich mit wss://openrouter.ai/api/alpha/realtime und verwendet immer elevenlabs/scribe-v3-live. Ihr Konto benötigt Zugriff auf dieses Alpha-Modell. Die Abrechnung erfolgt nach Verbindungsdauer, einschließlich Stille. Lange Sitzungen verbinden sich automatisch neu und können kurz zwei Verbindungen abrechnen.",
+        "ko": "OpenRouter 키 설정에서 API 키를 만드세요. 실시간 음성 인식은 wss://openrouter.ai/api/alpha/realtime에 연결되며 항상 elevenlabs/scribe-v3-live를 사용합니다. 이 Alpha 모델에 대한 계정 접근 권한이 필요합니다. 무음을 포함한 연결 시간으로 과금됩니다. 장시간 사용 시 자동으로 다시 연결되며 잠시 두 연결이 함께 과금될 수 있습니다.",
+        "fr": "Créez une clé API dans les paramètres de clés OpenRouter. La reconnaissance vocale en temps réel se connecte à wss://openrouter.ai/api/alpha/realtime et utilise toujours elevenlabs/scribe-v3-live. Votre compte doit avoir accès à ce modèle Alpha. La facturation suit la durée de connexion, silence compris. Les longues sessions se reconnectent automatiquement et peuvent brièvement facturer deux connexions.",
+        "th": "สร้าง API Key ในหน้าการตั้งค่าคีย์ของ OpenRouter การรู้จำเสียงแบบเรียลไทม์เชื่อมต่อกับ wss://openrouter.ai/api/alpha/realtime และใช้ elevenlabs/scribe-v3-live เสมอ บัญชีต้องมีสิทธิ์เข้าถึงโมเดล Alpha นี้ คิดค่าบริการตามระยะเวลาการเชื่อมต่อ รวมช่วงเงียบ การใช้งานนานจะเชื่อมต่อใหม่อัตโนมัติ และอาจคิดค่าบริการสองการเชื่อมต่อในช่วงสั้น ๆ",
+        "ru": "Создайте API-ключ в настройках ключей OpenRouter. Распознавание речи в реальном времени подключается к wss://openrouter.ai/api/alpha/realtime и всегда использует elevenlabs/scribe-v3-live. Аккаунту нужен доступ к этой модели Alpha. Оплата зависит от времени соединения, включая тишину. Длинные сеансы переподключаются автоматически и могут ненадолго тарифицировать два соединения.",
+        "es": "Crea una clave API en los ajustes de claves de OpenRouter. El reconocimiento de voz en tiempo real se conecta a wss://openrouter.ai/api/alpha/realtime y siempre usa elevenlabs/scribe-v3-live. Tu cuenta necesita acceso a este modelo Alpha. El cobro depende del tiempo de conexión, incluido el silencio. Las sesiones largas se reconectan solas y pueden cobrar dos conexiones durante un breve periodo.",
+        "pt-BR": "Crie uma chave de API nas configurações de chaves do OpenRouter. O reconhecimento de voz em tempo real conecta a wss://openrouter.ai/api/alpha/realtime e sempre usa elevenlabs/scribe-v3-live. Sua conta precisa de acesso a esse modelo Alpha. A cobrança segue o tempo de conexão, inclusive o silêncio. Sessões longas reconectam automaticamente e podem cobrar duas conexões por um curto período.",
+        "it": "Crea una chiave API nelle impostazioni chiavi di OpenRouter. Il riconoscimento vocale in tempo reale si connette a wss://openrouter.ai/api/alpha/realtime e usa sempre elevenlabs/scribe-v3-live. L’account deve avere accesso a questo modello Alpha. L’addebito segue la durata della connessione, silenzio incluso. Le sessioni lunghe si riconnettono automaticamente e possono addebitare due connessioni per un breve periodo.",
+        "vi": "Tạo khóa API trong phần cài đặt khóa OpenRouter. Nhận dạng giọng nói thời gian thực kết nối tới wss://openrouter.ai/api/alpha/realtime và luôn dùng elevenlabs/scribe-v3-live. Tài khoản cần quyền truy cập mô hình Alpha này. Phí tính theo thời gian kết nối, kể cả lúc im lặng. Phiên dài sẽ tự kết nối lại và có thể tính phí hai kết nối trong thời gian ngắn.",
+        "id": "Buat kunci API di pengaturan kunci OpenRouter. Pengenalan ucapan real-time terhubung ke wss://openrouter.ai/api/alpha/realtime dan selalu memakai elevenlabs/scribe-v3-live. Akun Anda memerlukan akses ke model Alpha ini. Biaya dihitung dari durasi koneksi, termasuk saat hening. Sesi panjang tersambung ulang secara otomatis dan dapat menagih dua koneksi untuk sementara.",
+        "tr": "OpenRouter anahtar ayarlarından bir API anahtarı oluşturun. Gerçek zamanlı konuşma tanıma wss://openrouter.ai/api/alpha/realtime adresine bağlanır ve her zaman elevenlabs/scribe-v3-live kullanır. Hesabınızın bu Alfa modele erişimi olmalıdır. Ücretlendirme sessizlik dahil bağlantı süresine göredir. Uzun oturumlar otomatik yeniden bağlanır ve kısa süre iki bağlantı ücretlendirilebilir.",
+        "pl": "Utwórz klucz API w ustawieniach kluczy OpenRouter. Rozpoznawanie mowy w czasie rzeczywistym łączy się z wss://openrouter.ai/api/alpha/realtime i zawsze używa elevenlabs/scribe-v3-live. Konto musi mieć dostęp do tego modelu Alpha. Opłata zależy od czasu połączenia, także podczas ciszy. Długie sesje łączą się ponownie automatycznie i przez chwilę mogą naliczać dwa połączenia.",
+        "nl": "Maak een API-sleutel aan in de sleutelinstellingen van OpenRouter. Realtime spraakherkenning verbindt met wss://openrouter.ai/api/alpha/realtime en gebruikt altijd elevenlabs/scribe-v3-live. Uw account heeft toegang tot dit Alpha-model nodig. De kosten volgen de verbindingsduur, inclusief stilte. Lange sessies maken automatisch opnieuw verbinding en kunnen kort twee verbindingen in rekening brengen.",
+        "uk": "Створіть API-ключ у налаштуваннях ключів OpenRouter. Розпізнавання мовлення в реальному часі підключається до wss://openrouter.ai/api/alpha/realtime і завжди використовує elevenlabs/scribe-v3-live. Обліковий запис потребує доступу до цієї моделі Alpha. Оплата залежить від тривалості з’єднання, включно з тишею. Довгі сеанси автоматично перепідключаються і можуть ненадовго тарифікувати два з’єднання."
+      }
+    },
+    "speechOpenRouterRealtimeAsrName": {
+      "scope": [
+        "android"
+      ],
+      "androidResource": "speech_openrouter_realtime_asr_name",
+      "desktopSetting": null,
+      "translations": {
+        "zh": "OpenRouter · 实时语音识别",
+        "zh-TW": "OpenRouter · 即時語音辨識",
+        "en": "OpenRouter · Realtime speech recognition",
+        "ja": "OpenRouter · リアルタイム音声認識",
+        "de": "OpenRouter · Echtzeit-Spracherkennung",
+        "ko": "OpenRouter · 실시간 음성 인식",
+        "fr": "OpenRouter · Reconnaissance vocale en temps réel",
+        "th": "OpenRouter · การรู้จำเสียงแบบเรียลไทม์",
+        "ru": "OpenRouter · Распознавание речи в реальном времени",
+        "es": "OpenRouter · Reconocimiento de voz en tiempo real",
+        "pt-BR": "OpenRouter · Reconhecimento de voz em tempo real",
+        "it": "OpenRouter · Riconoscimento vocale in tempo reale",
+        "vi": "OpenRouter · Nhận dạng giọng nói thời gian thực",
+        "id": "OpenRouter · Pengenalan ucapan real-time",
+        "tr": "OpenRouter · Gerçek zamanlı konuşma tanıma",
+        "pl": "OpenRouter · Rozpoznawanie mowy w czasie rzeczywistym",
+        "nl": "OpenRouter · Realtime spraakherkenning",
+        "uk": "OpenRouter · Розпізнавання мовлення в реальному часі"
+      }
+    },
+    "openRouterRealtimeAsrModelHelp": {
+      "scope": [
+        "desktop",
+        "android"
+      ],
+      "androidResource": "speech_openrouter_realtime_asr_model_help",
+      "desktopSetting": "openRouterRealtimeAsrModelHelp",
+      "translations": {
+        "zh": "固定使用 elevenlabs/scribe-v3-live，不能改成其他模型。",
+        "zh-TW": "固定使用 elevenlabs/scribe-v3-live，不能改成其他模型。",
+        "en": "Always uses elevenlabs/scribe-v3-live. Other models cannot be entered.",
+        "ja": "常に elevenlabs/scribe-v3-live を使用します。他のモデルは指定できません。",
+        "de": "Verwendet immer elevenlabs/scribe-v3-live. Andere Modelle können nicht angegeben werden.",
+        "ko": "항상 elevenlabs/scribe-v3-live를 사용합니다. 다른 모델은 입력할 수 없습니다.",
+        "fr": "Utilise toujours elevenlabs/scribe-v3-live. Aucun autre modèle ne peut être saisi.",
+        "th": "ใช้ elevenlabs/scribe-v3-live เสมอ ไม่สามารถใส่โมเดลอื่นได้",
+        "ru": "Всегда использует elevenlabs/scribe-v3-live. Другие модели указать нельзя.",
+        "es": "Siempre usa elevenlabs/scribe-v3-live. No se pueden indicar otros modelos.",
+        "pt-BR": "Sempre usa elevenlabs/scribe-v3-live. Outros modelos não podem ser informados.",
+        "it": "Usa sempre elevenlabs/scribe-v3-live. Non è possibile inserire altri modelli.",
+        "vi": "Luôn dùng elevenlabs/scribe-v3-live. Không thể nhập mô hình khác.",
+        "id": "Selalu memakai elevenlabs/scribe-v3-live. Model lain tidak dapat dimasukkan.",
+        "tr": "Her zaman elevenlabs/scribe-v3-live kullanır. Başka model girilemez.",
+        "pl": "Zawsze używa elevenlabs/scribe-v3-live. Nie można podać innego modelu.",
+        "nl": "Gebruikt altijd elevenlabs/scribe-v3-live. Andere modellen kunnen niet worden ingevoerd.",
+        "uk": "Завжди використовує elevenlabs/scribe-v3-live. Інші моделі вказати не можна."
+      }
+    },
+    "openRouterScribePermissionDenied": {
+      "scope": [
+        "desktop",
+        "android"
+      ],
+      "androidResource": "openrouter_scribe_permission_denied",
+      "desktopSetting": null,
+      "translations": {
+        "zh": "OpenRouter 拒绝了访问。请检查实时模型权限、使用条款和工作区限制。",
+        "zh-TW": "OpenRouter 拒絕存取。請檢查即時模型權限、使用條款和工作區限制。",
+        "en": "OpenRouter denied access. Check realtime model permissions, terms and workspace restrictions.",
+        "ja": "OpenRouter がアクセスを拒否しました。リアルタイムモデルの権限、利用規約、ワークスペースの制限を確認してください。",
+        "de": "OpenRouter hat den Zugriff verweigert. Prüfe die Berechtigungen für das Echtzeitmodell, die Nutzungsbedingungen und die Einschränkungen des Arbeitsbereichs.",
+        "ko": "OpenRouter가 접근을 거부했습니다. 실시간 모델 권한, 이용 약관 및 작업 공간 제한을 확인하세요.",
+        "fr": "OpenRouter a refusé l’accès. Vérifiez les autorisations du modèle en temps réel, les conditions et les restrictions de l’espace de travail.",
+        "th": "OpenRouter ปฏิเสธการเข้าถึง โปรดตรวจสอบสิทธิ์โมเดลแบบเรียลไทม์ ข้อกำหนด และข้อจำกัดของพื้นที่ทำงาน",
+        "ru": "OpenRouter отказал в доступе. Проверьте права на модель реального времени, условия и ограничения рабочей области.",
+        "es": "OpenRouter denegó el acceso. Revisa los permisos del modelo en tiempo real, las condiciones y las restricciones del espacio de trabajo.",
+        "pt-BR": "O OpenRouter negou o acesso. Verifique as permissões do modelo em tempo real, os termos e as restrições do espaço de trabalho.",
+        "it": "OpenRouter ha negato l’accesso. Verifica i permessi del modello in tempo reale, i termini e le restrizioni dell’area di lavoro.",
+        "vi": "OpenRouter từ chối truy cập. Hãy kiểm tra quyền dùng mô hình thời gian thực, điều khoản và giới hạn của không gian làm việc.",
+        "id": "OpenRouter menolak akses. Periksa izin model waktu nyata, ketentuan, dan batasan ruang kerja.",
+        "tr": "OpenRouter erişimi reddetti. Gerçek zamanlı model izinlerini, koşulları ve çalışma alanı kısıtlamalarını kontrol edin.",
+        "pl": "OpenRouter odmówił dostępu. Sprawdź uprawnienia modelu czasu rzeczywistego, warunki i ograniczenia obszaru roboczego.",
+        "nl": "OpenRouter heeft toegang geweigerd. Controleer de rechten voor het realtimemodel, de voorwaarden en de beperkingen van de werkruimte.",
+        "uk": "OpenRouter відхилив доступ. Перевірте дозволи моделі реального часу, умови й обмеження робочого простору."
+      }
+    },
+    "openRouterScribeQuotaExhausted": {
+      "scope": [
+        "desktop",
+        "android"
+      ],
+      "androidResource": "openrouter_scribe_quota_exhausted",
+      "desktopSetting": null,
+      "translations": {
+        "zh": "OpenRouter 余额或额度不足。请检查计费和用量。",
+        "zh-TW": "OpenRouter 餘額或額度不足。請檢查帳單和用量。",
+        "en": "OpenRouter credits or quota exhausted. Check billing and usage.",
+        "ja": "OpenRouter の残高または利用枠が不足しています。請求と使用量を確認してください。",
+        "de": "OpenRouter-Guthaben oder Kontingent aufgebraucht. Prüfe Abrechnung und Nutzung.",
+        "ko": "OpenRouter 잔액 또는 할당량이 부족합니다. 청구 및 사용량을 확인하세요.",
+        "fr": "Crédit ou quota OpenRouter épuisé. Vérifiez la facturation et la consommation.",
+        "th": "เครดิตหรือโควตา OpenRouter หมดแล้ว ตรวจสอบการเรียกเก็บเงินและการใช้งาน",
+        "ru": "Средства или квота OpenRouter исчерпаны. Проверьте оплату и расход.",
+        "es": "Se agotó el saldo o la cuota de OpenRouter. Revisa la facturación y el uso.",
+        "pt-BR": "Saldo ou cota do OpenRouter esgotados. Verifique o faturamento e o uso.",
+        "it": "Credito o quota OpenRouter esauriti. Controlla fatturazione e utilizzo.",
+        "vi": "Đã hết số dư hoặc hạn mức OpenRouter. Hãy kiểm tra thanh toán và mức sử dụng.",
+        "id": "Saldo atau kuota OpenRouter habis. Periksa tagihan dan penggunaan.",
+        "tr": "OpenRouter bakiyesi veya kotası tükendi. Faturalandırmayı ve kullanımı kontrol edin.",
+        "pl": "Wyczerpano środki lub limit OpenRouter. Sprawdź rozliczenia i użycie.",
+        "nl": "OpenRouter-tegoed of quotum is op. Controleer de facturering en het gebruik.",
+        "uk": "Кошти або квоту OpenRouter вичерпано. Перевірте оплату й використання."
+      }
+    },
+    "openRouterScribeRateLimited": {
+      "scope": [
+        "desktop",
+        "android"
+      ],
+      "androidResource": "openrouter_scribe_rate_limited",
+      "desktopSetting": null,
+      "translations": {
+        "zh": "OpenRouter 已限流。请减少并发连接，稍后重试。",
+        "zh-TW": "OpenRouter 已限制請求。請減少同時連線數，稍後重試。",
+        "en": "OpenRouter rate limit reached. Reduce concurrent connections and try again later.",
+        "ja": "OpenRouter の利用制限に達しました。同時接続数を減らし、後でもう一度お試しください。",
+        "de": "OpenRouter-Anfragelimit erreicht. Reduziere die Anzahl gleichzeitiger Verbindungen und versuche es später erneut.",
+        "ko": "OpenRouter 요청 한도에 도달했습니다. 동시 연결 수를 줄이고 나중에 다시 시도하세요.",
+        "fr": "Limite de requêtes OpenRouter atteinte. Réduisez les connexions simultanées et réessayez plus tard.",
+        "th": "ถึงขีดจำกัดคำขอของ OpenRouter แล้ว ลดการเชื่อมต่อพร้อมกันแล้วลองอีกครั้งภายหลัง",
+        "ru": "Достигнут лимит запросов OpenRouter. Сократите число одновременных подключений и повторите позже.",
+        "es": "Se alcanzó el límite de solicitudes de OpenRouter. Reduce las conexiones simultáneas e inténtalo más tarde.",
+        "pt-BR": "Limite de solicitações do OpenRouter atingido. Reduza as conexões simultâneas e tente novamente mais tarde.",
+        "it": "Limite di richieste OpenRouter raggiunto. Riduci le connessioni simultanee e riprova più tardi.",
+        "vi": "Đã đạt giới hạn yêu cầu của OpenRouter. Hãy giảm số kết nối đồng thời và thử lại sau.",
+        "id": "Batas permintaan OpenRouter tercapai. Kurangi koneksi bersamaan dan coba lagi nanti.",
+        "tr": "OpenRouter istek sınırına ulaşıldı. Eş zamanlı bağlantıları azaltıp daha sonra tekrar deneyin.",
+        "pl": "Osiągnięto limit żądań OpenRouter. Zmniejsz liczbę jednoczesnych połączeń i spróbuj później.",
+        "nl": "Aanvraaglimiet van OpenRouter bereikt. Beperk het aantal gelijktijdige verbindingen en probeer het later opnieuw.",
+        "uk": "Досягнуто обмеження запитів OpenRouter. Зменште кількість одночасних підключень і спробуйте пізніше."
+      }
+    },
+    "openRouterScribeWrongMode": {
+      "scope": [
+        "desktop",
+        "android"
+      ],
+      "androidResource": "openrouter_scribe_wrong_mode",
+      "desktopSetting": null,
+      "translations": {
+        "zh": "使用 Scribe v3 Live 时，请选择 OpenRouter 的「实时语音识别（Alpha）」模式。",
+        "zh-TW": "使用 Scribe v3 Live 時，請選擇 OpenRouter 的「即時語音辨識（Alpha）」模式。",
+        "en": "To use Scribe v3 Live, select Realtime speech recognition (Alpha) in OpenRouter.",
+        "ja": "Scribe v3 Live を使うには、OpenRouter の「リアルタイム音声認識（Alpha）」を選択してください。",
+        "de": "Wähle für Scribe v3 Live die Echtzeit-Spracherkennung (Alpha) in OpenRouter.",
+        "ko": "Scribe v3 Live를 사용하려면 OpenRouter에서 실시간 음성 인식(Alpha)을 선택하세요.",
+        "fr": "Pour utiliser Scribe v3 Live, sélectionnez la reconnaissance vocale en temps réel (Alpha) dans OpenRouter.",
+        "th": "หากต้องการใช้ Scribe v3 Live ให้เลือกการรู้จำเสียงแบบเรียลไทม์ (Alpha) ใน OpenRouter",
+        "ru": "Для Scribe v3 Live выберите распознавание речи в реальном времени (Alpha) в OpenRouter.",
+        "es": "Para usar Scribe v3 Live, elige el reconocimiento de voz en tiempo real (Alpha) en OpenRouter.",
+        "pt-BR": "Para usar o Scribe v3 Live, selecione o reconhecimento de fala em tempo real (Alpha) no OpenRouter.",
+        "it": "Per usare Scribe v3 Live, seleziona il riconoscimento vocale in tempo reale (Alpha) in OpenRouter.",
+        "vi": "Để dùng Scribe v3 Live, chọn nhận dạng giọng nói theo thời gian thực (Alpha) trong OpenRouter.",
+        "id": "Untuk menggunakan Scribe v3 Live, pilih pengenalan suara waktu nyata (Alpha) di OpenRouter.",
+        "tr": "Scribe v3 Live için OpenRouter’da gerçek zamanlı konuşma tanımayı (Alfa) seçin.",
+        "pl": "Aby użyć Scribe v3 Live, wybierz rozpoznawanie mowy w czasie rzeczywistym (Alpha) w OpenRouter.",
+        "nl": "Kies voor Scribe v3 Live de realtime spraakherkenning (Alpha) in OpenRouter.",
+        "uk": "Для Scribe v3 Live виберіть розпізнавання мовлення в реальному часі (Alpha) в OpenRouter."
+      }
     }
   },
   "compatiblePresets": [
@@ -2581,6 +2832,12 @@
     {
       "id": "openRouterRealtime",
       "label": "OpenRouter Realtime",
+      "apiKeyUrl": "https://openrouter.ai/settings/keys",
+      "guideUrl": "https://openrouter.ai/docs/guides/overview/multimodal/realtime"
+    },
+    {
+      "id": "openRouterRealtimeAsr",
+      "label": "OpenRouter Realtime ASR",
       "apiKeyUrl": "https://openrouter.ai/settings/keys",
       "guideUrl": "https://openrouter.ai/docs/guides/overview/multimodal/realtime"
     }
