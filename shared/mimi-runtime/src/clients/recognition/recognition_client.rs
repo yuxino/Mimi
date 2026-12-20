@@ -475,4 +475,11 @@ impl RecognitionClient {
             }
         }
     }
+
+    #[cfg(test)]
+    pub(crate) fn set_scribe_loopback_for_test(&mut self, address: std::net::SocketAddr) {
+        if let Self::Scribe(client) = self {
+            client.set_loopback_for_test(address);
+        }
+    }
 }

@@ -879,6 +879,21 @@ impl HighQualityTranslationClient {
             .map_err(recognition_error)
     }
 
+    pub fn provider_finish_timeout(&self) -> Duration {
+        if matches!(self.asr_client, RecognitionClient::Scribe(_)) {
+            Duration::from_millis(
+                crate::core::protocols::recognition::elevenlabs_scribe::PROVIDER_FINISH_TIMEOUT_MS,
+            )
+        } else {
+            Duration::from_millis(translation_policy::PROVIDER_FINISH_TIMEOUT_MS)
+        }
+    }
+
+    #[cfg(test)]
+    pub(crate) fn set_scribe_loopback_for_test(&mut self, address: std::net::SocketAddr) {
+        self.asr_client.set_scribe_loopback_for_test(address);
+    }
+
     /// Latest current successful preview/final request, including retries but
     /// excluding ASR, queue waiting and a pre-existing service cooldown.
     pub fn translation_latency(&self) -> Option<TranslationLatency> {
@@ -902,8 +917,13 @@ impl HighQualityTranslationClient {
         self.asr_client.finish(finish_timeout).await;
         // Scribe already waits for the commit. Do not spend that same
         // budget twice and starve the final text translation on stop.
-        let bridge_timeout = if matches!(self.asr_client, RecognitionClient::Scribe(_)) {
-            deadline.saturating_duration_since(tokio::time::Instant::now())
+        let scribe = matches!(self.asr_client, RecognitionClient::Scribe(_));
+        let bridge_timeout = if scribe {
+            // On a full ASR timeout the newly promoted draft still needs a
+            // bridge turn before the generic fallback inspects that draft.
+            deadline
+                .saturating_duration_since(tokio::time::Instant::now())
+                .max(Duration::from_millis(500))
         } else {
             finish_timeout
         };
@@ -912,10 +932,14 @@ impl HighQualityTranslationClient {
         }
         if self.mt_work_allowed.load(Ordering::SeqCst) {
             self.flush_pending_draft().await;
-            self.wait_for_final_translations(Duration::from_millis(
-                translation_policy::FINISH_DRAIN_TIMEOUT_MS,
-            ))
-            .await;
+            // Preserve time for an independent final request even if the
+            // recognizer has already used its entire acknowledgement budget.
+            let mt_timeout = if scribe {
+                Duration::from_secs(5)
+            } else {
+                Duration::from_millis(translation_policy::FINISH_DRAIN_TIMEOUT_MS)
+            };
+            self.wait_for_final_translations(mt_timeout).await;
         }
         self.reset_draft_state().await;
         self.cancel_final_translations().await;

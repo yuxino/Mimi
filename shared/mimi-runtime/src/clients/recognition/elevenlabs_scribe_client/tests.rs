@@ -64,7 +64,7 @@ fn started() -> Value {
             "audio_format":"pcm_16000",
             "sample_rate":16000,
             "language_code":null,
-            "vad_silence_threshold_secs":1.5,
+            "vad_silence_threshold_secs":0.5,
             "vad_commit_strategy": true
         }
     })
@@ -95,6 +95,7 @@ async fn handshake_sends_bearer_and_encoded_query_then_waits_for_session_started
         );
         assert!(uri.contains("audio_format=pcm_16000"));
         assert!(uri.contains("commit_strategy=vad"));
+        assert!(uri.contains("vad_silence_threshold_secs=0.5"));
         assert!(uri.contains("language_code=en"));
         assert_eq!(
             request.headers().get("Authorization").unwrap(),
@@ -922,4 +923,230 @@ async fn odd_length_and_oversize_pcm_are_rejected() {
     );
     client.disconnect().await;
     server.await.unwrap();
+}
+
+fn decode_pcm(frame: &Value) -> Vec<u8> {
+    base64::Engine::decode(
+        &base64::engine::general_purpose::STANDARD,
+        frame["audio_base_64"].as_str().unwrap(),
+    )
+    .unwrap()
+}
+
+#[tokio::test]
+async fn continuous_speech_commits_on_pauses_shorter_than_one_and_a_half_seconds() {
+    let (client, mut receiver, listener) = fixture().await;
+    let server = tokio::spawn(async move {
+        let (mut socket, request) = accept(&listener).await;
+        let uri = request.uri().to_string();
+        assert!(uri.contains("vad_silence_threshold_secs=0.5"));
+        send(&mut socket, started()).await;
+        let mut heard_speech = false;
+        let mut silence_ms = 0_u64;
+        let mut commits = 0_u8;
+        let sentences = ["Ask not what your country can do.", "Ask what you can do."];
+        loop {
+            match socket.next().await {
+                Some(Ok(Message::Text(text))) => {
+                    let frame: Value = serde_json::from_str(&text).unwrap();
+                    let pcm = decode_pcm(&frame);
+                    let silent = pcm.iter().all(|&byte| byte == 0);
+                    if silent {
+                        silence_ms += elevenlabs_scribe::FRAME_DURATION_MS;
+                    } else if (commits as usize) < sentences.len() {
+                        heard_speech = true;
+                        silence_ms = 0;
+                        send(
+                            &mut socket,
+                            json!({"message_type":"partial_transcript","text":sentences[commits as usize]}),
+                        )
+                        .await;
+                    }
+                    // Honor the client's requested 0.5s VAD window. A 0.8s
+                    // pause must commit; the old 1.5s default would not.
+                    if heard_speech
+                        && (commits as usize) < sentences.len()
+                        && (silence_ms >= elevenlabs_scribe::VAD_SILENCE_THRESHOLD_MS
+                            || frame["commit"] == true)
+                    {
+                        send(
+                            &mut socket,
+                            json!({"message_type":"committed_transcript","text":sentences[commits as usize]}),
+                        )
+                        .await;
+                        commits += 1;
+                        heard_speech = false;
+                        silence_ms = 0;
+                    }
+                }
+                Some(Ok(Message::Close(_))) | None => break,
+                _ => {}
+            }
+        }
+        commits
+    });
+    client.connect("task").await.unwrap();
+    let speech = vec![3_u8; elevenlabs_scribe::FRAME_BYTES];
+    let silence = vec![0_u8; elevenlabs_scribe::FRAME_BYTES];
+    for _ in 0..3 {
+        client.send_audio(&speech).await.unwrap();
+    }
+    for _ in 0..4 {
+        client.send_audio(&silence).await.unwrap();
+    }
+    for _ in 0..3 {
+        client.send_audio(&speech).await.unwrap();
+    }
+    for _ in 0..4 {
+        client.send_audio(&silence).await.unwrap();
+    }
+    let mut finals = Vec::new();
+    let deadline = tokio::time::Instant::now() + Duration::from_secs(8);
+    while finals.len() < 2 && tokio::time::Instant::now() < deadline {
+        match tokio::time::timeout(Duration::from_millis(300), next_content(&mut receiver)).await {
+            Ok(LiveTranslateServerEvent::SourceUtteranceFinal { text, .. }) => finals.push(text),
+            Ok(_) => {}
+            Err(_) => {}
+        }
+    }
+    assert_eq!(
+        finals,
+        vec![
+            "Ask not what your country can do.".to_string(),
+            "Ask what you can do.".to_string()
+        ]
+    );
+    client.disconnect().await;
+    assert_eq!(server.await.unwrap(), 2);
+}
+
+#[tokio::test]
+async fn stop_waits_for_a_long_draft_commit_beyond_the_old_short_timeout() {
+    let (client, mut receiver, listener) = fixture().await;
+    let server = tokio::spawn(async move {
+        let (mut socket, _) = accept(&listener).await;
+        send(&mut socket, started()).await;
+        let mut partials = 0;
+        loop {
+            match socket.next().await {
+                Some(Ok(Message::Text(text))) => {
+                    let frame: Value = serde_json::from_str(&text).unwrap();
+                    if frame["commit"] != true {
+                        partials += 1;
+                        send(
+                            &mut socket,
+                            json!({"message_type":"partial_transcript","text":"and those who are qualified to do a job abroad"}),
+                        )
+                        .await;
+                    } else {
+                        // Longer than the previous 2.5s Scribe finish budget.
+                        tokio::time::sleep(Duration::from_millis(3_200)).await;
+                        send(
+                            &mut socket,
+                            json!({"message_type":"committed_transcript","text":"and those who are qualified to do a job abroad"}),
+                        )
+                        .await;
+                    }
+                }
+                Some(Ok(Message::Close(_))) | None => break,
+                _ => {}
+            }
+        }
+        partials
+    });
+    client.connect("task").await.unwrap();
+    for _ in 0..4 {
+        client
+            .send_audio(&vec![5_u8; elevenlabs_scribe::FRAME_BYTES])
+            .await
+            .unwrap();
+    }
+    assert!(matches!(
+        next_content(&mut receiver).await,
+        LiveTranslateServerEvent::SourceUtteranceDraft { .. }
+    ));
+    client
+        .finish(Duration::from_millis(elevenlabs_scribe::FINISH_TIMEOUT_MS))
+        .await;
+    match next_content(&mut receiver).await {
+        LiveTranslateServerEvent::SourceUtteranceFinal { text, .. } => {
+            assert_eq!(text, "and those who are qualified to do a job abroad");
+        }
+        other => panic!("unexpected {other:?}"),
+    }
+    client.disconnect().await;
+    assert!(server.await.unwrap() >= 1);
+}
+
+#[tokio::test]
+async fn stop_promotes_an_outstanding_long_draft_when_the_server_never_commits() {
+    let (client, mut receiver, listener) = fixture().await;
+    let server = tokio::spawn(async move {
+        let (mut socket, _) = accept(&listener).await;
+        send(&mut socket, started()).await;
+        loop {
+            match socket.next().await {
+                Some(Ok(Message::Text(text))) => {
+                    let frame: Value = serde_json::from_str(&text).unwrap();
+                    if frame["commit"] != true {
+                        send(
+                            &mut socket,
+                            json!({"message_type":"partial_transcript","text":"the tail of a long unfinished draft"}),
+                        )
+                        .await;
+                    }
+                }
+                Some(Ok(Message::Close(_))) | None => break,
+                _ => {}
+            }
+        }
+    });
+    client.connect("task").await.unwrap();
+    client
+        .send_audio(&vec![7_u8; elevenlabs_scribe::FRAME_BYTES])
+        .await
+        .unwrap();
+    assert!(matches!(
+        next_content(&mut receiver).await,
+        LiveTranslateServerEvent::SourceUtteranceDraft { .. }
+    ));
+    let started = tokio::time::Instant::now();
+    client.finish(Duration::from_millis(400)).await;
+    assert!(started.elapsed() < Duration::from_secs(2));
+    match next_content(&mut receiver).await {
+        LiveTranslateServerEvent::SourceUtteranceFinal { text, .. } => {
+            assert_eq!(text, "the tail of a long unfinished draft");
+        }
+        other => panic!("unexpected {other:?}"),
+    }
+    server.await.unwrap();
+}
+
+#[test]
+fn safety_commit_prefers_a_quiet_pause_with_background_noise_and_caps_unbroken_speech() {
+    let speech = vec![9; elevenlabs_scribe::FRAME_BYTES];
+    let quiet: Vec<_> = [100_i16, -100_i16]
+        .into_iter()
+        .cycle()
+        .take(elevenlabs_scribe::FRAME_SAMPLES)
+        .flat_map(i16::to_le_bytes)
+        .collect();
+    let mut segment = Segment::default();
+    for _ in 0..37 {
+        assert!(!segment.push(&speech));
+    }
+    assert!(!segment.push(&quiet));
+    assert!(!segment.push(&quiet));
+    assert!(segment.push(&quiet));
+    for _ in 0..60 {
+        assert!(
+            !segment.push(&speech),
+            "a pending commit must not be repeated"
+        );
+    }
+    let mut segment = Segment::default();
+    for _ in 0..59 {
+        assert!(!segment.push(&speech));
+    }
+    assert!(segment.push(&speech));
 }

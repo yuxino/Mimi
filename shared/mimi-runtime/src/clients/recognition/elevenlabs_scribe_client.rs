@@ -127,6 +127,48 @@ enum Setup {
 struct Content {
     revision: u64,
     transcript: TranscriptAssembler,
+    segment: Segment,
+}
+
+/// Count only the active draft. Idle PCM before the first word must not
+/// force a commit as soon as speech starts. Mutate under the transcript lock
+/// so a reader acknowledgement and the next frame cannot reset each other.
+#[derive(Default)]
+struct Segment {
+    elapsed_ms: u64,
+    quiet_ms: u64,
+    commit_in_flight: bool,
+}
+
+impl Segment {
+    fn push(&mut self, pcm: &[u8]) -> bool {
+        use elevenlabs_scribe::{
+            FORCE_COMMIT_AFTER_MS, FRAME_DURATION_MS, SAFETY_COMMIT_AFTER_MS,
+            VAD_SILENCE_THRESHOLD_MS,
+        };
+        if self.commit_in_flight {
+            return false;
+        }
+        self.elapsed_ms += FRAME_DURATION_MS;
+        // Real recordings have a noise floor. Look for a quiet tail at
+        // roughly -45 dBFS, without gating or modifying the transmitted PCM.
+        const RMS_LIMIT: i64 = 184;
+        let energy: i64 = pcm
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .map(|&b| i64::from(i16::from_le_bytes(b)).pow(2))
+            .sum();
+        if energy <= RMS_LIMIT.pow(2) * (pcm.len() / 2) as i64 {
+            self.quiet_ms += FRAME_DURATION_MS;
+        } else {
+            self.quiet_ms = 0;
+        }
+        self.commit_in_flight = self.elapsed_ms >= FORCE_COMMIT_AFTER_MS
+            || (self.elapsed_ms >= SAFETY_COMMIT_AFTER_MS
+                && self.quiet_ms >= VAD_SILENCE_THRESHOLD_MS);
+        self.commit_in_flight
+    }
 }
 
 struct Inner {
@@ -439,7 +481,11 @@ impl ElevenLabsScribeClient {
                 let due = audio.next_frame_at.unwrap_or(now);
                 tokio::time::sleep_until(due).await;
                 audio.next_frame_at = Some(due.max(now - FRAME_PACING / 2) + FRAME_PACING);
-                self.send_frame(&frame, false, &audio.pending).await?;
+                let commit = {
+                    let mut content = self.inner.content.lock().unwrap();
+                    content.transcript.has_draft() && content.segment.push(&frame)
+                };
+                self.send_frame(&frame, commit, &audio.pending).await?;
                 *self.inner.last_pcm.lock().unwrap() = Some(Instant::now());
             }
             Ok(())
@@ -510,10 +556,48 @@ impl ElevenLabsScribeClient {
             let progress = self.inner.progress.notified();
             tokio::pin!(progress);
             progress.as_mut().enable();
-            if !pending.load(Ordering::SeqCst) || self.inner.failed.load(Ordering::SeqCst) {
+            if self.inner.failed.load(Ordering::SeqCst) {
+                return;
+            }
+            // A previous committed event can clear `pending` while a later
+            // utterance is still only a draft. Keep waiting until that draft
+            // is retired or the enclosing finish/rotation deadline expires.
+            if !pending.load(Ordering::SeqCst)
+                && !self.inner.content.lock().unwrap().transcript.has_draft()
+            {
                 return;
             }
             progress.await;
+        }
+    }
+
+    fn finalize_outstanding_draft(&self, generation: u64) {
+        let events = self.inner.events.lock().unwrap().clone();
+        let mut content = self.inner.content.lock().unwrap();
+        let Some(text) = content.transcript.draft_text().map(str::to_owned) else {
+            return;
+        };
+        match content.transcript.apply(ServerEvent::Committed { text }) {
+            Ok(Some(output)) if output.is_final && !output.text.is_empty() => {
+                let language = elevenlabs_scribe::language_code(self.source)
+                    .ok()
+                    .flatten()
+                    .map(str::to_owned);
+                if let Some(events) = events {
+                    let _ = events.send_if(
+                        LiveTranslateServerEvent::SourceUtteranceFinal {
+                            utterance_id: output.sequence,
+                            text: output.text,
+                            language,
+                        },
+                        || {
+                            self.current(generation)
+                                && events.content_revision() == content.revision
+                        },
+                    );
+                }
+            }
+            _ => {}
         }
     }
 
@@ -550,8 +634,11 @@ impl ElevenLabsScribeClient {
             self.inner.closing.store(true, Ordering::SeqCst);
             self.cancel_rotation();
             let _ = tokio::time::timeout(timeout, self.drain_tail()).await;
+            // Join the reader first. Otherwise a late final could allocate a
+            // second utterance ID just after we promote the same draft.
             self.stop_reader().await;
             let generation = self.inner.generation.load(Ordering::SeqCst);
+            self.finalize_outstanding_draft(generation);
             self.emit(LiveTranslateServerEvent::SessionFinished, generation);
             finishing.complete = true;
         }
@@ -582,7 +669,11 @@ impl ElevenLabsScribeClient {
         }
         *audio = AudioState::default();
         self.inner.clock_offset_ms.store(0, Ordering::SeqCst);
-        self.inner.content.lock().unwrap().transcript.reset();
+        {
+            let mut content = self.inner.content.lock().unwrap();
+            content.segment = Segment::default();
+            content.transcript.reset();
+        }
         self.inner.failed.store(false, Ordering::SeqCst);
         *self.inner.failure.lock().unwrap() = None;
         *self.inner.connected_at.lock().unwrap() = None;
@@ -704,6 +795,9 @@ impl ElevenLabsScribeClient {
                 }
                 ServerEvent::Error(kind) => {
                     if kind == ScribeErrorKind::CommitThrottled && started {
+                        // Re-arm the safety window without retrying immediately
+                        // or acknowledging the pending transcript.
+                        self.inner.content.lock().unwrap().segment = Segment::default();
                         continue;
                     }
                     self.fail(self.stream_failure(kind), generation);
@@ -752,6 +846,7 @@ impl ElevenLabsScribeClient {
                     }
                     if committed {
                         pending.store(false, Ordering::SeqCst);
+                        content.segment = Segment::default();
                     }
                     drop(content);
                     self.inner.progress.notify_waiters();

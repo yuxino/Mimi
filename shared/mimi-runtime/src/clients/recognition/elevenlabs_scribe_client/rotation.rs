@@ -165,6 +165,7 @@ impl ElevenLabsScribeClient {
             return Err(self.failure());
         }
         let mut content = self.inner.content.lock().unwrap();
+        content.segment = super::Segment::default();
         if content.transcript.has_draft() {
             // Timed out. Retract the old preview without inventing a final.
             if let Ok(Some(withdraw)) = content.transcript.apply(ServerEvent::Committed {

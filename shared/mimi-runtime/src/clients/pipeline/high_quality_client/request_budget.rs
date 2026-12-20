@@ -143,10 +143,8 @@ impl HighQualityTranslationClient {
                                     language.map(str::to_owned),
                                 ),
                             );
-                            self.emit_preview(
-                                id,
-                                LiveTranslateServerEvent::TranslationDraft(String::new()),
-                            );
+                            // Keep any completed preview translation visible
+                            // until this request publishes its replacement.
                         }
                         inner.preview_http_pending = Some(id);
                         self.emit_preview(

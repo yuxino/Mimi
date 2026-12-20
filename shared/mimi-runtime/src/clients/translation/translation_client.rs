@@ -605,6 +605,9 @@ impl TranslationClient {
             Self::OpenAIRealtime(_) => {
                 mimi_core::translation_policy::OPENAI_PROVIDER_FINISH_TIMEOUT_MS
             }
+            Self::HighQuality(client) => {
+                return client.provider_finish_timeout();
+            }
             _ => mimi_core::translation_policy::PROVIDER_FINISH_TIMEOUT_MS,
         })
     }

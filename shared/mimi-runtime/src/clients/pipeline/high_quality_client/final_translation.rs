@@ -197,13 +197,17 @@ impl HighQualityTranslationClient {
                     );
                 }
             }
-            // A server final can revise the preview's source. Its prior
-            // translation must not remain beside the new request's source
-            // while the first streamed partial is still pending.
-            self.emit_content(
-                request.content_revision,
-                LiveTranslateServerEvent::TranslationDraft(String::new()),
-            );
+            // Scribe revisions retain their utterance identity through
+            // confirmation. Keep the preview visible while the final request
+            // starts. Other providers may replace an unrelated source here.
+            if !matches!(self.asr_client, super::RecognitionClient::Scribe(_))
+                || request.source_utterance_id.is_none()
+            {
+                self.emit_content(
+                    request.content_revision,
+                    LiveTranslateServerEvent::TranslationDraft(String::new()),
+                );
+            }
 
             let events = self.events.clone();
             let content_revision = request.content_revision;

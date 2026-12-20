@@ -624,12 +624,14 @@ async fn completed_preview_survives_duplicate_and_cosmetic_drafts_without_anothe
         })
         .await;
     controller.handle(events.try_recv().unwrap());
-    controller.handle(events.try_recv().unwrap());
     assert_eq!(
         controller.state.subtitles.source.text,
         "Synthetic preview grows"
     );
-    assert!(controller.state.subtitles.translation.text.is_empty());
+    assert_eq!(
+        controller.state.subtitles.translation.text,
+        "Synthetic translation"
+    );
     assert_eq!(
         controller.state.subtitles.preview_pair,
         Some(crate::core::models::PreviewSubtitlePair {
@@ -1167,4 +1169,135 @@ async fn opening_wait_is_bounded_without_a_final_and_short_finals_do_not_wait() 
         }
         client.disconnect().await;
     }
+}
+
+#[tokio::test]
+async fn source_draft_updates_keep_the_previous_preview_translation_until_replaced() {
+    use tokio::io::AsyncWriteExt;
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let endpoint = format!("http://{}", listener.local_addr().unwrap());
+    let server = tokio::spawn(async move {
+        let (mut socket, _) = listener.accept().await.unwrap();
+        let _ = read_synthetic_request(&mut socket).await;
+        let body = r#"{"code":200,"data":"先前的预览译文"}"#;
+        let response = format!(
+            "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+            body.len()
+        );
+        socket.write_all(response.as_bytes()).await.unwrap();
+        // A later replacement may start, but the draft update itself must not
+        // require a blank translation event first.
+        if let Ok(Ok((mut next, _))) =
+            tokio::time::timeout(Duration::from_millis(400), listener.accept()).await
+        {
+            let _ = read_synthetic_request(&mut next).await;
+            let body = r#"{"code":200,"data":"更新后的预览译文"}"#;
+            let response = format!(
+                "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                body.len()
+            );
+            next.write_all(response.as_bytes()).await.unwrap();
+        }
+    });
+    let (sender, mut events) = provider_event_channel();
+    let mut client = HighQualityTranslationClient::new_deeplx(
+        "synthetic-asr",
+        &endpoint,
+        "",
+        SourceLanguage::English,
+        TargetLanguage::SimplifiedChinese,
+        sender,
+    )
+    .unwrap();
+    client.stable_draft_delay = Duration::from_secs(60);
+    client.maximum_wait_delay = Duration::from_secs(60);
+    client
+        .handle_asr_event(LiveTranslateServerEvent::SourceDraft {
+            text: "Synthetic first preview source".into(),
+            language: Some("en".into()),
+        })
+        .await;
+    let revision = client.state.lock().await.draft_revision;
+    client
+        .start_preview(
+            "Synthetic first preview source".into(),
+            Some("en".into()),
+            revision,
+        )
+        .await;
+    tokio::time::timeout(Duration::from_secs(2), async {
+        loop {
+            if matches!(
+                events.recv().await.unwrap(),
+                LiveTranslateServerEvent::TranslationDraft(text)
+                    if text == "先前的预览译文"
+            ) {
+                break;
+            }
+        }
+        while client.state.lock().await.preview_task.is_some() {
+            tokio::task::yield_now().await;
+        }
+    })
+    .await
+    .unwrap();
+    while events.try_recv().is_ok() {}
+    let mut controller = crate::core::lifecycle::session::TranslationSessionController::default();
+    controller.handle(LiveTranslateServerEvent::SourceDraft {
+        text: "Synthetic first preview source".into(),
+        language: Some("en".into()),
+    });
+    controller.handle(LiveTranslateServerEvent::TranslationDraft(
+        "先前的预览译文".into(),
+    ));
+    client
+        .handle_asr_event(LiveTranslateServerEvent::SourceDraft {
+            text: "Synthetic first preview source with more words".into(),
+            language: Some("en".into()),
+        })
+        .await;
+    let mut saw_empty_translation = false;
+    while let Ok(event) = events.try_recv() {
+        if matches!(&event, LiveTranslateServerEvent::TranslationDraft(text) if text.is_empty()) {
+            saw_empty_translation = true;
+        }
+        controller.handle(event);
+    }
+    assert!(
+        !saw_empty_translation,
+        "source draft updates must not blank the translation preview"
+    );
+    assert_eq!(
+        controller
+            .state
+            .subtitles
+            .realtime_preview
+            .as_ref()
+            .map(|preview| preview.translation.text.as_str()),
+        Some("先前的预览译文")
+    );
+    client
+        .handle_asr_event(LiveTranslateServerEvent::SourceFinal {
+            text: "Synthetic first preview source with more words".into(),
+            language: Some("en".into()),
+        })
+        .await;
+    let cleared_on_commit = tokio::time::timeout(Duration::from_secs(2), async {
+        loop {
+            if matches!(
+                events.recv().await,
+                Some(LiveTranslateServerEvent::TranslationDraft(text)) if text.is_empty()
+            ) {
+                return true;
+            }
+        }
+    })
+    .await
+    .unwrap_or(false);
+    assert!(
+        cleared_on_commit,
+        "committing a segment still clears the replaceable translation draft"
+    );
+    server.await.unwrap();
+    client.disconnect().await;
 }
