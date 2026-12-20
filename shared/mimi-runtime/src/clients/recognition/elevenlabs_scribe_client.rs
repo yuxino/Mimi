@@ -154,8 +154,10 @@ impl Segment {
         // roughly -45 dBFS, without gating or modifying the transmitted PCM.
         const RMS_LIMIT: i64 = 184;
         let energy: i64 = pcm
-            .chunks_exact(2)
-            .map(|b| i64::from(i16::from_le_bytes([b[0], b[1]])).pow(2))
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .map(|&b| i64::from(i16::from_le_bytes(b)).pow(2))
             .sum();
         if energy <= RMS_LIMIT.pow(2) * (pcm.len() / 2) as i64 {
             self.quiet_ms += FRAME_DURATION_MS;
