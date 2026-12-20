@@ -74,5 +74,9 @@ export const PROVIDER_COPY = {
   "speechRecognitionRealtimeLabel": "实时语音识别（Alpha）",
   "providerOpenRouterRealtimeAsrDescription": "边说边显示原文字幕。需要译文时，另选文字翻译服务。",
   "speechOpenRouterRealtimeAsrHelp": "在 OpenRouter 密钥页创建 API Key。实时语音识别连接 wss://openrouter.ai/api/alpha/realtime，固定使用 elevenlabs/scribe-v3-live。需要账号具备该 Alpha 模型的访问权限。按连接时长计费，静音期间也会计费。长时间使用时会自动续接，短时间内可能同时计费两个连接。",
-  "openRouterRealtimeAsrModelHelp": "固定使用 elevenlabs/scribe-v3-live，不能改成其他模型。"
+  "openRouterRealtimeAsrModelHelp": "固定使用 elevenlabs/scribe-v3-live，不能改成其他模型。",
+  "openRouterScribePermissionDenied": "OpenRouter 拒绝了访问。请检查实时模型权限、使用条款和工作区限制。",
+  "openRouterScribeQuotaExhausted": "OpenRouter 余额或额度不足。请检查计费和用量。",
+  "openRouterScribeRateLimited": "OpenRouter 已限流。请减少并发连接，稍后重试。",
+  "openRouterScribeWrongMode": "使用 Scribe v3 Live 时，请选择 OpenRouter 的「实时语音识别（Alpha）」模式。"
 } as const;

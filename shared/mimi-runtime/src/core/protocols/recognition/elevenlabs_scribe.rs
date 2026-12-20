@@ -173,17 +173,31 @@ pub fn decode(message: &str) -> Result<ServerEvent, ProtocolError> {
         "committed_transcript_with_timestamps" => Ok(ServerEvent::TimestampSupplement),
         "turn_probability" | "eager_end_of_turn" | "turn_resumed" => Ok(ServerEvent::Ignored),
         "error" => Ok(ServerEvent::Error(classify_error(&value))),
-        _ => Ok(ServerEvent::Ignored),
+        // Native Scribe errors use the discriminator itself. Gateway failures
+        // may instead have message_type=error and a separate code.
+        other => match error_kind(other) {
+            ScribeErrorKind::Unknown => Ok(ServerEvent::Ignored),
+            kind => Ok(ServerEvent::Error(kind)),
+        },
     }
 }
 
 pub fn classify_error(value: &Value) -> ScribeErrorKind {
-    let code = value
-        .get("code")
-        .or_else(|| value.get("error"))
-        .or_else(|| value.get("error_type"))
-        .and_then(Value::as_str)
-        .unwrap_or("");
+    let nested = &value["error"];
+    [
+        &value["code"],
+        &value["error_type"],
+        &nested["code"],
+        nested,
+    ]
+    .into_iter()
+    .filter_map(Value::as_str)
+    .map(error_kind)
+    .find(|kind| *kind != ScribeErrorKind::Unknown)
+    .unwrap_or(ScribeErrorKind::Unknown)
+}
+
+fn error_kind(code: &str) -> ScribeErrorKind {
     match code {
         "auth_error" | "invalid_api_key" | "unauthorized" => ScribeErrorKind::Auth,
         "quota_exceeded" | "budget_exhausted" => ScribeErrorKind::Quota,
@@ -199,7 +213,11 @@ pub fn classify_error(value: &Value) -> ScribeErrorKind {
             ScribeErrorKind::SessionTimeLimit
         }
         "insufficient_audio_activity" | "idle_timeout" => ScribeErrorKind::IdleTimeout,
-        "transcriber_error" => ScribeErrorKind::Transcriber,
+        "transcriber_error"
+        | "relay_error"
+        | "server_restart"
+        | "authorization_unavailable"
+        | "provider_unavailable" => ScribeErrorKind::Transcriber,
         _ => ScribeErrorKind::Unknown,
     }
 }
@@ -214,6 +232,7 @@ pub fn classify_close(code: u16, reason: &str) -> Option<ScribeErrorKind> {
             Some(ScribeErrorKind::SessionTimeLimit)
         }
         (1000, "idle_timeout") => Some(ScribeErrorKind::IdleTimeout),
+        (1008, _) => Some(ScribeErrorKind::Unknown),
         (1011 | 1012, _) => Some(ScribeErrorKind::Transcriber),
         _ => None,
     }
@@ -224,28 +243,17 @@ fn validate_session_started(value: &Value) -> Result<(), ProtocolError> {
         .get("config")
         .and_then(Value::as_object)
         .ok_or(ProtocolError::Invalid)?;
-    if let Some(model) = config.get("model_id").and_then(Value::as_str) {
-        if model != NATIVE_MODEL_ID && model != MODEL {
-            return Err(ProtocolError::Invalid);
-        }
-    }
-    if let Some(format) = config.get("audio_format").and_then(Value::as_str) {
-        if format != AUDIO_FORMAT {
-            return Err(ProtocolError::Invalid);
-        }
-    }
-    if let Some(rate) = config.get("sample_rate") {
-        let rate = rate.as_u64().or_else(|| rate.as_f64().map(|n| n as u64));
-        if rate != Some(u64::from(PCM_SAMPLE_RATE)) {
-            return Err(ProtocolError::Invalid);
-        }
-    }
-    let format_ok = config.get("audio_format").and_then(Value::as_str) == Some(AUDIO_FORMAT);
-    let rate_ok = config
-        .get("sample_rate")
-        .and_then(|rate| rate.as_u64().or_else(|| rate.as_f64().map(|n| n as u64)))
-        == Some(u64::from(PCM_SAMPLE_RATE));
-    if !format_ok && !rate_ok {
+    if config
+        .get("model_id")
+        .is_some_and(|id| !matches!(id.as_str(), Some(NATIVE_MODEL_ID | MODEL)))
+        || config
+            .get("audio_format")
+            .is_some_and(|value| value.as_str() != Some(AUDIO_FORMAT))
+        || config
+            .get("sample_rate")
+            .is_some_and(|rate| rate.as_f64() != Some(f64::from(PCM_SAMPLE_RATE)))
+        || !(config.contains_key("sample_rate") || config.contains_key("audio_format"))
+    {
         return Err(ProtocolError::Invalid);
     }
     Ok(())
@@ -322,6 +330,11 @@ impl TranscriptAssembler {
 
     fn apply_final(&mut self, text: &str) -> Result<Option<TranscriptOutput>, ProtocolError> {
         let text = text.trim();
+        // A silence-only acknowledgement has no sentence to retire. Keep
+        // empty finals only when they withdraw an outstanding preview.
+        if text.is_empty() && self.draft.is_none() {
+            return Ok(None);
+        }
         if self.draft.is_none() {
             self.sequence = self.sequence.checked_add(1).ok_or(ProtocolError::Invalid)?;
             if self.sequence == 0 {
@@ -468,6 +481,44 @@ mod tests {
     }
 
     #[test]
+    fn native_and_wrapped_scribe_errors_have_the_same_finite_labels() {
+        for (code, kind) in [
+            ("auth_error", ScribeErrorKind::Auth),
+            ("quota_exceeded", ScribeErrorKind::Quota),
+            ("rate_limited", ScribeErrorKind::RateLimited),
+            (
+                "session_time_limit_exceeded",
+                ScribeErrorKind::SessionTimeLimit,
+            ),
+            ("commit_throttled", ScribeErrorKind::CommitThrottled),
+            ("unaccepted_terms", ScribeErrorKind::Forbidden),
+            ("transcriber_error", ScribeErrorKind::Transcriber),
+            ("invalid_request", ScribeErrorKind::InvalidRequest),
+        ] {
+            for frame in [
+                json!({"message_type":code,"error":"private"}),
+                json!({"message_type":"error","error":{"code":code,"message":"private"}}),
+                json!({"message_type":"error","error":"private","error_type":code}),
+            ] {
+                assert_eq!(
+                    decode(&frame.to_string()).unwrap(),
+                    ServerEvent::Error(kind)
+                );
+            }
+        }
+        for config in [
+            json!({"sample_rate":16000.5,"audio_format":"pcm_16000"}),
+            json!({"sample_rate":16000,"model_id":false}),
+            json!({"sample_rate":16000,"audio_format":null}),
+        ] {
+            assert!(
+                decode(&json!({"message_type":"session_started","config":config}).to_string())
+                    .is_err()
+            );
+        }
+    }
+
+    #[test]
     fn session_started_rejects_conflicting_model_or_rate() {
         assert!(decode(
             &json!({
@@ -544,6 +595,17 @@ mod tests {
         assert!(empty.is_final);
         assert!(empty.text.is_empty());
         assert_eq!(empty.sequence, 1);
+        assert!(assembler
+            .apply(ServerEvent::Committed { text: " ".into() })
+            .unwrap()
+            .is_none());
+        let next = assembler
+            .apply(ServerEvent::Committed {
+                text: "again".into(),
+            })
+            .unwrap()
+            .unwrap();
+        assert_eq!(next.sequence, 2);
     }
 
     #[test]

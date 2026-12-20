@@ -85,4 +85,8 @@
     <string name="speech_openrouter_realtime_asr_help">Erstellen Sie in den OpenRouter-Schlüsseleinstellungen einen API-Schlüssel. Die Echtzeit-Spracherkennung verbindet sich mit wss://openrouter.ai/api/alpha/realtime und verwendet immer elevenlabs/scribe-v3-live. Ihr Konto benötigt Zugriff auf dieses Alpha-Modell. Die Abrechnung erfolgt nach Verbindungsdauer, einschließlich Stille. Lange Sitzungen verbinden sich automatisch neu und können kurz zwei Verbindungen abrechnen.</string>
     <string name="speech_openrouter_realtime_asr_name">OpenRouter · Echtzeit-Spracherkennung</string>
     <string name="speech_openrouter_realtime_asr_model_help">Verwendet immer elevenlabs/scribe-v3-live. Andere Modelle können nicht angegeben werden.</string>
+    <string name="openrouter_scribe_permission_denied">OpenRouter hat den Zugriff verweigert. Prüfe die Berechtigungen für das Echtzeitmodell, die Nutzungsbedingungen und die Einschränkungen des Arbeitsbereichs.</string>
+    <string name="openrouter_scribe_quota_exhausted">OpenRouter-Guthaben oder Kontingent aufgebraucht. Prüfe Abrechnung und Nutzung.</string>
+    <string name="openrouter_scribe_rate_limited">OpenRouter-Anfragelimit erreicht. Reduziere die Anzahl gleichzeitiger Verbindungen und versuche es später erneut.</string>
+    <string name="openrouter_scribe_wrong_mode">Wähle für Scribe v3 Live die Echtzeit-Spracherkennung (Alpha) in OpenRouter.</string>
 </resources>

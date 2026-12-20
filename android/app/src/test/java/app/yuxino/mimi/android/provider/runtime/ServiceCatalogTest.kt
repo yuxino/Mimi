@@ -2,6 +2,7 @@ package app.yuxino.mimi.android.provider.runtime
 
 import app.yuxino.mimi.android.provider.DEFAULT_SERVICE_PROVIDER
 import app.yuxino.mimi.android.provider.pickerEntry
+import app.yuxino.mimi.android.provider.isValidSpeechModelOverride
 import app.yuxino.mimi.android.provider.ORDERED_SERVICE_PROVIDERS
 import app.yuxino.mimi.android.provider.SERVICE_PROVIDER_GROUPS
 import app.yuxino.mimi.android.provider.ServiceConfiguration
@@ -14,6 +15,11 @@ import org.junit.Test
 
 class ServiceCatalogTest {
     private fun config(provider:ServiceProvider, vararg pairs:Pair<String,String>) = ServiceConfiguration(provider,mapOf("apiKey" to "test-key") + pairs)
+
+    @Test fun scribeIsNotASimultaneousTranslationModel() {
+        assertFalse(isValidSpeechModelOverride("elevenlabs/scribe-v3-live", allowNamespaced = true))
+        assertTrue(isValidSpeechModelOverride("google/gemini-live-duplex-1", allowNamespaced = true))
+    }
 
     @Test fun catalogHasAllDesktopServicesAndPreservesExistingIds() {
         assertEquals(12,ServiceProvider.entries.size)

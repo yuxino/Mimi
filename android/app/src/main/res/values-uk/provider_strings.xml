@@ -85,4 +85,8 @@
     <string name="speech_openrouter_realtime_asr_help">Створіть API-ключ у налаштуваннях ключів OpenRouter. Розпізнавання мовлення в реальному часі підключається до wss://openrouter.ai/api/alpha/realtime і завжди використовує elevenlabs/scribe-v3-live. Обліковий запис потребує доступу до цієї моделі Alpha. Оплата залежить від тривалості з’єднання, включно з тишею. Довгі сеанси автоматично перепідключаються і можуть ненадовго тарифікувати два з’єднання.</string>
     <string name="speech_openrouter_realtime_asr_name">OpenRouter · Розпізнавання мовлення в реальному часі</string>
     <string name="speech_openrouter_realtime_asr_model_help">Завжди використовує elevenlabs/scribe-v3-live. Інші моделі вказати не можна.</string>
+    <string name="openrouter_scribe_permission_denied">OpenRouter відхилив доступ. Перевірте дозволи моделі реального часу, умови й обмеження робочого простору.</string>
+    <string name="openrouter_scribe_quota_exhausted">Кошти або квоту OpenRouter вичерпано. Перевірте оплату й використання.</string>
+    <string name="openrouter_scribe_rate_limited">Досягнуто обмеження запитів OpenRouter. Зменште кількість одночасних підключень і спробуйте пізніше.</string>
+    <string name="openrouter_scribe_wrong_mode">Для Scribe v3 Live виберіть розпізнавання мовлення в реальному часі (Alpha) в OpenRouter.</string>
 </resources>

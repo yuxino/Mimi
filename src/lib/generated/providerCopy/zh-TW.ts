@@ -74,5 +74,9 @@ export const PROVIDER_COPY = {
   "speechRecognitionRealtimeLabel": "即時語音辨識（Alpha）",
   "providerOpenRouterRealtimeAsrDescription": "邊說邊顯示原文字幕。需要譯文時，另選文字翻譯服務。",
   "speechOpenRouterRealtimeAsrHelp": "在 OpenRouter 金鑰頁建立 API Key。即時語音辨識連線 wss://openrouter.ai/api/alpha/realtime，固定使用 elevenlabs/scribe-v3-live。需要帳號具備該 Alpha 模型的存取權限。按連線時長計費，靜音期間也會計費。長時間使用時會自動續接，短時間內可能同時計費兩個連線。",
-  "openRouterRealtimeAsrModelHelp": "固定使用 elevenlabs/scribe-v3-live，不能改成其他模型。"
+  "openRouterRealtimeAsrModelHelp": "固定使用 elevenlabs/scribe-v3-live，不能改成其他模型。",
+  "openRouterScribePermissionDenied": "OpenRouter 拒絕存取。請檢查即時模型權限、使用條款和工作區限制。",
+  "openRouterScribeQuotaExhausted": "OpenRouter 餘額或額度不足。請檢查帳單和用量。",
+  "openRouterScribeRateLimited": "OpenRouter 已限制請求。請減少同時連線數，稍後重試。",
+  "openRouterScribeWrongMode": "使用 Scribe v3 Live 時，請選擇 OpenRouter 的「即時語音辨識（Alpha）」模式。"
 } as const;

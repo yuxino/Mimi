@@ -74,5 +74,9 @@ export const PROVIDER_COPY = {
   "speechRecognitionRealtimeLabel": "실시간 음성 인식(Alpha)",
   "providerOpenRouterRealtimeAsrDescription": "말하는 동안 원문 자막을 표시합니다. 번역하려면 별도의 텍스트 번역 서비스를 선택하세요.",
   "speechOpenRouterRealtimeAsrHelp": "OpenRouter 키 설정에서 API 키를 만드세요. 실시간 음성 인식은 wss://openrouter.ai/api/alpha/realtime에 연결되며 항상 elevenlabs/scribe-v3-live를 사용합니다. 이 Alpha 모델에 대한 계정 접근 권한이 필요합니다. 무음을 포함한 연결 시간으로 과금됩니다. 장시간 사용 시 자동으로 다시 연결되며 잠시 두 연결이 함께 과금될 수 있습니다.",
-  "openRouterRealtimeAsrModelHelp": "항상 elevenlabs/scribe-v3-live를 사용합니다. 다른 모델은 입력할 수 없습니다."
+  "openRouterRealtimeAsrModelHelp": "항상 elevenlabs/scribe-v3-live를 사용합니다. 다른 모델은 입력할 수 없습니다.",
+  "openRouterScribePermissionDenied": "OpenRouter가 접근을 거부했습니다. 실시간 모델 권한, 이용 약관 및 작업 공간 제한을 확인하세요.",
+  "openRouterScribeQuotaExhausted": "OpenRouter 잔액 또는 할당량이 부족합니다. 청구 및 사용량을 확인하세요.",
+  "openRouterScribeRateLimited": "OpenRouter 요청 한도에 도달했습니다. 동시 연결 수를 줄이고 나중에 다시 시도하세요.",
+  "openRouterScribeWrongMode": "Scribe v3 Live를 사용하려면 OpenRouter에서 실시간 음성 인식(Alpha)을 선택하세요."
 } as const;

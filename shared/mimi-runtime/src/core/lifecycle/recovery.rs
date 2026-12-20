@@ -35,6 +35,7 @@ pub fn normalize_provider_error_code(code: &str) -> &'static str {
         | "gemini_transcribe_health_timeout"
         | "openrouter_scribe_unreachable"
         | "openrouter_scribe_not_connected"
+        | "openrouter_scribe_setup_timeout"
         | "openrouter_scribe_health_timeout" => "transport_error",
         "provider_event_backlog_overflow" => "provider_event_backlog_overflow",
         "live_translate_unexpected_session_end" => "live_translate_unexpected_session_end",
@@ -49,6 +50,8 @@ pub fn normalize_provider_error_code(code: &str) -> &'static str {
         "openai_realtime_quota_exhausted" => "openai_realtime_quota_exhausted",
         "openai_realtime_rate_limited" => "openai_realtime_rate_limited",
         "openrouter_scribe_rate_limited" => "openrouter_scribe_rate_limited",
+        "openrouter_scribe_retry_later" => "openrouter_scribe_retry_later",
+        "openrouter_scribe_protocol_invalid" => "openrouter_scribe_protocol_invalid",
         "openrouter_scribe_quota_exhausted" => "openrouter_scribe_quota_exhausted",
         "openrouter_scribe_permission_denied" => "openrouter_scribe_permission_denied",
         "openai_realtime_model_unavailable" => "openai_realtime_model_unavailable",

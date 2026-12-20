@@ -1,3 +1,4 @@
+import { scribeErrorMessage } from "../../../lib/providers/connectionDiagnostics";
 import { openAIRealtimeErrorMessage } from "../../../lib/locales/openaiRealtimeErrors";
 import { SUPPLEMENTAL_EN } from "../../../lib/locales/supplemental-schema";
 import { supplemental } from "../../../lib/locales/supplemental";
@@ -64,7 +65,7 @@ function statusLabel(status: DiagnosticStatus): string {
 
 function failureLabel(category: DiagnosticFailureCategory, text: typeof copy.en | typeof copy.zh | typeof copy.ja, added: DiagnosticsCopy, code?: string): string {
   if (code) {
-    const message = openAIRealtimeErrorMessage(code);
+    const message = openAIRealtimeErrorMessage(code) ?? scribeErrorMessage(code.toLowerCase());
     if (message) return message;
   }
   if (category === "permission") return added.permission;

@@ -85,4 +85,8 @@
     <string name="speech_openrouter_realtime_asr_help">OpenRouter anahtar ayarlarından bir API anahtarı oluşturun. Gerçek zamanlı konuşma tanıma wss://openrouter.ai/api/alpha/realtime adresine bağlanır ve her zaman elevenlabs/scribe-v3-live kullanır. Hesabınızın bu Alfa modele erişimi olmalıdır. Ücretlendirme sessizlik dahil bağlantı süresine göredir. Uzun oturumlar otomatik yeniden bağlanır ve kısa süre iki bağlantı ücretlendirilebilir.</string>
     <string name="speech_openrouter_realtime_asr_name">OpenRouter · Gerçek zamanlı konuşma tanıma</string>
     <string name="speech_openrouter_realtime_asr_model_help">Her zaman elevenlabs/scribe-v3-live kullanır. Başka model girilemez.</string>
+    <string name="openrouter_scribe_permission_denied">OpenRouter erişimi reddetti. Gerçek zamanlı model izinlerini, koşulları ve çalışma alanı kısıtlamalarını kontrol edin.</string>
+    <string name="openrouter_scribe_quota_exhausted">OpenRouter bakiyesi veya kotası tükendi. Faturalandırmayı ve kullanımı kontrol edin.</string>
+    <string name="openrouter_scribe_rate_limited">OpenRouter istek sınırına ulaşıldı. Eş zamanlı bağlantıları azaltıp daha sonra tekrar deneyin.</string>
+    <string name="openrouter_scribe_wrong_mode">Scribe v3 Live için OpenRouter’da gerçek zamanlı konuşma tanımayı (Alfa) seçin.</string>
 </resources>

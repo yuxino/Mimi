@@ -898,8 +898,16 @@ impl HighQualityTranslationClient {
             self.cancel_final_translations().await;
         }
         let finish_timeout = self.asr_client.recognition_finish_timeout();
+        let deadline = tokio::time::Instant::now() + finish_timeout;
         self.asr_client.finish(finish_timeout).await;
-        if !self.wait_for_asr_bridge_finish(finish_timeout).await {
+        // Scribe already waits for the commit. Do not spend that same
+        // budget twice and starve the final text translation on stop.
+        let bridge_timeout = if matches!(self.asr_client, RecognitionClient::Scribe(_)) {
+            deadline.saturating_duration_since(tokio::time::Instant::now())
+        } else {
+            finish_timeout
+        };
+        if !self.wait_for_asr_bridge_finish(bridge_timeout).await {
             pipeline_log!("audio3 asr bridge finish timed out");
         }
         if self.mt_work_allowed.load(Ordering::SeqCst) {

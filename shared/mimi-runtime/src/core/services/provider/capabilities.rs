@@ -73,15 +73,7 @@ impl ProviderKind {
         model: crate::core::protocols::translation::qwen_mt::QwenMTModel,
     ) -> ProviderCapabilities {
         if self.is_standalone_asr() {
-            let mut capabilities = custom_speech_capabilities(self, route, target);
-            if self == Self::OpenRouterRealtimeAsr {
-                capabilities.source_languages.retain(|language| {
-                    crate::core::protocols::recognition::elevenlabs_scribe::supports_language(
-                        *language,
-                    )
-                });
-            }
-            capabilities
+            custom_speech_capabilities(self, route, target)
         } else if matches!(self, Self::AlibabaCloud | Self::DeepLX) {
             let route = if self == Self::DeepLX && route == TextTranslation::FollowService {
                 TextTranslation::DeepLX
@@ -224,6 +216,11 @@ pub(super) fn custom_speech_capabilities(
         capabilities
             .source_languages
             .insert(0, SourceLanguage::Automatic);
+    }
+    if provider == ProviderKind::OpenRouterRealtimeAsr {
+        capabilities.source_languages.retain(|language| {
+            crate::core::protocols::recognition::elevenlabs_scribe::supports_language(*language)
+        });
     }
     if provider == ProviderKind::CustomOpenAIASR {
         capabilities.input_sample_rate_hz = 24_000;

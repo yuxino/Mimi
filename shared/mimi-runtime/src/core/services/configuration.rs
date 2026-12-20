@@ -65,6 +65,8 @@ pub enum LiveTranslationConfigurationError {
     UnsupportedSpeechModelOverride,
     #[error("Enter a valid speech model ID (letters, digits, '.', '_' or '-', up to 128 bytes).")]
     InvalidSpeechModelOverride,
+    #[error("openrouter_scribe_wrong_mode")]
+    OpenRouterScribeWrongMode,
     #[error("This service does not support a custom API endpoint.")]
     UnsupportedSpeechEndpointOverride,
     #[error("Enter a valid HTTPS/WSS endpoint (or HTTP/WS on localhost), without URL credentials, query or fragment.")]
@@ -607,6 +609,17 @@ impl LiveTranslationConfiguration {
         let credentials = self
             .credentials
             .validated_for_speech_mode(self.provider, self.speech_translation_mode)?;
+
+        // Legacy profiles remain editable. Reject a known protocol mismatch
+        // only when building a session, never while loading stored credentials.
+        let scribe = crate::core::protocols::recognition::elevenlabs_scribe::MODEL;
+        if (self.provider == ProviderKind::OpenRouterRealtime
+            && speech_model_overrides.translation.as_deref() == Some(scribe))
+            || (self.provider == ProviderKind::OpenRouter
+                && matches!(&credentials, ProviderCredentials::CustomSpeech {model,..} if model == scribe))
+        {
+            return Err(LiveTranslationConfigurationError::OpenRouterScribeWrongMode);
+        }
 
         let text_credentials =
             if self.is_standalone_asr() && self.target_language.translates_audio() {

@@ -74,5 +74,9 @@ export const PROVIDER_COPY = {
   "speechRecognitionRealtimeLabel": "リアルタイム音声認識（Alpha）",
   "providerOpenRouterRealtimeAsrDescription": "話しながら原文の字幕を表示します。翻訳するには別途テキスト翻訳サービスを選びます。",
   "speechOpenRouterRealtimeAsrHelp": "OpenRouter のキー設定で API キーを作成してください。リアルタイム音声認識は wss://openrouter.ai/api/alpha/realtime に接続し、常に elevenlabs/scribe-v3-live を使います。この Alpha モデルへのアクセス権が必要です。課金は無音を含む接続時間に基づきます。長時間利用時は自動で再接続し、短時間だけ 2 接続分が課金されることがあります。",
-  "openRouterRealtimeAsrModelHelp": "常に elevenlabs/scribe-v3-live を使用します。他のモデルは指定できません。"
+  "openRouterRealtimeAsrModelHelp": "常に elevenlabs/scribe-v3-live を使用します。他のモデルは指定できません。",
+  "openRouterScribePermissionDenied": "OpenRouter がアクセスを拒否しました。リアルタイムモデルの権限、利用規約、ワークスペースの制限を確認してください。",
+  "openRouterScribeQuotaExhausted": "OpenRouter の残高または利用枠が不足しています。請求と使用量を確認してください。",
+  "openRouterScribeRateLimited": "OpenRouter の利用制限に達しました。同時接続数を減らし、後でもう一度お試しください。",
+  "openRouterScribeWrongMode": "Scribe v3 Live を使うには、OpenRouter の「リアルタイム音声認識（Alpha）」を選択してください。"
 } as const;

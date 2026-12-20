@@ -3,7 +3,7 @@ import { Icon } from "../../../../components/Icon";
 import { I18N } from "../../../../lib/i18n";
 import { diagnosticCopy } from "../../../../lib/providers/connectionDiagnostics";
 import { SettingsConfirmation } from "../../controls/SettingsConfirmation";
-import { isIndependentAsrProfile, supportsSpeechTranslationMode } from "../../../../lib/providers/providerCapabilities";
+import { DEFAULT_SPEECH_RECOGNITION_MODELS, isIndependentAsrProfile, supportsSpeechTranslationMode } from "../../../../lib/providers/providerCapabilities";
 import {
   buildProviderCredentials,
   buildProviderProbeCredentials,
@@ -163,7 +163,7 @@ export function ProviderCredentialEditor(
   const serviceIdentity = <>
     <header className="service-stage__heading">
       <h3>{independentAsr ? I18N.settings.speechRecognition : I18N.settings.voiceTranslation}</h3>
-      {!independentAsr && !supportsSpeechTranslationMode(profile.provider) && profile.provider !== "openRouterRealtime" && profile.provider !== "openRouterRealtimeAsr" && (
+      {!independentAsr && !supportsSpeechTranslationMode(profile.provider) && profile.provider !== "openRouterRealtime" && (
         <SettingsHelp text={I18N.settings.textTranslationUnsupported} label={I18N.settings.helpLabel} />
       )}
     </header>
@@ -229,9 +229,8 @@ export function ProviderCredentialEditor(
                   copyable
                   id={`${inputId}-scribe-model`}
                   type="text"
-                  value="elevenlabs/scribe-v3-live"
+                  value={DEFAULT_SPEECH_RECOGNITION_MODELS.openRouterRealtimeAsr ?? ""}
                   readOnly
-                  disabled
                   onValueChange={() => undefined}
                 />
                 <SettingsHelp text={I18N.settings.openRouterRealtimeAsrModelHelp} label={I18N.settings.helpLabel} />

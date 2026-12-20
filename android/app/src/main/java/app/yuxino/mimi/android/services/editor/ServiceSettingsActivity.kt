@@ -73,8 +73,11 @@ class ServiceSettingsActivity : AppCompatActivity() {
     private fun dp(value:Int)=ServiceSettingsUi.dp(this,value)
     private val speechModelHelp get() = if (provider == ServiceProvider.OPENROUTER_REALTIME)
         R.string.speech_openrouter_realtime_model_help else R.string.speech_model_override_help
-    private val speechModelError get() = if (provider == ServiceProvider.OPENROUTER_REALTIME)
-        R.string.speech_openrouter_realtime_model_help else R.string.speech_model_override_invalid
+    private val speechModelError get() = when {
+        provider != ServiceProvider.OPENROUTER_REALTIME -> R.string.speech_model_override_invalid
+        translationModelDraft.trim() == ServiceProvider.OPENROUTER_REALTIME_ASR.defaultRecognitionModel -> R.string.openrouter_scribe_wrong_mode
+        else -> R.string.speech_openrouter_realtime_model_help
+    }
     private fun isValidSpeechModelOverrideForProvider(value: String): Boolean =
         isValidSpeechModelOverride(value, allowNamespaced = provider == ServiceProvider.OPENROUTER_REALTIME)
 
@@ -244,7 +247,7 @@ class ServiceSettingsActivity : AppCompatActivity() {
         if (provider.isHttpAsr) addHttpModelFetchButton(content)
         if (provider == ServiceProvider.OPENROUTER_REALTIME_ASR) {
             content.addView(android.widget.TextView(this).apply {
-                text = "elevenlabs/scribe-v3-live"
+                text = provider.defaultRecognitionModel
                 textSize = 16f
                 setTextIsSelectable(true)
                 contentDescription = getString(R.string.speech_recognition_model_label)
@@ -668,6 +671,10 @@ class ServiceSettingsActivity : AppCompatActivity() {
             layout.error = if (required && value.isBlank()) getString(R.string.service_required) else null
             if (required && value.isBlank()) valid = false
             field.id to value
+        }
+        if (provider == ServiceProvider.OPENROUTER && values["model"] == ServiceProvider.OPENROUTER_REALTIME_ASR.defaultRecognitionModel) {
+            inputs.getValue("model").first.error = getString(R.string.openrouter_scribe_wrong_mode)
+            valid = false
         }
         if (provider == ServiceProvider.OPENROUTER && values["apiKey"].isNullOrBlank() && saved.value("apiKey").isBlank()) {
             inputs.getValue("apiKey").first.error = getString(R.string.service_required)

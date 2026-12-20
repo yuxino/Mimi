@@ -842,8 +842,23 @@ fn gemini_continuity_diagnostics_preserve_safe_codes() {
 }
 
 #[test]
-fn openai_expiry_and_quota_diagnostics_keep_safe_reasons() {
+fn realtime_diagnostics_keep_safe_reasons() {
     for (label, category, code) in [
+        (
+            "openrouter_scribe_permission_denied",
+            "configuration",
+            "OPENROUTER_SCRIBE_PERMISSION_DENIED",
+        ),
+        (
+            "openrouter_scribe_quota_exhausted",
+            "configuration",
+            "OPENROUTER_SCRIBE_QUOTA_EXHAUSTED",
+        ),
+        (
+            "openrouter_scribe_rate_limited",
+            "rate_limit",
+            "OPENROUTER_SCRIBE_RATE_LIMITED",
+        ),
         (
             "openai_realtime_session_expired",
             "timeout",

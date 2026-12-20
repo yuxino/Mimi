@@ -74,5 +74,9 @@ export const PROVIDER_COPY = {
   "speechRecognitionRealtimeLabel": "Pengenalan ucapan real-time (Alpha)",
   "providerOpenRouterRealtimeAsrDescription": "Menampilkan takarir asli saat Anda berbicara. Untuk terjemahan, pilih layanan teks terpisah.",
   "speechOpenRouterRealtimeAsrHelp": "Buat kunci API di pengaturan kunci OpenRouter. Pengenalan ucapan real-time terhubung ke wss://openrouter.ai/api/alpha/realtime dan selalu memakai elevenlabs/scribe-v3-live. Akun Anda memerlukan akses ke model Alpha ini. Biaya dihitung dari durasi koneksi, termasuk saat hening. Sesi panjang tersambung ulang secara otomatis dan dapat menagih dua koneksi untuk sementara.",
-  "openRouterRealtimeAsrModelHelp": "Selalu memakai elevenlabs/scribe-v3-live. Model lain tidak dapat dimasukkan."
+  "openRouterRealtimeAsrModelHelp": "Selalu memakai elevenlabs/scribe-v3-live. Model lain tidak dapat dimasukkan.",
+  "openRouterScribePermissionDenied": "OpenRouter menolak akses. Periksa izin model waktu nyata, ketentuan, dan batasan ruang kerja.",
+  "openRouterScribeQuotaExhausted": "Saldo atau kuota OpenRouter habis. Periksa tagihan dan penggunaan.",
+  "openRouterScribeRateLimited": "Batas permintaan OpenRouter tercapai. Kurangi koneksi bersamaan dan coba lagi nanti.",
+  "openRouterScribeWrongMode": "Untuk menggunakan Scribe v3 Live, pilih pengenalan suara waktu nyata (Alpha) di OpenRouter."
 } as const;

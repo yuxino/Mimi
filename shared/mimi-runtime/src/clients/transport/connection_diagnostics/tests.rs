@@ -1130,3 +1130,67 @@ fn authenticated_handshake_rejections_are_not_network_failures() {
         &tokio_tungstenite::tungstenite::Error::ConnectionClosed
     ));
 }
+
+#[test]
+fn scribe_diagnostics_and_recovery_preserve_the_speech_failure() {
+    use crate::clients::recognition::elevenlabs_scribe_client::ElevenLabsScribeClientError as Scribe;
+    use crate::core::lifecycle::recovery::{
+        provider_error_is_retryable, provider_recovery_minimum_delay,
+    };
+    use ConnectionCheckReason as Reason;
+    for (error, reason, label, retry) in [
+        (
+            Scribe::AuthenticationFailed,
+            Reason::AuthenticationRejected,
+            "credential_authentication_failed",
+            false,
+        ),
+        (
+            Scribe::PermissionDenied,
+            Reason::OpenRouterPermissionDenied,
+            "openrouter_scribe_permission_denied",
+            false,
+        ),
+        (
+            Scribe::QuotaExhausted,
+            Reason::QuotaExhausted,
+            "openrouter_scribe_quota_exhausted",
+            false,
+        ),
+        (
+            Scribe::RateLimited,
+            Reason::ConcurrencyLimited,
+            "openrouter_scribe_rate_limited",
+            true,
+        ),
+        (
+            Scribe::RetryLater,
+            Reason::ConcurrencyLimited,
+            "openrouter_scribe_retry_later",
+            false,
+        ),
+    ] {
+        assert_eq!(
+            recognition_reason(&RecognitionClientError::Scribe(error.clone())),
+            reason
+        );
+        let bridge = ConnectError::MT(QwenMTClientError::RequestFailed {
+            status_code: error.http_status(),
+            message: error.to_string(),
+        });
+        assert_eq!(connection_reason(&bridge), reason);
+        assert_eq!(bridge.recognition_failure_label(), Some(label));
+        assert_eq!(bridge.safe_code(), label);
+        assert_eq!(provider_error_is_retryable(label), retry);
+        assert_eq!(provider_error_is_retryable(&error.to_string()), retry);
+    }
+    assert_eq!(
+        provider_recovery_minimum_delay("openrouter_scribe_rate_limited").as_secs(),
+        60
+    );
+    let private = ConnectError::MT(QwenMTClientError::RequestFailed {
+        status_code: 403,
+        message: "openrouter_scribe_permission_denied: private".into(),
+    });
+    assert_eq!(private.safe_code(), "provider_error");
+}

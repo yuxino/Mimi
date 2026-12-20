@@ -176,8 +176,7 @@ impl SettingsStore {
         } else {
             prefs.target_language
         };
-        let capabilities = if provider.is_custom_speech()
-            || provider.is_standalone_asr()
+        let capabilities = if provider.is_standalone_asr()
             || profile.uses_independent_asr()
             || profile.alibaba_realtime_mode
                 != crate::core::services::provider::AlibabaRealtimeMode::Disabled
@@ -389,13 +388,8 @@ impl SettingsStore {
             .map_err(|error| error.to_string());
         }
         self.retry_profile_credential_errors(profile, true, false);
-        if profile.provider == ProviderKind::OpenRouterRealtimeAsr {
-            let credentials = self
-                .credentials_for_profile(profile)?
-                .ok_or("custom_speech_credentials_missing")?;
-            return self.configuration_for_speech_draft_probe(profile, &credentials, true);
-        }
-        if profile.uses_independent_asr() {
+        if profile.provider == ProviderKind::OpenRouterRealtimeAsr || profile.uses_independent_asr()
+        {
             let credentials = self
                 .credentials_for_profile(profile)?
                 .ok_or("custom_speech_credentials_missing")?;
@@ -421,8 +415,7 @@ impl SettingsStore {
             ProviderCredentials::api_key(decoded.alibaba_key().unwrap_or_default())
         };
         let prefs = self.preferences();
-        let capabilities = if provider.is_custom_speech()
-            || provider.is_standalone_asr()
+        let capabilities = if provider.is_standalone_asr()
             || profile.uses_independent_asr()
             || profile.alibaba_realtime_mode
                 != crate::core::services::provider::AlibabaRealtimeMode::Disabled

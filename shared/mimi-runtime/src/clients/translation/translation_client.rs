@@ -755,6 +755,9 @@ impl ConnectError {
         let Self::MT(QwenMTClientError::RequestFailed { message, .. }) = self else {
             return None;
         };
+        if let Some(label) = self.scribe_failure_label() {
+            return Some(label);
+        }
         Some(match message.as_str() {
             "apple_speech_runtime_service_unavailable" => {
                 "apple_speech_runtime_service_unavailable"
@@ -775,6 +778,19 @@ impl ConnectError {
             "apple_speech_status_failed" => "apple_speech_status_failed",
             _ => return None,
         })
+    }
+
+    // ASR shares the MT bridge, but workspace policy (403) is not a
+    // credential rejection and recognizer rate limits use a separate clock.
+    fn scribe_failure_label(&self) -> Option<&'static str> {
+        match self {
+            Self::MT(QwenMTClientError::RequestFailed { message, .. })
+                if message.starts_with("openrouter_scribe_") =>
+            {
+                Some(crate::core::lifecycle::recovery::normalize_provider_error_code(message))
+            }
+            _ => None,
+        }
     }
 
     /// Fixed adapter code derived from typed provider errors. No endpoint,
@@ -799,6 +815,9 @@ impl ConnectError {
             }
         }
         if let Self::MT(error) = self {
+            if let Some(label) = self.scribe_failure_label() {
+                return label;
+            }
             // The independent recognizer bridge uses status 0 for permanent
             // protocol/setup failures; do not retry them as network failures.
             if matches!(
@@ -809,8 +828,6 @@ impl ConnectError {
                             | "gemini_transcribe_session_rejected"
                             | "xai_stt_protocol_invalid"
                             | "xai_stt_session_rejected"
-                            | "openrouter_scribe_protocol_invalid"
-                            | "openrouter_scribe_session_rejected"
                             | "custom_speech_protocol_invalid"
                             | "custom_speech_session_rejected")
             ) {
@@ -818,33 +835,6 @@ impl ConnectError {
             }
             if error.is_authentication_failure() {
                 return "credential_authentication_failed";
-            }
-            if matches!(
-                error,
-                QwenMTClientError::RequestFailed {
-                    status_code: 402,
-                    message,
-                } if message.starts_with("openrouter_scribe_")
-            ) {
-                return "openrouter_scribe_quota_exhausted";
-            }
-            if matches!(
-                error,
-                QwenMTClientError::RequestFailed {
-                    status_code: 403,
-                    message,
-                } if message.starts_with("openrouter_scribe_")
-            ) {
-                return "openrouter_scribe_permission_denied";
-            }
-            if matches!(
-                error,
-                QwenMTClientError::RequestFailed {
-                    status_code: 429,
-                    message,
-                } if message.starts_with("openrouter_scribe_")
-            ) {
-                return "openrouter_scribe_rate_limited";
             }
             if matches!(
                 error,
@@ -874,6 +864,7 @@ impl ConnectError {
             | Reason::TextTranslationNotConfigured
             | Reason::InvalidConfiguration
             | Reason::UnsupportedLanguage
+            | Reason::OpenRouterPermissionDenied
             | Reason::ServiceNotActivated
             | Reason::QuotaExhausted
             | Reason::AppleSpeechAssetsMissing

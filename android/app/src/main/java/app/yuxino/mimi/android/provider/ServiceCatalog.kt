@@ -103,7 +103,6 @@ enum class ServiceProvider(
         // OpenRouter forwards only ISO-639-1 two-letter `language` values.
         return when (this) {
             OPENROUTER -> sources.filter { it == "auto" || (it.length == 2 && it.all { ch -> ch in 'a'..'z' }) }
-            OPENROUTER_REALTIME_ASR -> sources.filter { it == "auto" || it == "zh_tw" || (it.length == 2 && it.all { ch -> ch in 'a'..'z' }) }
             else -> sources
         }
     }
@@ -278,6 +277,7 @@ private val NAMESPACED_SPEECH_MODEL_OVERRIDE_REGEX = Regex("^[A-Za-z0-9][A-Za-z0
 
 internal fun isValidSpeechModelOverride(value: String, allowNamespaced: Boolean = false): Boolean {
     val trimmed = value.trim()
+    if (allowNamespaced && trimmed == ServiceProvider.OPENROUTER_REALTIME_ASR.defaultRecognitionModel) return false
     return trimmed.isEmpty() || (if (allowNamespaced) NAMESPACED_SPEECH_MODEL_OVERRIDE_REGEX else SPEECH_MODEL_OVERRIDE_REGEX).matches(trimmed)
 }
 

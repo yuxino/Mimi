@@ -74,5 +74,9 @@ export const PROVIDER_COPY = {
   "speechRecognitionRealtimeLabel": "Reconocimiento de voz en tiempo real (Alpha)",
   "providerOpenRouterRealtimeAsrDescription": "Muestra subtítulos originales mientras hablas. Para traducirlos, elige un servicio de texto aparte.",
   "speechOpenRouterRealtimeAsrHelp": "Crea una clave API en los ajustes de claves de OpenRouter. El reconocimiento de voz en tiempo real se conecta a wss://openrouter.ai/api/alpha/realtime y siempre usa elevenlabs/scribe-v3-live. Tu cuenta necesita acceso a este modelo Alpha. El cobro depende del tiempo de conexión, incluido el silencio. Las sesiones largas se reconectan solas y pueden cobrar dos conexiones durante un breve periodo.",
-  "openRouterRealtimeAsrModelHelp": "Siempre usa elevenlabs/scribe-v3-live. No se pueden indicar otros modelos."
+  "openRouterRealtimeAsrModelHelp": "Siempre usa elevenlabs/scribe-v3-live. No se pueden indicar otros modelos.",
+  "openRouterScribePermissionDenied": "OpenRouter denegó el acceso. Revisa los permisos del modelo en tiempo real, las condiciones y las restricciones del espacio de trabajo.",
+  "openRouterScribeQuotaExhausted": "Se agotó el saldo o la cuota de OpenRouter. Revisa la facturación y el uso.",
+  "openRouterScribeRateLimited": "Se alcanzó el límite de solicitudes de OpenRouter. Reduce las conexiones simultáneas e inténtalo más tarde.",
+  "openRouterScribeWrongMode": "Para usar Scribe v3 Live, elige el reconocimiento de voz en tiempo real (Alpha) en OpenRouter."
 } as const;

@@ -74,5 +74,9 @@ export const PROVIDER_COPY = {
   "speechRecognitionRealtimeLabel": "Nhận dạng giọng nói thời gian thực (Alpha)",
   "providerOpenRouterRealtimeAsrDescription": "Hiển thị phụ đề gốc khi bạn nói. Nếu cần bản dịch, hãy chọn dịch vụ văn bản riêng.",
   "speechOpenRouterRealtimeAsrHelp": "Tạo khóa API trong phần cài đặt khóa OpenRouter. Nhận dạng giọng nói thời gian thực kết nối tới wss://openrouter.ai/api/alpha/realtime và luôn dùng elevenlabs/scribe-v3-live. Tài khoản cần quyền truy cập mô hình Alpha này. Phí tính theo thời gian kết nối, kể cả lúc im lặng. Phiên dài sẽ tự kết nối lại và có thể tính phí hai kết nối trong thời gian ngắn.",
-  "openRouterRealtimeAsrModelHelp": "Luôn dùng elevenlabs/scribe-v3-live. Không thể nhập mô hình khác."
+  "openRouterRealtimeAsrModelHelp": "Luôn dùng elevenlabs/scribe-v3-live. Không thể nhập mô hình khác.",
+  "openRouterScribePermissionDenied": "OpenRouter từ chối truy cập. Hãy kiểm tra quyền dùng mô hình thời gian thực, điều khoản và giới hạn của không gian làm việc.",
+  "openRouterScribeQuotaExhausted": "Đã hết số dư hoặc hạn mức OpenRouter. Hãy kiểm tra thanh toán và mức sử dụng.",
+  "openRouterScribeRateLimited": "Đã đạt giới hạn yêu cầu của OpenRouter. Hãy giảm số kết nối đồng thời và thử lại sau.",
+  "openRouterScribeWrongMode": "Để dùng Scribe v3 Live, chọn nhận dạng giọng nói theo thời gian thực (Alpha) trong OpenRouter."
 } as const;

@@ -106,6 +106,26 @@ impl SafeFailure {
                 "timeout",
                 "OPENAI_REALTIME_SESSION_EXPIRED",
             )),
+            "openrouter_scribe_permission_denied" => Some((
+                "websocket_connection",
+                "configuration",
+                "OPENROUTER_SCRIBE_PERMISSION_DENIED",
+            )),
+            "openrouter_scribe_quota_exhausted" => Some((
+                "websocket_connection",
+                "configuration",
+                "OPENROUTER_SCRIBE_QUOTA_EXHAUSTED",
+            )),
+            "openrouter_scribe_rate_limited" => Some((
+                "websocket_connection",
+                "rate_limit",
+                "OPENROUTER_SCRIBE_RATE_LIMITED",
+            )),
+            "openrouter_scribe_retry_later" => Some((
+                "websocket_connection",
+                "rate_limit",
+                "OPENROUTER_SCRIBE_RETRY_LATER",
+            )),
             "openai_realtime_permission_denied" => Some((
                 "websocket_connection",
                 "configuration",
@@ -622,6 +642,10 @@ impl SafeFailure {
         match code {
             "credential_authentication_failed"
             | "openai_realtime_session_expired"
+            | "openrouter_scribe_permission_denied"
+            | "openrouter_scribe_quota_exhausted"
+            | "openrouter_scribe_rate_limited"
+            | "openrouter_scribe_retry_later"
             | "openai_realtime_permission_denied"
             | "openai_realtime_quota_exhausted"
             | "openai_realtime_rate_limited"

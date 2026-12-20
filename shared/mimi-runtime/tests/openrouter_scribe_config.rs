@@ -72,3 +72,45 @@ fn existing_openrouter_modes_keep_their_credential_shapes() {
         .validated_for(ProviderKind::OpenRouter)
         .is_err());
 }
+
+#[test]
+fn scribe_in_other_openrouter_modes_is_rejected_only_at_session_validation() {
+    let model = "elevenlabs/scribe-v3-live";
+    let http = ProviderCredentials::CustomSpeech {
+        endpoint: "https://example.test/v1".into(),
+        model: model.into(),
+        api_key: "synthetic".into(),
+    };
+    for provider in [ProviderKind::OpenRouter, ProviderKind::CustomOpenAIHttpASR] {
+        let saved = http
+            .validated_for(provider)
+            .expect("old records stay readable");
+        let config = LiveTranslationConfiguration::with_credentials(
+            provider,
+            saved,
+            SourceLanguage::Automatic,
+            TargetLanguage::Original,
+            TranslationMode::Turbo,
+        );
+        if provider == ProviderKind::OpenRouter {
+            assert_eq!(
+                config.validated().unwrap_err().to_string(),
+                "openrouter_scribe_wrong_mode"
+            );
+        } else {
+            assert!(config.validated().is_ok());
+        }
+    }
+    let mut realtime = LiveTranslationConfiguration::with_credentials(
+        ProviderKind::OpenRouterRealtime,
+        ProviderCredentials::api_key("synthetic"),
+        SourceLanguage::Automatic,
+        TargetLanguage::English,
+        TranslationMode::Turbo,
+    );
+    realtime.speech_model_overrides.translation = Some(model.into());
+    assert_eq!(
+        realtime.validated().unwrap_err().to_string(),
+        "openrouter_scribe_wrong_mode"
+    );
+}

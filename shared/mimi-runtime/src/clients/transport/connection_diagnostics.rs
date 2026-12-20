@@ -59,6 +59,7 @@ pub enum ConnectionCheckReason {
     LocalRecognitionTimeout,
     AuthenticationRejected,
     ServiceNotActivated,
+    OpenRouterPermissionDenied,
     QuotaExhausted,
     ConcurrencyLimited,
     ServiceRejected,
@@ -843,38 +844,25 @@ fn apple_test_phrase(source: SourceLanguage) -> Option<&'static str> {
 }
 
 fn recognition_reason(error: &RecognitionClientError) -> ConnectionCheckReason {
-    if matches!(
-        error,
+    use crate::clients::recognition::elevenlabs_scribe_client::ElevenLabsScribeClientError as Scribe;
+    match error {
         RecognitionClientError::OpenAIHttp(OpenAIHttpAsrClientError::RateLimited)
-            | RecognitionClientError::Scribe(
-                crate::clients::recognition::elevenlabs_scribe_client::ElevenLabsScribeClientError::RateLimited
-            )
-    ) {
-        return ConnectionCheckReason::ConcurrencyLimited;
-    }
-    if matches!(
-        error,
-        RecognitionClientError::Scribe(
-            crate::clients::recognition::elevenlabs_scribe_client::ElevenLabsScribeClientError::QuotaExhausted
-        )
-    ) {
-        return ConnectionCheckReason::QuotaExhausted;
-    }
-    if matches!(
-        error,
-        RecognitionClientError::Scribe(
-            crate::clients::recognition::elevenlabs_scribe_client::ElevenLabsScribeClientError::PermissionDenied
-        )
-    ) {
-        return ConnectionCheckReason::ServiceNotActivated;
+        | RecognitionClientError::Scribe(Scribe::RateLimited | Scribe::RetryLater) => {
+            return ConnectionCheckReason::ConcurrencyLimited
+        }
+        RecognitionClientError::Scribe(Scribe::QuotaExhausted) => {
+            return ConnectionCheckReason::QuotaExhausted
+        }
+        RecognitionClientError::Scribe(Scribe::PermissionDenied) => {
+            return ConnectionCheckReason::OpenRouterPermissionDenied
+        }
+        _ => {}
     }
     if matches!(
         error,
         RecognitionClientError::Gemini(GeminiTranscribeClientError::InvalidProtocol)
             | RecognitionClientError::Xai(XaiSttClientError::InvalidProtocol)
-            | RecognitionClientError::Scribe(
-                crate::clients::recognition::elevenlabs_scribe_client::ElevenLabsScribeClientError::InvalidProtocol
-            )
+            | RecognitionClientError::Scribe(Scribe::InvalidProtocol)
             | RecognitionClientError::Custom(CustomSpeechClientError::InvalidProtocol)
             | RecognitionClientError::OpenAIHttp(OpenAIHttpAsrClientError::InvalidProtocol)
     ) {
@@ -987,7 +975,7 @@ fn qwen_reason(error: &QwenMTClientError) -> ConnectionCheckReason {
             status_code: 403,
             message,
         } if message.starts_with("openrouter_scribe_") => {
-            ConnectionCheckReason::ServiceNotActivated
+            ConnectionCheckReason::OpenRouterPermissionDenied
         }
         QwenMTClientError::RequestFailed {
             status_code: 429,

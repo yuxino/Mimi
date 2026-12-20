@@ -6,6 +6,18 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class ProviderErrorFeedbackTest {
+    @Test fun scribeFailuresKeepAccountPolicySeparateFromAuthentication() {
+        for ((code, message) in mapOf(
+            "openrouter_scribe_permission_denied" to R.string.openrouter_scribe_permission_denied,
+            "openrouter_scribe_quota_exhausted" to R.string.openrouter_scribe_quota_exhausted,
+            "openrouter_scribe_rate_limited" to R.string.openrouter_scribe_rate_limited,
+            "openrouter_scribe_retry_later" to R.string.openrouter_scribe_rate_limited,
+        )) {
+            assertEquals(message, providerErrorMessageResource(code))
+            assertEquals(R.string.capture_failed, providerErrorMessageResource("$code: private"))
+        }
+    }
+
     @Test fun tencentFailuresExplainTheRequiredAccountOrConfigurationAction() {
         for ((code, message) in mapOf(
             "tencent_configuration_rejected" to R.string.tencent_configuration_rejected,
