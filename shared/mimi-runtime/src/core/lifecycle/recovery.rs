@@ -64,7 +64,9 @@ pub fn normalize_provider_error_code(code: &str) -> &'static str {
         "tencent_capacity_exceeded" => "tencent_capacity_exceeded",
         "tencent_provider_rejected" => "tencent_provider_rejected",
         "translation_backlog_overflow" => "translation_backlog_overflow",
-        "translation_rate_limited" | "custom_speech_rate_limited" => "translation_rate_limited",
+        "translation_rate_limited" => "translation_rate_limited",
+        "custom_speech_rate_limited" => "custom_speech_rate_limited",
+        "custom_speech_quota_exhausted" => "custom_speech_quota_exhausted",
         "translation_temporarily_unavailable" => "translation_temporarily_unavailable",
         "apple_speech_runtime_service_unavailable" => "apple_speech_runtime_service_unavailable",
         "apple_speech_runtime_timeout" => "apple_speech_runtime_timeout",
@@ -97,6 +99,7 @@ pub fn provider_error_requires_user_action(error: &str) -> bool {
                 | "apple_translation_invalid_input"
                 | "credential_authentication_failed"
                 | "custom_speech_authentication_failed"
+                | "custom_speech_quota_exhausted"
                 | "custom_speech_credentials_missing"
                 | "custom_speech_endpoint_invalid"
                 | "custom_speech_model_invalid"
@@ -373,6 +376,7 @@ pub fn provider_error_is_retryable(code: &str) -> bool {
             | "gemini_transcript_safety_limit"
             | "openai_realtime_session_expired"
             | "openai_realtime_service_unavailable"
+            | "custom_speech_rate_limited"
             | "openrouter_scribe_rate_limited"
             | "translation_backlog_overflow"
             | "translation_rate_limited"
@@ -388,7 +392,9 @@ pub fn provider_recovery_minimum_delay(code: &str) -> Duration {
     match code {
         // A new client must not bypass the MT cooldown by replacing the
         // generation after finite retries or bounded final-queue pressure.
-        "translation_rate_limited" | "translation_backlog_overflow" => Duration::from_secs(8),
+        "custom_speech_rate_limited"
+        | "translation_rate_limited"
+        | "translation_backlog_overflow" => Duration::from_secs(8),
         "openrouter_scribe_rate_limited" => Duration::from_secs(60),
         "translation_temporarily_unavailable"
         | "live_translate_unexpected_session_end"

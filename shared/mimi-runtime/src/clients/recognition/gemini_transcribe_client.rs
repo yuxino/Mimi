@@ -38,6 +38,10 @@ pub enum GeminiTranscribeClientError {
     UnsupportedLanguage,
     #[error("gemini_transcribe_authentication_failed")]
     AuthenticationFailed,
+    #[error("custom_speech_rate_limited")]
+    RateLimited,
+    #[error("custom_speech_quota_exhausted")]
+    QuotaExhausted,
     #[error("gemini_transcribe_unreachable")]
     Unreachable,
     #[error("gemini_transcribe_session_rejected")]
@@ -277,10 +281,14 @@ impl GeminiTranscribeClient {
         .await
         .map_err(|_| GeminiTranscribeClientError::Unreachable)?
         .map_err(|error| {
-            if crate::clients::transport::connection_diagnostics::authentication_rejected(&error) {
-                GeminiTranscribeClientError::AuthenticationFailed
-            } else {
-                GeminiTranscribeClientError::Unreachable
+            use GeminiTranscribeClientError as Failure;
+            match crate::clients::transport::connection_diagnostics::upgrade_status(&error) {
+                Some(401 | 403) => Failure::AuthenticationFailed,
+                Some(402) => Failure::QuotaExhausted,
+                Some(408 | 504) => Failure::SetupTimeout,
+                Some(429) => Failure::RateLimited,
+                Some(400..=499) => Failure::SessionRejected,
+                _ => Failure::Unreachable,
             }
         })?
         .0;
@@ -553,15 +561,21 @@ impl GeminiTranscribeClient {
                     let _ = setup.send(Setup::Rejected);
                     return;
                 }
-                ServerEvent::AuthenticationRejected | ServerEvent::Rejected => {
-                    self.fail(
-                        if event == ServerEvent::AuthenticationRejected {
+                ServerEvent::AuthenticationRejected
+                | ServerEvent::RateLimited
+                | ServerEvent::Rejected => {
+                    // Gemini may reject setup with an in-band 429. Until setupComplete
+                    // this is a rejected session, not a live stream to reconnect.
+                    let failure = match event {
+                        ServerEvent::AuthenticationRejected => {
                             GeminiTranscribeClientError::AuthenticationFailed
-                        } else {
-                            GeminiTranscribeClientError::SessionRejected
-                        },
-                        generation,
-                    );
+                        }
+                        ServerEvent::RateLimited if created => {
+                            GeminiTranscribeClientError::RateLimited
+                        }
+                        _ => GeminiTranscribeClientError::SessionRejected,
+                    };
+                    self.fail(failure, generation);
                     let _ = setup.send(Setup::Rejected);
                     return;
                 }

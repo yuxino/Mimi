@@ -262,6 +262,15 @@ Works with any service exposing a standard HTTP `POST /v1/audio/transcriptions` 
 1. Open **Settings → Models & Services → Add configuration** and choose **OpenRouter → Speech recognition** under **Cloud services**, or choose **Custom recognition (OpenAI-compatible HTTP)** under Custom recognition. OpenRouter fixes the official endpoint and only asks for the model slug and API key; custom HTTP still exposes the address, model, and optional API key.
 2. For custom HTTP, pick a **Quick setup** preset or keep **Custom** and fill in the service address, model ID, and optional API key. Use **Fetch models** to load the service's available transcription models into a dropdown and pick one; OpenRouter uses its dedicated speech-to-text catalog (`GET /api/v1/audio/transcriptions/models`), while other services use their OpenAI-compatible `/models` endpoint. You can still type a model manually when discovery fails or the list is incomplete. The OpenRouter quick preset remains available for existing custom HTTP configurations, but new setups should use the dedicated OpenRouter provider.
 
+The editor keeps the list in memory for up to five minutes. To check again immediately, click **Fetch models** next to the desktop picker or tap **Refresh** in the Android model dialog. Changing the endpoint or key clears the list. The official OpenRouter catalog is public, so loading it does not verify your key. On desktop, use **Check Recognition** to test access.
+
+<details>
+<summary>Desktop example with search and manual model entry</summary>
+
+![Recognition model menu with search, model IDs, and Custom model](assets/speech-model-picker-en.png)
+
+</details>
+
 | Quick preset | Default service address | Example model | API key |
 | --- | --- | --- | --- |
 | **Groq** | `https://api.groq.com/openai/v1` | `whisper-large-v3-turbo` | Your Groq API key |

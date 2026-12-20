@@ -133,6 +133,14 @@ impl RecognitionClientError {
     pub fn recognition_http_status(&self) -> Option<u16> {
         match self {
             Self::Scribe(error) => Some(error.http_status()),
+            Self::OpenAIHttp(OpenAIHttpAsrClientError::RateLimited)
+            | Self::Custom(CustomSpeechClientError::RateLimited)
+            | Self::Gemini(GeminiTranscribeClientError::RateLimited)
+            | Self::Xai(XaiSttClientError::RateLimited) => Some(429),
+            Self::OpenAIHttp(OpenAIHttpAsrClientError::QuotaExhausted)
+            | Self::Custom(CustomSpeechClientError::QuotaExhausted)
+            | Self::Gemini(GeminiTranscribeClientError::QuotaExhausted)
+            | Self::Xai(XaiSttClientError::QuotaExhausted) => Some(402),
             _ => None,
         }
     }

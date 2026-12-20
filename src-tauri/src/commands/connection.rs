@@ -28,9 +28,18 @@ pub async fn profile_list_speech_models(
     let (endpoint, api_key) = state
         .settings
         .speech_model_catalog_request(profile, &endpoint, &api_key)?;
-    mimi_runtime::clients::recognition::model_catalog::fetch_speech_models(&endpoint, &api_key)
-        .await
-        .map_err(|error| error.to_string())
+    let proxy = profile
+        .speech_network_proxy
+        .clone()
+        .unwrap_or_else(|| state.settings.preferences().network_proxy);
+    let network =
+        mimi_runtime::clients::transport::provider_network::ProviderNetwork::resolve(&proxy)
+            .map_err(|_| "custom_speech_unreachable")?;
+    mimi_runtime::clients::recognition::model_catalog::fetch_speech_models(
+        &endpoint, &api_key, &network,
+    )
+    .await
+    .map_err(|error| error.to_string())
 }
 
 /// Explicit authorization/readiness check. No capture or current-session changes.

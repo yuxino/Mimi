@@ -40,6 +40,8 @@ pub enum OpenAIHttpAsrClientError {
     InvalidModel,
     #[error("custom_speech_authentication_failed")]
     AuthenticationFailed,
+    #[error("custom_speech_quota_exhausted")]
+    QuotaExhausted,
     #[error("custom_speech_rate_limited")]
     RateLimited,
     #[error("custom_speech_unreachable")]
@@ -57,11 +59,10 @@ pub enum OpenAIHttpAsrClientError {
 }
 
 impl OpenAIHttpAsrClientError {
+    // Rate limits apply to the session. A fast per-segment retry can
+    // compound the limit and silently skip the rejected segment.
     fn is_transient(&self) -> bool {
-        matches!(
-            self,
-            Self::RateLimited | Self::Unreachable | Self::SetupTimeout
-        )
+        matches!(self, Self::Unreachable | Self::SetupTimeout)
     }
 }
 
@@ -655,7 +656,9 @@ fn classify_http_status(status: u16) -> OpenAIHttpAsrClientError {
     match status {
         401 | 403 => OpenAIHttpAsrClientError::AuthenticationFailed,
         429 => OpenAIHttpAsrClientError::RateLimited,
-        408 | 500..=599 => OpenAIHttpAsrClientError::Unreachable,
+        402 => OpenAIHttpAsrClientError::QuotaExhausted,
+        408 | 504 => OpenAIHttpAsrClientError::SetupTimeout,
+        500..=599 => OpenAIHttpAsrClientError::Unreachable,
         _ => OpenAIHttpAsrClientError::SessionRejected,
     }
 }
@@ -824,6 +827,16 @@ mod tests {
                 OpenAIHttpAsrClientError::AuthenticationFailed,
             ),
             (
+                "402 Payment Required",
+                "opaque",
+                OpenAIHttpAsrClientError::QuotaExhausted,
+            ),
+            (
+                "504 Gateway Timeout",
+                "opaque",
+                OpenAIHttpAsrClientError::SetupTimeout,
+            ),
+            (
                 "429 Too Many Requests",
                 r#"{"error":{"message":"slow down"}}"#,
                 OpenAIHttpAsrClientError::RateLimited,
@@ -848,6 +861,35 @@ mod tests {
             assert_eq!(err, expected);
             server.await.unwrap();
         }
+    }
+
+    #[tokio::test]
+    async fn rate_limit_is_reported_on_the_first_segment_without_a_fast_retry() {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        let client = direct_client(&format!("http://{addr}/v1"), "");
+        let (tx, mut rx) = provider_event_channel();
+        client.set_event_sender(tx).await;
+        client.connect("rate-limit").await.unwrap();
+        assert_eq!(
+            rx.recv().await.unwrap(),
+            LiveTranslateServerEvent::SessionCreated
+        );
+        client.send_audio(&voiced_pcm(16)).await.unwrap();
+        client.send_audio(&silent_pcm(30)).await.unwrap();
+        let (mut socket, _) = tokio::time::timeout(Duration::from_secs(3), listener.accept())
+            .await
+            .unwrap()
+            .unwrap();
+        let _ = read_http_request(&mut socket).await;
+        write_http_response(&mut socket, "429 Too Many Requests", "opaque").await;
+        let event = tokio::time::timeout(Duration::from_secs(3), rx.recv())
+            .await
+            .unwrap();
+        assert!(
+            matches!(event, Some(LiveTranslateServerEvent::Error{code,message}) if code == "custom_speech_rate_limited" && message == code)
+        );
+        client.disconnect().await;
     }
 
     #[tokio::test]

@@ -1,6 +1,8 @@
 package app.yuxino.mimi.android.services.editor
 
 import android.os.Bundle
+import android.os.SystemClock
+import androidx.core.widget.doAfterTextChanged
 import android.text.InputType
 import android.view.Gravity
 import android.view.View
@@ -65,7 +67,8 @@ class ServiceSettingsActivity : AppCompatActivity() {
     private var removeSpeechKey: MaterialButton? = null
     private var forgetSpeechKey = false
     private var httpModelFetchButton: MaterialButton? = null
-    private var httpModelFetching = false
+    private val httpModels = HttpModelCatalog()
+    private var modelDialog: androidx.appcompat.app.AlertDialog? = null
     private val httpModelExecutor = java.util.concurrent.Executors.newSingleThreadExecutor { action ->
         Thread(action, "mimi-speech-model-list").apply { isDaemon = true }
     }
@@ -419,6 +422,9 @@ class ServiceSettingsActivity : AppCompatActivity() {
         syncHttpPresetLinks()
         if (preset == null) return
         syncingHttpPreset = true
+        if (!sameCustomHttpEndpoint(inputs["endpoint"]?.second?.text.toString(), preset.endpoint)) {
+            inputs["apiKey"]?.second?.setText("")
+        }
         inputs["endpoint"]?.let { (layout, edit) -> edit.setText(preset.endpoint); layout.error = null }
         inputs["model"]?.let { (layout, edit) -> edit.setText(preset.model); layout.error = null }
         syncingHttpPreset = false
@@ -431,6 +437,9 @@ class ServiceSettingsActivity : AppCompatActivity() {
             setTextColor(ContextCompat.getColor(context, R.color.mimi_text))
             setOnClickListener { if (isEnabled) fetchHttpModelList() }
         }
+        listOf("endpoint", "apiKey", "model").forEach { field ->
+            inputs[field]?.second?.doAfterTextChanged { httpModels.invalidate(clearCache = field != "model") }
+        }
         httpModelFetchButton = fetch
         container.addView(fetch, LinearLayout.LayoutParams(-2, -2).apply {
             gravity = Gravity.END
@@ -441,19 +450,26 @@ class ServiceSettingsActivity : AppCompatActivity() {
     private fun showHttpModelDialog(models: List<String>) {
         val current = inputs["model"]?.second?.text?.toString()?.trim().orEmpty()
         val checked = models.indexOf(current)
-        androidx.appcompat.app.AlertDialog.Builder(this)
+        modelDialog = androidx.appcompat.app.AlertDialog.Builder(this)
             .setTitle(R.string.speech_models_choose)
             .setSingleChoiceItems(models.toTypedArray(), checked) { dialog, which ->
+                if (MimiService.isSessionBusy || storageUnavailable) return@setSingleChoiceItems
                 val choice = models.getOrNull(which) ?: return@setSingleChoiceItems
                 inputs["model"]?.let { (layout, edit) -> edit.setText(choice); layout.error = null }
                 dialog.dismiss()
             }
+            .setNeutralButton(R.string.session_history_refresh) { _, _ -> fetchHttpModelList(force = true) }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
     }
 
-    private fun fetchHttpModelList() {
-        if (httpModelFetching || storageUnavailable || MimiService.isSessionBusy) return
+    private fun fetchHttpModelList(force: Boolean = false) {
+        if (httpModels.loading || storageUnavailable || MimiService.isSessionBusy) return
+        applyPendingHttpPreset()
+        if (!force) {
+            val cached = httpModels.cached(SystemClock.elapsedRealtime())
+            if (cached.isNotEmpty()) return showHttpModelDialog(cached)
+        }
         val endpoint = if (provider == ServiceProvider.OPENROUTER) OPENROUTER_SPEECH_ENDPOINT
             else inputs["endpoint"]?.second?.text?.toString()?.trim().orEmpty()
         if (endpoint.isEmpty()) {
@@ -462,34 +478,44 @@ class ServiceSettingsActivity : AppCompatActivity() {
         }
         val draftKey = inputs["apiKey"]?.second?.text?.toString()?.trim().orEmpty()
         val apiKey = when {
+            provider == ServiceProvider.OPENROUTER -> ""
             draftKey.isNotEmpty() -> draftKey
-            provider == ServiceProvider.OPENROUTER -> saved.value("apiKey")
             !forgetSpeechKey && sameCustomHttpEndpoint(saved.value("endpoint"), endpoint) -> saved.value("apiKey")
             else -> ""
         }
-        httpModelFetching = true
+        val request = httpModels.begin() ?: return
+        val started = SystemClock.elapsedRealtime()
         refreshSessionUi()
         httpModelExecutor.execute {
+            var error = ""
             val result = runCatching {
-                val models = NativeRuntimeConfiguration.exchange(
+                val response = NativeRuntimeConfiguration.exchange(
                     org.json.JSONObject().put("operation", "speech_model_catalog")
                         .put("endpoint", endpoint).put("apiKey", apiKey)
-                ).getJSONArray("models")
-                (0 until models.length()).map { models.getString(it) }
-            }
+                        .put("network", NativeRuntimeNetwork.speechCatalogSnapshot(endpoint))
+                )
+                error = response.optString("error")
+                response.optJSONArray("models")?.let { models ->
+                    (0 until models.length()).map { models.getString(it) }
+                }
+            }.getOrNull()
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
-                httpModelFetching = false
-                result.onSuccess { models ->
-                    if (models.isEmpty()) {
-                        Toast.makeText(this, R.string.speech_models_empty, Toast.LENGTH_LONG).show()
-                    } else {
-                        showHttpModelDialog(models)
-                    }
-                }.onFailure {
-                    Toast.makeText(this, R.string.speech_models_unavailable, Toast.LENGTH_LONG).show()
-                }
+                val now = SystemClock.elapsedRealtime()
+                val current = httpModels.finish(request, result, now)
+                if (!lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) return@runOnUiThread
                 refreshSessionUi()
+                if (!current || MimiService.isSessionBusy || storageUnavailable) return@runOnUiThread
+                if (!result.isNullOrEmpty()) return@runOnUiThread showHttpModelDialog(result)
+                val message = when {
+                    result != null -> getString(R.string.speech_models_empty)
+                    error == "custom_speech_authentication_failed" -> getString(R.string.translation_check_auth, now - started)
+                    error == "custom_speech_rate_limited" -> getString(R.string.speech_rate_limited)
+                    error == "custom_speech_quota_exhausted" -> getString(R.string.speech_quota_exhausted)
+                    error == "custom_speech_setup_timeout" -> getString(R.string.translation_check_timeout, now - started)
+                    else -> getString(R.string.speech_models_unavailable)
+                }
+                Toast.makeText(this, message, Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -552,7 +578,13 @@ class ServiceSettingsActivity : AppCompatActivity() {
         translationSettings?.dispose(); speechSettings?.dispose(); httpModelExecutor.shutdownNow(); super.onDestroy()
     }
     override fun onStart() { super.onStart(); MimiService.addStateListener(sessionListener); refreshSessionUi() }
+    private fun dismissHttpModels() {
+        httpModels.invalidate()
+        modelDialog?.dismiss()
+        modelDialog = null
+    }
     override fun onStop() {
+        dismissHttpModels()
         MimiService.removeStateListener(sessionListener)
         if (::draftHolder.isInitialized && ::nameInput.isInitialized) {
             if (isFinishing) draftHolder.clearDraft()
@@ -592,10 +624,11 @@ class ServiceSettingsActivity : AppCompatActivity() {
         inputs.values.forEach { (_, edit) -> edit.isEnabled = !running && !storageUnavailable }
         httpPreset?.isEnabled = !running && !storageUnavailable
         val presetEditing = !running && !storageUnavailable
+        if (!presetEditing) dismissHttpModels()
         httpPresetKeyButton?.isEnabled = presetEditing
         httpPresetGuideButton?.isEnabled = presetEditing
-        httpModelFetchButton?.isEnabled = presetEditing && !httpModelFetching
-        httpModelFetchButton?.setText(if (httpModelFetching) R.string.speech_fetching_models else R.string.speech_fetch_models)
+        httpModelFetchButton?.isEnabled = presetEditing && !httpModels.loading
+        httpModelFetchButton?.setText(if (httpModels.loading) R.string.speech_fetching_models else R.string.speech_fetch_models)
         removeSpeechKey?.isEnabled = presetEditing
         setupKey?.isEnabled = !running && !storageUnavailable
         translationSettings?.setEditingEnabled(!running && !storageUnavailable)

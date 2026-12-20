@@ -384,6 +384,8 @@ export function credentialErrorMessage(error: unknown, platform?: DiagnosticPlat
   if (error === "xai_stt_protocol_invalid" || error === "xai_stt_audio_invalid") return diagnosticCopy().checkFailed;
   if (error === "Enter a valid xAI text model name (up to 256 bytes).") return I18N.settings.openAICompatibleModelInvalid;
   if (error === "Invalid xAI speech mode or text model." || error === "xAI speech options require an xAI configuration.") return diagnosticCopy().reasons.invalidConfiguration;
+  if (error === "custom_speech_rate_limited") return diagnosticCopy().reasons.concurrencyLimited;
+  if (error === "custom_speech_quota_exhausted") return diagnosticCopy().reasons.quotaExhausted;
   if (error === "custom_speech_endpoint_invalid") return I18N.settings.customSpeechEndpointInvalid;
   if (error === "custom_speech_model_invalid") return I18N.settings.customSpeechModelInvalid;
   if (error === "custom_speech_session_rejected") return I18N.settings.customSpeechRejected;
@@ -471,6 +473,7 @@ export function sessionErrorSettingsTarget(error: unknown): SettingsNavigationTa
     "credential_authentication_failed",
     "custom_speech_authentication_failed",
     "custom_speech_credentials_missing",
+    "custom_speech_quota_exhausted",
     "custom_speech_endpoint_invalid",
     "custom_speech_model_invalid",
     "text_translation_credentials_missing",

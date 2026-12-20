@@ -195,11 +195,40 @@ async fn invalid_binary_payloads_fail_before_and_after_setup() {
 }
 
 #[tokio::test]
+async fn rate_limit_after_setup_is_reported_to_the_live_session() {
+    let (client, mut receiver, listener) = fixture().await;
+    let server = tokio::spawn(async move {
+        let mut socket = accept_async(listener.accept().await.unwrap().0)
+            .await
+            .unwrap();
+        setup(&mut socket).await;
+        let _ = message(&mut socket).await;
+        send(&mut socket, json!({"error":{"code":429}})).await;
+        while socket.next().await.is_some() {}
+    });
+    client.connect("live-limit").await.unwrap();
+    assert_eq!(
+        receiver.recv().await,
+        Some(LiveTranslateServerEvent::SessionCreated)
+    );
+    client.send_audio(&[0; 3200]).await.unwrap();
+    let event = tokio::time::timeout(Duration::from_secs(3), receiver.recv())
+        .await
+        .unwrap();
+    assert!(
+        matches!(event, Some(LiveTranslateServerEvent::Error { code, message }) if code == "custom_speech_rate_limited" && code == message)
+    );
+    client.disconnect().await;
+    server.await.unwrap();
+}
+
+#[tokio::test]
 async fn binary_server_errors_preserve_authentication_and_rejection_classification() {
     for (code, expected) in [
         (401, GeminiTranscribeClientError::AuthenticationFailed),
         (403, GeminiTranscribeClientError::AuthenticationFailed),
         (429, GeminiTranscribeClientError::SessionRejected),
+        (400, GeminiTranscribeClientError::SessionRejected),
     ] {
         let (client, _receiver, listener) = fixture().await;
         let server = tokio::spawn(async move {

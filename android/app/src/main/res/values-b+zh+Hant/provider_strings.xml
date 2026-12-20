@@ -68,6 +68,8 @@
     <string name="speech_custom_http_detail">透過相容 OpenAI 的 HTTP 轉寫介面辨識語音，包括 Groq、矽基流動、OpenRouter 和本機 Faster-Whisper。\n需要翻譯時另選文字服務。</string>
     <string name="speech_custom_http_help">填寫基礎位址（例如 https://api.groq.com/openai/v1）或完整的 /audio/transcriptions 位址，以及辨識模型。遠端位址必須使用 HTTPS，本機迴圈允許 HTTP。依服務需求填寫 API Key，本機免驗證服務可留空。OpenRouter 位址會改為傳送 base64 JSON。快速填寫可以填入 OpenRouter、Groq、矽基流動、OpenAI 或本機服務。</string>
     <string name="speech_http_endpoint">轉寫介面位址</string>
+    <string name="speech_quota_exhausted">服務額度或餘額不足，請檢查目前服務的計費和用量。</string>
+    <string name="speech_rate_limited">服務已限流，請稍後再試或減少同時請求數。</string>
     <string name="speech_fetch_models">取得模型</string>
     <string name="speech_fetching_models">正在取得模型…</string>
     <string name="speech_models_unavailable">無法取得模型清單，請檢查位址和 API Key 後重試。</string>
