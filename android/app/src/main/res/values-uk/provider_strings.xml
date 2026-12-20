@@ -80,4 +80,9 @@
     <string name="speech_openrouter_realtime_help">Створіть API-ключ у налаштуваннях ключів OpenRouter. Синхронний переклад у реальному часі підключається до wss://openrouter.ai/api/alpha/realtime; модель за замовчуванням — google/gemini-live-duplex-1, потрібні доступ і баланс для цієї realtime-моделі. Realtime перебуває в Alpha і може змінитися.</string>
     <string name="speech_recognition_label">Розпізнавання мовлення</string>
     <string name="speech_openrouter_realtime_model_help">Залиште поле порожнім для типової моделі або введіть повний ID моделі синхронного перекладу (постачальник/модель, до 128 символів).</string>
+    <string name="speech_recognition_realtime_label">Розпізнавання мовлення в реальному часі (Alpha)</string>
+    <string name="speech_openrouter_realtime_asr_detail">Показує оригінальні субтитри під час мовлення. Для перекладу виберіть окремий текстовий сервіс.</string>
+    <string name="speech_openrouter_realtime_asr_help">Створіть API-ключ у налаштуваннях ключів OpenRouter. Розпізнавання мовлення в реальному часі підключається до wss://openrouter.ai/api/alpha/realtime і завжди використовує elevenlabs/scribe-v3-live. Обліковий запис потребує доступу до цієї моделі Alpha. Оплата залежить від тривалості з’єднання, включно з тишею. Довгі сеанси автоматично перепідключаються і можуть ненадовго тарифікувати два з’єднання.</string>
+    <string name="speech_openrouter_realtime_asr_name">OpenRouter · Розпізнавання мовлення в реальному часі</string>
+    <string name="speech_openrouter_realtime_asr_model_help">Завжди використовує elevenlabs/scribe-v3-live. Інші моделі вказати не можна.</string>
 </resources>

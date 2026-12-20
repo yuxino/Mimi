@@ -16,7 +16,7 @@ class ServiceCatalogTest {
     private fun config(provider:ServiceProvider, vararg pairs:Pair<String,String>) = ServiceConfiguration(provider,mapOf("apiKey" to "test-key") + pairs)
 
     @Test fun catalogHasAllDesktopServicesAndPreservesExistingIds() {
-        assertEquals(11,ServiceProvider.entries.size)
+        assertEquals(12,ServiceProvider.entries.size)
         assertEquals("openRouter", ServiceProvider.OPENROUTER.wireProvider)
         val openRouterSources = ServiceProvider.OPENROUTER.sources
         assertTrue(openRouterSources.contains("en") && openRouterSources.contains("zh") && openRouterSources.contains("auto"))
@@ -29,12 +29,12 @@ class ServiceCatalogTest {
         assertFalse(ServiceProvider.AZURE.configured(mapOf("apiKey" to "only-a-key")))
     }
     @Test fun switchingFromAutoToExplicitProviderChoosesSupportedDifferentLanguages() {
-        for(p in ServiceProvider.entries.filter { !it.isHttpAsr }) {
+        for(p in ServiceProvider.entries.filter { !it.defaultsToOriginalCaptions }) {
             val (source,target)=p.normalize("auto","zh")
             assertTrue(source in p.sources); assertTrue(target in p.targets); assertTrue(p.supportsPair(source, target))
             val pair=p.normalize("ko","ko"); assertTrue(pair.first in p.sources); assertTrue(pair.second in p.targets)
         }
-        for (p in listOf(ServiceProvider.OPENROUTER, ServiceProvider.CUSTOM_HTTP)) {
+        for (p in listOf(ServiceProvider.OPENROUTER, ServiceProvider.CUSTOM_HTTP, ServiceProvider.OPENROUTER_REALTIME_ASR)) {
             assertEquals(listOf("original"), p.targets)
             assertEquals("auto" to "zh", p.normalize("auto", "zh", TextTranslationProvider.NONE))
             assertTrue(p.supportsPair("auto", "zh", TextTranslationProvider.NONE))
@@ -64,10 +64,10 @@ class ServiceCatalogTest {
             assertEquals("ja" to "zh_tw", ServiceProvider.DASHSCOPE.normalize("ja", "zh_tw", route))
             // The runtime shares PC's Audio3 source catalog and same-language behavior.
             assertEquals("fr" to "fr", ServiceProvider.DASHSCOPE.normalize("fr", "fr", route))
-            for (provider in ServiceProvider.entries.filter { it != ServiceProvider.DASHSCOPE && !it.isHttpAsr }) {
+            for (provider in ServiceProvider.entries.filter { it != ServiceProvider.DASHSCOPE && !it.defaultsToOriginalCaptions }) {
                 assertEquals(provider.targets, provider.targetsForTranslation(route))
             }
-            for (provider in listOf(ServiceProvider.OPENROUTER, ServiceProvider.CUSTOM_HTTP)) {
+            for (provider in listOf(ServiceProvider.OPENROUTER, ServiceProvider.CUSTOM_HTTP, ServiceProvider.OPENROUTER_REALTIME_ASR)) {
                 assertEquals(expectedTargets, provider.targetsForTranslation(route).toSet())
                 assertEquals("ja" to "zh_tw", provider.normalize("ja", "zh_tw", route))
             }
@@ -101,7 +101,12 @@ class ServiceCatalogTest {
         assertEquals(ServiceProvider.OPENAI, DEFAULT_SERVICE_PROVIDER)
         assertEquals(ServiceProvider.entries.map { it.pickerEntry }.toSet(), ORDERED_SERVICE_PROVIDERS.toSet())
         assertEquals(ServiceProvider.OPENROUTER, ServiceProvider.OPENROUTER_REALTIME.pickerEntry)
+        assertEquals(ServiceProvider.OPENROUTER, ServiceProvider.OPENROUTER_REALTIME_ASR.pickerEntry)
         assertEquals(ServiceProvider.OPENROUTER_REALTIME, ServiceProvider.fromId("openRouterRealtime"))
+        assertEquals(ServiceProvider.OPENROUTER_REALTIME_ASR, ServiceProvider.fromId("openRouterRealtimeAsr"))
+        assertEquals("openRouterRealtimeAsr", ServiceProvider.OPENROUTER_REALTIME_ASR.wireProvider)
+        assertFalse(ServiceProvider.OPENROUTER_REALTIME_ASR.isHttpAsr)
+        assertTrue(ServiceProvider.OPENROUTER_REALTIME_ASR.defaultsToOriginalCaptions)
         assertEquals(ServiceProvider.OPENROUTER, ServiceProvider.fromId("openrouter"))
         assertEquals(ORDERED_SERVICE_PROVIDERS.distinct(), ORDERED_SERVICE_PROVIDERS)
         assertEquals(

@@ -39,7 +39,7 @@ Les services cloud nécessitent vos propres identifiants API et peuvent être pa
 
 Sur un Mac compatible avec puce Apple et macOS 26+, les [services locaux Apple](../provider-setup.md#apple-speech) fonctionnent sans clé API après le téléchargement des ressources linguistiques.
 
-**OpenRouter** · Reconnaissance vocale (`openai/whisper-1`) — Crée des sous-titres en langue originale par courts segments. Pour les traduire, choisissez un service de traduction de texte. Traduction simultanée (Alpha) — Le modèle vocal traduit en direct sans service de traduction de texte supplémentaire.
+**OpenRouter** · Reconnaissance vocale (`openai/whisper-1`) — Crée des sous-titres en langue originale par courts segments. Pour les traduire, choisissez un service de traduction de texte. Traduction simultanée (Alpha) — Le modèle vocal traduit en direct sans service de traduction de texte supplémentaire. Reconnaissance vocale en temps réel (Alpha) — affiche l’original avec `elevenlabs/scribe-v3-live` pendant que vous parlez. Ce mode est dans les versions de développement et n’est pas encore publié.
 
 1. **Téléchargez et installez Mimi** : choisissez le fichier adapté sur la [page de téléchargement](https://github.com/yuxino/mimi/releases/latest) : DMG pour macOS 13+ (puce Apple / Intel), EXE pour Windows x64 ou AppImage / DEB pour Linux x86_64. Pour les téléphones sous Android 10 ou ultérieur, suivez le [guide Android (anglais)](../../android/README.md#start).
 2. **Configurez un service** dans Réglages → Modèles et services. Ajoutez OpenAI, Gemini, xAI ou un autre service pris en charge, saisissez vos identifiants API, puis enregistrez. Le [guide de configuration (anglais)](../provider-setup.md#choose) explique où les obtenir et quoi saisir.

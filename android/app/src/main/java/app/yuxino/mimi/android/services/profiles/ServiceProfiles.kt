@@ -16,7 +16,7 @@ internal class ProfileContents(
     val speech: ServiceConfiguration,
     val selectedTranslation: TextTranslationProvider = if (speech.provider == ServiceProvider.XAI && speech.usesIndependentTextTranslation)
         TextTranslationProvider.XAI else if (speech.provider.supportsSpeechTranslationMode) TextTranslationProvider.OPENAI_COMPATIBLE
-        else if (speech.provider.isHttpAsr) TextTranslationProvider.NONE
+        else if (speech.provider.defaultsToOriginalCaptions) TextTranslationProvider.NONE
         else TextTranslationProvider.BUILTIN,
     val translations: Map<TextTranslationProvider, TranslationConfiguration> = emptyMap(),
     val qwenMtModel: String = "lite",
@@ -27,7 +27,7 @@ internal class ProfileContents(
     val effectiveTranslation: TextTranslationProvider get() = when {
         speech.provider.supportsSpeechTranslationMode && selectedTranslation == TextTranslationProvider.BUILTIN ->
             TextTranslationProvider.OPENAI_COMPATIBLE
-        speech.provider.isHttpAsr && selectedTranslation == TextTranslationProvider.BUILTIN ->
+        speech.provider.defaultsToOriginalCaptions && selectedTranslation == TextTranslationProvider.BUILTIN ->
             TextTranslationProvider.NONE
         else -> selectedTranslation
     }

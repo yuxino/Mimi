@@ -39,7 +39,7 @@ Cloud services need your own API key and may charge for usage. Captured audio or
 
 Supported Apple silicon Macs on macOS 26+ can also use [Apple local services](docs/provider-setup.md#apple-speech) without API keys after downloading the required language resources.
 
-Choose **Cloud services → OpenRouter**, select a mode and enter your API key. **Speech recognition** uses `openai/whisper-1` by default for original captions, with an optional text translator. **Simultaneous translation (Alpha)** translates directly through a live voice model.
+Choose **Cloud services → OpenRouter**, select a mode and enter your API key. **Speech recognition** uses `openai/whisper-1` by default for original captions, with an optional text translator. **Realtime speech recognition (Alpha)** uses `elevenlabs/scribe-v3-live` for live original captions and is currently in development builds, not yet released. **Simultaneous translation (Alpha)** translates directly through a live voice model.
 
 1. **Download and install.** Choose the package for your system on the [download page](https://github.com/yuxino/mimi/releases/latest): DMG for macOS 13+ (Apple silicon or Intel), EXE for Windows x64, or AppImage / DEB for Linux x86_64. For Android 10+, follow the [setup guide](android/README.md#start).
 2. **Set up a service.** Open Settings → Models & Services, add OpenAI, Gemini, xAI or another supported service, enter its credentials, and save. The [setup guide](docs/provider-setup.md#choose) explains where to get them and what to enter.

@@ -195,6 +195,7 @@ pub async fn check_speech_service(
         | ProviderKind::CustomOpenAIASR
         | ProviderKind::CustomOpenAIHttpASR
         | ProviderKind::OpenRouter
+        | ProviderKind::OpenRouterRealtimeAsr
         | ProviderKind::AppleSpeech => {
             probe_custom_speech(configuration, include_translation).await
         }
@@ -845,13 +846,35 @@ fn recognition_reason(error: &RecognitionClientError) -> ConnectionCheckReason {
     if matches!(
         error,
         RecognitionClientError::OpenAIHttp(OpenAIHttpAsrClientError::RateLimited)
+            | RecognitionClientError::Scribe(
+                crate::clients::recognition::elevenlabs_scribe_client::ElevenLabsScribeClientError::RateLimited
+            )
     ) {
         return ConnectionCheckReason::ConcurrencyLimited;
     }
     if matches!(
         error,
+        RecognitionClientError::Scribe(
+            crate::clients::recognition::elevenlabs_scribe_client::ElevenLabsScribeClientError::QuotaExhausted
+        )
+    ) {
+        return ConnectionCheckReason::QuotaExhausted;
+    }
+    if matches!(
+        error,
+        RecognitionClientError::Scribe(
+            crate::clients::recognition::elevenlabs_scribe_client::ElevenLabsScribeClientError::PermissionDenied
+        )
+    ) {
+        return ConnectionCheckReason::ServiceNotActivated;
+    }
+    if matches!(
+        error,
         RecognitionClientError::Gemini(GeminiTranscribeClientError::InvalidProtocol)
             | RecognitionClientError::Xai(XaiSttClientError::InvalidProtocol)
+            | RecognitionClientError::Scribe(
+                crate::clients::recognition::elevenlabs_scribe_client::ElevenLabsScribeClientError::InvalidProtocol
+            )
             | RecognitionClientError::Custom(CustomSpeechClientError::InvalidProtocol)
             | RecognitionClientError::OpenAIHttp(OpenAIHttpAsrClientError::InvalidProtocol)
     ) {
@@ -956,6 +979,20 @@ fn qwen_reason(error: &QwenMTClientError) -> ConnectionCheckReason {
         QwenMTClientError::OpenAICompatible(error) => openai_compatible_reason(error),
         QwenMTClientError::DeepLX(error) => deeplx_reason(error),
         QwenMTClientError::MissingAPIKey => ConnectionCheckReason::CredentialsMissing,
+        QwenMTClientError::RequestFailed {
+            status_code: 402,
+            message,
+        } if message.starts_with("openrouter_scribe_") => ConnectionCheckReason::QuotaExhausted,
+        QwenMTClientError::RequestFailed {
+            status_code: 403,
+            message,
+        } if message.starts_with("openrouter_scribe_") => {
+            ConnectionCheckReason::ServiceNotActivated
+        }
+        QwenMTClientError::RequestFailed {
+            status_code: 429,
+            message,
+        } if message.starts_with("openrouter_scribe_") => ConnectionCheckReason::ConcurrencyLimited,
         QwenMTClientError::RequestFailed {
             status_code: 401 | 403,
             ..

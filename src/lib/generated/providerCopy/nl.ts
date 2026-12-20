@@ -70,5 +70,9 @@ export const PROVIDER_COPY = {
   "speechSearchModels": "Modellen zoeken",
   "recognitionOpenRouterLanguage": "Taalparameter: `language` (ISO-639-1-code van twee letters, zoals en, zh of ja). De servicestandaard laat deze weg zodat het model automatisch detecteert.",
   "providerOpenRouterRealtimeDescription": "Het spraakmodel vertaalt rechtstreeks in realtime. Er is geen aparte tekstvertaaldienst nodig.",
-  "openRouterRealtimeModelHelp": "Laat leeg voor het standaardmodel of voer de volledige ID van het livevertaalmodel in (aanbieder/model, maximaal 128 tekens)."
+  "openRouterRealtimeModelHelp": "Laat leeg voor het standaardmodel of voer de volledige ID van het livevertaalmodel in (aanbieder/model, maximaal 128 tekens).",
+  "speechRecognitionRealtimeLabel": "Realtime spraakherkenning (Alpha)",
+  "providerOpenRouterRealtimeAsrDescription": "Toont originele ondertitels terwijl u spreekt. Kies voor vertaling een aparte tekstdienst.",
+  "speechOpenRouterRealtimeAsrHelp": "Maak een API-sleutel aan in de sleutelinstellingen van OpenRouter. Realtime spraakherkenning verbindt met wss://openrouter.ai/api/alpha/realtime en gebruikt altijd elevenlabs/scribe-v3-live. Uw account heeft toegang tot dit Alpha-model nodig. De kosten volgen de verbindingsduur, inclusief stilte. Lange sessies maken automatisch opnieuw verbinding en kunnen kort twee verbindingen in rekening brengen.",
+  "openRouterRealtimeAsrModelHelp": "Gebruikt altijd elevenlabs/scribe-v3-live. Andere modellen kunnen niet worden ingevoerd."
 } as const;

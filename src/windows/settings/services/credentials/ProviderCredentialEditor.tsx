@@ -163,7 +163,7 @@ export function ProviderCredentialEditor(
   const serviceIdentity = <>
     <header className="service-stage__heading">
       <h3>{independentAsr ? I18N.settings.speechRecognition : I18N.settings.voiceTranslation}</h3>
-      {!independentAsr && !supportsSpeechTranslationMode(profile.provider) && profile.provider !== "openRouterRealtime" && (
+      {!independentAsr && !supportsSpeechTranslationMode(profile.provider) && profile.provider !== "openRouterRealtime" && profile.provider !== "openRouterRealtimeAsr" && (
         <SettingsHelp text={I18N.settings.textTranslationUnsupported} label={I18N.settings.helpLabel} />
       )}
     </header>
@@ -222,6 +222,22 @@ export function ProviderCredentialEditor(
               onClick={() => setEditorEpoch(current => current + 1)}
             >{I18N.settings.retryLoadingSettings}</button></InlineFeedback>}
           <div className="credential-form__fields">
+            {profile.provider === "openRouterRealtimeAsr" && (
+              <div className="settings-field">
+                <label htmlFor={`${inputId}-scribe-model`}>{I18N.settings.customSpeechModel}</label>
+                <ConfigInput
+                  copyable
+                  id={`${inputId}-scribe-model`}
+                  type="text"
+                  value="elevenlabs/scribe-v3-live"
+                  readOnly
+                  disabled
+                  onValueChange={() => undefined}
+                />
+                <SettingsHelp text={I18N.settings.openRouterRealtimeAsrModelHelp} label={I18N.settings.helpLabel} />
+                <p className="settings-help-copy">{I18N.settings.speechOpenRouterRealtimeAsrHelp}</p>
+              </div>
+            )}
             {credentialFieldsForProvider(profile.provider, profile.speechTranslationMode).map(
               (field) => {
                 const copy = credentialFieldCopy(field);

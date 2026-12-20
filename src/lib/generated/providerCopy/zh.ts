@@ -70,5 +70,9 @@ export const PROVIDER_COPY = {
   "speechSearchModels": "搜索模型",
   "recognitionOpenRouterLanguage": "语言参数：`language`（ISO-639-1 两位代码，例如 en、zh、ja）。服务默认省略该参数，由模型自动检测。",
   "providerOpenRouterRealtimeDescription": "实时语音模型直接翻译，无需另配文字翻译服务。",
-  "openRouterRealtimeModelHelp": "留空使用默认模型，或填写完整的实时翻译模型 ID（提供商/模型，最多 128 个字符）。"
+  "openRouterRealtimeModelHelp": "留空使用默认模型，或填写完整的实时翻译模型 ID（提供商/模型，最多 128 个字符）。",
+  "speechRecognitionRealtimeLabel": "实时语音识别（Alpha）",
+  "providerOpenRouterRealtimeAsrDescription": "边说边显示原文字幕。需要译文时，另选文字翻译服务。",
+  "speechOpenRouterRealtimeAsrHelp": "在 OpenRouter 密钥页创建 API Key。实时语音识别连接 wss://openrouter.ai/api/alpha/realtime，固定使用 elevenlabs/scribe-v3-live。需要账号具备该 Alpha 模型的访问权限。按连接时长计费，静音期间也会计费。长时间使用时会自动续接，短时间内可能同时计费两个连接。",
+  "openRouterRealtimeAsrModelHelp": "固定使用 elevenlabs/scribe-v3-live，不能改成其他模型。"
 } as const;

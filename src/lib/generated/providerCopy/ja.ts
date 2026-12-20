@@ -70,5 +70,9 @@ export const PROVIDER_COPY = {
   "speechSearchModels": "モデルを検索",
   "recognitionOpenRouterLanguage": "言語パラメーター：`language`（en、zh、ja などの ISO-639-1 2 文字コード）。サービス既定では省略され、モデルが自動検出します。",
   "providerOpenRouterRealtimeDescription": "リアルタイム音声モデルが直接翻訳します。別途テキスト翻訳サービスは不要です。",
-  "openRouterRealtimeModelHelp": "空欄で既定のモデルを使用します。変更するにはリアルタイム翻訳モデルの完全な ID（プロバイダー/モデル、最大 128 文字）を入力します。"
+  "openRouterRealtimeModelHelp": "空欄で既定のモデルを使用します。変更するにはリアルタイム翻訳モデルの完全な ID（プロバイダー/モデル、最大 128 文字）を入力します。",
+  "speechRecognitionRealtimeLabel": "リアルタイム音声認識（Alpha）",
+  "providerOpenRouterRealtimeAsrDescription": "話しながら原文の字幕を表示します。翻訳するには別途テキスト翻訳サービスを選びます。",
+  "speechOpenRouterRealtimeAsrHelp": "OpenRouter のキー設定で API キーを作成してください。リアルタイム音声認識は wss://openrouter.ai/api/alpha/realtime に接続し、常に elevenlabs/scribe-v3-live を使います。この Alpha モデルへのアクセス権が必要です。課金は無音を含む接続時間に基づきます。長時間利用時は自動で再接続し、短時間だけ 2 接続分が課金されることがあります。",
+  "openRouterRealtimeAsrModelHelp": "常に elevenlabs/scribe-v3-live を使用します。他のモデルは指定できません。"
 } as const;

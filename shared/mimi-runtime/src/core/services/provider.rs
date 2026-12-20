@@ -207,6 +207,8 @@ pub enum ProviderKind {
     OpenRouter,
     #[serde(rename = "openRouterRealtime")]
     OpenRouterRealtime,
+    #[serde(rename = "openRouterRealtimeAsr")]
+    OpenRouterRealtimeAsr,
     #[serde(rename = "appleSpeech")]
     AppleSpeech,
 }
@@ -228,6 +230,7 @@ impl ProviderKind {
             Self::CustomOpenAIHttpASR => "customOpenAIHttpASR",
             Self::OpenRouter => "openRouter",
             Self::OpenRouterRealtime => "openRouterRealtime",
+            Self::OpenRouterRealtimeAsr => "openRouterRealtimeAsr",
             Self::AppleSpeech => "appleSpeech",
         }
     }
@@ -248,6 +251,7 @@ impl ProviderKind {
             Self::CustomOpenAIHttpASR => "Custom OpenAI HTTP ASR",
             Self::OpenRouter => "OpenRouter",
             Self::OpenRouterRealtime => "OpenRouter Realtime",
+            Self::OpenRouterRealtimeAsr => "OpenRouter Realtime ASR",
             Self::AppleSpeech => "Apple Speech",
         }
     }
@@ -276,7 +280,7 @@ impl ProviderKind {
     }
 
     pub const fn is_standalone_asr(self) -> bool {
-        self.is_custom_speech() || matches!(self, Self::AppleSpeech)
+        self.is_custom_speech() || matches!(self, Self::AppleSpeech | Self::OpenRouterRealtimeAsr)
     }
 
     pub const fn supports_text_translation(self) -> bool {
@@ -292,6 +296,7 @@ impl ProviderKind {
                 | Self::VolcanoEngine
                 | Self::XAIRealtime
                 | Self::OpenRouterRealtime
+                | Self::OpenRouterRealtimeAsr
         )
     }
 
@@ -314,13 +319,14 @@ impl ProviderKind {
 
     pub const fn default_recognition_model(self) -> Option<&'static str> {
         use crate::core::protocols::recognition::{
-            audio3::Audio3ASREndpoint, gemini_transcribe, xai_stt,
+            audio3::Audio3ASREndpoint, elevenlabs_scribe, gemini_transcribe, xai_stt,
         };
         match self {
             Self::GoogleGeminiLive => Some(gemini_transcribe::MODEL),
             Self::OpenAIRealtime => Some(DEFAULT_OPENAI_ASR_MODEL),
             Self::AlibabaCloud | Self::DeepLX => Some(Audio3ASREndpoint::MODEL),
             Self::XAIRealtime => Some(xai_stt::MODEL),
+            Self::OpenRouterRealtimeAsr => Some(elevenlabs_scribe::MODEL),
             _ => None,
         }
     }
@@ -341,7 +347,7 @@ impl ProviderKind {
     }
 
     pub const fn supports_recognition_model_override(self) -> bool {
-        self.default_recognition_model().is_some()
+        self.default_recognition_model().is_some() && !matches!(self, Self::OpenRouterRealtimeAsr)
     }
 
     pub const fn supports_source_transcription_model_override(self) -> bool {

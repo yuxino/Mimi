@@ -179,13 +179,14 @@ describe("provider capabilities", () => {
   );
 
   it("lists every provider exactly once with custom recognition protocols after built-in services", () => {
-    expect(new Set(SERVICE_PROVIDERS).size).toBe(14);
+    expect(new Set(SERVICE_PROVIDERS).size).toBe(15);
     expect(SERVICE_PROVIDERS).toEqual([
       "openAIRealtime",
       "googleGeminiLive",
       "xAIRealtime",
       "openRouter",
       "openRouterRealtime",
+      "openRouterRealtimeAsr",
       "azureOpenAIRealtime",
       "appleSpeech",
       "alibabaCloud",
@@ -220,7 +221,7 @@ describe("provider capabilities", () => {
   it("groups speech services in one international-first order across every UI language", () => {
     const withApple = serviceProviderGroups({ includeAppleSpeech: true });
     expect(withApple.map(group => group.id)).toEqual(["cloud", "local", "moreCloud", "custom"]);
-    expect(withApple.flatMap(group => group.providers)).toEqual(SERVICE_PROVIDERS.filter(provider => provider !== "openRouterRealtime"));
+    expect(withApple.flatMap(group => group.providers)).toEqual(SERVICE_PROVIDERS.filter(provider => provider !== "openRouterRealtime" && provider !== "openRouterRealtimeAsr"));
 
     const withoutApple = serviceProviderGroups({ includeAppleSpeech: false });
     expect(withoutApple.map(group => group.id)).toEqual(["cloud", "moreCloud", "custom"]);

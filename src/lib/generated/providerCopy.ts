@@ -192,5 +192,11 @@ export const SERVICE_SETUPS = [
     "label": "OpenRouter Realtime",
     "apiKeyUrl": "https://openrouter.ai/settings/keys",
     "guideUrl": "https://openrouter.ai/docs/guides/overview/multimodal/realtime"
+  },
+  {
+    "id": "openRouterRealtimeAsr",
+    "label": "OpenRouter Realtime ASR",
+    "apiKeyUrl": "https://openrouter.ai/settings/keys",
+    "guideUrl": "https://openrouter.ai/docs/guides/overview/multimodal/realtime"
   }
 ] as const;

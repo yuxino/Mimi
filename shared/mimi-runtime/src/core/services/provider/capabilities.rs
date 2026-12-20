@@ -73,7 +73,15 @@ impl ProviderKind {
         model: crate::core::protocols::translation::qwen_mt::QwenMTModel,
     ) -> ProviderCapabilities {
         if self.is_standalone_asr() {
-            custom_speech_capabilities(self, route, target)
+            let mut capabilities = custom_speech_capabilities(self, route, target);
+            if self == Self::OpenRouterRealtimeAsr {
+                capabilities.source_languages.retain(|language| {
+                    crate::core::protocols::recognition::elevenlabs_scribe::supports_language(
+                        *language,
+                    )
+                });
+            }
+            capabilities
         } else if matches!(self, Self::AlibabaCloud | Self::DeepLX) {
             let route = if self == Self::DeepLX && route == TextTranslation::FollowService {
                 TextTranslation::DeepLX
@@ -168,6 +176,7 @@ impl ProviderKind {
             | Self::CustomOpenAIASR
             | Self::CustomOpenAIHttpASR
             | Self::OpenRouter
+            | Self::OpenRouterRealtimeAsr
             | Self::AppleSpeech => custom_speech_capabilities(
                 self,
                 TextTranslation::FollowService,

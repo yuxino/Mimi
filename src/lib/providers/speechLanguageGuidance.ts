@@ -11,11 +11,14 @@ export function speechLanguageGuidance(settings: LanguageSettings) {
   const provider = profile?.provider ?? "alibabaCloud";
   const custom = isCustomSpeechProvider(provider);
   const httpAsr = provider === "customOpenAIHttpASR" || provider === "openRouter";
+  const scribe = provider === "openRouterRealtimeAsr";
   const appleTranslation = profile && textTranslationForProfile(profile) === "apple" && settings.targetLanguage !== "original";
   const sources = sourceLanguagesForSettings(settings);
   const meaning = provider === "appleSpeech" ? I18N.settings.appleSpeechLanguageHelp : provider === "googleGeminiLive" && !usesBuiltinAsr(profile!) ? I18N.settings.recognitionGeminiAutomaticHelp : provider === "volcanoEngine" ? I18N.settings.recognitionVolcanoHelp : custom ? I18N.settings.recognitionCustomHelp
     : provider === "alibabaCloud" || provider === "deepLX" || provider === "xAIRealtime" || !!profile && usesBuiltinAsr(profile)
       ? I18N.settings.recognitionHintHelp
+      : scribe
+        ? I18N.settings.recognitionExplicitHelp
       : sources.length === 1 && sources[0] === "auto"
         ? I18N.settings.recognitionAutomaticHelp : I18N.settings.recognitionExplicitHelp;
   const parameter = provider === "customDashScopeASR" ? I18N.settings.recognitionDashScopeParameter

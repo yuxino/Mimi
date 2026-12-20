@@ -268,6 +268,8 @@ it.each(["openAIRealtime", "googleGeminiLive", "azureOpenAIRealtime"] as const)(
 it("keeps the dedicated OpenRouter speech provider on its official endpoint and requires its key", () => {
   const profile = { id: "openrouter-dedicated", name: "OpenRouter", provider: "openRouter", credentialState: "missing", speechCredentialState: "missing" } as const;
   expect(credentialFieldsForProvider("openRouter")).toEqual(["endpoint", "model", "apiKey"]);
+  expect(credentialFieldsForProvider("openRouterRealtimeAsr")).toEqual(["apiKey"]);
+  expect(buildProviderCredentials("openRouterRealtimeAsr", { ...emptyCredentialDraft(), apiKey: "synthetic-scribe-key" })).toEqual({ kind: "apiKey", apiKey: "synthetic-scribe-key" });
   expect(customSpeechRequiresApiKey("openRouter", OPENROUTER_SPEECH_ENDPOINT)).toBe(true);
   expect(buildCustomSpeechCredentials(profile, { endpoint: "https://attacker.example/v1", model: OPENROUTER_SPEECH_MODEL, apiKey: "synthetic-key" })).toEqual({
     kind: "customSpeech", endpoint: OPENROUTER_SPEECH_ENDPOINT, model: OPENROUTER_SPEECH_MODEL, apiKey: "synthetic-key",

@@ -80,4 +80,9 @@
     <string name="speech_openrouter_realtime_help">Maak een API-sleutel aan in de sleutelinstellingen van OpenRouter. Realtime gelijktijdig vertalen verbindt met wss://openrouter.ai/api/alpha/realtime; het standaardmodel is google/gemini-live-duplex-1 en vereist toegang en saldo voor dat realtime model. Realtime is Alpha en kan veranderen.</string>
     <string name="speech_recognition_label">Spraakherkenning</string>
     <string name="speech_openrouter_realtime_model_help">Laat leeg voor het standaardmodel of voer de volledige ID van het livevertaalmodel in (aanbieder/model, maximaal 128 tekens).</string>
+    <string name="speech_recognition_realtime_label">Realtime spraakherkenning (Alpha)</string>
+    <string name="speech_openrouter_realtime_asr_detail">Toont originele ondertitels terwijl u spreekt. Kies voor vertaling een aparte tekstdienst.</string>
+    <string name="speech_openrouter_realtime_asr_help">Maak een API-sleutel aan in de sleutelinstellingen van OpenRouter. Realtime spraakherkenning verbindt met wss://openrouter.ai/api/alpha/realtime en gebruikt altijd elevenlabs/scribe-v3-live. Uw account heeft toegang tot dit Alpha-model nodig. De kosten volgen de verbindingsduur, inclusief stilte. Lange sessies maken automatisch opnieuw verbinding en kunnen kort twee verbindingen in rekening brengen.</string>
+    <string name="speech_openrouter_realtime_asr_name">OpenRouter · Realtime spraakherkenning</string>
+    <string name="speech_openrouter_realtime_asr_model_help">Gebruikt altijd elevenlabs/scribe-v3-live. Andere modellen kunnen niet worden ingevoerd.</string>
 </resources>

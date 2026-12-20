@@ -69,6 +69,8 @@ export function providerDescription(provider: ServiceProvider): string {
       return I18N.settings.providerOpenRouterDescription;
     case "openRouterRealtime":
       return I18N.settings.providerOpenRouterRealtimeDescription;
+    case "openRouterRealtimeAsr":
+      return I18N.settings.providerOpenRouterRealtimeAsrDescription;
     case "alibabaCloud":
       return I18N.settings.providerAlibabaDescription;
     case "openAIRealtime":

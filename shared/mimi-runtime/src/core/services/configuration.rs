@@ -208,6 +208,9 @@ impl LiveTranslationConfiguration {
             ProviderKind::XAIRealtime if self.uses_xai_asr() => {
                 self.effective_recognition_model().unwrap_or("")
             }
+            ProviderKind::OpenRouterRealtimeAsr => self
+                .effective_recognition_model()
+                .unwrap_or(crate::core::protocols::recognition::elevenlabs_scribe::MODEL),
             ProviderKind::XAIRealtime => self.effective_translation_model().unwrap_or(""),
             ProviderKind::TencentCloud => self.effective_translation_model().unwrap_or(""),
             ProviderKind::CustomDashScopeASR
@@ -255,6 +258,7 @@ impl LiveTranslationConfiguration {
                         | ProviderKind::CustomOpenAIASR
                         | ProviderKind::CustomOpenAIHttpASR
                         | ProviderKind::OpenRouter
+                        | ProviderKind::OpenRouterRealtimeAsr
                 ))
         {
             let text = match &self.text_credentials {

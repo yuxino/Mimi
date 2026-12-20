@@ -503,6 +503,13 @@ impl ServiceProfile {
         if self.provider.is_standalone_asr() {
             let mut capabilities =
                 custom_speech_capabilities(self.provider, self.text_translation(), target);
+            if self.provider == ProviderKind::OpenRouterRealtimeAsr {
+                capabilities.source_languages.retain(|language| {
+                    crate::core::protocols::recognition::elevenlabs_scribe::supports_language(
+                        *language,
+                    )
+                });
+            }
             if let Some(declared) = &self.custom_speech_source_languages {
                 capabilities.source_languages.retain(|language| {
                     *language == SourceLanguage::Automatic || declared.contains(language)

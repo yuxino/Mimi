@@ -392,6 +392,10 @@ def check(root: Path = ROOT) -> list[str]:
                     "shared/mimi-runtime/src/core/protocols/recognition/xai_stt.rs",
                     r'pub const MODEL:\s*&str\s*=\s*"([^"]+)"',
                 ),
+                "openRouterRealtimeAsr": rust_const(
+                    "shared/mimi-runtime/src/core/protocols/recognition/elevenlabs_scribe.rs",
+                    r'pub const MODEL:\s*&str\s*=\s*"([^"]+)"',
+                ),
             },
             "sourceTranscription": {
                 "openAIRealtime": rust_const(
@@ -421,6 +425,7 @@ def check(root: Path = ROOT) -> list[str]:
                 "GEMINI": "googleGeminiLive",
                 "OPENAI": "openAIRealtime",
                 "OPENROUTER_REALTIME": "openRouterRealtime",
+                "OPENROUTER_REALTIME_ASR": "openRouterRealtimeAsr",
                 "DASHSCOPE": "alibabaCloud",
                 "XAI": "xAIRealtime",
                 "TENCENT": "tencentCloud",

@@ -242,6 +242,18 @@ class ServiceSettingsActivity : AppCompatActivity() {
             }
         }
         if (provider.isHttpAsr) addHttpModelFetchButton(content)
+        if (provider == ServiceProvider.OPENROUTER_REALTIME_ASR) {
+            content.addView(android.widget.TextView(this).apply {
+                text = "elevenlabs/scribe-v3-live"
+                textSize = 16f
+                setTextIsSelectable(true)
+                contentDescription = getString(R.string.speech_recognition_model_label)
+            })
+            content.addView(android.widget.TextView(this).apply {
+                text = getString(R.string.speech_openrouter_realtime_asr_model_help)
+                textSize = 14f
+            })
+        }
         if (provider == ServiceProvider.CUSTOM_HTTP) {
             addHttpPreset(content, fieldInsertAt, editorDraft?.speechValues?.get("endpoint") ?: saved.value("endpoint"))
             updateCustomHttpKeyUi()
@@ -307,7 +319,7 @@ class ServiceSettingsActivity : AppCompatActivity() {
                 sourceTranscriptionInput = sourceField
             }
         }
-        if ((provider in listOf(ServiceProvider.DASHSCOPE, ServiceProvider.XAI) || provider.supportsSpeechTranslationMode || provider.isHttpAsr) && !storageUnavailable) {
+        if ((provider in listOf(ServiceProvider.DASHSCOPE, ServiceProvider.XAI) || provider.supportsSpeechTranslationMode || provider.defaultsToOriginalCaptions) && !storageUnavailable) {
             translationSettings = runCatching { TextTranslationSettings(this, profileId, editorDraft?.translation, provider) }.getOrElse {
                 storageUnavailable = true; status.setText(R.string.guide_storage_unavailable); status.visibility = View.VISIBLE; null
             }

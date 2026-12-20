@@ -80,4 +80,9 @@
     <string name="speech_openrouter_realtime_help">Create an API key in OpenRouter key settings. Realtime simultaneous translation connects to wss://openrouter.ai/api/alpha/realtime; the default model is google/gemini-live-duplex-1 and requires account access and balance for that realtime model. Realtime is Alpha and may change.</string>
     <string name="speech_recognition_label">Speech recognition</string>
     <string name="speech_openrouter_realtime_model_help">Leave blank for the default or enter a full realtime translation model ID (provider/model, up to 128 characters).</string>
+    <string name="speech_recognition_realtime_label">Realtime speech recognition (Alpha)</string>
+    <string name="speech_openrouter_realtime_asr_detail">Shows original captions as you speak. For translations, choose a separate text service.</string>
+    <string name="speech_openrouter_realtime_asr_help">Create an API key in OpenRouter key settings. Realtime speech recognition connects to wss://openrouter.ai/api/alpha/realtime and always uses elevenlabs/scribe-v3-live. Your account needs access to this Alpha model. Billing is based on connection time, including silence. Long sessions reconnect automatically and may briefly bill two connections.</string>
+    <string name="speech_openrouter_realtime_asr_name">OpenRouter · Realtime speech recognition</string>
+    <string name="speech_openrouter_realtime_asr_model_help">Always uses elevenlabs/scribe-v3-live. Other models cannot be entered.</string>
 </resources>

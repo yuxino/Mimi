@@ -32,7 +32,10 @@ pub fn normalize_provider_error_code(code: &str) -> &'static str {
         | "xai_stt_health_timeout"
         | "gemini_transcribe_unreachable"
         | "gemini_transcribe_not_connected"
-        | "gemini_transcribe_health_timeout" => "transport_error",
+        | "gemini_transcribe_health_timeout"
+        | "openrouter_scribe_unreachable"
+        | "openrouter_scribe_not_connected"
+        | "openrouter_scribe_health_timeout" => "transport_error",
         "provider_event_backlog_overflow" => "provider_event_backlog_overflow",
         "live_translate_unexpected_session_end" => "live_translate_unexpected_session_end",
         "alibaba_realtime_service_unavailable" => "alibaba_realtime_service_unavailable",
@@ -45,6 +48,9 @@ pub fn normalize_provider_error_code(code: &str) -> &'static str {
         "openai_realtime_permission_denied" => "openai_realtime_permission_denied",
         "openai_realtime_quota_exhausted" => "openai_realtime_quota_exhausted",
         "openai_realtime_rate_limited" => "openai_realtime_rate_limited",
+        "openrouter_scribe_rate_limited" => "openrouter_scribe_rate_limited",
+        "openrouter_scribe_quota_exhausted" => "openrouter_scribe_quota_exhausted",
+        "openrouter_scribe_permission_denied" => "openrouter_scribe_permission_denied",
         "openai_realtime_model_unavailable" => "openai_realtime_model_unavailable",
         "openai_realtime_invalid_request" => "openai_realtime_invalid_request",
         "openai_realtime_service_error" => "openai_realtime_service_error",
@@ -68,7 +74,8 @@ pub fn normalize_provider_error_code(code: &str) -> &'static str {
         | "credential_authentication_failed"
         | "custom_speech_authentication_failed"
         | "xai_stt_authentication_failed"
-        | "gemini_transcribe_authentication_failed" => "credential_authentication_failed",
+        | "gemini_transcribe_authentication_failed"
+        | "openrouter_scribe_authentication_failed" => "credential_authentication_failed",
         "invalid_configuration" => "invalid_configuration",
         code if provider_error_requires_user_action(code) => "invalid_configuration",
         _ => "provider_error",
@@ -96,6 +103,11 @@ pub fn provider_error_requires_user_action(error: &str) -> bool {
                 | "xai_stt_authentication_failed"
                 | "xai_stt_credentials_missing"
                 | "xai_stt_language_unsupported"
+                | "openrouter_scribe_authentication_failed"
+                | "openrouter_scribe_credentials_missing"
+                | "openrouter_scribe_language_unsupported"
+                | "openrouter_scribe_quota_exhausted"
+                | "openrouter_scribe_permission_denied"
                 | "text_translation_credentials_missing"
                 | "openai_realtime_permission_denied"
                 | "openai_realtime_quota_exhausted"
@@ -358,6 +370,7 @@ pub fn provider_error_is_retryable(code: &str) -> bool {
             | "gemini_transcript_safety_limit"
             | "openai_realtime_session_expired"
             | "openai_realtime_service_unavailable"
+            | "openrouter_scribe_rate_limited"
             | "translation_backlog_overflow"
             | "translation_rate_limited"
             | "translation_temporarily_unavailable"
@@ -373,6 +386,7 @@ pub fn provider_recovery_minimum_delay(code: &str) -> Duration {
         // A new client must not bypass the MT cooldown by replacing the
         // generation after finite retries or bounded final-queue pressure.
         "translation_rate_limited" | "translation_backlog_overflow" => Duration::from_secs(8),
+        "openrouter_scribe_rate_limited" => Duration::from_secs(60),
         "translation_temporarily_unavailable"
         | "live_translate_unexpected_session_end"
         | "alibaba_realtime_idle_timeout"

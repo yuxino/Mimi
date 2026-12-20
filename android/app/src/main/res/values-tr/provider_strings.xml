@@ -80,4 +80,9 @@
     <string name="speech_openrouter_realtime_help">OpenRouter anahtar ayarlarından bir API anahtarı oluşturun. Gerçek zamanlı eşzamanlı çeviri wss://openrouter.ai/api/alpha/realtime adresine bağlanır; varsayılan model google/gemini-live-duplex-1\'dir ve bu gerçek zamanlı model için erişim ve bakiye gerekir. Realtime Alfa aşamasındadır ve değişebilir.</string>
     <string name="speech_recognition_label">Konuşma tanıma</string>
     <string name="speech_openrouter_realtime_model_help">Varsayılan model için boş bırakın veya anlık çeviri modelinin tam kimliğini girin (sağlayıcı/model, en fazla 128 karakter).</string>
+    <string name="speech_recognition_realtime_label">Gerçek zamanlı konuşma tanıma (Alfa)</string>
+    <string name="speech_openrouter_realtime_asr_detail">Konuşurken özgün altyazıları gösterir. Çeviri için ayrı bir metin hizmeti seçin.</string>
+    <string name="speech_openrouter_realtime_asr_help">OpenRouter anahtar ayarlarından bir API anahtarı oluşturun. Gerçek zamanlı konuşma tanıma wss://openrouter.ai/api/alpha/realtime adresine bağlanır ve her zaman elevenlabs/scribe-v3-live kullanır. Hesabınızın bu Alfa modele erişimi olmalıdır. Ücretlendirme sessizlik dahil bağlantı süresine göredir. Uzun oturumlar otomatik yeniden bağlanır ve kısa süre iki bağlantı ücretlendirilebilir.</string>
+    <string name="speech_openrouter_realtime_asr_name">OpenRouter · Gerçek zamanlı konuşma tanıma</string>
+    <string name="speech_openrouter_realtime_asr_model_help">Her zaman elevenlabs/scribe-v3-live kullanır. Başka model girilemez.</string>
 </resources>

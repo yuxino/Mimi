@@ -80,4 +80,9 @@
     <string name="speech_openrouter_realtime_help">OpenRouter 키 설정에서 API 키를 만드세요. 실시간 동시통역은 wss://openrouter.ai/api/alpha/realtime에 연결하며 기본 모델은 google/gemini-live-duplex-1입니다. 해당 실시간 모델의 접근 권한과 잔액이 필요합니다. Realtime은 Alpha라서 변경될 수 있습니다.</string>
     <string name="speech_recognition_label">음성 인식</string>
     <string name="speech_openrouter_realtime_model_help">기본 모델을 사용하려면 비워 두세요. 또는 실시간 번역 모델의 전체 ID를 입력하세요(제공업체/모델, 최대 128자).</string>
+    <string name="speech_recognition_realtime_label">실시간 음성 인식(Alpha)</string>
+    <string name="speech_openrouter_realtime_asr_detail">말하는 동안 원문 자막을 표시합니다. 번역하려면 별도의 텍스트 번역 서비스를 선택하세요.</string>
+    <string name="speech_openrouter_realtime_asr_help">OpenRouter 키 설정에서 API 키를 만드세요. 실시간 음성 인식은 wss://openrouter.ai/api/alpha/realtime에 연결되며 항상 elevenlabs/scribe-v3-live를 사용합니다. 이 Alpha 모델에 대한 계정 접근 권한이 필요합니다. 무음을 포함한 연결 시간으로 과금됩니다. 장시간 사용 시 자동으로 다시 연결되며 잠시 두 연결이 함께 과금될 수 있습니다.</string>
+    <string name="speech_openrouter_realtime_asr_name">OpenRouter · 실시간 음성 인식</string>
+    <string name="speech_openrouter_realtime_asr_model_help">항상 elevenlabs/scribe-v3-live를 사용합니다. 다른 모델은 입력할 수 없습니다.</string>
 </resources>

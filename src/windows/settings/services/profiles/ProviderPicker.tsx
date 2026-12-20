@@ -33,6 +33,7 @@ function groupHeading(id: ServiceProviderGroupId): { label: string; help?: strin
 function openRouterModes() {
   return [
     { provider: "openRouter", title: I18N.settings.speechRecognition },
+    { provider: "openRouterRealtimeAsr", title: I18N.settings.speechRecognitionRealtime },
     { provider: "openRouterRealtime", title: `${I18N.provider.speechTranslationSimultaneousLabel} (Alpha)` },
   ] as const;
 }
@@ -60,7 +61,7 @@ export function ProviderPicker(
   }
 ) {
   const [selectedProvider, setSelectedProvider] = useState<ServiceProvider | null>(null);
-  const openRouter = selectedProvider === "openRouter" || selectedProvider === "openRouterRealtime";
+  const openRouter = selectedProvider === "openRouter" || selectedProvider === "openRouterRealtime" || selectedProvider === "openRouterRealtimeAsr";
   const groups = serviceProviderGroups({
     includeAppleSpeech: Boolean(apple.support?.available),
   });

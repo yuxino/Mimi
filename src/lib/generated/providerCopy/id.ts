@@ -70,5 +70,9 @@ export const PROVIDER_COPY = {
   "speechSearchModels": "Cari model",
   "recognitionOpenRouterLanguage": "Parameter bahasa: `language` (kode ISO-639-1 dua huruf seperti en, zh, atau ja). Default layanan menghapusnya agar model dapat mendeteksi otomatis.",
   "providerOpenRouterRealtimeDescription": "Model suara menerjemahkan secara langsung tanpa layanan terjemahan teks terpisah.",
-  "openRouterRealtimeModelHelp": "Kosongkan untuk memakai model bawaan atau masukkan ID lengkap model terjemahan langsung (penyedia/model, maksimal 128 karakter)."
+  "openRouterRealtimeModelHelp": "Kosongkan untuk memakai model bawaan atau masukkan ID lengkap model terjemahan langsung (penyedia/model, maksimal 128 karakter).",
+  "speechRecognitionRealtimeLabel": "Pengenalan ucapan real-time (Alpha)",
+  "providerOpenRouterRealtimeAsrDescription": "Menampilkan takarir asli saat Anda berbicara. Untuk terjemahan, pilih layanan teks terpisah.",
+  "speechOpenRouterRealtimeAsrHelp": "Buat kunci API di pengaturan kunci OpenRouter. Pengenalan ucapan real-time terhubung ke wss://openrouter.ai/api/alpha/realtime dan selalu memakai elevenlabs/scribe-v3-live. Akun Anda memerlukan akses ke model Alpha ini. Biaya dihitung dari durasi koneksi, termasuk saat hening. Sesi panjang tersambung ulang secara otomatis dan dapat menagih dua koneksi untuk sementara.",
+  "openRouterRealtimeAsrModelHelp": "Selalu memakai elevenlabs/scribe-v3-live. Model lain tidak dapat dimasukkan."
 } as const;

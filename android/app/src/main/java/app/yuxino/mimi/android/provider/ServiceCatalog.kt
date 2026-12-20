@@ -24,6 +24,7 @@ enum class ServiceProvider(
     OPENROUTER("openrouter", "OpenRouter",
         listOf(CredentialField("model", "Model", false), CredentialField("apiKey", "API Key"))),
     OPENROUTER_REALTIME("openRouterRealtime", "OpenRouter Realtime", listOf(CredentialField("apiKey", "API Key"))),
+    OPENROUTER_REALTIME_ASR("openRouterRealtimeAsr", "OpenRouter Realtime ASR", listOf(CredentialField("apiKey", "API Key"))),
     CUSTOM_HTTP("customOpenAIHttpASR", "Custom HTTP ASR",
         listOf(CredentialField("endpoint", "Endpoint", false), CredentialField("model", "Model", false),
             CredentialField("apiKey", "API Key")));
@@ -40,9 +41,12 @@ enum class ServiceProvider(
         OPENROUTER -> "openRouter"
         CUSTOM_HTTP -> "customOpenAIHttpASR"
         OPENROUTER_REALTIME -> "openRouterRealtime"
+        OPENROUTER_REALTIME_ASR -> "openRouterRealtimeAsr"
     }
     /** Standalone HTTP transcription. OpenRouter is the fixed-endpoint form of the same runtime. */
     val isHttpAsr: Boolean get() = this == OPENROUTER || this == CUSTOM_HTTP
+    /** Original captions by default, with an optional independent text translator. */
+    val defaultsToOriginalCaptions: Boolean get() = isHttpAsr || this == OPENROUTER_REALTIME_ASR
     val sources: List<String> get() = sourcesForTranslation(TextTranslationProvider.BUILTIN)
     val targets: List<String> get() = targetsForTranslation(TextTranslationProvider.BUILTIN)
 
@@ -63,6 +67,7 @@ enum class ServiceProvider(
         OPENAI -> "gpt-live-transcribe"
         DASHSCOPE -> "qwen-audio-3.0-asr-flash-streaming"
         XAI -> "grok-voice-transcribe-2.0"
+        OPENROUTER_REALTIME_ASR -> "elevenlabs/scribe-v3-live"
         else -> null
     }
 
@@ -73,18 +78,18 @@ enum class ServiceProvider(
     }
 
     val supportsSpeechModelOverride: Boolean get() =
-        defaultTranslationModel != null || defaultRecognitionModel != null
+        this != OPENROUTER_REALTIME_ASR && (defaultTranslationModel != null || defaultRecognitionModel != null)
 
     private fun usesIndependentTranslation(alibabaRealtimeMode: String, xaiSpeechMode: String, speechTranslationMode: String): Boolean =
         this == DASHSCOPE && alibabaRealtimeMode != "liveTranslate" || this == XAI && xaiSpeechMode == "asrMt" ||
-            supportsSpeechTranslationMode && speechTranslationMode == "asrMt" || isHttpAsr
+            supportsSpeechTranslationMode && speechTranslationMode == "asrMt" || defaultsToOriginalCaptions
 
     private fun route(translation: TextTranslationProvider, alibabaRealtimeMode: String, xaiSpeechMode: String, speechTranslationMode: String): String =
         if (usesIndependentTranslation(alibabaRealtimeMode, xaiSpeechMode, speechTranslationMode)) translation.runtimeRoute() else "followService"
 
     private fun originalOnly(translation: TextTranslationProvider, alibabaRealtimeMode: String, xaiSpeechMode: String, speechTranslationMode: String): Boolean =
         usesIndependentTranslation(alibabaRealtimeMode, xaiSpeechMode, speechTranslationMode) && (translation == TextTranslationProvider.NONE ||
-            (this == XAI || isHttpAsr) && translation == TextTranslationProvider.BUILTIN)
+            (this == XAI || defaultsToOriginalCaptions) && translation == TextTranslationProvider.BUILTIN)
 
     private fun runtimeTarget(target: String, translation: TextTranslationProvider, alibabaRealtimeMode: String, xaiSpeechMode: String, speechTranslationMode: String): String =
         if (originalOnly(translation, alibabaRealtimeMode, xaiSpeechMode, speechTranslationMode)) "original" else target
@@ -96,7 +101,11 @@ enum class ServiceProvider(
     fun sourcesForTranslation(translation: TextTranslationProvider, alibabaRealtimeMode: String = "asrMt", xaiSpeechMode: String = "voice", speechTranslationMode: String = "simultaneous", qwenMtModel: String = "lite", target: String = "zh"): List<String> {
         val sources = capabilities(translation, alibabaRealtimeMode, xaiSpeechMode, speechTranslationMode, qwenMtModel, target).strings("sourceLanguages")
         // OpenRouter forwards only ISO-639-1 two-letter `language` values.
-        return if (this == OPENROUTER) sources.filter { it == "auto" || (it.length == 2 && it.all { ch -> ch in 'a'..'z' }) } else sources
+        return when (this) {
+            OPENROUTER -> sources.filter { it == "auto" || (it.length == 2 && it.all { ch -> ch in 'a'..'z' }) }
+            OPENROUTER_REALTIME_ASR -> sources.filter { it == "auto" || it == "zh_tw" || (it.length == 2 && it.all { ch -> ch in 'a'..'z' }) }
+            else -> sources
+        }
     }
 
     fun targetsForTranslation(translation: TextTranslationProvider, alibabaRealtimeMode: String = "asrMt", xaiSpeechMode: String = "voice", speechTranslationMode: String = "simultaneous", qwenMtModel: String = "lite"): List<String> =
@@ -139,7 +148,7 @@ enum class ServiceProvider(
 
 /** The two OpenRouter profiles share a picker entry, never a saved identity. */
 internal val ServiceProvider.pickerEntry: ServiceProvider
-    get() = if (this == ServiceProvider.OPENROUTER_REALTIME) ServiceProvider.OPENROUTER else this
+    get() = if (this == ServiceProvider.OPENROUTER_REALTIME || this == ServiceProvider.OPENROUTER_REALTIME_ASR) ServiceProvider.OPENROUTER else this
 
 internal data class ServiceProviderGroup(val id: String, val providers: List<ServiceProvider>)
 
@@ -315,9 +324,9 @@ class ServiceConfiguration(val provider: ServiceProvider, val credentials: Map<S
     val usesIndependentTextTranslation: Boolean get() = provider == ServiceProvider.DASHSCOPE && !usesAlibabaLiveTranslate ||
         provider == ServiceProvider.XAI && xaiSpeechMode == "asrMt" ||
         provider.supportsSpeechTranslationMode && speechTranslationMode == "asrMt" ||
-        provider.isHttpAsr
+        provider.defaultsToOriginalCaptions
     fun originalOnly(translation: TextTranslationProvider): Boolean = usesIndependentTextTranslation &&
-        (translation == TextTranslationProvider.NONE || (provider == ServiceProvider.XAI || provider.isHttpAsr) && translation == TextTranslationProvider.BUILTIN)
+        (translation == TextTranslationProvider.NONE || (provider == ServiceProvider.XAI || provider.defaultsToOriginalCaptions) && translation == TextTranslationProvider.BUILTIN)
     fun value(field: String): String = credentials[field].orEmpty()
     override fun toString(): String = "ServiceConfiguration(${provider.id}, redacted)"
 }

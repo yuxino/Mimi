@@ -70,5 +70,9 @@ export const PROVIDER_COPY = {
   "speechSearchModels": "모델 검색",
   "recognitionOpenRouterLanguage": "언어 매개변수: `language`(en, zh, ja 같은 ISO-639-1 두 글자 코드). 서비스 기본값은 이 매개변수를 생략하여 모델이 자동 감지합니다.",
   "providerOpenRouterRealtimeDescription": "실시간 음성 모델이 직접 번역합니다. 별도의 텍스트 번역 서비스가 필요 없습니다.",
-  "openRouterRealtimeModelHelp": "기본 모델을 사용하려면 비워 두세요. 또는 실시간 번역 모델의 전체 ID를 입력하세요(제공업체/모델, 최대 128자)."
+  "openRouterRealtimeModelHelp": "기본 모델을 사용하려면 비워 두세요. 또는 실시간 번역 모델의 전체 ID를 입력하세요(제공업체/모델, 최대 128자).",
+  "speechRecognitionRealtimeLabel": "실시간 음성 인식(Alpha)",
+  "providerOpenRouterRealtimeAsrDescription": "말하는 동안 원문 자막을 표시합니다. 번역하려면 별도의 텍스트 번역 서비스를 선택하세요.",
+  "speechOpenRouterRealtimeAsrHelp": "OpenRouter 키 설정에서 API 키를 만드세요. 실시간 음성 인식은 wss://openrouter.ai/api/alpha/realtime에 연결되며 항상 elevenlabs/scribe-v3-live를 사용합니다. 이 Alpha 모델에 대한 계정 접근 권한이 필요합니다. 무음을 포함한 연결 시간으로 과금됩니다. 장시간 사용 시 자동으로 다시 연결되며 잠시 두 연결이 함께 과금될 수 있습니다.",
+  "openRouterRealtimeAsrModelHelp": "항상 elevenlabs/scribe-v3-live를 사용합니다. 다른 모델은 입력할 수 없습니다."
 } as const;

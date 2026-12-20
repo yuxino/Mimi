@@ -70,5 +70,9 @@ export const PROVIDER_COPY = {
   "speechSearchModels": "Pesquisar modelos",
   "recognitionOpenRouterLanguage": "Parâmetro de idioma: `language` (código ISO-639-1 de duas letras, como en, zh ou ja). O padrão do serviço o omite para que o modelo detecte o idioma automaticamente.",
   "providerOpenRouterRealtimeDescription": "O modelo de voz traduz em tempo real sem precisar de outro serviço de tradução de texto.",
-  "openRouterRealtimeModelHelp": "Deixe em branco para usar o modelo padrão ou insira o ID completo do modelo de tradução em tempo real (provedor/modelo, até 128 caracteres)."
+  "openRouterRealtimeModelHelp": "Deixe em branco para usar o modelo padrão ou insira o ID completo do modelo de tradução em tempo real (provedor/modelo, até 128 caracteres).",
+  "speechRecognitionRealtimeLabel": "Reconhecimento de voz em tempo real (Alpha)",
+  "providerOpenRouterRealtimeAsrDescription": "Mostra legendas originais enquanto você fala. Para traduzir, escolha um serviço de texto separado.",
+  "speechOpenRouterRealtimeAsrHelp": "Crie uma chave de API nas configurações de chaves do OpenRouter. O reconhecimento de voz em tempo real conecta a wss://openrouter.ai/api/alpha/realtime e sempre usa elevenlabs/scribe-v3-live. Sua conta precisa de acesso a esse modelo Alpha. A cobrança segue o tempo de conexão, inclusive o silêncio. Sessões longas reconectam automaticamente e podem cobrar duas conexões por um curto período.",
+  "openRouterRealtimeAsrModelHelp": "Sempre usa elevenlabs/scribe-v3-live. Outros modelos não podem ser informados."
 } as const;

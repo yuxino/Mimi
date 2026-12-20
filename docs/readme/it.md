@@ -39,7 +39,7 @@ I servizi cloud richiedono una propria chiave API e il fornitore potrebbe addebi
 
 I Mac con Apple silicon supportati su macOS 26+ possono anche usare i [servizi locali Apple (in inglese)](../provider-setup.md#apple-speech) senza chiavi API dopo aver scaricato le risorse linguistiche necessarie.
 
-**OpenRouter** · Riconoscimento vocale (`openai/whisper-1`) — Genera sottotitoli originali in brevi segmenti. Per tradurli, scegli un servizio di traduzione del testo. Traduzione simultanea (Alpha) — Il modello vocale traduce in tempo reale senza un servizio di traduzione del testo separato.
+**OpenRouter** · Riconoscimento vocale (`openai/whisper-1`) — Genera sottotitoli originali in brevi segmenti. Per tradurli, scegli un servizio di traduzione del testo. Traduzione simultanea (Alpha) — Il modello vocale traduce in tempo reale senza un servizio di traduzione del testo separato. Riconoscimento vocale in tempo reale (Alpha) — mostra l’originale con `elevenlabs/scribe-v3-live` mentre parli. Questa modalità è nelle build di sviluppo e non è ancora pubblicata.
 
 1. **Scarica e installa.** Scegli il pacchetto per il tuo sistema dalla [pagina dei download](https://github.com/yuxino/mimi/releases/latest): DMG per macOS 13+ (Apple silicon o Intel), EXE per Windows x64 o AppImage / DEB per Linux x86_64. Per Android 10+, segui la [guida di configurazione (in inglese)](../../android/README.md#start).
 2. **Configura un servizio.** Apri Impostazioni → Modelli e servizi, aggiungi OpenAI, Gemini, xAI o un altro servizio supportato, inserisci le credenziali e salva. La [guida alla configurazione (in inglese)](../provider-setup.md#choose) spiega dove ottenerle e cosa inserire.

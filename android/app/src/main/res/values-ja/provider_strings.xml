@@ -80,4 +80,9 @@
     <string name="speech_openrouter_realtime_help">OpenRouter のキー設定で API キーを作成してください。リアルタイム同時通訳は wss://openrouter.ai/api/alpha/realtime に接続します。既定モデルは google/gemini-live-duplex-1 で、そのリアルタイムモデルへのアクセス権と残高が必要です。Realtime は Alpha であり変更される可能性があります。</string>
     <string name="speech_recognition_label">音声認識</string>
     <string name="speech_openrouter_realtime_model_help">空欄で既定のモデルを使用します。変更するにはリアルタイム翻訳モデルの完全な ID（プロバイダー/モデル、最大 128 文字）を入力します。</string>
+    <string name="speech_recognition_realtime_label">リアルタイム音声認識（Alpha）</string>
+    <string name="speech_openrouter_realtime_asr_detail">話しながら原文の字幕を表示します。翻訳するには別途テキスト翻訳サービスを選びます。</string>
+    <string name="speech_openrouter_realtime_asr_help">OpenRouter のキー設定で API キーを作成してください。リアルタイム音声認識は wss://openrouter.ai/api/alpha/realtime に接続し、常に elevenlabs/scribe-v3-live を使います。この Alpha モデルへのアクセス権が必要です。課金は無音を含む接続時間に基づきます。長時間利用時は自動で再接続し、短時間だけ 2 接続分が課金されることがあります。</string>
+    <string name="speech_openrouter_realtime_asr_name">OpenRouter · リアルタイム音声認識</string>
+    <string name="speech_openrouter_realtime_asr_model_help">常に elevenlabs/scribe-v3-live を使用します。他のモデルは指定できません。</string>
 </resources>

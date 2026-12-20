@@ -182,6 +182,7 @@ impl TranslationClient {
             | ProviderKind::CustomOpenAIASR
             | ProviderKind::CustomOpenAIHttpASR
             | ProviderKind::OpenRouter
+            | ProviderKind::OpenRouterRealtimeAsr
             | ProviderKind::AppleSpeech => {
                 return HighQualityTranslationClient::new_custom(configuration, events)
                     .map(Self::HighQuality)
@@ -808,6 +809,8 @@ impl ConnectError {
                             | "gemini_transcribe_session_rejected"
                             | "xai_stt_protocol_invalid"
                             | "xai_stt_session_rejected"
+                            | "openrouter_scribe_protocol_invalid"
+                            | "openrouter_scribe_session_rejected"
                             | "custom_speech_protocol_invalid"
                             | "custom_speech_session_rejected")
             ) {
@@ -815,6 +818,33 @@ impl ConnectError {
             }
             if error.is_authentication_failure() {
                 return "credential_authentication_failed";
+            }
+            if matches!(
+                error,
+                QwenMTClientError::RequestFailed {
+                    status_code: 402,
+                    message,
+                } if message.starts_with("openrouter_scribe_")
+            ) {
+                return "openrouter_scribe_quota_exhausted";
+            }
+            if matches!(
+                error,
+                QwenMTClientError::RequestFailed {
+                    status_code: 403,
+                    message,
+                } if message.starts_with("openrouter_scribe_")
+            ) {
+                return "openrouter_scribe_permission_denied";
+            }
+            if matches!(
+                error,
+                QwenMTClientError::RequestFailed {
+                    status_code: 429,
+                    message,
+                } if message.starts_with("openrouter_scribe_")
+            ) {
+                return "openrouter_scribe_rate_limited";
             }
             if matches!(
                 error,

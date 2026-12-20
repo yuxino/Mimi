@@ -170,6 +170,8 @@ export function providerDisplayName(provider: ServiceProvider): string {
       return I18N.settings.providerOpenRouterName;
     case "openRouterRealtime":
       return `${I18N.settings.providerOpenRouterName} Realtime`;
+    case "openRouterRealtimeAsr":
+      return I18N.settings.providerOpenRouterName;
     case "alibabaCloud":
       return I18N.settings.providerAlibaba;
     case "openAIRealtime":
