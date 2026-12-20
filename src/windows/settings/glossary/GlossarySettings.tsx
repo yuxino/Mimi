@@ -95,7 +95,7 @@ export function GlossarySettings({
   const sourceInputRef = useRef<HTMLInputElement>(null);
   const targetInputRef = useRef<HTMLInputElement>(null);
 
-  // Set rename state
+  // Set rename state (inline inside the active tab)
   const [renamingSetId, setRenamingSetId] = useState<string | null>(null);
   const [renameDraft, setRenameDraft] = useState("");
   const renameInputRef = useRef<HTMLInputElement>(null);
@@ -104,6 +104,7 @@ export function GlossarySettings({
   const [contextDraft, setContextDraft] = useState("");
   const [contextSetId, setContextSetId] = useState<string | null>(null);
   const [contextSyncedValue, setContextSyncedValue] = useState("");
+  const [contextFocused, setContextFocused] = useState(false);
   const [contextError, setContextError] = useState<string | null>(null);
 
   // Inline entry editing state
@@ -803,10 +804,10 @@ export function GlossarySettings({
               </label>
             </div>
             <span
-              className="glossary-live-pill"
+              className="glossary-live-status"
               data-active={catalog.enabled && summary.activeTermCount > 0 ? "true" : "false"}
             >
-              <span className="glossary-live-pill__dot" aria-hidden="true" />
+              <span className="glossary-live-status__dot" aria-hidden="true" />
               {copy.activeCount(summary.activeTermCount, summary.enabledSetCount)}
             </span>
           </div>
@@ -815,6 +816,31 @@ export function GlossarySettings({
             <div className="glossary-sets-bar__tabs">
               {catalog.sets.map((set) => {
                 const isSelected = set.id === selectedSet.id;
+                if (renamingSetId === set.id) {
+                  return (
+                    <input
+                      key={set.id}
+                      ref={renameInputRef}
+                      type="text"
+                      className="glossary-inline-rename"
+                      value={renameDraft}
+                      maxLength={MAX_SET_NAME_CHARS}
+                      aria-label={copy.renameSet}
+                      onChange={(event) => setRenameDraft(event.target.value)}
+                      onBlur={() => void commitRename()}
+                      onKeyDown={(event) => {
+                        if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+                        if (event.key === "Enter") {
+                          event.preventDefault();
+                          void commitRename();
+                        } else if (event.key === "Escape") {
+                          event.preventDefault();
+                          setRenamingSetId(null);
+                        }
+                      }}
+                    />
+                  );
+                }
                 return (
                   <button
                     key={set.id}
@@ -823,6 +849,10 @@ export function GlossarySettings({
                     aria-selected={isSelected}
                     className={`glossary-set-tab${isSelected ? " is-selected" : ""}${!set.enabled ? " is-disabled" : ""}`}
                     onClick={() => setSelectedSetId(set.id)}
+                    onDoubleClick={() => {
+                      setRenamingSetId(set.id);
+                      setRenameDraft(set.name);
+                    }}
                   >
                     <span
                       className="glossary-set-tab__dot"
@@ -834,167 +864,133 @@ export function GlossarySettings({
                   </button>
                 );
               })}
+              <button
+                type="button"
+                className="glossary-tab-add"
+                disabled={saving || catalog.sets.length >= MAX_GLOSSARY_SETS}
+                title={copy.newSet}
+                aria-label={copy.newSet}
+                onClick={() => void createSet()}
+              >
+                <Icon name="plus" />
+              </button>
             </div>
-            <button
-              type="button"
-              className="settings-button settings-button--quiet settings-button--compact glossary-sets-bar__add"
-              disabled={saving || catalog.sets.length >= MAX_GLOSSARY_SETS}
-              onClick={() => void createSet()}
-            >
-              <Icon name="plus" />
-              {copy.newSet}
-            </button>
+
+            <div className="glossary-sets-bar__actions">
+              <label className="glossary-set-toggle" title={copy.setEnabledLabel}>
+                <span>{copy.setEnabledShort}</span>
+                <Switch
+                  checked={selectedSet.enabled}
+                  aria-label={copy.setEnabledLabel}
+                  disabled={saving}
+                  onChange={(enabled) => {
+                    const sets = catalog.sets.map((set) =>
+                      set.id === selectedSet.id ? { ...set, enabled } : set,
+                    );
+                    void persistCatalog({ ...catalog, sets });
+                  }}
+                />
+              </label>
+
+              <SettingsActionMenu
+                label={copy.moreActions}
+                name={selectedSet.name}
+                disabled={saving}
+                actions={[
+                  {
+                    id: "rename",
+                    label: copy.renameSet,
+                    icon: "pencil",
+                    onSelect: () => {
+                      setRenamingSetId(selectedSet.id);
+                      setRenameDraft(selectedSet.name);
+                    },
+                  },
+                  {
+                    id: "duplicate",
+                    label: copy.duplicateSet,
+                    icon: "copy",
+                    disabled: catalog.sets.length >= MAX_GLOSSARY_SETS,
+                    onSelect: () => {
+                      void duplicateSelectedSet();
+                    },
+                  },
+                  {
+                    id: "import",
+                    label: copy.importAction,
+                    icon: "upload",
+                    onSelect: () => setShowImportDialog(true),
+                  },
+                  {
+                    id: "copy-json",
+                    label: copy.copyJsonAction,
+                    icon: "clipboard",
+                    onSelect: () => {
+                      void handleCopyJson();
+                    },
+                  },
+                  {
+                    id: "export",
+                    label: copy.exportAction,
+                    icon: "download",
+                    onSelect: () => {
+                      void handleExportJson();
+                    },
+                  },
+                  {
+                    id: "delete",
+                    label: copy.deleteSet,
+                    icon: "trash",
+                    destructive: true,
+                    onSelect: () => setPendingDeleteSet(selectedSet),
+                  },
+                ]}
+              />
+            </div>
           </div>
 
           <section className="glossary-editor" aria-label={selectedSet.name}>
-            <header className="glossary-editor__header">
-              <div className="glossary-editor__title-group">
-                {renamingSetId === selectedSet.id ? (
-                  <input
-                    ref={renameInputRef}
-                    type="text"
-                    className="glossary-inline-rename"
-                    value={renameDraft}
-                    maxLength={MAX_SET_NAME_CHARS}
-                    aria-label={copy.renameSet}
-                    onChange={(event) => setRenameDraft(event.target.value)}
-                    onBlur={() => void commitRename()}
-                    onKeyDown={(event) => {
-                      if (event.nativeEvent.isComposing || event.keyCode === 229) return;
-                      if (event.key === "Enter") {
-                        event.preventDefault();
-                        void commitRename();
-                      } else if (event.key === "Escape") {
-                        event.preventDefault();
-                        setRenamingSetId(null);
-                      }
-                    }}
-                  />
-                ) : (
-                  <button
-                    type="button"
-                    className="glossary-editor__title-button"
-                    title={copy.renameSet}
-                    onClick={() => {
-                      setRenamingSetId(selectedSet.id);
-                      setRenameDraft(selectedSet.name);
-                    }}
-                  >
-                    <h2>{selectedSet.name}</h2>
-                    <Icon name="pencil" className="glossary-editor__rename-icon" />
-                  </button>
-                )}
-              </div>
-
-              <div className="glossary-editor__actions">
-                <label className="glossary-editor__toggle">
-                  <span>{copy.setEnabledLabel}</span>
-                  <Switch
-                    checked={selectedSet.enabled}
-                    aria-label={copy.setEnabledLabel}
-                    disabled={saving}
-                    onChange={(enabled) => {
-                      const sets = catalog.sets.map((set) =>
-                        set.id === selectedSet.id ? { ...set, enabled } : set,
-                      );
-                      void persistCatalog({ ...catalog, sets });
-                    }}
-                  />
-                </label>
-
-                <SettingsActionMenu
-                  label={copy.moreActions}
-                  name={selectedSet.name}
-                  disabled={saving}
-                  actions={[
-                    {
-                      id: "rename",
-                      label: copy.renameSet,
-                      icon: "pencil",
-                      onSelect: () => {
-                        setRenamingSetId(selectedSet.id);
-                        setRenameDraft(selectedSet.name);
-                      },
-                    },
-                    {
-                      id: "duplicate",
-                      label: copy.duplicateSet,
-                      icon: "copy",
-                      disabled: catalog.sets.length >= MAX_GLOSSARY_SETS,
-                      onSelect: () => {
-                        void duplicateSelectedSet();
-                      },
-                    },
-                    {
-                      id: "import",
-                      label: copy.importAction,
-                      icon: "upload",
-                      onSelect: () => setShowImportDialog(true),
-                    },
-                    {
-                      id: "copy-json",
-                      label: copy.copyJsonAction,
-                      icon: "clipboard",
-                      onSelect: () => {
-                        void handleCopyJson();
-                      },
-                    },
-                    {
-                      id: "export",
-                      label: copy.exportAction,
-                      icon: "download",
-                      onSelect: () => {
-                        void handleExportJson();
-                      },
-                    },
-                    {
-                      id: "delete",
-                      label: copy.deleteSet,
-                      icon: "trash",
-                      destructive: true,
-                      onSelect: () => setPendingDeleteSet(selectedSet),
-                    },
-                  ]}
-                />
-              </div>
-            </header>
-
-            <div className="glossary-context">
-              <div className="glossary-context__header">
-                <label htmlFor="glossary-context-input" className="glossary-section-label">
+            <div className="glossary-context-box" data-focused={contextFocused ? "true" : undefined}>
+              <div className="glossary-context-box__top">
+                <label htmlFor="glossary-context-input" className="glossary-context-box__label">
                   {copy.contextTitle}
                   <SettingsHelp text={copy.contextHelp} label={copy.contextTitle} />
                 </label>
-                <div className="glossary-context__meta">
-                  {contextDirty && (
-                    <button
-                      type="button"
-                      className="settings-button settings-button--quiet settings-button--compact"
-                      disabled={saving}
-                      onClick={() => void saveContext()}
+                {(contextFocused || contextDirty || charCount(contextDraft) > MAX_CONTEXT_CHARS) && (
+                  <div className="glossary-context-box__meta">
+                    {contextDirty && (
+                      <button
+                        type="button"
+                        className="glossary-text-action"
+                        disabled={saving}
+                        onMouseDown={(event) => event.preventDefault()}
+                        onClick={() => void saveContext()}
+                      >
+                        {copy.saveContext}
+                      </button>
+                    )}
+                    <span
+                      className="glossary-char-count"
+                      data-over={charCount(contextDraft) > MAX_CONTEXT_CHARS ? "true" : undefined}
                     >
-                      {copy.saveContext}
-                    </button>
-                  )}
-                  <span
-                    className="glossary-char-count"
-                    data-over={charCount(contextDraft) > MAX_CONTEXT_CHARS ? "true" : undefined}
-                  >
-                    {charCount(contextDraft)} / {MAX_CONTEXT_CHARS}
-                  </span>
-                </div>
+                      {charCount(contextDraft)} / {MAX_CONTEXT_CHARS}
+                    </span>
+                  </div>
+                )}
               </div>
               <textarea
                 id="glossary-context-input"
-                className="glossary-textarea"
-                rows={contextDraft.includes("\n") || contextDraft.length > 80 ? 3 : 2}
+                className="glossary-context-box__input"
+                rows={contextDraft.includes("\n") || contextDraft.length > 52 ? 2 : 1}
                 value={contextDraft}
                 placeholder={copy.contextPlaceholder}
+                onFocus={() => setContextFocused(true)}
                 onChange={(event) => {
                   setContextDraft(event.target.value);
                   if (contextError) setContextError(null);
                 }}
                 onBlur={() => {
+                  setContextFocused(false);
                   if (contextDirty) void saveContext();
                 }}
                 onKeyDown={(event) => {
@@ -1188,7 +1184,7 @@ export function GlossarySettings({
                             <>
                               <input
                                 type="checkbox"
-                                className="glossary-term-row__check"
+                                className="glossary-check"
                                 checked={entry.enabled}
                                 aria-label={copy.termEnabledLabel(entry.source)}
                                 disabled={saving}

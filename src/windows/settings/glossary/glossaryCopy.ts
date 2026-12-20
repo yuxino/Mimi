@@ -28,6 +28,7 @@ export interface GlossaryCopy {
   emptySamplePair2: [string, string];
   emptySampleConnector: [string, string];
   setEnabledLabel: string;
+  setEnabledShort: string;
   renameSet: string;
   duplicateSet: string;
   deleteSet: string;
@@ -87,6 +88,15 @@ export interface GlossaryCopy {
   importDialogHint: string;
   importPlaceholder: string;
   importPickFile: string;
+  importDropzoneTitle: string;
+  importDropzoneOr: string;
+  importSourceEdit: string;
+  importSourceDone: string;
+  importSourceClear: string;
+  importFormatJson: string;
+  importFormatCsv: string;
+  importFormatText: string;
+  importNoValidEntries: string;
   importConflictLabel: string;
   importConflictOverwrite: string;
   importConflictSkip: string;
@@ -127,6 +137,7 @@ const EN: GlossaryCopy = {
   emptySamplePair2: ["配信", "livestream"],
   emptySampleConnector: [" の ", " "],
   setEnabledLabel: "Enable this glossary",
+  setEnabledShort: "Active",
   renameSet: "Rename",
   duplicateSet: "Duplicate",
   deleteSet: "Delete",
@@ -183,9 +194,18 @@ const EN: GlossaryCopy = {
   contextTooLong: (limit) => `Context notes must be ${limit} characters or fewer.`,
   invalidControlChars: "Control characters are not allowed.",
   importDialogTitle: "Import terms",
-  importDialogHint: "Paste JSON, CSV, TSV, or one pair per line (e.g. source → target or source = target), or choose a file.",
-  importPlaceholder: '{"さくらみこ": "Sakura Miko"}\n# or one pair per line:\n配信 -> livestream',
+  importDialogHint: "Supports JSON, CSV, TSV, or one source → target pair per line.",
+  importPlaceholder: '{"さくらみこ": "Sakura Miko"}\n配信 -> livestream',
   importPickFile: "Choose file",
+  importDropzoneTitle: "Drop .json, .csv, or .txt file here",
+  importDropzoneOr: "or paste terms below",
+  importSourceEdit: "Edit source",
+  importSourceDone: "Hide source",
+  importSourceClear: "Clear",
+  importFormatJson: "JSON",
+  importFormatCsv: "CSV / TSV",
+  importFormatText: "Text list",
+  importNoValidEntries: "No valid terms detected. Check JSON syntax or use one source → target pair per line.",
   importConflictLabel: "When a source term already exists",
   importConflictOverwrite: "Update translation",
   importConflictSkip: "Keep existing",
@@ -194,7 +214,12 @@ const EN: GlossaryCopy = {
     `${total} parsed · ${added} new · ${updated} updated${skipped > 0 ? ` · ${skipped} skipped` : ""}`,
   importPreviewEmpty: "Paste terms or choose a file to preview.",
   importConfirm: (count) => `Import ${count}`,
-  importedToast: (added, updated) => `Imported ${added} new and updated ${updated} terms.`,
+  importedToast: (added, updated) =>
+    added > 0 && updated > 0
+      ? `Imported ${added} new and updated ${updated} terms.`
+      : updated > 0
+        ? `Updated ${updated} terms.`
+        : `Imported ${added} terms.`,
   cancel: "Cancel",
   moreActions: "More actions",
 };
@@ -227,6 +252,7 @@ const ZH: GlossaryCopy = {
   emptySamplePair2: ["配信", "直播"],
   emptySampleConnector: [" の ", " 的 "],
   setEnabledLabel: "启用此词库",
+  setEnabledShort: "启用",
   renameSet: "重命名",
   duplicateSet: "复制词库",
   deleteSet: "删除词库",
@@ -283,9 +309,18 @@ const ZH: GlossaryCopy = {
   contextTooLong: (limit) => `上下文说明不能超过 ${limit} 个字符。`,
   invalidControlChars: "不能包含控制字符。",
   importDialogTitle: "批量导入词条",
-  importDialogHint: "支持粘贴 JSON、CSV、TSV 或每行一条（如 原文→译文、原文=译文），也可选择文件。",
-  importPlaceholder: '{"さくらみこ": "樱巫女"}\n# 或每行一条：\n配信 -> 直播',
+  importDialogHint: "支持 JSON、CSV、TSV 或每行一条（原文→译文 / 原文=译文）。",
+  importPlaceholder: '{"さくらみこ": "樱巫女"}\n配信 -> 直播',
   importPickFile: "选择文件",
+  importDropzoneTitle: "拖放 .json / .csv / .txt 文件到此处",
+  importDropzoneOr: "或直接粘贴词表内容",
+  importSourceEdit: "编辑原文",
+  importSourceDone: "收起原文",
+  importSourceClear: "清空",
+  importFormatJson: "JSON",
+  importFormatCsv: "CSV / TSV",
+  importFormatText: "文本词表",
+  importNoValidEntries: "未能识别有效词条，请检查 JSON 语法或每行使用 原文 → 译文 格式。",
   importConflictLabel: "遇到同名原文时",
   importConflictOverwrite: "更新为新译法",
   importConflictSkip: "保留已有译法",
@@ -294,7 +329,12 @@ const ZH: GlossaryCopy = {
     `已识别 ${total} 条 · 新增 ${added} · 更新 ${updated}${skipped > 0 ? ` · 跳过 ${skipped}` : ""}`,
   importPreviewEmpty: "粘贴词条内容或选择文件以预览导入结果。",
   importConfirm: (count) => `导入 ${count} 条`,
-  importedToast: (added, updated) => `已导入 ${added} 条新词条，更新 ${updated} 条。`,
+  importedToast: (added, updated) =>
+    added > 0 && updated > 0
+      ? `已导入 ${added} 条新词条，更新 ${updated} 条。`
+      : updated > 0
+        ? `已更新 ${updated} 条词条。`
+        : `已导入 ${added} 条新词条。`,
   cancel: "取消",
   moreActions: "更多操作",
 };
@@ -327,6 +367,7 @@ const ZH_TW: GlossaryCopy = {
   emptySamplePair2: ["配信", "直播"],
   emptySampleConnector: [" の ", " 的 "],
   setEnabledLabel: "啟用此詞庫",
+  setEnabledShort: "啟用",
   renameSet: "重新命名",
   duplicateSet: "複製詞庫",
   deleteSet: "刪除詞庫",
@@ -381,9 +422,18 @@ const ZH_TW: GlossaryCopy = {
   contextTooLong: (limit) => `上下文說明不可超過 ${limit} 個字元。`,
   invalidControlChars: "不可包含控制字元。",
   importDialogTitle: "批次匯入詞條",
-  importDialogHint: "支援貼上 JSON、CSV、TSV 或每行一組（如 原文→譯文），亦可選擇檔案。",
-  importPlaceholder: '{"さくらみこ": "櫻巫女"}\n# 或每行一組：\n配信 -> 直播',
+  importDialogHint: "支援 JSON、CSV、TSV 或每行一組（原文→譯文 / 原文=譯文）。",
+  importPlaceholder: '{"さくらみこ": "櫻巫女"}\n配信 -> 直播',
   importPickFile: "選擇檔案",
+  importDropzoneTitle: "拖放 .json / .csv / .txt 檔案至此",
+  importDropzoneOr: "或直接貼上詞表內容",
+  importSourceEdit: "編輯原文",
+  importSourceDone: "收起原文",
+  importSourceClear: "清空",
+  importFormatJson: "JSON",
+  importFormatCsv: "CSV / TSV",
+  importFormatText: "文字詞表",
+  importNoValidEntries: "未能識別有效詞條，請檢查 JSON 語法或每行使用 原文 → 譯文 格式。",
   importConflictLabel: "遇到重複原文時",
   importConflictOverwrite: "更新為新譯法",
   importConflictSkip: "保留現有譯法",
@@ -392,7 +442,12 @@ const ZH_TW: GlossaryCopy = {
     `已識別 ${total} 條 · 新增 ${added} · 更新 ${updated}${skipped > 0 ? ` · 略過 ${skipped}` : ""}`,
   importPreviewEmpty: "貼上詞條內容或選擇檔案以預覽匯入結果。",
   importConfirm: (count) => `匯入 ${count} 條`,
-  importedToast: (added, updated) => `已匯入 ${added} 條新詞條，更新 ${updated} 條。`,
+  importedToast: (added, updated) =>
+    added > 0 && updated > 0
+      ? `已匯入 ${added} 條新詞條，更新 ${updated} 條。`
+      : updated > 0
+        ? `已更新 ${updated} 條詞條。`
+        : `已匯入 ${added} 條新詞條。`,
   moreActions: "更多操作",
 };
 
@@ -425,6 +480,7 @@ const JA: GlossaryCopy = {
   emptySamplePair2: ["livestream", "配信"],
   emptySampleConnector: [" ", " の "],
   setEnabledLabel: "この用語集を有効にする",
+  setEnabledShort: "有効",
   renameSet: "名前を変更",
   duplicateSet: "複製",
   deleteSet: "削除",
@@ -474,6 +530,15 @@ const JA: GlossaryCopy = {
   retryLoad: "再試行",
   importDialogTitle: "用語をインポート",
   importPickFile: "ファイルを選択",
+  importDropzoneTitle: ".json / .csv / .txt ファイルをドロップ",
+  importDropzoneOr: "または直接テキストを貼り付け",
+  importSourceEdit: "元テキストを編集",
+  importSourceDone: "元テキストを隠す",
+  importSourceClear: "クリア",
+  importFormatJson: "JSON",
+  importFormatCsv: "CSV / TSV",
+  importFormatText: "テキスト",
+  importNoValidEntries: "有効な用語が見つかりません。JSON 形式または「原文 → 訳語」の形式を確認してください。",
   importConflictLabel: "同じ原文がある場合",
   importConflictOverwrite: "訳語を更新",
   importConflictSkip: "既存の訳語を維持",

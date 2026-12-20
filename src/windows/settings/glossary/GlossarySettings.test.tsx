@@ -121,7 +121,7 @@ describe("GlossarySettings", () => {
     expect(storedCatalog.sets[0].entries).toHaveLength(1);
     expect(storedCatalog.sets[0].entries[0].target).toBe("樱巫女(Miko)");
 
-    // Open bulk import dialog, verify structured preview diff, and import a JSON dictionary
+    // Open bulk import dialog, verify auto-collapsed source bar + structured preview diff, and import a JSON dictionary
     const importButton = [...host.querySelectorAll("button")].find(
       (btn) => btn.textContent?.includes(copy.importAction),
     )!;
@@ -130,6 +130,8 @@ describe("GlossarySettings", () => {
     await act(async () => {
       setInputValue(importTextarea, '{"さくらみこ": "樱巫女", "配信": "直播", "リスナー": "观众", "てぇてぇ": "贴贴"}');
     });
+    expect(document.querySelector(".glossary-import-source-bar__format")?.textContent).toBe(copy.importFormatJson);
+    expect(document.querySelector(".glossary-import-dialog__textarea")).toBeNull();
     expect(document.querySelectorAll('.glossary-import-preview__row[data-status="add"]')).toHaveLength(3);
     expect(document.querySelectorAll('.glossary-import-preview__row[data-status="update"]')).toHaveLength(1);
     const confirmImport = document.querySelector<HTMLButtonElement>(".settings-confirmation__confirm")!;

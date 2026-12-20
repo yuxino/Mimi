@@ -147,11 +147,14 @@ export interface ParsedGlossaryTerm {
   target: string;
 }
 
+export type ParsedGlossaryFormat = "json" | "csv" | "text";
+
 export interface ParsedGlossaryImport {
   entries: ParsedGlossaryTerm[];
   context?: string;
   name?: string;
   skippedCount: number;
+  format?: ParsedGlossaryFormat;
 }
 
 const SOURCE_KEYS = ["source", "term", "from", "original", "src", "key"] as const;
@@ -231,7 +234,7 @@ function parseJsonImport(raw: string): ParsedGlossaryImport | null {
 
   if (Array.isArray(parsed)) {
     ingestArray(parsed);
-    return { entries, skippedCount };
+    return { entries, skippedCount, format: "json" };
   }
 
   if (parsed && typeof parsed === "object") {
@@ -244,11 +247,11 @@ function parseJsonImport(raw: string): ParsedGlossaryImport | null {
     }
     if (Array.isArray(record.entries)) {
       ingestArray(record.entries);
-      return { entries, context, name, skippedCount };
+      return { entries, context, name, skippedCount, format: "json" };
     }
     if (Array.isArray(record.terms)) {
       ingestArray(record.terms);
-      return { entries, context, name, skippedCount };
+      return { entries, context, name, skippedCount, format: "json" };
     }
     if (Array.isArray(record.sets)) {
       const contexts: string[] = [];
@@ -268,7 +271,7 @@ function parseJsonImport(raw: string): ParsedGlossaryImport | null {
       if (!context && contexts.length > 0) {
         context = contexts.join("\n\n");
       }
-      return { entries, context, name, skippedCount };
+      return { entries, context, name, skippedCount, format: "json" };
     }
     // Plain dictionary format: { "みこ": "樱巫女", ... }
     for (const [key, value] of Object.entries(record)) {
@@ -278,7 +281,7 @@ function parseJsonImport(raw: string): ParsedGlossaryImport | null {
         skip();
       }
     }
-    return { entries, skippedCount };
+    return { entries, skippedCount, format: "json" };
   }
   return null;
 }
@@ -335,9 +338,11 @@ export function parseGlossaryImport(raw: string): ParsedGlossaryImport {
   const skip = () => { skippedCount += 1; };
   const lines = raw.replace(/\r\n?/g, "\n").split("\n");
 
+  let sawDelimited = false;
   for (let i = 0; i < lines.length; i += 1) {
     const trimmed = lines[i].trim();
     if (!trimmed || trimmed.startsWith("#") || trimmed.startsWith("//")) continue;
+    if (trimmed.includes("\t") || trimmed.includes(",")) sawDelimited = true;
     const pair = parseLinePair(trimmed);
     if (!pair) {
       skip();
@@ -353,7 +358,7 @@ export function parseGlossaryImport(raw: string): ParsedGlossaryImport {
     pushValidPair(pair[0], pair[1], entries, seen, skip);
   }
 
-  return { entries, skippedCount };
+  return { entries, skippedCount, format: sawDelimited ? "csv" : "text" };
 }
 
 export type GlossaryImportConflictMode = "overwrite" | "skip";

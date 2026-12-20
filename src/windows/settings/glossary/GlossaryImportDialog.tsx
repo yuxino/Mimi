@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type ChangeEvent } from "react";
+import { useMemo, useRef, useState, type ChangeEvent, type DragEvent } from "react";
 import { Icon } from "../../../components/Icon";
 import type { GlossaryEntry } from "../../../lib/types";
 import { SettingsConfirmation } from "../controls/SettingsConfirmation";
@@ -17,7 +17,7 @@ export interface GlossaryImportResult {
   includeContext: boolean;
 }
 
-const MAX_VISIBLE_PREVIEW_ITEMS = 30;
+const MAX_VISIBLE_PREVIEW_ITEMS = 40;
 
 export function GlossaryImportDialog({
   existingEntries,
@@ -30,6 +30,9 @@ export function GlossaryImportDialog({
 }) {
   const copy = glossaryCopy();
   const [rawText, setRawText] = useState("");
+  const [sourceFilename, setSourceFilename] = useState<string | null>(null);
+  const [editingSource, setEditingSource] = useState(false);
+  const [draggingFile, setDraggingFile] = useState(false);
   const [conflictMode, setConflictMode] = useState<GlossaryImportConflictMode>("overwrite");
   const [includeContext, setIncludeContext] = useState(true);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -48,19 +51,64 @@ export function GlossaryImportDialog({
   );
   const effectiveChanges = preview.addedCount + preview.updatedCount;
   const hasImportableContext = Boolean(parsed.context && includeContext);
+  const hasParsedContent = previewItems.length > 0 || Boolean(parsed.context);
   const canSubmit = effectiveChanges > 0 || hasImportableContext;
+  const showRawEditor = !hasParsedContent || editingSource;
+
+  const loadFile = (file: File) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setRawText(reader.result);
+        setSourceFilename(file.name);
+        setEditingSource(false);
+      }
+    };
+    reader.readAsText(file);
+  };
 
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === "string") {
-        setRawText(reader.result);
-      }
-    };
-    reader.readAsText(file);
+    loadFile(file);
+  };
+
+  const handleDragOver = (event: DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    if (!draggingFile) setDraggingFile(true);
+  };
+
+  const handleDragLeave = (event: DragEvent<HTMLDivElement>) => {
+    if (event.currentTarget.contains(event.relatedTarget as Node | null)) return;
+    setDraggingFile(false);
+  };
+
+  const handleDrop = (event: DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    setDraggingFile(false);
+    const file = event.dataTransfer.files?.[0];
+    if (file) {
+      loadFile(file);
+      return;
+    }
+    const droppedText = event.dataTransfer.getData("text/plain");
+    if (droppedText.trim()) {
+      setRawText(droppedText);
+      setSourceFilename(null);
+      setEditingSource(false);
+    }
+  };
+
+  const formatLabel = () => {
+    switch (parsed.format) {
+      case "json":
+        return copy.importFormatJson;
+      case "csv":
+        return copy.importFormatCsv;
+      default:
+        return copy.importFormatText;
+    }
   };
 
   const statusBadge = (status: "add" | "update" | "skip" | "overflow") => {
@@ -90,34 +138,91 @@ export function GlossaryImportDialog({
         onConfirm({ parsed, conflictMode, includeContext });
       }}
     >
-      <div className="glossary-import-dialog">
-        <div className="glossary-import-dialog__header">
-          <p className="glossary-import-dialog__hint">{copy.importDialogHint}</p>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept=".json,.csv,.tsv,.txt,text/plain,application/json"
-            hidden
-            onChange={handleFileChange}
-          />
+      <div
+        className="glossary-import-dialog"
+        onDragOver={handleDragOver}
+        onDragLeave={handleDragLeave}
+        onDrop={handleDrop}
+      >
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".json,.csv,.tsv,.txt,text/plain,application/json"
+          hidden
+          onChange={handleFileChange}
+        />
+
+        {hasParsedContent && (
+          <div className="glossary-import-source-bar">
+            <div className="glossary-import-source-bar__info">
+              <span className="glossary-import-source-bar__format">{formatLabel()}</span>
+              <span className="glossary-import-source-bar__name">
+                {sourceFilename ?? parsed.name ?? copy.importDialogHint}
+              </span>
+            </div>
+            <div className="glossary-import-source-bar__actions">
+              <button
+                type="button"
+                className="glossary-text-action"
+                onClick={() => setEditingSource((open) => !open)}
+              >
+                {editingSource ? copy.importSourceDone : copy.importSourceEdit}
+              </button>
+              <button
+                type="button"
+                className="glossary-text-action"
+                onClick={() => {
+                  setRawText("");
+                  setSourceFilename(null);
+                  setEditingSource(false);
+                }}
+              >
+                {copy.importSourceClear}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {!hasParsedContent && (
           <button
             type="button"
-            className="settings-button settings-button--quiet settings-button--compact"
+            className="glossary-import-dropzone"
+            data-dragging={draggingFile ? "true" : undefined}
             onClick={() => fileInputRef.current?.click()}
           >
-            <Icon name="upload" />
-            {copy.importPickFile}
+            <span className="glossary-import-dropzone__icon">
+              <Icon name="upload" />
+            </span>
+            <span className="glossary-import-dropzone__title">{copy.importDropzoneTitle}</span>
+            <span className="glossary-import-dropzone__hint">{copy.importDialogHint}</span>
           </button>
-        </div>
+        )}
 
-        <textarea
-          className="glossary-textarea glossary-import-dialog__textarea"
-          rows={5}
-          value={rawText}
-          placeholder={copy.importPlaceholder}
-          aria-label={copy.importDialogTitle}
-          onChange={(event) => setRawText(event.target.value)}
-        />
+        {showRawEditor && (
+          <div className="glossary-import-paste">
+            {!hasParsedContent && (
+              <div className="glossary-import-divider">
+                <span>{copy.importDropzoneOr}</span>
+              </div>
+            )}
+            <textarea
+              className="glossary-textarea glossary-import-dialog__textarea"
+              rows={editingSource ? 4 : 3}
+              value={rawText}
+              placeholder={copy.importPlaceholder}
+              aria-label={copy.importDialogTitle}
+              onChange={(event) => {
+                setRawText(event.target.value);
+                setSourceFilename(null);
+              }}
+            />
+            {rawText.trim().length > 0 && !hasParsedContent && (
+              <p className="glossary-import-dialog__error" role="status">
+                {copy.importNoValidEntries}
+              </p>
+            )}
+          </div>
+        )}
 
         {previewItems.length > 0 && (
           <div className="glossary-import-preview" aria-live="polite">
@@ -154,7 +259,7 @@ export function GlossaryImportDialog({
                     {item.previousTarget && item.status === "update" && (
                       <s className="glossary-import-preview__prev">{item.previousTarget}</s>
                     )}
-                    {item.target}
+                    <span>{item.target}</span>
                   </span>
                   <span className="glossary-import-preview__badge" data-status={item.status}>
                     {statusBadge(item.status)}
@@ -170,49 +275,49 @@ export function GlossaryImportDialog({
           </div>
         )}
 
-        <div className="glossary-import-dialog__options">
-          <div className="glossary-import-dialog__conflict">
-            <span>{copy.importConflictLabel}</span>
-            <div className="glossary-segmented" role="radiogroup" aria-label={copy.importConflictLabel}>
-              <button
-                type="button"
-                role="radio"
-                aria-checked={conflictMode === "overwrite"}
-                className={conflictMode === "overwrite" ? "is-selected" : undefined}
-                onClick={() => setConflictMode("overwrite")}
-              >
-                {copy.importConflictOverwrite}
-              </button>
-              <button
-                type="button"
-                role="radio"
-                aria-checked={conflictMode === "skip"}
-                className={conflictMode === "skip" ? "is-selected" : undefined}
-                onClick={() => setConflictMode("skip")}
-              >
-                {copy.importConflictSkip}
-              </button>
-            </div>
+        {hasParsedContent && (
+          <div className="glossary-import-dialog__options">
+            {existingEntries.length > 0 && (
+              <div className="glossary-import-dialog__conflict">
+                <span>{copy.importConflictLabel}</span>
+                <div className="glossary-segmented" role="radiogroup" aria-label={copy.importConflictLabel}>
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={conflictMode === "overwrite"}
+                    className={conflictMode === "overwrite" ? "is-selected" : undefined}
+                    onClick={() => setConflictMode("overwrite")}
+                  >
+                    {copy.importConflictOverwrite}
+                  </button>
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={conflictMode === "skip"}
+                    className={conflictMode === "skip" ? "is-selected" : undefined}
+                    onClick={() => setConflictMode("skip")}
+                  >
+                    {copy.importConflictSkip}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {parsed.context && (
+              <label className="glossary-import-dialog__checkbox">
+                <input
+                  type="checkbox"
+                  className="glossary-check"
+                  checked={includeContext}
+                  onChange={(event) => setIncludeContext(event.target.checked)}
+                />
+                <span className="glossary-import-dialog__context-label">
+                  <span>{copy.importIncludeContext}</span>
+                  <span className="glossary-import-dialog__context-snippet">{parsed.context}</span>
+                </span>
+              </label>
+            )}
           </div>
-
-          {parsed.context && (
-            <label className="glossary-import-dialog__checkbox">
-              <input
-                type="checkbox"
-                checked={includeContext}
-                onChange={(event) => setIncludeContext(event.target.checked)}
-              />
-              <span>{copy.importIncludeContext}</span>
-            </label>
-          )}
-        </div>
-
-        {previewItems.length === 0 && (
-          <p className="glossary-import-dialog__summary" role="status" aria-live="polite">
-            {parsed.skippedCount > 0
-              ? copy.importPreviewSummary(0, 0, 0, parsed.skippedCount)
-              : copy.importPreviewEmpty}
-          </p>
         )}
       </div>
     </SettingsConfirmation>
