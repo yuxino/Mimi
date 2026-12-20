@@ -16,9 +16,10 @@ use crate::core::protocols::realtime::live_translate::LiveTranslateServerEvent;
 use crate::core::protocols::realtime::xai_realtime::{
     XAIRealtimeEndpoint, XAIRealtimeRequestEncoder, XAIRealtimeServerEvent,
 };
+use crate::core::services::glossary::ActiveTranslationGlossary;
 use futures_util::StreamExt;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use std::sync::Arc;
+use std::sync::{Arc, RwLock};
 use std::time::Duration;
 use thiserror::Error;
 use tokio::net::TcpStream;
@@ -125,6 +126,7 @@ pub struct XAIRealtimeClient {
     api_key: String,
     source_hint: crate::core::models::SourceLanguage,
     target_language: TargetLanguage,
+    glossary: Arc<RwLock<ActiveTranslationGlossary>>,
     events: ProviderEventSender,
 }
 
@@ -136,6 +138,17 @@ impl XAIRealtimeClient {
     pub fn with_source_language(mut self, source: crate::core::models::SourceLanguage) -> Self {
         self.source_hint = source;
         self
+    }
+
+    pub fn with_glossary(self, glossary: ActiveTranslationGlossary) -> Self {
+        self.update_glossary(glossary);
+        self
+    }
+
+    pub fn update_glossary(&self, glossary: ActiveTranslationGlossary) {
+        if let Ok(mut guard) = self.glossary.write() {
+            *guard = glossary;
+        }
     }
 
     pub fn content_revision(&self) -> u64 {
@@ -272,6 +285,7 @@ impl XAIRealtimeClient {
             api_key: api_key.to_string(),
             source_hint: crate::core::models::SourceLanguage::Automatic,
             target_language,
+            glossary: Arc::new(RwLock::new(ActiveTranslationGlossary::default())),
             events,
         })
     }
@@ -337,11 +351,17 @@ impl XAIRealtimeClient {
         }));
         *self.inner.receive_task.lock().await = Some(task);
 
-        let update = XAIRealtimeRequestEncoder::session_update_for_model(
+        let glossary = self
+            .glossary
+            .read()
+            .map(|guard| guard.clone())
+            .unwrap_or_default();
+        let update = XAIRealtimeRequestEncoder::session_update_for_model_with_glossary(
             self.source_hint,
             self.target_language,
             &self.transcription_model,
             Some(&setup_event_id),
+            &glossary,
         )
         .map_err(|_| XAIRealtimeClientError::InvalidTargetLanguage)?;
         let complete_setup = async {

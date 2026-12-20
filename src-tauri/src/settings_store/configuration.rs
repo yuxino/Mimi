@@ -657,7 +657,8 @@ impl SettingsStore {
                 .text_network_proxy
                 .clone()
                 .unwrap_or(prefs.network_proxy),
-        );
+        )
+        .with_glossary(self.active_glossary());
         if profile.text_translation() == TextTranslation::Apple
             || ((profile.is_standalone_asr() || profile.text_translation() == TextTranslation::XAI)
                 && prefs.target_language.translates_audio())

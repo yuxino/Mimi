@@ -1,0 +1,164 @@
+// @vitest-environment happy-dom
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { setStoredUiLanguage } from "../../../lib/i18n";
+import { glossaryGet, glossarySave } from "../../../lib/ipc";
+import { useStore } from "../../../lib/store";
+import type { GlossaryCatalog } from "../../../lib/types";
+import { GlossarySettings } from "./GlossarySettings";
+import { glossaryCopy } from "./glossaryCopy";
+
+vi.mock("../../../lib/ipc", async (original) => ({
+  ...(await original<typeof import("../../../lib/ipc")>()),
+  glossaryGet: vi.fn(),
+  glossarySave: vi.fn(),
+  listenGlossaryChanged: vi.fn().mockResolvedValue(() => {}),
+}));
+
+const initial = useStore.getState();
+let host: HTMLDivElement;
+let root: Root;
+let storedCatalog: GlossaryCatalog;
+
+beforeEach(() => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => { cb(0); return 1; });
+  setStoredUiLanguage("zh");
+  storedCatalog = {
+    schemaVersion: 1,
+    enabled: true,
+    includeRecentContext: true,
+    sets: [],
+  };
+  vi.mocked(glossaryGet).mockReset().mockImplementation(async () => storedCatalog);
+  vi.mocked(glossarySave).mockReset().mockImplementation(async (next) => {
+    storedCatalog = next;
+    return next;
+  });
+  useStore.setState({
+    ...initial,
+    settings: {
+      ...initial.settings,
+      activeProfileId: "deepseek",
+      targetLanguage: "zh",
+      profiles: [
+        {
+          id: "deepseek",
+          name: "DeepSeek",
+          provider: "customOpenAIHttpASR",
+          textTranslation: "openAICompatible",
+          credentialState: "present",
+        },
+      ],
+    },
+    session: { ...initial.session, isActive: false, isPaused: false },
+  }, true);
+  host = document.createElement("div");
+  document.body.appendChild(host);
+  root = createRoot(host);
+});
+
+afterEach(async () => {
+  await act(async () => root.unmount());
+  host.remove();
+  useStore.setState(initial, true);
+  setStoredUiLanguage("system");
+  vi.unstubAllGlobals();
+});
+
+function setInputValue(input: HTMLInputElement | HTMLTextAreaElement, value: string) {
+  const proto = input instanceof HTMLTextAreaElement
+    ? HTMLTextAreaElement.prototype
+    : HTMLInputElement.prototype;
+  const descriptor = Object.getOwnPropertyDescriptor(proto, "value");
+  descriptor?.set?.call(input, value);
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
+describe("GlossarySettings", () => {
+  it("creates a glossary, adds/updates terms via keyboard flow, saves context, and bulk-imports JSON", async () => {
+    const copy = glossaryCopy();
+    await act(async () => {
+      root.render(<GlossarySettings visible onOpenModels={vi.fn()} />);
+    });
+
+    // Support banner reflects OpenAI-compatible live support
+    expect(host.querySelector(".glossary-support-banner")?.textContent).toContain("DeepSeek");
+    expect(host.querySelector(".glossary-empty")).not.toBeNull();
+
+    // Create first glossary
+    const createButton = [...host.querySelectorAll("button")].find(
+      (btn) => btn.textContent?.includes(copy.emptyCreateAction),
+    )!;
+    await act(async () => createButton.click());
+    expect(storedCatalog.sets).toHaveLength(1);
+
+    // Quick-add a term via Enter keyboard flow
+    const sourceInput = host.querySelector<HTMLInputElement>(`input[placeholder="${copy.sourcePlaceholder}"]`)!;
+    const targetInput = host.querySelector<HTMLInputElement>(`input[placeholder="${copy.targetPlaceholder}"]`)!;
+    await act(async () => {
+      setInputValue(sourceInput, "さくらみこ");
+      setInputValue(targetInput, "樱巫女");
+    });
+    await act(async () => {
+      targetInput.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    });
+    expect(storedCatalog.sets[0].entries).toHaveLength(1);
+    expect(storedCatalog.sets[0].entries[0].source).toBe("さくらみこ");
+    expect(storedCatalog.sets[0].entries[0].target).toBe("樱巫女");
+
+    // Duplicate source shows hint and updates target instead of duplicating
+    await act(async () => {
+      setInputValue(sourceInput, "さくらみこ");
+      setInputValue(targetInput, "樱巫女(Miko)");
+    });
+    expect(host.querySelector(".glossary-inline-hint")?.textContent).toContain("樱巫女");
+    await act(async () => {
+      targetInput.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    });
+    expect(storedCatalog.sets[0].entries).toHaveLength(1);
+    expect(storedCatalog.sets[0].entries[0].target).toBe("樱巫女(Miko)");
+
+    // Open bulk import dialog and import a JSON dictionary
+    const importButton = [...host.querySelectorAll("button")].find(
+      (btn) => btn.textContent?.includes(copy.importAction),
+    )!;
+    await act(async () => importButton.click());
+    const importTextarea = document.querySelector<HTMLTextAreaElement>(".glossary-import-dialog__textarea")!;
+    await act(async () => {
+      setInputValue(importTextarea, '{"配信": "直播", "リスナー": "观众"}');
+    });
+    const confirmImport = document.querySelector<HTMLButtonElement>(".settings-confirmation__confirm")!;
+    expect(confirmImport.disabled).toBe(false);
+    await act(async () => confirmImport.click());
+    expect(storedCatalog.sets[0].entries).toHaveLength(3);
+  });
+
+  it("shows unsupported notice and model settings link for providers without glossary support", async () => {
+    const onOpenModels = vi.fn();
+    useStore.setState({
+      settings: {
+        ...useStore.getState().settings,
+        activeProfileId: "apple",
+        profiles: [
+          {
+            id: "apple",
+            name: "Apple",
+            provider: "appleSpeech",
+            textTranslation: "apple",
+            credentialState: "present",
+          },
+        ],
+      },
+    });
+    await act(async () => {
+      root.render(<GlossarySettings visible onOpenModels={onOpenModels} />);
+    });
+    const banner = host.querySelector(".glossary-support-banner")!;
+    expect(banner.getAttribute("data-level")).toBe("unsupported");
+    const link = host.querySelector<HTMLButtonElement>(".glossary-support-banner__link")!;
+    await act(async () => link.click());
+    expect(onOpenModels).toHaveBeenCalledOnce();
+  });
+});

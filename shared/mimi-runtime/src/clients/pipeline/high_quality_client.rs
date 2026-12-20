@@ -35,6 +35,9 @@ use crate::core::services::configuration::LiveTranslationConfiguration;
 #[cfg(test)]
 use crate::core::services::credentials::ProviderCredentials;
 use crate::core::services::credentials::TextTranslationCredentials;
+use crate::core::services::glossary::{
+    ActiveTranslationGlossary, RecentSubtitleContextPair, RECENT_CONTEXT_MAX_PAIRS,
+};
 use crate::core::subtitles::committer::ASRDraftCommitter;
 use crate::core::subtitles::preview_pacing::{
     MTRequestBudget, PreviewCandidate, PreviewRequestPacer,
@@ -256,6 +259,9 @@ struct PipelineState {
     mt_cooldown: Option<MTCooldown>,
     mt_failure_streak: usize,
     preview_request_pacer: PreviewRequestPacer,
+    /// Small bounded sliding window of recent confirmed pairs for LLM continuity.
+    /// Cleared on Clear/reset/disconnect so full transcripts are never retained.
+    recent_context: VecDeque<RecentSubtitleContextPair>,
 }
 
 impl PipelineState {
@@ -312,6 +318,15 @@ impl HighQualityTranslationClient {
 
     pub fn set_audio_pending_gate(&self, gate: crate::core::audio::pending_pcm::PendingPcmGate) {
         self.asr_client.set_audio_pending_gate(gate);
+    }
+
+    pub fn with_glossary(self, glossary: ActiveTranslationGlossary) -> Self {
+        self.update_glossary(glossary);
+        self
+    }
+
+    pub fn update_glossary(&self, glossary: ActiveTranslationGlossary) {
+        self.mt.update_glossary(glossary);
     }
 
     #[cfg(test)]
@@ -508,6 +523,7 @@ impl HighQualityTranslationClient {
                 mt_cooldown: None,
                 mt_failure_streak: 0,
                 preview_request_pacer: PreviewRequestPacer::default(),
+                recent_context: VecDeque::with_capacity(RECENT_CONTEXT_MAX_PAIRS),
             })),
             asr_bridge: Arc::new(Mutex::new(ASRBridgeState::default())),
             content_operation: Arc::new(Mutex::new(())),
@@ -978,6 +994,7 @@ impl HighQualityTranslationClient {
             next_nonzero(&mut inner.draft_revision);
             // Keep provider final-ID/replay watermarks and quota state.
             inner.preview_request_pacer.finish_utterance();
+            inner.recent_context.clear();
             *self.translation_latency.lock().unwrap() = None;
             self.events.advance_content_revision()
         };

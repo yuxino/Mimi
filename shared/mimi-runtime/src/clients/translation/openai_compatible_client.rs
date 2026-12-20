@@ -1,11 +1,15 @@
 //! Cancellable, bounded Chat Completions requests to a configured text service.
 
 use crate::core::{
-    models::SourceLanguage, models::TargetLanguage, protocols::translation::openai_compatible,
+    models::SourceLanguage,
+    models::TargetLanguage,
+    protocols::translation::openai_compatible,
     protocols::translation::openai_compatible::OpenAICompatibleError,
     protocols::translation::openai_compatible::MAX_RESPONSE_BYTES,
+    services::glossary::{ActiveTranslationGlossary, RecentSubtitleContextPair},
 };
 use futures_util::StreamExt;
+use std::sync::{Arc, RwLock};
 use std::time::Duration;
 
 #[derive(Clone)]
@@ -15,6 +19,7 @@ pub struct OpenAICompatibleClient {
     model: String,
     source: SourceLanguage,
     target: TargetLanguage,
+    glossary: Arc<RwLock<ActiveTranslationGlossary>>,
     client: reqwest::Client,
     timeout: Duration,
 }
@@ -47,6 +52,7 @@ impl OpenAICompatibleClient {
             model: openai_compatible::validate_model(model)?,
             source,
             target,
+            glossary: Arc::new(RwLock::new(ActiveTranslationGlossary::default())),
             client: reqwest::Client::builder()
                 .redirect(reqwest::redirect::Policy::none())
                 .build()
@@ -67,17 +73,44 @@ impl OpenAICompatibleClient {
         Ok(())
     }
 
+    pub fn with_glossary(self, glossary: ActiveTranslationGlossary) -> Self {
+        self.update_glossary(glossary);
+        self
+    }
+
+    pub fn update_glossary(&self, glossary: ActiveTranslationGlossary) {
+        if let Ok(mut guard) = self.glossary.write() {
+            *guard = glossary;
+        }
+    }
+
     pub async fn translate(
         &self,
         text: &str,
         source: Option<SourceLanguage>,
     ) -> Result<String, OpenAICompatibleError> {
-        let body = openai_compatible::request(
+        self.translate_with_recent_context(text, source, &[]).await
+    }
+
+    pub async fn translate_with_recent_context(
+        &self,
+        text: &str,
+        source: Option<SourceLanguage>,
+        recent_context: &[RecentSubtitleContextPair],
+    ) -> Result<String, OpenAICompatibleError> {
+        let glossary = self
+            .glossary
+            .read()
+            .map(|guard| guard.clone())
+            .unwrap_or_default();
+        let body = openai_compatible::request_with_context(
             text,
             source.unwrap_or(self.source),
             self.target,
             &self.model,
             &self.endpoint,
+            &glossary,
+            recent_context,
         )?;
         tokio::time::timeout(self.timeout, async {
             crate::development_content::request(
@@ -453,5 +486,39 @@ mod tests {
                 Err(OpenAICompatibleError::APIKey)
             ));
         }
+    }
+
+    #[tokio::test]
+    async fn live_glossary_updates_apply_immediately_to_next_request_with_recent_context() {
+        use crate::core::services::glossary::{GlossaryTerm, RecentSubtitleContextPair};
+
+        let (client, server) = fixture(
+            200,
+            r#"{"choices":[{"message":{"content":"樱巫女开始直播了"}}]}"#,
+            false,
+            "",
+        )
+        .await;
+        client.update_glossary(ActiveTranslationGlossary {
+            terms: vec![GlossaryTerm::new("みこ", "樱巫女")],
+            context: "Japanese VTuber stream".into(),
+            include_recent_context: true,
+        });
+        let recent = vec![RecentSubtitleContextPair {
+            source: "配信始まった".into(),
+            translation: "直播开始了".into(),
+        }];
+        let out = client
+            .translate_with_recent_context("みこ来たよ", Some(SourceLanguage::Japanese), &recent)
+            .await
+            .unwrap();
+        assert_eq!(out, "樱巫女开始直播了");
+        let request = server.await.unwrap();
+        let body: serde_json::Value =
+            serde_json::from_str(request.split_once("\r\n\r\n").unwrap().1).unwrap();
+        let system = body["messages"][0]["content"].as_str().unwrap();
+        assert!(system.contains("Japanese VTuber stream"));
+        assert!(system.contains("- みこ => 樱巫女"));
+        assert!(system.contains("- 配信始まった => 直播开始了"));
     }
 }

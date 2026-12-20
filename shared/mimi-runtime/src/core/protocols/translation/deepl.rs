@@ -85,6 +85,16 @@ pub fn request_with_detected_source(
     detected_source: Option<SourceLanguage>,
     target: TargetLanguage,
 ) -> Result<Value, DeepLError> {
+    request_with_detected_source_and_context(text, source, detected_source, target, None)
+}
+
+pub fn request_with_detected_source_and_context(
+    text: &str,
+    source: SourceLanguage,
+    detected_source: Option<SourceLanguage>,
+    target: TargetLanguage,
+    context: Option<&str>,
+) -> Result<Value, DeepLError> {
     let source = if source == SourceLanguage::Automatic {
         detected_source
             .filter(|language| source_code(*language).is_ok())
@@ -92,13 +102,22 @@ pub fn request_with_detected_source(
     } else {
         source
     };
-    request(text, source, target)
+    request_with_context(text, source, target, context)
 }
 
 pub fn request(
     text: &str,
     source: SourceLanguage,
     target: TargetLanguage,
+) -> Result<Value, DeepLError> {
+    request_with_context(text, source, target, None)
+}
+
+pub fn request_with_context(
+    text: &str,
+    source: SourceLanguage,
+    target: TargetLanguage,
+    context: Option<&str>,
 ) -> Result<Value, DeepLError> {
     let text = text.trim();
     if text.is_empty() {
@@ -109,6 +128,9 @@ pub fn request(
     let source = source_code(source)?;
     if let Some(source) = source {
         body["source_lang"] = json!(source);
+    }
+    if let Some(context) = context.map(str::trim).filter(|value| !value.is_empty()) {
+        body["context"] = json!(context);
     }
     Ok(body)
 }
@@ -255,5 +277,26 @@ mod tests {
             DeepLError::Rejected(456).diagnostic_label(),
             "deepl.rejected(code=456)"
         );
+    }
+
+    #[test]
+    fn attaches_context_only_when_non_empty() {
+        let without = request_with_context(
+            "synthetic",
+            SourceLanguage::Japanese,
+            TargetLanguage::SimplifiedChinese,
+            Some("   "),
+        )
+        .unwrap();
+        assert!(without.get("context").is_none());
+
+        let with = request_with_context(
+            "synthetic",
+            SourceLanguage::Japanese,
+            TargetLanguage::SimplifiedChinese,
+            Some(" Japanese livestream dialogue. "),
+        )
+        .unwrap();
+        assert_eq!(with["context"], "Japanese livestream dialogue.");
     }
 }

@@ -7,9 +7,10 @@ use super::{
     abort_task, clear_task_if_id, next_nonzero, pipeline_log, source_draft_event,
     translation_policy, Arc, Duration, EnqueueOutcome, FinalBoundary, HighQualityTranslationClient,
     LiveTranslateServerEvent, MeasuredTranslation, PartialHandler, PreviewCancellationReason,
-    QwenMTClientError, TaskSlot, TranslationEvidenceIdentity, TranslationLatency,
-    TranslationLatencyKind, TranslationRecoveryReason, TranslationRequest, TranslationWorkOwner,
-    MAX_FINAL_QUEUE_DEPTH, MAX_FINAL_REQUEST_AGE, OVERLOAD_ERROR_CODE, OVERLOAD_ERROR_MESSAGE,
+    QwenMTClientError, RecentSubtitleContextPair, TaskSlot, TranslationEvidenceIdentity,
+    TranslationLatency, TranslationLatencyKind, TranslationRecoveryReason, TranslationRequest,
+    TranslationWorkOwner, MAX_FINAL_QUEUE_DEPTH, MAX_FINAL_REQUEST_AGE, OVERLOAD_ERROR_CODE,
+    OVERLOAD_ERROR_MESSAGE, RECENT_CONTEXT_MAX_PAIRS,
 };
 
 impl HighQualityTranslationClient {
@@ -269,6 +270,13 @@ impl HighQualityTranslationClient {
                                         milliseconds,
                                         kind: TranslationLatencyKind::Request,
                                     });
+                                if inner.recent_context.len() >= RECENT_CONTEXT_MAX_PAIRS {
+                                    inner.recent_context.pop_front();
+                                }
+                                inner.recent_context.push_back(RecentSubtitleContextPair {
+                                    source: request.text.clone(),
+                                    translation: translation.text.clone(),
+                                });
                             }
                             true
                         }
@@ -489,6 +497,7 @@ impl HighQualityTranslationClient {
         inner.pipeline_failed = false;
         inner.final_completion_in_progress = false;
         inner.deferred_overload = false;
+        inner.recent_context.clear();
     }
 
     pub(super) async fn wait_for_final_translations(&self, timeout: Duration) {

@@ -10,6 +10,7 @@ mod credentials;
 mod file_credentials;
 #[cfg(all(test, feature = "development-debugger", target_os = "macos"))]
 mod gemini_live_tests;
+mod glossary;
 mod native_credentials;
 mod persistence;
 mod preferences;
@@ -30,12 +31,14 @@ pub use preferences::{
 pub use secret_store::{CredentialState, SecretStore, SecretStoreError};
 
 use crate::core::audio::audio_input::AudioInput;
+use crate::core::services::glossary::GlossaryCatalog;
 use crate::core::services::provider::ServiceProfile;
 use crate::core::ui::overlay_layout::normalize_font_size;
 use crate::core::ui::subtitle_font::normalize_family_name;
 use credentials::{credential_account, is_default_alibaba};
 #[cfg(test)]
 use credentials::{OpenAICompatibleDestination, TextTranslationDestination};
+use glossary::{load_glossary_catalog, GLOSSARY_CATALOG_FILE};
 use native_credentials::KeyringSecretStore;
 #[cfg(test)]
 use persistence::atomic_write;
@@ -85,6 +88,9 @@ pub struct SettingsStore {
     /// Invalid/unknown catalog data is never overwritten. The runtime keeps a
     /// safe default only so the rest of the app can remain operational.
     catalog_write_blocked: bool,
+    glossary_path: PathBuf,
+    glossary: Mutex<GlossaryCatalog>,
+    glossary_write_blocked: bool,
     secret: Box<dyn SecretStore>,
     profile_keychain_service: &'static str,
     /// Cache each app/profile credential lookup, including unavailable results.
@@ -243,6 +249,9 @@ impl SettingsStore {
             catalog_path: PathBuf::new(),
             catalog: Mutex::new(catalog),
             catalog_write_blocked: false,
+            glossary_path: PathBuf::new(),
+            glossary: Mutex::new(GlossaryCatalog::default()),
+            glossary_write_blocked: false,
             secret: Box::new(secret),
             profile_keychain_service,
             secret_cache: Mutex::new(HashMap::new()),
@@ -282,6 +291,8 @@ impl SettingsStore {
         }
         let prefs_path = app_config_dir.join("preferences.json");
         let catalog_path = app_config_dir.join(PROFILE_CATALOG_FILE);
+        let glossary_path = app_config_dir.join(GLOSSARY_CATALOG_FILE);
+        let (glossary, glossary_write_blocked) = load_glossary_catalog(&glossary_path);
         let fresh_install = !prefs_path.is_file() && !catalog_path.is_file();
         let prefs = std::fs::read_to_string(&prefs_path)
             .ok()
@@ -336,6 +347,9 @@ impl SettingsStore {
             catalog_path,
             catalog: Mutex::new(catalog),
             catalog_write_blocked,
+            glossary_path,
+            glossary: Mutex::new(glossary),
+            glossary_write_blocked,
             secret,
             profile_keychain_service,
             secret_cache: Mutex::new(HashMap::new()),
@@ -380,6 +394,9 @@ impl SettingsStore {
             catalog_path: PathBuf::new(),
             catalog: Mutex::new(catalog),
             catalog_write_blocked: false,
+            glossary_path: PathBuf::new(),
+            glossary: Mutex::new(GlossaryCatalog::default()),
+            glossary_write_blocked: false,
             secret,
             profile_keychain_service,
             secret_cache: Mutex::new(HashMap::new()),

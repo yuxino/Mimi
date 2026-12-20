@@ -15,7 +15,7 @@ use crate::pipeline_log;
 use futures_util::{SinkExt, StreamExt};
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use std::sync::Arc;
+use std::sync::{Arc, RwLock};
 use std::time::{Duration, Instant};
 use thiserror::Error;
 use tokio::net::TcpStream;
@@ -164,7 +164,7 @@ pub struct LiveTranslateClient {
     api_key: String,
     source_language: SourceLanguage,
     target_language: TargetLanguage,
-    hotwords: BTreeMap<String, String>,
+    hotwords: Arc<RwLock<BTreeMap<String, String>>>,
     mode: AlibabaRealtimeMode,
     events: ProviderEventSender,
 }
@@ -172,6 +172,12 @@ pub struct LiveTranslateClient {
 impl LiveTranslateClient {
     pub(crate) fn network_endpoint(&self) -> url::Url {
         self.endpoint.url.clone()
+    }
+
+    pub fn update_glossary(&self, hotwords: BTreeMap<String, String>) {
+        if let Ok(mut guard) = self.hotwords.write() {
+            *guard = hotwords;
+        }
     }
 
     pub fn content_revision(&self) -> u64 {
@@ -340,7 +346,7 @@ impl LiveTranslateClient {
             api_key: trimmed_key.to_string(),
             source_language,
             target_language,
-            hotwords,
+            hotwords: Arc::new(RwLock::new(hotwords)),
             mode,
             events,
         })
@@ -397,11 +403,16 @@ impl LiveTranslateClient {
         ));
         *self.inner.receive_task.lock().await = Some(task);
 
+        let hotwords = self
+            .hotwords
+            .read()
+            .map(|guard| guard.clone())
+            .unwrap_or_default();
         let update = if self.mode == AlibabaRealtimeMode::Disabled {
             LiveTranslateRequestEncoder::session_update(
                 self.source_language,
                 self.target_language,
-                &self.hotwords,
+                &hotwords,
                 None,
             )
         } else {
@@ -409,7 +420,7 @@ impl LiveTranslateClient {
                 self.mode,
                 self.source_language,
                 self.target_language,
-                &self.hotwords,
+                &hotwords,
                 None,
             )
         }

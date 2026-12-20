@@ -5,7 +5,9 @@ import {
   AlignLeft,
   AlignRight,
   AppWindow,
+  ArrowRight,
   Blend,
+  BookOpen,
   Captions,
   CircleCheck,
   Check,
@@ -28,13 +30,16 @@ import {
   LockKeyholeOpen,
   Mic,
   Pause,
+  Pencil,
   Play,
   Plus,
+  Search,
   Settings,
   ShieldCheck,
   Sparkles,
   Square,
   Trash2,
+  Upload,
   Volume2,
   Waves,
   X,
@@ -50,8 +55,11 @@ export type IconName =
   | "align-left"
   | "align-center"
   | "align-right"
+  | "arrow-right"
   | "blend"
+  | "book-open"
   | "pause"
+  | "pencil"
   | "play"
   | "stop"
   | "close"
@@ -75,8 +83,10 @@ export type IconName =
   | "lock"
   | "unlock"
   | "plus"
+  | "search"
   | "shield-check"
   | "trash"
+  | "upload"
   | "waves"
   | "microphone"
   | "speaker"
@@ -90,8 +100,11 @@ const ICONS: Record<IconName, LucideIcon> = {
   "align-left": AlignLeft,
   "align-center": AlignCenter,
   "align-right": AlignRight,
+  "arrow-right": ArrowRight,
   blend: Blend,
+  "book-open": BookOpen,
   pause: Pause,
+  pencil: Pencil,
   play: Play,
   stop: Square,
   close: X,
@@ -115,8 +128,10 @@ const ICONS: Record<IconName, LucideIcon> = {
   lock: LockKeyhole,
   unlock: LockKeyholeOpen,
   plus: Plus,
+  search: Search,
   "shield-check": ShieldCheck,
   trash: Trash2,
+  upload: Upload,
   waves: Waves,
   microphone: Mic,
   speaker: Volume2,

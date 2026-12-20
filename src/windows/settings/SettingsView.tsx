@@ -37,6 +37,8 @@ import { SettingsHelp } from "./feedback/SettingsHelp";
 import { SettingsConfirmation } from "./controls/SettingsConfirmation";
 import { SettingsInitializationStatus } from "./feedback/SettingsInitializationStatus";
 import { VoiceSettings } from "./audio/VoiceSettings";
+import { GlossarySettings } from "./glossary/GlossarySettings";
+import { glossaryCopy } from "./glossary/glossaryCopy";
 import { settingsPageCopy } from "./navigation/SettingsPageCopy";
 import { SettingsToastRegion } from "./feedback/SettingsToast";
 import { useSettingsToast } from "./feedback/useSettingsToast";
@@ -46,12 +48,13 @@ const DevelopmentDebugger = __MIMI_DEVELOPMENT_BUILD__
   ? lazy(() => import("./development/DevelopmentDebugger").then(module => ({ default: module.DevelopmentDebugger })))
   : null;
 
-type SettingsCategory = "subtitles" | "voice" | "service" | "general" | "export" | "diagnostics" | "guide";
+type SettingsCategory = "subtitles" | "voice" | "glossary" | "service" | "general" | "export" | "diagnostics" | "guide";
 
 const CATEGORY_SECTION_IDS: Record<SettingsCategory, string> = {
   subtitles: "subtitle-settings",
   service: "service-profiles",
   voice: "voice-settings",
+  glossary: "glossary-settings",
   general: "application-settings",
   export: "session-export",
   diagnostics: "diagnostics",
@@ -126,7 +129,7 @@ export function SettingsView() {
   const categories: readonly {
     id: SettingsCategory;
     label: string;
-    icon: "captions-bubble" | "languages" | "layers" | "gear" | "download";
+    icon: "captions-bubble" | "languages" | "book-open" | "layers" | "gear" | "download";
   }[] = [
     {
       id: "subtitles",
@@ -134,6 +137,7 @@ export function SettingsView() {
       icon: "captions-bubble",
     },
     { id: "voice", label: settingsPageCopy().voice, icon: "languages" },
+    { id: "glossary", label: settingsPageCopy().glossary, icon: "book-open" },
     { id: "service", label: settingsPageCopy().models, icon: "layers" },
     { id: "export", label: I18N.settings.sessionExportTitle, icon: "download" },
     {
@@ -144,6 +148,7 @@ export function SettingsView() {
   ];
 
   const pageDescriptions: Partial<Record<SettingsCategory, string>> = {
+    glossary: glossaryCopy().pageHelp,
     export: I18N.settings.exportPageDescription,
     diagnostics: I18N.settings.diagnosticsHelp,
   };
@@ -478,6 +483,9 @@ export function SettingsView() {
             {activeCategory === "voice" && <div id="voice-settings-panel" className="settings-category-panel">
               <VoiceSettings onOpenModels={() => selectCategory("service")} onOpenAppleResources={() => navigateToSettings("appleSpeechResources")} />
             </div>}
+            {activeCategory === "glossary" && <div id="glossary-settings-panel" className="settings-category-panel">
+              <GlossarySettings visible onOpenModels={() => selectCategory("service")} />
+            </div>}
             <div id="service-profiles-panel" className={`settings-category-panel${activeCategory !== "service" ? " is-inactive" : ""}`}>
                 <ServiceProfiles settings={settings} appleResourcesRequest={appleResourcesRequest} profileEditorRequest={profileEditorRequest} sessionIsActive={sessionIsActive} sessionIsPaused={sessionIsPaused} sessionStatusKind={sessionStatusKind} visible={activeCategory === "service"} />
               </div>
@@ -625,6 +633,9 @@ function settingsCategoryFromHash(hash: string): SettingsCategory | null {
     case "translation-languages":
     case CATEGORY_SECTION_IDS.voice:
       return "voice";
+    case "glossary":
+    case CATEGORY_SECTION_IDS.glossary:
+      return "glossary";
     case "network-proxy":
     case CATEGORY_SECTION_IDS.service:
       return "service";

@@ -28,9 +28,9 @@ use crate::core::services::configuration::LiveTranslationConfiguration;
 use crate::core::services::credentials::{
     ProviderCredentials, ProviderCredentialsError, TextTranslationCredentials,
 };
+use crate::core::services::glossary::ActiveTranslationGlossary;
 use crate::core::services::provider::{AlibabaRealtimeMode, ProviderKind};
 use crate::core::subtitles::preview_pacing::MTRequestBudget;
-use std::collections::BTreeMap;
 use std::time::Duration;
 
 #[derive(Clone)]
@@ -90,6 +90,19 @@ impl TranslationClient {
         match self {
             Self::HighQuality(client) => client.set_audio_pending_gate(gate),
             Self::VolcanoEngine(client) => client.set_audio_pending_gate(gate),
+            _ => {}
+        }
+    }
+
+    /// Updates the active glossary/context on the running client.
+    /// HTTP text-translation routes apply it immediately on the next request;
+    /// WebSocket realtime routes apply it on the next session setup/reconnect.
+    pub fn update_glossary(&self, glossary: ActiveTranslationGlossary) {
+        match self {
+            Self::LowLatency(client) => client.update_glossary(glossary.as_hotwords_map()),
+            Self::HighQuality(client) => client.update_glossary(glossary),
+            Self::OpenAIRealtime(client) => client.update_glossary(glossary),
+            Self::XaiRealtime(client) => client.update_glossary(glossary),
             _ => {}
         }
     }
@@ -167,7 +180,7 @@ impl TranslationClient {
                 direct_api_key(&credentials)?,
                 configuration.source_language,
                 configuration.target_language,
-                BTreeMap::new(),
+                configuration.glossary.as_hotwords_map(),
                 events,
                 configuration.alibaba_realtime_mode,
                 &configuration.alibaba_workspace_id,
@@ -218,7 +231,9 @@ impl TranslationClient {
                     model,
                     events,
                 )
-                .map(Self::OpenAIRealtime)
+                .map(|client| {
+                    Self::OpenAIRealtime(client.with_glossary(configuration.glossary.clone()))
+                })
                 .map_err(TranslationClientError::OpenAI);
             }
             ProviderKind::GoogleGeminiLive => {
@@ -273,7 +288,11 @@ impl TranslationClient {
                     events,
                 )
                 .map(|client| {
-                    Self::XaiRealtime(client.with_source_language(configuration.source_language))
+                    Self::XaiRealtime(
+                        client
+                            .with_source_language(configuration.source_language)
+                            .with_glossary(configuration.glossary.clone()),
+                    )
                 })
                 .map_err(TranslationClientError::Xai);
             }
@@ -381,7 +400,7 @@ impl TranslationClient {
                         configuration.target_language,
                         events,
                     )
-                    .map(Self::HighQuality)
+                    .map(|client| Self::HighQuality(client.with_glossary(configuration.glossary.clone())))
                     .map_err(TranslationClientError::MT);
                 }
                 if let ProviderCredentials::DeepL {
@@ -398,7 +417,9 @@ impl TranslationClient {
                         configuration.target_language,
                         events,
                     )
-                    .map(Self::HighQuality)
+                    .map(|client| {
+                        Self::HighQuality(client.with_glossary(configuration.glossary.clone()))
+                    })
                     .map_err(TranslationClientError::MT);
                 }
             }
@@ -416,7 +437,7 @@ impl TranslationClient {
                     direct_api_key(&credentials)?,
                     configuration.source_language,
                     configuration.target_language,
-                    BTreeMap::new(),
+                    configuration.glossary.as_hotwords_map(),
                     events,
                 )
                 .map_err(TranslationClientError::Live)?;
@@ -436,7 +457,8 @@ impl TranslationClient {
                     20,
                     events,
                 )
-                .map_err(TranslationClientError::MT)?;
+                .map_err(TranslationClientError::MT)?
+                .with_glossary(configuration.glossary.clone());
                 Ok(Self::HighQuality(client))
             }
             TranslationMode::Turbo => {
@@ -453,7 +475,8 @@ impl TranslationClient {
                     12,
                     events,
                 )
-                .map_err(TranslationClientError::MT)?;
+                .map_err(TranslationClientError::MT)?
+                .with_glossary(configuration.glossary.clone());
                 Ok(Self::HighQuality(client))
             }
         }

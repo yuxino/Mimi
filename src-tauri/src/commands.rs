@@ -6,6 +6,7 @@
 pub(crate) mod app;
 pub(crate) mod apple_resources;
 pub(crate) mod connection;
+pub(crate) mod glossary;
 pub(crate) mod help;
 pub(crate) mod overlay;
 pub(crate) mod profiles;

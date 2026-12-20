@@ -213,6 +213,23 @@ impl SessionManager {
             .store(NO_GENERATION, Ordering::SeqCst);
     }
 
+    /// Hot-updates the active glossary across running translation clients and
+    /// retains it in active settings for any subsequent reconnect or recovery.
+    pub fn update_glossary(
+        &self,
+        glossary: crate::core::services::glossary::ActiveTranslationGlossary,
+    ) {
+        if let Some(config) = self.active_settings.lock().unwrap().as_mut() {
+            config.glossary = glossary.clone();
+        }
+        for source in [AudioSource::System, AudioSource::Microphone] {
+            let client = self.lane(source).client.lock().unwrap().clone();
+            if let Some(client) = client {
+                client.update_glossary(glossary.clone());
+            }
+        }
+    }
+
     pub(super) fn client_for_generation(
         &self,
         source: AudioSource,

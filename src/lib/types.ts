@@ -824,3 +824,29 @@ export interface TranscriptExportOptions {
   content: "bilingual" | "source" | "translation";
   includeTimestamps: boolean;
 }
+
+// ---------------------------------------------------------------------------
+// Custom glossaries
+// ---------------------------------------------------------------------------
+
+export interface GlossaryEntry {
+  id: string;
+  source: string;
+  target: string;
+  enabled: boolean;
+}
+
+export interface GlossarySet {
+  id: string;
+  name: string;
+  enabled: boolean;
+  context: string;
+  entries: GlossaryEntry[];
+}
+
+export interface GlossaryCatalog {
+  schemaVersion: number;
+  enabled: boolean;
+  includeRecentContext: boolean;
+  sets: GlossarySet[];
+}
