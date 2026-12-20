@@ -139,6 +139,7 @@ impl ElevenLabsScribeClient {
             .ok_or(ElevenLabsScribeClientError::NotConnected)?;
         let pending = Arc::new(AtomicBool::new(false));
         let old_pending = std::mem::replace(&mut audio.pending, pending.clone());
+        self.reset_segment_tracking();
         drop(writer);
         drop(audio);
         if self.has_pending(&old_pending) {

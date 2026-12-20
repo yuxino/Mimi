@@ -879,6 +879,21 @@ impl HighQualityTranslationClient {
             .map_err(recognition_error)
     }
 
+    pub fn provider_finish_timeout(&self) -> Duration {
+        if matches!(self.asr_client, RecognitionClient::Scribe(_)) {
+            Duration::from_millis(
+                crate::core::protocols::recognition::elevenlabs_scribe::PROVIDER_FINISH_TIMEOUT_MS,
+            )
+        } else {
+            Duration::from_millis(translation_policy::PROVIDER_FINISH_TIMEOUT_MS)
+        }
+    }
+
+    #[cfg(test)]
+    pub(crate) fn set_scribe_loopback_for_test(&mut self, address: std::net::SocketAddr) {
+        self.asr_client.set_scribe_loopback_for_test(address);
+    }
+
     /// Latest current successful preview/final request, including retries but
     /// excluding ASR, queue waiting and a pre-existing service cooldown.
     pub fn translation_latency(&self) -> Option<TranslationLatency> {

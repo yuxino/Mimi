@@ -55,6 +55,7 @@ impl HighQualityTranslationClient {
                     .matches_reported_asr(language.as_deref());
                 let (uncommitted_text, has_pending, revision, log_due, passed_through) = {
                     let mut inner = self.state.lock().await;
+                    let previous_language = inner.latest_draft_language.clone();
                     let uncommitted = inner.committer.update_draft(&text);
                     inner.current_source_utterance_id = draft_source_id;
                     inner.latest_draft_language = language.clone();
@@ -107,7 +108,17 @@ impl HighQualityTranslationClient {
                             uncommitted.clone(),
                             language.clone(),
                         ));
-                        if self.translates_audio {
+                        // Same-language passthrough publishes the source as the
+                        // translation. Leaving that route must drop it so the
+                        // previous original cannot linger as a fake preview.
+                        // Ordinary translation draft updates keep the current
+                        // preview until the replacement translation arrives.
+                        if self.translates_audio
+                            && self
+                                .target_language
+                                .matches_reported_asr(previous_language.as_deref())
+                            && !same_language
+                        {
                             self.emit(LiveTranslateServerEvent::TranslationDraft(String::new()));
                         }
                     }

@@ -403,10 +403,6 @@ async fn recognition_drafts_show_immediately_on_the_bounded_latest_value_lane() 
             language: Some("en".into()),
         })
     );
-    assert_eq!(
-        events.try_recv(),
-        Ok(LiveTranslateServerEvent::TranslationDraft(String::new()))
-    );
     assert!(events.try_recv().is_err());
     client.reset_draft_state().await;
 }

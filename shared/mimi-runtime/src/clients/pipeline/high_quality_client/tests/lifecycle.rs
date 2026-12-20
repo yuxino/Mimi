@@ -739,3 +739,146 @@ async fn finish_ack_is_scoped_to_one_bridge_connection() {
     );
     client.disconnect_asr_bridge().await;
 }
+
+#[tokio::test]
+async fn scribe_stop_commits_a_long_draft_and_translates_the_tail() {
+    use futures_util::{SinkExt, StreamExt};
+    use tokio::io::AsyncWriteExt;
+    use tokio_tungstenite::tungstenite::Message;
+
+    let asr_listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let asr_address = asr_listener.local_addr().unwrap();
+    let mt_listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let mt_endpoint = format!("http://{}", mt_listener.local_addr().unwrap());
+    let asr_server = tokio::spawn(async move {
+        let (stream, _) = asr_listener.accept().await.unwrap();
+        let mut socket = tokio_tungstenite::accept_async(stream).await.unwrap();
+        socket
+            .send(Message::Text(
+                serde_json::json!({
+                    "message_type":"session_started",
+                    "session_id":"synthetic",
+                    "config":{
+                        "model_id":"scribe_v3_live",
+                        "audio_format":"pcm_16000",
+                        "sample_rate":16000,
+                        "vad_silence_threshold_secs":0.5,
+                        "vad_commit_strategy": true
+                    }
+                })
+                .to_string()
+                .into(),
+            ))
+            .await
+            .unwrap();
+        loop {
+            match socket.next().await {
+                Some(Ok(Message::Text(text))) => {
+                    let frame: serde_json::Value = serde_json::from_str(&text).unwrap();
+                    if frame["commit"] == true {
+                        tokio::time::sleep(Duration::from_millis(3_200)).await;
+                        socket
+                            .send(Message::Text(
+                                serde_json::json!({
+                                    "message_type":"committed_transcript",
+                                    "text":"those who are qualified to do a job abroad"
+                                })
+                                .to_string()
+                                .into(),
+                            ))
+                            .await
+                            .unwrap();
+                    } else {
+                        socket
+                            .send(Message::Text(
+                                serde_json::json!({
+                                    "message_type":"partial_transcript",
+                                    "text":"those who are qualified to do a job abroad"
+                                })
+                                .to_string()
+                                .into(),
+                            ))
+                            .await
+                            .unwrap();
+                    }
+                }
+                Some(Ok(Message::Close(_))) | None => break,
+                _ => {}
+            }
+        }
+    });
+    let mt_server = tokio::spawn(async move {
+        loop {
+            let Ok(Ok((mut socket, _))) =
+                tokio::time::timeout(Duration::from_secs(8), mt_listener.accept()).await
+            else {
+                break;
+            };
+            let _ = read_synthetic_request(&mut socket).await;
+            let body = r#"{"code":200,"data":"那些有资格到海外工作的人"}"#;
+            let response = format!(
+                "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                body.len()
+            );
+            socket.write_all(response.as_bytes()).await.unwrap();
+        }
+    });
+    let configuration = LiveTranslationConfiguration::with_credentials(
+        ProviderKind::OpenRouterRealtimeAsr,
+        ProviderCredentials::api_key("synthetic-openrouter-key"),
+        SourceLanguage::English,
+        TargetLanguage::SimplifiedChinese,
+        TranslationMode::Turbo,
+    )
+    .with_text_credentials(TextTranslationCredentials::DeepLX {
+        endpoint: mt_endpoint,
+        token: String::new(),
+    });
+    let (sender, mut events) = provider_event_channel();
+    let mut client = HighQualityTranslationClient::new_custom(&configuration, sender).unwrap();
+    client.set_scribe_loopback_for_test(asr_address);
+    client
+        .set_network(
+            ProviderNetwork::resolve(&crate::core::services::network_proxy::ProxyConfig {
+                mode: crate::core::services::network_proxy::ProxyMode::Direct,
+                url: None,
+            })
+            .unwrap(),
+        )
+        .unwrap();
+    client.connect().await.unwrap();
+    client
+        .send_audio(&vec![
+            9_u8;
+            crate::core::protocols::recognition::elevenlabs_scribe::FRAME_BYTES
+        ])
+        .await
+        .unwrap();
+    tokio::time::timeout(Duration::from_secs(2), async {
+        loop {
+            if matches!(
+                events.recv().await,
+                Some(LiveTranslateServerEvent::SourceUtteranceDraft { .. })
+                    | Some(LiveTranslateServerEvent::SourceDraft { .. })
+            ) {
+                break;
+            }
+        }
+    })
+    .await
+    .unwrap();
+    client.finish().await;
+    let received: Vec<_> = std::iter::from_fn(|| events.try_recv().ok()).collect();
+    assert!(
+        received.iter().any(|event| matches!(
+            event,
+            LiveTranslateServerEvent::SubtitleConfirmedPair { source, translation, .. }
+                if source == "those who are qualified to do a job abroad"
+                    && translation == "那些有资格到海外工作的人"
+        )),
+        "stop must commit the long draft and publish its final translation: {received:?}"
+    );
+    asr_server.await.unwrap();
+    mt_server.abort();
+    client.disconnect().await;
+}

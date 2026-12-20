@@ -19,8 +19,21 @@ pub const FRAME_SAMPLES: usize = 3_200;
 pub const FRAME_BYTES: usize = 6_400;
 pub const MAX_MESSAGE_BYTES: usize = 256 * 1024;
 pub const MAX_PCM_CHUNK_BYTES: usize = 128 * 1024;
-pub const VAD_SILENCE_THRESHOLD_MS: u64 = 1_500;
-pub const FINISH_TIMEOUT_MS: u64 = 2_500;
+/// Sentence pauses in continuous speech are often shorter than the provider
+/// default of 1.5s. 0.5s stays inside the documented 0.192–3.0s range and
+/// still exceeds typical intra-word gaps.
+pub const VAD_SILENCE_THRESHOLD_MS: u64 = 500;
+pub const VAD_SILENCE_THRESHOLD_SECS: &str = "0.5";
+/// If server VAD never fires, commit after this much audio once a local pause
+/// matching the VAD window is observed.
+pub const SAFETY_COMMIT_AFTER_MS: u64 = 8_000;
+/// Last-resort commit so continuous speech cannot pile into the provider's
+/// ~36s automatic split.
+pub const FORCE_COMMIT_AFTER_MS: u64 = 12_000;
+/// Long accumulated drafts can take longer than a short utterance to commit.
+pub const FINISH_TIMEOUT_MS: u64 = 5_000;
+/// Outer stop bound: Scribe drain plus independent final translation.
+pub const PROVIDER_FINISH_TIMEOUT_MS: u64 = 11_000;
 pub const SESSION_BUDGET_MS: u64 = 30 * 60 * 1_000;
 pub const ROTATION_PREPARE_MS: u64 = 29 * 60 * 1_000;
 pub const ROTATION_FORCE_PREPARE_MS: u64 = 29 * 60 * 1_000 + 15_000;
@@ -130,6 +143,7 @@ pub fn endpoint(source: SourceLanguage) -> Result<url::Url, ProtocolError> {
         query.append_pair("model", MODEL);
         query.append_pair("audio_format", AUDIO_FORMAT);
         query.append_pair("commit_strategy", "vad");
+        query.append_pair("vad_silence_threshold_secs", VAD_SILENCE_THRESHOLD_SECS);
         if let Some(code) = language_code(source)? {
             query.append_pair("language_code", code);
         }
@@ -295,6 +309,10 @@ impl TranscriptAssembler {
             .is_some_and(|text| !text.trim().is_empty())
     }
 
+    pub fn draft_text(&self) -> Option<&str> {
+        self.draft.as_deref().filter(|text| !text.trim().is_empty())
+    }
+
     pub fn apply(&mut self, event: ServerEvent) -> Result<Option<TranscriptOutput>, ProtocolError> {
         match event {
             ServerEvent::Partial { text } => self.apply_partial(&text),
@@ -423,6 +441,13 @@ mod tests {
         assert!(query
             .iter()
             .any(|(k, v)| k == "commit_strategy" && v == "vad"));
+        assert!(query.iter().any(|(k, v)| {
+            k == "vad_silence_threshold_secs" && v == VAD_SILENCE_THRESHOLD_SECS
+        }));
+        const {
+            assert!(VAD_SILENCE_THRESHOLD_MS < 1_500);
+        }
+        assert_eq!(VAD_SILENCE_THRESHOLD_SECS, "0.5");
         assert!(!query.iter().any(|(k, _)| k == "language_code"));
         assert!(!url.as_str().contains("elevenlabs/scribe"));
         assert!(url.as_str().contains("elevenlabs%2Fscribe-v3-live"));
@@ -469,7 +494,7 @@ mod tests {
                     "audio_format": "pcm_16000",
                     "sample_rate": 16000,
                     "language_code": null,
-                    "vad_silence_threshold_secs": 1.5,
+                    "vad_silence_threshold_secs": 0.5,
                     "vad_commit_strategy": true,
                     "extra_future_field": "ignored"
                 }
