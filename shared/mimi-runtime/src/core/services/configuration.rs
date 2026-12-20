@@ -486,8 +486,8 @@ impl LiveTranslationConfiguration {
         {
             return self.alibaba_realtime_mode.capabilities();
         }
-        let route = self.text_credentials.as_ref().map_or_else(
-            || match self.credentials {
+        let route = self.text_credentials.as_ref().map_or(
+            match self.credentials {
                 ProviderCredentials::DeepL { .. } => TextTranslation::DeepL,
                 ProviderCredentials::DeepLX { .. } => TextTranslation::DeepLX,
                 ProviderCredentials::OpenAICompatible { .. } => TextTranslation::OpenAICompatible,
