@@ -1121,3 +1121,32 @@ async fn stop_promotes_an_outstanding_long_draft_when_the_server_never_commits()
     }
     server.await.unwrap();
 }
+
+#[test]
+fn safety_commit_prefers_a_quiet_pause_with_background_noise_and_caps_unbroken_speech() {
+    let speech = vec![9; elevenlabs_scribe::FRAME_BYTES];
+    let quiet: Vec<_> = [100_i16, -100_i16]
+        .into_iter()
+        .cycle()
+        .take(elevenlabs_scribe::FRAME_SAMPLES)
+        .flat_map(i16::to_le_bytes)
+        .collect();
+    let mut segment = Segment::default();
+    for _ in 0..37 {
+        assert!(!segment.push(&speech));
+    }
+    assert!(!segment.push(&quiet));
+    assert!(!segment.push(&quiet));
+    assert!(segment.push(&quiet));
+    for _ in 0..60 {
+        assert!(
+            !segment.push(&speech),
+            "a pending commit must not be repeated"
+        );
+    }
+    let mut segment = Segment::default();
+    for _ in 0..59 {
+        assert!(!segment.push(&speech));
+    }
+    assert!(segment.push(&speech));
+}

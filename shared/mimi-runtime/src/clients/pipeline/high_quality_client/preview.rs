@@ -214,7 +214,9 @@ impl HighQualityTranslationClient {
                     text.clone(),
                     language.clone(),
                 ));
-                self.emit(LiveTranslateServerEvent::TranslationDraft(String::new()));
+                if !matches!(self.asr_client, super::RecognitionClient::Scribe(_)) {
+                    self.emit(LiveTranslateServerEvent::TranslationDraft(String::new()));
+                }
             }
             return;
         }

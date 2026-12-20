@@ -139,7 +139,6 @@ impl ElevenLabsScribeClient {
             .ok_or(ElevenLabsScribeClientError::NotConnected)?;
         let pending = Arc::new(AtomicBool::new(false));
         let old_pending = std::mem::replace(&mut audio.pending, pending.clone());
-        self.reset_segment_tracking();
         drop(writer);
         drop(audio);
         if self.has_pending(&old_pending) {
@@ -166,6 +165,7 @@ impl ElevenLabsScribeClient {
             return Err(self.failure());
         }
         let mut content = self.inner.content.lock().unwrap();
+        content.segment = super::Segment::default();
         if content.transcript.has_draft() {
             // Timed out. Retract the old preview without inventing a final.
             if let Ok(Some(withdraw)) = content.transcript.apply(ServerEvent::Committed {

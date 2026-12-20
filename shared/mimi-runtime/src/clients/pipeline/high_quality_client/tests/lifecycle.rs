@@ -815,6 +815,8 @@ async fn scribe_stop_commits_a_long_draft_and_translates_the_tail() {
                 break;
             };
             let _ = read_synthetic_request(&mut socket).await;
+            // A slow but successful MT response must survive the old 3s cutoff.
+            tokio::time::sleep(Duration::from_millis(3_200)).await;
             let body = r#"{"code":200,"data":"那些有资格到海外工作的人"}"#;
             let response = format!(
                 "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
@@ -867,8 +869,22 @@ async fn scribe_stop_commits_a_long_draft_and_translates_the_tail() {
     })
     .await
     .unwrap();
-    client.finish().await;
+    tokio::time::timeout(client.provider_finish_timeout(), client.finish())
+        .await
+        .unwrap();
     let received: Vec<_> = std::iter::from_fn(|| events.try_recv().ok()).collect();
+    assert!(!received.iter().any(|event| matches!(event,
+        LiveTranslateServerEvent::TranslationDraft(text) if text.is_empty())));
+    assert_eq!(
+        received
+            .iter()
+            .filter(|event| matches!(
+                event,
+                LiveTranslateServerEvent::SubtitleConfirmedPair { .. }
+            ))
+            .count(),
+        1
+    );
     assert!(
         received.iter().any(|event| matches!(
             event,
