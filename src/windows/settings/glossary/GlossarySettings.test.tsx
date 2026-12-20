@@ -108,31 +108,50 @@ describe("GlossarySettings", () => {
     expect(storedCatalog.sets[0].entries[0].source).toBe("さくらみこ");
     expect(storedCatalog.sets[0].entries[0].target).toBe("樱巫女");
 
-    // Duplicate source shows hint and updates target instead of duplicating
+    // Duplicate source shows hint, highlights the matching row, and updates target instead of duplicating
     await act(async () => {
       setInputValue(sourceInput, "さくらみこ");
       setInputValue(targetInput, "樱巫女(Miko)");
     });
     expect(host.querySelector(".glossary-inline-hint")?.textContent).toContain("樱巫女");
+    expect(host.querySelector('.glossary-term-row[data-duplicate-target="true"]')).not.toBeNull();
     await act(async () => {
       targetInput.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
     });
     expect(storedCatalog.sets[0].entries).toHaveLength(1);
     expect(storedCatalog.sets[0].entries[0].target).toBe("樱巫女(Miko)");
 
-    // Open bulk import dialog and import a JSON dictionary
+    // Open bulk import dialog, verify structured preview diff, and import a JSON dictionary
     const importButton = [...host.querySelectorAll("button")].find(
       (btn) => btn.textContent?.includes(copy.importAction),
     )!;
     await act(async () => importButton.click());
     const importTextarea = document.querySelector<HTMLTextAreaElement>(".glossary-import-dialog__textarea")!;
     await act(async () => {
-      setInputValue(importTextarea, '{"配信": "直播", "リスナー": "观众"}');
+      setInputValue(importTextarea, '{"さくらみこ": "樱巫女", "配信": "直播", "リスナー": "观众", "てぇてぇ": "贴贴"}');
     });
+    expect(document.querySelectorAll('.glossary-import-preview__row[data-status="add"]')).toHaveLength(3);
+    expect(document.querySelectorAll('.glossary-import-preview__row[data-status="update"]')).toHaveLength(1);
     const confirmImport = document.querySelector<HTMLButtonElement>(".settings-confirmation__confirm")!;
     expect(confirmImport.disabled).toBe(false);
     await act(async () => confirmImport.click());
-    expect(storedCatalog.sets[0].entries).toHaveLength(3);
+    expect(storedCatalog.sets[0].entries).toHaveLength(4);
+
+    // Search highlights matched text with <mark>
+    const searchInput = host.querySelector<HTMLInputElement>(".glossary-search input")!;
+    await act(async () => {
+      setInputValue(searchInput, "樱巫");
+    });
+    expect(host.querySelector("mark.glossary-mark")?.textContent).toBe("樱巫");
+
+    // Live match tester highlights active glossary terms inline and shows hit chips
+    const matchInput = host.querySelector<HTMLInputElement>("#glossary-match-input")!;
+    await act(async () => {
+      setInputValue(matchInput, "さくらみこ今日の配信てぇてぇ");
+    });
+    const hitMarks = [...host.querySelectorAll("mark.glossary-hit-mark")].map((el) => el.textContent);
+    expect(hitMarks).toEqual(["さくらみこ", "配信", "てぇてぇ"]);
+    expect(host.querySelectorAll(".glossary-hit-chip")).toHaveLength(3);
   });
 
   it("shows unsupported notice and model settings link for providers without glossary support", async () => {

@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { GlossaryCatalog, ServiceProfile } from "../../../lib/types";
 import {
+  buildImportPreviewItems,
   exportGlossarySetJson,
+  matchGlossaryInText,
   mergeImportedEntries,
   parseGlossaryImport,
+  resolveActiveTermsWithOrigin,
   resolveGlossarySupport,
   summarizeActiveGlossary,
 } from "./glossaryModel";
@@ -181,5 +184,70 @@ describe("mergeImportedEntries & summarizeActiveGlossary", () => {
     expect(summary.hasActiveContext).toBe(true);
     expect(summary.overriddenEntryIds.has("e3")).toBe(true);
     expect(summary.overriddenEntryIds.has("e1")).toBe(false);
+  });
+
+  it("highlights longest non-overlapping glossary matches and preserves set origin precedence", () => {
+    const catalog: GlossaryCatalog = {
+      schemaVersion: 1,
+      enabled: true,
+      includeRecentContext: true,
+      sets: [
+        {
+          id: "s1",
+          name: "Hololive",
+          enabled: true,
+          context: "",
+          entries: [
+            { id: "e1", source: "みこ", target: "巫女", enabled: true },
+            { id: "e2", source: "さくらみこ", target: "樱巫女", enabled: true },
+            { id: "e3", source: "配信", target: "直播", enabled: true },
+          ],
+        },
+        {
+          id: "s2",
+          name: "Fallback",
+          enabled: true,
+          context: "",
+          entries: [
+            { id: "e4", source: "みこ", target: "美子", enabled: true },
+            { id: "e5", source: "てぇてぇ", target: "贴贴", enabled: true },
+          ],
+        },
+      ],
+    };
+    const active = resolveActiveTermsWithOrigin(catalog);
+    expect(active.find((t) => t.source === "みこ")?.target).toBe("巫女");
+
+    const segments = matchGlossaryInText("さくらみこ今日の配信てぇてぇ", active);
+    expect(segments).toEqual([
+      { text: "さくらみこ", match: { source: "さくらみこ", target: "樱巫女", setId: "s1", setName: "Hololive" } },
+      { text: "今日の" },
+      { text: "配信", match: { source: "配信", target: "直播", setId: "s1", setName: "Hololive" } },
+      { text: "てぇてぇ", match: { source: "てぇてぇ", target: "贴贴", setId: "s2", setName: "Fallback" } },
+    ]);
+  });
+
+  it("builds structured import preview items with add, update, and skip statuses", () => {
+    const existing = [
+      { id: "t1", source: "みこ", target: "美子", enabled: true },
+      { id: "t2", source: "配信", target: "直播", enabled: true },
+    ];
+    const imported = [
+      { source: "みこ", target: "樱巫女" },
+      { source: "配信", target: "直播" },
+      { source: "リスナー", target: "观众" },
+    ];
+
+    expect(buildImportPreviewItems(existing, imported, "overwrite")).toEqual([
+      { source: "みこ", target: "樱巫女", status: "update", previousTarget: "美子" },
+      { source: "配信", target: "直播", status: "skip", previousTarget: "直播" },
+      { source: "リスナー", target: "观众", status: "add" },
+    ]);
+
+    expect(buildImportPreviewItems(existing, imported, "skip")).toEqual([
+      { source: "みこ", target: "樱巫女", status: "skip", previousTarget: "美子" },
+      { source: "配信", target: "直播", status: "skip", previousTarget: "直播" },
+      { source: "リスナー", target: "观众", status: "add" },
+    ]);
   });
 });

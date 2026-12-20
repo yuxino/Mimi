@@ -13,6 +13,7 @@ export interface GlossaryCopy {
   supportFullReconnect: (name: string) => string;
   supportTermsReconnect: (name: string) => string;
   supportOriginalOnly: string;
+  supportNoProfile: string;
   supportUnsupported: (name: string) => string;
   openModels: string;
   setsTitle: string;
@@ -23,6 +24,9 @@ export interface GlossaryCopy {
   emptyDescription: string;
   emptyCreateAction: string;
   emptyImportAction: string;
+  emptySamplePair1: [string, string];
+  emptySamplePair2: [string, string];
+  emptySampleConnector: [string, string];
   setEnabledLabel: string;
   renameSet: string;
   duplicateSet: string;
@@ -51,6 +55,19 @@ export interface GlossaryCopy {
   overriddenBadge: string;
   overriddenHelp: string;
   truncatedBadge: string;
+  willUpdateBadge: string;
+  sourceColumn: string;
+  targetColumn: string;
+  testMatchLabel: string;
+  testMatchPlaceholder: string;
+  testMatchNoHits: string;
+  testMatchHits: (count: number) => string;
+  importBadgeAdd: string;
+  importBadgeUpdate: string;
+  importBadgeSkip: string;
+  importBadgeOverflow: string;
+  importMoreItems: (count: number) => string;
+  importContextDetected: string;
   importAction: string;
   exportAction: string;
   copyJsonAction: string;
@@ -95,6 +112,7 @@ const EN: GlossaryCopy = {
   supportFullReconnect: (name) => `${name} supports glossary terms and context. Restart subtitles to apply changes to an active session.`,
   supportTermsReconnect: (name) => `${name} supports glossary terms. Restart subtitles to apply changes to an active session.`,
   supportOriginalOnly: "Original-only mode is active. Select a translation target language to apply glossaries.",
+  supportNoProfile: "No translation service configured yet. Add an OpenAI-compatible model, Qwen-MT, DeepL, xAI Grok, or OpenRouter in Models & Services.",
   supportUnsupported: (name) => `${name} does not support custom glossaries. Switch to an OpenAI-compatible model, Qwen-MT, DeepL, xAI Grok, or OpenRouter to use them.`,
   openModels: "Models & Services",
   setsTitle: "Glossary lists",
@@ -105,6 +123,9 @@ const EN: GlossaryCopy = {
   emptyDescription: "Add names, terminology, or livestream context so Mimi translates them consistently—no external files or bridge required.",
   emptyCreateAction: "Create first glossary",
   emptyImportAction: "Import JSON / CSV / text",
+  emptySamplePair1: ["さくらみこ", "Sakura Miko"],
+  emptySamplePair2: ["配信", "livestream"],
+  emptySampleConnector: [" の ", " "],
   setEnabledLabel: "Enable this glossary",
   renameSet: "Rename",
   duplicateSet: "Duplicate",
@@ -116,8 +137,8 @@ const EN: GlossaryCopy = {
   contextUnsaved: "Unsaved",
   saveContext: "Save notes",
   termsTitle: "Terms",
-  sourcePlaceholder: "Source term (e.g. さくらみこ)",
-  targetPlaceholder: "Preferred translation (e.g. Sakura Miko)",
+  sourcePlaceholder: "Source (e.g. さくらみこ)",
+  targetPlaceholder: "Translation (e.g. Sakura Miko)",
   addTerm: "Add",
   updateExistingTerm: "Update",
   duplicateSourceHint: (target) => `Already mapped to "${target}" — submitting will update it.`,
@@ -133,6 +154,19 @@ const EN: GlossaryCopy = {
   overriddenBadge: "Overridden",
   overriddenHelp: "An earlier enabled glossary already defines this source term and takes precedence.",
   truncatedBadge: "Over limit",
+  willUpdateBadge: "Will update",
+  sourceColumn: "Source",
+  targetColumn: "Translation",
+  testMatchLabel: "Test highlight",
+  testMatchPlaceholder: "Type a sample line to preview glossary hits…",
+  testMatchNoHits: "No active glossary terms matched in this line.",
+  testMatchHits: (count) => `${count} matched`,
+  importBadgeAdd: "New",
+  importBadgeUpdate: "Update",
+  importBadgeSkip: "Skip",
+  importBadgeOverflow: "Limit",
+  importMoreItems: (count) => `+${count} more terms`,
+  importContextDetected: "Context included",
   importAction: "Import",
   exportAction: "Export JSON",
   copyJsonAction: "Copy JSON",
@@ -149,7 +183,7 @@ const EN: GlossaryCopy = {
   contextTooLong: (limit) => `Context notes must be ${limit} characters or fewer.`,
   invalidControlChars: "Control characters are not allowed.",
   importDialogTitle: "Import terms",
-  importDialogHint: "Paste JSON, CSV, TSV, or one pair per line (e.g. source -> target or source = target), or pick a file.",
+  importDialogHint: "Paste JSON, CSV, TSV, or one pair per line (e.g. source → target or source = target), or choose a file.",
   importPlaceholder: '{"さくらみこ": "Sakura Miko"}\n# or one pair per line:\n配信 -> livestream',
   importPickFile: "Choose file",
   importConflictLabel: "When a source term already exists",
@@ -169,15 +203,16 @@ const ZH: GlossaryCopy = {
   pageHelp: "为人名、专有名词指定译法，并补充场景背景说明，让实时字幕始终准确一致。",
   enableAll: "启用自定义词库",
   enableAllHelp: "关闭后翻译会暂时忽略所有自定义词条与背景说明，不会删除已保存内容。",
-  recentContextLabel: "携带近期字幕作为上下文",
+  recentContextLabel: "近期字幕上下文",
   recentContextHelp: "向 OpenAI 兼容模型附带最近几句已确认字幕，保持人名、代词与省略主语的连贯性。",
-  activeCount: (terms, sets) => `${terms} 条词条生效 · 已启用 ${sets} 个词库`,
+  activeCount: (terms, sets) => `${terms} 条生效 · ${sets} 个词库`,
   supportFullLive: (name) => `当前配置（${name}）支持术语表与背景上下文，修改后即时生效。`,
   supportTermsLive: (name) => `当前配置（${name}）支持术语表（该模型忽略背景上下文），修改后即时生效。`,
   supportContextLive: (name) => `当前配置（${name}）支持背景上下文（不支持内联术语表），修改后即时生效。`,
   supportFullReconnect: (name) => `当前配置（${name}）支持术语表与背景上下文，运行中修改需重新开始字幕生效。`,
   supportTermsReconnect: (name) => `当前配置（${name}）支持术语表，运行中修改需重新开始字幕生效。`,
   supportOriginalOnly: "当前处于仅显示原文模式，选择翻译目标语言后词库才会参与翻译。",
+  supportNoProfile: "尚未配置翻译服务，可在「模型与服务」中添加 OpenAI 兼容、Qwen-MT、DeepL、xAI Grok 或 OpenRouter 等服务。",
   supportUnsupported: (name) => `当前配置（${name}）暂不支持自定义词库，可切换至 OpenAI 兼容、Qwen-MT、DeepL、xAI Grok 或 OpenRouter 等服务。`,
   openModels: "模型与服务",
   setsTitle: "词库分组",
@@ -188,6 +223,9 @@ const ZH: GlossaryCopy = {
   emptyDescription: "直接在应用内维护人名、专有名词和直播背景说明，无需外部文件或桥接脚本。",
   emptyCreateAction: "创建首个词库",
   emptyImportAction: "导入 JSON / CSV / 文本",
+  emptySamplePair1: ["さくらみこ", "樱巫女"],
+  emptySamplePair2: ["配信", "直播"],
+  emptySampleConnector: [" の ", " 的 "],
   setEnabledLabel: "启用此词库",
   renameSet: "重命名",
   duplicateSet: "复制词库",
@@ -199,8 +237,8 @@ const ZH: GlossaryCopy = {
   contextUnsaved: "未保存",
   saveContext: "保存说明",
   termsTitle: "术语映射",
-  sourcePlaceholder: "原文 / 术语（如 さくらみこ）",
-  targetPlaceholder: "指定译法（如 樱巫女）",
+  sourcePlaceholder: "原文（如 さくらみこ）",
+  targetPlaceholder: "译法（如 樱巫女）",
   addTerm: "添加",
   updateExistingTerm: "更新",
   duplicateSourceHint: (target) => `该原文已存在（当前译法：“${target}”），提交将更新译法。`,
@@ -216,6 +254,19 @@ const ZH: GlossaryCopy = {
   overriddenBadge: "已被优先词库覆盖",
   overriddenHelp: "排在前面的已启用词库已定义同一原文，翻译时将优先使用前者。",
   truncatedBadge: "超出上限",
+  willUpdateBadge: "即将更新",
+  sourceColumn: "原文 / 术语",
+  targetColumn: "指定译法",
+  testMatchLabel: "命中试测",
+  testMatchPlaceholder: "输入一句原文测试词库高亮命中（如：さくらみこ今日の配信てぇてぇ）",
+  testMatchNoHits: "当前句子未命中已启用的词条。",
+  testMatchHits: (count) => `命中 ${count} 处`,
+  importBadgeAdd: "新增",
+  importBadgeUpdate: "更新",
+  importBadgeSkip: "跳过",
+  importBadgeOverflow: "超限",
+  importMoreItems: (count) => `另有 ${count} 条`,
+  importContextDetected: "含背景说明",
   importAction: "批量导入",
   exportAction: "导出 JSON",
   copyJsonAction: "复制 JSON",
@@ -232,7 +283,7 @@ const ZH: GlossaryCopy = {
   contextTooLong: (limit) => `上下文说明不能超过 ${limit} 个字符。`,
   invalidControlChars: "不能包含控制字符。",
   importDialogTitle: "批量导入词条",
-  importDialogHint: "支持粘贴 JSON、CSV、TSV 或每行一条（如 原文 -> 译文、原文 = 译文），也可以直接选择文件。",
+  importDialogHint: "支持粘贴 JSON、CSV、TSV 或每行一条（如 原文→译文、原文=译文），也可选择文件。",
   importPlaceholder: '{"さくらみこ": "樱巫女"}\n# 或每行一条：\n配信 -> 直播',
   importPickFile: "选择文件",
   importConflictLabel: "遇到同名原文时",
@@ -253,15 +304,16 @@ const ZH_TW: GlossaryCopy = {
   pageHelp: "為人名、專有名詞指定譯法並補充場景背景說明，讓即時字幕始終準確一致。",
   enableAll: "啟用自訂詞庫",
   enableAllHelp: "關閉後翻譯會暫時忽略所有自訂詞條與背景說明，不會刪除已儲存內容。",
-  recentContextLabel: "攜帶近期字幕作為上下文",
+  recentContextLabel: "近期字幕上下文",
   recentContextHelp: "向 OpenAI 相容模型附帶最近幾句已確認字幕，保持人名、代詞與省略主語連貫。",
-  activeCount: (terms, sets) => `${terms} 條詞條生效 · 已啟用 ${sets} 個詞庫`,
+  activeCount: (terms, sets) => `${terms} 條生效 · ${sets} 個詞庫`,
   supportFullLive: (name) => `目前設定（${name}）支援術語表與背景上下文，修改後即時生效。`,
   supportTermsLive: (name) => `目前設定（${name}）支援術語表（此模型忽略背景上下文），修改後即時生效。`,
   supportContextLive: (name) => `目前設定（${name}）僅支援背景上下文（不支援內聯術語表），修改後即時生效。`,
   supportFullReconnect: (name) => `目前設定（${name}）支援術語表與背景上下文，執行中修改需重新開始字幕生效。`,
   supportTermsReconnect: (name) => `目前設定（${name}）支援術語表，執行中修改需重新開始字幕生效。`,
   supportOriginalOnly: "目前為僅顯示原文模式，選擇翻譯目標語言後詞庫才會套用。",
+  supportNoProfile: "尚未設定翻譯服務，可在「模型與服務」中新增 OpenAI 相容、Qwen-MT、DeepL、xAI Grok 或 OpenRouter 等服務。",
   supportUnsupported: (name) => `目前設定（${name}）暫不支援自訂詞庫，可切換至 OpenAI 相容、Qwen-MT、DeepL、xAI Grok 或 OpenRouter 等服務。`,
   openModels: "模型與服務",
   setsTitle: "詞庫分組",
@@ -271,6 +323,9 @@ const ZH_TW: GlossaryCopy = {
   emptyDescription: "直接在應用程式內管理人名、專有名詞與直播背景說明，無需外部檔案或橋接腳本。",
   emptyCreateAction: "建立首個詞庫",
   emptyImportAction: "匯入 JSON / CSV / 文字",
+  emptySamplePair1: ["さくらみこ", "櫻巫女"],
+  emptySamplePair2: ["配信", "直播"],
+  emptySampleConnector: [" の ", " 的 "],
   setEnabledLabel: "啟用此詞庫",
   renameSet: "重新命名",
   duplicateSet: "複製詞庫",
@@ -282,8 +337,8 @@ const ZH_TW: GlossaryCopy = {
   contextUnsaved: "未儲存",
   saveContext: "儲存說明",
   termsTitle: "術語對照",
-  sourcePlaceholder: "原文 / 術語（如 さくらみこ）",
-  targetPlaceholder: "指定譯法（如 櫻巫女）",
+  sourcePlaceholder: "原文（如 さくらみこ）",
+  targetPlaceholder: "譯法（如 櫻巫女）",
   addTerm: "新增",
   duplicateSourceHint: (target) => `此原文已存在（目前譯法：「${target}」），送出將更新譯法。`,
   duplicateSourceError: "目前詞庫中已存在相同的原文詞條。",
@@ -297,6 +352,19 @@ const ZH_TW: GlossaryCopy = {
   overriddenBadge: "已被優先詞庫覆蓋",
   overriddenHelp: "排在前面的已啟用詞庫已定義相同原文，翻譯時將優先使用前者。",
   truncatedBadge: "超出上限",
+  willUpdateBadge: "即將更新",
+  sourceColumn: "原文 / 術語",
+  targetColumn: "指定譯法",
+  testMatchLabel: "命中測試",
+  testMatchPlaceholder: "輸入一句原文測試詞庫高亮命中…",
+  testMatchNoHits: "目前句子未命中已啟用的詞條。",
+  testMatchHits: (count) => `命中 ${count} 處`,
+  importBadgeAdd: "新增",
+  importBadgeUpdate: "更新",
+  importBadgeSkip: "略過",
+  importBadgeOverflow: "超限",
+  importMoreItems: (count) => `另有 ${count} 條`,
+  importContextDetected: "含背景說明",
   importAction: "批次匯入",
   exportAction: "匯出 JSON",
   copyJsonAction: "複製 JSON",
@@ -313,7 +381,7 @@ const ZH_TW: GlossaryCopy = {
   contextTooLong: (limit) => `上下文說明不可超過 ${limit} 個字元。`,
   invalidControlChars: "不可包含控制字元。",
   importDialogTitle: "批次匯入詞條",
-  importDialogHint: "支援貼上 JSON、CSV、TSV 或每行一組（如 原文 -> 譯文），亦可直接選擇檔案。",
+  importDialogHint: "支援貼上 JSON、CSV、TSV 或每行一組（如 原文→譯文），亦可選擇檔案。",
   importPlaceholder: '{"さくらみこ": "櫻巫女"}\n# 或每行一組：\n配信 -> 直播',
   importPickFile: "選擇檔案",
   importConflictLabel: "遇到重複原文時",
@@ -342,6 +410,7 @@ const JA: GlossaryCopy = {
   supportFullReconnect: (name) => `${name} は用語集とコンテキストに対応しています。実行中の字幕へ反映するには再開始してください。`,
   supportTermsReconnect: (name) => `${name} は用語集に対応しています。実行中の字幕へ反映するには再開始してください。`,
   supportOriginalOnly: "原文のみ表示中です。翻訳先の言語を選択すると用語集が適用されます。",
+  supportNoProfile: "翻訳サービスが未設定です。「モデルとサービス」から OpenAI 互換、Qwen-MT、DeepL、xAI Grok、OpenRouter 等を追加してください。",
   supportUnsupported: (name) => `${name} はカスタム用語集に対応していません。OpenAI 互換、Qwen-MT、DeepL、xAI Grok、OpenRouter 等へ切り替えてください。`,
   openModels: "モデルとサービス",
   setsTitle: "用語集リスト",
@@ -352,6 +421,9 @@ const JA: GlossaryCopy = {
   emptyDescription: "人名や配信の背景情報をアプリ内で直接管理できます。外部ファイルやブリッジは不要です。",
   emptyCreateAction: "最初の用語集を作成",
   emptyImportAction: "JSON / CSV / テキストをインポート",
+  emptySamplePair1: ["Sakura Miko", "さくらみこ"],
+  emptySamplePair2: ["livestream", "配信"],
+  emptySampleConnector: [" ", " の "],
   setEnabledLabel: "この用語集を有効にする",
   renameSet: "名前を変更",
   duplicateSet: "複製",
@@ -364,7 +436,7 @@ const JA: GlossaryCopy = {
   saveContext: "メモを保存",
   termsTitle: "用語一覧",
   sourcePlaceholder: "原文（例：さくらみこ）",
-  targetPlaceholder: "指定訳（例：Sakura Miko）",
+  targetPlaceholder: "訳語（例：Sakura Miko）",
   addTerm: "追加",
   updateExistingTerm: "更新",
   duplicateSourceHint: (target) => `すでに「${target}」で登録済みです。確定すると上書き更新します。`,
@@ -377,6 +449,19 @@ const JA: GlossaryCopy = {
   overriddenBadge: "優先用語集で上書き",
   overriddenHelp: "上位の有効な用語集に同じ原文があるため、そちらが優先されます。",
   truncatedBadge: "上限超過",
+  willUpdateBadge: "更新予定",
+  sourceColumn: "原文",
+  targetColumn: "訳語",
+  testMatchLabel: "一致テスト",
+  testMatchPlaceholder: "例文を入力して用語のハイライトを確認…",
+  testMatchNoHits: "有効な用語は一致しませんでした。",
+  testMatchHits: (count) => `${count} 件一致`,
+  importBadgeAdd: "新規",
+  importBadgeUpdate: "更新",
+  importBadgeSkip: "スキップ",
+  importBadgeOverflow: "上限",
+  importMoreItems: (count) => `ほか ${count} 件`,
+  importContextDetected: "コンテキスト含む",
   importAction: "インポート",
   exportAction: "JSON を書き出し",
   copyJsonAction: "JSON をコピー",

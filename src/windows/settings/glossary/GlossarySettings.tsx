@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Icon } from "../../../components/Icon";
 import { Switch } from "../../../components/inputs/Switch";
 import { writeClipboardText } from "../../../lib/clipboard/clipboard";
@@ -7,7 +7,7 @@ import { useStore } from "../../../lib/store";
 import type { GlossaryCatalog, GlossaryEntry, GlossarySet } from "../../../lib/types";
 import { SettingsActionMenu } from "../controls/SettingsActionMenu";
 import { SettingsConfirmation } from "../controls/SettingsConfirmation";
-import { InlineFeedback, SettingsRow, SettingsSection } from "../controls/SettingsPrimitives";
+import { InlineFeedback, SettingsSection } from "../controls/SettingsPrimitives";
 import { SettingsHelp } from "../feedback/SettingsHelp";
 import { useSettingsToast } from "../feedback/useSettingsToast";
 import { glossaryCopy } from "./glossaryCopy";
@@ -17,14 +17,17 @@ import {
   createGlossaryId,
   exportGlossarySetJson,
   hasControlCharacters,
+  matchGlossaryInText,
   MAX_CONTEXT_CHARS,
   MAX_ENTRIES_PER_SET,
   MAX_GLOSSARY_SETS,
   MAX_SET_NAME_CHARS,
   MAX_TERM_CHARS,
   mergeImportedEntries,
+  resolveActiveTermsWithOrigin,
   resolveGlossarySupport,
   summarizeActiveGlossary,
+  type ActiveGlossaryTermWithOrigin,
 } from "./glossaryModel";
 import "./glossary.css";
 
@@ -34,6 +37,34 @@ const EMPTY_CATALOG: GlossaryCatalog = {
   includeRecentContext: true,
   sets: [],
 };
+
+function renderHighlightedMatch(text: string, query: string): ReactNode {
+  const trimmed = query.trim();
+  if (!trimmed) return text;
+  const lowerText = text.toLowerCase();
+  const lowerQuery = trimmed.toLowerCase();
+  const parts: ReactNode[] = [];
+  let cursor = 0;
+  let matchIndex = lowerText.indexOf(lowerQuery, cursor);
+  let key = 0;
+  while (matchIndex !== -1) {
+    if (matchIndex > cursor) {
+      parts.push(text.slice(cursor, matchIndex));
+    }
+    parts.push(
+      <mark key={key} className="glossary-mark">
+        {text.slice(matchIndex, matchIndex + trimmed.length)}
+      </mark>,
+    );
+    key += 1;
+    cursor = matchIndex + trimmed.length;
+    matchIndex = lowerText.indexOf(lowerQuery, cursor);
+  }
+  if (cursor < text.length) {
+    parts.push(text.slice(cursor));
+  }
+  return parts;
+}
 
 export function GlossarySettings({
   visible,
@@ -81,14 +112,29 @@ export function GlossarySettings({
   const [editTarget, setEditTarget] = useState("");
   const [editError, setEditError] = useState<string | null>(null);
 
-  // Search & dialogs
+  // Search, live highlight tester, flash feedback & dialogs
   const [searchQuery, setSearchQuery] = useState("");
+  const [testSentence, setTestSentence] = useState("");
+  const [flashedEntryIds, setFlashedEntryIds] = useState<ReadonlySet<string>>(() => new Set());
+  const flashTimerRef = useRef<number | null>(null);
   const [showImportDialog, setShowImportDialog] = useState(false);
   const [pendingDeleteSet, setPendingDeleteSet] = useState<GlossarySet | null>(null);
 
   const mounted = useRef(true);
   const saveChain = useRef<Promise<void>>(Promise.resolve());
   const { beginToast } = useSettingsToast();
+
+  const flashEntries = useCallback((ids: readonly string[]) => {
+    if (ids.length === 0) return;
+    setFlashedEntryIds(new Set(ids));
+    if (flashTimerRef.current !== null) {
+      window.clearTimeout(flashTimerRef.current);
+    }
+    flashTimerRef.current = window.setTimeout(() => {
+      if (mounted.current) setFlashedEntryIds(new Set());
+      flashTimerRef.current = null;
+    }, 1800);
+  }, []);
 
   const applyLoadedCatalog = useCallback((loaded: GlossaryCatalog) => {
     setCatalog(loaded);
@@ -125,6 +171,7 @@ export function GlossarySettings({
       return () => {
         disposed = true;
         mounted.current = false;
+        if (flashTimerRef.current !== null) window.clearTimeout(flashTimerRef.current);
       };
     }
     let unlisten: (() => void) | undefined;
@@ -139,6 +186,7 @@ export function GlossarySettings({
     return () => {
       disposed = true;
       mounted.current = false;
+      if (flashTimerRef.current !== null) window.clearTimeout(flashTimerRef.current);
       unlisten?.();
     };
   }, [applyLoadedCatalog]);
@@ -178,6 +226,25 @@ export function GlossarySettings({
   }, [renamingSetId]);
 
   const summary = useMemo(() => summarizeActiveGlossary(catalog), [catalog]);
+  const activeTerms = useMemo(() => resolveActiveTermsWithOrigin(catalog), [catalog]);
+  const testSegments = useMemo(
+    () => matchGlossaryInText(testSentence, activeTerms),
+    [activeTerms, testSentence],
+  );
+  const testHits = useMemo(() => {
+    const unique: ActiveGlossaryTermWithOrigin[] = [];
+    const seen = new Set<string>();
+    let totalCount = 0;
+    for (const seg of testSegments) {
+      if (!seg.match) continue;
+      totalCount += 1;
+      if (!seen.has(seg.match.source)) {
+        seen.add(seg.match.source);
+        unique.push(seg.match);
+      }
+    }
+    return { unique, totalCount };
+  }, [testSegments]);
 
   const persistCatalog = useCallback(
     (
@@ -353,15 +420,18 @@ export function GlossarySettings({
     }
     setEntryError(null);
     const nextEntries = [...selectedSet.entries];
+    let affectedId: string;
     if (existingIndex !== -1) {
+      affectedId = nextEntries[existingIndex].id;
       nextEntries[existingIndex] = {
         ...nextEntries[existingIndex],
         target,
         enabled: true,
       };
     } else {
+      affectedId = createGlossaryId("term");
       nextEntries.unshift({
-        id: createGlossaryId("term"),
+        id: affectedId,
         source,
         target,
         enabled: true,
@@ -372,11 +442,12 @@ export function GlossarySettings({
     );
     const ok = await persistCatalog({ ...catalog, sets });
     if (ok && mounted.current) {
+      flashEntries([affectedId]);
       setNewSource("");
       setNewTarget("");
       sourceInputRef.current?.focus();
     }
-  }, [catalog, copy, newSource, newTarget, persistCatalog, selectedSet]);
+  }, [catalog, copy, flashEntries, newSource, newTarget, persistCatalog, selectedSet]);
 
   const handleSourceKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.nativeEvent.isComposing || event.keyCode === 229) return;
@@ -459,12 +530,13 @@ export function GlossarySettings({
       return;
     }
     setEditError(null);
+    const editedId = editingEntryId;
     const sets = catalog.sets.map((set) =>
       set.id === selectedSet.id
         ? {
           ...set,
           entries: set.entries.map((entry) =>
-            entry.id === editingEntryId ? { ...entry, source, target } : entry,
+            entry.id === editedId ? { ...entry, source, target } : entry,
           ),
         }
         : set,
@@ -472,8 +544,9 @@ export function GlossarySettings({
     const ok = await persistCatalog({ ...catalog, sets });
     if (ok && mounted.current) {
       setEditingEntryId(null);
+      flashEntries([editedId]);
     }
-  }, [catalog, copy, editSource, editTarget, editingEntryId, persistCatalog, selectedSet]);
+  }, [catalog, copy, editSource, editTarget, editingEntryId, flashEntries, persistCatalog, selectedSet]);
 
   const handleImportConfirm = useCallback(
     async ({ parsed, conflictMode, includeContext }: GlossaryImportResult) => {
@@ -504,11 +577,20 @@ export function GlossarySettings({
         if (ok && mounted.current) {
           setContextSetId(id);
           setContextDraft(nextSet.context);
+          flashEntries(merged.entries.map((entry) => entry.id));
         }
         return;
       }
 
+      const prevById = new Map(selectedSet.entries.map((entry) => [entry.id, entry]));
       const merged = mergeImportedEntries(selectedSet.entries, parsed.entries, conflictMode);
+      const changedIds = merged.entries
+        .filter((entry) => {
+          const prev = prevById.get(entry.id);
+          return !prev || prev.target !== entry.target || prev.enabled !== entry.enabled;
+        })
+        .map((entry) => entry.id);
+
       const nextContext = importedContext ?? selectedSet.context;
       const sets = catalog.sets.map((set) =>
         set.id === selectedSet.id
@@ -519,11 +601,14 @@ export function GlossarySettings({
         { ...catalog, sets },
         { toastMessage: copy.importedToast(merged.addedCount, merged.updatedCount) },
       );
-      if (ok && mounted.current && importedContext !== undefined) {
-        setContextDraft(nextContext);
+      if (ok && mounted.current) {
+        if (importedContext !== undefined) {
+          setContextDraft(nextContext);
+        }
+        flashEntries(changedIds);
       }
     },
-    [catalog, copy, persistCatalog, selectedSet],
+    [catalog, copy, flashEntries, persistCatalog, selectedSet],
   );
 
   const handleCopyJson = useCallback(async () => {
@@ -592,9 +677,9 @@ export function GlossarySettings({
       case "originalOnly":
         return copy.supportOriginalOnly;
       case "unsupported":
-        return copy.supportUnsupported(profileName);
+        return activeProfile ? copy.supportUnsupported(profileName) : copy.supportNoProfile;
     }
-  }, [activeProfile?.name, copy, support]);
+  }, [activeProfile, copy, support]);
 
   if (!visible) return null;
 
@@ -643,47 +728,30 @@ export function GlossarySettings({
         )}
       </div>
 
-      <SettingsSection id="glossary-controls" title={copy.enableAll} hideHeading>
-        <SettingsRow
-          label={copy.enableAll}
-          description={copy.enableAllHelp}
-          feedback={
-            catalog.sets.length > 0 ? (
-              <span className="glossary-active-summary">
-                {copy.activeCount(summary.activeTermCount, summary.enabledSetCount)}
-              </span>
-            ) : undefined
-          }
-        >
-          <Switch
-            checked={catalog.enabled}
-            aria-label={copy.enableAll}
-            disabled={saving}
-            onChange={(enabled) => void persistCatalog({ ...catalog, enabled })}
-          />
-        </SettingsRow>
-        <SettingsRow
-          label={copy.recentContextLabel}
-          description={copy.recentContextHelp}
-        >
-          <Switch
-            checked={catalog.includeRecentContext}
-            aria-label={copy.recentContextLabel}
-            disabled={saving || !catalog.enabled}
-            onChange={(includeRecentContext) =>
-              void persistCatalog({ ...catalog, includeRecentContext })
-            }
-          />
-        </SettingsRow>
-      </SettingsSection>
-
       {loadState === "ready" && catalog.sets.length === 0 ? (
-        <section className="settings-card glossary-empty" aria-labelledby="glossary-empty-title">
+        <section className="glossary-empty" aria-labelledby="glossary-empty-title">
           <div className="glossary-empty__icon">
             <Icon name="book-open" />
           </div>
           <h2 id="glossary-empty-title">{copy.emptyTitle}</h2>
           <p>{copy.emptyDescription}</p>
+          <div className="glossary-empty__demo" aria-hidden="true">
+            <span className="glossary-empty__demo-line">
+              <mark className="glossary-hit-mark">{copy.emptySamplePair1[0]}</mark>
+              {copy.emptySampleConnector[0]}
+              <mark className="glossary-hit-mark">{copy.emptySamplePair2[0]}</mark>
+            </span>
+            <Icon name="arrow-right" className="glossary-empty__demo-arrow" />
+            <span className="glossary-empty__demo-line">
+              <mark className="glossary-hit-mark glossary-hit-mark--target">
+                {copy.emptySamplePair1[1]}
+              </mark>
+              {copy.emptySampleConnector[1]}
+              <mark className="glossary-hit-mark glossary-hit-mark--target">
+                {copy.emptySamplePair2[1]}
+              </mark>
+            </span>
+          </div>
           <div className="glossary-empty__actions">
             <button
               type="button"
@@ -707,6 +775,42 @@ export function GlossarySettings({
         </section>
       ) : selectedSet ? (
         <div className="glossary-workspace">
+          <div className="glossary-control-bar">
+            <div className="glossary-control-bar__switches">
+              <label className="glossary-control-bar__item">
+                <span>{copy.enableAll}</span>
+                <SettingsHelp text={copy.enableAllHelp} label={copy.enableAll} />
+                <Switch
+                  checked={catalog.enabled}
+                  aria-label={copy.enableAll}
+                  disabled={saving}
+                  onChange={(enabled) => void persistCatalog({ ...catalog, enabled })}
+                />
+              </label>
+              <label
+                className={`glossary-control-bar__item${!catalog.enabled ? " is-disabled" : ""}`}
+              >
+                <span>{copy.recentContextLabel}</span>
+                <SettingsHelp text={copy.recentContextHelp} label={copy.recentContextLabel} />
+                <Switch
+                  checked={catalog.includeRecentContext}
+                  aria-label={copy.recentContextLabel}
+                  disabled={saving || !catalog.enabled}
+                  onChange={(includeRecentContext) =>
+                    void persistCatalog({ ...catalog, includeRecentContext })
+                  }
+                />
+              </label>
+            </div>
+            <span
+              className="glossary-live-pill"
+              data-active={catalog.enabled && summary.activeTermCount > 0 ? "true" : "false"}
+            >
+              <span className="glossary-live-pill__dot" aria-hidden="true" />
+              {copy.activeCount(summary.activeTermCount, summary.enabledSetCount)}
+            </span>
+          </div>
+
           <div className="glossary-sets-bar" role="tablist" aria-label={copy.setsTitle}>
             <div className="glossary-sets-bar__tabs">
               {catalog.sets.map((set) => {
@@ -742,7 +846,7 @@ export function GlossarySettings({
             </button>
           </div>
 
-          <section className="settings-card glossary-editor" aria-label={selectedSet.name}>
+          <section className="glossary-editor" aria-label={selectedSet.name}>
             <header className="glossary-editor__header">
               <div className="glossary-editor__title-group">
                 {renamingSetId === selectedSet.id ? (
@@ -883,7 +987,7 @@ export function GlossarySettings({
               <textarea
                 id="glossary-context-input"
                 className="glossary-textarea"
-                rows={3}
+                rows={contextDraft.includes("\n") || contextDraft.length > 80 ? 3 : 2}
                 value={contextDraft}
                 placeholder={copy.contextPlaceholder}
                 onChange={(event) => {
@@ -912,7 +1016,7 @@ export function GlossarySettings({
                   </span>
                 </div>
                 <div className="glossary-terms__tools">
-                  {selectedSet.entries.length > 0 && (
+                  {(selectedSet.entries.length >= 4 || searchQuery.length > 0) && (
                     <div className="glossary-search">
                       <Icon name="search" className="glossary-search__icon" />
                       <input
@@ -936,7 +1040,10 @@ export function GlossarySettings({
                 </div>
               </div>
 
-              <div className="glossary-quick-add">
+              <div
+                className="glossary-quick-add"
+                data-duplicate={duplicateInSelectedSet ? "true" : undefined}
+              >
                 <input
                   ref={sourceInputRef}
                   type="text"
@@ -952,20 +1059,23 @@ export function GlossarySettings({
                   onKeyDown={handleSourceKeyDown}
                 />
                 <Icon name="arrow-right" className="glossary-quick-add__arrow" />
-                <input
-                  ref={targetInputRef}
-                  type="text"
-                  className="glossary-input"
-                  value={newTarget}
-                  placeholder={copy.targetPlaceholder}
-                  aria-label={copy.targetPlaceholder}
-                  maxLength={MAX_TERM_CHARS}
-                  onChange={(event) => {
-                    setNewTarget(event.target.value);
-                    if (entryError) setEntryError(null);
-                  }}
-                  onKeyDown={handleTargetKeyDown}
-                />
+                <div className="glossary-quick-add__target-wrap">
+                  <input
+                    ref={targetInputRef}
+                    type="text"
+                    className="glossary-input glossary-input--with-kbd"
+                    value={newTarget}
+                    placeholder={copy.targetPlaceholder}
+                    aria-label={copy.targetPlaceholder}
+                    maxLength={MAX_TERM_CHARS}
+                    onChange={(event) => {
+                      setNewTarget(event.target.value);
+                      if (entryError) setEntryError(null);
+                    }}
+                    onKeyDown={handleTargetKeyDown}
+                  />
+                  <kbd className="glossary-kbd" aria-hidden="true">↵</kbd>
+                </div>
                 <button
                   type="button"
                   className="settings-button settings-button--primary settings-button--compact"
@@ -979,6 +1089,7 @@ export function GlossarySettings({
 
               {duplicateInSelectedSet && (
                 <p className="glossary-inline-hint" role="status">
+                  <span className="glossary-inline-hint__dot" aria-hidden="true" />
                   {copy.duplicateSourceHint(duplicateInSelectedSet.target)}
                 </p>
               )}
@@ -989,136 +1100,220 @@ export function GlossarySettings({
               ) : filteredEntries.length === 0 ? (
                 <p className="glossary-terms__empty">{copy.noSearchResults}</p>
               ) : (
-                <ul className="glossary-term-list">
-                  {filteredEntries.map((entry) => {
-                    const isEditing = editingEntryId === entry.id;
-                    const isOverridden = summary.overriddenEntryIds.has(entry.id);
-                    const isTruncated = summary.truncatedEntryIds.has(entry.id);
-                    return (
-                      <li
-                        key={entry.id}
-                        className={`glossary-term-row${!entry.enabled ? " is-disabled" : ""}${isEditing ? " is-editing" : ""}`}
-                      >
-                        {isEditing ? (
-                          <div className="glossary-term-row__edit">
-                            <div className="glossary-term-row__edit-inputs">
-                              <input
-                                type="text"
-                                className="glossary-input"
-                                value={editSource}
-                                aria-label={copy.sourcePlaceholder}
-                                maxLength={MAX_TERM_CHARS}
-                                autoFocus
-                                onChange={(event) => setEditSource(event.target.value)}
-                                onKeyDown={(event) => {
-                                  if (event.nativeEvent.isComposing || event.keyCode === 229) return;
-                                  if (event.key === "Enter") {
-                                    event.preventDefault();
-                                    void commitEditingEntry();
-                                  } else if (event.key === "Escape") {
-                                    event.preventDefault();
+                <div className="glossary-term-table">
+                  <div className="glossary-term-header" aria-hidden="true">
+                    <span>{copy.sourceColumn}</span>
+                    <span />
+                    <span>{copy.targetColumn}</span>
+                  </div>
+                  <ul className="glossary-term-list">
+                    {filteredEntries.map((entry) => {
+                      const isEditing = editingEntryId === entry.id;
+                      const isOverridden = summary.overriddenEntryIds.has(entry.id);
+                      const isTruncated = summary.truncatedEntryIds.has(entry.id);
+                      const isDuplicateTarget = duplicateInSelectedSet?.id === entry.id;
+                      const isFlashed = flashedEntryIds.has(entry.id);
+                      return (
+                        <li
+                          key={entry.id}
+                          className={`glossary-term-row${!entry.enabled ? " is-disabled" : ""}${isEditing ? " is-editing" : ""}`}
+                          data-duplicate-target={isDuplicateTarget ? "true" : undefined}
+                          data-flash={isFlashed ? "true" : undefined}
+                        >
+                          {isEditing ? (
+                            <div className="glossary-term-row__edit">
+                              <div className="glossary-term-row__edit-inputs">
+                                <input
+                                  type="text"
+                                  className="glossary-input"
+                                  value={editSource}
+                                  aria-label={copy.sourcePlaceholder}
+                                  maxLength={MAX_TERM_CHARS}
+                                  autoFocus
+                                  onChange={(event) => setEditSource(event.target.value)}
+                                  onKeyDown={(event) => {
+                                    if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+                                    if (event.key === "Enter") {
+                                      event.preventDefault();
+                                      void commitEditingEntry();
+                                    } else if (event.key === "Escape") {
+                                      event.preventDefault();
+                                      setEditingEntryId(null);
+                                      setEditError(null);
+                                    }
+                                  }}
+                                />
+                                <Icon name="arrow-right" className="glossary-quick-add__arrow" />
+                                <input
+                                  type="text"
+                                  className="glossary-input"
+                                  value={editTarget}
+                                  aria-label={copy.targetPlaceholder}
+                                  maxLength={MAX_TERM_CHARS}
+                                  onChange={(event) => setEditTarget(event.target.value)}
+                                  onKeyDown={(event) => {
+                                    if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+                                    if (event.key === "Enter") {
+                                      event.preventDefault();
+                                      void commitEditingEntry();
+                                    } else if (event.key === "Escape") {
+                                      event.preventDefault();
+                                      setEditingEntryId(null);
+                                      setEditError(null);
+                                    }
+                                  }}
+                                />
+                                <button
+                                  type="button"
+                                  className="settings-button settings-button--primary settings-button--compact"
+                                  disabled={saving || !editSource.trim() || !editTarget.trim()}
+                                  onClick={() => void commitEditingEntry()}
+                                >
+                                  {copy.saveEdit}
+                                </button>
+                                <button
+                                  type="button"
+                                  className="settings-button settings-button--quiet settings-button--compact"
+                                  onClick={() => {
                                     setEditingEntryId(null);
                                     setEditError(null);
-                                  }
-                                }}
-                              />
-                              <Icon name="arrow-right" className="glossary-quick-add__arrow" />
+                                  }}
+                                >
+                                  {copy.cancelEdit}
+                                </button>
+                              </div>
+                              {editError && <InlineFeedback tone="error">{editError}</InlineFeedback>}
+                            </div>
+                          ) : (
+                            <>
                               <input
-                                type="text"
-                                className="glossary-input"
-                                value={editTarget}
-                                aria-label={copy.targetPlaceholder}
-                                maxLength={MAX_TERM_CHARS}
-                                onChange={(event) => setEditTarget(event.target.value)}
-                                onKeyDown={(event) => {
-                                  if (event.nativeEvent.isComposing || event.keyCode === 229) return;
-                                  if (event.key === "Enter") {
-                                    event.preventDefault();
-                                    void commitEditingEntry();
-                                  } else if (event.key === "Escape") {
-                                    event.preventDefault();
-                                    setEditingEntryId(null);
-                                    setEditError(null);
-                                  }
-                                }}
-                              />
-                              <button
-                                type="button"
-                                className="settings-button settings-button--primary settings-button--compact"
-                                disabled={saving || !editSource.trim() || !editTarget.trim()}
-                                onClick={() => void commitEditingEntry()}
-                              >
-                                {copy.saveEdit}
-                              </button>
-                              <button
-                                type="button"
-                                className="settings-button settings-button--quiet settings-button--compact"
-                                onClick={() => {
-                                  setEditingEntryId(null);
-                                  setEditError(null);
-                                }}
-                              >
-                                {copy.cancelEdit}
-                              </button>
-                            </div>
-                            {editError && <InlineFeedback tone="error">{editError}</InlineFeedback>}
-                          </div>
-                        ) : (
-                          <>
-                            <input
-                              type="checkbox"
-                              className="glossary-term-row__check"
-                              checked={entry.enabled}
-                              aria-label={copy.termEnabledLabel(entry.source)}
-                              disabled={saving}
-                              onChange={(event) => void toggleEntry(entry.id, event.target.checked)}
-                            />
-                            <button
-                              type="button"
-                              className="glossary-term-row__pair"
-                              onClick={() => startEditingEntry(entry)}
-                            >
-                              <span className="glossary-term-row__source">{entry.source}</span>
-                              <Icon name="arrow-right" className="glossary-term-row__arrow" />
-                              <span className="glossary-term-row__target">{entry.target}</span>
-                            </button>
-                            <div className="glossary-term-row__badges">
-                              {isOverridden && (
-                                <span className="glossary-badge">
-                                  {copy.overriddenBadge}
-                                  <SettingsHelp text={copy.overriddenHelp} label={copy.overriddenBadge} />
-                                </span>
-                              )}
-                              {isTruncated && (
-                                <span className="glossary-badge">{copy.truncatedBadge}</span>
-                              )}
-                            </div>
-                            <div className="glossary-term-row__actions">
-                              <button
-                                type="button"
-                                className="glossary-icon-button"
-                                aria-label={copy.editTerm(entry.source)}
+                                type="checkbox"
+                                className="glossary-term-row__check"
+                                checked={entry.enabled}
+                                aria-label={copy.termEnabledLabel(entry.source)}
                                 disabled={saving}
+                                onChange={(event) => void toggleEntry(entry.id, event.target.checked)}
+                              />
+                              <button
+                                type="button"
+                                className="glossary-term-row__pair"
                                 onClick={() => startEditingEntry(entry)}
                               >
-                                <Icon name="pencil" />
+                                <span className="glossary-term-row__source">
+                                  {renderHighlightedMatch(entry.source, searchQuery)}
+                                </span>
+                                <Icon name="arrow-right" className="glossary-term-row__arrow" />
+                                <span className="glossary-term-row__target">
+                                  {renderHighlightedMatch(entry.target, searchQuery)}
+                                </span>
                               </button>
-                              <button
-                                type="button"
-                                className="glossary-icon-button glossary-icon-button--danger"
-                                aria-label={copy.deleteTerm(entry.source)}
-                                disabled={saving}
-                                onClick={() => void deleteEntry(entry.id)}
-                              >
-                                <Icon name="trash" />
-                              </button>
-                            </div>
-                          </>
+                              <div className="glossary-term-row__badges">
+                                {isDuplicateTarget && (
+                                  <span className="glossary-badge" data-tone="warning">
+                                    {copy.willUpdateBadge}
+                                  </span>
+                                )}
+                                {isOverridden && (
+                                  <span className="glossary-badge" data-tone="warning">
+                                    {copy.overriddenBadge}
+                                    <SettingsHelp text={copy.overriddenHelp} label={copy.overriddenBadge} />
+                                  </span>
+                                )}
+                                {isTruncated && (
+                                  <span className="glossary-badge" data-tone="danger">
+                                    {copy.truncatedBadge}
+                                  </span>
+                                )}
+                              </div>
+                              <div className="glossary-term-row__actions">
+                                <button
+                                  type="button"
+                                  className="glossary-icon-button"
+                                  aria-label={copy.editTerm(entry.source)}
+                                  disabled={saving}
+                                  onClick={() => startEditingEntry(entry)}
+                                >
+                                  <Icon name="pencil" />
+                                </button>
+                                <button
+                                  type="button"
+                                  className="glossary-icon-button glossary-icon-button--danger"
+                                  aria-label={copy.deleteTerm(entry.source)}
+                                  disabled={saving}
+                                  onClick={() => void deleteEntry(entry.id)}
+                                >
+                                  <Icon name="trash" />
+                                </button>
+                              </div>
+                            </>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              )}
+
+              {(selectedSet.entries.length > 0 || activeTerms.length > 0) && (
+                <div className="glossary-match-tester">
+                  <div className="glossary-match-tester__header">
+                    <label htmlFor="glossary-match-input" className="glossary-section-label">
+                      <Icon name="sparkles" className="glossary-match-tester__icon" />
+                      {copy.testMatchLabel}
+                    </label>
+                    {testSentence.trim() && (
+                      <span
+                        className="glossary-pill"
+                        data-tone={testHits.totalCount > 0 ? "success" : "muted"}
+                      >
+                        {testHits.totalCount > 0
+                          ? copy.testMatchHits(testHits.totalCount)
+                          : copy.testMatchNoHits}
+                      </span>
+                    )}
+                  </div>
+                  <input
+                    id="glossary-match-input"
+                    type="text"
+                    className="glossary-input glossary-match-tester__input"
+                    value={testSentence}
+                    placeholder={copy.testMatchPlaceholder}
+                    onChange={(event) => setTestSentence(event.target.value)}
+                  />
+                  {testSentence.trim() && (
+                    <div className="glossary-match-tester__result" aria-live="polite">
+                      <p className="glossary-match-tester__preview">
+                        {testSegments.map((segment, index) =>
+                          segment.match ? (
+                            <mark
+                              key={`${segment.match.source}-${index}`}
+                              className="glossary-hit-mark"
+                              title={`${segment.match.source} → ${segment.match.target} (${segment.match.setName})`}
+                            >
+                              {segment.text}
+                            </mark>
+                          ) : (
+                            <span key={index}>{segment.text}</span>
+                          ),
                         )}
-                      </li>
-                    );
-                  })}
-                </ul>
+                      </p>
+                      {testHits.unique.length > 0 && (
+                        <div className="glossary-match-tester__chips">
+                          {testHits.unique.map((hit) => (
+                            <span key={`${hit.setId}-${hit.source}`} className="glossary-hit-chip">
+                              <span className="glossary-hit-chip__source">{hit.source}</span>
+                              <Icon name="arrow-right" className="glossary-hit-chip__arrow" />
+                              <span className="glossary-hit-chip__target">{hit.target}</span>
+                              {summary.enabledSetCount > 1 && (
+                                <span className="glossary-hit-chip__set">{hit.setName}</span>
+                              )}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
               )}
             </div>
           </section>

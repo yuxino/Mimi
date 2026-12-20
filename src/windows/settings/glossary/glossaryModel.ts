@@ -431,3 +431,113 @@ export function exportGlossarySetJson(set: GlossarySet): string {
     2,
   );
 }
+
+export interface ActiveGlossaryTermWithOrigin {
+  source: string;
+  target: string;
+  setId: string;
+  setName: string;
+}
+
+export function resolveActiveTermsWithOrigin(
+  catalog: GlossaryCatalog,
+): ActiveGlossaryTermWithOrigin[] {
+  if (!catalog.enabled) return [];
+  const seen = new Set<string>();
+  const terms: ActiveGlossaryTermWithOrigin[] = [];
+  for (const set of catalog.sets) {
+    if (!set.enabled) continue;
+    for (const entry of set.entries) {
+      if (!entry.enabled || terms.length >= MAX_ACTIVE_TERMS) continue;
+      const source = entry.source.trim();
+      const target = entry.target.trim();
+      if (!source || !target || seen.has(source)) continue;
+      seen.add(source);
+      terms.push({ source, target, setId: set.id, setName: set.name });
+    }
+  }
+  return terms;
+}
+
+export interface GlossaryTextSegment {
+  text: string;
+  match?: ActiveGlossaryTermWithOrigin;
+}
+
+/** Longest-match-first non-overlapping term highlighter for live match preview. */
+export function matchGlossaryInText(
+  input: string,
+  activeTerms: readonly ActiveGlossaryTermWithOrigin[],
+): GlossaryTextSegment[] {
+  if (!input) return [];
+  if (activeTerms.length === 0) return [{ text: input }];
+
+  const sorted = [...activeTerms].sort((a, b) => b.source.length - a.source.length);
+  const segments: GlossaryTextSegment[] = [];
+  let cursor = 0;
+  let plainStart = 0;
+
+  while (cursor < input.length) {
+    let matched: ActiveGlossaryTermWithOrigin | undefined;
+    for (const term of sorted) {
+      if (input.startsWith(term.source, cursor)) {
+        matched = term;
+        break;
+      }
+    }
+    if (matched) {
+      if (cursor > plainStart) {
+        segments.push({ text: input.slice(plainStart, cursor) });
+      }
+      segments.push({ text: matched.source, match: matched });
+      cursor += matched.source.length;
+      plainStart = cursor;
+    } else {
+      cursor += 1;
+    }
+  }
+  if (plainStart < input.length) {
+    segments.push({ text: input.slice(plainStart) });
+  }
+  return segments;
+}
+
+export interface ImportPreviewItem {
+  source: string;
+  target: string;
+  status: "add" | "update" | "skip" | "overflow";
+  previousTarget?: string;
+}
+
+export function buildImportPreviewItems(
+  existing: readonly GlossaryEntry[],
+  imported: readonly ParsedGlossaryTerm[],
+  mode: GlossaryImportConflictMode,
+): ImportPreviewItem[] {
+  const existingBySource = new Map<string, GlossaryEntry>();
+  for (const entry of existing) {
+    const key = entry.source.trim();
+    if (!existingBySource.has(key)) existingBySource.set(key, entry);
+  }
+  let projectedCount = existing.length;
+  const items: ImportPreviewItem[] = [];
+  for (const item of imported) {
+    const source = item.source.trim();
+    const target = item.target.trim();
+    if (!source || !target) continue;
+    const prev = existingBySource.get(source);
+    if (prev) {
+      if (mode === "overwrite" && (prev.target !== target || !prev.enabled)) {
+        items.push({ source, target, status: "update", previousTarget: prev.target });
+      } else {
+        items.push({ source, target, status: "skip", previousTarget: prev.target });
+      }
+    } else if (projectedCount >= MAX_ENTRIES_PER_SET) {
+      items.push({ source, target, status: "overflow" });
+    } else {
+      projectedCount += 1;
+      items.push({ source, target, status: "add" });
+    }
+  }
+  return items;
+}

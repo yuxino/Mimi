@@ -4,6 +4,7 @@ import type { GlossaryEntry } from "../../../lib/types";
 import { SettingsConfirmation } from "../controls/SettingsConfirmation";
 import { glossaryCopy } from "./glossaryCopy";
 import {
+  buildImportPreviewItems,
   mergeImportedEntries,
   parseGlossaryImport,
   type GlossaryImportConflictMode,
@@ -15,6 +16,8 @@ export interface GlossaryImportResult {
   conflictMode: GlossaryImportConflictMode;
   includeContext: boolean;
 }
+
+const MAX_VISIBLE_PREVIEW_ITEMS = 30;
 
 export function GlossaryImportDialog({
   existingEntries,
@@ -39,6 +42,10 @@ export function GlossaryImportDialog({
     () => mergeImportedEntries(existingEntries, parsed.entries, conflictMode),
     [existingEntries, parsed.entries, conflictMode],
   );
+  const previewItems = useMemo(
+    () => buildImportPreviewItems(existingEntries, parsed.entries, conflictMode),
+    [existingEntries, parsed.entries, conflictMode],
+  );
   const effectiveChanges = preview.addedCount + preview.updatedCount;
   const hasImportableContext = Boolean(parsed.context && includeContext);
   const canSubmit = effectiveChanges > 0 || hasImportableContext;
@@ -54,6 +61,19 @@ export function GlossaryImportDialog({
       }
     };
     reader.readAsText(file);
+  };
+
+  const statusBadge = (status: "add" | "update" | "skip" | "overflow") => {
+    switch (status) {
+      case "add":
+        return copy.importBadgeAdd;
+      case "update":
+        return copy.importBadgeUpdate;
+      case "skip":
+        return copy.importBadgeSkip;
+      case "overflow":
+        return copy.importBadgeOverflow;
+    }
   };
 
   return (
@@ -92,12 +112,63 @@ export function GlossaryImportDialog({
 
         <textarea
           className="glossary-textarea glossary-import-dialog__textarea"
-          rows={7}
+          rows={5}
           value={rawText}
           placeholder={copy.importPlaceholder}
           aria-label={copy.importDialogTitle}
           onChange={(event) => setRawText(event.target.value)}
         />
+
+        {previewItems.length > 0 && (
+          <div className="glossary-import-preview" aria-live="polite">
+            <div className="glossary-import-preview__stats">
+              <span className="glossary-pill" data-tone="success">
+                +{preview.addedCount} {copy.importBadgeAdd}
+              </span>
+              {preview.updatedCount > 0 && (
+                <span className="glossary-pill" data-tone="warning">
+                  {preview.updatedCount} {copy.importBadgeUpdate}
+                </span>
+              )}
+              {parsed.skippedCount + preview.skippedCount > 0 && (
+                <span className="glossary-pill" data-tone="muted">
+                  {parsed.skippedCount + preview.skippedCount} {copy.importBadgeSkip}
+                </span>
+              )}
+              {parsed.context && (
+                <span className="glossary-pill" data-tone="info">
+                  {copy.importContextDetected}
+                </span>
+              )}
+            </div>
+            <ul className="glossary-import-preview__list">
+              {previewItems.slice(0, MAX_VISIBLE_PREVIEW_ITEMS).map((item, idx) => (
+                <li
+                  key={`${item.source}-${idx}`}
+                  className="glossary-import-preview__row"
+                  data-status={item.status}
+                >
+                  <span className="glossary-import-preview__source">{item.source}</span>
+                  <Icon name="arrow-right" className="glossary-import-preview__arrow" />
+                  <span className="glossary-import-preview__target">
+                    {item.previousTarget && item.status === "update" && (
+                      <s className="glossary-import-preview__prev">{item.previousTarget}</s>
+                    )}
+                    {item.target}
+                  </span>
+                  <span className="glossary-import-preview__badge" data-status={item.status}>
+                    {statusBadge(item.status)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            {previewItems.length > MAX_VISIBLE_PREVIEW_ITEMS && (
+              <p className="glossary-import-preview__more">
+                {copy.importMoreItems(previewItems.length - MAX_VISIBLE_PREVIEW_ITEMS)}
+              </p>
+            )}
+          </div>
+        )}
 
         <div className="glossary-import-dialog__options">
           <div className="glossary-import-dialog__conflict">
@@ -136,16 +207,13 @@ export function GlossaryImportDialog({
           )}
         </div>
 
-        <p className="glossary-import-dialog__summary" role="status" aria-live="polite">
-          {parsed.entries.length > 0 || parsed.skippedCount > 0
-            ? copy.importPreviewSummary(
-              parsed.entries.length,
-              preview.addedCount,
-              preview.updatedCount,
-              parsed.skippedCount + preview.skippedCount + preview.overflowCount,
-            )
-            : copy.importPreviewEmpty}
-        </p>
+        {previewItems.length === 0 && (
+          <p className="glossary-import-dialog__summary" role="status" aria-live="polite">
+            {parsed.skippedCount > 0
+              ? copy.importPreviewSummary(0, 0, 0, parsed.skippedCount)
+              : copy.importPreviewEmpty}
+          </p>
+        )}
       </div>
     </SettingsConfirmation>
   );
