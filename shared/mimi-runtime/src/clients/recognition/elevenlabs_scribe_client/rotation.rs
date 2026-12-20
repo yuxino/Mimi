@@ -1,9 +1,9 @@
 //! One bounded candidate per process. Audio ownership changes at a complete
 //! frame boundary, independently of the sentence being finalized.
 use super::{
-    elevenlabs_scribe, watch, Arc, AtomicBool, Duration, ElevenLabsScribeClient,
-    ElevenLabsScribeClientError, Instant, LiveTranslateServerEvent, Message, Ordering, ServerEvent,
-    Setup, Sink, SinkExt, Stream, StreamExt, CLOSE_TIMEOUT, SETUP_TIMEOUT,
+    elevenlabs_scribe, watch, Arc, Duration, ElevenLabsScribeClient, ElevenLabsScribeClientError,
+    Instant, LiveTranslateServerEvent, Message, Ordering, ServerEvent, Setup, Sink, SinkExt,
+    Stream, StreamExt, StreamProgress, CLOSE_TIMEOUT, SETUP_TIMEOUT,
 };
 
 // At most one extra billable connection across microphone and system audio.
@@ -40,7 +40,7 @@ impl ElevenLabsScribeClient {
         self.inner
             .audio
             .try_lock()
-            .is_ok_and(|audio| !self.has_pending(&audio.pending))
+            .is_ok_and(|audio| !self.has_pending(&audio.stream.pending))
     }
 
     async fn watch_rotation(&self, mut generation: u64) {
@@ -137,11 +137,11 @@ impl ElevenLabsScribeClient {
         let mut old = writer
             .replace(sink)
             .ok_or(ElevenLabsScribeClientError::NotConnected)?;
-        let pending = Arc::new(AtomicBool::new(false));
-        let old_pending = std::mem::replace(&mut audio.pending, pending.clone());
+        let progress = Arc::new(StreamProgress::default());
+        let old_progress = std::mem::replace(&mut audio.stream, progress.clone());
         drop(writer);
         drop(audio);
-        if self.has_pending(&old_pending) {
+        if self.has_pending(&old_progress.pending) {
             let _ = tokio::time::timeout(ROTATION_DRAIN, async {
                 let Ok(commit) = elevenlabs_scribe::encode_audio_chunk(
                     &[0; elevenlabs_scribe::FRAME_BYTES],
@@ -149,9 +149,9 @@ impl ElevenLabsScribeClient {
                 ) else {
                     return;
                 };
-                old_pending.store(true, Ordering::SeqCst);
+                old_progress.pending.store(true, Ordering::SeqCst);
                 if old.send(Message::Text(commit.into())).await.is_ok() {
-                    self.wait_for_final(&old_pending).await;
+                    self.wait_for_final(&old_progress.pending).await;
                 }
             })
             .await;
@@ -171,6 +171,7 @@ impl ElevenLabsScribeClient {
             if let Ok(Some(withdraw)) = content.transcript.apply(ServerEvent::Committed {
                 text: String::new(),
             }) {
+                crate::pipeline_log!("scribe commit kind=RotationWithdrawal");
                 let _ = events.send_if(
                     LiveTranslateServerEvent::SourceUtteranceFinal {
                         utterance_id: withdraw.sequence,
@@ -190,7 +191,7 @@ impl ElevenLabsScribeClient {
         *self.inner.connected_at.lock().unwrap() = Some(started_at);
         self.inner.clock_offset_ms.store(0, Ordering::SeqCst);
         let (setup, _) = watch::channel(Setup::Ready);
-        self.spawn_reader(stream, events, setup, next, pending);
+        self.spawn_reader(stream, events, setup, next, progress);
         // A successful replacement supersedes any in-flight old health check.
         self.inner.pong.notify_waiters();
         Ok(next)
