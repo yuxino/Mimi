@@ -39,7 +39,7 @@
 
 지원되는 Apple silicon Mac(macOS 26 이상)에서는 언어 리소스를 내려받은 뒤 [Apple 로컬 서비스를 API 키 없이](../provider-setup.md#apple-speech) 사용할 수 있습니다.
 
-**OpenRouter** · 음성 인식 (`openai/whisper-1`) — 짧은 구간별로 원문 자막을 만듭니다. 번역하려면 별도의 텍스트 번역 서비스를 선택하세요. 동시통역 (Alpha) — 실시간 음성 모델이 직접 번역합니다. 별도의 텍스트 번역 서비스가 필요 없습니다. 실시간 음성 인식 (Alpha) — `elevenlabs/scribe-v3-live`로 말하는 동안 원문을 표시합니다. 이 모드는 개발 빌드이며 아직 출시되지 않았습니다.
+**OpenRouter** · 음성 인식 (`openai/whisper-1`) — 짧은 구간별로 원문 자막을 만듭니다. 번역하려면 별도의 텍스트 번역 서비스를 선택하세요. 동시통역 (Alpha) — 실시간 음성 모델이 직접 번역합니다. 별도의 텍스트 번역 서비스가 필요 없습니다. 실시간 음성 인식 (Alpha) — `elevenlabs/scribe-v3-live`로 말하는 동안 원문을 표시합니다. 이 모드는 Mimi 1.8.2부터 사용할 수 있습니다.
 
 1. **다운로드 및 설치**: [다운로드 페이지](https://github.com/yuxino/mimi/releases/latest)에서 macOS 13 이상(Apple silicon / Intel)은 DMG, Windows x64는 EXE, Linux x86_64는 AppImage / DEB를 받으세요. Android 10 이상 휴대폰은 [Android 안내(영어)](../../android/README.md#start)를 참고하세요.
 2. **서비스 설정**: 설정 → 모델 및 서비스에서 OpenAI, Gemini, xAI 등 지원되는 서비스를 추가하세요. 본인의 API 키 등을 입력하고 저장합니다. 발급 방법과 입력할 항목은 [설정 안내(영어)](../provider-setup.md#choose)에 있습니다.

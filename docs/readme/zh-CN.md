@@ -39,7 +39,7 @@
 
 Apple 芯片 Mac（macOS 26+）也可使用 [Apple 本地服务](../provider-setup.zh-CN.md#apple-speech)，下载所需语言资源后无需 API Key。
 
-在「云服务 → **OpenRouter**」中选择模式并填写 API Key。默认的「语音识别」使用 `openai/whisper-1` 分段生成原文字幕，翻译时另选文字服务。「实时语音识别（Alpha）」使用 `elevenlabs/scribe-v3-live` 边说边显示原文，该模式目前为开发版／待发布。「同声传译（Alpha）」使用实时语音模型直接翻译。
+在「云服务 → **OpenRouter**」中选择模式并填写 API Key。默认的「语音识别」使用 `openai/whisper-1` 分段生成原文字幕，翻译时另选文字服务。从 Mimi 1.8.2 起，可选「实时语音识别（Alpha）」，使用 `elevenlabs/scribe-v3-live` 边说边显示原文。「同声传译（Alpha）」使用实时语音模型直接翻译。
 
 1. **下载安装**：在[下载页](https://github.com/yuxino/mimi/releases/latest)选择对应系统的安装包。macOS 13+ 按 Apple 芯片或 Intel 选择 DMG，Windows x64 选 EXE，Linux x86_64 选 AppImage 或 DEB；Android 10+ 看[安装说明](../../android/README.zh-CN.md#start)。
 2. **配置服务**：打开「设置 → 模型与服务」，添加 OpenAI、Gemini、xAI 或其他支持的服务，填写凭据并保存。[配置指南](../provider-setup.zh-CN.md#choose)里有密钥获取和填写方法。
