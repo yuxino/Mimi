@@ -5,11 +5,11 @@
   <p>
     <a href="https://github.com/yuxino/mimi/releases/latest"><img src="https://img.shields.io/github/v/release/yuxino/mimi?style=flat&amp;logo=github&amp;logoColor=white" alt="รุ่นล่าสุด"></a>
     <a href="https://github.com/yuxino/mimi/stargazers"><img src="https://img.shields.io/github/stars/yuxino/mimi?style=flat&amp;logo=github&amp;color=e889b5" alt="GitHub Stars"></a>
-    <a href="https://github.com/yuxino/mimi/releases"><img src="https://img.shields.io/github/downloads/yuxino/mimi/total?style=flat&amp;labelColor=a85f82&amp;color=e889b5" alt="ยอดดาวน์โหลดทั้งหมด"></a>
+    <a href="https://github.com/yuxino/mimi/releases"><img src="https://img.shields.io/github/downloads/yuxino/mimi/total?style=flat&amp;labelColor=555&amp;color=e889b5" alt="ยอดดาวน์โหลดทั้งหมด"></a>
     <a href="https://github.com/yuxino/mimi/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/yuxino/mimi/ci.yml?style=flat&amp;logo=githubactions&amp;logoColor=white&amp;branch=main&amp;event=push&amp;label=CI" alt="สถานะ CI บน main"></a>
     <a href="../../LICENSE"><img src="https://img.shields.io/github/license/yuxino/mimi?style=flat&amp;logo=opensourceinitiative&amp;logoColor=white" alt="สัญญาอนุญาต MIT"></a>
   </p>
-  <p><a href="https://github.com/yuxino/mimi/releases/latest"><strong>ดาวน์โหลด Mimi</strong></a> · <a href="https://mimi.yuxino.cn/th/">เว็บไซต์</a> · <a href="../usage.th.md">คู่มือใช้งาน</a></p>
+  <p><a href="https://github.com/yuxino/mimi/releases/latest"><strong>ดาวน์โหลด Mimi</strong></a> · <a href="https://mimi.yuxino.cn/th/">เว็บไซต์</a> · <a href="../usage.th.md">คู่มือใช้งาน</a> · <a href="../provider-setup.md#choose">ตั้งค่าบริการ</a></p>
   <p>
     <a href="../../README_EN.md">English</a> · <a href="../../README.md">简体中文</a> · <a href="zh-TW.md">繁體中文</a> · <a href="ja.md">日本語</a> · <a href="th.md"><strong>ภาษาไทย</strong></a> · <a href="ko.md">한국어</a> · <a href="fr.md">Français</a> · <a href="de.md">Deutsch</a> · <a href="ru.md">Русский</a> · <a href="es.md">Español</a> · <a href="pt-BR.md">Português (Brasil)</a> · <a href="it.md">Italiano</a> · <a href="vi.md">Tiếng Việt</a> · <a href="id.md">Bahasa Indonesia</a> · <a href="tr.md">Türkçe</a> · <a href="pl.md">Polski</a> · <a href="nl.md">Nederlands</a> · <a href="uk.md">Українська</a>
   </p>
@@ -18,6 +18,19 @@
 <!-- mimi-preview:start -->
 ![Mimi — บทสนทนาภาษาอังกฤษพร้อมคำบรรยายภาษาไทย](../assets/readme-preview-th.webp)
 <!-- mimi-preview:end -->
+
+## ดาวน์โหลด
+
+<p>
+  <a href="https://github.com/yuxino/mimi/releases/latest"><img src="../assets/platforms/macos.svg" height="38" alt="macOS 13+ (DMG)"></a>
+  <a href="https://github.com/yuxino/mimi/releases/latest"><img src="../assets/platforms/windows.svg" height="38" alt="Windows x64 (EXE / ZIP)"></a>
+  <a href="https://github.com/yuxino/mimi/releases/latest"><img src="../assets/platforms/linux.svg" height="38" alt="Linux x86_64 (AppImage / DEB)"></a>
+  <a href="../../android/README.md#start"><img src="../assets/platforms/android.svg" height="38" alt="Android 10+ (APK)"></a>
+</p>
+
+[ตั้งค่าบริการ](../provider-setup.md#choose) · [คู่มือใช้งาน](../usage.th.md) · [ร่วมพัฒนา](../../.github/CONTRIBUTING.md) · [ความปลอดภัย](../../.github/SECURITY.md)
+
+## จุดเด่น
 
 - **คำบรรยายสองภาษาเรียลไทม์**: สลับสองภาษา / คำแปล / ต้นฉบับได้ทันที พร้อมล็อกหน้าต่างและคลิกทะลุ
 - **จับเสียงเฉพาะแอป**: เลือกแอปเดียวบน macOS / Win 11, สตรีมเดียวบน Linux, ไมค์ หรือพร้อมกันสองแหล่ง
@@ -67,20 +80,9 @@
 
 รองรับ OpenAI / Gemini / xAI Grok / OpenRouter, [DeepLX](../provider-setup.md#deeplx), [ChatMock](../provider-setup.md#chatmock) และ [OpenAI-compatible API](../provider-setup.md#openai-compatible) ทุกราย
 
-## ดาวน์โหลด
-
-<p>
-  <a href="https://github.com/yuxino/mimi/releases/latest"><img src="../assets/platforms/macos.svg" height="36" alt="macOS 13+ (DMG)"></a>
-  <a href="https://github.com/yuxino/mimi/releases/latest"><img src="../assets/platforms/windows.svg" height="36" alt="Windows x64 (EXE / ZIP)"></a>
-  <a href="https://github.com/yuxino/mimi/releases/latest"><img src="../assets/platforms/linux.svg" height="36" alt="Linux x86_64 (AppImage / DEB)"></a>
-  <a href="../../android/README.md#start"><img src="../assets/platforms/android.svg" height="36" alt="Android 10+ (APK)"></a>
-</p>
-
-[ตั้งค่าบริการ](../provider-setup.md#choose) · [คู่มือใช้งาน](../usage.th.md) · [ร่วมพัฒนา](../../.github/CONTRIBUTING.md) · [ความปลอดภัย](../../.github/SECURITY.md)
-
 ## Star History
 
-หาก Mimi ช่วยคุณได้ ฝากกด **Star ⭐** เป็นกำลังใจให้หน่อยนะครับ!
+หาก Mimi ช่วยคุณได้ ฝากกด **Star** ⭐ เป็นกำลังใจให้หน่อยนะครับ!
 
 <a href="https://www.star-history.com/#yuxino/mimi&amp;Date">
   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=yuxino/mimi&amp;type=Date" />

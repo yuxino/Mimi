@@ -5,11 +5,11 @@
   <p>
     <a href="https://github.com/yuxino/mimi/releases/latest"><img src="https://img.shields.io/github/v/release/yuxino/mimi?style=flat&amp;logo=github&amp;logoColor=white" alt="最新版本"></a>
     <a href="https://github.com/yuxino/mimi/stargazers"><img src="https://img.shields.io/github/stars/yuxino/mimi?style=flat&amp;logo=github&amp;color=e889b5" alt="GitHub Stars"></a>
-    <a href="https://github.com/yuxino/mimi/releases"><img src="https://img.shields.io/github/downloads/yuxino/mimi/total?style=flat&amp;labelColor=a85f82&amp;color=e889b5" alt="總下載量"></a>
+    <a href="https://github.com/yuxino/mimi/releases"><img src="https://img.shields.io/github/downloads/yuxino/mimi/total?style=flat&amp;labelColor=555&amp;color=e889b5" alt="總下載量"></a>
     <a href="https://github.com/yuxino/mimi/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/yuxino/mimi/ci.yml?style=flat&amp;logo=githubactions&amp;logoColor=white&amp;branch=main&amp;event=push&amp;label=CI" alt="main 分支 CI 狀態"></a>
     <a href="../../LICENSE"><img src="https://img.shields.io/github/license/yuxino/mimi?style=flat&amp;logo=opensourceinitiative&amp;logoColor=white" alt="MIT 授權條款"></a>
   </p>
-  <p><a href="https://github.com/yuxino/mimi/releases/latest"><strong>下載 Mimi</strong></a> · <a href="https://mimi.yuxino.cn/zh-tw/">官網</a> · <a href="../usage.zh-TW.md">使用指南</a></p>
+  <p><a href="https://github.com/yuxino/mimi/releases/latest"><strong>下載 Mimi</strong></a> · <a href="https://mimi.yuxino.cn/zh-tw/">官網</a> · <a href="../usage.zh-TW.md">使用指南</a> · <a href="../provider-setup.zh-CN.md#choose">服務設定</a></p>
   <p>
     <a href="../../README_EN.md">English</a> · <a href="../../README.md">简体中文</a> · <a href="zh-TW.md"><strong>繁體中文</strong></a> · <a href="ja.md">日本語</a> · <a href="th.md">ภาษาไทย</a> · <a href="ko.md">한국어</a> · <a href="fr.md">Français</a> · <a href="de.md">Deutsch</a> · <a href="ru.md">Русский</a> · <a href="es.md">Español</a> · <a href="pt-BR.md">Português (Brasil)</a> · <a href="it.md">Italiano</a> · <a href="vi.md">Tiếng Việt</a> · <a href="id.md">Bahasa Indonesia</a> · <a href="tr.md">Türkçe</a> · <a href="pl.md">Polski</a> · <a href="nl.md">Nederlands</a> · <a href="uk.md">Українська</a>
   </p>
@@ -18,6 +18,19 @@
 <!-- mimi-preview:start -->
 ![Mimi — 外語對白，中文字幕](../assets/readme-preview-zh-TW.webp)
 <!-- mimi-preview:end -->
+
+## 下載
+
+<p>
+  <a href="https://github.com/yuxino/mimi/releases/latest"><img src="../assets/platforms/macos.svg" height="38" alt="macOS 13+ (DMG)"></a>
+  <a href="https://github.com/yuxino/mimi/releases/latest"><img src="../assets/platforms/windows.svg" height="38" alt="Windows x64 (EXE / ZIP)"></a>
+  <a href="https://github.com/yuxino/mimi/releases/latest"><img src="../assets/platforms/linux.svg" height="38" alt="Linux x86_64 (AppImage / DEB)"></a>
+  <a href="../../android/README.zh-CN.md#start"><img src="../assets/platforms/android.svg" height="38" alt="Android 10+ (APK)"></a>
+</p>
+
+[服務設定](../provider-setup.zh-CN.md#choose) · [使用與排錯](../usage.zh-TW.md) · [參與貢獻](../../.github/CONTRIBUTING.md) · [安全與隱私](../../.github/SECURITY.md)
+
+## 特色
 
 - **即時雙語字幕**：雙語 / 僅譯文 / 僅原文隨切，支援懸浮置頂與點擊穿透
 - **依應用程式獨立採音**：macOS / Win 11 單應用、Linux 單串流、麥克風或雙路同時
@@ -67,20 +80,9 @@ Mimi 支援兩種模式，按需任選其一即可：
 
 也支援 OpenAI / Gemini / xAI Grok / OpenRouter、[DeepLX](../provider-setup.zh-CN.md#deeplx)、[ChatMock](../provider-setup.zh-CN.md#chatmock) 及任意 [OpenAI 相容介面](../provider-setup.zh-CN.md#openai-compatible)。
 
-## 下載
-
-<p>
-  <a href="https://github.com/yuxino/mimi/releases/latest"><img src="../assets/platforms/macos.svg" height="36" alt="macOS 13+ (DMG)"></a>
-  <a href="https://github.com/yuxino/mimi/releases/latest"><img src="../assets/platforms/windows.svg" height="36" alt="Windows x64 (EXE / ZIP)"></a>
-  <a href="https://github.com/yuxino/mimi/releases/latest"><img src="../assets/platforms/linux.svg" height="36" alt="Linux x86_64 (AppImage / DEB)"></a>
-  <a href="../../android/README.zh-CN.md#start"><img src="../assets/platforms/android.svg" height="36" alt="Android 10+ (APK)"></a>
-</p>
-
-[服務設定](../provider-setup.zh-CN.md#choose) · [使用與排錯](../usage.zh-TW.md) · [參與貢獻](../../.github/CONTRIBUTING.md) · [安全與隱私](../../.github/SECURITY.md)
-
 ## Star History
 
-如果 Mimi 幫到了你，歡迎點個 **Star ⭐** 支持一下，也方便日後追蹤更新～
+如果 Mimi 幫到了你，歡迎點個 **Star** ⭐ 支持一下，也方便日後追蹤更新。
 
 <a href="https://www.star-history.com/#yuxino/mimi&amp;Date">
   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=yuxino/mimi&amp;type=Date" />

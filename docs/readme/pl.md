@@ -5,11 +5,11 @@
   <p>
     <a href="https://github.com/yuxino/mimi/releases/latest"><img src="https://img.shields.io/github/v/release/yuxino/mimi?style=flat&amp;logo=github&amp;logoColor=white" alt="Najnowsze wydanie"></a>
     <a href="https://github.com/yuxino/mimi/stargazers"><img src="https://img.shields.io/github/stars/yuxino/mimi?style=flat&amp;logo=github&amp;color=e889b5" alt="GitHub Stars"></a>
-    <a href="https://github.com/yuxino/mimi/releases"><img src="https://img.shields.io/github/downloads/yuxino/mimi/total?style=flat&amp;labelColor=a85f82&amp;color=e889b5" alt="Łączna liczba pobrań"></a>
+    <a href="https://github.com/yuxino/mimi/releases"><img src="https://img.shields.io/github/downloads/yuxino/mimi/total?style=flat&amp;labelColor=555&amp;color=e889b5" alt="Łączna liczba pobrań"></a>
     <a href="https://github.com/yuxino/mimi/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/yuxino/mimi/ci.yml?style=flat&amp;logo=githubactions&amp;logoColor=white&amp;branch=main&amp;event=push&amp;label=CI" alt="Status CI w gałęzi main"></a>
     <a href="../../LICENSE"><img src="https://img.shields.io/github/license/yuxino/mimi?style=flat&amp;logo=opensourceinitiative&amp;logoColor=white" alt="Licencja MIT"></a>
   </p>
-  <p><a href="https://github.com/yuxino/mimi/releases/latest"><strong>Pobierz Mimi</strong></a> · <a href="https://mimi.yuxino.cn/en/">Strona internetowa</a> · <a href="../usage.pl.md">Podręcznik użytkownika</a></p>
+  <p><a href="https://github.com/yuxino/mimi/releases/latest"><strong>Pobierz Mimi</strong></a> · <a href="https://mimi.yuxino.cn/en/">Strona internetowa</a> · <a href="../usage.pl.md">Podręcznik użytkownika</a> · <a href="../provider-setup.md#choose">Konfiguracja usług</a></p>
   <p>
     <a href="../../README_EN.md">English</a> · <a href="../../README.md">简体中文</a> · <a href="zh-TW.md">繁體中文</a> · <a href="ja.md">日本語</a> · <a href="th.md">ภาษาไทย</a> · <a href="ko.md">한국어</a> · <a href="fr.md">Français</a> · <a href="de.md">Deutsch</a> · <a href="ru.md">Русский</a> · <a href="es.md">Español</a> · <a href="pt-BR.md">Português (Brasil)</a> · <a href="it.md">Italiano</a> · <a href="vi.md">Tiếng Việt</a> · <a href="id.md">Bahasa Indonesia</a> · <a href="tr.md">Türkçe</a> · <a href="pl.md"><strong>Polski</strong></a> · <a href="nl.md">Nederlands</a> · <a href="uk.md">Українська</a>
   </p>
@@ -18,6 +18,19 @@
 <!-- mimi-preview:start -->
 ![Mimi — dialog po angielsku z polskimi napisami](../assets/readme-preview-pl.webp)
 <!-- mimi-preview:end -->
+
+## Pobierz
+
+<p>
+  <a href="https://github.com/yuxino/mimi/releases/latest"><img src="../assets/platforms/macos.svg" height="38" alt="macOS 13+ (DMG)"></a>
+  <a href="https://github.com/yuxino/mimi/releases/latest"><img src="../assets/platforms/windows.svg" height="38" alt="Windows x64 (EXE / ZIP)"></a>
+  <a href="https://github.com/yuxino/mimi/releases/latest"><img src="../assets/platforms/linux.svg" height="38" alt="Linux x86_64 (AppImage / DEB)"></a>
+  <a href="../../android/README.md#start"><img src="../assets/platforms/android.svg" height="38" alt="Android 10+ (APK)"></a>
+</p>
+
+[Konfiguracja usług](../provider-setup.md#choose) · [Podręcznik](../usage.pl.md) · [Współtworzenie](../../.github/CONTRIBUTING.md) · [Bezpieczeństwo](../../.github/SECURITY.md)
+
+## Funkcje
 
 - **Dwujęzyczne napisy na żywo**: dwujęzyczne / tłumaczenie / oryginał w każdej chwili, przypinanie i klikanie przez okno
 - **Dźwięk z wybranej aplikacji**: jedna aplikacja (macOS / Win 11), jeden strumień (Linux), mikrofon lub oba
@@ -67,20 +80,9 @@ Obsługuje też [własne rozpoznawanie mowy](../provider-setup.md#custom-recogni
 
 Obsługuje też OpenAI / Gemini / xAI Grok / OpenRouter, [DeepLX](../provider-setup.md#deeplx), [ChatMock](../provider-setup.md#chatmock) i każde [API zgodne z OpenAI](../provider-setup.md#openai-compatible).
 
-## Pobierz
-
-<p>
-  <a href="https://github.com/yuxino/mimi/releases/latest"><img src="../assets/platforms/macos.svg" height="36" alt="macOS 13+ (DMG)"></a>
-  <a href="https://github.com/yuxino/mimi/releases/latest"><img src="../assets/platforms/windows.svg" height="36" alt="Windows x64 (EXE / ZIP)"></a>
-  <a href="https://github.com/yuxino/mimi/releases/latest"><img src="../assets/platforms/linux.svg" height="36" alt="Linux x86_64 (AppImage / DEB)"></a>
-  <a href="../../android/README.md#start"><img src="../assets/platforms/android.svg" height="36" alt="Android 10+ (APK)"></a>
-</p>
-
-[Konfiguracja usług](../provider-setup.md#choose) · [Podręcznik](../usage.pl.md) · [Współtworzenie](../../.github/CONTRIBUTING.md) · [Bezpieczeństwo](../../.github/SECURITY.md)
-
 ## Star History
 
-Jeśli Mimi jest dla Ciebie pomocny, zostaw **Star ⭐**!
+Jeśli Mimi jest dla Ciebie pomocny, zostaw **Star** ⭐!
 
 <a href="https://www.star-history.com/#yuxino/mimi&amp;Date">
   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=yuxino/mimi&amp;type=Date" />

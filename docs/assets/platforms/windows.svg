@@ -1,7 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="186" height="36" viewBox="0 0 186 36" role="img" aria-label="Windows (x64 · EXE / ZIP)">
-  <rect x="2.5" y="2.5" width="181" height="31" rx="8" fill="#ffffff" stroke="#d0d7de"/>
-  <svg x="14" y="10.5" width="15" height="15" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet">
+<svg xmlns="http://www.w3.org/2000/svg" width="213" height="38" viewBox="0 0 213 38" role="img" aria-label="Windows (x64 · EXE / ZIP)">
+  <rect x="2.5" y="2.5" width="208" height="33" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <svg x="14" y="11.5" width="15" height="15" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet">
     <path fill="#0078D4" d="M0 0h11v11H0zm13 0h11v11H13zM0 13h11v11H0zm13 0h11v11H13z"/>
   </svg>
-  <text x="37" y="18.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" dominant-baseline="central"><tspan fill="#1f2328" font-size="12.5" font-weight="600">Windows</tspan><tspan dx="6" fill="#656d76" font-size="11" font-weight="500">x64 · EXE / ZIP</tspan></text>
+  <text x="37" y="19.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" dominant-baseline="central"><tspan fill="#1f2328" font-size="12.5" font-weight="600">Windows</tspan><tspan dx="6" fill="#656d76" font-size="11" font-weight="500">x64 · EXE / ZIP</tspan></text>
+  <svg x="187" y="12.5" width="13" height="13" viewBox="0 0 13 13"><path d="M6.5 2v6.5m0 0L4 6m2.5 2.5L9 6M2.5 10.5h8" fill="none" stroke="#8c959f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
 </svg>
