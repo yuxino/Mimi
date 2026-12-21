@@ -134,6 +134,7 @@ export function GlossarySettings({
   const [pendingDeleteSet, setPendingDeleteSet] = useState<GlossarySet | null>(null);
 
   const mounted = useRef(true);
+  const catalogRef = useRef<GlossaryCatalog>(EMPTY_CATALOG);
   const savingRef = useRef(false);
   const { beginToast } = useSettingsToast();
 
@@ -150,6 +151,7 @@ export function GlossarySettings({
   }, []);
 
   const applyLoadedCatalog = useCallback((loaded: GlossaryCatalog) => {
+    catalogRef.current = loaded;
     setCatalog(loaded);
     setSelectedSetId((current) =>
       current && loaded.sets.some((set) => set.id === current)
@@ -237,45 +239,60 @@ export function GlossarySettings({
 
   const persistCatalog = useCallback(
     (
-      nextCatalog: GlossaryCatalog,
-      options?: { toastMessage?: string; silent?: boolean; selectSetId?: string | null },
+      mutate: (current: GlossaryCatalog) => GlossaryCatalog | null,
+      options?: { toastMessage?: string; silent?: boolean; selectSetId?: string | null; background?: boolean },
     ): Promise<boolean> => {
-      // Serialize full snapshots, including keyboard submissions and blur.
-      if (savingRef.current) return Promise.resolve(false);
-      savingRef.current = true;
-      setSaving(true);
-      const notify = beginToast();
+      // Explicit submissions guard against duplicate rapid triggers (such as
+      // double Enter), while background blur-saves queue cleanly without
+      // disabling controls or dropping an immediately following click.
+      const background = options?.background ?? false;
+      if (!background && savingRef.current) return Promise.resolve(false);
+      if (!background) {
+        savingRef.current = true;
+        setSaving(true);
+      }
       let succeeded = false;
       const run = async () => {
         try {
-          const saved = await glossarySave(nextCatalog);
-          succeeded = true;
-          if (!mounted.current) return;
-          setCatalog(saved);
-          if (options?.selectSetId !== undefined) {
-            setSelectedSetId(options.selectSetId);
-          } else {
-            setSelectedSetId((current) =>
-              current && saved.sets.some((set) => set.id === current)
-                ? current
-                : saved.sets[0]?.id ?? null,
-            );
+          const nextCatalog = mutate(catalogRef.current);
+          if (nextCatalog === null) {
+            succeeded = true;
+            return;
           }
-          if (!options?.silent) {
-            const defaultToast =
-              sessionRunning && !support.liveUpdate && support.level !== "unsupported" && support.level !== "originalOnly"
-                ? copy.savedReconnectToast
-                : copy.savedLiveToast;
-            notify(defaultToast === copy.savedReconnectToast ? defaultToast : options?.toastMessage ?? defaultToast);
+          const notify = beginToast();
+          try {
+            const saved = await glossarySave(nextCatalog);
+            catalogRef.current = saved;
+            succeeded = true;
+            if (!mounted.current) return;
+            setCatalog(saved);
+            if (options?.selectSetId !== undefined) {
+              setSelectedSetId(options.selectSetId);
+            } else {
+              setSelectedSetId((current) =>
+                current && saved.sets.some((set) => set.id === current)
+                  ? current
+                  : saved.sets[0]?.id ?? null,
+              );
+            }
+            if (!options?.silent) {
+              const defaultToast =
+                sessionRunning && !support.liveUpdate && support.level !== "unsupported" && support.level !== "originalOnly"
+                  ? copy.savedReconnectToast
+                  : copy.savedLiveToast;
+              notify(defaultToast === copy.savedReconnectToast ? defaultToast : options?.toastMessage ?? defaultToast);
+            }
+          } catch {
+            if (mounted.current) notify(copy.saveFailedToast, true);
           }
-        } catch {
-          if (mounted.current) notify(copy.saveFailedToast, true);
         } finally {
-          savingRef.current = false;
-          if (mounted.current) setSaving(false);
+          if (!background) {
+            savingRef.current = false;
+            if (mounted.current) setSaving(false);
+          }
         }
       };
-      const queued = run();
+      const queued = pendingSave.then(run, run);
       pendingSave = queued;
       return queued.then(() => succeeded);
     },
@@ -290,24 +307,25 @@ export function GlossarySettings({
         return;
       }
       const id = createGlossaryId("set");
-      const name = copy.defaultSetName(catalog.sets.length + 1);
-      const nextSet: GlossarySet = {
-        id,
-        name,
-        enabled: true,
-        context: "",
-        entries: [],
-      };
-      const nextCatalog: GlossaryCatalog = {
-        ...catalog,
-        sets: [...catalog.sets, nextSet],
-      };
-      const ok = await persistCatalog(nextCatalog, { selectSetId: id });
+      const ok = await persistCatalog(
+        (current) => {
+          if (current.sets.length >= MAX_GLOSSARY_SETS) return null;
+          const nextSet: GlossarySet = {
+            id,
+            name: copy.defaultSetName(current.sets.length + 1),
+            enabled: true,
+            context: "",
+            entries: [],
+          };
+          return { ...current, sets: [...current.sets, nextSet] };
+        },
+        { selectSetId: id },
+      );
       if (ok && mounted.current) {
         window.requestAnimationFrame(() => sourceInputRef.current?.focus());
       }
     },
-    [beginToast, catalog, copy, persistCatalog],
+    [beginToast, catalog.sets.length, copy, persistCatalog],
   );
 
   const duplicateSelectedSet = useCallback(async () => {
@@ -317,54 +335,82 @@ export function GlossarySettings({
       notify(copy.setLimitReached(MAX_GLOSSARY_SETS), true);
       return;
     }
+    const sourceSetId = selectedSet.id;
     const id = createGlossaryId("set");
-    const clonedName = [...copy.copyName(selectedSet.name)].slice(0, MAX_SET_NAME_CHARS).join("");
-    const cloned: GlossarySet = {
-      ...selectedSet,
-      id,
-      name: clonedName,
-      entries: selectedSet.entries.map((entry) => ({
-        ...entry,
-        id: createGlossaryId("term"),
-      })),
-    };
-    const index = catalog.sets.findIndex((set) => set.id === selectedSet.id);
-    const sets = [...catalog.sets];
-    sets.splice(index + 1, 0, cloned);
-    await persistCatalog({ ...catalog, sets }, { selectSetId: id });
-  }, [beginToast, catalog, copy, persistCatalog, selectedSet]);
+    await persistCatalog(
+      (current) => {
+        if (current.sets.length >= MAX_GLOSSARY_SETS) return null;
+        const index = current.sets.findIndex((set) => set.id === sourceSetId);
+        if (index === -1) return null;
+        const latestSource = current.sets[index];
+        const clonedName = [...copy.copyName(latestSource.name)].slice(0, MAX_SET_NAME_CHARS).join("");
+        const cloned: GlossarySet = {
+          ...latestSource,
+          id,
+          name: clonedName,
+          entries: latestSource.entries.map((entry) => ({
+            ...entry,
+            id: createGlossaryId("term"),
+          })),
+        };
+        const sets = [...current.sets];
+        sets.splice(index + 1, 0, cloned);
+        return { ...current, sets };
+      },
+      { selectSetId: id },
+    );
+  }, [beginToast, catalog.sets.length, copy, persistCatalog, selectedSet]);
 
   const deleteSet = useCallback(
     async (set: GlossarySet) => {
-      const sets = catalog.sets.filter((item) => item.id !== set.id);
-      const nextSelected = sets[0]?.id ?? null;
+      const remaining = catalog.sets.filter((item) => item.id !== set.id);
+      const nextSelected = remaining[0]?.id ?? null;
       setPendingDeleteSet(null);
-      if (await persistCatalog({ ...catalog, sets }, { selectSetId: nextSelected })) {
+      const ok = await persistCatalog(
+        (current) => {
+          const sets = current.sets.filter((item) => item.id !== set.id);
+          return sets.length === current.sets.length ? null : { ...current, sets };
+        },
+        { selectSetId: nextSelected },
+      );
+      if (ok) {
         discardContextDraft(set.id);
       }
     },
-    [catalog, discardContextDraft, persistCatalog],
+    [catalog.sets, discardContextDraft, persistCatalog],
   );
 
-  const commitRename = useCallback(async () => {
+  const commitRename = useCallback(async (background = false) => {
     if (!renamingSetId) return;
-    const targetSet = catalog.sets.find((set) => set.id === renamingSetId);
+    const targetId = renamingSetId;
+    const targetSet = catalog.sets.find((set) => set.id === targetId);
     setRenamingSetId(null);
     if (!targetSet) return;
     const trimmed = renameDraft.trim();
     if (!trimmed || trimmed === targetSet.name || hasControlCharacters(trimmed)) return;
     const safeName = [...trimmed].slice(0, MAX_SET_NAME_CHARS).join("");
-    const sets = catalog.sets.map((set) =>
-      set.id === targetSet.id ? { ...set, name: safeName } : set,
+    await persistCatalog(
+      (current) => {
+        const latest = current.sets.find((set) => set.id === targetId);
+        if (!latest || latest.name === safeName) return null;
+        return {
+          ...current,
+          sets: current.sets.map((set) =>
+            set.id === targetId ? { ...set, name: safeName } : set,
+          ),
+        };
+      },
+      { background },
     );
-    await persistCatalog({ ...catalog, sets });
-  }, [catalog, persistCatalog, renameDraft, renamingSetId]);
+  }, [catalog.sets, persistCatalog, renameDraft, renamingSetId]);
 
   const contextDirty = selectedSet !== null && contextDraft.trim() !== selectedSet.context.trim();
 
-  const saveContext = useCallback(async () => {
+  const saveContext = useCallback(async (background = false) => {
     if (!selectedSet) return;
-    const normalized = contextDraft.replace(/\r\n?/g, "\n").trim();
+    const targetSetId = selectedSet.id;
+    const draftSnapshot = contextDraft;
+    const normalized = draftSnapshot.replace(/\r\n?/g, "\n").trim();
     if (hasControlCharacters(normalized, true)) {
       setContextError(copy.invalidControlChars);
       return;
@@ -375,13 +421,23 @@ export function GlossarySettings({
     }
     setContextError(null);
     if (normalized === selectedSet.context) return;
-    const sets = catalog.sets.map((set) =>
-      set.id === selectedSet.id ? { ...set, context: normalized } : set,
+    const ok = await persistCatalog(
+      (current) => {
+        const latest = current.sets.find((set) => set.id === targetSetId);
+        if (!latest || latest.context === normalized) return null;
+        return {
+          ...current,
+          sets: current.sets.map((set) =>
+            set.id === targetSetId ? { ...set, context: normalized } : set,
+          ),
+        };
+      },
+      { background },
     );
-    if (await persistCatalog({ ...catalog, sets })) {
-      discardContextDraft(selectedSet.id, contextDraft);
+    if (ok) {
+      discardContextDraft(targetSetId, draftSnapshot);
     }
-  }, [catalog, contextDraft, copy, discardContextDraft, persistCatalog, selectedSet]);
+  }, [contextDraft, copy, discardContextDraft, persistCatalog, selectedSet]);
 
   const duplicateInSelectedSet = useMemo(() => {
     if (!selectedSet) return null;
@@ -392,6 +448,7 @@ export function GlossarySettings({
 
   const handleAddTerm = useCallback(async () => {
     if (!selectedSet) return;
+    const targetSetId = selectedSet.id;
     const source = newSource.trim();
     const target = newTarget.trim();
     if (!source || !target) return;
@@ -409,36 +466,46 @@ export function GlossarySettings({
       return;
     }
     setEntryError(null);
-    const nextEntries = [...selectedSet.entries];
-    let affectedId: string;
-    if (existingIndex !== -1) {
-      affectedId = nextEntries[existingIndex].id;
-      nextEntries[existingIndex] = {
-        ...nextEntries[existingIndex],
-        target,
-        enabled: true,
+    let affectedId = "";
+    const ok = await persistCatalog((current) => {
+      const latestSet = current.sets.find((set) => set.id === targetSetId);
+      if (!latestSet) return null;
+      const latestIndex = latestSet.entries.findIndex((entry) => entry.source === source);
+      if (latestIndex === -1 && latestSet.entries.length >= MAX_ENTRIES_PER_SET) {
+        return null;
+      }
+      const nextEntries = [...latestSet.entries];
+      if (latestIndex !== -1) {
+        affectedId = nextEntries[latestIndex].id;
+        nextEntries[latestIndex] = {
+          ...nextEntries[latestIndex],
+          target,
+          enabled: true,
+        };
+      } else {
+        affectedId = createGlossaryId("term");
+        nextEntries.unshift({
+          id: affectedId,
+          source,
+          target,
+          enabled: true,
+        });
+      }
+      return {
+        ...current,
+        sets: current.sets.map((set) =>
+          set.id === targetSetId ? { ...set, entries: nextEntries } : set,
+        ),
       };
-    } else {
-      affectedId = createGlossaryId("term");
-      nextEntries.unshift({
-        id: affectedId,
-        source,
-        target,
-        enabled: true,
-      });
-    }
-    const sets = catalog.sets.map((set) =>
-      set.id === selectedSet.id ? { ...set, entries: nextEntries } : set,
-    );
-    const ok = await persistCatalog({ ...catalog, sets });
-    if (ok && mounted.current) {
+    });
+    if (ok && affectedId && mounted.current) {
       setSearchQuery("");
       flashEntries([affectedId]);
       setNewSource("");
       setNewTarget("");
-      if (sourceInputRef.current?.dataset.setId === selectedSet.id) sourceInputRef.current.focus();
+      if (sourceInputRef.current?.dataset.setId === targetSetId) sourceInputRef.current.focus();
     }
-  }, [catalog, copy, flashEntries, newSource, newTarget, persistCatalog, selectedSet]);
+  }, [copy, flashEntries, newSource, newTarget, persistCatalog, selectedSet]);
 
   const handleSourceKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.nativeEvent.isComposing || event.keyCode === 229) return;
@@ -464,36 +531,50 @@ export function GlossarySettings({
   const toggleEntry = useCallback(
     async (entryId: string, enabled: boolean) => {
       if (!selectedSet) return;
-      const sets = catalog.sets.map((set) =>
-        set.id === selectedSet.id
-          ? {
-            ...set,
-            entries: set.entries.map((entry) =>
-              entry.id === entryId ? { ...entry, enabled } : entry,
-            ),
-          }
-          : set,
-      );
-      await persistCatalog({ ...catalog, sets });
+      const targetSetId = selectedSet.id;
+      await persistCatalog((current) => {
+        const latestSet = current.sets.find((set) => set.id === targetSetId);
+        if (!latestSet) return null;
+        return {
+          ...current,
+          sets: current.sets.map((set) =>
+            set.id === targetSetId
+              ? {
+                ...set,
+                entries: set.entries.map((entry) =>
+                  entry.id === entryId ? { ...entry, enabled } : entry,
+                ),
+              }
+              : set,
+          ),
+        };
+      });
     },
-    [catalog, persistCatalog, selectedSet],
+    [persistCatalog, selectedSet],
   );
 
   const deleteEntry = useCallback(
     async (entryId: string) => {
       if (!selectedSet) return;
+      const targetSetId = selectedSet.id;
       if (editingEntryId === entryId) {
         setEditingEntryId(null);
         setEditError(null);
       }
-      const sets = catalog.sets.map((set) =>
-        set.id === selectedSet.id
-          ? { ...set, entries: set.entries.filter((entry) => entry.id !== entryId) }
-          : set,
-      );
-      await persistCatalog({ ...catalog, sets });
+      await persistCatalog((current) => {
+        const latestSet = current.sets.find((set) => set.id === targetSetId);
+        if (!latestSet) return null;
+        return {
+          ...current,
+          sets: current.sets.map((set) =>
+            set.id === targetSetId
+              ? { ...set, entries: set.entries.filter((entry) => entry.id !== entryId) }
+              : set,
+          ),
+        };
+      });
     },
-    [catalog, editingEntryId, persistCatalog, selectedSet],
+    [editingEntryId, persistCatalog, selectedSet],
   );
 
   const startEditingEntry = (entry: GlossaryEntry) => {
@@ -505,6 +586,7 @@ export function GlossarySettings({
 
   const commitEditingEntry = useCallback(async () => {
     if (!selectedSet || !editingEntryId) return;
+    const targetSetId = selectedSet.id;
     const source = editSource.trim();
     const target = editTarget.trim();
     if (!source || !target) return;
@@ -522,30 +604,36 @@ export function GlossarySettings({
     }
     setEditError(null);
     const editedId = editingEntryId;
-    const sets = catalog.sets.map((set) =>
-      set.id === selectedSet.id
-        ? {
-          ...set,
-          entries: set.entries.map((entry) =>
-            entry.id === editedId ? { ...entry, source, target } : entry,
-          ),
-        }
-        : set,
-    );
-    const ok = await persistCatalog({ ...catalog, sets });
+    const ok = await persistCatalog((current) => {
+      const latestSet = current.sets.find((set) => set.id === targetSetId);
+      if (!latestSet) return null;
+      return {
+        ...current,
+        sets: current.sets.map((set) =>
+          set.id === targetSetId
+            ? {
+              ...set,
+              entries: set.entries.map((entry) =>
+                entry.id === editedId ? { ...entry, source, target } : entry,
+              ),
+            }
+            : set,
+        ),
+      };
+    });
     if (ok && mounted.current) {
       setEditingEntryId(null);
       flashEntries([editedId]);
     }
-  }, [catalog, copy, editSource, editTarget, editingEntryId, flashEntries, persistCatalog, selectedSet]);
+  }, [copy, editSource, editTarget, editingEntryId, flashEntries, persistCatalog, selectedSet]);
 
   const handleImportConfirm = useCallback(
     async ({ parsed, conflictMode, includeContext }: GlossaryImportResult) => {
       const importedContext = includeContext ? parsed.context : undefined;
-      const merged = mergeImportedEntries(selectedSet?.entries ?? [], parsed.entries, conflictMode);
-      const toastMessage = merged.addedCount || merged.updatedCount
-        ? copy.importedToast(merged.addedCount, merged.updatedCount) : undefined;
       if (!selectedSet) {
+        const merged = mergeImportedEntries([], parsed.entries, conflictMode);
+        const toastMessage = merged.addedCount || merged.updatedCount
+          ? copy.importedToast(merged.addedCount, merged.updatedCount) : undefined;
         const id = createGlossaryId("set");
         const name = parsed.name && !hasControlCharacters(parsed.name)
           ? [...parsed.name].slice(0, MAX_SET_NAME_CHARS).join("")
@@ -558,7 +646,7 @@ export function GlossarySettings({
           entries: merged.entries,
         };
         const ok = await persistCatalog(
-          { ...catalog, sets: [...catalog.sets, nextSet] },
+          (current) => ({ ...current, sets: [...current.sets, nextSet] }),
           {
             selectSetId: id,
             toastMessage,
@@ -571,34 +659,45 @@ export function GlossarySettings({
         return;
       }
 
-      const prevById = new Map(selectedSet.entries.map((entry) => [entry.id, entry]));
-      const changedIds = merged.entries
-        .filter((entry) => {
-          const prev = prevById.get(entry.id);
-          return !prev || prev.target !== entry.target || prev.enabled !== entry.enabled;
-        })
-        .map((entry) => entry.id);
-
-      const nextContext = importedContext ?? selectedSet.context;
-      const sets = catalog.sets.map((set) =>
-        set.id === selectedSet.id
-          ? { ...set, entries: merged.entries, context: nextContext }
-          : set,
-      );
+      const targetSetId = selectedSet.id;
+      const merged = mergeImportedEntries(selectedSet.entries, parsed.entries, conflictMode);
+      const toastMessage = merged.addedCount || merged.updatedCount
+        ? copy.importedToast(merged.addedCount, merged.updatedCount) : undefined;
+      let changedIds: string[] = [];
       const ok = await persistCatalog(
-        { ...catalog, sets },
+        (current) => {
+          const latestSet = current.sets.find((set) => set.id === targetSetId);
+          if (!latestSet) return null;
+          const latestMerged = mergeImportedEntries(latestSet.entries, parsed.entries, conflictMode);
+          const prevById = new Map(latestSet.entries.map((entry) => [entry.id, entry]));
+          changedIds = latestMerged.entries
+            .filter((entry) => {
+              const prev = prevById.get(entry.id);
+              return !prev || prev.target !== entry.target || prev.enabled !== entry.enabled;
+            })
+            .map((entry) => entry.id);
+          const nextContext = importedContext ?? latestSet.context;
+          return {
+            ...current,
+            sets: current.sets.map((set) =>
+              set.id === targetSetId
+                ? { ...set, entries: latestMerged.entries, context: nextContext }
+                : set,
+            ),
+          };
+        },
         { toastMessage },
       );
       if (ok && mounted.current) {
         setShowImportDialog(false);
         if (importedContext !== undefined) {
-          discardContextDraft(selectedSet.id);
+          discardContextDraft(targetSetId);
           setContextError(null);
         }
         flashEntries(changedIds);
       }
     },
-    [catalog, copy, discardContextDraft, flashEntries, persistCatalog, selectedSet],
+    [copy, discardContextDraft, flashEntries, persistCatalog, selectedSet],
   );
 
   const handleCopyJson = useCallback(async () => {
@@ -775,7 +874,7 @@ export function GlossarySettings({
                   aria-label={copy.enableAll}
                   aria-describedby="glossary-enableAll-help"
                   disabled={saving}
-                  onChange={(enabled) => void persistCatalog({ ...catalog, enabled })}
+                  onChange={(enabled) => void persistCatalog((current) => ({ ...current, enabled }))}
                 />
               </div>
               <div
@@ -789,7 +888,7 @@ export function GlossarySettings({
                   aria-describedby="glossary-recentContextLabel-help"
                   disabled={saving || !catalog.enabled || !support.supportsRecentContext}
                   onChange={(includeRecentContext) =>
-                    void persistCatalog({ ...catalog, includeRecentContext })
+                    void persistCatalog((current) => ({ ...current, includeRecentContext }))
                   }
                 />
               </div>
@@ -818,7 +917,7 @@ export function GlossarySettings({
                       readOnly={saving}
                       aria-label={copy.renameSet}
                       onChange={(event) => setRenameDraft(event.target.value)}
-                      onBlur={() => void commitRename()}
+                      onBlur={() => void commitRename(true)}
                       onKeyDown={(event) => {
                         if (event.nativeEvent.isComposing || event.keyCode === 229) return;
                         if (event.key === "Enter") {
@@ -893,10 +992,13 @@ export function GlossarySettings({
                   aria-label={copy.setEnabledLabel}
                   disabled={saving}
                   onChange={(enabled) => {
-                    const sets = catalog.sets.map((set) =>
-                      set.id === selectedSet.id ? { ...set, enabled } : set,
-                    );
-                    void persistCatalog({ ...catalog, sets });
+                    const targetSetId = selectedSet.id;
+                    void persistCatalog((current) => ({
+                      ...current,
+                      sets: current.sets.map((set) =>
+                        set.id === targetSetId ? { ...set, enabled } : set,
+                      ),
+                    }));
                   }}
                 />
               </label>
@@ -1003,7 +1105,7 @@ export function GlossarySettings({
                 }}
                 onBlur={() => {
                   setContextFocused(false);
-                  if (contextDirty) void saveContext();
+                  if (contextDirty) void saveContext(true);
                 }}
                 onKeyDown={(event) => {
                   if (event.nativeEvent.isComposing || event.keyCode === 229) return;

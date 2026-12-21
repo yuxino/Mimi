@@ -197,6 +197,30 @@ export function SettingsView() {
   }, [selectCategory]);
 
   useEffect(() => {
+    // The settings webview disables Tauri's native drag-drop handler so the
+    // glossary import dialog can accept HTML5 file drops. Prevent stray file
+    // drops elsewhere in the window from navigating the webview to file://.
+    const preventStrayDrop = (event: DragEvent) => {
+      if (event.defaultPrevented) return;
+      const target = event.target;
+      const isEditable = target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement;
+      const hasFiles = Array.from(event.dataTransfer?.types ?? []).includes("Files");
+      if (!isEditable || hasFiles) {
+        event.preventDefault();
+        if (event.type === "dragover" && event.dataTransfer) {
+          event.dataTransfer.dropEffect = "none";
+        }
+      }
+    };
+    window.addEventListener("dragover", preventStrayDrop);
+    window.addEventListener("drop", preventStrayDrop);
+    return () => {
+      window.removeEventListener("dragover", preventStrayDrop);
+      window.removeEventListener("drop", preventStrayDrop);
+    };
+  }, []);
+
+  useEffect(() => {
     if (!isTauri) return;
 
     let disposed = false;

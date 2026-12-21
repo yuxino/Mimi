@@ -176,3 +176,29 @@ it("resets the shared viewport after category and diagnostics navigation", async
   await act(async () => navigate("activeProfile"));
   expect(scroll.scrollTop).toBe(0);
 });
+
+it("prevents stray file drops from navigating the settings webview while preserving handled dropzones", async () => {
+  await act(async () => root.render(<SettingsView />));
+  const dragOver = new Event("dragover", { bubbles: true, cancelable: true }) as Event & {
+    dataTransfer: { types: string[]; dropEffect: string };
+  };
+  dragOver.dataTransfer = { types: ["Files"], dropEffect: "copy" };
+  host.dispatchEvent(dragOver);
+  expect(dragOver.defaultPrevented).toBe(true);
+  expect(dragOver.dataTransfer.dropEffect).toBe("none");
+
+  const strayDrop = new Event("drop", { bubbles: true, cancelable: true }) as Event & {
+    dataTransfer: { types: string[] };
+  };
+  strayDrop.dataTransfer = { types: ["Files"] };
+  host.dispatchEvent(strayDrop);
+  expect(strayDrop.defaultPrevented).toBe(true);
+
+  const handledDrop = new Event("dragover", { bubbles: true, cancelable: true }) as Event & {
+    dataTransfer: { types: string[]; dropEffect: string };
+  };
+  handledDrop.dataTransfer = { types: ["Files"], dropEffect: "copy" };
+  handledDrop.preventDefault();
+  host.dispatchEvent(handledDrop);
+  expect(handledDrop.dataTransfer.dropEffect).toBe("copy");
+});

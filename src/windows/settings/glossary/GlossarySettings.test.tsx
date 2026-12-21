@@ -291,3 +291,42 @@ it("retains failed drafts per set and warns about combined context truncation", 
   expect(storedCatalog.sets[0].context).toBe("retry this");
   expect(host.querySelector(".glossary-context-box [role=status]")).toBeNull();
 });
+
+it("preserves an immediate control click while a context blur save is in flight", async () => {
+  storedCatalog.sets = [{
+    id: "live",
+    name: "Stream",
+    enabled: true,
+    context: "",
+    entries: [{ id: "e1", source: "配信", target: "直播", enabled: true }],
+  }];
+  let finishBlurSave!: () => void;
+  vi.mocked(glossarySave).mockImplementationOnce((next) =>
+    new Promise((resolve) => {
+      finishBlurSave = () => {
+        storedCatalog = structuredClone(next);
+        resolve(structuredClone(next));
+      };
+    }));
+  await act(async () => root.render(<GlossarySettings visible onOpenModels={vi.fn()} />));
+
+  const context = host.querySelector<HTMLTextAreaElement>("#glossary-context-input")!;
+  await act(async () => {
+    context.focus();
+    setInputValue(context, "VTuber livestream");
+  });
+  await act(async () => context.blur());
+
+  const entryToggle = host.querySelector<HTMLInputElement>(".glossary-term-row input[type=checkbox]")!;
+  expect(entryToggle.disabled).toBe(false);
+  await act(async () => entryToggle.click());
+
+  await act(async () => {
+    finishBlurSave();
+    await Promise.resolve();
+  });
+
+  expect(glossarySave).toHaveBeenCalledTimes(2);
+  expect(storedCatalog.sets[0].context).toBe("VTuber livestream");
+  expect(storedCatalog.sets[0].entries[0].enabled).toBe(false);
+});

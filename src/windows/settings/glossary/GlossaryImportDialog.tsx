@@ -111,6 +111,7 @@ export function GlossaryImportDialog({
 
   const handleDragOver = (event: DragEvent<HTMLDivElement>) => {
     event.preventDefault();
+    if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
     if (!draggingFile) setDraggingFile(true);
   };
 
