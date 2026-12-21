@@ -1,7 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="91" height="36" viewBox="0 0 91 36" role="img" aria-label="DeepL">
-  <rect x="2.5" y="2.5" width="86" height="31" rx="8" fill="#ffffff" stroke="#d0d7de"/>
-  <svg x="14" y="9.0" width="15" height="18" viewBox="58 57 148 185" preserveAspectRatio="xMidYMid meet">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="119" height="48" viewBox="0 0 119 48" role="img" aria-label="DeepL — Official API">
+  <rect x="3" y="4" width="113" height="42" rx="10" fill="#eaeef2"/>
+  <rect x="3.5" y="3.5" width="112" height="41" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+  <rect x="11.5" y="10.5" width="27" height="27" rx="7" fill="#f6f8fa" stroke="#eaeef2"/>
+  <svg x="18.0" y="15.5" width="14" height="17" viewBox="58 57 148 185" preserveAspectRatio="xMidYMid meet">
 <path fill="#0f2b46" fill-rule="evenodd" d="M137.4,59.1l63,36.9c3.3,1.9,5,5.2,5,9v72.8c0,3.8-1.7,7.1-5,9l-40,22.9c-1.4,1-2,3.2-2,5v26.9c-26.5-15.4-53.1-30.7-79.7-46.1-5.1-2.9-10.2-5.9-15.3-8.8-3.3-1.9-5-5.2-5-9v-72.8c0-3.7,1.7-7.1,5-9l63-36.9c3.3-1.9,7.7-1.9,11,0ZM125,117.5c.3-.9.4-1.9.4-2.9,0-5.5-4.5-10-10-10s-10,4.5-10,10,4.5,10,10,10,5.1-1.1,6.9-2.8l27.5,16.8c-.3.9-.4,1.9-.4,2.9,0,5.5,4.5,10,10,10s10-4.5,10-10-4.5-10-10-10-5.1,1.1-6.9,2.8l-27.5-16.8ZM115.4,178.4c5.5,0,10-4.5,10-10s-.2-2-.4-2.9l25.5-15.6-4.8-2.9-23.3,14.3c-1.8-1.7-4.2-2.8-6.9-2.8-5.5,0-10,4.5-10,10s4.5,10,10,10Z"/>
   </svg>
-  <text x="36" y="18.5" fill="#1f2328" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" dominant-baseline="central">DeepL</text>
+  <text x="48" y="19" fill="#1f2328" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" dominant-baseline="central">DeepL</text>
+  <text x="48" y="33" fill="#656d76" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="500" dominant-baseline="central">Official API</text>
 </svg>

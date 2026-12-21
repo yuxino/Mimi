@@ -22,10 +22,10 @@
 ## Download
 
 <p>
-  <a href="https://github.com/yuxino/mimi/releases/latest"><img src="docs/assets/platforms/macos.svg" height="38" alt="macOS 13+ (DMG)"></a>
-  <a href="https://github.com/yuxino/mimi/releases/latest"><img src="docs/assets/platforms/windows.svg" height="38" alt="Windows x64 (EXE / ZIP)"></a>
-  <a href="https://github.com/yuxino/mimi/releases/latest"><img src="docs/assets/platforms/linux.svg" height="38" alt="Linux x86_64 (AppImage / DEB)"></a>
-  <a href="android/README.md#start"><img src="docs/assets/platforms/android.svg" height="38" alt="Android 10+ (APK)"></a>
+  <a href="https://github.com/yuxino/mimi/releases/latest"><img src="docs/assets/platforms/macos.svg" height="90" alt="macOS 13+ (DMG)"></a>
+  <a href="https://github.com/yuxino/mimi/releases/latest"><img src="docs/assets/platforms/windows.svg" height="90" alt="Windows x64 (EXE / ZIP)"></a>
+  <a href="https://github.com/yuxino/mimi/releases/latest"><img src="docs/assets/platforms/linux.svg" height="90" alt="Linux x86_64 (AppImage / DEB)"></a>
+  <a href="android/README.md#start"><img src="docs/assets/platforms/android.svg" height="90" alt="Android 10+ (APK)"></a>
 </p>
 
 [Service setup](docs/provider-setup.md#choose) · [User guide](docs/usage.md) · [Contributing](.github/CONTRIBUTING.md) · [Security](.github/SECURITY.md)
@@ -47,16 +47,16 @@ Two simple ways to run Mimi—pick whichever fits you best:
 **Speech Services** (click any badge for setup; most support both direct live translation and speech recognition)
 
 <p>
-  <a href="docs/provider-setup.md#openai-realtime"><img src="docs/assets/providers/openai.svg" height="36" alt="OpenAI"></a>
-  <a href="docs/provider-setup.md#google-gemini"><img src="docs/assets/providers/gemini.svg" height="36" alt="Google Gemini"></a>
-  <a href="docs/provider-setup.md#xai-grok"><img src="docs/assets/providers/xai.svg" height="36" alt="xAI Grok"></a>
-  <a href="docs/provider-setup.md#openrouter"><img src="docs/assets/providers/openrouter.svg" height="36" alt="OpenRouter"></a>
-  <a href="docs/provider-setup.md#azure-openai"><img src="docs/assets/providers/azure.svg" height="36" alt="Azure OpenAI"></a>
-  <a href="docs/provider-setup.md#alibaba-cloud"><img src="docs/assets/providers/alibaba-cloud.svg" height="36" alt="Alibaba Cloud"></a>
-  <a href="docs/provider-setup.md#volcano-engine"><img src="docs/assets/providers/volcano-engine.svg" height="36" alt="Volcano Engine"></a>
-  <a href="docs/provider-setup.md#tencent-cloud"><img src="docs/assets/providers/tencent-cloud.svg" height="36" alt="Tencent Cloud"></a>
-  <a href="docs/provider-setup.md#baidu-translate"><img src="docs/assets/providers/baidu-translate.svg" height="36" alt="Baidu Translate"></a>
-  <a href="docs/provider-setup.md#apple-speech"><img src="docs/assets/providers/apple-speech.svg" height="36" alt="Apple Speech"></a>
+  <a href="docs/provider-setup.md#openai-realtime"><img src="docs/assets/providers/openai.svg" height="48" alt="OpenAI"></a>
+  <a href="docs/provider-setup.md#google-gemini"><img src="docs/assets/providers/gemini.svg" height="48" alt="Google Gemini"></a>
+  <a href="docs/provider-setup.md#xai-grok"><img src="docs/assets/providers/xai.svg" height="48" alt="xAI Grok"></a>
+  <a href="docs/provider-setup.md#openrouter"><img src="docs/assets/providers/openrouter.svg" height="48" alt="OpenRouter"></a>
+  <a href="docs/provider-setup.md#azure-openai"><img src="docs/assets/providers/azure.svg" height="48" alt="Azure OpenAI"></a>
+  <a href="docs/provider-setup.md#alibaba-cloud"><img src="docs/assets/providers/alibaba-cloud.svg" height="48" alt="Alibaba Cloud"></a>
+  <a href="docs/provider-setup.md#volcano-engine"><img src="docs/assets/providers/volcano-engine.svg" height="48" alt="Volcano Engine"></a>
+  <a href="docs/provider-setup.md#tencent-cloud"><img src="docs/assets/providers/tencent-cloud.svg" height="48" alt="Tencent Cloud"></a>
+  <a href="docs/provider-setup.md#baidu-translate"><img src="docs/assets/providers/baidu-translate.svg" height="48" alt="Baidu Translate"></a>
+  <a href="docs/provider-setup.md#apple-speech"><img src="docs/assets/providers/apple-speech.svg" height="48" alt="Apple Speech"></a>
 </p>
 
 Also supports [custom speech recognition](docs/provider-setup.md#custom-recognition) (OpenAI-compatible HTTP with Groq / SiliconFlow / local Faster-Whisper presets, plus Realtime / DashScope WS) and [custom endpoints](docs/provider-setup.md#custom-endpoint).
@@ -64,18 +64,18 @@ Also supports [custom speech recognition](docs/provider-setup.md#custom-recognit
 **Text Translation** (mix freely with Recognize + Translate)
 
 <p>
-  <a href="docs/provider-setup.md#deepl"><img src="docs/assets/providers/deepl.svg" height="36" alt="DeepL"></a>
-  <a href="docs/provider-setup.md#openai-compatible"><img src="docs/assets/providers/deepseek.svg" height="36" alt="DeepSeek"></a>
-  <a href="docs/provider-setup.md#openai-compatible"><img src="docs/assets/providers/qwen.svg" height="36" alt="Qwen"></a>
-  <a href="docs/provider-setup.md#openai-compatible"><img src="docs/assets/providers/kimi.svg" height="36" alt="Kimi"></a>
-  <a href="docs/provider-setup.md#openai-compatible"><img src="docs/assets/providers/siliconflow.svg" height="36" alt="SiliconFlow"></a>
-  <a href="docs/provider-setup.md#openai-compatible"><img src="docs/assets/providers/index-translate.svg" height="36" alt="Index-Translate"></a>
-  <a href="docs/provider-setup.md#apple-translation"><img src="docs/assets/providers/apple-translate.svg" height="36" alt="Apple Translate"></a>
-  <a href="docs/provider-setup.md#openai-compatible"><img src="docs/assets/providers/ollama.svg" height="36" alt="Ollama"></a>
-  <a href="docs/provider-setup.md#openai-compatible"><img src="docs/assets/providers/lm-studio.svg" height="36" alt="LM Studio"></a>
-  <a href="docs/provider-setup.md#openai-compatible"><img src="docs/assets/providers/tokenhub.svg" height="36" alt="TokenHub"></a>
-  <a href="docs/provider-setup.md#openai-compatible"><img src="docs/assets/providers/qianfan.svg" height="36" alt="Qianfan"></a>
-  <a href="docs/provider-setup.md#openai-compatible"><img src="docs/assets/providers/volcano-ark.svg" height="36" alt="Volcano Ark"></a>
+  <a href="docs/provider-setup.md#deepl"><img src="docs/assets/providers/deepl.svg" height="48" alt="DeepL"></a>
+  <a href="docs/provider-setup.md#openai-compatible"><img src="docs/assets/providers/deepseek.svg" height="48" alt="DeepSeek"></a>
+  <a href="docs/provider-setup.md#openai-compatible"><img src="docs/assets/providers/qwen.svg" height="48" alt="Qwen"></a>
+  <a href="docs/provider-setup.md#openai-compatible"><img src="docs/assets/providers/kimi.svg" height="48" alt="Kimi"></a>
+  <a href="docs/provider-setup.md#openai-compatible"><img src="docs/assets/providers/siliconflow.svg" height="48" alt="SiliconFlow"></a>
+  <a href="docs/provider-setup.md#openai-compatible"><img src="docs/assets/providers/index-translate.svg" height="48" alt="Index-Translate"></a>
+  <a href="docs/provider-setup.md#apple-translation"><img src="docs/assets/providers/apple-translate.svg" height="48" alt="Apple Translate"></a>
+  <a href="docs/provider-setup.md#openai-compatible"><img src="docs/assets/providers/ollama.svg" height="48" alt="Ollama"></a>
+  <a href="docs/provider-setup.md#openai-compatible"><img src="docs/assets/providers/lm-studio.svg" height="48" alt="LM Studio"></a>
+  <a href="docs/provider-setup.md#openai-compatible"><img src="docs/assets/providers/tokenhub.svg" height="48" alt="TokenHub"></a>
+  <a href="docs/provider-setup.md#openai-compatible"><img src="docs/assets/providers/qianfan.svg" height="48" alt="Qianfan"></a>
+  <a href="docs/provider-setup.md#openai-compatible"><img src="docs/assets/providers/volcano-ark.svg" height="48" alt="Volcano Ark"></a>
 </p>
 
 Also supports OpenAI / Gemini / xAI Grok / OpenRouter, [DeepLX](docs/provider-setup.md#deeplx), [ChatMock](docs/provider-setup.md#chatmock), and any [OpenAI-compatible API](docs/provider-setup.md#openai-compatible).
