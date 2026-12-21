@@ -4,15 +4,10 @@
   <p>Phụ đề dịch trực tiếp cho video, livestream và lớp học trực tuyến.</p>
   <p>
     <a href="https://github.com/yuxino/mimi/releases/latest"><img src="https://img.shields.io/github/v/release/yuxino/mimi?style=flat&amp;logo=github&amp;logoColor=white" alt="Bản phát hành mới nhất"></a>
+    <a href="https://github.com/yuxino/mimi/stargazers"><img src="https://img.shields.io/github/stars/yuxino/mimi?style=flat&amp;logo=github&amp;color=e889b5" alt="GitHub Stars"></a>
     <a href="https://github.com/yuxino/mimi/releases"><img src="https://img.shields.io/github/downloads/yuxino/mimi/total?style=flat&amp;labelColor=a85f82&amp;color=e889b5" alt="Tổng lượt tải xuống"></a>
     <a href="https://github.com/yuxino/mimi/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/yuxino/mimi/ci.yml?style=flat&amp;logo=githubactions&amp;logoColor=white&amp;branch=main&amp;event=push&amp;label=CI" alt="Trạng thái CI trên nhánh main"></a>
     <a href="../../LICENSE"><img src="https://img.shields.io/github/license/yuxino/mimi?style=flat&amp;logo=opensourceinitiative&amp;logoColor=white" alt="Giấy phép MIT"></a>
-  </p>
-  <p>
-    <a href="https://github.com/yuxino/mimi/releases/latest"><img src="https://img.shields.io/badge/macOS-13%2B-555?style=flat&amp;logo=apple&amp;logoColor=white" alt="macOS 13+"></a>
-    <a href="https://github.com/yuxino/mimi/releases/latest"><img src="https://img.shields.io/badge/Windows-x64-0078D4?style=flat&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0wIDBoMTF2MTFIMHptMTMgMGgxMXYxMUgxM3pNMCAxM2gxMXYxMUgwem0xMyAwaDExdjExSDEzeiIvPjwvc3ZnPg%3D%3D&amp;logoColor=white" alt="Windows x64"></a>
-    <a href="https://github.com/yuxino/mimi/releases/latest"><img src="https://img.shields.io/badge/Linux-x86__64-FCC624?style=flat&amp;logo=linux&amp;logoColor=white" alt="Linux"></a>
-    <a href="../../android/README.md"><img src="https://img.shields.io/badge/Android-app-3DDC84?style=flat&amp;logo=android&amp;logoColor=white" alt="Android"></a>
   </p>
   <p><a href="https://github.com/yuxino/mimi/releases/latest"><strong>Tải xuống Mimi</strong></a> · <a href="https://mimi.yuxino.cn/en/">Trang web</a> · <a href="../usage.vi.md">Hướng dẫn sử dụng</a></p>
   <p>
@@ -24,11 +19,19 @@
 ![Mimi — hội thoại tiếng Anh kèm phụ đề tiếng Việt](../assets/readme-preview-vi.webp)
 <!-- mimi-preview:end -->
 
-**Phụ đề song ngữ trực tiếp** (song ngữ / bản dịch / nguyên bản, ghim nổi & nhấn xuyên) · **Thu âm theo từng ứng dụng** (macOS / Win 11 từng app, Linux từng luồng, micrô hoặc cả hai) · **BYOK hoặc cục bộ trên Mac** (miễn phí, mã nguồn mở) · **Mặc định không lưu** (tùy chọn lưu và xuất TXT / Markdown / WAV).
+- **Phụ đề song ngữ trực tiếp**: chuyển song ngữ / bản dịch / nguyên bản tức thì, ghim nổi & nhấn xuyên
+- **Thu âm theo từng ứng dụng**: một app (macOS / Win 11), một luồng (Linux), micrô hoặc cả hai
+- **Miễn phí, mã nguồn mở & BYOK**: không phí thuê bao; Mac Apple Silicon (macOS 26+) chạy cục bộ không cần key
+- **Mặc định không lưu**: tùy chọn lưu trên máy tính và xuất TXT / Markdown / WAV
 
 ## Nhà cung cấp
 
-**Nhận dạng giọng nói & dịch đồng thời** (nhấp biểu tượng để cấu hình)
+Hai cách dùng đơn giản, chọn cách phù hợp với bạn:
+
+- **Dịch trực tiếp (1 bước)**: `Âm thanh → Nguyên bản + Bản dịch` trong một dịch vụ, cài đặt nhanh nhất
+- **Nhận dạng + Dịch**: `Âm thanh → Nhận dạng giọng nói → Dịch văn bản`, tự do phối ghép hoặc chỉ hiện nguyên bản
+
+**Dịch vụ giọng nói** (nhấp biểu tượng để cấu hình; hầu hết hỗ trợ cả hai chế độ)
 
 <p>
   <a href="../provider-setup.md#openai-realtime"><img src="../assets/providers/openai.svg" height="36" alt="OpenAI"></a>
@@ -45,7 +48,7 @@
 
 Cũng hỗ trợ [nhận dạng giọng nói tùy chỉnh](../provider-setup.md#custom-recognition) (HTTP tương thích OpenAI: Groq / SiliconFlow / Faster-Whisper cục bộ, và Realtime / DashScope WS) cùng [endpoint tùy chỉnh](../provider-setup.md#custom-endpoint).
 
-**Dịch văn bản độc lập** (phối ghép tự do)
+**Dịch văn bản** (phối ghép cùng Nhận dạng + Dịch)
 
 <p>
   <a href="../provider-setup.md#deepl"><img src="../assets/providers/deepl.svg" height="36" alt="DeepL"></a>
@@ -76,6 +79,8 @@ Hỗ trợ thêm OpenAI / Gemini / xAI Grok / OpenRouter, [DeepLX](../provider-s
 [Cấu hình dịch vụ](../provider-setup.md#choose) · [Hướng dẫn sử dụng](../usage.vi.md) · [Đóng góp](../../.github/CONTRIBUTING.md) · [Bảo mật](../../.github/SECURITY.md)
 
 ## Star History
+
+Nếu Mimi hữu ích với bạn, hãy tặng dự án một **Star ⭐** nhé!
 
 <a href="https://www.star-history.com/#yuxino/mimi&amp;Date">
   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=yuxino/mimi&amp;type=Date" />

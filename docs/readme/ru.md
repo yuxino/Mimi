@@ -4,15 +4,10 @@
   <p>Субтитры с переводом в реальном времени для видео, трансляций и онлайн-занятий.</p>
   <p>
     <a href="https://github.com/yuxino/mimi/releases/latest"><img src="https://img.shields.io/github/v/release/yuxino/mimi?style=flat&amp;logo=github&amp;logoColor=white" alt="Последний релиз"></a>
+    <a href="https://github.com/yuxino/mimi/stargazers"><img src="https://img.shields.io/github/stars/yuxino/mimi?style=flat&amp;logo=github&amp;color=e889b5" alt="GitHub Stars"></a>
     <a href="https://github.com/yuxino/mimi/releases"><img src="https://img.shields.io/github/downloads/yuxino/mimi/total?style=flat&amp;labelColor=a85f82&amp;color=e889b5" alt="Всего загрузок"></a>
     <a href="https://github.com/yuxino/mimi/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/yuxino/mimi/ci.yml?style=flat&amp;logo=githubactions&amp;logoColor=white&amp;branch=main&amp;event=push&amp;label=CI" alt="Статус CI в main"></a>
     <a href="../../LICENSE"><img src="https://img.shields.io/github/license/yuxino/mimi?style=flat&amp;logo=opensourceinitiative&amp;logoColor=white" alt="Лицензия MIT"></a>
-  </p>
-  <p>
-    <a href="https://github.com/yuxino/mimi/releases/latest"><img src="https://img.shields.io/badge/macOS-13%2B-555?style=flat&amp;logo=apple&amp;logoColor=white" alt="macOS 13+"></a>
-    <a href="https://github.com/yuxino/mimi/releases/latest"><img src="https://img.shields.io/badge/Windows-x64-0078D4?style=flat&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0wIDBoMTF2MTFIMHptMTMgMGgxMXYxMUgxM3pNMCAxM2gxMXYxMUgwem0xMyAwaDExdjExSDEzeiIvPjwvc3ZnPg%3D%3D&amp;logoColor=white" alt="Windows x64"></a>
-    <a href="https://github.com/yuxino/mimi/releases/latest"><img src="https://img.shields.io/badge/Linux-x86__64-FCC624?style=flat&amp;logo=linux&amp;logoColor=white" alt="Linux"></a>
-    <a href="../../android/README.md"><img src="https://img.shields.io/badge/Android-app-3DDC84?style=flat&amp;logo=android&amp;logoColor=white" alt="Android"></a>
   </p>
   <p><a href="https://github.com/yuxino/mimi/releases/latest"><strong>Скачать Mimi</strong></a> · <a href="https://mimi.yuxino.cn/en/">Сайт</a> · <a href="../usage.ru.md">Руководство пользователя</a></p>
   <p>
@@ -24,11 +19,19 @@
 ![Mimi — английские диалоги с русскими субтитрами](../assets/readme-preview-ru.webp)
 <!-- mimi-preview:end -->
 
-**Двуязычные субтитры на лету** (два языка / перевод / оригинал, поверх окон и сквозной клик) · **Захват по приложению** (macOS / Win 11 отдельное приложение, Linux поток, микрофон или оба сразу) · **BYOK или локально на Mac** (бесплатно, open source) · **Приватно по умолчанию** (сохранение и экспорт TXT / Markdown / WAV по желанию).
+- **Двуязычные субтитры на лету**: два языка, только перевод или оригинал, поверх окон и сквозной клик
+- **Захват по приложению**: одно приложение (macOS / Win 11), один поток (Linux), микрофон или оба сразу
+- **Бесплатно, open source и BYOK**: без подписок; на Mac с Apple Silicon (macOS 26+) работает локально без ключей
+- **Приватно по умолчанию**: ничего не сохраняется без включения; экспорт в TXT / Markdown / WAV по желанию
 
 ## Провайдеры
 
-**Распознавание речи и синхронный перевод** (кликните для настройки)
+Два простых способа работы — выберите удобный:
+
+- **Прямой синхронный перевод**: `Аудио → Оригинал + Перевод` через один сервис, проще всего
+- **Распознавание + Перевод**: `Аудио → Распознавание речи → Текстовый перевод`, любая связка или только оригинал
+
+**Голосовые сервисы** (кликните для настройки; большинство поддерживают оба режима)
 
 <p>
   <a href="../provider-setup.md#openai-realtime"><img src="../assets/providers/openai.svg" height="36" alt="OpenAI"></a>
@@ -45,7 +48,7 @@
 
 Также поддерживается [своё распознавание речи](../provider-setup.md#custom-recognition) (OpenAI-совместимый HTTP: Groq / SiliconFlow / локальный Faster-Whisper, и Realtime / DashScope WS) и [свои адреса API](../provider-setup.md#custom-endpoint).
 
-**Текстовый перевод** (свободная связка с распознаванием)
+**Текстовый перевод** (для связки «Распознавание + Перевод»)
 
 <p>
   <a href="../provider-setup.md#deepl"><img src="../assets/providers/deepl.svg" height="36" alt="DeepL"></a>
@@ -76,6 +79,8 @@
 [Настройка сервисов](../provider-setup.md#choose) · [Руководство](../usage.ru.md) · [Участие](../../.github/CONTRIBUTING.md) · [Безопасность](../../.github/SECURITY.md)
 
 ## Star History
+
+Если Mimi оказался полезен, поддержите проект звездой **Star ⭐**!
 
 <a href="https://www.star-history.com/#yuxino/mimi&amp;Date">
   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=yuxino/mimi&amp;type=Date" />

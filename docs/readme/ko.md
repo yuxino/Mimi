@@ -4,15 +4,10 @@
   <p>재생 중인 영상에 실시간 번역 자막을 더합니다.</p>
   <p>
     <a href="https://github.com/yuxino/mimi/releases/latest"><img src="https://img.shields.io/github/v/release/yuxino/mimi?style=flat&amp;logo=github&amp;logoColor=white" alt="최신 릴리스"></a>
+    <a href="https://github.com/yuxino/mimi/stargazers"><img src="https://img.shields.io/github/stars/yuxino/mimi?style=flat&amp;logo=github&amp;color=e889b5" alt="GitHub Stars"></a>
     <a href="https://github.com/yuxino/mimi/releases"><img src="https://img.shields.io/github/downloads/yuxino/mimi/total?style=flat&amp;labelColor=a85f82&amp;color=e889b5" alt="전체 다운로드"></a>
     <a href="https://github.com/yuxino/mimi/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/yuxino/mimi/ci.yml?style=flat&amp;logo=githubactions&amp;logoColor=white&amp;branch=main&amp;event=push&amp;label=CI" alt="main 브랜치 CI 상태"></a>
     <a href="../../LICENSE"><img src="https://img.shields.io/github/license/yuxino/mimi?style=flat&amp;logo=opensourceinitiative&amp;logoColor=white" alt="MIT 라이선스"></a>
-  </p>
-  <p>
-    <a href="https://github.com/yuxino/mimi/releases/latest"><img src="https://img.shields.io/badge/macOS-13%2B-555?style=flat&amp;logo=apple&amp;logoColor=white" alt="macOS 13+"></a>
-    <a href="https://github.com/yuxino/mimi/releases/latest"><img src="https://img.shields.io/badge/Windows-x64-0078D4?style=flat&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0wIDBoMTF2MTFIMHptMTMgMGgxMXYxMUgxM3pNMCAxM2gxMXYxMUgwem0xMyAwaDExdjExSDEzeiIvPjwvc3ZnPg%3D%3D&amp;logoColor=white" alt="Windows x64"></a>
-    <a href="https://github.com/yuxino/mimi/releases/latest"><img src="https://img.shields.io/badge/Linux-x86__64-FCC624?style=flat&amp;logo=linux&amp;logoColor=white" alt="Linux"></a>
-    <a href="../../android/README.md"><img src="https://img.shields.io/badge/Android-app-3DDC84?style=flat&amp;logo=android&amp;logoColor=white" alt="Android"></a>
   </p>
   <p><a href="https://github.com/yuxino/mimi/releases/latest"><strong>Mimi 다운로드</strong></a> · <a href="https://mimi.yuxino.cn/ko/">웹사이트</a> · <a href="../usage.ko.md">사용 안내</a></p>
   <p>
@@ -24,11 +19,19 @@
 ![Mimi — 영어 대화에 한국어 자막 표시](../assets/readme-preview-ko.webp)
 <!-- mimi-preview:end -->
 
-**실시간 이중 언어 자막** (이중 언어·번역·원문, 항상 위·클릭 통과) · **앱별 오디오 캡처** (macOS / Win 11 앱 지정, Linux 개별 스트림, 마이크, 동시 캡처) · **BYOK 또는 Mac 로컬 실행** (무료 오픈 소스) · **기본 미저장** (필요 시 저장 및 TXT / Markdown / WAV 내보내기).
+- **실시간 이중 언어 자막**: 이중 언어·번역·원문 즉시 전환, 항상 위 고정 및 클릭 통과 지원
+- **앱별 오디오 캡처**: macOS / Win 11 단일 앱, Linux 개별 스트림, 마이크 또는 동시 캡처
+- **무료 오픈 소스 & BYOK**: 앱 구독료 없음, Apple Silicon Mac(macOS 26+)은 키 없이 로컬 실행
+- **기본 미저장**: 자막과 녹음을 저장하지 않으며, 필요 시 데스크톱에서 TXT / Markdown / WAV 내보내기
 
 ## 지원 서비스
 
-**음성 인식 / 동시통역** (아이콘 클릭 시 설정 안내)
+원하는 방식 두 가지 중 하나를 골라 쓰면 됩니다:
+
+- **한 번에 동시통역**: `음성 → 원문 + 번역`을 서비스 하나로 바로 처리 (가장 간편)
+- **인식 후 번역**: `음성 → 음성 인식 → 텍스트 번역`을 자유롭게 조합 (원문만 표시 가능)
+
+**음성 서비스** (아이콘 클릭 시 설정 안내, 대부분 동시통역과 인식 모두 지원)
 
 <p>
   <a href="../provider-setup.md#openai-realtime"><img src="../assets/providers/openai.svg" height="36" alt="OpenAI"></a>
@@ -45,7 +48,7 @@
 
 [사용자 지정 음성 인식](../provider-setup.md#custom-recognition)(Groq / SiliconFlow / 로컬 Faster-Whisper HTTP, Realtime / DashScope WS) 및 [사용자 지정 엔드포인트](../provider-setup.md#custom-endpoint)도 지원합니다.
 
-**독립 텍스트 번역** (음성 인식과 자유롭게 조합)
+**텍스트 번역** (‘인식 후 번역’과 자유롭게 조합)
 
 <p>
   <a href="../provider-setup.md#deepl"><img src="../assets/providers/deepl.svg" height="36" alt="DeepL"></a>
@@ -76,6 +79,8 @@ OpenAI / Gemini / xAI Grok / OpenRouter, [DeepLX](../provider-setup.md#deeplx), 
 [서비스 설정](../provider-setup.md#choose) · [사용 안내](../usage.ko.md) · [기여하기](../../.github/CONTRIBUTING.md) · [보안](../../.github/SECURITY.md)
 
 ## Star History
+
+Mimi가 도움이 되었다면 **Star ⭐** 로 응원해 주세요!
 
 <a href="https://www.star-history.com/#yuxino/mimi&amp;Date">
   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=yuxino/mimi&amp;type=Date" />

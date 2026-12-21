@@ -4,15 +4,10 @@
   <p>Subtitel terjemahan langsung untuk video, siaran langsung, dan kelas daring.</p>
   <p>
     <a href="https://github.com/yuxino/mimi/releases/latest"><img src="https://img.shields.io/github/v/release/yuxino/mimi?style=flat&amp;logo=github&amp;logoColor=white" alt="Rilis terbaru"></a>
+    <a href="https://github.com/yuxino/mimi/stargazers"><img src="https://img.shields.io/github/stars/yuxino/mimi?style=flat&amp;logo=github&amp;color=e889b5" alt="GitHub Stars"></a>
     <a href="https://github.com/yuxino/mimi/releases"><img src="https://img.shields.io/github/downloads/yuxino/mimi/total?style=flat&amp;labelColor=a85f82&amp;color=e889b5" alt="Total unduhan"></a>
     <a href="https://github.com/yuxino/mimi/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/yuxino/mimi/ci.yml?style=flat&amp;logo=githubactions&amp;logoColor=white&amp;branch=main&amp;event=push&amp;label=CI" alt="Status CI pada main"></a>
     <a href="../../LICENSE"><img src="https://img.shields.io/github/license/yuxino/mimi?style=flat&amp;logo=opensourceinitiative&amp;logoColor=white" alt="Lisensi MIT"></a>
-  </p>
-  <p>
-    <a href="https://github.com/yuxino/mimi/releases/latest"><img src="https://img.shields.io/badge/macOS-13%2B-555?style=flat&amp;logo=apple&amp;logoColor=white" alt="macOS 13+"></a>
-    <a href="https://github.com/yuxino/mimi/releases/latest"><img src="https://img.shields.io/badge/Windows-x64-0078D4?style=flat&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0wIDBoMTF2MTFIMHptMTMgMGgxMXYxMUgxM3pNMCAxM2gxMXYxMUgwem0xMyAwaDExdjExSDEzeiIvPjwvc3ZnPg%3D%3D&amp;logoColor=white" alt="Windows x64"></a>
-    <a href="https://github.com/yuxino/mimi/releases/latest"><img src="https://img.shields.io/badge/Linux-x86__64-FCC624?style=flat&amp;logo=linux&amp;logoColor=white" alt="Linux"></a>
-    <a href="../../android/README.md"><img src="https://img.shields.io/badge/Android-app-3DDC84?style=flat&amp;logo=android&amp;logoColor=white" alt="Android"></a>
   </p>
   <p><a href="https://github.com/yuxino/mimi/releases/latest"><strong>Unduh Mimi</strong></a> · <a href="https://mimi.yuxino.cn/en/">Situs web</a> · <a href="../usage.id.md">Panduan pengguna</a></p>
   <p>
@@ -24,11 +19,19 @@
 ![Mimi — dialog bahasa Inggris dengan subtitel bahasa Indonesia](../assets/readme-preview-id.webp)
 <!-- mimi-preview:end -->
 
-**Subtitel dwibahasa langsung** (dwibahasa / terjemahan / asli, selalu di atas & click-through) · **Tangkap audio per aplikasi** (macOS / Win 11 satu app, Linux satu aliran, mikrofon, atau keduanya) · **BYOK atau lokal di Mac** (gratis, open source) · **Privat secara bawaan** (riwayat opsional & ekspor TXT / Markdown / WAV).
+- **Subtitel dwibahasa langsung**: ganti dwibahasa / terjemahan / asli kapan saja, selalu di atas & click-through
+- **Tangkap audio per aplikasi**: satu app (macOS / Win 11), satu aliran (Linux), mikrofon, atau keduanya
+- **Gratis, open source & BYOK**: tanpa langganan; Mac Apple Silicon (macOS 26+) berjalan lokal tanpa API key
+- **Privat secara bawaan**: tidak ada yang disimpan tanpa izin; ekspor TXT / Markdown / WAV sesuai kebutuhan
 
 ## Penyedia
 
-**Pengenalan Suara & Terjemahan Langsung** (klik ikon untuk pengaturan)
+Dua cara sederhana menggunakan Mimi:
+
+- **Terjemahan Langsung**: `Audio → Asli + Terjemahan` dalam satu layanan, paling praktis
+- **Kenali + Terjemahkan**: `Audio → Pengenalan Suara → Terjemahan Teks`, padukan model secara bebas atau tampilkan asli saja
+
+**Layanan Suara** (klik ikon untuk pengaturan; sebagian besar mendukung kedua mode)
 
 <p>
   <a href="../provider-setup.md#openai-realtime"><img src="../assets/providers/openai.svg" height="36" alt="OpenAI"></a>
@@ -45,7 +48,7 @@
 
 Juga mendukung [pengenalan suara kustom](../provider-setup.md#custom-recognition) (HTTP kompatibel OpenAI: Groq / SiliconFlow / Faster-Whisper lokal, serta Realtime / DashScope WS) dan [endpoint kustom](../provider-setup.md#custom-endpoint).
 
-**Terjemahan Teks** (padukan secara bebas)
+**Terjemahan Teks** (padukan dengan Kenali + Terjemahkan)
 
 <p>
   <a href="../provider-setup.md#deepl"><img src="../assets/providers/deepl.svg" height="36" alt="DeepL"></a>
@@ -76,6 +79,8 @@ Mendukung pula OpenAI / Gemini / xAI Grok / OpenRouter, [DeepLX](../provider-set
 [Pengaturan layanan](../provider-setup.md#choose) · [Panduan pengguna](../usage.id.md) · [Berkontribusi](../../.github/CONTRIBUTING.md) · [Keamanan](../../.github/SECURITY.md)
 
 ## Star History
+
+Jika Mimi membantu Anda, yuk beri **Star ⭐** untuk mendukung proyek ini!
 
 <a href="https://www.star-history.com/#yuxino/mimi&amp;Date">
   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=yuxino/mimi&amp;type=Date" />

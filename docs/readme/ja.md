@@ -4,15 +4,10 @@
   <p>再生中の動画に、リアルタイムの翻訳字幕を。</p>
   <p>
     <a href="https://github.com/yuxino/mimi/releases/latest"><img src="https://img.shields.io/github/v/release/yuxino/mimi?style=flat&amp;logo=github&amp;logoColor=white" alt="最新リリース"></a>
+    <a href="https://github.com/yuxino/mimi/stargazers"><img src="https://img.shields.io/github/stars/yuxino/mimi?style=flat&amp;logo=github&amp;color=e889b5" alt="GitHub Stars"></a>
     <a href="https://github.com/yuxino/mimi/releases"><img src="https://img.shields.io/github/downloads/yuxino/mimi/total?style=flat&amp;labelColor=a85f82&amp;color=e889b5" alt="総ダウンロード数"></a>
     <a href="https://github.com/yuxino/mimi/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/yuxino/mimi/ci.yml?style=flat&amp;logo=githubactions&amp;logoColor=white&amp;branch=main&amp;event=push&amp;label=CI" alt="main ブランチの CI 状態"></a>
     <a href="../../LICENSE"><img src="https://img.shields.io/github/license/yuxino/mimi?style=flat&amp;logo=opensourceinitiative&amp;logoColor=white" alt="MIT ライセンス"></a>
-  </p>
-  <p>
-    <a href="https://github.com/yuxino/mimi/releases/latest"><img src="https://img.shields.io/badge/macOS-13%2B-555?style=flat&amp;logo=apple&amp;logoColor=white" alt="macOS 13+"></a>
-    <a href="https://github.com/yuxino/mimi/releases/latest"><img src="https://img.shields.io/badge/Windows-x64-0078D4?style=flat&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0wIDBoMTF2MTFIMHptMTMgMGgxMXYxMUgxM3pNMCAxM2gxMXYxMUgwem0xMyAwaDExdjExSDEzeiIvPjwvc3ZnPg%3D%3D&amp;logoColor=white" alt="Windows x64"></a>
-    <a href="https://github.com/yuxino/mimi/releases/latest"><img src="https://img.shields.io/badge/Linux-x86__64-FCC624?style=flat&amp;logo=linux&amp;logoColor=white" alt="Linux"></a>
-    <a href="../../android/README.md"><img src="https://img.shields.io/badge/Android-app-3DDC84?style=flat&amp;logo=android&amp;logoColor=white" alt="Android"></a>
   </p>
   <p><a href="https://github.com/yuxino/mimi/releases/latest"><strong>Mimi をダウンロード</strong></a> · <a href="https://mimi.yuxino.cn/ja/">公式サイト</a> · <a href="../usage.ja.md">使い方</a></p>
   <p>
@@ -24,11 +19,19 @@
 ![Mimi — 英語の会話に日本語字幕を表示](../assets/readme-preview-ja.webp)
 <!-- mimi-preview:end -->
 
-**リアルタイム二言語字幕**（二言語・訳文のみ・原文のみ、最前面固定・クリック透過）· **アプリ別音源取得**（macOS / Win 11 アプリ指定、Linux 単一ストリーム、マイク、2系統同時）· **BYOK / Mac ローカル対応**（無料・オープンソース）· **初期設定は非保存**（必要時のみ保存・TXT / Markdown / WAV 書き出し）。
+- **リアルタイム二言語字幕**：二言語・訳文のみ・原文のみを随時切替、最前面固定・クリック透過に対応
+- **アプリ別音源取得**：macOS / Win 11 単一アプリ、Linux 単一ストリーム、マイク、2系統同時に対応
+- **無料オープンソース & BYOK**：月額課金なし、Apple シリコン Mac（macOS 26+）はキー不要でローカル動作
+- **初期設定は非保存**：字幕・音声は保存せず、デスクトップ版では必要時のみ TXT / Markdown / WAV 書き出し
 
 ## 対応サービス
 
-**音声認識 / 同時通訳**（アイコンから設定手順へ）
+使い方はシンプルな 2 パターンから選べます：
+
+- **直接翻訳（同時通訳）**：`音声 → 原文 + 訳文` を 1 サービスで完結、いちばん手軽
+- **認識＋翻訳**：`音声 → 音声認識 → テキスト翻訳` を自由に組み合わせ（原文のみ表示も可）
+
+**音声サービス**（アイコンから設定へ。多くは同時通訳と音声認識の両方に対応）
 
 <p>
   <a href="../provider-setup.md#openai-realtime"><img src="../assets/providers/openai.svg" height="36" alt="OpenAI"></a>
@@ -43,9 +46,9 @@
   <a href="../provider-setup.md#apple-speech"><img src="../assets/providers/apple-speech.svg" height="36" alt="Apple Speech"></a>
 </p>
 
-[カスタム音声認識](../provider-setup.md#custom-recognition)（Groq / SiliconFlow / ローカル Faster-Whisper プリセット対応 HTTP、Realtime / DashScope WS）と[カスタムエンドポイント](../provider-setup.md#custom-endpoint)にも対応。
+[カスタム音声認識](../provider-setup.md#custom-recognition)（Groq / SiliconFlow / ローカル Faster-Whisper HTTP、Realtime / DashScope WS）と[カスタムエンドポイント](../provider-setup.md#custom-endpoint)にも対応。
 
-**独立テキスト翻訳**（音声認識と自由に組み合わせ）
+**テキスト翻訳**（「認識＋翻訳」と自由に組み合わせ）
 
 <p>
   <a href="../provider-setup.md#deepl"><img src="../assets/providers/deepl.svg" height="36" alt="DeepL"></a>
@@ -76,6 +79,8 @@ OpenAI / Gemini / xAI Grok / OpenRouter、[DeepLX](../provider-setup.md#deeplx)�
 [サービス設定](../provider-setup.md#choose) · [使い方](../usage.ja.md) · [コントリビュート](../../.github/CONTRIBUTING.md) · [セキュリティ](../../.github/SECURITY.md)
 
 ## Star History
+
+Mimi が役に立ったら、ぜひ **Star ⭐** で応援してください！
 
 <a href="https://www.star-history.com/#yuxino/mimi&amp;Date">
   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=yuxino/mimi&amp;type=Date" />

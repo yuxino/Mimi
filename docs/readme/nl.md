@@ -4,15 +4,10 @@
   <p>Live vertaalde ondertitels voor video’s, streams en online lessen.</p>
   <p>
     <a href="https://github.com/yuxino/mimi/releases/latest"><img src="https://img.shields.io/github/v/release/yuxino/mimi?style=flat&amp;logo=github&amp;logoColor=white" alt="Nieuwste versie"></a>
+    <a href="https://github.com/yuxino/mimi/stargazers"><img src="https://img.shields.io/github/stars/yuxino/mimi?style=flat&amp;logo=github&amp;color=e889b5" alt="GitHub Stars"></a>
     <a href="https://github.com/yuxino/mimi/releases"><img src="https://img.shields.io/github/downloads/yuxino/mimi/total?style=flat&amp;labelColor=a85f82&amp;color=e889b5" alt="Totaal aantal downloads"></a>
     <a href="https://github.com/yuxino/mimi/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/yuxino/mimi/ci.yml?style=flat&amp;logo=githubactions&amp;logoColor=white&amp;branch=main&amp;event=push&amp;label=CI" alt="CI-status op main"></a>
     <a href="../../LICENSE"><img src="https://img.shields.io/github/license/yuxino/mimi?style=flat&amp;logo=opensourceinitiative&amp;logoColor=white" alt="MIT-licentie"></a>
-  </p>
-  <p>
-    <a href="https://github.com/yuxino/mimi/releases/latest"><img src="https://img.shields.io/badge/macOS-13%2B-555?style=flat&amp;logo=apple&amp;logoColor=white" alt="macOS 13+"></a>
-    <a href="https://github.com/yuxino/mimi/releases/latest"><img src="https://img.shields.io/badge/Windows-x64-0078D4?style=flat&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0wIDBoMTF2MTFIMHptMTMgMGgxMXYxMUgxM3pNMCAxM2gxMXYxMUgwem0xMyAwaDExdjExSDEzeiIvPjwvc3ZnPg%3D%3D&amp;logoColor=white" alt="Windows x64"></a>
-    <a href="https://github.com/yuxino/mimi/releases/latest"><img src="https://img.shields.io/badge/Linux-x86__64-FCC624?style=flat&amp;logo=linux&amp;logoColor=white" alt="Linux"></a>
-    <a href="../../android/README.md"><img src="https://img.shields.io/badge/Android-app-3DDC84?style=flat&amp;logo=android&amp;logoColor=white" alt="Android"></a>
   </p>
   <p><a href="https://github.com/yuxino/mimi/releases/latest"><strong>Mimi downloaden</strong></a> · <a href="https://mimi.yuxino.cn/en/">Website</a> · <a href="../usage.nl.md">Gebruikershandleiding</a></p>
   <p>
@@ -24,11 +19,19 @@
 ![Mimi — Engelse dialoog met Nederlandse ondertitels](../assets/readme-preview-nl.webp)
 <!-- mimi-preview:end -->
 
-**Tweetalige live ondertitels** (tweetalig / vertaling / origineel, vergrendelen & doorklikken) · **Audio per app** (macOS / Win 11 één app, Linux één stream, microfoon of beide) · **BYOK of lokaal op Mac** (gratis, open source) · **Standaard privé** (optioneel opslaan & exporteren naar TXT / Markdown / WAV).
+- **Tweetalige live ondertitels**: schakel direct tussen tweetalig, vertaling of origineel, vergrendelen & doorklikken
+- **Audio per app**: één app (macOS / Win 11), één stream (Linux), microfoon of beide tegelijk
+- **Gratis, open source & BYOK**: geen abonnement; op Apple Silicon-Macs (macOS 26+) ook lokaal zonder sleutel
+- **Standaard privé**: niets wordt opgeslagen tenzij je het aanzet; exporteer naar TXT / Markdown / WAV
 
 ## Aanbieders
 
-**Spraakherkenning & live vertaling** (klik voor instellen)
+Twee eenvoudige manieren om Mimi te gebruiken:
+
+- **Directe live vertaling**: `Audio → Origineel + Vertaling` via één dienst, het snelst klaar
+- **Herkennen + Vertalen**: `Audio → Spraakherkenning → Tekstvertaling`, combineer diensten vrij of toon alleen origineel
+
+**Spraakdiensten** (klik voor instellen; de meeste ondersteunen beide modi)
 
 <p>
   <a href="../provider-setup.md#openai-realtime"><img src="../assets/providers/openai.svg" height="36" alt="OpenAI"></a>
@@ -45,7 +48,7 @@
 
 Ondersteunt ook [aangepaste spraakherkenning](../provider-setup.md#custom-recognition) (OpenAI-compatibele HTTP: Groq / SiliconFlow / lokale Faster-Whisper, plus Realtime / DashScope WS) en [aangepaste endpoints](../provider-setup.md#custom-endpoint).
 
-**Tekstvertaling** (vrij te combineren)
+**Tekstvertaling** (combineer vrij met Herkennen + Vertalen)
 
 <p>
   <a href="../provider-setup.md#deepl"><img src="../assets/providers/deepl.svg" height="36" alt="DeepL"></a>
@@ -76,6 +79,8 @@ Ondersteunt ook OpenAI / Gemini / xAI Grok / OpenRouter, [DeepLX](../provider-se
 [Diensten instellen](../provider-setup.md#choose) · [Handleiding](../usage.nl.md) · [Bijdragen](../../.github/CONTRIBUTING.md) · [Beveiliging](../../.github/SECURITY.md)
 
 ## Star History
+
+Helpt Mimi je vooruit? Geef het project gerust een **Star ⭐**!
 
 <a href="https://www.star-history.com/#yuxino/mimi&amp;Date">
   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=yuxino/mimi&amp;type=Date" />

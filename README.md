@@ -4,15 +4,10 @@
   <p>给正在播放的视频，加上实时翻译字幕。</p>
   <p>
     <a href="https://github.com/yuxino/mimi/releases/latest"><img src="https://img.shields.io/github/v/release/yuxino/mimi?style=flat&amp;logo=github&amp;logoColor=white" alt="最新版本"></a>
+    <a href="https://github.com/yuxino/mimi/stargazers"><img src="https://img.shields.io/github/stars/yuxino/mimi?style=flat&amp;logo=github&amp;color=e889b5" alt="GitHub Stars"></a>
     <a href="https://github.com/yuxino/mimi/releases"><img src="https://img.shields.io/github/downloads/yuxino/mimi/total?style=flat&amp;labelColor=a85f82&amp;color=e889b5" alt="总下载量"></a>
     <a href="https://github.com/yuxino/mimi/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/yuxino/mimi/ci.yml?style=flat&amp;logo=githubactions&amp;logoColor=white&amp;branch=main&amp;event=push&amp;label=CI" alt="main 分支 CI 状态"></a>
     <a href="LICENSE"><img src="https://img.shields.io/github/license/yuxino/mimi?style=flat&amp;logo=opensourceinitiative&amp;logoColor=white" alt="MIT 许可证"></a>
-  </p>
-  <p>
-    <a href="https://github.com/yuxino/mimi/releases/latest"><img src="https://img.shields.io/badge/macOS-13%2B-555?style=flat&amp;logo=apple&amp;logoColor=white" alt="macOS 13+"></a>
-    <a href="https://github.com/yuxino/mimi/releases/latest"><img src="https://img.shields.io/badge/Windows-x64-0078D4?style=flat&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0wIDBoMTF2MTFIMHptMTMgMGgxMXYxMUgxM3pNMCAxM2gxMXYxMUgwem0xMyAwaDExdjExSDEzeiIvPjwvc3ZnPg%3D%3D&amp;logoColor=white" alt="Windows x64"></a>
-    <a href="https://github.com/yuxino/mimi/releases/latest"><img src="https://img.shields.io/badge/Linux-x86__64-FCC624?style=flat&amp;logo=linux&amp;logoColor=white" alt="Linux"></a>
-    <a href="android/README.zh-CN.md"><img src="https://img.shields.io/badge/Android-app-3DDC84?style=flat&amp;logo=android&amp;logoColor=white" alt="Android"></a>
   </p>
   <p><a href="https://github.com/yuxino/mimi/releases/latest"><strong>下载 Mimi</strong></a> · <a href="https://mimi.yuxino.cn/">官网</a> · <a href="docs/usage.zh-CN.md">使用指南</a></p>
   <p>
@@ -24,11 +19,19 @@
 ![Mimi — 外语对白，中文字幕](docs/assets/readme-preview-zh-CN.webp)
 <!-- mimi-preview:end -->
 
-**实时双语字幕**（双语 / 仅译文 / 仅原文，悬浮置顶与点击穿透）· **按应用独立采音**（macOS / Win 11 单应用、Linux 单流、麦克风或双路同时）· **自带 Key 或 Mac 本地运行**（免费开源无订阅）· **默认不落盘**（按需保存并导出 TXT / Markdown / WAV）。
+- **实时双语字幕**：双语 / 仅译文 / 仅原文随切，支持悬浮置顶与点击穿透
+- **按应用独立采音**：macOS / Win 11 单应用、Linux 单流、麦克风或双路同时
+- **免费开源，自带 Key**：无软件会员费，也支持 Apple 芯片 Mac 本地免 Key 运行
+- **默认不保存**：不落盘字幕与录音，桌面端可按需开启并导出 TXT / Markdown / WAV
 
 ## 支持的服务商
 
-**语音识别 / 同声传译**（点击图标直达配置）
+Mimi 支持两种模式，按需任选其一即可：
+
+- **一步直译（同声传译）**：`声音 → 原文 + 译文`，只配一个服务，开箱最省心
+- **先听后译（识别 + 翻译）**：`声音 → 语音识别 → 文字翻译`，自由混搭更省钱，也可只看原文
+
+**语音服务**（点击品牌图标直达配置，多数同时支持一步直译与纯识别）
 
 <p>
   <a href="docs/provider-setup.zh-CN.md#openai-realtime"><img src="docs/assets/providers/openai.svg" height="36" alt="OpenAI"></a>
@@ -45,7 +48,7 @@
 
 另支持 [自定义语音识别](docs/provider-setup.zh-CN.md#custom-recognition)（OpenAI 兼容 HTTP：Groq / 硅基流动 / 本地 Faster-Whisper，及 Realtime / DashScope WS）与[自定义接口地址](docs/provider-setup.zh-CN.md#custom-endpoint)。
 
-**独立文字翻译**（搭配语音识别自由组合）
+**文字翻译**（配「先听后译」自由混搭）
 
 <p>
   <a href="docs/provider-setup.zh-CN.md#deepl"><img src="docs/assets/providers/deepl.svg" height="36" alt="DeepL"></a>
@@ -76,6 +79,8 @@
 [服务配置](docs/provider-setup.zh-CN.md#choose) · [使用与排错](docs/usage.zh-CN.md) · [参与贡献](.github/CONTRIBUTING.md) · [安全与隐私](.github/SECURITY.md)
 
 ## Star History
+
+如果 Mimi 帮到了你，欢迎点个 **Star ⭐** 支持一下，也方便后续找到更新～
 
 <a href="https://www.star-history.com/#yuxino/mimi&amp;Date">
   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=yuxino/mimi&amp;type=Date" />

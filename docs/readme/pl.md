@@ -4,15 +4,10 @@
   <p>Tłumaczone napisy na żywo do filmów, transmisji i zajęć online.</p>
   <p>
     <a href="https://github.com/yuxino/mimi/releases/latest"><img src="https://img.shields.io/github/v/release/yuxino/mimi?style=flat&amp;logo=github&amp;logoColor=white" alt="Najnowsze wydanie"></a>
+    <a href="https://github.com/yuxino/mimi/stargazers"><img src="https://img.shields.io/github/stars/yuxino/mimi?style=flat&amp;logo=github&amp;color=e889b5" alt="GitHub Stars"></a>
     <a href="https://github.com/yuxino/mimi/releases"><img src="https://img.shields.io/github/downloads/yuxino/mimi/total?style=flat&amp;labelColor=a85f82&amp;color=e889b5" alt="Łączna liczba pobrań"></a>
     <a href="https://github.com/yuxino/mimi/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/yuxino/mimi/ci.yml?style=flat&amp;logo=githubactions&amp;logoColor=white&amp;branch=main&amp;event=push&amp;label=CI" alt="Status CI w gałęzi main"></a>
     <a href="../../LICENSE"><img src="https://img.shields.io/github/license/yuxino/mimi?style=flat&amp;logo=opensourceinitiative&amp;logoColor=white" alt="Licencja MIT"></a>
-  </p>
-  <p>
-    <a href="https://github.com/yuxino/mimi/releases/latest"><img src="https://img.shields.io/badge/macOS-13%2B-555?style=flat&amp;logo=apple&amp;logoColor=white" alt="macOS 13+"></a>
-    <a href="https://github.com/yuxino/mimi/releases/latest"><img src="https://img.shields.io/badge/Windows-x64-0078D4?style=flat&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0wIDBoMTF2MTFIMHptMTMgMGgxMXYxMUgxM3pNMCAxM2gxMXYxMUgwem0xMyAwaDExdjExSDEzeiIvPjwvc3ZnPg%3D%3D&amp;logoColor=white" alt="Windows x64"></a>
-    <a href="https://github.com/yuxino/mimi/releases/latest"><img src="https://img.shields.io/badge/Linux-x86__64-FCC624?style=flat&amp;logo=linux&amp;logoColor=white" alt="Linux"></a>
-    <a href="../../android/README.md"><img src="https://img.shields.io/badge/Android-app-3DDC84?style=flat&amp;logo=android&amp;logoColor=white" alt="Android"></a>
   </p>
   <p><a href="https://github.com/yuxino/mimi/releases/latest"><strong>Pobierz Mimi</strong></a> · <a href="https://mimi.yuxino.cn/en/">Strona internetowa</a> · <a href="../usage.pl.md">Podręcznik użytkownika</a></p>
   <p>
@@ -24,11 +19,19 @@
 ![Mimi — dialog po angielsku z polskimi napisami](../assets/readme-preview-pl.webp)
 <!-- mimi-preview:end -->
 
-**Dwujęzyczne napisy na żywo** (dwujęzyczne / tłumaczenie / oryginał, przypinanie i klikanie przez okno) · **Dźwięk z wybranej aplikacji** (macOS / Win 11 jedna aplikacja, Linux jeden strumień, mikrofon lub oba) · **BYOK lub lokalnie na Macu** (darmowy, open source) · **Prywatnie domyślnie** (opcjonalny zapis i eksport TXT / Markdown / WAV).
+- **Dwujęzyczne napisy na żywo**: dwujęzyczne / tłumaczenie / oryginał w każdej chwili, przypinanie i klikanie przez okno
+- **Dźwięk z wybranej aplikacji**: jedna aplikacja (macOS / Win 11), jeden strumień (Linux), mikrofon lub oba
+- **Darmowy, open source i BYOK**: bez abonamentu; na Macu Apple Silicon (macOS 26+) działa lokalnie bez klucza
+- **Prywatnie domyślnie**: nic nie jest zapisywane bez włączenia; eksport TXT / Markdown / WAV na życzenie
 
 ## Dostawcy
 
-**Rozpoznawanie mowy i tłumaczenie na żywo** (kliknij, aby skonfigurować)
+Dwa proste sposoby korzystania z Mimi:
+
+- **Tłumaczenie bezpośrednie**: `Dźwięk → Oryginał + Tłumaczenie` w jednej usłudze, najprostsza konfiguracja
+- **Rozpoznawanie + Tłumaczenie**: `Dźwięk → Rozpoznawanie mowy → Tłumaczenie tekstu`, dowolne łączenie modeli lub sam oryginał
+
+**Usługi głosowe** (kliknij, aby skonfigurować; większość obsługuje oba tryby)
 
 <p>
   <a href="../provider-setup.md#openai-realtime"><img src="../assets/providers/openai.svg" height="36" alt="OpenAI"></a>
@@ -45,7 +48,7 @@
 
 Obsługuje też [własne rozpoznawanie mowy](../provider-setup.md#custom-recognition) (HTTP zgodne z OpenAI: Groq / SiliconFlow / lokalny Faster-Whisper oraz Realtime / DashScope WS) i [własne punkty końcowe](../provider-setup.md#custom-endpoint).
 
-**Tłumaczenie tekstu** (dowolne łączenie)
+**Tłumaczenie tekstu** (łącz z trybem Rozpoznawanie + Tłumaczenie)
 
 <p>
   <a href="../provider-setup.md#deepl"><img src="../assets/providers/deepl.svg" height="36" alt="DeepL"></a>
@@ -76,6 +79,8 @@ Obsługuje też OpenAI / Gemini / xAI Grok / OpenRouter, [DeepLX](../provider-se
 [Konfiguracja usług](../provider-setup.md#choose) · [Podręcznik](../usage.pl.md) · [Współtworzenie](../../.github/CONTRIBUTING.md) · [Bezpieczeństwo](../../.github/SECURITY.md)
 
 ## Star History
+
+Jeśli Mimi jest dla Ciebie pomocny, zostaw **Star ⭐**!
 
 <a href="https://www.star-history.com/#yuxino/mimi&amp;Date">
   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=yuxino/mimi&amp;type=Date" />
