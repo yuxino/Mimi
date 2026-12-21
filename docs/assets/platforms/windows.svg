@@ -1,13 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="208" height="90" viewBox="0 0 208 90" role="img" aria-label="Windows (Windows x64: EXE, MSI, Portable ZIP)">
-  <rect x="2" y="4" width="204" height="84" rx="11" fill="#eaeef2"/>
-  <rect x="2.5" y="3.5" width="203" height="83" rx="11" fill="#ffffff" stroke="#d0d7de"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="196" height="90" viewBox="0 0 196 90" role="img" aria-label="Windows (Windows x64: EXE, MSI, Portable ZIP)">
+  <rect x="2" y="4" width="192" height="84" rx="11" fill="#eaeef2"/>
+  <rect x="2.5" y="3.5" width="191" height="83" rx="11" fill="#ffffff" stroke="#d0d7de"/>
   <rect x="13.5" y="15.5" width="31" height="31" rx="8" fill="#f6f8fa" stroke="#eaeef2"/>
   <svg x="21.0" y="23.0" width="16" height="16" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet">
     <path fill="#0078D4" d="M0 0h11v11H0zm13 0h11v11H13zM0 13h11v11H0zm13 0h11v11H13z"/>
   </svg>
   <text x="55" y="24" fill="#1f2328" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600" dominant-baseline="central">Windows</text>
   <text x="55" y="39.5" fill="#656d76" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="500" dominant-baseline="central">Windows x64</text>
-  <svg x="182" y="17" width="14" height="14" viewBox="0 0 14 14"><path d="M7 2.2v7.2m0 0L4.2 6.6M7 9.4l2.8-2.8M2.5 11.5h9" fill="none" stroke="#656d76" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <svg x="170" y="17" width="14" height="14" viewBox="0 0 14 14"><path d="M7 2.2v7.2m0 0L4.2 6.6M7 9.4l2.8-2.8M2.5 11.5h9" fill="none" stroke="#656d76" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
   <rect x="13.5" y="57.5" width="27" height="19" rx="5" fill="#f6f8fa" stroke="#e2e6ea"/>
   <text x="27.0" y="67.5" text-anchor="middle" fill="#4b5563" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="9.8" font-weight="500" dominant-baseline="central">EXE</text>
   <rect x="46.5" y="57.5" width="27" height="19" rx="5" fill="#f6f8fa" stroke="#e2e6ea"/>
