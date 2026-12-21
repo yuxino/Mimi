@@ -14,7 +14,7 @@
     <a href="https://github.com/yuxino/mimi/releases/latest"><img src="https://img.shields.io/badge/Linux-x86__64-FCC624?style=flat&amp;logo=linux&amp;logoColor=white" alt="Linux"></a>
     <a href="../../android/README.md"><img src="https://img.shields.io/badge/Android-app-3DDC84?style=flat&amp;logo=android&amp;logoColor=white" alt="Android"></a>
   </p>
-  <p><a href="https://github.com/yuxino/mimi/releases/latest"><strong>Завантажити Mimi</strong></a> · <a href="https://mimi.yuxino.cn/en/">Вебсайт</a> · <a href="../usage.uk.md">Посібник користувача</a></p>
+  <p><a href="https://github.com/yuxino/mimi/releases/latest"><strong>Завантажити Mimi</strong></a> · <a href="https://mimi.yuxino.cn/en/">Вебсайт</a> · <a href="../usage.uk.md">Посібник користувача</a> · <a href="../provider-setup.md#choose">Налаштування служб</a></p>
   <p>
     <a href="../../README_EN.md">English</a> · <a href="../../README.md">简体中文</a> · <a href="zh-TW.md">繁體中文</a> · <a href="ja.md">日本語</a> · <a href="th.md">ภาษาไทย</a> · <a href="ko.md">한국어</a> · <a href="fr.md">Français</a> · <a href="de.md">Deutsch</a> · <a href="ru.md">Русский</a> · <a href="es.md">Español</a> · <a href="pt-BR.md">Português (Brasil)</a> · <a href="it.md">Italiano</a> · <a href="vi.md">Tiếng Việt</a> · <a href="id.md">Bahasa Indonesia</a> · <a href="tr.md">Türkçe</a> · <a href="pl.md">Polski</a> · <a href="nl.md">Nederlands</a> · <a href="uk.md"><strong>Українська</strong></a>
   </p>
@@ -26,74 +26,153 @@
 ![Mimi — англійський діалог з українськими субтитрами](../assets/readme-preview-uk.webp)
 <!-- mimi-preview:end -->
 
-## Можливості
+## Ключові можливості
 
-- **Читайте двома мовами.** Переглядайте відео, трансляції та онлайн-заняття з двомовними субтитрами або відображайте лише переклад чи лише оригінал.
-- **Не затуляйте зображення.** Переміщуйте субтитри та налаштовуйте розмір і колір тексту. Режим занурення приховує елементи керування, а пропускання кліків дає змогу взаємодіяти із застосунком під субтитрами.
-- **Обирайте, що слухати.** На комп’ютері захоплюйте звук однієї програми в macOS / Windows 11 або окремого потоку відтворення в Linux.
-- **Зберігайте на потім.** На комп’ютері увімкніть збереження субтитрів або запис аудіо, щоб експортувати субтитри у TXT / Markdown чи аудіо у WAV. Обидві функції вимкнені за замовчуванням.
+<table>
+  <tr>
+    <td width="50%">
+      <strong>Двомовні субтитри наживо</strong><br>
+      Субтитри в реальному часі для відео, трансляцій та онлайн-занять. Перемикайте двомовний режим, лише переклад або лише оригінал, закріплюйте вікно та вмикайте прозорість для кліків.
+    </td>
+    <td width="50%">
+      <strong>Захоплення звуку окремої програми</strong><br>
+      На комп’ютері можна слухати лише одну програму (macOS / Windows 11) або окремий потік відтворення (Linux), мікрофон чи обидва джерела водночас.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <strong>Власний ключ, без підписок</strong><br>
+      Безкоштовно й із відкритим кодом. Використовуйте синхронний переклад в один крок, поєднуйте розпізнавання мовлення з будь-яким текстовим перекладачем або працюйте локально на Mac з Apple Silicon.
+    </td>
+    <td width="50%">
+      <strong>Приватно за замовчуванням, нотатки за бажанням</strong><br>
+      Нічого не зберігається без вашої згоди. На комп’ютері можна будь-коли увімкнути історію чи запис аудіо для пошуку, експорту в TXT / Markdown і відтворення WAV.
+    </td>
+  </tr>
+</table>
 
-## Початок роботи
+## Підтримувані провайдери
 
-Для хмарних служб потрібен власний API-ключ, а постачальник може стягувати плату за використання. Захоплене аудіо або розпізнаний текст надсилається до вибраної вами служби.
+Достатньо налаштувати одну потрібну службу. Натисніть на значок, щоб відкрити [посібник із налаштування (англ.)](../provider-setup.md#choose).
 
-На підтримуваних комп’ютерах Mac із чипом Apple і macOS 26+ після завантаження потрібних мовних ресурсів також можна використовувати [локальні служби Apple (англійською)](../provider-setup.md#apple-speech) без API-ключів.
+### Розпізнавання мовлення та синхронний переклад
 
-**OpenRouter** · Розпізнавання мовлення (`openai/whisper-1`) — Створює оригінальні субтитри короткими фрагментами. Для перекладу виберіть окремий сервіс перекладу тексту. Синхронний переклад (Alpha) — Голосова модель перекладає наживо без окремого сервісу перекладу тексту. Розпізнавання мовлення в реальному часі (Alpha) — показує оригінал через `elevenlabs/scribe-v3-live` під час мовлення. Цей режим доступний починаючи з Mimi 1.8.2.
+> **Синхронний переклад** видає оригінал і переклад через одну службу. Режими **розпізнавання мовлення** вільно поєднуються з будь-яким текстовим перекладачем нижче або показують лише оригінал.
 
-1. **Завантажте та встановіть.** Виберіть пакет для своєї системи на [сторінці завантаження](https://github.com/yuxino/mimi/releases/latest): DMG для macOS 13+ (Apple Silicon або Intel), EXE для Windows x64 або AppImage / DEB для Linux x86_64. Для Android 10+ дотримуйтесь [посібника зі встановлення (англійською)](../../android/README.md#start).
-2. **Налаштуйте службу.** Відкрийте «Налаштування → Моделі та служби», додайте OpenAI, Gemini, xAI або іншу підтримувану службу, введіть облікові дані та збережіть. [Посібник із налаштування (англійською)](../provider-setup.md#choose) пояснює, де їх отримати та що вводити.
-3. **Виберіть аудіо й мови.** Відкрийте «Аудіо та мови» й виберіть мову мовлення та мову перекладу. За замовчуванням вибрано звук комп’ютера. Виберіть Мікрофон, щоб перекладати власне мовлення, або ввімкніть обидва джерела.
-4. **Запустіть субтитри.** Увімкніть «Субтитри наживо» на сторінці «Субтитри», надайте запитані дозволи та запустіть відтворення відео, трансляції або іншого контенту з мовленням.
+<table>
+  <tr>
+    <td align="center" width="20%">
+      <a href="../provider-setup.md#openai-realtime"><picture><source media="(prefers-color-scheme: dark)" srcset="../../src/assets/providers/openai-white.svg"><img src="../../src/assets/providers/openai-black.svg" height="34" alt="OpenAI"></picture><br><strong>OpenAI</strong></a><br><sub>Наживо · ASR</sub>
+    </td>
+    <td align="center" width="20%">
+      <a href="../provider-setup.md#google-gemini"><img src="../../src/assets/providers/gemini.svg" height="28" alt="Google Gemini"><br><strong>Google Gemini</strong></a><br><sub>Наживо · ASR</sub>
+    </td>
+    <td align="center" width="20%">
+      <a href="../provider-setup.md#xai-grok"><img src="../../src/assets/providers/xai.png" height="28" alt="xAI Grok"><br><strong>xAI Grok</strong></a><br><sub>Потоковий ASR · MT</sub>
+    </td>
+    <td align="center" width="20%">
+      <a href="../provider-setup.md#openrouter"><picture><source media="(prefers-color-scheme: dark)" srcset="../../src/assets/providers/openrouter-white.svg"><img src="../../src/assets/providers/openrouter.svg" height="24" alt="OpenRouter"></picture><br><strong>OpenRouter</strong></a><br><sub>ASR · Realtime · Наживо</sub>
+    </td>
+    <td align="center" width="20%">
+      <a href="../provider-setup.md#azure-openai"><img src="../../src/assets/providers/azure.svg" height="28" alt="Azure OpenAI"><br><strong>Azure OpenAI</strong></a><br><sub>Наживо · ASR</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="20%">
+      <a href="../provider-setup.md#alibaba-cloud"><img src="../../src/assets/providers/alibaba-cloud.svg" height="24" alt="Alibaba Cloud"><br><strong>Alibaba Cloud</strong></a><br><sub>Наживо · ASR</sub>
+    </td>
+    <td align="center" width="20%">
+      <a href="../provider-setup.md#volcano-engine"><img src="../../src/assets/providers/volcano-engine.png" height="28" alt="Volcano Engine"><br><strong>Volcano Engine</strong></a><br><sub>Синхрон 2.0</sub>
+    </td>
+    <td align="center" width="20%">
+      <a href="../provider-setup.md#tencent-cloud"><img src="../../src/assets/providers/tencent-cloud.svg" height="24" alt="Tencent Cloud"><br><strong>Tencent Cloud</strong></a><br><sub>Голосовий переклад</sub>
+    </td>
+    <td align="center" width="20%">
+      <a href="../provider-setup.md#baidu-translate"><img src="../../src/assets/providers/baidu-translate.jpg" height="28" alt="Baidu Translate"><br><strong>Baidu Translate</strong></a><br><sub>Голосовий переклад</sub>
+    </td>
+    <td align="center" width="20%">
+      <a href="../provider-setup.md#apple-speech"><picture><source media="(prefers-color-scheme: dark)" srcset="../../src/assets/providers/apple-white.svg"><img src="../../src/assets/providers/apple-black.svg" height="28" alt="Apple Speech"></picture><br><strong>Apple Speech</strong></a><br><sub>Локально на Mac · Без ключа</sub>
+    </td>
+  </tr>
+</table>
 
-## Потрібна допомога?
+Також підтримується **[власне розпізнавання мовлення](../provider-setup.md#custom-recognition)** (HTTP, сумісний з OpenAI, із пресетами Groq, SiliconFlow та локального Faster-Whisper, а також WebSocket OpenAI Realtime / DashScope) і [власні адреси API](../provider-setup.md#custom-endpoint) на комп’ютері.
 
-[Посібник користувача](../usage.uk.md) охоплює встановлення, дозволи, відображення та збереження. Якщо субтитри не з’являються, почніть із розділу [«Помилки розпізнавання»](../usage.uk.md#errors). Ви також можете [повідомити про проблему](https://github.com/yuxino/mimi/issues).
+### Окремий текстовий переклад
 
-## Участь у розробці
+> Вільно поєднується з режимами розпізнавання мовлення (локальні служби Apple і частина власних маршрутів доступні лише на комп’ютері).
 
-Ми вітаємо pull request’и та внески за допомогою ШІ. Щоб почати, перегляньте [посібник для учасників (англійською та китайською)](../../.github/CONTRIBUTING.md).
+<table>
+  <tr>
+    <td align="center" width="16%">
+      <a href="../provider-setup.md#deepl"><picture><source media="(prefers-color-scheme: dark)" srcset="../../src/assets/providers/deepl-white.svg"><img src="../../src/assets/providers/deepl-blue.svg" height="28" alt="DeepL"></picture><br><strong>DeepL</strong></a><br><sub>Офіційний API</sub>
+    </td>
+    <td align="center" width="17%">
+      <a href="../provider-setup.md#openai-compatible"><img src="../../src/assets/providers/deepseek.svg" height="28" alt="DeepSeek"><br><strong>DeepSeek</strong></a><br><sub>Швидкий пресет</sub>
+    </td>
+    <td align="center" width="16%">
+      <a href="../provider-setup.md#openai-compatible"><img src="../../src/assets/providers/qwen.png" height="28" alt="Qwen"><br><strong>Qwen</strong></a><br><sub>Швидкий пресет</sub>
+    </td>
+    <td align="center" width="16%">
+      <a href="../provider-setup.md#openai-compatible"><picture><source media="(prefers-color-scheme: dark)" srcset="../../src/assets/providers/kimi-dark.svg"><img src="../../src/assets/providers/kimi.svg" height="28" alt="Kimi"></picture><br><strong>Kimi</strong></a><br><sub>Швидкий пресет</sub>
+    </td>
+    <td align="center" width="17%">
+      <a href="../provider-setup.md#openai-compatible"><picture><source media="(prefers-color-scheme: dark)" srcset="../../src/assets/providers/siliconflow-white.svg"><img src="../../src/assets/providers/siliconflow.svg" height="20" alt="SiliconFlow"></picture><br><strong>SiliconFlow</strong></a><br><sub>Швидкий пресет</sub>
+    </td>
+    <td align="center" width="18%">
+      <a href="../provider-setup.md#openai-compatible"><img src="../../src/assets/providers/bilibili.png" height="32" alt="Index-Translate"><br><strong>Index-Translate</strong></a><br><sub>Безкоштовне демо</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="16%">
+      <a href="../provider-setup.md#apple-translation"><picture><source media="(prefers-color-scheme: dark)" srcset="../../src/assets/providers/apple-white.svg"><img src="../../src/assets/providers/apple-black.svg" height="28" alt="Apple Translate"></picture><br><strong>Apple Translate</strong></a><br><sub>Локально на Mac · Без ключа</sub>
+    </td>
+    <td align="center" width="17%">
+      <a href="../provider-setup.md#openai-compatible"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/ollama-dark.svg"><img src="../../src/assets/providers/ollama.svg" height="28" alt="Ollama"></picture><br><strong>Ollama</strong></a><br><sub>Локально офлайн</sub>
+    </td>
+    <td align="center" width="16%">
+      <a href="../provider-setup.md#openai-compatible"><picture><source media="(prefers-color-scheme: dark)" srcset="../../src/assets/providers/lm-studio-white.svg"><img src="../../src/assets/providers/lm-studio.svg" height="28" alt="LM Studio"></picture><br><strong>LM Studio</strong></a><br><sub>Локально офлайн</sub>
+    </td>
+    <td align="center" width="16%">
+      <a href="../provider-setup.md#openai-compatible"><img src="../../src/assets/providers/tencent-cloud.svg" height="24" alt="TokenHub"><br><strong>TokenHub</strong></a><br><sub>Швидкий пресет</sub>
+    </td>
+    <td align="center" width="17%">
+      <a href="../provider-setup.md#openai-compatible"><img src="../../src/assets/providers/baidu-qianfan.png" height="28" alt="Qianfan"><br><strong>Qianfan</strong></a><br><sub>Швидкий пресет</sub>
+    </td>
+    <td align="center" width="18%">
+      <a href="../provider-setup.md#openai-compatible"><img src="../../src/assets/providers/volcano-engine.png" height="28" alt="Volcano Ark"><br><strong>Volcano Ark</strong></a><br><sub>Швидкий пресет</sub>
+    </td>
+  </tr>
+</table>
 
-<details>
-<summary>Учасники та спільнота</summary>
+Також підтримується текстовий переклад **OpenAI, Gemini, xAI Grok та OpenRouter**, **[DeepLX](../provider-setup.md#deeplx)**, **[ChatMock](../provider-setup.md#chatmock)** і будь-який **[OpenAI-сумісний API](../provider-setup.md#openai-compatible)**.
 
-## Учасники
+## Початок за 3 кроки
 
-Дякуємо всім, хто пише код, повідомляє про помилки, пробує Mimi або ділиться ним (๑•̀ㅂ•́)و✧
+1. **Завантажте та встановіть**: оберіть пакунок для вашої ОС на сторінці [Releases](https://github.com/yuxino/mimi/releases/latest) (macOS 13+ DMG, Windows x64 EXE / portable ZIP, Linux AppImage / DEB); для Android 10+ див. [посібник](../../android/README.md#start).
+2. **Додайте службу**: відкрийте **Налаштування → Моделі та служби**, виберіть провайдера та збережіть API-ключ — або увімкніть [локальні служби Apple](../provider-setup.md#apple-speech) на Mac з Apple Silicon (macOS 26+).
+3. **Увімкніть субтитри**: оберіть джерело звуку та мови, активуйте **Субтитри наживо** й увімкніть відтворення.
 
-Особлива подяка [@yebuwudong](https://github.com/yebuwudong) за [застосунок для Android](https://github.com/yuxino/mimi/pull/37), а також [@LLLin000](https://github.com/LLLin000) за [анімацію субтитрів](https://github.com/yuxino/mimi/pull/67) та [покращення аудіо у Windows](https://github.com/yuxino/mimi/pull/89).
+> Хмарні служби потребують власного API-ключа та можуть бути платними; аудіо або розпізнаний текст надсилається обраному провайдеру. Про дозволи й усунення неполадок читайте в [посібнику користувача](../usage.uk.md) та розділі [помилок розпізнавання](../usage.uk.md#errors).
 
-Також дякуємо [@Chtholly000](https://github.com/Chtholly000) за покращення [безперервних субтитрів Gemini та запланованої ротації з’єднань](https://github.com/yuxino/Mimi/pull/176).
+## Star History
 
-Дякуємо [@EmmetZ](https://github.com/EmmetZ) за виправлення [елементів керування оверлеєм Wayland](https://github.com/yuxino/Mimi/pull/242), а також додавання [захоплення окремих потоків відтворення в Linux](https://github.com/yuxino/Mimi/pull/275) та [піктограм застосунків для потоків відтворення](https://github.com/yuxino/Mimi/pull/304).
+<a href="https://www.star-history.com/#yuxino/mimi&amp;Date">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=yuxino/mimi&amp;type=Date&amp;theme=dark" />
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=yuxino/mimi&amp;type=Date" />
+    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=yuxino/mimi&amp;type=Date" />
+  </picture>
+</a>
 
-Дякуємо [@wangmian0](https://github.com/wangmian0) за [вимкнення режиму міркувань під час перекладу субтитрів наживо в DeepSeek](https://github.com/yuxino/Mimi/pull/270).
+---
 
-Дякуємо [@hubumulity](https://github.com/hubumulity) за [налаштування кількості відображуваних субтитрів](https://github.com/yuxino/Mimi/pull/303).
-
-Дякуємо [@ryannyui](https://github.com/ryannyui) за [виправлення графічної сумісності Linux AppImage та оновлення інструментарію збірки](https://github.com/yuxino/Mimi/pull/312).
-
-Дякуємо [@djdjfjfkeocj](https://github.com/djdjfjfkeocj) за запит на підтримку розпізнавання мовлення OpenRouter та посилання на документацію API.
-
-<p>
-  <a href="https://github.com/yuxino"><img src="../assets/contributors/yuxino.svg" width="40" height="40" alt="@yuxino"></a>
-  <a href="https://github.com/LLLin000"><img src="../assets/contributors/LLLin000.svg" width="40" height="40" alt="@LLLin000"></a>
-  <a href="https://github.com/yebuwudong"><img src="../assets/contributors/yebuwudong.svg" width="40" height="40" alt="@yebuwudong"></a>
-  <a href="https://github.com/Chtholly000"><img src="../assets/contributors/Chtholly000.svg" width="40" height="40" alt="@Chtholly000"></a>
-  <a href="https://github.com/inhome"><img src="../assets/contributors/inhome.svg" width="40" height="40" alt="@inhome"></a>
-  <a href="https://github.com/EmmetZ"><img src="../assets/contributors/EmmetZ.svg" width="40" height="40" alt="@EmmetZ"></a>
-  <a href="https://github.com/wangmian0"><img src="../assets/contributors/wangmian0.svg" width="40" height="40" alt="@wangmian0"></a>
-  <a href="https://github.com/hubumulity"><img src="../assets/contributors/hubumulity.svg" width="40" height="40" alt="@hubumulity"></a>
-  <a href="https://github.com/ryannyui"><img src="../assets/contributors/ryannyui.svg" width="40" height="40" alt="@ryannyui"></a>
-  <a href="https://github.com/djdjfjfkeocj"><img src="../assets/contributors/djdjfjfkeocj.svg" width="40" height="40" alt="@djdjfjfkeocj"></a>
+<p align="center">
+  <a href="../usage.uk.md">Посібник користувача</a> ·
+  <a href="../provider-setup.md#choose">Налаштування служб</a> ·
+  <a href="../../.github/CONTRIBUTING.md">Долучитися</a> ·
+  <a href="../../.github/SECURITY.md">Безпека</a> ·
+  <a href="https://github.com/yuxino/mimi/issues">Повідомити про проблему</a>
 </p>
 
-[Усі учасники](https://github.com/yuxino/mimi/graphs/contributors)
-
-## Спільнота
-
-Дякуємо учасникам [V2EX](https://www.v2ex.com/), [LINUX DO](https://linux.do/), [Appinn](https://meta.appinn.net/), [NodeLoc](https://www.nodeloc.com/), [Solo](https://solo.xin/), [Xinquji](https://xinquji.com/posts/859305) та [Eleduck](https://eleduck.com/) за те, що пробують Mimi, діляться відгуками та розповідають про нього.
-
-</details>
-
-[MIT](../../LICENSE) © 2026 yuxino
+<p align="center"><a href="../../LICENSE">MIT</a> © 2026 yuxino</p>

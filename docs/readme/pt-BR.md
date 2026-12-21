@@ -14,7 +14,7 @@
     <a href="https://github.com/yuxino/mimi/releases/latest"><img src="https://img.shields.io/badge/Linux-x86__64-FCC624?style=flat&amp;logo=linux&amp;logoColor=white" alt="Linux"></a>
     <a href="../../android/README.md"><img src="https://img.shields.io/badge/Android-app-3DDC84?style=flat&amp;logo=android&amp;logoColor=white" alt="Android"></a>
   </p>
-  <p><a href="https://github.com/yuxino/mimi/releases/latest"><strong>Baixar o Mimi</strong></a> · <a href="https://mimi.yuxino.cn/en/">Site</a> · <a href="../usage.pt-BR.md">Guia do usuário</a></p>
+  <p><a href="https://github.com/yuxino/mimi/releases/latest"><strong>Baixar o Mimi</strong></a> · <a href="https://mimi.yuxino.cn/en/">Site</a> · <a href="../usage.pt-BR.md">Guia do usuário</a> · <a href="../provider-setup.md#choose">Configurar serviços</a></p>
   <p>
     <a href="../../README_EN.md">English</a> · <a href="../../README.md">简体中文</a> · <a href="zh-TW.md">繁體中文</a> · <a href="ja.md">日本語</a> · <a href="th.md">ภาษาไทย</a> · <a href="ko.md">한국어</a> · <a href="fr.md">Français</a> · <a href="de.md">Deutsch</a> · <a href="ru.md">Русский</a> · <a href="es.md">Español</a> · <a href="pt-BR.md"><strong>Português (Brasil)</strong></a> · <a href="it.md">Italiano</a> · <a href="vi.md">Tiếng Việt</a> · <a href="id.md">Bahasa Indonesia</a> · <a href="tr.md">Türkçe</a> · <a href="pl.md">Polski</a> · <a href="nl.md">Nederlands</a> · <a href="uk.md">Українська</a>
   </p>
@@ -26,74 +26,153 @@
 ![Mimi — diálogo em inglês com legendas em português](../assets/readme-preview-pt-BR.webp)
 <!-- mimi-preview:end -->
 
-## O que você pode fazer
+## Principais recursos
 
-- **Leia nos dois idiomas.** Acompanhe vídeos, transmissões e aulas online com legendas bilíngues ou exiba apenas a tradução ou o texto original.
-- **Mantenha a tela livre.** Mova as legendas e ajuste o tamanho e a cor do texto. O Modo imersivo oculta os controles e o modo de clique transparente permite usar o aplicativo por baixo.
-- **Escolha o que ouvir.** No computador, capture o áudio de um único aplicativo no macOS / Windows 11 ou de um fluxo de reprodução individual no Linux.
-- **Salve para depois.** No computador, ative o salvamento de legendas ou a gravação de áudio para exportar legendas em TXT / Markdown ou áudio em WAV. Ambos vêm desativados por padrão.
+<table>
+  <tr>
+    <td width="50%">
+      <strong>Legendas bilíngues ao vivo</strong><br>
+      Legendas em tempo real para vídeos, lives e aulas online. Alterne entre bilíngue, só tradução ou só original, com travamento e clique atravessável.
+    </td>
+    <td width="50%">
+      <strong>Captura de áudio por aplicativo</strong><br>
+      No desktop, ouça apenas um aplicativo (macOS / Windows 11) ou um fluxo específico (Linux) — ou traduza seu microfone, ou ambas as fontes ao mesmo tempo.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <strong>Sua própria chave, sem assinatura</strong><br>
+      Gratuito e código aberto. Use tradução simultânea direta, combine reconhecimento de fala e tradução de texto ou rode localmente em Macs Apple Silicon.
+    </td>
+    <td width="50%">
+      <strong>Privado por padrão, anotações sob demanda</strong><br>
+      Nada é salvo sem você ativar. No desktop, ative histórico ou gravação de áudio quando quiser para buscar, exportar TXT / Markdown ou ouvir WAV.
+    </td>
+  </tr>
+</table>
 
-## Primeiros passos
+## Provedores compatíveis
 
-Os serviços em nuvem exigem sua própria chave de API e o provedor pode cobrar pelo uso. O áudio capturado ou o texto reconhecido é enviado ao serviço que você escolher.
+Você só precisa configurar o serviço que pretende usar. Clique em qualquer ícone para abrir o [guia de configuração (em inglês)](../provider-setup.md#choose).
 
-Macs compatíveis com Apple silicon no macOS 26+ também podem usar os [serviços locais da Apple (em inglês)](../provider-setup.md#apple-speech) sem chaves de API após baixar os recursos de idioma necessários.
+### Reconhecimento de fala & tradução simultânea
 
-**OpenRouter** · Reconhecimento de voz (`openai/whisper-1`) — Gera legendas originais em trechos curtos. Para traduzi-las, escolha um serviço de tradução de texto. Tradução simultânea (Alpha) — O modelo de voz traduz em tempo real sem precisar de outro serviço de tradução de texto. Reconhecimento de voz em tempo real (Alpha) — mostra o original com `elevenlabs/scribe-v3-live` enquanto você fala. Este modo está disponível a partir do Mimi 1.8.2.
+> A **tradução simultânea** gera original e tradução em um só serviço. Os modos de **reconhecimento de fala** combinam livremente com qualquer tradutor de texto abaixo, ou exibem só o original.
 
-1. **Baixe e instale.** Escolha o pacote para o seu sistema na [página de downloads](https://github.com/yuxino/mimi/releases/latest): DMG para macOS 13+ (Apple silicon ou Intel), EXE para Windows x64 ou AppImage / DEB para Linux x86_64. Para Android 10+, siga o [guia de configuração (em inglês)](../../android/README.md#start).
-2. **Configure um serviço.** Abra Configurações → Modelos e serviços, adicione OpenAI, Gemini, xAI ou outro serviço compatível, insira suas credenciais e salve. O [guia de configuração (em inglês)](../provider-setup.md#choose) explica onde obtê-las e o que preencher.
-3. **Escolha áudio e idiomas.** Abra Áudio e idiomas e escolha o idioma falado e o idioma de tradução. O áudio do computador vem selecionado por padrão. Escolha Microfone para traduzir sua própria fala ou selecione ambas as fontes.
-4. **Inicie as legendas.** Ative Legendas ao vivo na página Legendas, conceda as permissões solicitadas e reproduza um vídeo, transmissão ou outro conteúdo com fala.
+<table>
+  <tr>
+    <td align="center" width="20%">
+      <a href="../provider-setup.md#openai-realtime"><picture><source media="(prefers-color-scheme: dark)" srcset="../../src/assets/providers/openai-white.svg"><img src="../../src/assets/providers/openai-black.svg" height="34" alt="OpenAI"></picture><br><strong>OpenAI</strong></a><br><sub>Ao vivo · ASR</sub>
+    </td>
+    <td align="center" width="20%">
+      <a href="../provider-setup.md#google-gemini"><img src="../../src/assets/providers/gemini.svg" height="28" alt="Google Gemini"><br><strong>Google Gemini</strong></a><br><sub>Ao vivo · ASR</sub>
+    </td>
+    <td align="center" width="20%">
+      <a href="../provider-setup.md#xai-grok"><img src="../../src/assets/providers/xai.png" height="28" alt="xAI Grok"><br><strong>xAI Grok</strong></a><br><sub>ASR em fluxo · MT</sub>
+    </td>
+    <td align="center" width="20%">
+      <a href="../provider-setup.md#openrouter"><picture><source media="(prefers-color-scheme: dark)" srcset="../../src/assets/providers/openrouter-white.svg"><img src="../../src/assets/providers/openrouter.svg" height="24" alt="OpenRouter"></picture><br><strong>OpenRouter</strong></a><br><sub>ASR · Tempo real · Ao vivo</sub>
+    </td>
+    <td align="center" width="20%">
+      <a href="../provider-setup.md#azure-openai"><img src="../../src/assets/providers/azure.svg" height="28" alt="Azure OpenAI"><br><strong>Azure OpenAI</strong></a><br><sub>Ao vivo · ASR</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="20%">
+      <a href="../provider-setup.md#alibaba-cloud"><img src="../../src/assets/providers/alibaba-cloud.svg" height="24" alt="Alibaba Cloud"><br><strong>Alibaba Cloud</strong></a><br><sub>Ao vivo · ASR</sub>
+    </td>
+    <td align="center" width="20%">
+      <a href="../provider-setup.md#volcano-engine"><img src="../../src/assets/providers/volcano-engine.png" height="28" alt="Volcano Engine"><br><strong>Volcano Engine</strong></a><br><sub>Simultânea 2.0</sub>
+    </td>
+    <td align="center" width="20%">
+      <a href="../provider-setup.md#tencent-cloud"><img src="../../src/assets/providers/tencent-cloud.svg" height="24" alt="Tencent Cloud"><br><strong>Tencent Cloud</strong></a><br><sub>Voz ao vivo</sub>
+    </td>
+    <td align="center" width="20%">
+      <a href="../provider-setup.md#baidu-translate"><img src="../../src/assets/providers/baidu-translate.jpg" height="28" alt="Baidu Translate"><br><strong>Baidu Translate</strong></a><br><sub>Voz ao vivo</sub>
+    </td>
+    <td align="center" width="20%">
+      <a href="../provider-setup.md#apple-speech"><picture><source media="(prefers-color-scheme: dark)" srcset="../../src/assets/providers/apple-white.svg"><img src="../../src/assets/providers/apple-black.svg" height="28" alt="Apple Speech"></picture><br><strong>Apple Speech</strong></a><br><sub>Mac local · Sem chave</sub>
+    </td>
+  </tr>
+</table>
 
-## Precisa de ajuda?
+Também suporta **[reconhecimento de fala personalizado](../provider-setup.md#custom-recognition)** (HTTP compatível com OpenAI com predefinições para Groq, SiliconFlow e Faster-Whisper local, além de WebSocket OpenAI Realtime / DashScope) e [endpoints personalizados](../provider-setup.md#custom-endpoint) no desktop.
 
-O [guia do usuário](../usage.pt-BR.md) aborda instalação, permissões, exibição e salvamento. Se as legendas não aparecerem, comece por [erros de reconhecimento](../usage.pt-BR.md#errors). Você também pode [relatar um problema](https://github.com/yuxino/mimi/issues).
+### Tradução de texto independente
 
-## Contribuindo
+> Combine livremente com os modos de reconhecimento de fala (serviços locais da Apple e algumas rotas personalizadas são exclusivos do desktop).
 
-Pull requests e contribuições assistidas por IA são bem-vindos. Consulte o [guia de contribuição (em inglês e chinês)](../../.github/CONTRIBUTING.md) para começar.
+<table>
+  <tr>
+    <td align="center" width="16%">
+      <a href="../provider-setup.md#deepl"><picture><source media="(prefers-color-scheme: dark)" srcset="../../src/assets/providers/deepl-white.svg"><img src="../../src/assets/providers/deepl-blue.svg" height="28" alt="DeepL"></picture><br><strong>DeepL</strong></a><br><sub>API oficial</sub>
+    </td>
+    <td align="center" width="17%">
+      <a href="../provider-setup.md#openai-compatible"><img src="../../src/assets/providers/deepseek.svg" height="28" alt="DeepSeek"><br><strong>DeepSeek</strong></a><br><sub>Predefinição</sub>
+    </td>
+    <td align="center" width="16%">
+      <a href="../provider-setup.md#openai-compatible"><img src="../../src/assets/providers/qwen.png" height="28" alt="Qwen"><br><strong>Qwen</strong></a><br><sub>Predefinição</sub>
+    </td>
+    <td align="center" width="16%">
+      <a href="../provider-setup.md#openai-compatible"><picture><source media="(prefers-color-scheme: dark)" srcset="../../src/assets/providers/kimi-dark.svg"><img src="../../src/assets/providers/kimi.svg" height="28" alt="Kimi"></picture><br><strong>Kimi</strong></a><br><sub>Predefinição</sub>
+    </td>
+    <td align="center" width="17%">
+      <a href="../provider-setup.md#openai-compatible"><picture><source media="(prefers-color-scheme: dark)" srcset="../../src/assets/providers/siliconflow-white.svg"><img src="../../src/assets/providers/siliconflow.svg" height="20" alt="SiliconFlow"></picture><br><strong>SiliconFlow</strong></a><br><sub>Predefinição</sub>
+    </td>
+    <td align="center" width="18%">
+      <a href="../provider-setup.md#openai-compatible"><img src="../../src/assets/providers/bilibili.png" height="32" alt="Index-Translate"><br><strong>Index-Translate</strong></a><br><sub>Demo pública grátis</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="16%">
+      <a href="../provider-setup.md#apple-translation"><picture><source media="(prefers-color-scheme: dark)" srcset="../../src/assets/providers/apple-white.svg"><img src="../../src/assets/providers/apple-black.svg" height="28" alt="Apple Translate"></picture><br><strong>Apple Translate</strong></a><br><sub>Mac local · Sem chave</sub>
+    </td>
+    <td align="center" width="17%">
+      <a href="../provider-setup.md#openai-compatible"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/ollama-dark.svg"><img src="../../src/assets/providers/ollama.svg" height="28" alt="Ollama"></picture><br><strong>Ollama</strong></a><br><sub>Local offline</sub>
+    </td>
+    <td align="center" width="16%">
+      <a href="../provider-setup.md#openai-compatible"><picture><source media="(prefers-color-scheme: dark)" srcset="../../src/assets/providers/lm-studio-white.svg"><img src="../../src/assets/providers/lm-studio.svg" height="28" alt="LM Studio"></picture><br><strong>LM Studio</strong></a><br><sub>Local offline</sub>
+    </td>
+    <td align="center" width="16%">
+      <a href="../provider-setup.md#openai-compatible"><img src="../../src/assets/providers/tencent-cloud.svg" height="24" alt="TokenHub"><br><strong>TokenHub</strong></a><br><sub>Predefinição</sub>
+    </td>
+    <td align="center" width="17%">
+      <a href="../provider-setup.md#openai-compatible"><img src="../../src/assets/providers/baidu-qianfan.png" height="28" alt="Qianfan"><br><strong>Qianfan</strong></a><br><sub>Predefinição</sub>
+    </td>
+    <td align="center" width="18%">
+      <a href="../provider-setup.md#openai-compatible"><img src="../../src/assets/providers/volcano-engine.png" height="28" alt="Volcano Ark"><br><strong>Volcano Ark</strong></a><br><sub>Predefinição</sub>
+    </td>
+  </tr>
+</table>
 
-<details>
-<summary>Colaboradores e comunidade</summary>
+Também suporta tradução de texto com **OpenAI, Gemini, xAI Grok e OpenRouter**, **[DeepLX](../provider-setup.md#deeplx)**, **[ChatMock](../provider-setup.md#chatmock)** e qualquer **[endpoint compatível com OpenAI](../provider-setup.md#openai-compatible)**.
 
-## Colaboradores
+## Comece em 3 passos
 
-Obrigado a todos que escrevem código, relatam problemas, experimentam o Mimi ou o recomendam (๑•̀ㅂ•́)و✧
+1. **Baixe e instale**: pegue o pacote do seu sistema em [Releases](https://github.com/yuxino/mimi/releases/latest) (macOS 13+ DMG, Windows x64 EXE / ZIP portátil, Linux AppImage / DEB), ou veja a [configuração no Android 10+](../../android/README.md#start).
+2. **Adicione um serviço**: abra **Configurações → Modelos e serviços**, escolha um provedor e salve sua chave de API — ou ative os [serviços locais da Apple](../provider-setup.md#apple-speech) em Macs Apple Silicon (macOS 26+).
+3. **Ative as legendas**: escolha a fonte de áudio e os idiomas, ligue **Legendas ao vivo** e reproduza o conteúdo com fala.
 
-Agradecimento especial a [@yebuwudong](https://github.com/yebuwudong) pelo [aplicativo Android](https://github.com/yuxino/mimi/pull/37), e a [@LLLin000](https://github.com/LLLin000) pela [animação de legendas](https://github.com/yuxino/mimi/pull/67) e pelas [melhorias de áudio no Windows](https://github.com/yuxino/mimi/pull/89).
+> Serviços em nuvem exigem sua própria chave de API e podem cobrar pelo uso; o áudio capturado ou o texto reconhecido é enviado ao serviço escolhido. Veja permissões e soluções no [guia do usuário](../usage.pt-BR.md) e em [erros de reconhecimento](../usage.pt-BR.md#errors).
 
-Obrigado também a [@Chtholly000](https://github.com/Chtholly000) por melhorar as [legendas contínuas do Gemini e a rotação planejada de conexões](https://github.com/yuxino/Mimi/pull/176).
+## Star History
 
-Obrigado a [@EmmetZ](https://github.com/EmmetZ) por corrigir os [controles de sobreposição do Wayland](https://github.com/yuxino/Mimi/pull/242) e adicionar a [captura de fluxos de reprodução individuais no Linux](https://github.com/yuxino/Mimi/pull/275) e os [ícones de aplicativo para fluxos de reprodução](https://github.com/yuxino/Mimi/pull/304).
+<a href="https://www.star-history.com/#yuxino/mimi&amp;Date">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=yuxino/mimi&amp;type=Date&amp;theme=dark" />
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=yuxino/mimi&amp;type=Date" />
+    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=yuxino/mimi&amp;type=Date" />
+  </picture>
+</a>
 
-Obrigado a [@wangmian0](https://github.com/wangmian0) por [desativar o modo de raciocínio na tradução de legendas ao vivo do DeepSeek](https://github.com/yuxino/Mimi/pull/270).
+---
 
-Obrigado a [@hubumulity](https://github.com/hubumulity) pela [configuração de quantidade de legendas visíveis](https://github.com/yuxino/Mimi/pull/303).
-
-Obrigado a [@ryannyui](https://github.com/ryannyui) pelas [correções de compatibilidade gráfica do Linux AppImage e pela atualização do toolchain](https://github.com/yuxino/Mimi/pull/312).
-
-Obrigado a [@djdjfjfkeocj](https://github.com/djdjfjfkeocj) por pedir o reconhecimento de fala do OpenRouter e compartilhar a documentação da API.
-
-<p>
-  <a href="https://github.com/yuxino"><img src="../assets/contributors/yuxino.svg" width="40" height="40" alt="@yuxino"></a>
-  <a href="https://github.com/LLLin000"><img src="../assets/contributors/LLLin000.svg" width="40" height="40" alt="@LLLin000"></a>
-  <a href="https://github.com/yebuwudong"><img src="../assets/contributors/yebuwudong.svg" width="40" height="40" alt="@yebuwudong"></a>
-  <a href="https://github.com/Chtholly000"><img src="../assets/contributors/Chtholly000.svg" width="40" height="40" alt="@Chtholly000"></a>
-  <a href="https://github.com/inhome"><img src="../assets/contributors/inhome.svg" width="40" height="40" alt="@inhome"></a>
-  <a href="https://github.com/EmmetZ"><img src="../assets/contributors/EmmetZ.svg" width="40" height="40" alt="@EmmetZ"></a>
-  <a href="https://github.com/wangmian0"><img src="../assets/contributors/wangmian0.svg" width="40" height="40" alt="@wangmian0"></a>
-  <a href="https://github.com/hubumulity"><img src="../assets/contributors/hubumulity.svg" width="40" height="40" alt="@hubumulity"></a>
-  <a href="https://github.com/ryannyui"><img src="../assets/contributors/ryannyui.svg" width="40" height="40" alt="@ryannyui"></a>
-  <a href="https://github.com/djdjfjfkeocj"><img src="../assets/contributors/djdjfjfkeocj.svg" width="40" height="40" alt="@djdjfjfkeocj"></a>
+<p align="center">
+  <a href="../usage.pt-BR.md">Guia do usuário</a> ·
+  <a href="../provider-setup.md#choose">Configurar serviços</a> ·
+  <a href="../../.github/CONTRIBUTING.md">Contribuir</a> ·
+  <a href="../../.github/SECURITY.md">Segurança</a> ·
+  <a href="https://github.com/yuxino/mimi/issues">Relatar problema</a>
 </p>
 
-[Todos os colaboradores](https://github.com/yuxino/mimi/graphs/contributors)
-
-## Comunidade
-
-Obrigado ao pessoal do [V2EX](https://www.v2ex.com/), [LINUX DO](https://linux.do/), [Appinn](https://meta.appinn.net/), [NodeLoc](https://www.nodeloc.com/), [Solo](https://solo.xin/), [Xinquji](https://xinquji.com/posts/859305) e [Eleduck](https://eleduck.com/) por experimentar o Mimi, compartilhar feedback e espalhar a novidade.
-
-</details>
-
-[MIT](../../LICENSE) © 2026 yuxino
+<p align="center"><a href="../../LICENSE">MIT</a> © 2026 yuxino</p>

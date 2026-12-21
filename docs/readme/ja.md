@@ -14,7 +14,7 @@
     <a href="https://github.com/yuxino/mimi/releases/latest"><img src="https://img.shields.io/badge/Linux-x86__64-FCC624?style=flat&amp;logo=linux&amp;logoColor=white" alt="Linux"></a>
     <a href="../../android/README.md"><img src="https://img.shields.io/badge/Android-app-3DDC84?style=flat&amp;logo=android&amp;logoColor=white" alt="Android"></a>
   </p>
-  <p><a href="https://github.com/yuxino/mimi/releases/latest"><strong>Mimi をダウンロード</strong></a> · <a href="https://mimi.yuxino.cn/ja/">公式サイト</a> · <a href="../usage.ja.md">使い方</a></p>
+  <p><a href="https://github.com/yuxino/mimi/releases/latest"><strong>Mimi をダウンロード</strong></a> · <a href="https://mimi.yuxino.cn/ja/">公式サイト</a> · <a href="../usage.ja.md">使い方</a> · <a href="../provider-setup.md#choose">サービス設定</a></p>
   <p>
     <a href="../../README_EN.md">English</a> · <a href="../../README.md">简体中文</a> · <a href="zh-TW.md">繁體中文</a> · <a href="ja.md"><strong>日本語</strong></a> · <a href="th.md">ภาษาไทย</a> · <a href="ko.md">한국어</a> · <a href="fr.md">Français</a> · <a href="de.md">Deutsch</a> · <a href="ru.md">Русский</a> · <a href="es.md">Español</a> · <a href="pt-BR.md">Português (Brasil)</a> · <a href="it.md">Italiano</a> · <a href="vi.md">Tiếng Việt</a> · <a href="id.md">Bahasa Indonesia</a> · <a href="tr.md">Türkçe</a> · <a href="pl.md">Polski</a> · <a href="nl.md">Nederlands</a> · <a href="uk.md">Українська</a>
   </p>
@@ -26,74 +26,153 @@
 ![Mimi — 英語の会話に日本語字幕を表示](../assets/readme-preview-ja.webp)
 <!-- mimi-preview:end -->
 
-## できること
+## 主な機能
 
-- **二言語で見る**：外国語の動画や配信、オンライン授業で、二言語、訳文のみ、原文のみを切り替えられます。
-- **字幕だけを残す**：字幕の位置、文字サイズ、色を調整できます。イマーシブモードでは字幕だけを残し、背後のアプリをクリックできます。
-- **音源を選ぶ**：デスクトップ版では、macOS / Windows 11 はアプリ、Linux は再生ストリームを指定できます。
-- **あとで見返す**：デスクトップ版では字幕の保存や録音を有効にすると、TXT / Markdown の字幕や WAV 音声を書き出せます。どちらも初期設定ではオフです。
+<table>
+  <tr>
+    <td width="50%">
+      <strong>リアルタイム二言語字幕</strong><br>
+      外国語の動画・配信・オンライン授業に即時字幕を表示。二言語・訳文のみ・原文のみを随時切替でき、ロックやクリック透過にも対応。
+    </td>
+    <td width="50%">
+      <strong>アプリ別に音源を選択</strong><br>
+      デスクトップ版では特定アプリ（macOS / Windows 11）や再生ストリーム（Linux）だけを取得可能。マイクや2系統の同時翻訳にも対応。
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <strong>BYOK・無料オープンソース</strong><br>
+      自分の API キーを直接つなぐため字幕アプリの月額課金は不要。同時通訳も音声認識＋翻訳の自由な組み合わせも選べ、Mac はローカル無料利用も可能。
+    </td>
+    <td width="50%">
+      <strong>初期設定は非保存、必要時のみ記録</strong><br>
+      字幕と音声はデフォルトで保存しません。デスクトップ版では必要なときだけ保存を有効化し、検索・TXT / Markdown 書き出し・WAV 再生ができます。
+    </td>
+  </tr>
+</table>
 
-## はじめに
+## 対応サービス
 
-クラウドサービスには自分の API キーなどが必要で、利用料がかかる場合があります。音声や認識した文字を選択したサービスに送信します。
+使うサービスを 1 つ選ぶだけで始められます。各アイコンから[設定ガイド（英語）](../provider-setup.md#choose)へ移動できます。
 
-対応する Apple シリコン Mac（macOS 26 以降）では、言語リソースをダウンロードすると [Apple のローカルサービスを API キーなしで使えます](../provider-setup.md#apple-speech)。
+### 音声認識 & 同時通訳
 
-**OpenRouter** · 音声認識 (`openai/whisper-1`) — 短い区間ごとに原文の字幕を生成します。翻訳するには別途テキスト翻訳サービスを選びます。 同時通訳 (Alpha) — リアルタイム音声モデルが直接翻訳します。別途テキスト翻訳サービスは不要です。 リアルタイム音声認識 (Alpha) — `elevenlabs/scribe-v3-live` で話しながら原文を表示します。このモードは Mimi 1.8.2 以降で利用できます。
+> **同時通訳**は 1 つのサービスで原文と訳文を直接出力します。**音声認識**モードでは下のテキスト翻訳サービスを自由に組み合わせたり、原文のみ表示できます。
 
-1. **ダウンロードしてインストールする**：[ダウンロードページ](https://github.com/yuxino/mimi/releases/latest)で、macOS 13 以降（Apple シリコン / Intel）は DMG、Windows x64 は EXE、Linux x86_64 は AppImage / DEB を選びます。Android 10 以降のスマートフォンは[専用の手順（英語）](../../android/README.md#start)をご覧ください。
-2. **サービスを設定する**：「設定 → モデルとサービス」で OpenAI、Gemini、xAI などの対応サービスを追加し、自分の API キーなどを入力して保存します。取得方法と入力内容は[設定ガイド（英語）](../provider-setup.md#choose)にあります。
-3. **音源と言語を選ぶ**：音声と言語の設定で、認識言語と翻訳先を選びます。初期設定はパソコンの音声です。自分の声を翻訳する場合はマイク、両方使う場合は二つの音源を選びます。
-4. **字幕を開始する**：「字幕」ページでライブ字幕をオンにし、必要な権限を許可してから、人の声が入った動画や配信を再生します。
+<table>
+  <tr>
+    <td align="center" width="20%">
+      <a href="../provider-setup.md#openai-realtime"><picture><source media="(prefers-color-scheme: dark)" srcset="../../src/assets/providers/openai-white.svg"><img src="../../src/assets/providers/openai-black.svg" height="34" alt="OpenAI"></picture><br><strong>OpenAI</strong></a><br><sub>同時通訳 · 認識</sub>
+    </td>
+    <td align="center" width="20%">
+      <a href="../provider-setup.md#google-gemini"><img src="../../src/assets/providers/gemini.svg" height="28" alt="Google Gemini"><br><strong>Google Gemini</strong></a><br><sub>同時通訳 · 認識</sub>
+    </td>
+    <td align="center" width="20%">
+      <a href="../provider-setup.md#xai-grok"><img src="../../src/assets/providers/xai.png" height="28" alt="xAI Grok"><br><strong>xAI Grok</strong></a><br><sub>ストリーミング認識 · 翻訳</sub>
+    </td>
+    <td align="center" width="20%">
+      <a href="../provider-setup.md#openrouter"><picture><source media="(prefers-color-scheme: dark)" srcset="../../src/assets/providers/openrouter-white.svg"><img src="../../src/assets/providers/openrouter.svg" height="24" alt="OpenRouter"></picture><br><strong>OpenRouter</strong></a><br><sub>認識 · リアルタイム · 通訳</sub>
+    </td>
+    <td align="center" width="20%">
+      <a href="../provider-setup.md#azure-openai"><img src="../../src/assets/providers/azure.svg" height="28" alt="Azure OpenAI"><br><strong>Azure OpenAI</strong></a><br><sub>同時通訳 · 認識</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="20%">
+      <a href="../provider-setup.md#alibaba-cloud"><img src="../../src/assets/providers/alibaba-cloud.svg" height="24" alt="Alibaba Cloud"><br><strong>Alibaba Cloud</strong></a><br><sub>同時通訳 · 認識</sub>
+    </td>
+    <td align="center" width="20%">
+      <a href="../provider-setup.md#volcano-engine"><img src="../../src/assets/providers/volcano-engine.png" height="28" alt="Volcano Engine"><br><strong>Volcano Engine</strong></a><br><sub>同時通訳 2.0</sub>
+    </td>
+    <td align="center" width="20%">
+      <a href="../provider-setup.md#tencent-cloud"><img src="../../src/assets/providers/tencent-cloud.svg" height="24" alt="Tencent Cloud"><br><strong>Tencent Cloud</strong></a><br><sub>リアルタイム音声翻訳</sub>
+    </td>
+    <td align="center" width="20%">
+      <a href="../provider-setup.md#baidu-translate"><img src="../../src/assets/providers/baidu-translate.jpg" height="28" alt="Baidu Translate"><br><strong>Baidu Translate</strong></a><br><sub>リアルタイム音声翻訳</sub>
+    </td>
+    <td align="center" width="20%">
+      <a href="../provider-setup.md#apple-speech"><picture><source media="(prefers-color-scheme: dark)" srcset="../../src/assets/providers/apple-white.svg"><img src="../../src/assets/providers/apple-black.svg" height="28" alt="Apple Speech"></picture><br><strong>Apple Speech</strong></a><br><sub>Mac ローカル · キー不要</sub>
+    </td>
+  </tr>
+</table>
 
-## 困ったときは
+**[カスタム音声認識](../provider-setup.md#custom-recognition)**（Groq / SiliconFlow / ローカル Faster-Whisper プリセット付きの OpenAI 互換 HTTP、および OpenAI Realtime / DashScope WebSocket）と、デスクトップ版の[カスタムエンドポイント](../provider-setup.md#custom-endpoint)にも対応しています。
 
-[使い方ガイド](../usage.ja.md)でインストール、権限、字幕表示、保存を説明しています。字幕が出ない・接続できない場合は[音声認識のエラー](../usage.ja.md#errors)を確認し、解決しなければ[問題を報告](https://github.com/yuxino/mimi/issues)してください。
+### 独立テキスト翻訳
 
-## コントリビュート
+> 音声認識モードと自由に組み合わせ可能（Apple ローカル機能や一部のカスタム機能はデスクトップ版のみ）。
 
-PR や AI を活用した貢献を歓迎します。参加する前に[貢献ガイド（英語・中国語）](../../.github/CONTRIBUTING.md)をご覧ください。
+<table>
+  <tr>
+    <td align="center" width="16%">
+      <a href="../provider-setup.md#deepl"><picture><source media="(prefers-color-scheme: dark)" srcset="../../src/assets/providers/deepl-white.svg"><img src="../../src/assets/providers/deepl-blue.svg" height="28" alt="DeepL"></picture><br><strong>DeepL</strong></a><br><sub>公式 API</sub>
+    </td>
+    <td align="center" width="17%">
+      <a href="../provider-setup.md#openai-compatible"><img src="../../src/assets/providers/deepseek.svg" height="28" alt="DeepSeek"><br><strong>DeepSeek</strong></a><br><sub>プリセット</sub>
+    </td>
+    <td align="center" width="16%">
+      <a href="../provider-setup.md#openai-compatible"><img src="../../src/assets/providers/qwen.png" height="28" alt="Qwen"><br><strong>Qwen</strong></a><br><sub>プリセット</sub>
+    </td>
+    <td align="center" width="16%">
+      <a href="../provider-setup.md#openai-compatible"><picture><source media="(prefers-color-scheme: dark)" srcset="../../src/assets/providers/kimi-dark.svg"><img src="../../src/assets/providers/kimi.svg" height="28" alt="Kimi"></picture><br><strong>Kimi</strong></a><br><sub>プリセット</sub>
+    </td>
+    <td align="center" width="17%">
+      <a href="../provider-setup.md#openai-compatible"><picture><source media="(prefers-color-scheme: dark)" srcset="../../src/assets/providers/siliconflow-white.svg"><img src="../../src/assets/providers/siliconflow.svg" height="20" alt="SiliconFlow"></picture><br><strong>SiliconFlow</strong></a><br><sub>プリセット</sub>
+    </td>
+    <td align="center" width="18%">
+      <a href="../provider-setup.md#openai-compatible"><img src="../../src/assets/providers/bilibili.png" height="32" alt="Index-Translate"><br><strong>Index-Translate</strong></a><br><sub>無料公開デモ</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="16%">
+      <a href="../provider-setup.md#apple-translation"><picture><source media="(prefers-color-scheme: dark)" srcset="../../src/assets/providers/apple-white.svg"><img src="../../src/assets/providers/apple-black.svg" height="28" alt="Apple 翻訳"></picture><br><strong>Apple 翻訳</strong></a><br><sub>Mac ローカル · キー不要</sub>
+    </td>
+    <td align="center" width="17%">
+      <a href="../provider-setup.md#openai-compatible"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/ollama-dark.svg"><img src="../../src/assets/providers/ollama.svg" height="28" alt="Ollama"></picture><br><strong>Ollama</strong></a><br><sub>ローカルオフライン</sub>
+    </td>
+    <td align="center" width="16%">
+      <a href="../provider-setup.md#openai-compatible"><picture><source media="(prefers-color-scheme: dark)" srcset="../../src/assets/providers/lm-studio-white.svg"><img src="../../src/assets/providers/lm-studio.svg" height="28" alt="LM Studio"></picture><br><strong>LM Studio</strong></a><br><sub>ローカルオフライン</sub>
+    </td>
+    <td align="center" width="16%">
+      <a href="../provider-setup.md#openai-compatible"><img src="../../src/assets/providers/tencent-cloud.svg" height="24" alt="TokenHub"><br><strong>TokenHub</strong></a><br><sub>プリセット</sub>
+    </td>
+    <td align="center" width="17%">
+      <a href="../provider-setup.md#openai-compatible"><img src="../../src/assets/providers/baidu-qianfan.png" height="28" alt="Qianfan"><br><strong>Qianfan</strong></a><br><sub>プリセット</sub>
+    </td>
+    <td align="center" width="18%">
+      <a href="../provider-setup.md#openai-compatible"><img src="../../src/assets/providers/volcano-engine.png" height="28" alt="Volcano Ark"><br><strong>Volcano Ark</strong></a><br><sub>プリセット</sub>
+    </td>
+  </tr>
+</table>
 
-<details>
-<summary>貢献者とコミュニティ</summary>
+**OpenAI / Gemini / xAI Grok / OpenRouter** のテキスト翻訳、**[DeepLX](../provider-setup.md#deeplx)**、**[ChatMock](../provider-setup.md#chatmock)**、および任意の **[OpenAI 互換 API](../provider-setup.md#openai-compatible)** にも対応します。
 
-## 貢献者
+## 3 ステップで開始
 
-コードの作成、不具合の報告、試用、紹介をしてくださる皆さん、ありがとうございます (๑•̀ㅂ•́)و✧
+1. **ダウンロードしてインストール**：[Releases](https://github.com/yuxino/mimi/releases/latest) から OS 用のパッケージを取得（macOS 13+ DMG、Windows x64 EXE / ポータブル ZIP、Linux AppImage / DEB）。Android 10+ は[専用ガイド](../../android/README.md#start)を参照。
+2. **サービスを設定**：「設定 → モデルとサービス」で対応サービスを選び API キーを保存（対応 Apple シリコン Mac / macOS 26+ では [Apple ローカルサービス](../provider-setup.md#apple-speech)も利用可能）。
+3. **字幕を開始**：音源と言語を選び、「字幕」ページでライブ字幕をオンにして動画や配信を再生します。
 
-[@yebuwudong](https://github.com/yebuwudong) さんの [Android 版](https://github.com/yuxino/mimi/pull/37)、[@LLLin000](https://github.com/LLLin000) さんの[字幕アニメーション](https://github.com/yuxino/mimi/pull/67)と [Windows の音声取得の改善](https://github.com/yuxino/mimi/pull/89)に、特に感謝します。
+> クラウドサービスにはご自身の API キーが必要で、利用料がかかる場合があります。取得した音声や認識テキストは選択したサービスに送信されます。権限や表示設定、トラブル解決は[使い方ガイド](../usage.ja.md)と[音声認識エラー](../usage.ja.md#errors)をご覧ください。
 
-[@Chtholly000](https://github.com/Chtholly000) さんによる [Gemini の連続字幕と計画的な接続切り替えの改善](https://github.com/yuxino/Mimi/pull/176)にも感謝します。
+## Star History
 
-[@EmmetZ](https://github.com/EmmetZ) さんによる [Wayland の字幕操作パネルの修正](https://github.com/yuxino/Mimi/pull/242)、[Linux での個別再生ストリームの音声取得](https://github.com/yuxino/Mimi/pull/275)、[再生ストリームのアプリアイコン表示](https://github.com/yuxino/Mimi/pull/304)に感謝します。
+<a href="https://www.star-history.com/#yuxino/mimi&amp;Date">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=yuxino/mimi&amp;type=Date&amp;theme=dark" />
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=yuxino/mimi&amp;type=Date" />
+    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=yuxino/mimi&amp;type=Date" />
+  </picture>
+</a>
 
-[@wangmian0](https://github.com/wangmian0) さんは、[DeepSeek によるリアルタイム字幕翻訳の思考モードを無効化](https://github.com/yuxino/Mimi/pull/270)してくださいました。
+---
 
-[@hubumulity](https://github.com/hubumulity) さんによる[字幕表示件数の設定](https://github.com/yuxino/Mimi/pull/303)に感謝します。
-
-[@ryannyui](https://github.com/ryannyui) さんによる [Linux AppImage のグラフィックス互換性修正とツールチェーン更新](https://github.com/yuxino/Mimi/pull/312)に感謝します。
-
-[@djdjfjfkeocj](https://github.com/djdjfjfkeocj) さんの OpenRouter 音声認識のご要望と API ドキュメントの共有に感謝します。
-
-<p>
-  <a href="https://github.com/yuxino"><img src="../assets/contributors/yuxino.svg" width="40" height="40" alt="@yuxino"></a>
-  <a href="https://github.com/LLLin000"><img src="../assets/contributors/LLLin000.svg" width="40" height="40" alt="@LLLin000"></a>
-  <a href="https://github.com/yebuwudong"><img src="../assets/contributors/yebuwudong.svg" width="40" height="40" alt="@yebuwudong"></a>
-  <a href="https://github.com/Chtholly000"><img src="../assets/contributors/Chtholly000.svg" width="40" height="40" alt="@Chtholly000"></a>
-  <a href="https://github.com/inhome"><img src="../assets/contributors/inhome.svg" width="40" height="40" alt="@inhome"></a>
-  <a href="https://github.com/EmmetZ"><img src="../assets/contributors/EmmetZ.svg" width="40" height="40" alt="@EmmetZ"></a>
-  <a href="https://github.com/wangmian0"><img src="../assets/contributors/wangmian0.svg" width="40" height="40" alt="@wangmian0"></a>
-  <a href="https://github.com/hubumulity"><img src="../assets/contributors/hubumulity.svg" width="40" height="40" alt="@hubumulity"></a>
-  <a href="https://github.com/ryannyui"><img src="../assets/contributors/ryannyui.svg" width="40" height="40" alt="@ryannyui"></a>
-  <a href="https://github.com/djdjfjfkeocj"><img src="../assets/contributors/djdjfjfkeocj.svg" width="40" height="40" alt="@djdjfjfkeocj"></a>
+<p align="center">
+  <a href="../usage.ja.md">使い方ガイド</a> ·
+  <a href="../provider-setup.md#choose">サービス設定</a> ·
+  <a href="../../.github/CONTRIBUTING.md">コントリビュート</a> ·
+  <a href="../../.github/SECURITY.md">セキュリティ</a> ·
+  <a href="https://github.com/yuxino/mimi/issues">問題を報告</a>
 </p>
 
-[すべての貢献者を見る](https://github.com/yuxino/mimi/graphs/contributors)
-
-## コミュニティへの感謝
-
-[V2EX](https://www.v2ex.com/)、[LINUX DO](https://linux.do/)、[Appinn](https://meta.appinn.net/)、[NodeLoc](https://www.nodeloc.com/)、[Solo](https://solo.xin/)、[Xinquji](https://xinquji.com/posts/859305)、[Eleduck](https://eleduck.com/) のコミュニティの皆さんにも、試用、フィードバック、紹介をしていただき、ありがとうございます。
-
-</details>
-
-[MIT](../../LICENSE) © 2026 yuxino
+<p align="center"><a href="../../LICENSE">MIT</a> © 2026 yuxino</p>

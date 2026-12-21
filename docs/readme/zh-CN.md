@@ -14,86 +14,165 @@
     <a href="https://github.com/yuxino/mimi/releases/latest"><img src="https://img.shields.io/badge/Linux-x86__64-FCC624?style=flat&amp;logo=linux&amp;logoColor=white" alt="Linux"></a>
     <a href="../../android/README.zh-CN.md"><img src="https://img.shields.io/badge/Android-app-3DDC84?style=flat&amp;logo=android&amp;logoColor=white" alt="Android"></a>
   </p>
-  <p><a href="https://github.com/yuxino/mimi/releases/latest"><strong>下载 Mimi</strong></a> · <a href="https://mimi.yuxino.cn/">官网</a> · <a href="../usage.zh-CN.md">使用指南</a></p>
+  <p><a href="https://github.com/yuxino/mimi/releases/latest"><strong>下载 Mimi</strong></a> · <a href="https://mimi.yuxino.cn/">官网</a> · <a href="../usage.zh-CN.md">使用指南</a> · <a href="../provider-setup.zh-CN.md#choose">服务配置</a></p>
   <p>
     <a href="../../README_EN.md">English</a> · <a href="zh-CN.md"><strong>简体中文</strong></a> · <a href="zh-TW.md">繁體中文</a> · <a href="ja.md">日本語</a> · <a href="th.md">ภาษาไทย</a> · <a href="ko.md">한국어</a> · <a href="fr.md">Français</a> · <a href="de.md">Deutsch</a> · <a href="ru.md">Русский</a> · <a href="es.md">Español</a> · <a href="pt-BR.md">Português (Brasil)</a> · <a href="it.md">Italiano</a> · <a href="vi.md">Tiếng Việt</a> · <a href="id.md">Bahasa Indonesia</a> · <a href="tr.md">Türkçe</a> · <a href="pl.md">Polski</a> · <a href="nl.md">Nederlands</a> · <a href="uk.md">Українська</a>
   </p>
 </div>
 
-**不用再为字幕软件单独买会员。** Mimi 免费开源，用你自己的服务商 API Key，就能给视频、直播和网课加上实时翻译字幕。
+**不用再为字幕软件单独买会员。** Mimi 免费开源，接入你自己的语音或大模型服务，给视频、直播和网课加上实时翻译字幕。
 
 <!-- mimi-preview:start -->
 ![Mimi — 外语对白，中文字幕](../assets/readme-preview-zh-CN.webp)
 <!-- mimi-preview:end -->
 
-## 常用功能
+## 核心能力
 
-- **边看边译**：看外语视频、直播和网课时显示双语字幕，也可以只看译文或原文。
-- **沉浸观看**：移动字幕、调整字号和颜色；沉浸模式隐藏操作面板，点击穿透后可继续操作下方应用。
-- **选择音源**：桌面端可只听指定应用的声音（macOS / Windows 11），Linux 可选单独的播放流。
-- **留作笔记**：桌面端可手动开启字幕保存或录音，再导出 TXT / Markdown 字幕或 WAV 音频。默认不保存字幕和录音。
+<table>
+  <tr>
+    <td width="50%">
+      <strong>实时双语字幕</strong><br>
+      看外语视频、直播和网课时实时出字，随时切换双语、仅译文或仅原文，支持锁定浮窗与点击穿透。
+    </td>
+    <td width="50%">
+      <strong>按应用独立采音</strong><br>
+      桌面端可只听指定应用（macOS / Windows 11）或单个播放流（Linux），也支持麦克风或双路同时翻译。
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <strong>自带 Key，无软件订阅</strong><br>
+      免费开源，直连你自己的 API Key；支持一站同声传译或识别＋翻译自由混搭，Mac 还可本地免 Key。
+    </td>
+    <td width="50%">
+      <strong>默认不保存，按需留笔记</strong><br>
+      默认不记录字幕与录音；桌面端可手动开启保存，结束后搜索回顾、导出 TXT / Markdown 或回放 WAV。
+    </td>
+  </tr>
+</table>
 
-## 开始使用
+## 支持的服务商
 
-使用云服务需要自己的密钥（API Key），服务商可能收费；采集的音频或识别文字会发给你选择的服务。
+只需开通你要用的一家，点击任意图标直达[配置与开通说明](../provider-setup.zh-CN.md#choose)。
 
-Apple 芯片 Mac（macOS 26+）也可使用 [Apple 本地服务](../provider-setup.zh-CN.md#apple-speech)，下载所需语言资源后无需 API Key。
+### 语音识别 & 同声传译
 
-在「云服务 → **OpenRouter**」中选择模式并填写 API Key。默认的「语音识别」使用 `openai/whisper-1` 分段生成原文字幕，翻译时另选文字服务。从 Mimi 1.8.2 起，可选「实时语音识别（Alpha）」，使用 `elevenlabs/scribe-v3-live` 边说边显示原文。「同声传译（Alpha）」使用实时语音模型直接翻译。
+> **同声传译**由单个服务直接输出原文和译文；**语音识别**模式可自由搭配下方任意文字翻译服务，或仅显示原文。
 
-1. **下载安装**：在[下载页](https://github.com/yuxino/mimi/releases/latest)选择对应系统的安装包。macOS 13+ 按 Apple 芯片或 Intel 选择 DMG，Windows x64 选 EXE，Linux x86_64 选 AppImage 或 DEB；Android 10+ 看[安装说明](../../android/README.zh-CN.md#start)。
-2. **配置服务**：打开「设置 → 模型与服务」，添加 OpenAI、Gemini、xAI 或其他支持的服务，填写凭据并保存。[配置指南](../provider-setup.zh-CN.md#choose)里有密钥获取和填写方法。
-3. **选择声音和语言**：打开「声音与语言」，选择识别语言和翻译语言。默认使用电脑声音；想翻译自己说的话时，再选麦克风，也可以同时开启两路。
-4. **开启字幕**：在「字幕」页打开「实时字幕」，按提示允许所需权限，再播放含有人声的视频、直播或其他内容。
+<table>
+  <tr>
+    <td align="center" width="20%">
+      <a href="../provider-setup.zh-CN.md#openai-realtime"><picture><source media="(prefers-color-scheme: dark)" srcset="../../src/assets/providers/openai-white.svg"><img src="../../src/assets/providers/openai-black.svg" height="34" alt="OpenAI"></picture><br><strong>OpenAI</strong></a><br><sub>同声传译 · 识别</sub>
+    </td>
+    <td align="center" width="20%">
+      <a href="../provider-setup.zh-CN.md#google-gemini"><img src="../../src/assets/providers/gemini.svg" height="28" alt="Google Gemini"><br><strong>Google Gemini</strong></a><br><sub>同声传译 · 识别</sub>
+    </td>
+    <td align="center" width="20%">
+      <a href="../provider-setup.zh-CN.md#xai-grok"><img src="../../src/assets/providers/xai.png" height="28" alt="xAI Grok"><br><strong>xAI Grok</strong></a><br><sub>流式识别 · 翻译</sub>
+    </td>
+    <td align="center" width="20%">
+      <a href="../provider-setup.zh-CN.md#openrouter"><picture><source media="(prefers-color-scheme: dark)" srcset="../../src/assets/providers/openrouter-white.svg"><img src="../../src/assets/providers/openrouter.svg" height="24" alt="OpenRouter"></picture><br><strong>OpenRouter</strong></a><br><sub>识别 · 实时 · 同声</sub>
+    </td>
+    <td align="center" width="20%">
+      <a href="../provider-setup.zh-CN.md#azure-openai"><img src="../../src/assets/providers/azure.svg" height="28" alt="Azure OpenAI"><br><strong>Azure OpenAI</strong></a><br><sub>同声传译 · 识别</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="20%">
+      <a href="../provider-setup.zh-CN.md#alibaba-cloud"><img src="../../src/assets/providers/alibaba-cloud.svg" height="24" alt="阿里云百炼"><br><strong>阿里云百炼</strong></a><br><sub>同声传译 · 识别</sub>
+    </td>
+    <td align="center" width="20%">
+      <a href="../provider-setup.zh-CN.md#volcano-engine"><img src="../../src/assets/providers/volcano-engine.png" height="28" alt="火山引擎"><br><strong>火山引擎</strong></a><br><sub>同声传译 2.0</sub>
+    </td>
+    <td align="center" width="20%">
+      <a href="../provider-setup.zh-CN.md#tencent-cloud"><img src="../../src/assets/providers/tencent-cloud.svg" height="24" alt="腾讯云"><br><strong>腾讯云</strong></a><br><sub>实时语音翻译</sub>
+    </td>
+    <td align="center" width="20%">
+      <a href="../provider-setup.zh-CN.md#baidu-translate"><img src="../../src/assets/providers/baidu-translate.jpg" height="28" alt="百度智能云"><br><strong>百度智能云</strong></a><br><sub>实时语音翻译</sub>
+    </td>
+    <td align="center" width="20%">
+      <a href="../provider-setup.zh-CN.md#apple-speech"><picture><source media="(prefers-color-scheme: dark)" srcset="../../src/assets/providers/apple-white.svg"><img src="../../src/assets/providers/apple-black.svg" height="28" alt="Apple Speech"></picture><br><strong>Apple Speech</strong></a><br><sub>Mac 本地 · 免 Key</sub>
+    </td>
+  </tr>
+</table>
 
-## 有问题？
+还支持 **[自定义语音识别](../provider-setup.zh-CN.md#custom-recognition)**（OpenAI 兼容 HTTP 转写，内置 Groq / 硅基流动 / 本地 Faster-Whisper 快速预设；以及 OpenAI Realtime / DashScope WebSocket），桌面端内置云服务也支持[自定义接口地址](../provider-setup.zh-CN.md#custom-endpoint)。
 
-安装、权限、显示和保存方法见[使用指南](../usage.zh-CN.md)。没有字幕时先看[识别错误](../usage.zh-CN.md#errors)，仍有问题可[提交反馈](https://github.com/yuxino/mimi/issues)。
+### 独立文字翻译
 
-## 参与贡献
+> 配合语音识别模式自由混搭（Mac 本地服务与部分自定义能力仅限桌面端）。
 
-欢迎提交 PR，也欢迎使用 AI 辅助贡献。开始前请阅读[贡献指南（中英）](../../.github/CONTRIBUTING.md)。
+<table>
+  <tr>
+    <td align="center" width="16%">
+      <a href="../provider-setup.zh-CN.md#deepl"><picture><source media="(prefers-color-scheme: dark)" srcset="../../src/assets/providers/deepl-white.svg"><img src="../../src/assets/providers/deepl-blue.svg" height="28" alt="DeepL"></picture><br><strong>DeepL</strong></a><br><sub>官方 API</sub>
+    </td>
+    <td align="center" width="17%">
+      <a href="../provider-setup.zh-CN.md#openai-compatible"><img src="../../src/assets/providers/deepseek.svg" height="28" alt="DeepSeek"><br><strong>DeepSeek</strong></a><br><sub>快速预设</sub>
+    </td>
+    <td align="center" width="16%">
+      <a href="../provider-setup.zh-CN.md#openai-compatible"><img src="../../src/assets/providers/qwen.png" height="28" alt="通义千问"><br><strong>通义千问</strong></a><br><sub>快速预设</sub>
+    </td>
+    <td align="center" width="16%">
+      <a href="../provider-setup.zh-CN.md#openai-compatible"><picture><source media="(prefers-color-scheme: dark)" srcset="../../src/assets/providers/kimi-dark.svg"><img src="../../src/assets/providers/kimi.svg" height="28" alt="Kimi"></picture><br><strong>Kimi</strong></a><br><sub>快速预设</sub>
+    </td>
+    <td align="center" width="17%">
+      <a href="../provider-setup.zh-CN.md#openai-compatible"><picture><source media="(prefers-color-scheme: dark)" srcset="../../src/assets/providers/siliconflow-white.svg"><img src="../../src/assets/providers/siliconflow.svg" height="20" alt="硅基流动"></picture><br><strong>硅基流动</strong></a><br><sub>快速预设</sub>
+    </td>
+    <td align="center" width="18%">
+      <a href="../provider-setup.zh-CN.md#openai-compatible"><img src="../../src/assets/providers/bilibili.png" height="32" alt="Index-Translate"><br><strong>Index-Translate</strong></a><br><sub>公开示例免 Key</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="16%">
+      <a href="../provider-setup.zh-CN.md#apple-translation"><picture><source media="(prefers-color-scheme: dark)" srcset="../../src/assets/providers/apple-white.svg"><img src="../../src/assets/providers/apple-black.svg" height="28" alt="Apple 翻译"></picture><br><strong>Apple 翻译</strong></a><br><sub>Mac 本地 · 免 Key</sub>
+    </td>
+    <td align="center" width="17%">
+      <a href="../provider-setup.zh-CN.md#openai-compatible"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/ollama-dark.svg"><img src="../../src/assets/providers/ollama.svg" height="28" alt="Ollama"></picture><br><strong>Ollama</strong></a><br><sub>本机离线</sub>
+    </td>
+    <td align="center" width="16%">
+      <a href="../provider-setup.zh-CN.md#openai-compatible"><picture><source media="(prefers-color-scheme: dark)" srcset="../../src/assets/providers/lm-studio-white.svg"><img src="../../src/assets/providers/lm-studio.svg" height="28" alt="LM Studio"></picture><br><strong>LM Studio</strong></a><br><sub>本机离线</sub>
+    </td>
+    <td align="center" width="16%">
+      <a href="../provider-setup.zh-CN.md#openai-compatible"><img src="../../src/assets/providers/tencent-cloud.svg" height="24" alt="TokenHub"><br><strong>TokenHub</strong></a><br><sub>快速预设</sub>
+    </td>
+    <td align="center" width="17%">
+      <a href="../provider-setup.zh-CN.md#openai-compatible"><img src="../../src/assets/providers/baidu-qianfan.png" height="28" alt="百度千帆"><br><strong>百度千帆</strong></a><br><sub>快速预设</sub>
+    </td>
+    <td align="center" width="18%">
+      <a href="../provider-setup.zh-CN.md#openai-compatible"><img src="../../src/assets/providers/volcano-engine.png" height="28" alt="火山方舟"><br><strong>火山方舟</strong></a><br><sub>快速预设</sub>
+    </td>
+  </tr>
+</table>
 
-<details>
-<summary>贡献者与社区致谢</summary>
+同时支持 **OpenAI / Gemini / xAI Grok / OpenRouter** 文字翻译、**[DeepLX](../provider-setup.zh-CN.md#deeplx)**、**[ChatMock](../provider-setup.zh-CN.md#chatmock)**，以及任意 **[OpenAI 兼容接口](../provider-setup.zh-CN.md#openai-compatible)**。
 
-## 贡献者
+## 三步上手
 
-感谢每一位写代码、提问题、试用和分享的朋友 (๑•̀ㅂ•́)و✧
+1. **下载安装**：在 [Releases](https://github.com/yuxino/mimi/releases/latest) 选择对应安装包（macOS 13+ DMG、Windows x64 EXE / 绿色版 ZIP、Linux AppImage / DEB），Android 10+ 见[安装说明](../../android/README.zh-CN.md#start)。
+2. **添加服务**：打开「设置 → 模型与服务」，任选一家服务填入 API Key 并保存（Apple 芯片 Mac / macOS 26+ 也可直接启用 [Apple 本地服务](../provider-setup.zh-CN.md#apple-speech)）。
+3. **开启字幕**：选好音源与语言，在「字幕」页打开「实时字幕」，播放人声内容即可开始。
 
-特别感谢 [@yebuwudong](https://github.com/yebuwudong) 贡献 [Android 版](https://github.com/yuxino/mimi/pull/37)，以及 [@LLLin000](https://github.com/LLLin000) 贡献[字幕动效](https://github.com/yuxino/mimi/pull/67)和 [Windows 音源改进](https://github.com/yuxino/mimi/pull/89)。
+> 云服务需自备 API Key，服务商可能收费；所选音源的音频或识别文字会发往你配置的服务。权限、显示设置与常见问题见[使用指南](../usage.zh-CN.md)与[识别错误排查](../usage.zh-CN.md#errors)。
 
-也感谢 [@Chtholly000](https://github.com/Chtholly000) 改进 [Gemini 连续字幕和连接轮换](https://github.com/yuxino/Mimi/pull/176)。
+## Star History
 
-感谢 [@EmmetZ](https://github.com/EmmetZ) 修复 [Wayland 浮窗与控制组件不同步的问题](https://github.com/yuxino/Mimi/pull/242)，并新增 [Linux 单独播放流采集](https://github.com/yuxino/Mimi/pull/275)和[播放流应用图标](https://github.com/yuxino/Mimi/pull/304)。
+<a href="https://www.star-history.com/#yuxino/mimi&amp;Date">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=yuxino/mimi&amp;type=Date&amp;theme=dark" />
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=yuxino/mimi&amp;type=Date" />
+    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=yuxino/mimi&amp;type=Date" />
+  </picture>
+</a>
 
-感谢 [@wangmian0](https://github.com/wangmian0) 为 [DeepSeek 实时字幕翻译关闭思考模式](https://github.com/yuxino/Mimi/pull/270)。
+---
 
-感谢 [@hubumulity](https://github.com/hubumulity) 贡献[字幕显示条数设置](https://github.com/yuxino/Mimi/pull/303)。
-
-感谢 [@ryannyui](https://github.com/ryannyui) 贡献 [Linux AppImage 图形兼容性修复和工具链升级](https://github.com/yuxino/Mimi/pull/312)。
-
-感谢 [@djdjfjfkeocj](https://github.com/djdjfjfkeocj) 提出 OpenRouter 语音识别需求并分享接口文档。
-
-<p>
-  <a href="https://github.com/yuxino"><img src="../assets/contributors/yuxino.svg" width="40" height="40" alt="@yuxino"></a>
-  <a href="https://github.com/LLLin000"><img src="../assets/contributors/LLLin000.svg" width="40" height="40" alt="@LLLin000"></a>
-  <a href="https://github.com/yebuwudong"><img src="../assets/contributors/yebuwudong.svg" width="40" height="40" alt="@yebuwudong"></a>
-  <a href="https://github.com/Chtholly000"><img src="../assets/contributors/Chtholly000.svg" width="40" height="40" alt="@Chtholly000"></a>
-  <a href="https://github.com/inhome"><img src="../assets/contributors/inhome.svg" width="40" height="40" alt="@inhome"></a>
-  <a href="https://github.com/EmmetZ"><img src="../assets/contributors/EmmetZ.svg" width="40" height="40" alt="@EmmetZ"></a>
-  <a href="https://github.com/wangmian0"><img src="../assets/contributors/wangmian0.svg" width="40" height="40" alt="@wangmian0"></a>
-  <a href="https://github.com/hubumulity"><img src="../assets/contributors/hubumulity.svg" width="40" height="40" alt="@hubumulity"></a>
-  <a href="https://github.com/ryannyui"><img src="../assets/contributors/ryannyui.svg" width="40" height="40" alt="@ryannyui"></a>
-  <a href="https://github.com/djdjfjfkeocj"><img src="../assets/contributors/djdjfjfkeocj.svg" width="40" height="40" alt="@djdjfjfkeocj"></a>
+<p align="center">
+  <a href="../usage.zh-CN.md">使用指南</a> ·
+  <a href="../provider-setup.zh-CN.md#choose">服务配置</a> ·
+  <a href="../../.github/CONTRIBUTING.md">参与贡献</a> ·
+  <a href="../../.github/SECURITY.md">安全与隐私</a> ·
+  <a href="https://github.com/yuxino/mimi/issues">提交反馈</a>
 </p>
 
-[查看所有贡献者](https://github.com/yuxino/mimi/graphs/contributors)
-
-## 社区致谢
-
-也感谢 [V2EX](https://www.v2ex.com/)、[LINUX DO](https://linux.do/)、[小众软件](https://meta.appinn.net/)、[NodeLoc](https://www.nodeloc.com/)、[Solo](https://solo.xin/)、[新趣集](https://xinquji.com/posts/859305)和[电鸭](https://eleduck.com/)社区朋友的试用、反馈与分享。
-
-</details>
-
-[MIT](../../LICENSE) © 2026 yuxino
+<p align="center"><a href="../../LICENSE">MIT</a> © 2026 yuxino</p>

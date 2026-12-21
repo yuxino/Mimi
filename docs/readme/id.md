@@ -14,7 +14,7 @@
     <a href="https://github.com/yuxino/mimi/releases/latest"><img src="https://img.shields.io/badge/Linux-x86__64-FCC624?style=flat&amp;logo=linux&amp;logoColor=white" alt="Linux"></a>
     <a href="../../android/README.md"><img src="https://img.shields.io/badge/Android-app-3DDC84?style=flat&amp;logo=android&amp;logoColor=white" alt="Android"></a>
   </p>
-  <p><a href="https://github.com/yuxino/mimi/releases/latest"><strong>Unduh Mimi</strong></a> · <a href="https://mimi.yuxino.cn/en/">Situs web</a> · <a href="../usage.id.md">Panduan pengguna</a></p>
+  <p><a href="https://github.com/yuxino/mimi/releases/latest"><strong>Unduh Mimi</strong></a> · <a href="https://mimi.yuxino.cn/en/">Situs web</a> · <a href="../usage.id.md">Panduan pengguna</a> · <a href="../provider-setup.md#choose">Pengaturan layanan</a></p>
   <p>
     <a href="../../README_EN.md">English</a> · <a href="../../README.md">简体中文</a> · <a href="zh-TW.md">繁體中文</a> · <a href="ja.md">日本語</a> · <a href="th.md">ภาษาไทย</a> · <a href="ko.md">한국어</a> · <a href="fr.md">Français</a> · <a href="de.md">Deutsch</a> · <a href="ru.md">Русский</a> · <a href="es.md">Español</a> · <a href="pt-BR.md">Português (Brasil)</a> · <a href="it.md">Italiano</a> · <a href="vi.md">Tiếng Việt</a> · <a href="id.md"><strong>Bahasa Indonesia</strong></a> · <a href="tr.md">Türkçe</a> · <a href="pl.md">Polski</a> · <a href="nl.md">Nederlands</a> · <a href="uk.md">Українська</a>
   </p>
@@ -26,74 +26,153 @@
 ![Mimi — dialog bahasa Inggris dengan subtitel bahasa Indonesia](../assets/readme-preview-id.webp)
 <!-- mimi-preview:end -->
 
-## Yang bisa Anda lakukan
+## Fitur Utama
 
-- **Baca kedua bahasa.** Ikuti video, siaran langsung, dan kelas daring dengan subtitel dwibahasa, atau tampilkan hanya terjemahan maupun teks aslinya saja.
-- **Tetap lihat gambar dengan jelas.** Pindahkan posisi subtitel serta atur ukuran dan warna teks. Mode Imersif menyembunyikan kontrol, dan mode klik tembus memungkinkan Anda tetap mengoperasikan aplikasi di bawahnya.
-- **Pilih audio yang ingin didengar.** Di desktop, tangkap audio dari satu aplikasi di macOS / Windows 11, atau satu aliran pemutaran tersendiri di Linux.
-- **Simpan untuk nanti.** Di desktop, aktifkan penyimpanan subtitel atau perekaman audio untuk mengekspor subtitel TXT / Markdown atau audio WAV. Keduanya nonaktif secara bawaan.
+<table>
+  <tr>
+    <td width="50%">
+      <strong>Subtitel dwibahasa langsung</strong><br>
+      Subtitel real-time untuk video, siaran langsung, dan kelas daring. Beralih antara dwibahasa, terjemahan saja, atau asli saja kapan saja, dengan kunci jendela dan click-through.
+    </td>
+    <td width="50%">
+      <strong>Tangkap audio per aplikasi</strong><br>
+      Di desktop, tangkap audio dari satu aplikasi saja (macOS / Windows 11) atau satu aliran pemutaran (Linux)—atau terjemahkan mikrofon, atau kedua sumber sekaligus.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <strong>Bawa API key sendiri, tanpa langganan</strong><br>
+      Gratis dan sumber terbuka. Gunakan terjemahan simultan langsung, gabungkan pengenalan suara dengan penerjemah teks pilihan, atau jalankan secara lokal di Mac Apple Silicon.
+    </td>
+    <td width="50%">
+      <strong>Privat secara bawaan, catat bila perlu</strong><br>
+      Tidak ada yang disimpan tanpa persetujuan Anda. Di desktop, aktifkan riwayat atau rekaman audio kapan saja untuk mencari, ekspor TXT / Markdown, atau putar ulang WAV.
+    </td>
+  </tr>
+</table>
 
-## Mulai cepat
+## Penyedia yang Didukung
 
-Layanan cloud memerlukan kunci API Anda sendiri dan penyedia layanan mungkin mengenakan biaya pemakaian. Audio yang ditangkap atau teks yang dikenali akan dikirim ke layanan yang Anda pilih.
+Cukup siapkan satu layanan yang ingin digunakan. Klik ikon mana saja untuk membuka [panduan konfigurasi (Inggris)](../provider-setup.md#choose).
 
-Mac dengan Apple silicon yang didukung pada macOS 26+ juga dapat menggunakan [layanan lokal Apple (bahasa Inggris)](../provider-setup.md#apple-speech) tanpa kunci API setelah mengunduh sumber daya bahasa yang diperlukan.
+### Pengenalan Suara & Terjemahan Langsung
 
-**OpenRouter** · Pengenalan ucapan (`openai/whisper-1`) — Buat takarir asli per segmen pendek. Untuk menerjemahkannya, pilih layanan terjemahan teks terpisah. Terjemahan simultan (Alpha) — Model suara menerjemahkan secara langsung tanpa layanan terjemahan teks terpisah. Pengenalan ucapan real-time (Alpha) — menampilkan teks asli dengan `elevenlabs/scribe-v3-live` saat Anda berbicara. Mode ini tersedia mulai Mimi 1.8.2.
+> **Terjemahan langsung** menghasilkan teks asli dan terjemahan dari satu layanan. Mode **pengenalan suara** dapat dipasangkan bebas dengan penerjemah teks di bawah, atau tampilkan teks asli saja.
 
-1. **Unduh dan pasang.** Pilih paket untuk sistem Anda di [halaman unduhan](https://github.com/yuxino/mimi/releases/latest): DMG untuk macOS 13+ (Apple silicon atau Intel), EXE untuk Windows x64, atau AppImage / DEB untuk Linux x86_64. Untuk Android 10+, ikuti [panduan pemasangan (bahasa Inggris)](../../android/README.md#start).
-2. **Siapkan layanan.** Buka Pengaturan → Model & Layanan, tambahkan OpenAI, Gemini, xAI, atau layanan lain yang didukung, masukkan kredensialnya, lalu simpan. [Panduan penyiapan (bahasa Inggris)](../provider-setup.md#choose) menjelaskan cara mendapatkannya dan apa yang harus diisi.
-3. **Pilih audio dan bahasa.** Buka Audio & Bahasa lalu pilih bahasa lisan dan bahasa terjemahan. Audio komputer dipilih secara bawaan. Pilih Mikrofon untuk menerjemahkan suara Anda sendiri, atau pilih kedua sumber.
-4. **Mulai subtitel.** Aktifkan Subtitel Langsung di halaman Subtitel, berikan izin yang diminta, lalu putar video, siaran langsung, atau konten bersuara lainnya.
+<table>
+  <tr>
+    <td align="center" width="20%">
+      <a href="../provider-setup.md#openai-realtime"><picture><source media="(prefers-color-scheme: dark)" srcset="../../src/assets/providers/openai-white.svg"><img src="../../src/assets/providers/openai-black.svg" height="34" alt="OpenAI"></picture><br><strong>OpenAI</strong></a><br><sub>Langsung · ASR</sub>
+    </td>
+    <td align="center" width="20%">
+      <a href="../provider-setup.md#google-gemini"><img src="../../src/assets/providers/gemini.svg" height="28" alt="Google Gemini"><br><strong>Google Gemini</strong></a><br><sub>Langsung · ASR</sub>
+    </td>
+    <td align="center" width="20%">
+      <a href="../provider-setup.md#xai-grok"><img src="../../src/assets/providers/xai.png" height="28" alt="xAI Grok"><br><strong>xAI Grok</strong></a><br><sub>ASR streaming · MT</sub>
+    </td>
+    <td align="center" width="20%">
+      <a href="../provider-setup.md#openrouter"><picture><source media="(prefers-color-scheme: dark)" srcset="../../src/assets/providers/openrouter-white.svg"><img src="../../src/assets/providers/openrouter.svg" height="24" alt="OpenRouter"></picture><br><strong>OpenRouter</strong></a><br><sub>ASR · Realtime · Langsung</sub>
+    </td>
+    <td align="center" width="20%">
+      <a href="../provider-setup.md#azure-openai"><img src="../../src/assets/providers/azure.svg" height="28" alt="Azure OpenAI"><br><strong>Azure OpenAI</strong></a><br><sub>Langsung · ASR</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="20%">
+      <a href="../provider-setup.md#alibaba-cloud"><img src="../../src/assets/providers/alibaba-cloud.svg" height="24" alt="Alibaba Cloud"><br><strong>Alibaba Cloud</strong></a><br><sub>Langsung · ASR</sub>
+    </td>
+    <td align="center" width="20%">
+      <a href="../provider-setup.md#volcano-engine"><img src="../../src/assets/providers/volcano-engine.png" height="28" alt="Volcano Engine"><br><strong>Volcano Engine</strong></a><br><sub>Terjemahan 2.0</sub>
+    </td>
+    <td align="center" width="20%">
+      <a href="../provider-setup.md#tencent-cloud"><img src="../../src/assets/providers/tencent-cloud.svg" height="24" alt="Tencent Cloud"><br><strong>Tencent Cloud</strong></a><br><sub>Terjemahan Suara</sub>
+    </td>
+    <td align="center" width="20%">
+      <a href="../provider-setup.md#baidu-translate"><img src="../../src/assets/providers/baidu-translate.jpg" height="28" alt="Baidu Translate"><br><strong>Baidu Translate</strong></a><br><sub>Terjemahan Suara</sub>
+    </td>
+    <td align="center" width="20%">
+      <a href="../provider-setup.md#apple-speech"><picture><source media="(prefers-color-scheme: dark)" srcset="../../src/assets/providers/apple-white.svg"><img src="../../src/assets/providers/apple-black.svg" height="28" alt="Apple Speech"></picture><br><strong>Apple Speech</strong></a><br><sub>Lokal Mac · Tanpa Key</sub>
+    </td>
+  </tr>
+</table>
 
-## Butuh bantuan?
+Juga mendukung **[pengenalan suara kustom](../provider-setup.md#custom-recognition)** (HTTP kompatibel OpenAI dengan preset Groq, SiliconFlow, dan Faster-Whisper lokal, serta WebSocket OpenAI Realtime / DashScope) dan [endpoint kustom](../provider-setup.md#custom-endpoint) di desktop.
 
-[Panduan pengguna](../usage.id.md) mencakup pemasangan, izin, tampilan, dan penyimpanan. Jika subtitel tidak muncul, mulai dari bagian [kesalahan pengenalan](../usage.id.md#errors). Anda juga dapat [melaporkan masalah](https://github.com/yuxino/mimi/issues).
+### Terjemahan Teks Independen
 
-## Berkontribusi
+> Padukan secara bebas dengan mode pengenalan suara (layanan lokal Apple dan beberapa rute kustom khusus desktop).
 
-Pull request dan kontribusi berbantuan AI sangat diterima. Lihat [panduan kontribusi (bahasa Inggris dan Tionghoa)](../../.github/CONTRIBUTING.md) untuk memulai.
+<table>
+  <tr>
+    <td align="center" width="16%">
+      <a href="../provider-setup.md#deepl"><picture><source media="(prefers-color-scheme: dark)" srcset="../../src/assets/providers/deepl-white.svg"><img src="../../src/assets/providers/deepl-blue.svg" height="28" alt="DeepL"></picture><br><strong>DeepL</strong></a><br><sub>API resmi</sub>
+    </td>
+    <td align="center" width="17%">
+      <a href="../provider-setup.md#openai-compatible"><img src="../../src/assets/providers/deepseek.svg" height="28" alt="DeepSeek"><br><strong>DeepSeek</strong></a><br><sub>Preset cepat</sub>
+    </td>
+    <td align="center" width="16%">
+      <a href="../provider-setup.md#openai-compatible"><img src="../../src/assets/providers/qwen.png" height="28" alt="Qwen"><br><strong>Qwen</strong></a><br><sub>Preset cepat</sub>
+    </td>
+    <td align="center" width="16%">
+      <a href="../provider-setup.md#openai-compatible"><picture><source media="(prefers-color-scheme: dark)" srcset="../../src/assets/providers/kimi-dark.svg"><img src="../../src/assets/providers/kimi.svg" height="28" alt="Kimi"></picture><br><strong>Kimi</strong></a><br><sub>Preset cepat</sub>
+    </td>
+    <td align="center" width="17%">
+      <a href="../provider-setup.md#openai-compatible"><picture><source media="(prefers-color-scheme: dark)" srcset="../../src/assets/providers/siliconflow-white.svg"><img src="../../src/assets/providers/siliconflow.svg" height="20" alt="SiliconFlow"></picture><br><strong>SiliconFlow</strong></a><br><sub>Preset cepat</sub>
+    </td>
+    <td align="center" width="18%">
+      <a href="../provider-setup.md#openai-compatible"><img src="../../src/assets/providers/bilibili.png" height="32" alt="Index-Translate"><br><strong>Index-Translate</strong></a><br><sub>Demo publik gratis</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="16%">
+      <a href="../provider-setup.md#apple-translation"><picture><source media="(prefers-color-scheme: dark)" srcset="../../src/assets/providers/apple-white.svg"><img src="../../src/assets/providers/apple-black.svg" height="28" alt="Apple Translate"></picture><br><strong>Apple Translate</strong></a><br><sub>Lokal Mac · Tanpa Key</sub>
+    </td>
+    <td align="center" width="17%">
+      <a href="../provider-setup.md#openai-compatible"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/ollama-dark.svg"><img src="../../src/assets/providers/ollama.svg" height="28" alt="Ollama"></picture><br><strong>Ollama</strong></a><br><sub>Lokal luring</sub>
+    </td>
+    <td align="center" width="16%">
+      <a href="../provider-setup.md#openai-compatible"><picture><source media="(prefers-color-scheme: dark)" srcset="../../src/assets/providers/lm-studio-white.svg"><img src="../../src/assets/providers/lm-studio.svg" height="28" alt="LM Studio"></picture><br><strong>LM Studio</strong></a><br><sub>Lokal luring</sub>
+    </td>
+    <td align="center" width="16%">
+      <a href="../provider-setup.md#openai-compatible"><img src="../../src/assets/providers/tencent-cloud.svg" height="24" alt="TokenHub"><br><strong>TokenHub</strong></a><br><sub>Preset cepat</sub>
+    </td>
+    <td align="center" width="17%">
+      <a href="../provider-setup.md#openai-compatible"><img src="../../src/assets/providers/baidu-qianfan.png" height="28" alt="Qianfan"><br><strong>Qianfan</strong></a><br><sub>Preset cepat</sub>
+    </td>
+    <td align="center" width="18%">
+      <a href="../provider-setup.md#openai-compatible"><img src="../../src/assets/providers/volcano-engine.png" height="28" alt="Volcano Ark"><br><strong>Volcano Ark</strong></a><br><sub>Preset cepat</sub>
+    </td>
+  </tr>
+</table>
 
-<details>
-<summary>Kontributor dan komunitas</summary>
+Mendukung pula terjemahan teks **OpenAI, Gemini, xAI Grok, dan OpenRouter**, **[DeepLX](../provider-setup.md#deeplx)**, **[ChatMock](../provider-setup.md#chatmock)**, serta **[endpoint kompatibel OpenAI](../provider-setup.md#openai-compatible)** apa pun.
 
-## Kontributor
+## Mulai dalam 3 Langkah
 
-Terima kasih kepada semua orang yang menulis kode, melaporkan masalah, mencoba Mimi, atau membagikannya (๑•̀ㅂ•́)و✧
+1. **Unduh dan pasang**: pilih paket untuk sistem Anda di [Releases](https://github.com/yuxino/mimi/releases/latest) (macOS 13+ DMG, Windows x64 EXE / ZIP portabel, Linux AppImage / DEB), atau lihat [panduan Android 10+](../../android/README.md#start).
+2. **Tambahkan layanan**: buka **Pengaturan → Model & Layanan**, pilih penyedia lalu simpan API key Anda—atau aktifkan [layanan lokal Apple](../provider-setup.md#apple-speech) di Mac Apple Silicon (macOS 26+).
+3. **Mulai subtitel**: pilih sumber audio dan bahasa, nyalakan **Subtitel Langsung**, lalu putar konten bersuara.
 
-Terima kasih khusus kepada [@yebuwudong](https://github.com/yebuwudong) atas [aplikasi Android](https://github.com/yuxino/mimi/pull/37), serta [@LLLin000](https://github.com/LLLin000) atas [animasi subtitel](https://github.com/yuxino/mimi/pull/67) dan [peningkatan audio Windows](https://github.com/yuxino/mimi/pull/89).
+> Layanan cloud memerlukan API key sendiri dan dapat dikenakan biaya; audio atau teks hasil pengenalan dikirim ke layanan pilihan Anda. Lihat izin dan pemecahan masalah di [panduan pengguna](../usage.id.md) dan [kesalahan pengenalan](../usage.id.md#errors).
 
-Terima kasih juga kepada [@Chtholly000](https://github.com/Chtholly000) yang telah meningkatkan [subtitel berkelanjutan Gemini dan rotasi koneksi terencana](https://github.com/yuxino/Mimi/pull/176).
+## Star History
 
-Terima kasih kepada [@EmmetZ](https://github.com/EmmetZ) yang telah memperbaiki [kontrol overlay Wayland](https://github.com/yuxino/Mimi/pull/242) serta menambahkan [penangkapan aliran pemutaran individual di Linux](https://github.com/yuxino/Mimi/pull/275) dan [ikon aplikasi untuk aliran pemutaran](https://github.com/yuxino/Mimi/pull/304).
+<a href="https://www.star-history.com/#yuxino/mimi&amp;Date">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=yuxino/mimi&amp;type=Date&amp;theme=dark" />
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=yuxino/mimi&amp;type=Date" />
+    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=yuxino/mimi&amp;type=Date" />
+  </picture>
+</a>
 
-Terima kasih kepada [@wangmian0](https://github.com/wangmian0) yang telah [menonaktifkan mode berpikir pada terjemahan subtitel langsung DeepSeek](https://github.com/yuxino/Mimi/pull/270).
+---
 
-Terima kasih kepada [@hubumulity](https://github.com/hubumulity) atas [pengaturan jumlah subtitel yang ditampilkan](https://github.com/yuxino/Mimi/pull/303).
-
-Terima kasih kepada [@ryannyui](https://github.com/ryannyui) atas [perbaikan kompatibilitas grafis Linux AppImage dan pembaruan toolchain](https://github.com/yuxino/Mimi/pull/312).
-
-Terima kasih kepada [@djdjfjfkeocj](https://github.com/djdjfjfkeocj) yang meminta pengenalan suara OpenRouter dan membagikan dokumentasi API.
-
-<p>
-  <a href="https://github.com/yuxino"><img src="../assets/contributors/yuxino.svg" width="40" height="40" alt="@yuxino"></a>
-  <a href="https://github.com/LLLin000"><img src="../assets/contributors/LLLin000.svg" width="40" height="40" alt="@LLLin000"></a>
-  <a href="https://github.com/yebuwudong"><img src="../assets/contributors/yebuwudong.svg" width="40" height="40" alt="@yebuwudong"></a>
-  <a href="https://github.com/Chtholly000"><img src="../assets/contributors/Chtholly000.svg" width="40" height="40" alt="@Chtholly000"></a>
-  <a href="https://github.com/inhome"><img src="../assets/contributors/inhome.svg" width="40" height="40" alt="@inhome"></a>
-  <a href="https://github.com/EmmetZ"><img src="../assets/contributors/EmmetZ.svg" width="40" height="40" alt="@EmmetZ"></a>
-  <a href="https://github.com/wangmian0"><img src="../assets/contributors/wangmian0.svg" width="40" height="40" alt="@wangmian0"></a>
-  <a href="https://github.com/hubumulity"><img src="../assets/contributors/hubumulity.svg" width="40" height="40" alt="@hubumulity"></a>
-  <a href="https://github.com/ryannyui"><img src="../assets/contributors/ryannyui.svg" width="40" height="40" alt="@ryannyui"></a>
-  <a href="https://github.com/djdjfjfkeocj"><img src="../assets/contributors/djdjfjfkeocj.svg" width="40" height="40" alt="@djdjfjfkeocj"></a>
+<p align="center">
+  <a href="../usage.id.md">Panduan pengguna</a> ·
+  <a href="../provider-setup.md#choose">Pengaturan layanan</a> ·
+  <a href="../../.github/CONTRIBUTING.md">Berkontribusi</a> ·
+  <a href="../../.github/SECURITY.md">Keamanan</a> ·
+  <a href="https://github.com/yuxino/mimi/issues">Laporkan masalah</a>
 </p>
 
-[Semua kontributor](https://github.com/yuxino/mimi/graphs/contributors)
-
-## Komunitas
-
-Terima kasih kepada teman-teman di [V2EX](https://www.v2ex.com/), [LINUX DO](https://linux.do/), [Appinn](https://meta.appinn.net/), [NodeLoc](https://www.nodeloc.com/), [Solo](https://solo.xin/), [Xinquji](https://xinquji.com/posts/859305), dan [Eleduck](https://eleduck.com/) yang telah mencoba Mimi, berbagi masukan, dan ikut menyebarkannya.
-
-</details>
-
-[MIT](../../LICENSE) © 2026 yuxino
+<p align="center"><a href="../../LICENSE">MIT</a> © 2026 yuxino</p>
