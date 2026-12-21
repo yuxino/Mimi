@@ -13,6 +13,7 @@
     "windows": [
       {
         "label": "settings",
+        "dragDropEnabled": false,
         "title": "Mimi",
         "width": 760,
         "height": 720,

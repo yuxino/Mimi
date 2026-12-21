@@ -40,8 +40,7 @@ use credentials::{credential_account, is_default_alibaba};
 use credentials::{OpenAICompatibleDestination, TextTranslationDestination};
 use glossary::{load_glossary_catalog, GLOSSARY_CATALOG_FILE};
 use native_credentials::KeyringSecretStore;
-#[cfg(test)]
-use persistence::atomic_write;
+pub(crate) use persistence::atomic_write;
 use preferences::normalize_preferences_value;
 use profiles::{is_legacy_env_profile_id, ProfileCatalog};
 use std::collections::HashMap;
@@ -89,8 +88,8 @@ pub struct SettingsStore {
     /// safe default only so the rest of the app can remain operational.
     catalog_write_blocked: bool,
     glossary_path: PathBuf,
-    glossary: Mutex<GlossaryCatalog>,
-    glossary_write_blocked: bool,
+    /// None blocks writes until an explicit read successfully recovers the catalog.
+    glossary: Mutex<Option<GlossaryCatalog>>,
     secret: Box<dyn SecretStore>,
     profile_keychain_service: &'static str,
     /// Cache each app/profile credential lookup, including unavailable results.
@@ -250,8 +249,7 @@ impl SettingsStore {
             catalog: Mutex::new(catalog),
             catalog_write_blocked: false,
             glossary_path: PathBuf::new(),
-            glossary: Mutex::new(GlossaryCatalog::default()),
-            glossary_write_blocked: false,
+            glossary: Mutex::new(Some(GlossaryCatalog::default())),
             secret: Box::new(secret),
             profile_keychain_service,
             secret_cache: Mutex::new(HashMap::new()),
@@ -292,7 +290,7 @@ impl SettingsStore {
         let prefs_path = app_config_dir.join("preferences.json");
         let catalog_path = app_config_dir.join(PROFILE_CATALOG_FILE);
         let glossary_path = app_config_dir.join(GLOSSARY_CATALOG_FILE);
-        let (glossary, glossary_write_blocked) = load_glossary_catalog(&glossary_path);
+        let glossary = load_glossary_catalog(&glossary_path);
         let fresh_install = !prefs_path.is_file() && !catalog_path.is_file();
         let prefs = std::fs::read_to_string(&prefs_path)
             .ok()
@@ -349,7 +347,6 @@ impl SettingsStore {
             catalog_write_blocked,
             glossary_path,
             glossary: Mutex::new(glossary),
-            glossary_write_blocked,
             secret,
             profile_keychain_service,
             secret_cache: Mutex::new(HashMap::new()),
@@ -395,8 +392,7 @@ impl SettingsStore {
             catalog: Mutex::new(catalog),
             catalog_write_blocked: false,
             glossary_path: PathBuf::new(),
-            glossary: Mutex::new(GlossaryCatalog::default()),
-            glossary_write_blocked: false,
+            glossary: Mutex::new(Some(GlossaryCatalog::default())),
             secret,
             profile_keychain_service,
             secret_cache: Mutex::new(HashMap::new()),

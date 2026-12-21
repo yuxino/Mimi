@@ -164,6 +164,9 @@ impl SessionManager {
             .lock()
             .unwrap()
             .set_atomic_preview(client.uses_atomic_preview());
+        // Construction and budget restoration may have raced a glossary save.
+        // Refresh under the slot lock so either this or the push sees it.
+        client.update_glossary(self.settings.active_glossary());
         *slot = Some(client);
         self.lane(source)
             .client_generation

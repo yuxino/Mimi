@@ -7,7 +7,7 @@ use super::{
     LiveTranslationConfiguration, ProviderNetwork, ProviderNetworkError, QwenMTClient,
     QwenMTClientError, QwenMTModel, SourceLanguage, TextTranslationCredentials,
 };
-use crate::core::services::glossary::{ActiveTranslationGlossary, RecentSubtitleContextPair};
+use crate::core::services::glossary::ActiveTranslationGlossary;
 
 #[derive(Clone)]
 pub(super) enum TextTranslationClient {
@@ -110,6 +110,12 @@ impl TextTranslationClient {
             Self::DeepLX(_) | Self::DeepL(_) | Self::OpenAICompatible(_) => true,
         }
     }
+    pub(super) fn clear_recent(&self) {
+        if let Self::OpenAICompatible(client) = self {
+            client.clear_recent();
+        }
+    }
+
     pub(super) fn update_glossary(&self, glossary: ActiveTranslationGlossary) {
         match self {
             Self::Qwen(client, _) => client.update_glossary(glossary),
@@ -123,7 +129,6 @@ impl TextTranslationClient {
         &self,
         text: &str,
         source: Option<SourceLanguage>,
-        recent_context: &[RecentSubtitleContextPair],
     ) -> Result<String, QwenMTClientError> {
         match self {
             Self::Disabled => Err(QwenMTClientError::MissingTextTranslation),
@@ -138,7 +143,7 @@ impl TextTranslationClient {
                 .await
                 .map_err(QwenMTClientError::DeepLX),
             Self::OpenAICompatible(client) => client
-                .translate_with_recent_context(text, source, recent_context)
+                .translate(text, source)
                 .await
                 .map_err(QwenMTClientError::OpenAICompatible),
         }
@@ -147,7 +152,6 @@ impl TextTranslationClient {
         &self,
         text: &str,
         source: Option<SourceLanguage>,
-        recent_context: &[RecentSubtitleContextPair],
         on_partial: impl Fn(String) + Send + Sync,
     ) -> Result<String, QwenMTClientError> {
         match self {
@@ -167,7 +171,7 @@ impl TextTranslationClient {
                 .await
                 .map_err(QwenMTClientError::DeepL),
             Self::OpenAICompatible(client) => client
-                .translate_with_recent_context(text, source, recent_context)
+                .translate(text, source)
                 .await
                 .map_err(QwenMTClientError::OpenAICompatible),
         }

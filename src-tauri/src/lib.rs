@@ -199,6 +199,7 @@ pub fn run() {
                 &settings,
             )));
             app.manage(AppState {
+                glossary_commit: Default::default(),
                 settings: Arc::clone(&settings),
                 session: Arc::clone(&session),
                 overlay: Arc::clone(&overlay),

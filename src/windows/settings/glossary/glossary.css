@@ -8,7 +8,9 @@
   --glossary-warning-border: rgba(229, 184, 75, 0.34);
   --glossary-highlight-bg: rgba(238, 196, 88, 0.22);
   --glossary-highlight-border: rgba(238, 196, 88, 0.62);
-  --glossary-focus-ring: rgba(var(--settings-ink), 0.14);
+  --glossary-focus-ring: rgba(var(--settings-ink), 0.2);
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .settings-console--light .glossary-settings,
@@ -21,7 +23,18 @@
   --glossary-warning-border: rgba(154, 103, 0, 0.3);
   --glossary-highlight-bg: rgba(217, 159, 19, 0.2);
   --glossary-highlight-border: rgba(178, 121, 0, 0.55);
-  --glossary-focus-ring: rgba(0, 0, 0, 0.12);
+  --glossary-focus-ring: rgba(0, 0, 0, 0.14);
+}
+
+.glossary-settings button:focus-visible,
+.glossary-import-dialog button:focus-visible {
+  outline: 2px solid var(--settings-text);
+  outline-offset: 2px;
+}
+
+.glossary-settings :is(.glossary-workspace, .glossary-editor, .glossary-terms, .glossary-term-row, .glossary-terms__tools),
+.glossary-import-dialog > * {
+  min-width: 0;
 }
 
 .glossary-settings {
@@ -229,8 +242,7 @@
   font-size: 12.5px;
   font-weight: 500;
   color: var(--settings-text-muted);
-  white-space: nowrap;
-  cursor: pointer;
+  min-width: 0;
 }
 
 .glossary-control-bar__item.is-disabled {
@@ -299,7 +311,7 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  max-width: 210px;
+  max-width: min(100%, 210px);
   margin-bottom: -1px;
   padding: 6px 2px 10px;
   border: 0;
@@ -715,7 +727,8 @@
 }
 
 .glossary-term-row.is-disabled .glossary-term-row__pair {
-  opacity: 0.45;
+  color: var(--settings-text-muted);
+  text-decoration: line-through;
 }
 
 .glossary-term-row.is-editing {
@@ -1291,5 +1304,41 @@
   }
   .glossary-term-row__arrow {
     display: none;
+  }
+}
+
+.glossary-context-box__top .settings-help-control {
+  margin-right: auto;
+}
+
+.glossary-term-row__badges {
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  max-width: 36%;
+}
+
+.glossary-badge {
+  white-space: normal;
+}
+
+.glossary-hit-chip {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.glossary-hit-chip > span {
+  min-width: 0;
+}
+
+.glossary-match-tester__header,
+.glossary-context-box__top,
+.glossary-import-source-bar {
+  flex-wrap: wrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glossary-term-row[data-flash="true"] {
+    animation: none;
+    box-shadow: inset 2px 0 0 var(--settings-text);
   }
 }

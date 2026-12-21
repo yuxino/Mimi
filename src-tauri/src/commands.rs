@@ -27,6 +27,7 @@ use std::sync::Arc;
 use tauri::{AppHandle, Manager};
 
 pub struct AppState {
+    pub glossary_commit: std::sync::Mutex<()>,
     pub settings: Arc<SettingsStore>,
     pub session: Arc<SessionManager>,
     /// Single source of truth for the overlay window geometry.

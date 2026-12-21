@@ -247,27 +247,18 @@ impl HighQualityTranslationClient {
             });
             #[cfg(not(any(test, feature = "development-debugger")))]
             let context = None;
-            let recent_context: Vec<_> = {
-                let inner = self.state.lock().await;
-                inner.recent_context.iter().cloned().collect()
-            };
             let evidence = crate::development_content::begin_attempt(context);
             let result = tokio::time::timeout(
                 remaining,
                 crate::development_content::scope_attempt(&evidence, async {
                     if self.streams_finals {
                         self.mt
-                            .translate_streaming(
-                                text,
-                                source_override,
-                                &recent_context,
-                                move |partial| (handler)(partial),
-                            )
+                            .translate_streaming(text, source_override, move |partial| {
+                                (handler)(partial)
+                            })
                             .await
                     } else {
-                        self.mt
-                            .translate(text, source_override, &recent_context)
-                            .await
+                        self.mt.translate(text, source_override).await
                     }
                 }),
             )

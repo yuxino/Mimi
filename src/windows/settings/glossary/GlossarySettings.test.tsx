@@ -2,7 +2,7 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { setStoredUiLanguage } from "../../../lib/i18n";
+import { setStoredUiLanguage, UI_LANGUAGES } from "../../../lib/i18n";
 import { glossaryGet, glossarySave } from "../../../lib/ipc";
 import { useStore } from "../../../lib/store";
 import type { GlossaryCatalog } from "../../../lib/types";
@@ -182,4 +182,112 @@ describe("GlossarySettings", () => {
     await act(async () => link.click());
     expect(onOpenModels).toHaveBeenCalledOnce();
   });
+});
+
+describe("glossary workspace boundaries", () => {
+  it("does not overwrite the next tab's context when a blur save finishes late", async () => {
+    storedCatalog.sets = ["first", "second"].map((id) => ({
+      id, name: id, enabled: true, context: id, entries: [],
+    }));
+    let finish!: () => void;
+    vi.mocked(glossarySave).mockImplementationOnce((next) =>
+      new Promise((resolve) => { finish = () => resolve(next); }));
+    await act(async () => root.render(<GlossarySettings visible onOpenModels={vi.fn()} />));
+    const context = host.querySelector<HTMLTextAreaElement>("#glossary-context-input")!;
+    await act(async () => {
+      context.focus();
+      setInputValue(context, "new first");
+    });
+    await act(async () => context.blur());
+    const tabs = host.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+    await act(async () => {
+      tabs[0].dispatchEvent(new KeyboardEvent("keydown", { key: "End", bubbles: true }));
+    });
+    expect(tabs[1].getAttribute("aria-selected")).toBe("true");
+    expect(context.value).toBe("second");
+    await act(async () => finish());
+    expect(context.value).toBe("second");
+    expect(glossarySave).toHaveBeenCalledTimes(1);
+    await act(async () => tabs[0].click());
+    expect(context.value).toBe("new first");
+  });
+
+  it("prevents duplicate rapid submissions and disables unsupported recent context", async () => {
+    storedCatalog.sets = [{ id: "s", name: "demo", enabled: true, context: "", entries: [] }];
+    useStore.setState({ settings: { ...useStore.getState().settings, targetLanguage: "original" } });
+    await act(async () => root.render(<GlossarySettings visible onOpenModels={vi.fn()} />));
+    const toggle = host.querySelectorAll<HTMLButtonElement>('[role="switch"]')[1];
+    expect(toggle.disabled).toBe(true);
+    expect(toggle.getAttribute("aria-checked")).toBe("false");
+    const [source, target] = host.querySelectorAll<HTMLInputElement>(".glossary-quick-add input");
+    await act(async () => {
+      setInputValue(source, "😀".repeat(120));
+      setInputValue(target, "A");
+    });
+    await act(async () => {
+      for (let i = 0; i < 2; i++) {
+        target.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+      }
+    });
+    expect(glossarySave).toHaveBeenCalledTimes(1);
+    expect(storedCatalog.sets[0].entries[0].source).toBe("😀".repeat(120));
+  });
+
+  it("keeps the import preview on save failure and blocks overlong context", async () => {
+    await act(async () => root.render(<GlossarySettings visible onOpenModels={vi.fn()} />));
+    await act(async () => host.querySelector<HTMLButtonElement>(".glossary-empty__actions button:last-child")!.click());
+    const editor = document.querySelector<HTMLTextAreaElement>(".glossary-import-dialog__textarea")!;
+    await act(async () => setInputValue(editor, JSON.stringify({
+      context: "字".repeat(1001), entries: [{ source: "s", target: "t" }],
+    })));
+    const confirm = document.querySelector<HTMLButtonElement>(".settings-confirmation__confirm")!;
+    expect(confirm.disabled).toBe(true);
+    await act(async () => document.querySelector<HTMLInputElement>(".glossary-import-dialog__checkbox input")!.click());
+    expect(confirm.disabled).toBe(false);
+    vi.mocked(glossarySave).mockRejectedValueOnce(new Error("unavailable"));
+    await act(async () => confirm.click());
+    expect(document.querySelector(".glossary-import-preview")).not.toBeNull();
+    await act(async () => confirm.click());
+    expect(storedCatalog.sets[0].context).toBe("");
+    expect(document.querySelector(".glossary-import-preview")).toBeNull();
+  });
+});
+
+it("provides localized guidance, validation and actions for all 18 UI languages", () => {
+  expect(UI_LANGUAGES).toHaveLength(18);
+  setStoredUiLanguage("en");
+  const en = glossaryCopy();
+  for (const language of UI_LANGUAGES) {
+    setStoredUiLanguage(language);
+    const copy = glossaryCopy();
+    expect(copy.supportFullLive("demo")).toContain("demo");
+    expect(copy.termTooLong(120)).toContain("120");
+    if (language === "en") continue;
+    for (const key of ["emptyTitle", "recentContextHelp", "saveFailedToast", "importTooLarge", "testMatchLabel"] as const) {
+      expect(copy[key], language + " " + key).not.toBe(en[key]);
+    }
+  }
+});
+
+it("retains failed drafts per set and warns about combined context truncation", async () => {
+  storedCatalog.sets = ["a", "b"].map((id) => ({
+    id, name: id, enabled: true, context: "😀".repeat(750), entries: [],
+  }));
+  await act(async () => root.render(<GlossarySettings visible onOpenModels={vi.fn()} />));
+  expect(host.querySelector(".glossary-context-box [role=status]")?.textContent).toContain("1502 / 1500");
+  const context = host.querySelector<HTMLTextAreaElement>("#glossary-context-input")!;
+  await act(async () => {
+    context.focus();
+    setInputValue(context, "retry this");
+  });
+  vi.mocked(glossarySave).mockRejectedValueOnce(new Error("unavailable"));
+  await act(async () => context.blur());
+  const tabs = host.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+  await act(async () => tabs[1].click());
+  expect(context.value).toBe("😀".repeat(750));
+  await act(async () => tabs[0].click());
+  expect(context.value).toBe("retry this");
+  await act(async () => host.querySelector<HTMLButtonElement>(".glossary-context-box__meta button")!.click());
+  expect(storedCatalog.sets[0].context).toBe("retry this");
+  expect(host.querySelector(".glossary-context-box [role=status]")).toBeNull();
 });

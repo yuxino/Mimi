@@ -17,6 +17,7 @@ export const MAX_ACTIVE_TERMS = 200;
 export const MAX_SET_NAME_CHARS = 80;
 export const MAX_TERM_CHARS = 120;
 export const MAX_CONTEXT_CHARS = 1_000;
+export const MAX_ACTIVE_CONTEXT_CHARS = 1_500;
 
 export type GlossarySupportLevel =
   | "full"
@@ -45,14 +46,15 @@ export function resolveGlossarySupport(
     return { level: "termsOnly", liveUpdate: false, supportsRecentContext: false };
   }
   const route = textTranslationForProfile(profile);
-  if (isIndependentAsrProfile(profile) || profile.provider === "alibabaCloud") {
+  const alibabaAsr = profile.provider === "alibabaCloud" || profile.provider === "deepLX";
+  if (isIndependentAsrProfile(profile) || alibabaAsr) {
     if (route === "openAICompatible" || route === "chatMock" || route === "xAI") {
       return { level: "full", liveUpdate: true, supportsRecentContext: true };
     }
     if (route === "deepL") {
       return { level: "contextOnly", liveUpdate: true, supportsRecentContext: false };
     }
-    if (route === "followService" && profile.provider === "alibabaCloud") {
+    if (route === "followService" && alibabaAsr) {
       const model = profile.qwenMtModel ?? "lite";
       return {
         level: model === "lite" ? "termsOnly" : "full",
@@ -73,6 +75,7 @@ export interface ActiveGlossarySummary {
   activeTermCount: number;
   totalTermCount: number;
   hasActiveContext: boolean;
+  contextLength: number;
   /** Enabled entries shadowed by an earlier enabled entry with the same source. */
   overriddenEntryIds: ReadonlySet<string>;
   /** Enabled entries dropped because the global active term limit was reached. */
@@ -83,7 +86,7 @@ export function summarizeActiveGlossary(catalog: GlossaryCatalog): ActiveGlossar
   let enabledSetCount = 0;
   let activeTermCount = 0;
   let totalTermCount = 0;
-  let hasActiveContext = false;
+  let contextLength = 0;
   const seenSources = new Set<string>();
   const overriddenEntryIds = new Set<string>();
   const truncatedEntryIds = new Set<string>();
@@ -92,7 +95,9 @@ export function summarizeActiveGlossary(catalog: GlossaryCatalog): ActiveGlossar
     totalTermCount += set.entries.length;
     if (!catalog.enabled || !set.enabled) continue;
     enabledSetCount += 1;
-    if (set.context.trim().length > 0) hasActiveContext = true;
+    const context = set.context.trim();
+    // Rust separates non-empty notes with two newlines before truncation.
+    if (context) contextLength += charCount(context) + (contextLength ? 2 : 0);
     for (const entry of set.entries) {
       if (!entry.enabled) continue;
       const source = entry.source.trim();
@@ -115,7 +120,8 @@ export function summarizeActiveGlossary(catalog: GlossaryCatalog): ActiveGlossar
     enabledSetCount,
     activeTermCount,
     totalTermCount,
-    hasActiveContext,
+    hasActiveContext: contextLength > 0,
+    contextLength,
     overriddenEntryIds,
     truncatedEntryIds,
   };
@@ -133,7 +139,12 @@ export function hasControlCharacters(value: string, allowNewline = false): boole
   for (let i = 0; i < value.length; i += 1) {
     const code = value.charCodeAt(i);
     if (allowNewline && (code === 10 || code === 13 || code === 9)) continue;
-    if (code < 32 || code === 127) return true;
+    if (code < 32 || (code >= 127 && code <= 159)) return true;
+    // Reject unpaired UTF-16 surrogates before passing JSON to Rust.
+    if (code >= 0xd800 && code <= 0xdfff) {
+      if ((value.codePointAt(i) ?? 0) <= 0xffff) return true;
+      i += 1;
+    }
   }
   return false;
 }
@@ -143,6 +154,7 @@ export function charCount(value: string): number {
 }
 
 export interface ParsedGlossaryTerm {
+  enabled?: boolean;
   source: string;
   target: string;
 }
@@ -150,6 +162,7 @@ export interface ParsedGlossaryTerm {
 export type ParsedGlossaryFormat = "json" | "csv" | "text";
 
 export interface ParsedGlossaryImport {
+  enabled?: boolean;
   entries: ParsedGlossaryTerm[];
   context?: string;
   name?: string;
@@ -176,6 +189,7 @@ function pushValidPair(
   out: ParsedGlossaryTerm[],
   seen: Map<string, number>,
   incrementSkipped: () => void,
+  enabled = true,
 ) {
   const source = rawSource.trim();
   const target = rawTarget.trim();
@@ -190,12 +204,14 @@ function pushValidPair(
     incrementSkipped();
     return;
   }
+  const term = enabled ? { source, target } : { source, target, enabled };
   const existingIndex = seen.get(source);
   if (existingIndex !== undefined) {
-    out[existingIndex] = { source, target };
+    out[existingIndex] = term;
+    incrementSkipped();
   } else {
     seen.set(source, out.length);
-    out.push({ source, target });
+    out.push(term);
   }
 }
 
@@ -206,7 +222,8 @@ function parseJsonImport(raw: string): ParsedGlossaryImport | null {
   try {
     parsed = JSON.parse(trimmed);
   } catch {
-    return null;
+    // Never reinterpret broken JSON punctuation as CSV term pairs.
+    return { entries: [], skippedCount: 1, format: "json" };
   }
   const entries: ParsedGlossaryTerm[] = [];
   const seen = new Map<string, number>();
@@ -221,8 +238,9 @@ function parseJsonImport(raw: string): ParsedGlossaryImport | null {
         const record = item as Record<string, unknown>;
         const source = pickString(record, SOURCE_KEYS);
         const target = pickString(record, TARGET_KEYS);
-        if (source !== null && target !== null) {
-          pushValidPair(source, target, entries, seen, skip);
+        if (source !== null && target !== null
+          && (record.enabled === undefined || typeof record.enabled === "boolean")) {
+          pushValidPair(source, target, entries, seen, skip, record.enabled);
         } else {
           skip();
         }
@@ -247,17 +265,22 @@ function parseJsonImport(raw: string): ParsedGlossaryImport | null {
     }
     if (Array.isArray(record.entries)) {
       ingestArray(record.entries);
-      return { entries, context, name, skippedCount, format: "json" };
+      return { entries, context, name, enabled: record.enabled !== false, skippedCount, format: "json" };
     }
     if (Array.isArray(record.terms)) {
       ingestArray(record.terms);
-      return { entries, context, name, skippedCount, format: "json" };
+      return { entries, context, name, enabled: record.enabled !== false, skippedCount, format: "json" };
     }
     if (Array.isArray(record.sets)) {
       const contexts: string[] = [];
       for (const set of record.sets) {
         if (!set || typeof set !== "object" || Array.isArray(set)) continue;
         const setRecord = set as Record<string, unknown>;
+        // Flattening into one set must never activate hidden notes or terms.
+        if (setRecord.enabled === false) {
+          skippedCount += Array.isArray(setRecord.entries) ? setRecord.entries.length : 0;
+          continue;
+        }
         if (!name && typeof setRecord.name === "string" && setRecord.name.trim()) {
           name = setRecord.name.trim();
         }
@@ -271,7 +294,7 @@ function parseJsonImport(raw: string): ParsedGlossaryImport | null {
       if (!context && contexts.length > 0) {
         context = contexts.join("\n\n");
       }
-      return { entries, context, name, skippedCount, format: "json" };
+      return { entries, context, name, enabled: record.enabled !== false, skippedCount, format: "json" };
     }
     // Plain dictionary format: { "みこ": "樱巫女", ... }
     for (const [key, value] of Object.entries(record)) {
@@ -311,21 +334,16 @@ function splitCsvRow(line: string): [string, string] | null {
     }
   }
   fields.push(current);
-  if (fields.length < 2) return null;
+  if (inQuotes || fields.length !== 2) return null;
   return [fields[0], fields[1]];
 }
 
 function parseLinePair(line: string): [string, string] | null {
-  for (const separator of ["=>", "->", "→", "\t", "="]) {
-    const index = line.indexOf(separator);
-    if (index > 0) {
-      return [line.slice(0, index), line.slice(index + separator.length)];
-    }
-  }
-  if (line.includes(",")) {
-    return splitCsvRow(line);
-  }
-  return null;
+  if (line.startsWith('"') && line.includes(",")) return splitCsvRow(line);
+  const delimiter = /\t|=>|->|→|=|,/.exec(line);
+  if (!delimiter || delimiter.index === 0) return null;
+  if (delimiter[0] === ",") return splitCsvRow(line);
+  return [line.slice(0, delimiter.index), line.slice(delimiter.index + delimiter[0].length)];
 }
 
 export function parseGlossaryImport(raw: string): ParsedGlossaryImport {
@@ -393,8 +411,8 @@ export function mergeImportedEntries(
     const existingIndex = indexBySource.get(source);
     if (existingIndex !== undefined) {
       if (mode === "overwrite") {
-        if (next[existingIndex].target !== target || !next[existingIndex].enabled) {
-          next[existingIndex] = { ...next[existingIndex], target, enabled: true };
+        if (next[existingIndex].target !== target || next[existingIndex].enabled !== (item.enabled ?? true)) {
+          next[existingIndex] = { ...next[existingIndex], target, enabled: item.enabled ?? true };
           updatedCount += 1;
         } else {
           skippedCount += 1;
@@ -413,7 +431,7 @@ export function mergeImportedEntries(
       id: createGlossaryId("term"),
       source,
       target,
-      enabled: true,
+      enabled: item.enabled ?? true,
     });
     addedCount += 1;
   }
@@ -425,6 +443,7 @@ export function exportGlossarySetJson(set: GlossarySet): string {
   return JSON.stringify(
     {
       name: set.name,
+      ...(set.enabled ? {} : { enabled: false }),
       ...(set.context.trim() ? { context: set.context } : {}),
       entries: set.entries.map((entry) => ({
         source: entry.source,
@@ -532,7 +551,7 @@ export function buildImportPreviewItems(
     if (!source || !target) continue;
     const prev = existingBySource.get(source);
     if (prev) {
-      if (mode === "overwrite" && (prev.target !== target || !prev.enabled)) {
+      if (mode === "overwrite" && (prev.target !== target || prev.enabled !== (item.enabled ?? true))) {
         items.push({ source, target, status: "update", previousTarget: prev.target });
       } else {
         items.push({ source, target, status: "skip", previousTarget: prev.target });

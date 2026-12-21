@@ -71,12 +71,11 @@ impl fmt::Debug for GlossaryTerm {
 }
 
 #[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct GlossaryEntry {
     pub id: String,
     pub source: String,
     pub target: String,
-    #[serde(default = "default_true")]
     pub enabled: bool,
 }
 
@@ -91,15 +90,12 @@ impl fmt::Debug for GlossaryEntry {
 }
 
 #[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct GlossarySet {
     pub id: String,
     pub name: String,
-    #[serde(default = "default_true")]
     pub enabled: bool,
-    #[serde(default)]
     pub context: String,
-    #[serde(default)]
     pub entries: Vec<GlossaryEntry>,
 }
 
@@ -114,15 +110,11 @@ impl fmt::Debug for GlossarySet {
 }
 
 #[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct GlossaryCatalog {
-    #[serde(default = "default_schema_version")]
     pub schema_version: u32,
-    #[serde(default = "default_true")]
     pub enabled: bool,
-    #[serde(default = "default_true")]
     pub include_recent_context: bool,
-    #[serde(default)]
     pub sets: Vec<GlossarySet>,
 }
 
@@ -185,14 +177,6 @@ impl fmt::Debug for ActiveTranslationGlossary {
     }
 }
 
-fn default_true() -> bool {
-    true
-}
-
-fn default_schema_version() -> u32 {
-    GLOSSARY_CATALOG_SCHEMA_VERSION
-}
-
 fn normalize_single_line(
     value: &str,
     max_chars: usize,
@@ -233,7 +217,7 @@ fn truncate_chars(value: &str, max_chars: usize) -> String {
 impl GlossaryCatalog {
     /// Returns a normalized, bounded copy of the catalog.
     pub fn validated(&self) -> Result<Self, GlossaryValidationError> {
-        if self.schema_version != 0 && self.schema_version != GLOSSARY_CATALOG_SCHEMA_VERSION {
+        if self.schema_version != GLOSSARY_CATALOG_SCHEMA_VERSION {
             return Err(GlossaryValidationError::UnsupportedSchema);
         }
         if self.sets.len() > MAX_GLOSSARY_SETS {
@@ -347,14 +331,19 @@ impl GlossaryCatalog {
             truncate_chars(&contexts.join("\n\n"), MAX_ACTIVE_CONTEXT_CHARS)
         };
         ActiveTranslationGlossary {
+            include_recent_context: self.include_recent_context
+                && (!terms.is_empty() || !context.is_empty()),
             terms,
             context,
-            include_recent_context: self.include_recent_context,
         }
     }
 }
 
 impl ActiveTranslationGlossary {
+    pub fn uses_recent_context(&self) -> bool {
+        self.include_recent_context && !self.is_empty()
+    }
+
     pub fn is_empty(&self) -> bool {
         self.terms.is_empty() && self.context.trim().is_empty()
     }
@@ -444,7 +433,7 @@ impl ActiveTranslationGlossary {
         recent_context: &[RecentSubtitleContextPair],
     ) -> String {
         let context = self.context.trim();
-        let bounded_recent = if self.include_recent_context {
+        let bounded_recent = if self.uses_recent_context() {
             bound_recent_context(recent_context)
         } else {
             Vec::new()
@@ -526,22 +515,23 @@ impl ActiveTranslationGlossary {
     }
 }
 
-fn bound_recent_context(pairs: &[RecentSubtitleContextPair]) -> Vec<RecentSubtitleContextPair> {
+pub(crate) fn bound_recent_context(
+    pairs: &[RecentSubtitleContextPair],
+) -> Vec<RecentSubtitleContextPair> {
     let mut selected = Vec::new();
     let mut used_chars = 0usize;
     for pair in pairs.iter().rev().take(RECENT_CONTEXT_MAX_PAIRS) {
-        let source = pair.source.trim().replace(['\r', '\n'], " ");
-        let translation = pair.translation.trim().replace(['\r', '\n'], " ");
+        let source = pair.source.trim();
+        let translation = pair.translation.trim();
         if source.is_empty() || translation.is_empty() {
             continue;
         }
         let pair_chars = source.chars().count() + translation.chars().count();
-        if used_chars + pair_chars > RECENT_CONTEXT_MAX_CHARS && !selected.is_empty() {
+        if used_chars + pair_chars > RECENT_CONTEXT_MAX_CHARS {
             break;
         }
-        if pair_chars > RECENT_CONTEXT_MAX_CHARS {
-            continue;
-        }
+        let source = source.replace(['\r', '\n'], " ");
+        let translation = translation.replace(['\r', '\n'], " ");
         used_chars += pair_chars;
         selected.push(RecentSubtitleContextPair {
             source,
@@ -696,6 +686,26 @@ mod tests {
     }
 
     #[test]
+    fn empty_catalog_never_sends_history_and_bounds_are_in_unicode_scalars() {
+        let active = GlossaryCatalog::default().resolve_active();
+        assert_eq!(active, ActiveTranslationGlossary::default());
+        let pair = |n: usize| RecentSubtitleContextPair {
+            source: "語".repeat(n),
+            translation: "字".into(),
+        };
+        assert_eq!(
+            active.append_openai_system_prompt("base", &[pair(1)]),
+            "base"
+        );
+        assert_eq!(bound_recent_context(&[pair(1), pair(799)]), vec![pair(799)]);
+        assert!(bound_recent_context(&[pair(1), pair(800)]).is_empty());
+        assert_eq!(
+            bound_recent_context(&[pair(2), pair(3), pair(4), pair(5), pair(6)]),
+            vec![pair(3), pair(4), pair(5), pair(6)]
+        );
+    }
+
+    #[test]
     fn prompts_stay_verbatim_when_glossary_and_recent_context_are_empty() {
         let empty = ActiveTranslationGlossary::default();
         let base = "Translate the user's text from Japanese into Simplified Chinese.";
@@ -708,6 +718,71 @@ mod tests {
             Some("Base domain")
         );
         assert_eq!(empty.deepl_context(), None);
+    }
+
+    #[test]
+    fn realtime_guidance_only_extends_the_intended_setup_fields() {
+        use crate::core::{
+            models::{SourceLanguage, TargetLanguage},
+            protocols::realtime::{
+                live_translate::LiveTranslateRequestEncoder as Live,
+                openai_realtime::OpenRouterRealtimeRequestEncoder as Router,
+                xai_realtime::{XAIRealtimeEndpoint, XAIRealtimeRequestEncoder as Xai},
+            },
+            services::provider::AlibabaRealtimeMode,
+        };
+        let active = ActiveTranslationGlossary {
+            terms: vec![GlossaryTerm::new("A", "B")],
+            context: "example".into(),
+            ..Default::default()
+        };
+        let source = SourceLanguage::Automatic;
+        let target = TargetLanguage::SimplifiedChinese;
+        let model = XAIRealtimeEndpoint::TRANSCRIPTION_MODEL;
+        for (base, mut custom) in [
+            (
+                Router::session_update(target, None).unwrap(),
+                Router::session_update_with_glossary(target, None, &active).unwrap(),
+            ),
+            (
+                Xai::session_update_for_model(source, target, model, None).unwrap(),
+                Xai::session_update_for_model_with_glossary(source, target, model, None, &active)
+                    .unwrap(),
+            ),
+        ] {
+            let instructions = custom["session"]["instructions"].as_str().unwrap();
+            assert!(instructions.starts_with(base["session"]["instructions"].as_str().unwrap()));
+            assert!(instructions.contains("A => B") && instructions.contains("example"));
+            custom["session"]["instructions"] = base["session"]["instructions"].clone();
+            assert_eq!(custom, base);
+        }
+        for mode in [
+            AlibabaRealtimeMode::LiveTranslate,
+            AlibabaRealtimeMode::Disabled,
+        ] {
+            let value = Live::session_update_for_mode(
+                mode,
+                source,
+                target,
+                &active.as_hotwords_map(),
+                None,
+            )
+            .unwrap();
+            assert_eq!(
+                value["session"]["translation"]["corpus"]["phrases"]["A"],
+                "B"
+            );
+            assert!(!value.to_string().contains("example"));
+            let original = Live::session_update_for_mode(
+                mode,
+                source,
+                TargetLanguage::Original,
+                &active.as_hotwords_map(),
+                None,
+            )
+            .unwrap();
+            assert!(original["session"]["translation"].get("corpus").is_none());
+        }
     }
 
     #[test]

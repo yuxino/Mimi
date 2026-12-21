@@ -7,8 +7,18 @@ use tauri::{AppHandle, Emitter, State};
 use tauri_plugin_dialog::DialogExt;
 
 #[tauri::command]
-pub async fn glossary_get(state: State<'_, AppState>) -> Result<GlossaryCatalog, String> {
-    state.settings.glossary_catalog()
+pub async fn glossary_get(
+    window: tauri::WebviewWindow,
+    state: State<'_, AppState>,
+) -> Result<GlossaryCatalog, String> {
+    if window.label() != "settings" {
+        return Err("glossary_access_denied".into());
+    }
+    let _commit = state.glossary_commit.lock().unwrap();
+    let catalog = state.settings.glossary_catalog()?;
+    // Retry may have recovered a catalog that was unavailable at startup.
+    state.session.update_glossary(catalog.resolve_active());
+    Ok(catalog)
 }
 
 #[tauri::command]
@@ -21,10 +31,12 @@ pub async fn glossary_save(
     if window.label() != "settings" {
         return Err("Custom glossaries can only be edited in settings.".into());
     }
+    // Serialize disk commit, hot update and notification as one operation.
+    let _commit = state.glossary_commit.lock().unwrap();
     let saved = state.settings.save_glossary_catalog(catalog)?;
     let active = saved.resolve_active();
     state.session.update_glossary(active);
-    let _ = app.emit("glossary-changed", &saved);
+    let _ = app.emit_to("settings", "glossary-changed", &saved);
     Ok(saved)
 }
 
@@ -41,6 +53,8 @@ struct ExportGlossaryEntry<'a> {
 #[serde(rename_all = "camelCase")]
 struct ExportGlossarySet<'a> {
     name: &'a str,
+    #[serde(skip_serializing_if = "is_true")]
+    enabled: bool,
     #[serde(skip_serializing_if = "str::is_empty")]
     context: &'a str,
     entries: Vec<ExportGlossaryEntry<'a>>,
@@ -65,7 +79,12 @@ fn sanitize_export_filename(name: &str) -> String {
     } else {
         trimmed
     };
-    format!("{base}.json")
+    // Keep the suggested component within the common 255-byte filesystem limit.
+    let mut end = base.len().min(250);
+    while !base.is_char_boundary(end) {
+        end -= 1;
+    }
+    format!("{}.json", &base[..end])
 }
 
 #[tauri::command]
@@ -86,6 +105,7 @@ pub async fn glossary_export_set(
         .ok_or_else(|| "glossary_set_not_found".to_string())?;
     let export = ExportGlossarySet {
         name: &set.name,
+        enabled: set.enabled,
         context: set.context.trim(),
         entries: set
             .entries
@@ -118,9 +138,22 @@ pub async fn glossary_export_set(
     let path = path
         .into_path()
         .map_err(|_| "The export destination is not a local file.".to_string())?;
-    tokio::task::spawn_blocking(move || std::fs::write(&path, &bytes))
+    tokio::task::spawn_blocking(move || crate::settings_store::atomic_write(&path, &bytes))
         .await
         .map_err(|_| "The glossary export could not be completed.".to_string())?
         .map_err(|_| "The glossary export could not be saved.".to_string())?;
     Ok(true)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn export_filename_is_a_single_bounded_utf8_component() {
+        let name = sanitize_export_filename(&format!("../{}", "😀".repeat(80)));
+        assert!(name.len() <= 255 && name.ends_with(".json"));
+        assert!(!name.contains('/'));
+        assert_eq!(sanitize_export_filename("..."), "mimi-glossary.json");
+    }
 }

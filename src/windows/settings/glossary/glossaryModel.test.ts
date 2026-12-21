@@ -251,3 +251,50 @@ describe("mergeImportedEntries & summarizeActiveGlossary", () => {
     ]);
   });
 });
+
+describe("glossary import boundaries", () => {
+  it("preserves disabled flags through export and preview, including flag-only updates", () => {
+    const entry = { id: "e", source: "A", target: "B", enabled: false };
+    const json = exportGlossarySetJson({
+      id: "s", name: "example", enabled: true, context: "", entries: [entry],
+    });
+    const parsed = parseGlossaryImport(json);
+    const enabled = [{ ...entry, enabled: true }];
+    expect(mergeImportedEntries([], parsed.entries, "overwrite").entries[0].enabled).toBe(false);
+    expect(mergeImportedEntries(enabled, parsed.entries, "overwrite").entries).toEqual([entry]);
+    expect(mergeImportedEntries(enabled, parsed.entries, "skip").entries).toEqual(enabled);
+    expect(buildImportPreviewItems(enabled, parsed.entries, "overwrite")[0].status).toBe("update");
+    expect(buildImportPreviewItems([entry], parsed.entries, "overwrite")[0].status).toBe("skip");
+  });
+
+  it("rejects broken JSON, invalid Unicode and incomplete quoted rows", () => {
+    for (const input of ['{"A":"B","C":', '"A","B', "A=\u0080", "A=\ud800", "A,B,C"]) {
+      expect(parseGlossaryImport(input).entries).toEqual([]);
+    }
+    expect(parseGlossaryImport('"A=B","C, D"\nE,F=G\nH\tI->J').entries).toEqual([
+      { source: "A=B", target: "C, D" },
+      { source: "E", target: "F=G" },
+      { source: "H", target: "I->J" },
+    ]);
+  });
+
+  it("matches the effective text route for a migrated DeepLX profile", () => {
+    const support = (textTranslation: ServiceProfile["textTranslation"]) =>
+      resolveGlossarySupport(profile({ provider: "deepLX", textTranslation }), "zh");
+    expect(support("deepLX").level).toBe("unsupported");
+    expect(support("deepL").level).toBe("contextOnly");
+    expect(support("openAICompatible").supportsRecentContext).toBe(true);
+  });
+});
+
+it("round-trips a disabled set and excludes disabled content when flattening catalogs", () => {
+  const set = {
+    id: "s", name: "inactive", enabled: false, context: "hidden",
+    entries: [{ id: "e", enabled: true, source: "A", target: "B" }],
+  };
+  expect(parseGlossaryImport(exportGlossarySetJson(set)).enabled).toBe(false);
+  const result = parseGlossaryImport(JSON.stringify({ sets: [set] }));
+  expect(result.entries).toEqual([]);
+  expect(result.context).toBeUndefined();
+  expect(result.skippedCount).toBe(1);
+});

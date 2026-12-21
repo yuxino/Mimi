@@ -389,13 +389,24 @@ fn request_value(protocol: RequestProtocol, body: &Value, context: RequestContex
         RequestProtocol::DeepL => ("deepL", &["text", "source_lang", "target_lang"]),
         RequestProtocol::DeepLX => ("deepLX", &["text", "source_lang", "target_lang"]),
     };
-    let body: serde_json::Map<String, Value> = fields
+    let mut body: serde_json::Map<String, Value> = fields
         .iter()
         .filter_map(|key| {
             body.get(*key)
                 .map(|value| ((*key).to_string(), value.clone()))
         })
         .collect();
+    // The opt-in development recorder must not copy glossary data or history.
+    if let Some(messages) = body.get_mut("messages").and_then(Value::as_array_mut) {
+        messages.retain(|message| message["role"] == "user");
+    }
+    if let Some(options) = body
+        .get_mut("translation_options")
+        .and_then(Value::as_object_mut)
+    {
+        options.remove("terms");
+        options.remove("domains");
+    }
     json!({"kind":"translationRequest","protocol":name,"requestId":context.request_id,"source":context.source,"generation":context.generation,"contentRevision":context.revision,"owner":context.owner,"lane":if context.preview {"preview"} else {"final"},"attempt":context.attempt,"sourceUtteranceId":context.source_utterance_id,"pairId":context.pair_id,"finalBoundary":context.final_boundary,"boundary":"httpRequestPrepared","serverReceiptProven":false,"body":body})
 }
 
@@ -650,6 +661,17 @@ mod tests {
         assert_eq!(output["body"]["messages"], body["messages"]);
         assert_eq!(output["boundary"], "httpRequestPrepared");
         assert_eq!(output["serverReceiptProven"], false);
+    }
+
+    #[test]
+    fn private_guidance_is_excluded_from_development_requests() {
+        let body = json!({"messages":[{"role":"system","content":"private history"}],
+            "translation_options":{"terms":[{"source":"private term"}],"domains":"private context"}});
+        for protocol in [RequestProtocol::QwenMt, RequestProtocol::OpenaiCompatible] {
+            assert!(!request_value(protocol, &body, context())
+                .to_string()
+                .contains("private"));
+        }
     }
 
     #[test]

@@ -3,62 +3,85 @@
 use super::persistence::atomic_write;
 use super::SettingsStore;
 use crate::core::services::glossary::{ActiveTranslationGlossary, GlossaryCatalog};
-use std::io::ErrorKind;
+use std::io::{ErrorKind, Read};
 use std::path::Path;
 
 pub(super) const GLOSSARY_CATALOG_FILE: &str = "glossaries.json";
 const GLOSSARY_UNAVAILABLE: &str = "glossary_storage_unavailable";
 
-pub(super) fn load_glossary_catalog(path: &Path) -> (GlossaryCatalog, bool) {
-    match std::fs::read_to_string(path) {
-        Ok(text) => match serde_json::from_str::<GlossaryCatalog>(&text)
-            .map_err(|_| ())
-            .and_then(|catalog| catalog.validated().map_err(|_| ()))
-        {
-            Ok(catalog) => (catalog, false),
-            Err(()) => {
-                tracing::warn!("custom glossary catalog unavailable label=invalid_data");
-                (GlossaryCatalog::default(), true)
-            }
-        },
-        Err(error) if error.kind() == ErrorKind::NotFound => (GlossaryCatalog::default(), false),
+// The largest valid Mimi-generated catalog fits in under 6 MiB, including
+// UTF-8 expansion, JSON escaping and pretty-printing.
+const MAX_CATALOG_BYTES: u64 = 8 * 1024 * 1024;
+
+pub(super) fn load_glossary_catalog(path: &Path) -> Option<GlossaryCatalog> {
+    let file = match std::fs::File::open(path) {
+        Ok(file) => file,
+        Err(error) if error.kind() == ErrorKind::NotFound => {
+            return Some(GlossaryCatalog::default())
+        }
         Err(_) => {
             tracing::warn!("custom glossary catalog unavailable label=read_failed");
-            (GlossaryCatalog::default(), true)
+            return None;
         }
+    };
+    let mut bytes = Vec::new();
+    if file
+        .take(MAX_CATALOG_BYTES + 1)
+        .read_to_end(&mut bytes)
+        .is_err()
+        || bytes.len() as u64 > MAX_CATALOG_BYTES
+    {
+        tracing::warn!("custom glossary catalog unavailable label=read_failed");
+        return None;
     }
+    let catalog = serde_json::from_slice::<GlossaryCatalog>(&bytes)
+        .ok()
+        .and_then(|catalog| catalog.validated().ok());
+    if catalog.is_none() {
+        tracing::warn!("custom glossary catalog unavailable label=invalid_data");
+    }
+    catalog
 }
 
 impl SettingsStore {
     pub fn glossary_catalog(&self) -> Result<GlossaryCatalog, String> {
-        if self.glossary_write_blocked {
-            return Err(GLOSSARY_UNAVAILABLE.into());
+        let mut current = self.glossary.lock().unwrap();
+        if current.is_none() {
+            *current = load_glossary_catalog(&self.glossary_path);
         }
-        Ok(self.glossary.lock().unwrap().clone())
+        current
+            .clone()
+            .ok_or_else(|| GLOSSARY_UNAVAILABLE.to_string())
     }
 
     pub fn active_glossary(&self) -> ActiveTranslationGlossary {
-        if self.glossary_write_blocked {
-            return ActiveTranslationGlossary::default();
-        }
-        self.glossary.lock().unwrap().resolve_active()
+        self.glossary
+            .lock()
+            .unwrap()
+            .as_ref()
+            .map(GlossaryCatalog::resolve_active)
+            .unwrap_or_default()
     }
 
     pub fn save_glossary_catalog(
         &self,
         catalog: GlossaryCatalog,
     ) -> Result<GlossaryCatalog, String> {
-        if self.glossary_write_blocked {
-            return Err(GLOSSARY_UNAVAILABLE.into());
-        }
         let validated = catalog.validated().map_err(|error| error.to_string())?;
         let mut current = self.glossary.lock().unwrap();
-        self.write_glossary_catalog(&validated)?;
-        *current = validated.clone();
+        let previous = current
+            .as_ref()
+            .ok_or_else(|| GLOSSARY_UNAVAILABLE.to_string())?;
+        self.write_glossary_catalog(previous, &validated)?;
+        *current = Some(validated.clone());
         Ok(validated)
     }
 
-    fn write_glossary_catalog(&self, catalog: &GlossaryCatalog) -> Result<(), String> {
+    fn write_glossary_catalog(
+        &self,
+        previous: &GlossaryCatalog,
+        catalog: &GlossaryCatalog,
+    ) -> Result<(), String> {
         #[cfg(all(test, feature = "development-debugger", target_os = "macos"))]
         if self.secret.is_read_only() {
             return Err(GLOSSARY_UNAVAILABLE.into());
@@ -67,6 +90,10 @@ impl SettingsStore {
             || self.glossary_path.as_os_str().is_empty()
         {
             return Ok(());
+        }
+        // Do not overwrite corruption or external changes after startup.
+        if load_glossary_catalog(&self.glossary_path).as_ref() != Some(previous) {
+            return Err(GLOSSARY_UNAVAILABLE.into());
         }
         let bytes =
             serde_json::to_vec_pretty(catalog).map_err(|_| GLOSSARY_UNAVAILABLE.to_string())?;
@@ -152,8 +179,23 @@ mod tests {
         assert_eq!(config.glossary.terms[0].target, "樱巫女");
         assert_eq!(config.glossary.context, "Casual Japanese stream");
 
+        // A valid JSON export, a truncated catalog or a future schema must
+        // never be mistaken for an empty catalog and overwritten.
+        for invalid in [
+            r#"{}"#,
+            r#"{"name":"export","entries":[]}"#,
+            r#"{"schemaVersion":0,"enabled":true,"includeRecentContext":true,"sets":[]}"#,
+            r#"{"schemaVersion":1,"enabled":true,"includeRecentContext":true,"sets":[{"id":"s","name":"partial"}]}"#,
+        ] {
+            std::fs::write(dir.join(GLOSSARY_CATALOG_FILE), invalid).unwrap();
+            assert!(load_glossary_catalog(&dir.join(GLOSSARY_CATALOG_FILE)).is_none());
+        }
         // Corrupt file on disk must not be overwritten.
         std::fs::write(dir.join(GLOSSARY_CATALOG_FILE), b"{not valid json").unwrap();
+        assert!(reloaded
+            .save_glossary_catalog(GlossaryCatalog::default())
+            .is_err());
+        assert_eq!(reloaded.glossary_catalog().unwrap(), saved);
         let blocked =
             SettingsStore::at_path(dir.clone(), Box::new(MemorySecrets(Default::default())));
         assert!(blocked.glossary_catalog().is_err());
@@ -164,6 +206,15 @@ mod tests {
             std::fs::read_to_string(dir.join(GLOSSARY_CATALOG_FILE)).unwrap(),
             "{not valid json"
         );
+        std::fs::write(
+            dir.join(GLOSSARY_CATALOG_FILE),
+            serde_json::to_vec(&saved).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(blocked.glossary_catalog().unwrap(), saved);
+        blocked
+            .save_glossary_catalog(GlossaryCatalog::default())
+            .unwrap();
         let _ = std::fs::remove_dir_all(dir);
     }
 }

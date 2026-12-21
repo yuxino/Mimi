@@ -6,11 +6,29 @@ use crate::core::{
     protocols::translation::openai_compatible,
     protocols::translation::openai_compatible::OpenAICompatibleError,
     protocols::translation::openai_compatible::MAX_RESPONSE_BYTES,
-    services::glossary::{ActiveTranslationGlossary, RecentSubtitleContextPair},
+    services::glossary::{
+        bound_recent_context, ActiveTranslationGlossary, RecentSubtitleContextPair,
+        RECENT_CONTEXT_MAX_CHARS,
+    },
 };
 use futures_util::StreamExt;
 use std::sync::{Arc, RwLock};
 use std::time::Duration;
+
+// One lock per lane keeps guidance and its short-lived history consistent.
+#[derive(Default)]
+struct Guidance {
+    glossary: ActiveTranslationGlossary,
+    revision: u64,
+    recent: Vec<RecentSubtitleContextPair>,
+}
+
+impl Guidance {
+    fn reset(&mut self) {
+        self.revision = self.revision.wrapping_add(1);
+        self.recent.clear();
+    }
+}
 
 #[derive(Clone)]
 pub struct OpenAICompatibleClient {
@@ -19,7 +37,7 @@ pub struct OpenAICompatibleClient {
     model: String,
     source: SourceLanguage,
     target: TargetLanguage,
-    glossary: Arc<RwLock<ActiveTranslationGlossary>>,
+    guidance: Arc<RwLock<Guidance>>,
     client: reqwest::Client,
     timeout: Duration,
 }
@@ -52,7 +70,7 @@ impl OpenAICompatibleClient {
             model: openai_compatible::validate_model(model)?,
             source,
             target,
-            glossary: Arc::new(RwLock::new(ActiveTranslationGlossary::default())),
+            guidance: Arc::default(),
             client: reqwest::Client::builder()
                 .redirect(reqwest::redirect::Policy::none())
                 .build()
@@ -79,9 +97,39 @@ impl OpenAICompatibleClient {
     }
 
     pub fn update_glossary(&self, glossary: ActiveTranslationGlossary) {
-        if let Ok(mut guard) = self.glossary.write() {
-            *guard = glossary;
+        let mut state = self.guidance.write().unwrap();
+        if state.glossary != glossary {
+            state.reset();
+            state.glossary = glossary;
         }
+    }
+
+    pub(crate) fn clear_recent(&self) {
+        self.guidance.write().unwrap().reset();
+    }
+
+    pub(crate) fn history_revision(&self) -> Option<u64> {
+        let state = self.guidance.read().unwrap();
+        state
+            .glossary
+            .uses_recent_context()
+            .then_some(state.revision)
+    }
+
+    pub(crate) fn confirm(&self, revision: u64, source: &str, translation: &str) {
+        let mut state = self.guidance.write().unwrap();
+        if state.revision != revision || !state.glossary.uses_recent_context() {
+            return;
+        }
+        if source.chars().count() + translation.chars().count() > RECENT_CONTEXT_MAX_CHARS {
+            state.recent.clear();
+            return;
+        }
+        state.recent.push(RecentSubtitleContextPair {
+            source: source.to_owned(),
+            translation: translation.to_owned(),
+        });
+        state.recent = bound_recent_context(&state.recent);
     }
 
     pub async fn translate(
@@ -89,29 +137,18 @@ impl OpenAICompatibleClient {
         text: &str,
         source: Option<SourceLanguage>,
     ) -> Result<String, OpenAICompatibleError> {
-        self.translate_with_recent_context(text, source, &[]).await
-    }
-
-    pub async fn translate_with_recent_context(
-        &self,
-        text: &str,
-        source: Option<SourceLanguage>,
-        recent_context: &[RecentSubtitleContextPair],
-    ) -> Result<String, OpenAICompatibleError> {
-        let glossary = self
-            .glossary
-            .read()
-            .map(|guard| guard.clone())
-            .unwrap_or_default();
-        let body = openai_compatible::request_with_context(
-            text,
-            source.unwrap_or(self.source),
-            self.target,
-            &self.model,
-            &self.endpoint,
-            &glossary,
-            recent_context,
-        )?;
+        let body = {
+            let state = self.guidance.read().unwrap();
+            openai_compatible::request_with_context(
+                text,
+                source.unwrap_or(self.source),
+                self.target,
+                &self.model,
+                &self.endpoint,
+                &state.glossary,
+                &state.recent,
+            )?
+        };
         tokio::time::timeout(self.timeout, async {
             crate::development_content::request(
                 crate::development_content::RequestProtocol::OpenaiCompatible,
@@ -488,9 +525,41 @@ mod tests {
         }
     }
 
+    #[test]
+    fn disabled_or_stale_finals_cannot_repopulate_history() {
+        let client = OpenAICompatibleClient::new(
+            "https://example.com/v1",
+            "key",
+            "model",
+            SourceLanguage::Japanese,
+            TargetLanguage::SimplifiedChinese,
+        )
+        .unwrap();
+        assert!(client.history_revision().is_none());
+        let active = ActiveTranslationGlossary {
+            context: "demo".into(),
+            include_recent_context: true,
+            ..Default::default()
+        };
+        client.update_glossary(active.clone());
+        let revision = client.history_revision().unwrap();
+        client.confirm(revision, "A", "B");
+        assert_eq!(client.guidance.read().unwrap().recent.len(), 1);
+        client.update_glossary(ActiveTranslationGlossary::default());
+        assert!(client.history_revision().is_none());
+        client.update_glossary(active);
+        client.confirm(revision, "C", "D");
+        assert!(client.guidance.read().unwrap().recent.is_empty());
+        let revision = client.history_revision().unwrap();
+        client.confirm(revision, "E", "F");
+        client.clear_recent();
+        client.confirm(revision, "G", "H");
+        assert!(client.guidance.read().unwrap().recent.is_empty());
+    }
+
     #[tokio::test]
     async fn live_glossary_updates_apply_immediately_to_next_request_with_recent_context() {
-        use crate::core::services::glossary::{GlossaryTerm, RecentSubtitleContextPair};
+        use crate::core::services::glossary::GlossaryTerm;
 
         let (client, server) = fixture(
             200,
@@ -504,12 +573,13 @@ mod tests {
             context: "Japanese VTuber stream".into(),
             include_recent_context: true,
         });
-        let recent = vec![RecentSubtitleContextPair {
-            source: "配信始まった".into(),
-            translation: "直播开始了".into(),
-        }];
+        client.confirm(
+            client.history_revision().unwrap(),
+            "配信始まった",
+            "直播开始了",
+        );
         let out = client
-            .translate_with_recent_context("みこ来たよ", Some(SourceLanguage::Japanese), &recent)
+            .translate("みこ来たよ", Some(SourceLanguage::Japanese))
             .await
             .unwrap();
         assert_eq!(out, "樱巫女开始直播了");

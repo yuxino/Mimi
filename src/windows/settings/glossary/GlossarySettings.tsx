@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, 
 import { Icon } from "../../../components/Icon";
 import { Switch } from "../../../components/inputs/Switch";
 import { writeClipboardText } from "../../../lib/clipboard/clipboard";
-import { glossaryExportSet, glossaryGet, glossarySave, isTauri, listenGlossaryChanged } from "../../../lib/ipc";
+import { glossaryExportSet, glossaryGet, glossarySave, isTauri } from "../../../lib/ipc";
 import { useStore } from "../../../lib/store";
 import type { GlossaryCatalog, GlossaryEntry, GlossarySet } from "../../../lib/types";
 import { SettingsActionMenu } from "../controls/SettingsActionMenu";
@@ -18,6 +18,7 @@ import {
   exportGlossarySetJson,
   hasControlCharacters,
   matchGlossaryInText,
+  MAX_ACTIVE_CONTEXT_CHARS,
   MAX_CONTEXT_CHARS,
   MAX_ENTRIES_PER_SET,
   MAX_GLOSSARY_SETS,
@@ -30,6 +31,10 @@ import {
   type ActiveGlossaryTermWithOrigin,
 } from "./glossaryModel";
 import "./glossary.css";
+
+// The settings webview is the sole writer. A fast navigation back must wait
+// for a pending blur-save in the previous mount before reloading the catalog.
+let pendingSave: Promise<void> = Promise.resolve();
 
 const EMPTY_CATALOG: GlossaryCatalog = {
   schemaVersion: 1,
@@ -100,10 +105,17 @@ export function GlossarySettings({
   const [renameDraft, setRenameDraft] = useState("");
   const renameInputRef = useRef<HTMLInputElement>(null);
 
-  // Context textarea draft (synced with selected set)
-  const [contextDraft, setContextDraft] = useState("");
-  const [contextSetId, setContextSetId] = useState<string | null>(null);
-  const [contextSyncedValue, setContextSyncedValue] = useState("");
+  // Scope unsaved notes to their own tab, including failed blur-saves.
+  const [contextDrafts, setContextDrafts] = useState(() => new Map<string, string>());
+  const [editorSetId, setEditorSetId] = useState<string | null>(null);
+  const discardContextDraft = useCallback((id: string, expected?: string) => {
+    setContextDrafts((current) => {
+      if (!current.has(id) || (expected !== undefined && current.get(id) !== expected)) return current;
+      const next = new Map(current);
+      next.delete(id);
+      return next;
+    });
+  }, []);
   const [contextFocused, setContextFocused] = useState(false);
   const [contextError, setContextError] = useState<string | null>(null);
 
@@ -122,7 +134,7 @@ export function GlossarySettings({
   const [pendingDeleteSet, setPendingDeleteSet] = useState<GlossarySet | null>(null);
 
   const mounted = useRef(true);
-  const saveChain = useRef<Promise<void>>(Promise.resolve());
+  const savingRef = useRef(false);
   const { beginToast } = useSettingsToast();
 
   const flashEntries = useCallback((ids: readonly string[]) => {
@@ -149,7 +161,7 @@ export function GlossarySettings({
 
   const retryLoadCatalog = useCallback(() => {
     setLoadState("loading");
-    void glossaryGet()
+    void pendingSave.then(() => glossaryGet())
       .then((loaded) => {
         if (mounted.current) applyLoadedCatalog(loaded);
       })
@@ -161,34 +173,17 @@ export function GlossarySettings({
   useEffect(() => {
     mounted.current = true;
     let disposed = false;
-    void glossaryGet()
+    void pendingSave.then(() => glossaryGet())
       .then((loaded) => {
         if (!disposed && mounted.current) applyLoadedCatalog(loaded);
       })
       .catch(() => {
         if (!disposed && mounted.current) setLoadState("error");
       });
-    if (!isTauri) {
-      return () => {
-        disposed = true;
-        mounted.current = false;
-        if (flashTimerRef.current !== null) window.clearTimeout(flashTimerRef.current);
-      };
-    }
-    let unlisten: (() => void) | undefined;
-    void listenGlossaryChanged((next) => {
-      if (!disposed && mounted.current) applyLoadedCatalog(next);
-    })
-      .then((fn) => {
-        if (disposed) fn();
-        else unlisten = fn;
-      })
-      .catch(() => {});
     return () => {
       disposed = true;
       mounted.current = false;
       if (flashTimerRef.current !== null) window.clearTimeout(flashTimerRef.current);
-      unlisten?.();
     };
   }, [applyLoadedCatalog]);
 
@@ -197,26 +192,16 @@ export function GlossarySettings({
     [catalog.sets, selectedSetId],
   );
 
-  // Sync context draft whenever selected set changes or external saved context updates
-  if (selectedSet && selectedSet.id !== contextSetId) {
-    setContextSetId(selectedSet.id);
-    setContextDraft(selectedSet.context);
-    setContextSyncedValue(selectedSet.context);
+  const contextDraft = selectedSet ? contextDrafts.get(selectedSet.id) ?? selectedSet.context : "";
+  if ((selectedSet?.id ?? null) !== editorSetId) {
+    setEditorSetId(selectedSet?.id ?? null);
+    setNewSource("");
+    setNewTarget("");
     setContextError(null);
     setEditingEntryId(null);
     setEditError(null);
     setEntryError(null);
     setSearchQuery("");
-  } else if (selectedSet && selectedSet.context !== contextSyncedValue) {
-    if (contextDraft.trim() === contextSyncedValue.trim()) {
-      setContextDraft(selectedSet.context);
-    }
-    setContextSyncedValue(selectedSet.context);
-  } else if (!selectedSet && contextSetId !== null) {
-    setContextSetId(null);
-    setContextDraft("");
-    setContextSyncedValue("");
-    setContextError(null);
   }
 
   useEffect(() => {
@@ -227,6 +212,9 @@ export function GlossarySettings({
   }, [renamingSetId]);
 
   const summary = useMemo(() => summarizeActiveGlossary(catalog), [catalog]);
+  const supportedTermCount = support.level === "full" || support.level === "termsOnly"
+    ? summary.activeTermCount : 0;
+  const supportedContext = summary.hasActiveContext && (support.level === "full" || support.level === "contextOnly");
   const activeTerms = useMemo(() => resolveActiveTermsWithOrigin(catalog), [catalog]);
   const testSegments = useMemo(
     () => matchGlossaryInText(testSentence, activeTerms),
@@ -252,10 +240,13 @@ export function GlossarySettings({
       nextCatalog: GlossaryCatalog,
       options?: { toastMessage?: string; silent?: boolean; selectSetId?: string | null },
     ): Promise<boolean> => {
+      // Serialize full snapshots, including keyboard submissions and blur.
+      if (savingRef.current) return Promise.resolve(false);
+      savingRef.current = true;
+      setSaving(true);
       const notify = beginToast();
       let succeeded = false;
       const run = async () => {
-        if (mounted.current) setSaving(true);
         try {
           const saved = await glossarySave(nextCatalog);
           succeeded = true;
@@ -275,37 +266,37 @@ export function GlossarySettings({
               sessionRunning && !support.liveUpdate && support.level !== "unsupported" && support.level !== "originalOnly"
                 ? copy.savedReconnectToast
                 : copy.savedLiveToast;
-            notify(options?.toastMessage ?? defaultToast);
+            notify(defaultToast === copy.savedReconnectToast ? defaultToast : options?.toastMessage ?? defaultToast);
           }
         } catch {
           if (mounted.current) notify(copy.saveFailedToast, true);
         } finally {
+          savingRef.current = false;
           if (mounted.current) setSaving(false);
         }
       };
-      const queued = saveChain.current.then(run, run);
-      saveChain.current = queued;
+      const queued = run();
+      pendingSave = queued;
       return queued.then(() => succeeded);
     },
     [beginToast, copy.saveFailedToast, copy.savedLiveToast, copy.savedReconnectToast, sessionRunning, support.level, support.liveUpdate],
   );
 
   const createSet = useCallback(
-    async (initial?: { name?: string; context?: string; entries?: GlossaryEntry[] }) => {
+    async () => {
       if (catalog.sets.length >= MAX_GLOSSARY_SETS) {
         const notify = beginToast();
         notify(copy.setLimitReached(MAX_GLOSSARY_SETS), true);
         return;
       }
       const id = createGlossaryId("set");
-      const name = (initial?.name?.trim() || copy.defaultSetName(catalog.sets.length + 1))
-        .slice(0, MAX_SET_NAME_CHARS);
+      const name = copy.defaultSetName(catalog.sets.length + 1);
       const nextSet: GlossarySet = {
         id,
         name,
         enabled: true,
-        context: initial?.context ?? "",
-        entries: initial?.entries ?? [],
+        context: "",
+        entries: [],
       };
       const nextCatalog: GlossaryCatalog = {
         ...catalog,
@@ -313,8 +304,6 @@ export function GlossarySettings({
       };
       const ok = await persistCatalog(nextCatalog, { selectSetId: id });
       if (ok && mounted.current) {
-        setContextSetId(id);
-        setContextDraft(nextSet.context);
         window.requestAnimationFrame(() => sourceInputRef.current?.focus());
       }
     },
@@ -350,9 +339,11 @@ export function GlossarySettings({
       const sets = catalog.sets.filter((item) => item.id !== set.id);
       const nextSelected = sets[0]?.id ?? null;
       setPendingDeleteSet(null);
-      await persistCatalog({ ...catalog, sets }, { selectSetId: nextSelected });
+      if (await persistCatalog({ ...catalog, sets }, { selectSetId: nextSelected })) {
+        discardContextDraft(set.id);
+      }
     },
-    [catalog, persistCatalog],
+    [catalog, discardContextDraft, persistCatalog],
   );
 
   const commitRename = useCallback(async () => {
@@ -387,12 +378,10 @@ export function GlossarySettings({
     const sets = catalog.sets.map((set) =>
       set.id === selectedSet.id ? { ...set, context: normalized } : set,
     );
-    const ok = await persistCatalog({ ...catalog, sets });
-    if (ok && mounted.current) {
-      setContextDraft(normalized);
-      setContextSyncedValue(normalized);
+    if (await persistCatalog({ ...catalog, sets })) {
+      discardContextDraft(selectedSet.id, contextDraft);
     }
-  }, [catalog, contextDraft, copy, persistCatalog, selectedSet]);
+  }, [catalog, contextDraft, copy, discardContextDraft, persistCatalog, selectedSet]);
 
   const duplicateInSelectedSet = useMemo(() => {
     if (!selectedSet) return null;
@@ -443,10 +432,11 @@ export function GlossarySettings({
     );
     const ok = await persistCatalog({ ...catalog, sets });
     if (ok && mounted.current) {
+      setSearchQuery("");
       flashEntries([affectedId]);
       setNewSource("");
       setNewTarget("");
-      sourceInputRef.current?.focus();
+      if (sourceInputRef.current?.dataset.setId === selectedSet.id) sourceInputRef.current.focus();
     }
   }, [catalog, copy, flashEntries, newSource, newTarget, persistCatalog, selectedSet]);
 
@@ -551,20 +541,19 @@ export function GlossarySettings({
 
   const handleImportConfirm = useCallback(
     async ({ parsed, conflictMode, includeContext }: GlossaryImportResult) => {
-      setShowImportDialog(false);
-      const importedContext =
-        includeContext && parsed.context
-          ? [...parsed.context.replace(/\r\n?/g, "\n").trim()].slice(0, MAX_CONTEXT_CHARS).join("")
-          : undefined;
-
+      const importedContext = includeContext ? parsed.context : undefined;
+      const merged = mergeImportedEntries(selectedSet?.entries ?? [], parsed.entries, conflictMode);
+      const toastMessage = merged.addedCount || merged.updatedCount
+        ? copy.importedToast(merged.addedCount, merged.updatedCount) : undefined;
       if (!selectedSet) {
-        const merged = mergeImportedEntries([], parsed.entries, conflictMode);
         const id = createGlossaryId("set");
-        const name = (parsed.name?.trim() || copy.defaultSetName(1)).slice(0, MAX_SET_NAME_CHARS);
+        const name = parsed.name && !hasControlCharacters(parsed.name)
+          ? [...parsed.name].slice(0, MAX_SET_NAME_CHARS).join("")
+          : copy.defaultSetName(1);
         const nextSet: GlossarySet = {
           id,
           name,
-          enabled: true,
+          enabled: parsed.enabled ?? true,
           context: importedContext ?? "",
           entries: merged.entries,
         };
@@ -572,19 +561,17 @@ export function GlossarySettings({
           { ...catalog, sets: [...catalog.sets, nextSet] },
           {
             selectSetId: id,
-            toastMessage: copy.importedToast(merged.addedCount, merged.updatedCount),
+            toastMessage,
           },
         );
         if (ok && mounted.current) {
-          setContextSetId(id);
-          setContextDraft(nextSet.context);
+          setShowImportDialog(false);
           flashEntries(merged.entries.map((entry) => entry.id));
         }
         return;
       }
 
       const prevById = new Map(selectedSet.entries.map((entry) => [entry.id, entry]));
-      const merged = mergeImportedEntries(selectedSet.entries, parsed.entries, conflictMode);
       const changedIds = merged.entries
         .filter((entry) => {
           const prev = prevById.get(entry.id);
@@ -600,16 +587,18 @@ export function GlossarySettings({
       );
       const ok = await persistCatalog(
         { ...catalog, sets },
-        { toastMessage: copy.importedToast(merged.addedCount, merged.updatedCount) },
+        { toastMessage },
       );
       if (ok && mounted.current) {
+        setShowImportDialog(false);
         if (importedContext !== undefined) {
-          setContextDraft(nextContext);
+          discardContextDraft(selectedSet.id);
+          setContextError(null);
         }
         flashEntries(changedIds);
       }
     },
-    [catalog, copy, flashEntries, persistCatalog, selectedSet],
+    [catalog, copy, discardContextDraft, flashEntries, persistCatalog, selectedSet],
   );
 
   const handleCopyJson = useCallback(async () => {
@@ -778,42 +767,44 @@ export function GlossarySettings({
         <div className="glossary-workspace">
           <div className="glossary-control-bar">
             <div className="glossary-control-bar__switches">
-              <label className="glossary-control-bar__item">
+              <div className="glossary-control-bar__item">
                 <span>{copy.enableAll}</span>
-                <SettingsHelp text={copy.enableAllHelp} label={copy.enableAll} />
+                <SettingsHelp text={copy.enableAllHelp} label={copy.enableAll} id="glossary-enableAll-help" />
                 <Switch
                   checked={catalog.enabled}
                   aria-label={copy.enableAll}
+                  aria-describedby="glossary-enableAll-help"
                   disabled={saving}
                   onChange={(enabled) => void persistCatalog({ ...catalog, enabled })}
                 />
-              </label>
-              <label
-                className={`glossary-control-bar__item${!catalog.enabled ? " is-disabled" : ""}`}
+              </div>
+              <div
+                className={`glossary-control-bar__item${!catalog.enabled || !support.supportsRecentContext ? " is-disabled" : ""}`}
               >
                 <span>{copy.recentContextLabel}</span>
-                <SettingsHelp text={copy.recentContextHelp} label={copy.recentContextLabel} />
+                <SettingsHelp text={copy.recentContextHelp} label={copy.recentContextLabel} id="glossary-recentContextLabel-help" />
                 <Switch
-                  checked={catalog.includeRecentContext}
+                  checked={catalog.enabled && support.supportsRecentContext && catalog.includeRecentContext}
                   aria-label={copy.recentContextLabel}
-                  disabled={saving || !catalog.enabled}
+                  aria-describedby="glossary-recentContextLabel-help"
+                  disabled={saving || !catalog.enabled || !support.supportsRecentContext}
                   onChange={(includeRecentContext) =>
                     void persistCatalog({ ...catalog, includeRecentContext })
                   }
                 />
-              </label>
+              </div>
             </div>
             <span
               className="glossary-live-status"
-              data-active={catalog.enabled && summary.activeTermCount > 0 ? "true" : "false"}
+              data-active={supportedTermCount > 0 || supportedContext ? "true" : "false"}
             >
               <span className="glossary-live-status__dot" aria-hidden="true" />
-              {copy.activeCount(summary.activeTermCount, summary.enabledSetCount)}
+              {copy.activeCount(supportedTermCount, summary.enabledSetCount)}
             </span>
           </div>
 
-          <div className="glossary-sets-bar" role="tablist" aria-label={copy.setsTitle}>
-            <div className="glossary-sets-bar__tabs">
+          <div className="glossary-sets-bar">
+            <div className="glossary-sets-bar__tabs" role="tablist" aria-label={copy.setsTitle}>
               {catalog.sets.map((set) => {
                 const isSelected = set.id === selectedSet.id;
                 if (renamingSetId === set.id) {
@@ -824,7 +815,7 @@ export function GlossarySettings({
                       type="text"
                       className="glossary-inline-rename"
                       value={renameDraft}
-                      maxLength={MAX_SET_NAME_CHARS}
+                      readOnly={saving}
                       aria-label={copy.renameSet}
                       onChange={(event) => setRenameDraft(event.target.value)}
                       onBlur={() => void commitRename()}
@@ -846,7 +837,25 @@ export function GlossarySettings({
                     key={set.id}
                     type="button"
                     role="tab"
+                    id={`glossary-tab-${set.id}`}
+                    aria-controls="glossary-editor"
+                    tabIndex={isSelected ? 0 : -1}
                     aria-selected={isSelected}
+                    onKeyDown={(event) => {
+                      const tabs = event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+                      if (!tabs?.length) return;
+                      const index = Array.from(tabs).indexOf(event.currentTarget);
+                      const destination = {
+                        ArrowLeft: (index + tabs.length - 1) % tabs.length,
+                        ArrowRight: (index + 1) % tabs.length,
+                        Home: 0,
+                        End: tabs.length - 1,
+                      }[event.key];
+                      if (destination === undefined) return;
+                      event.preventDefault();
+                      tabs[destination].focus();
+                      tabs[destination].click();
+                    }}
                     className={`glossary-set-tab${isSelected ? " is-selected" : ""}${!set.enabled ? " is-disabled" : ""}`}
                     onClick={() => setSelectedSetId(set.id)}
                     onDoubleClick={() => {
@@ -864,17 +873,17 @@ export function GlossarySettings({
                   </button>
                 );
               })}
-              <button
-                type="button"
-                className="glossary-tab-add"
-                disabled={saving || catalog.sets.length >= MAX_GLOSSARY_SETS}
-                title={copy.newSet}
-                aria-label={copy.newSet}
-                onClick={() => void createSet()}
-              >
-                <Icon name="plus" />
-              </button>
             </div>
+            <button
+              type="button"
+              className="glossary-tab-add"
+              disabled={saving || catalog.sets.length >= MAX_GLOSSARY_SETS}
+              title={copy.newSet}
+              aria-label={copy.newSet}
+              onClick={() => void createSet()}
+            >
+              <Icon name="plus" />
+            </button>
 
             <div className="glossary-sets-bar__actions">
               <label className="glossary-set-toggle" title={copy.setEnabledLabel}>
@@ -949,13 +958,13 @@ export function GlossarySettings({
             </div>
           </div>
 
-          <section className="glossary-editor" aria-label={selectedSet.name}>
+          <section id="glossary-editor" className="glossary-editor" role="tabpanel" aria-label={selectedSet.name}>
             <div className="glossary-context-box" data-focused={contextFocused ? "true" : undefined}>
               <div className="glossary-context-box__top">
                 <label htmlFor="glossary-context-input" className="glossary-context-box__label">
                   {copy.contextTitle}
-                  <SettingsHelp text={copy.contextHelp} label={copy.contextTitle} />
                 </label>
+                <SettingsHelp text={copy.contextHelp} label={copy.contextTitle} id="glossary-context-help" />
                 {(contextFocused || contextDirty || charCount(contextDraft) > MAX_CONTEXT_CHARS) && (
                   <div className="glossary-context-box__meta">
                     {contextDirty && (
@@ -980,13 +989,16 @@ export function GlossarySettings({
               </div>
               <textarea
                 id="glossary-context-input"
+                aria-describedby="glossary-context-help"
+                aria-invalid={Boolean(contextError)}
                 className="glossary-context-box__input"
                 rows={contextDraft.includes("\n") || contextDraft.length > 52 ? 2 : 1}
                 value={contextDraft}
                 placeholder={copy.contextPlaceholder}
                 onFocus={() => setContextFocused(true)}
                 onChange={(event) => {
-                  setContextDraft(event.target.value);
+                  const value = event.target.value;
+                  setContextDrafts((current) => new Map(current).set(selectedSet.id, value));
                   if (contextError) setContextError(null);
                 }}
                 onBlur={() => {
@@ -994,12 +1006,18 @@ export function GlossarySettings({
                   if (contextDirty) void saveContext();
                 }}
                 onKeyDown={(event) => {
+                  if (event.nativeEvent.isComposing || event.keyCode === 229) return;
                   if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
                     event.preventDefault();
                     void saveContext();
                   }
                 }}
               />
+              {supportedContext && summary.contextLength > MAX_ACTIVE_CONTEXT_CHARS && (
+                <span role="status" className="glossary-inline-hint">
+                  {copy.contextTitle} · Σ {summary.contextLength} / {MAX_ACTIVE_CONTEXT_CHARS} · {copy.truncatedBadge}
+                </span>
+              )}
               {contextError && <InlineFeedback tone="error">{contextError}</InlineFeedback>}
             </div>
 
@@ -1042,12 +1060,13 @@ export function GlossarySettings({
               >
                 <input
                   ref={sourceInputRef}
+                  data-set-id={selectedSet.id}
                   type="text"
                   className="glossary-input"
                   value={newSource}
                   placeholder={copy.sourcePlaceholder}
                   aria-label={copy.sourcePlaceholder}
-                  maxLength={MAX_TERM_CHARS}
+                  readOnly={saving}
                   onChange={(event) => {
                     setNewSource(event.target.value);
                     if (entryError) setEntryError(null);
@@ -1063,7 +1082,7 @@ export function GlossarySettings({
                     value={newTarget}
                     placeholder={copy.targetPlaceholder}
                     aria-label={copy.targetPlaceholder}
-                    maxLength={MAX_TERM_CHARS}
+                    readOnly={saving}
                     onChange={(event) => {
                       setNewTarget(event.target.value);
                       if (entryError) setEntryError(null);
@@ -1124,7 +1143,7 @@ export function GlossarySettings({
                                   className="glossary-input"
                                   value={editSource}
                                   aria-label={copy.sourcePlaceholder}
-                                  maxLength={MAX_TERM_CHARS}
+                                  readOnly={saving}
                                   autoFocus
                                   onChange={(event) => setEditSource(event.target.value)}
                                   onKeyDown={(event) => {
@@ -1145,7 +1164,7 @@ export function GlossarySettings({
                                   className="glossary-input"
                                   value={editTarget}
                                   aria-label={copy.targetPlaceholder}
-                                  maxLength={MAX_TERM_CHARS}
+                                  readOnly={saving}
                                   onChange={(event) => setEditTarget(event.target.value)}
                                   onKeyDown={(event) => {
                                     if (event.nativeEvent.isComposing || event.keyCode === 229) return;
@@ -1192,6 +1211,7 @@ export function GlossarySettings({
                               />
                               <button
                                 type="button"
+                                disabled={saving}
                                 className="glossary-term-row__pair"
                                 onClick={() => startEditingEntry(entry)}
                               >
@@ -1272,6 +1292,7 @@ export function GlossarySettings({
                     id="glossary-match-input"
                     type="text"
                     className="glossary-input glossary-match-tester__input"
+                    maxLength={2000}
                     value={testSentence}
                     placeholder={copy.testMatchPlaceholder}
                     onChange={(event) => setTestSentence(event.target.value)}
@@ -1318,8 +1339,9 @@ export function GlossarySettings({
 
       {showImportDialog && (
         <GlossaryImportDialog
+          saving={saving}
           existingEntries={selectedSet?.entries ?? []}
-          onCancel={() => setShowImportDialog(false)}
+          onCancel={() => { if (!saving) setShowImportDialog(false); }}
           onConfirm={(result) => void handleImportConfirm(result)}
         />
       )}

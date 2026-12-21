@@ -5,6 +5,9 @@ import { SettingsConfirmation } from "../controls/SettingsConfirmation";
 import { glossaryCopy } from "./glossaryCopy";
 import {
   buildImportPreviewItems,
+  charCount,
+  hasControlCharacters,
+  MAX_CONTEXT_CHARS,
   mergeImportedEntries,
   parseGlossaryImport,
   type GlossaryImportConflictMode,
@@ -18,12 +21,15 @@ export interface GlossaryImportResult {
 }
 
 const MAX_VISIBLE_PREVIEW_ITEMS = 40;
+const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
 
 export function GlossaryImportDialog({
   existingEntries,
+  saving,
   onCancel,
   onConfirm,
 }: {
+  saving: boolean;
   existingEntries: readonly GlossaryEntry[];
   onCancel: () => void;
   onConfirm: (result: GlossaryImportResult) => void;
@@ -35,6 +41,9 @@ export function GlossaryImportDialog({
   const [draggingFile, setDraggingFile] = useState(false);
   const [conflictMode, setConflictMode] = useState<GlossaryImportConflictMode>("overwrite");
   const [includeContext, setIncludeContext] = useState(true);
+  const [fileError, setFileError] = useState<string | null>(null);
+  const [reading, setReading] = useState(false);
+  const readerRef = useRef<FileReader | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const parsed = useMemo(
@@ -52,17 +61,43 @@ export function GlossaryImportDialog({
   const effectiveChanges = preview.addedCount + preview.updatedCount;
   const hasImportableContext = Boolean(parsed.context && includeContext);
   const hasParsedContent = previewItems.length > 0 || Boolean(parsed.context);
-  const canSubmit = effectiveChanges > 0 || hasImportableContext;
+  const contextError = hasImportableContext && parsed.context
+    ? hasControlCharacters(parsed.context, true) ? copy.invalidControlChars
+      : charCount(parsed.context) > MAX_CONTEXT_CHARS ? copy.contextTooLong(MAX_CONTEXT_CHARS) : null
+    : null;
+  const canSubmit = !saving && !reading && !fileError && !contextError && (effectiveChanges > 0 || hasImportableContext);
   const showRawEditor = !hasParsedContent || editingSource;
 
+  const replaceSource = (value: string, filename: string | null, editing = false) => {
+    readerRef.current?.abort();
+    readerRef.current = null;
+    setReading(false);
+    const tooLarge = value.length > MAX_IMPORT_BYTES || new Blob([value]).size > MAX_IMPORT_BYTES;
+    setFileError(tooLarge ? copy.importTooLarge : null);
+    if (tooLarge) return;
+    setRawText(value);
+    setSourceFilename(filename);
+    setEditingSource(editing);
+  };
+
   const loadFile = (file: File) => {
+    replaceSource("", null);
+    if (file.size > MAX_IMPORT_BYTES) {
+      setFileError(copy.importTooLarge);
+      return;
+    }
     const reader = new FileReader();
+    readerRef.current = reader;
+    setReading(true);
+    reader.onerror = () => {
+      if (readerRef.current !== reader) return;
+      setReading(false);
+      setFileError(copy.importNoValidEntries);
+    };
     reader.onload = () => {
-      if (typeof reader.result === "string") {
-        setRawText(reader.result);
-        setSourceFilename(file.name);
-        setEditingSource(false);
-      }
+      if (readerRef.current !== reader || typeof reader.result !== "string") return;
+      replaceSource(reader.result, file.name);
+      if (!reader.result.trim()) setFileError(copy.importNoValidEntries);
     };
     reader.readAsText(file);
   };
@@ -87,6 +122,7 @@ export function GlossaryImportDialog({
   const handleDrop = (event: DragEvent<HTMLDivElement>) => {
     event.preventDefault();
     setDraggingFile(false);
+    if (saving) return;
     const file = event.dataTransfer.files?.[0];
     if (file) {
       loadFile(file);
@@ -94,9 +130,7 @@ export function GlossaryImportDialog({
     }
     const droppedText = event.dataTransfer.getData("text/plain");
     if (droppedText.trim()) {
-      setRawText(droppedText);
-      setSourceFilename(null);
-      setEditingSource(false);
+      replaceSource(droppedText, null);
     }
   };
 
@@ -130,7 +164,7 @@ export function GlossaryImportDialog({
       variant="default"
       confirmIcon="upload"
       cancelLabel={copy.cancel}
-      confirmLabel={copy.importConfirm(effectiveChanges)}
+      confirmLabel={effectiveChanges ? copy.importConfirm(effectiveChanges) : copy.importAction}
       disabled={!canSubmit}
       onCancel={onCancel}
       onConfirm={() => {
@@ -140,6 +174,8 @@ export function GlossaryImportDialog({
     >
       <div
         className="glossary-import-dialog"
+        aria-busy={reading || saving}
+        inert={saving}
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
@@ -152,6 +188,7 @@ export function GlossaryImportDialog({
           onChange={handleFileChange}
         />
 
+        {fileError && <p className="glossary-import-dialog__error" role="alert">{fileError}</p>}
         {hasParsedContent && (
           <div className="glossary-import-source-bar">
             <div className="glossary-import-source-bar__info">
@@ -172,9 +209,7 @@ export function GlossaryImportDialog({
                 type="button"
                 className="glossary-text-action"
                 onClick={() => {
-                  setRawText("");
-                  setSourceFilename(null);
-                  setEditingSource(false);
+                  replaceSource("", null);
                 }}
               >
                 {copy.importSourceClear}
@@ -212,8 +247,10 @@ export function GlossaryImportDialog({
               placeholder={copy.importPlaceholder}
               aria-label={copy.importDialogTitle}
               onChange={(event) => {
-                setRawText(event.target.value);
-                setSourceFilename(null);
+                // Let keyboard and IME input finish before hiding the editor.
+                const typed = event.nativeEvent instanceof InputEvent &&
+                  !["insertFromPaste", "insertFromDrop"].includes(event.nativeEvent.inputType);
+                replaceSource(event.target.value, null, typed || editingSource);
               }}
             />
             {rawText.trim().length > 0 && !hasParsedContent && (
@@ -238,6 +275,11 @@ export function GlossaryImportDialog({
               {parsed.skippedCount + preview.skippedCount > 0 && (
                 <span className="glossary-pill" data-tone="muted">
                   {parsed.skippedCount + preview.skippedCount} {copy.importBadgeSkip}
+                </span>
+              )}
+              {preview.overflowCount > 0 && (
+                <span className="glossary-pill" data-tone="warning">
+                  {preview.overflowCount} {copy.importBadgeOverflow}
                 </span>
               )}
               {parsed.context && (
@@ -280,11 +322,10 @@ export function GlossaryImportDialog({
             {existingEntries.length > 0 && (
               <div className="glossary-import-dialog__conflict">
                 <span>{copy.importConflictLabel}</span>
-                <div className="glossary-segmented" role="radiogroup" aria-label={copy.importConflictLabel}>
+                <div className="glossary-segmented" role="group" aria-label={copy.importConflictLabel}>
                   <button
                     type="button"
-                    role="radio"
-                    aria-checked={conflictMode === "overwrite"}
+                    aria-pressed={conflictMode === "overwrite"}
                     className={conflictMode === "overwrite" ? "is-selected" : undefined}
                     onClick={() => setConflictMode("overwrite")}
                   >
@@ -292,8 +333,7 @@ export function GlossaryImportDialog({
                   </button>
                   <button
                     type="button"
-                    role="radio"
-                    aria-checked={conflictMode === "skip"}
+                    aria-pressed={conflictMode === "skip"}
                     className={conflictMode === "skip" ? "is-selected" : undefined}
                     onClick={() => setConflictMode("skip")}
                   >
@@ -303,6 +343,7 @@ export function GlossaryImportDialog({
               </div>
             )}
 
+            {contextError && <p role="alert" className="glossary-import-dialog__error">{contextError}</p>}
             {parsed.context && (
               <label className="glossary-import-dialog__checkbox">
                 <input

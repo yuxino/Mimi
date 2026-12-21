@@ -409,10 +409,16 @@ fn source_lang_name(language: SourceLanguage) -> &'static str {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct QwenMTTerm {
     pub source: String,
     pub target: String,
+}
+
+impl std::fmt::Debug for QwenMTTerm {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("QwenMTTerm").finish_non_exhaustive()
+    }
 }
 
 impl QwenMTTerm {

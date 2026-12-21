@@ -161,7 +161,7 @@ impl LiveTranslateRequestEncoder {
                 let target = translation_language_code(target_language)
                     .ok_or(LiveTranslateProtocolError::UnsupportedLanguage)?;
                 let mut translation = json!({"language": target});
-                if !hotwords.is_empty() {
+                if target_language.translates_audio() && !hotwords.is_empty() {
                     translation["corpus"] = json!({"phrases": hotwords});
                 }
                 // LiveTranslate 3.8 fixes input to mono 16 kHz PCM;
@@ -200,7 +200,7 @@ impl LiveTranslateRequestEncoder {
             return Err(LiveTranslateProtocolError::UnsupportedLanguage);
         }
         let mut translation = json!({ "language": target_language.raw_value() });
-        if !hotwords.is_empty() {
+        if target_language.translates_audio() && !hotwords.is_empty() {
             translation["corpus"] = json!({ "phrases": hotwords });
         }
         // Automatic source detection omits the transcription language so the
