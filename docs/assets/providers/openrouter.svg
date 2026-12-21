@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="119" height="36" viewBox="0 0 119 36" role="img" aria-label="OpenRouter">
+  <rect x="2.5" y="2.5" width="114" height="31" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+  <svg x="13" y="11.0" width="19" height="14" viewBox="0 0 1024 730" fill="none" preserveAspectRatio="xMidYMid meet">
+<path d="M795.893 0C915.776 0 1012.95 97.9963 1012.95 218.88C1012.95 339.764 915.776 437.76 795.893 437.76L1011.2 654.869C1038.55 682.447 1019.18 729.6 980.504 729.6H361.77C161.97 729.6 0 566.273 0 364.8C0 163.327 161.97 0 361.77 0L795.893 0ZM361.77 145.92C241.89 145.92 144.708 243.916 144.708 364.8C144.708 485.684 241.89 583.68 361.77 583.68C481.649 583.68 578.831 485.684 578.831 364.8C578.831 243.916 481.649 145.92 361.77 145.92Z" fill="#03080A"/>
+  </svg>
+  <text x="39" y="18.5" fill="#1f2328" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" dominant-baseline="central">OpenRouter</text>
+</svg>
