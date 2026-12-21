@@ -137,9 +137,9 @@ export function SettingsView() {
       icon: "captions-bubble",
     },
     { id: "voice", label: settingsPageCopy().voice, icon: "languages" },
-    { id: "glossary", label: settingsPageCopy().glossary, icon: "book-open" },
     { id: "service", label: settingsPageCopy().models, icon: "layers" },
     { id: "export", label: I18N.settings.sessionExportTitle, icon: "download" },
+    { id: "glossary", label: settingsPageCopy().glossary, icon: "book-open" },
     {
       id: "general",
       label: I18N.settings.applicationTitle,
