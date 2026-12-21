@@ -2030,6 +2030,60 @@
         "uk": "Адреса розпізнавання"
       }
     },
+    "speechQuotaExhausted": {
+      "scope": [
+        "android"
+      ],
+      "androidResource": "speech_quota_exhausted",
+      "desktopSetting": null,
+      "translations": {
+        "zh": "服务额度或余额不足，请检查当前服务的计费和用量。",
+        "zh-TW": "服務額度或餘額不足，請檢查目前服務的計費和用量。",
+        "en": "The service quota or balance is exhausted. Check the billing and usage for this service.",
+        "ja": "サービスの利用枠または残高が不足しています。利用中のサービスの料金と使用量を確認してください。",
+        "de": "Dienstkontingent oder Guthaben aufgebraucht. Prüfe Abrechnung und Nutzung des verwendeten Dienstes.",
+        "ko": "서비스 사용 가능량 또는 잔액이 소진되었습니다. 현재 서비스의 결제 및 사용량을 확인하세요.",
+        "fr": "Le quota ou le solde du service est épuisé. Vérifiez la facturation et l’utilisation de ce service.",
+        "th": "โควตาหรือยอดคงเหลือของบริการหมดแล้ว ตรวจสอบการเรียกเก็บเงินและการใช้งานของบริการที่ใช้อยู่",
+        "ru": "Квота или баланс сервиса исчерпаны. Проверьте тарификацию и использование этого сервиса.",
+        "es": "La cuota o el saldo del servicio se han agotado. Comprueba la facturación y el uso de este servicio.",
+        "pt-BR": "A cota ou o saldo do serviço acabou. Verifique a cobrança e o uso deste serviço.",
+        "it": "La quota o il saldo del servizio sono esauriti. Controlla la fatturazione e l’utilizzo di questo servizio.",
+        "vi": "Hạn mức hoặc số dư dịch vụ đã hết. Kiểm tra thanh toán và mức sử dụng của dịch vụ này.",
+        "id": "Kuota atau saldo layanan sudah habis. Periksa penagihan dan pemakaian untuk layanan ini.",
+        "tr": "Hizmet kotası veya bakiyesi tükendi. Bu hizmetin faturalandırma ve kullanım bilgilerini kontrol edin.",
+        "pl": "Limit lub saldo usługi zostały wyczerpane. Sprawdź rozliczenia i użycie tej usługi.",
+        "nl": "Het quotum of tegoed van de dienst is opgebruikt. Controleer facturering en verbruik voor deze dienst.",
+        "uk": "Квоту або баланс служби вичерпано. Перевірте білінг і використання цієї служби."
+      }
+    },
+    "speechRateLimited": {
+      "scope": [
+        "android"
+      ],
+      "androidResource": "speech_rate_limited",
+      "desktopSetting": null,
+      "translations": {
+        "zh": "服务已限流，请稍后重试或减少并发请求。",
+        "zh-TW": "服務已限流，請稍後再試或減少同時請求數。",
+        "en": "The service is rate limited. Try again later or reduce concurrent requests.",
+        "ja": "サービスのリクエスト制限に達しました。しばらくして再試行するか、同時リクエスト数を減らしてください。",
+        "de": "Der Dienst begrenzt die Anfragen. Versuche es später erneut oder reduziere gleichzeitige Anfragen.",
+        "ko": "서비스 요청이 제한되었습니다. 잠시 후 다시 시도하거나 동시 요청 수를 줄이세요.",
+        "fr": "Le service limite les requêtes. Réessayez plus tard ou réduisez le nombre de requêtes simultanées.",
+        "th": "บริการจำกัดอัตราคำขอ โปรดลองอีกครั้งในภายหลังหรือลดจำนวนคำขอพร้อมกัน",
+        "ru": "Сервис ограничивает частоту запросов. Повторите попытку позже или уменьшите число одновременных запросов.",
+        "es": "El servicio tiene límite de frecuencia. Inténtalo de nuevo más tarde o reduce las solicitudes simultáneas.",
+        "pt-BR": "O serviço está com limite de taxa. Tente novamente mais tarde ou reduza as solicitações simultâneas.",
+        "it": "Il servizio limita la frequenza delle richieste. Riprova più tardi o riduci le richieste simultanee.",
+        "vi": "Dịch vụ đang bị giới hạn tần suất. Thử lại sau hoặc giảm số yêu cầu đồng thời.",
+        "id": "Layanan membatasi laju permintaan. Coba lagi nanti atau kurangi permintaan bersamaan.",
+        "tr": "Hizmet istek hızını sınırlandırıyor. Daha sonra tekrar deneyin veya eşzamanlı istek sayısını azaltın.",
+        "pl": "Usługa ogranicza częstotliwość żądań. Spróbuj ponownie później lub zmniejsz liczbę równoczesnych żądań.",
+        "nl": "De dienst beperkt het aantal verzoeken. Probeer het later opnieuw of verminder gelijktijdige verzoeken.",
+        "uk": "Служба обмежує частоту запитів. Спробуйте пізніше або зменште кількість одночасних запитів."
+      }
+    },
     "speechFetchModels": {
       "scope": [
         "desktop",

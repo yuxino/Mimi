@@ -13,6 +13,7 @@ import app.yuxino.mimi.android.R
 import app.yuxino.mimi.android.capture.MimiService
 import app.yuxino.mimi.android.provider.SERVICE_PROVIDER_GROUPS
 import app.yuxino.mimi.android.provider.ServiceProvider
+import app.yuxino.mimi.android.provider.TranslationResult
 import app.yuxino.mimi.android.services.presentation.serviceProviderIcon
 import app.yuxino.mimi.android.services.profiles.ServiceProfile
 import app.yuxino.mimi.android.services.setup.providerDescription
@@ -25,6 +26,19 @@ import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 
 internal object ServiceSettingsUi {
+    fun probeMessage(activity: AppCompatActivity, outcome: TranslationResult): String = when (outcome) {
+        is TranslationResult.Success -> activity.getString(R.string.translation_check_success, outcome.elapsedMs)
+        is TranslationResult.Failure -> when (outcome.code) {
+            "service_quota_exhausted" -> activity.getString(R.string.speech_quota_exhausted)
+            "openrouter_scribe_permission_denied" -> activity.getString(R.string.openrouter_scribe_permission_denied)
+            "tencent_service_activation_required" -> activity.getString(R.string.tencent_service_activation_required)
+            "translation_http_401" -> activity.getString(R.string.translation_check_auth, outcome.elapsedMs)
+            "translation_http_429" -> activity.getString(R.string.translation_check_busy, outcome.elapsedMs)
+            "translation_timeout" -> activity.getString(R.string.translation_check_timeout, outcome.elapsedMs)
+            else -> activity.getString(R.string.translation_check_failure, outcome.elapsedMs)
+        }
+    }
+
     fun addField(activity: AppCompatActivity, container: LinearLayout, box: TextInputLayout,
         edit: TextInputEditText, title: String, bottomMargin: Int) {
         edit.id = View.generateViewId()

@@ -28,6 +28,8 @@ import app.yuxino.mimi.android.MainActivity
 import app.yuxino.mimi.android.R
 import app.yuxino.mimi.android.localization.InterfaceLanguage
 import app.yuxino.mimi.android.provider.ProviderEngine
+import app.yuxino.mimi.android.provider.SERVICE_PROVIDER_GROUPS
+import app.yuxino.mimi.android.settings.SettingsStore
 import java.io.File
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.FutureTask
@@ -136,13 +138,21 @@ internal class PlaybackCaptureChecks(private val instrumentation: Instrumentatio
                         check(MimiService.isRunning && !MimiService.isStopping)
                     }
                 }
+                val profiles = SettingsStore.profiles(targetContext)
+                val guardedActions = if (profiles.isEmpty()) {
+                    SERVICE_PROVIDER_GROUPS.flatMap { group -> group.providers.map { "add-${it.id}" } }
+                } else {
+                    listOf("profiles-add") + profiles.map { "configure-${it.id}" }
+                }
                 runOnMainSync {
                     settings.findViewById<View>(R.id.tab_service).performClick()
-                    check(settings.findViewById<View>(R.id.service_panel).findViewWithTag<View>("service-session-guard").isShown)
-                    for (provider in app.yuxino.mimi.android.provider.ServiceProvider.entries) {
-                        check(!settings.findViewById<View>(R.id.service_panel).findViewWithTag<View>("configure-${provider.id}").isEnabled)
+                    val panel = settings.findViewById<View>(R.id.service_panel)
+                    check(panel.findViewWithTag<View>("service-session-guard")?.isShown == true)
+                    check(guardedActions.isNotEmpty())
+                    for (tag in guardedActions) {
+                        check(panel.findViewWithTag<View>(tag)?.isEnabled == false) { "service_action_not_guarded" }
                     }
-                    check(settings.findViewById<View>(R.id.service_panel).findViewWithTag<View>("service-stop").performClick())
+                    check(panel.findViewWithTag<View>("service-stop")?.performClick() == true)
                 }
                 verifyStopped(third, "settings_stop")
                 await("settings_guard_cleared") {
@@ -253,10 +263,12 @@ internal class PlaybackCaptureChecks(private val instrumentation: Instrumentatio
 
     internal fun respondToEmulatorConsent(accept: Boolean) {
         val automation = instrumentation.uiAutomation
+        val startLabels = setOf("Start", "Start now", "Share screen")
         fun dialog(): AccessibilityNodeInfo? = automation.rootInActiveWindow?.takeIf { root ->
             root.packageName?.toString() == "com.android.systemui" &&
                 findNode(root) { it.text?.toString()?.contains("mimi", ignoreCase = true) == true } != null &&
-                findNode(root) { it.viewIdResourceName?.endsWith("/screen_share_mode_spinner") == true } != null
+                (findNode(root) { it.viewIdResourceName?.endsWith("/screen_share_mode_spinner") == true } != null ||
+                    findNode(root) { it.text?.toString() in startLabels } != null)
         }
         await("visible_platform_consent", consentTimeoutMs) { dialog() != null }
         if (!accept) {
@@ -266,20 +278,23 @@ internal class PlaybackCaptureChecks(private val instrumentation: Instrumentatio
             return
         }
         // Read and operate the current native controls; never retain coordinates or reuse a projection token.
-        awaitClick("platform_mode_spinner") {
-            dialog()?.let { root -> findNode(root) { it.viewIdResourceName?.endsWith("/screen_share_mode_spinner") == true } }
-        }
-        awaitClick("platform_entire_screen") {
-            automation.rootInActiveWindow?.takeIf { it.packageName?.toString() in setOf("com.android.systemui", "android") }
-                ?.let { root -> findNode(root) { it.text?.toString().equals("Entire screen", ignoreCase = true) } }
-        }
-        await("platform_entire_screen_selected") {
-            dialog()?.let { root -> findNode(root) { it.text?.toString().equals("Entire screen", ignoreCase = true) } } != null
+        val hasModeSpinner = dialog()?.let { root ->
+            findNode(root) { it.viewIdResourceName?.endsWith("/screen_share_mode_spinner") == true } != null
+        } == true
+        if (hasModeSpinner) {
+            awaitClick("platform_mode_spinner") {
+                dialog()?.let { root -> findNode(root) { it.viewIdResourceName?.endsWith("/screen_share_mode_spinner") == true } }
+            }
+            awaitClick("platform_entire_screen") {
+                automation.rootInActiveWindow?.takeIf { it.packageName?.toString() in setOf("com.android.systemui", "android") }
+                    ?.let { root -> findNode(root) { it.text?.toString().equals("Entire screen", ignoreCase = true) } }
+            }
+            await("platform_entire_screen_selected") {
+                dialog()?.let { root -> findNode(root) { it.text?.toString().equals("Entire screen", ignoreCase = true) } } != null
+            }
         }
         awaitClick("platform_start") {
-            dialog()?.let { root -> findNode(root) {
-                it.text?.toString() in setOf("Start", "Start now", "Share screen")
-            } }
+            dialog()?.let { root -> findNode(root) { it.text?.toString() in startLabels } }
         }
     }
 

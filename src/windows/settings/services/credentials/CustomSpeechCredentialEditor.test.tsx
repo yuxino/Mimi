@@ -3,6 +3,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { I18N, setStoredUiLanguage } from "../../../../lib/i18n";
+import { diagnosticCopy } from "../../../../lib/providers/connectionDiagnostics";
 import { listSpeechModels, profileCredentialEditorState, profileRevealCredential } from "../../../../lib/ipc";
 import { CustomSpeechCredentialEditor } from "./CustomSpeechCredentialEditor";
 
@@ -351,4 +352,81 @@ it("redirects an exact Scribe model in HTTP OpenRouter to the realtime ASR mode"
   expect(props.onSave).not.toHaveBeenCalled();
   await change("#test-speech-model", "openai/whisper-1");
   expect(host.textContent).not.toContain(I18N.provider.openRouterScribeWrongMode);
+});
+
+const modelButton = () => host.querySelector<HTMLButtonElement>(".model-catalog-picker > button")!;
+const modelPicker = () => host.querySelector<HTMLButtonElement>('.model-catalog-picker [role="combobox"]')!;
+const modelLabels = () => [...document.querySelectorAll('[role="option"] .mimi-select__label')].map(node => node.textContent);
+async function renderHttp() {
+  await render({ ...props, profile: { ...props.profile, provider: "customOpenAIHttpASR" } });
+  await change("#test-speech-endpoint", "https://example.com/v1");
+}
+
+it("keeps choices during a refresh and a failure, then refreshes expired results", async () => {
+  const now = vi.spyOn(Date, "now").mockReturnValue(1000);
+  vi.mocked(listSpeechModels).mockResolvedValueOnce(["first"]).mockRejectedValueOnce("custom_speech_rate_limited").mockResolvedValueOnce(["second"]);
+  await renderHttp();
+  await act(async () => modelPicker().click());
+  expect(modelLabels()).toContain("first");
+  await act(async () => modelPicker().click());
+  now.mockReturnValue(2000);
+  await act(async () => modelPicker().click());
+  expect(listSpeechModels).toHaveBeenCalledTimes(1);
+  await act(async () => modelPicker().click());
+  await act(async () => modelButton().click());
+  expect(host.textContent).toContain(diagnosticCopy().reasons.concurrencyLimited);
+  await act(async () => modelPicker().click());
+  expect(modelLabels()).toContain("first");
+  expect(listSpeechModels).toHaveBeenCalledTimes(2);
+  await act(async () => modelPicker().click());
+  now.mockReturnValue(40000);
+  await act(async () => modelPicker().click());
+  expect(modelLabels()).toContain("second");
+  expect(modelLabels()).not.toContain("first");
+  expect(host.textContent).not.toContain(diagnosticCopy().reasons.concurrencyLimited);
+  await act(async () => modelPicker().click());
+  now.mockReturnValue(340001);
+  await act(async () => modelPicker().click());
+  expect(listSpeechModels).toHaveBeenCalledTimes(4);
+});
+
+it.each(["key", "endpoint", "visibility", "profile"])("ignores stale responses after changing %s", async field => {
+  let finish!: (models: string[]) => void;
+  vi.mocked(listSpeechModels).mockReturnValueOnce(new Promise(resolve => { finish = resolve; })).mockResolvedValueOnce(["fresh"]);
+  await renderHttp();
+  await act(async () => modelButton().click());
+  expect(modelButton().getAttribute("aria-busy")).toBe("true");
+  expect(modelButton().querySelector(".settings-spinner")).toBeTruthy();
+  await act(async () => modelPicker().click());
+  expect(document.querySelector('[role="listbox"]')?.getAttribute("aria-busy")).toBe("true");
+  await act(async () => modelPicker().click());
+  expect(listSpeechModels).toHaveBeenCalledTimes(1);
+  if (field === "profile") await render({ ...props, profile: { ...props.profile, id: "another" } });
+  else if (field === "visibility") { await render({ ...props, visible: false }); await render({ ...props, visible: true }); }
+  else await change("#test-speech-" + field, field === "key" ? "synthetic" : "https://another.example/v1");
+  await act(async () => modelPicker().click());
+  await act(async () => finish(["stale"]));
+  expect(modelLabels()).toContain("fresh");
+  expect(modelLabels()).not.toContain("stale");
+  expect(listSpeechModels).toHaveBeenCalledTimes(2);
+});
+
+it("distinguishes empty results, invalid URLs and authentication without rendering arbitrary errors", async () => {
+  await renderHttp();
+  await change("#test-speech-endpoint", "http://example.com/v1");
+  await act(async () => modelButton().click());
+  expect(listSpeechModels).not.toHaveBeenCalled();
+  expect(host.textContent).toContain(I18N.settings.customSpeechEndpointHttpInvalid);
+  await change("#test-speech-endpoint", "https://example.com/v1");
+  await act(async () => modelButton().click());
+  expect(host.textContent).toContain(I18N.settings.speechModelsEmpty);
+  vi.mocked(listSpeechModels).mockRejectedValueOnce("custom_speech_authentication_failed").mockRejectedValueOnce("private-upstream-message");
+  await act(async () => modelButton().click());
+  expect(host.textContent).toContain(diagnosticCopy().auth);
+  await act(async () => modelButton().click());
+  expect(host.textContent).not.toContain("private-upstream-message");
+  expect(host.textContent).toContain(I18N.settings.speechModelsUnavailable);
+  await act(async () => modelPicker().click());
+  expect(modelLabels()).toContain(I18N.settings.speechCustomModel);
+  expect(listSpeechModels).toHaveBeenCalledTimes(3);
 });

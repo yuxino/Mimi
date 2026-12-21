@@ -36,6 +36,36 @@ import org.junit.Test
 
 /** Actual JNI checks use synthetic credentials; live transport fixtures stay on loopback. */
 class NativeRuntimeJniTest {
+    @Test fun speechCatalogUsesItsOwnRouteAndOnlyReturnsModelIdsOrSafeErrorsAcrossJni() {
+        val publicCatalog = NativeRuntimeConfiguration.exchange(JSONObject()
+            .put("operation", "speech_model_catalog_endpoint").put("endpoint", "https://openrouter.ai/api/v1"))
+        assertEquals("https://openrouter.ai/api/v1/audio/transcriptions/models", publicCatalog.getString("endpoint"))
+        for ((status, body) in listOf(200 to """{"models":["local","local"]}""", 429 to "opaque")) {
+            ServerSocket(0, 1, InetAddress.getByName("127.0.0.1")).use { listener ->
+                listener.soTimeout = 5000
+                val first = AtomicReference<String>()
+                val server = thread(isDaemon = true) {
+                    listener.accept().use { socket ->
+                        socket.soTimeout = 5000
+                        val input = socket.getInputStream().bufferedReader()
+                        first.set(input.readLine())
+                        while (!input.readLine().isNullOrBlank()) Unit
+                        socket.getOutputStream().write(("HTTP/1.1 $status Test\r\nContent-Length: ${body.length}\r\n" +
+                            "Connection: close\r\n\r\n$body").toByteArray())
+                    }
+                }
+                val result = NativeRuntimeConfiguration.exchange(JSONObject().put("operation", "speech_model_catalog")
+                    .put("endpoint", "http://127.0.0.1:${listener.localPort}/v1/audio/transcriptions")
+                    .put("apiKey", "").put("network", network))
+                server.join(5000)
+                assertEquals("GET /v1/models HTTP/1.1", first.get())
+                assertFalse(result.toString().contains("opaque"))
+                if (status == 200) assertEquals("""["local"]""", result.getJSONArray("models").toString())
+                else assertEquals("custom_speech_rate_limited", result.getString("error"))
+            }
+        }
+    }
+
     @Test fun azureCredentialDraftsRetainKeysOnlyForTheSameResourceAcrossActualJni() {
         val saved = JSONObject().put("kind", "azureOpenAI").put("endpoint", "https://synthetic.openai.azure.com")
             .put("deployment", "translation-alias").put("transcriptionDeployment", "speech-alias").put("apiKey", "synthetic-old-key")

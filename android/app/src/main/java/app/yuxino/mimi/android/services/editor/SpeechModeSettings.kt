@@ -91,15 +91,7 @@ internal class SpeechModeSettings(
             request = null; button.isEnabled = mode.isEnabled; button.setText(R.string.xai_check_speech)
             result.apply {
                 visibility = View.VISIBLE
-                text = when (outcome) {
-                    is TranslationResult.Success -> activity.getString(R.string.translation_check_success, outcome.elapsedMs)
-                    is TranslationResult.Failure -> activity.getString(when (outcome.code) {
-                        "translation_http_401" -> R.string.translation_check_auth
-                        "translation_http_429" -> R.string.translation_check_busy
-                        "translation_timeout" -> R.string.translation_check_timeout
-                        else -> R.string.translation_check_failure
-                    }, outcome.elapsedMs)
-                }
+                text = ServiceSettingsUi.probeMessage(activity, outcome)
             }
         } }
     }

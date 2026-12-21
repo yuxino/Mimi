@@ -33,6 +33,10 @@ pub enum XaiSttClientError {
     UnsupportedLanguage,
     #[error("xai_stt_authentication_failed")]
     AuthenticationFailed,
+    #[error("custom_speech_rate_limited")]
+    RateLimited,
+    #[error("custom_speech_quota_exhausted")]
+    QuotaExhausted,
     #[error("xai_stt_unreachable")]
     Unreachable,
     #[error("xai_stt_session_rejected")]
@@ -249,10 +253,14 @@ impl XaiSttClient {
         .await
         .map_err(|_| XaiSttClientError::Unreachable)?
         .map_err(|error| {
-            if crate::clients::transport::connection_diagnostics::authentication_rejected(&error) {
-                XaiSttClientError::AuthenticationFailed
-            } else {
-                XaiSttClientError::Unreachable
+            use XaiSttClientError as Failure;
+            match crate::clients::transport::connection_diagnostics::upgrade_status(&error) {
+                Some(401 | 403) => Failure::AuthenticationFailed,
+                Some(402) => Failure::QuotaExhausted,
+                Some(408 | 504) => Failure::SetupTimeout,
+                Some(429) => Failure::RateLimited,
+                Some(400..=499) => Failure::SessionRejected,
+                _ => Failure::Unreachable,
             }
         })?
         .0;

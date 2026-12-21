@@ -5,8 +5,9 @@ import android.content.Intent
 import android.media.projection.MediaProjectionManager
 import android.os.Bundle
 import android.widget.TextView
-import app.yuxino.mimi.android.capture.MimiService
 import app.yuxino.mimi.android.capture.CaptureInput
+import app.yuxino.mimi.android.capture.MediaProjectionIntents
+import app.yuxino.mimi.android.capture.MimiService
 
 /** Debug-only consent host: never opens settings or reads service credentials. */
 class CaptureProbeActivity : Activity() {
@@ -30,7 +31,12 @@ class CaptureProbeActivity : Activity() {
         requests++
         consentResult = null
         @Suppress("DEPRECATION")
-        startActivityForResult(getSystemService(MediaProjectionManager::class.java).createScreenCaptureIntent(), 1)
+        startActivityForResult(
+            MediaProjectionIntents.createSystemPlaybackCaptureIntent(
+                getSystemService(MediaProjectionManager::class.java),
+            ),
+            1,
+        )
     }
 
     @Deprecated("Deprecated in Java")

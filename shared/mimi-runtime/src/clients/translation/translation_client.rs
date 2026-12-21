@@ -781,7 +781,7 @@ impl ConnectError {
         let Self::MT(QwenMTClientError::RequestFailed { message, .. }) = self else {
             return None;
         };
-        if let Some(label) = self.scribe_failure_label() {
+        if let Some(label) = self.speech_limit_or_scribe_label() {
             return Some(label);
         }
         Some(match message.as_str() {
@@ -808,10 +808,14 @@ impl ConnectError {
 
     // ASR shares the MT bridge, but workspace policy (403) is not a
     // credential rejection and recognizer rate limits use a separate clock.
-    fn scribe_failure_label(&self) -> Option<&'static str> {
+    fn speech_limit_or_scribe_label(&self) -> Option<&'static str> {
         match self {
             Self::MT(QwenMTClientError::RequestFailed { message, .. })
-                if message.starts_with("openrouter_scribe_") =>
+                if message.starts_with("openrouter_scribe_")
+                    || matches!(
+                        message.as_str(),
+                        "custom_speech_rate_limited" | "custom_speech_quota_exhausted"
+                    ) =>
             {
                 Some(crate::core::lifecycle::recovery::normalize_provider_error_code(message))
             }
@@ -841,7 +845,7 @@ impl ConnectError {
             }
         }
         if let Self::MT(error) = self {
-            if let Some(label) = self.scribe_failure_label() {
+            if let Some(label) = self.speech_limit_or_scribe_label() {
                 return label;
             }
             // The independent recognizer bridge uses status 0 for permanent

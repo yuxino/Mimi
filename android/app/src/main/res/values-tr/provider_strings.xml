@@ -68,6 +68,8 @@
     <string name="speech_custom_http_detail">Groq, SiliconFlow, OpenRouter ve yerel bir Faster-Whisper sunucusu dahil OpenAI uyumlu bir HTTP deşifre uç noktasıyla konuşmayı tanır.\nÇeviri gerekiyorsa ayrı bir metin hizmeti seçin.</string>
     <string name="speech_custom_http_help">https://api.groq.com/openai/v1 gibi bir temel adres veya tam /audio/transcriptions adresini ve tanıma modelini girin. Uzaktan HTTPS zorunludur; localhost’ta HTTP kullanılabilir. Hizmet gerektiriyorsa bir API anahtarı girin; kimlik doğrulaması olmayan yerel sunucular için boş bırakın. OpenRouter adresleri multipart yerine base64 JSON gönderir. Hızlı doldurma OpenRouter, Groq, SiliconFlow, OpenAI veya yerel bir sunucuyu doldurabilir.</string>
     <string name="speech_http_endpoint">Deşifre adresi</string>
+    <string name="speech_quota_exhausted">Hizmet kotası veya bakiyesi tükendi. Bu hizmetin faturalandırma ve kullanım bilgilerini kontrol edin.</string>
+    <string name="speech_rate_limited">Hizmet istek hızını sınırlandırıyor. Daha sonra tekrar deneyin veya eşzamanlı istek sayısını azaltın.</string>
     <string name="speech_fetch_models">Modelleri getir</string>
     <string name="speech_fetching_models">Modeller getiriliyor…</string>
     <string name="speech_models_unavailable">Modeller getirilemedi. Adresi ve API anahtarını kontrol edip yeniden deneyin.</string>

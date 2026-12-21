@@ -51,11 +51,12 @@ code does not prove availability on every device; see [verification status](#ver
   selection and setup; More puts caption shortcuts first, followed by interface
   language and Help and about. Switching sections retains their scroll positions.
 - **System-audio capture** — `MediaProjection` + `AudioPlaybackCapture`
-  (API 29+). Requires Android’s `RECORD_AUDIO` runtime grant for playback capture;
+  (API 29+). On Android 14+ (API 34+), requests default-display capture so
+  switching between video apps keeps playback capture active. Requires Android’s `RECORD_AUDIO` runtime grant for playback capture;
   never uses a microphone source unless selected. Captures what other apps play
   (`USAGE_MEDIA/GAME/UNKNOWN`), 48 kHz stereo float, box-filter downmix +
   resample to the provider's target rate (16 kHz / 24 kHz mono PCM16).
-- **Microphone and Both** — explicit microphone capture uses a separate mono AudioRecord. Both keeps independent capture buffers, recognition sessions and source-labeled captions; audio is never mixed and a failed input never silently falls back. Stop before changing the input. Microphone-only does not request screen capture permission.
+- **Microphone and Both** — explicit microphone capture uses a separate mono AudioRecord. Both keeps independent capture buffers, recognition sessions and source-labeled captions; audio is never mixed and a failed input never silently falls back. In Both mode, the microphone lane enables Android's `AcousticEchoCanceler` when the device supports it without switching away from `AudioSource.MIC`. Stop before changing the input. Microphone-only does not request screen capture permission.
 - **Services** — Alibaba Cloud, OpenAI, Google Gemini, Azure OpenAI, Volcano Engine,
   Tencent Cloud, Baidu and xAI. Alibaba, OpenAI, Gemini and Azure offer **ASR + MT**
   with a separate text translator; xAI offers streaming recognition or Grok Voice.
@@ -73,7 +74,9 @@ code does not prove availability on every device; see [verification status](#ver
   of caption text; there is no separate toolbar background or footer row.
   The switch remains independently touchable even when the panel passes touches
   through. Unset placement starts 48dp above
-  the bottom safe edge; explicit saved size and position are preserved.
+  the bottom safe edge; explicit saved size and position are preserved separately
+  for portrait and landscape (landscape falls back to portrait until adjusted,
+  and Reset position clears both orientations).
   **Adjust captions ON** enables moving from the top handle and resizing width
   and height from the corner; **OFF** passes touches to the app below. Switching
   changes interaction only: the same panel bounds, background, opacity, typography,

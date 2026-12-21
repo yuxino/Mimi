@@ -68,6 +68,8 @@
     <string name="speech_custom_http_detail">Reconhece a fala por um endpoint HTTP de transcrição compatível com OpenAI, incluindo Groq, SiliconFlow, OpenRouter e um servidor local Faster-Whisper.\nEscolha um serviço de texto separado se precisar de tradução.</string>
     <string name="speech_custom_http_help">Informe uma URL base como https://api.groq.com/openai/v1, ou o endereço completo /audio/transcriptions, e o modelo de reconhecimento. HTTPS é obrigatório remotamente; HTTP é permitido em localhost. Informe a chave de API se o serviço exigir, ou deixe em branco para um servidor local sem autenticação. Endereços da OpenRouter enviam JSON em base64 em vez de multipart. O preenchimento rápido pode completar OpenRouter, Groq, SiliconFlow, OpenAI ou um servidor local.</string>
     <string name="speech_http_endpoint">Endereço de transcrição</string>
+    <string name="speech_quota_exhausted">A cota ou o saldo do serviço acabou. Verifique a cobrança e o uso deste serviço.</string>
+    <string name="speech_rate_limited">O serviço está com limite de taxa. Tente novamente mais tarde ou reduza as solicitações simultâneas.</string>
     <string name="speech_fetch_models">Buscar modelos</string>
     <string name="speech_fetching_models">Buscando modelos…</string>
     <string name="speech_models_unavailable">Não foi possível buscar os modelos. Verifique o endereço e a chave de API e tente novamente.</string>

@@ -635,3 +635,12 @@ it.each(UI_LANGUAGES)("keeps OpenRouter speech failures distinct and sanitized i
   })).toContain(messages.openrouter_scribe_permission_denied);
   expect(sessionErrorSettingsTarget("openrouter_scribe_permission_denied")).toBe("service");
 });
+
+it.each(UI_LANGUAGES)("keeps speech rate limits distinct from exhausted credit in %s", language => {
+  setStoredUiLanguage(language);
+  const { reasons } = diagnosticCopy();
+  expect(credentialErrorMessage("custom_speech_rate_limited")).toBe(reasons.concurrencyLimited);
+  expect(credentialErrorMessage("custom_speech_quota_exhausted")).toBe(reasons.quotaExhausted);
+  expect(sessionErrorSettingsTarget("custom_speech_quota_exhausted")).toBe("service");
+  expect(credentialErrorMessage("custom_speech_rate_limited: private")).toBeNull();
+});

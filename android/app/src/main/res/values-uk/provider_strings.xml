@@ -68,6 +68,8 @@
     <string name="speech_custom_http_detail">Розпізнає мовлення через HTTP-кінцеву точку транскрипції, сумісну з OpenAI, включно з Groq, SiliconFlow, OpenRouter і локальним сервером Faster-Whisper.\nЯкщо потрібен переклад, оберіть окремий текстовий сервіс.</string>
     <string name="speech_custom_http_help">Вкажіть базову адресу, наприклад https://api.groq.com/openai/v1, або повну адресу /audio/transcriptions, а також модель розпізнавання. Віддалено потрібен HTTPS, на localhost дозволено HTTP. Введіть API-ключ, якщо його вимагає сервіс, або залиште поле порожнім для локального сервера без автентифікації. Адреси OpenRouter надсилають JSON у base64, а не multipart. Швидке заповнення може підставити OpenRouter, Groq, SiliconFlow, OpenAI або локальний сервер.</string>
     <string name="speech_http_endpoint">Адреса розпізнавання</string>
+    <string name="speech_quota_exhausted">Квоту або баланс служби вичерпано. Перевірте білінг і використання цієї служби.</string>
+    <string name="speech_rate_limited">Служба обмежує частоту запитів. Спробуйте пізніше або зменште кількість одночасних запитів.</string>
     <string name="speech_fetch_models">Завантажити моделі</string>
     <string name="speech_fetching_models">Завантаження моделей…</string>
     <string name="speech_models_unavailable">Не вдалося завантажити моделі. Перевірте адресу й API-ключ і спробуйте ще раз.</string>

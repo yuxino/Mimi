@@ -1194,3 +1194,147 @@ fn scribe_diagnostics_and_recovery_preserve_the_speech_failure() {
     });
     assert_eq!(private.safe_code(), "provider_error");
 }
+
+#[test]
+fn translation_probes_preserve_rejection_reasons_across_direct_and_wrapped_clients() {
+    use ConnectionCheckReason::*;
+    for (status, expected) in [
+        (401, AuthenticationRejected),
+        (402, QuotaExhausted),
+        (403, AuthenticationRejected),
+        (408, Timeout),
+        (429, ConcurrencyLimited),
+        (504, Timeout),
+        (500, ServiceRejected),
+    ] {
+        for error in [
+            QwenMTClientError::RequestFailed {
+                status_code: status,
+                message: "opaque".into(),
+            },
+            QwenMTClientError::OpenAICompatible(OpenAICompatibleError::Rejected(status)),
+            QwenMTClientError::DeepL(DeepLError::Rejected(status)),
+            QwenMTClientError::DeepLX(DeepLXError::Rejected(status)),
+        ] {
+            assert_eq!(qwen_reason(&error), expected);
+        }
+    }
+    assert_eq!(
+        qwen_reason(&QwenMTClientError::RequestFailed {
+            status_code: 403,
+            message: "openrouter_scribe_permission_denied".into()
+        }),
+        OpenRouterPermissionDenied
+    );
+    assert_eq!(
+        qwen_reason(&QwenMTClientError::DeepL(DeepLError::Rejected(456))),
+        QuotaExhausted
+    );
+    assert_eq!(
+        openai_compatible_reason(&OpenAICompatibleError::Rejected(456)),
+        ServiceRejected
+    );
+}
+
+#[test]
+fn speech_limits_stay_distinct_from_translation_through_the_mt_bridge() {
+    use crate::core::lifecycle::recovery::{
+        provider_error_is_retryable, provider_recovery_minimum_delay,
+    };
+    for error in [
+        RecognitionClientError::OpenAIHttp(OpenAIHttpAsrClientError::RateLimited),
+        RecognitionClientError::Gemini(GeminiTranscribeClientError::RateLimited),
+        RecognitionClientError::Custom(CustomSpeechClientError::RateLimited),
+        RecognitionClientError::Xai(XaiSttClientError::RateLimited),
+        RecognitionClientError::OpenAIHttp(OpenAIHttpAsrClientError::QuotaExhausted),
+        RecognitionClientError::Gemini(GeminiTranscribeClientError::QuotaExhausted),
+        RecognitionClientError::Custom(CustomSpeechClientError::QuotaExhausted),
+        RecognitionClientError::Xai(XaiSttClientError::QuotaExhausted),
+    ] {
+        let status_code = error.recognition_http_status().unwrap();
+        let limited = status_code == 429;
+        let expected = if limited {
+            ConnectionCheckReason::ConcurrencyLimited
+        } else {
+            ConnectionCheckReason::QuotaExhausted
+        };
+        assert_eq!(recognition_reason(&error), expected);
+        let bridge = ConnectError::MT(QwenMTClientError::RequestFailed {
+            status_code,
+            message: error.to_string(),
+        });
+        assert_eq!(connection_reason(&bridge), expected);
+        let label = if limited {
+            "custom_speech_rate_limited"
+        } else {
+            "custom_speech_quota_exhausted"
+        };
+        assert_eq!(bridge.safe_code(), label);
+        assert_eq!(bridge.recognition_failure_label(), Some(label));
+        assert_eq!(provider_error_is_retryable(label), limited);
+        if limited {
+            assert!(provider_recovery_minimum_delay(label).as_secs() >= 8);
+        }
+    }
+}
+
+#[tokio::test]
+async fn speech_upgrade_rejections_are_not_all_network_failures() {
+    use crate::clients::recognition::{
+        custom_speech_client::CustomSpeechClient, gemini_transcribe_client::GeminiTranscribeClient,
+        xai_stt_client::XaiSttClient,
+    };
+    use crate::clients::transport::provider_events::provider_event_channel;
+    use crate::core::services::network_proxy::{ProxyConfig, ProxyMode};
+    use ConnectionCheckReason::*;
+    for (status, expected) in [
+        (401, AuthenticationRejected),
+        (402, QuotaExhausted),
+        (404, ServiceRejected),
+        (408, Timeout),
+        (429, ConcurrencyLimited),
+        (503, Unreachable),
+    ] {
+        for provider in ["custom", "gemini", "xai"] {
+            let (endpoint, server) = rejected_websocket_endpoint(Some(status)).await;
+            let addr = endpoint.socket_addrs(|| None).unwrap()[0];
+            let mut client = match provider {
+                "gemini" => {
+                    let mut client =
+                        GeminiTranscribeClient::new("synthetic", SourceLanguage::English).unwrap();
+                    client.set_loopback_for_test(addr);
+                    RecognitionClient::Gemini(client)
+                }
+                "xai" => {
+                    let mut client =
+                        XaiSttClient::new("synthetic", SourceLanguage::English).unwrap();
+                    client.set_loopback_for_test(addr);
+                    RecognitionClient::Xai(client)
+                }
+                _ => RecognitionClient::OpenAI(
+                    CustomSpeechClient::new(
+                        endpoint.as_str(),
+                        "example",
+                        "synthetic",
+                        SourceLanguage::English,
+                    )
+                    .unwrap(),
+                ),
+            };
+            client
+                .set_network(
+                    ProviderNetwork::resolve(&ProxyConfig {
+                        mode: ProxyMode::Direct,
+                        url: None,
+                    })
+                    .unwrap(),
+                )
+                .unwrap();
+            let (events, _receiver) = provider_event_channel();
+            client.set_event_sender(events).await;
+            let error = client.connect_for_probe("upgrade-test").await.unwrap_err();
+            assert_eq!(recognition_reason(&error), expected, "{provider} {status}");
+            server.await.unwrap();
+        }
+    }
+}
