@@ -66,8 +66,12 @@ Mendukung pula OpenAI / Gemini / xAI Grok / OpenRouter, [DeepLX](../provider-set
 
 ## Unduh
 
-- **Desktop** (macOS 13+ / Windows x64 / Linux x86_64): [GitHub Releases](https://github.com/yuxino/mimi/releases/latest)
-- **Android 10+**: [Panduan pemasangan](../../android/README.md#start)
+<p>
+  <a href="https://github.com/yuxino/mimi/releases/latest"><img src="../assets/platforms/macos.svg" height="36" alt="macOS 13+ (DMG)"></a>
+  <a href="https://github.com/yuxino/mimi/releases/latest"><img src="../assets/platforms/windows.svg" height="36" alt="Windows x64 (EXE / ZIP)"></a>
+  <a href="https://github.com/yuxino/mimi/releases/latest"><img src="../assets/platforms/linux.svg" height="36" alt="Linux x86_64 (AppImage / DEB)"></a>
+  <a href="../../android/README.md#start"><img src="../assets/platforms/android.svg" height="36" alt="Android 10+ (APK)"></a>
+</p>
 
 [Pengaturan layanan](../provider-setup.md#choose) · [Panduan pengguna](../usage.id.md) · [Berkontribusi](../../.github/CONTRIBUTING.md) · [Keamanan](../../.github/SECURITY.md)
 

@@ -66,8 +66,12 @@
 
 ## 下载
 
-- **桌面端**（macOS 13+ / Windows x64 / Linux x86_64）：[GitHub Releases](https://github.com/yuxino/mimi/releases/latest)
-- **Android 10+**：[安装说明](android/README.zh-CN.md#start)
+<p>
+  <a href="https://github.com/yuxino/mimi/releases/latest"><img src="docs/assets/platforms/macos.svg" height="36" alt="macOS 13+ (DMG)"></a>
+  <a href="https://github.com/yuxino/mimi/releases/latest"><img src="docs/assets/platforms/windows.svg" height="36" alt="Windows x64 (EXE / ZIP)"></a>
+  <a href="https://github.com/yuxino/mimi/releases/latest"><img src="docs/assets/platforms/linux.svg" height="36" alt="Linux x86_64 (AppImage / DEB)"></a>
+  <a href="android/README.zh-CN.md#start"><img src="docs/assets/platforms/android.svg" height="36" alt="Android 10+ (APK)"></a>
+</p>
 
 [服务配置](docs/provider-setup.zh-CN.md#choose) · [使用与排错](docs/usage.zh-CN.md) · [参与贡献](.github/CONTRIBUTING.md) · [安全与隐私](.github/SECURITY.md)
 
