@@ -44,14 +44,8 @@ object SettingsStore {
     private const val KEY_SUBTITLE_TIMESTAMPS = "subtitle_timestamps"
     private const val KEY_TRANSLATION_COLOR = "translation_color"
     private const val KEY_TRANSLATION_COLOR_HEX = "translation_color_hex"
-    private const val KEY_OVERLAY_X = "overlay_x"
-    private const val KEY_OVERLAY_Y = "overlay_y"
     private const val KEY_DISPLAY_MODE = "caption_display_mode"
-    private const val KEY_OVERLAY_WIDTH = "overlay_width_percent"
-    private const val KEY_OVERLAY_HEIGHT = "overlay_height_percent"
     private const val KEY_CAPTION_ALIGNMENT = "caption_alignment"
-    private const val KEY_EXPANDED_Y = "expanded_overlay_y"
-    private const val KEY_EXPANDED_X = "expanded_overlay_x"
 
     const val PROVIDER_DASHSCOPE = "dashscope"
     const val DEFAULT_OVERLAY_HEIGHT = 17
@@ -90,8 +84,8 @@ object SettingsStore {
         val preferences = get(context)
         val keys = setOf(KEY_FONT_SIZE, KEY_OVERLAY_OPACITY, KEY_OVERLAY_BG_ALPHA, KEY_OVERLAY_BG_COLOR_HEX,
             KEY_IMMERSIVE_SUBTITLES, KEY_HISTORY_LINES, KEY_TRANSLATION_COLOR, KEY_TRANSLATION_COLOR_HEX,
-            KEY_OVERLAY_Y, KEY_OVERLAY_X, KEY_EXPANDED_Y, KEY_EXPANDED_X, KEY_DISPLAY_MODE,
-            KEY_OVERLAY_WIDTH, KEY_OVERLAY_HEIGHT, KEY_CAPTION_ALIGNMENT, KEY_SUBTITLE_DIVIDERS, KEY_SUBTITLE_TIMESTAMPS)
+            KEY_DISPLAY_MODE, KEY_CAPTION_ALIGNMENT, KEY_SUBTITLE_DIVIDERS, KEY_SUBTITLE_TIMESTAMPS) +
+            OverlayGeometryPreferences.OBSERVED_KEYS
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
             if (key in keys) onChange()
         }
@@ -345,16 +339,13 @@ object SettingsStore {
     fun setImmersiveSubtitles(context: Context, enabled: Boolean) =
         writeAppearance(context, KEY_IMMERSIVE_SUBTITLES) { it.putBoolean(KEY_IMMERSIVE_SUBTITLES, enabled) }
 
-    /** Last overlay vertical offset from the bottom edge, persisted. */
+    /** Last overlay vertical offset from the bottom edge, persisted per orientation. */
     fun overlayYOffset(context: Context): Int =
-        get(context).getInt(KEY_OVERLAY_Y, 48).coerceIn(0, 2000)
+        OverlayGeometryPreferences.overlayYOffset(get(context), OverlayGeometryPreferences.isLandscape(context))
 
-    /** Clears a persisted drag position so the card returns to bottom-center. */
+    /** Clears persisted drag positions in both orientations so the card returns to bottom-center. */
     fun clearOverlayPosition(context: Context) =
-        writeAppearance(context, KEY_OVERLAY_Y, KEY_OVERLAY_X, KEY_EXPANDED_Y, KEY_EXPANDED_X) {
-            it.putInt(KEY_OVERLAY_Y, 48).putInt(KEY_OVERLAY_X, 0)
-                .putInt(KEY_EXPANDED_Y, 48).putInt(KEY_EXPANDED_X, 0)
-        }
+        OverlayGeometryPreferences.clearOverlayPosition(get(context))
 
     private fun writeAppearance(
         context: Context,
@@ -402,33 +393,25 @@ object SettingsStore {
         CaptionDisplayMode.fromId(get(context).getString(KEY_DISPLAY_MODE, null))
     fun setDisplayMode(context: Context, mode: CaptionDisplayMode) =
         writeAppearance(context, KEY_DISPLAY_MODE) { it.putString(KEY_DISPLAY_MODE, mode.id) }
-    fun overlayWidthPercent(context: Context): Int = get(context).getInt(KEY_OVERLAY_WIDTH, 92).coerceIn(55, 100)
+    fun overlayWidthPercent(context: Context): Int =
+        OverlayGeometryPreferences.overlayWidthPercent(get(context), OverlayGeometryPreferences.isLandscape(context))
     fun setOverlayWidthPercent(context: Context, value: Int) =
-        writeAppearance(context, KEY_OVERLAY_WIDTH) { it.putInt(KEY_OVERLAY_WIDTH, value.coerceIn(55, 100)) }
-    fun overlayHeightPercent(context: Context): Int = get(context).getInt(KEY_OVERLAY_HEIGHT, DEFAULT_OVERLAY_HEIGHT).coerceIn(10, 70)
+        OverlayGeometryPreferences.setOverlayWidthPercent(get(context), OverlayGeometryPreferences.isLandscape(context), value)
+    fun overlayHeightPercent(context: Context): Int =
+        OverlayGeometryPreferences.overlayHeightPercent(get(context), OverlayGeometryPreferences.isLandscape(context))
     fun setOverlayHeightPercent(context: Context, value: Int) =
-        writeAppearance(context, KEY_OVERLAY_HEIGHT) { it.putInt(KEY_OVERLAY_HEIGHT, value.coerceIn(10, 70)) }
+        OverlayGeometryPreferences.setOverlayHeightPercent(get(context), OverlayGeometryPreferences.isLandscape(context), value)
     fun setOverlayBounds(context: Context, width: Int, height: Int, x: Int, y: Int) =
-        writeAppearance(context, KEY_OVERLAY_WIDTH, KEY_OVERLAY_HEIGHT, KEY_EXPANDED_X, KEY_EXPANDED_Y) {
-            it.putInt(KEY_OVERLAY_WIDTH, width.coerceIn(55, 100))
-                .putInt(KEY_OVERLAY_HEIGHT, height.coerceIn(10, 70))
-                .putInt(KEY_EXPANDED_X, x.coerceIn(-2000, 2000))
-                .putInt(KEY_EXPANDED_Y, y.coerceIn(0, 2000))
-        }
+        OverlayGeometryPreferences.setOverlayBounds(get(context), OverlayGeometryPreferences.isLandscape(context), width, height, x, y)
     fun captionAlignment(context: Context): CaptionAlignment = CaptionAlignment.fromId(get(context).getString(KEY_CAPTION_ALIGNMENT, null))
     fun setCaptionAlignment(context: Context, alignment: CaptionAlignment) =
         writeAppearance(context, KEY_CAPTION_ALIGNMENT) { it.putString(KEY_CAPTION_ALIGNMENT, alignment.id) }
-    fun expandedYOffset(context: Context): Int = get(context).getInt(KEY_EXPANDED_Y, 48).coerceIn(0, 2000)
+    fun expandedYOffset(context: Context): Int =
+        OverlayGeometryPreferences.expandedYOffset(get(context), OverlayGeometryPreferences.isLandscape(context))
     fun overlayXOffset(context: Context, expanded: Boolean): Int =
-        get(context).getInt(if (expanded) KEY_EXPANDED_X else KEY_OVERLAY_X, 0).coerceIn(-2000, 2000)
-    fun setOverlayPosition(context: Context, expanded: Boolean, x: Int, y: Int) {
-        val xKey = if (expanded) KEY_EXPANDED_X else KEY_OVERLAY_X
-        val yKey = if (expanded) KEY_EXPANDED_Y else KEY_OVERLAY_Y
-        writeAppearance(context, xKey, yKey) {
-            it.putInt(xKey, x.coerceIn(-2000, 2000))
-                .putInt(yKey, y.coerceIn(0, 2000))
-        }
-    }
+        OverlayGeometryPreferences.overlayXOffset(get(context), expanded, OverlayGeometryPreferences.isLandscape(context))
+    fun setOverlayPosition(context: Context, expanded: Boolean, x: Int, y: Int) =
+        OverlayGeometryPreferences.setOverlayPosition(get(context), expanded, OverlayGeometryPreferences.isLandscape(context), x, y)
 
     /** Preset translation colors, index-matched to the settings spinner. */
     val COLOR_PRESETS = listOf(0xFF4FD1C5, 0xFFFFFFFF, 0xFFFFD54F, 0xFF9AE66E, 0xFFF49AB5)

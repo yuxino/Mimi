@@ -107,6 +107,8 @@ internal class CaptureOverlayWindow(
         resizeHeightPercent = null
         overlayGeometryGeneration++
         cancelOpacityGesture()
+        overlayPlacement.setPreferredOffsetDp(SettingsStore.overlayYOffset(service))
+        overlayPlacement.setExpandedOffsetDp(SettingsStore.expandedYOffset(service))
     }
 
     fun refreshInterfaceLanguage() {
