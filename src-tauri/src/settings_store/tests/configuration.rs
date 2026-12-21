@@ -1420,3 +1420,70 @@ fn explicit_provider_preserves_chinese_translation_target() {
         TargetLanguage::SimplifiedChinese
     );
 }
+
+#[test]
+fn model_catalog_only_reuses_saved_speech_credentials_for_the_normalized_destination() {
+    let fake = FakeSecretStore::default();
+    let store = settings(&fake);
+    let profile = store
+        .create_profile(ProviderKind::CustomOpenAIHttpASR, "HTTP")
+        .unwrap();
+    let endpoint = "https://gateway.example/prefix/v1";
+    store
+        .save_credentials(
+            &profile.id,
+            &ProviderCredentials::CustomSpeech {
+                endpoint: endpoint.into(),
+                model: "example".into(),
+                api_key: "synthetic".into(),
+            },
+        )
+        .unwrap();
+    let resolve = |url, draft| {
+        store
+            .speech_model_catalog_request(&profile, url, draft)
+            .unwrap()
+            .1
+    };
+    assert_eq!(
+        resolve(
+            "https://gateway.example/prefix/v1/audio/transcriptions/",
+            ""
+        ),
+        "synthetic"
+    );
+    assert_eq!(resolve("https://gateway.example/other/v1", ""), "");
+    assert_eq!(resolve("https://other.example/prefix/v1", ""), "");
+    assert_eq!(resolve(endpoint, "replacement"), "replacement");
+    let speech = credential_account(&profile);
+    let slot = cache_key(PROFILE_KEYCHAIN_SERVICE, &speech);
+    fake.make_unavailable(PROFILE_KEYCHAIN_SERVICE, &speech);
+    // A successful save primes the cache. Simulate the first cold read of
+    // this slot while locked, then unlock it without clearing the error.
+    store.secret_cache.lock().unwrap().remove(&slot);
+    assert_eq!(
+        store
+            .speech_model_catalog_request(&profile, endpoint, "")
+            .unwrap_err(),
+        "credential_store_unavailable"
+    );
+    let reads = fake.load_count(PROFILE_KEYCHAIN_SERVICE, &speech);
+    assert_eq!(resolve(endpoint, "replacement"), "replacement");
+    assert_eq!(fake.load_count(PROFILE_KEYCHAIN_SERVICE, &speech), reads);
+    fake.state.lock().unwrap().unavailable.remove(&slot);
+    assert_eq!(resolve(endpoint, ""), "synthetic");
+    let router = store
+        .create_profile(ProviderKind::OpenRouter, "Router")
+        .unwrap();
+    let account = credential_account(&router);
+    fake.make_unavailable(PROFILE_KEYCHAIN_SERVICE, &account);
+    let before = fake.load_count(PROFILE_KEYCHAIN_SERVICE, &account);
+    for draft in ["", "synthetic"] {
+        let (url, key) = store
+            .speech_model_catalog_request(&router, endpoint, draft)
+            .unwrap();
+        assert_eq!(url, "https://openrouter.ai/api/v1/audio/transcriptions");
+        assert!(key.is_empty());
+    }
+    assert_eq!(fake.load_count(PROFILE_KEYCHAIN_SERVICE, &account), before);
+}

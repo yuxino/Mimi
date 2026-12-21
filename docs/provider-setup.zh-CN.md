@@ -248,6 +248,15 @@ Apple Speech 只在**Apple 芯片、macOS 26 或更新版本、系统识别引�
 1. 打开「**设置 → 模型与服务 → 添加配置**」，在「云服务」分组中选择 **OpenRouter → 语音识别**，或在自定义识别中选择「**自定义识别（OpenAI 兼容 HTTP）**」。OpenRouter 会固定官方接口地址，只需要填写模型名称和 API Key；自定义 HTTP 仍可填写地址、模型和可选 API Key。
 2. 自定义 HTTP 配置可使用「**快速填写**」预设，或保持「自定义」手动填写服务地址、模型 ID 与可选 API Key。点击「**获取模型**」会从服务拉取可用的语音转文字模型并显示为下拉列表，选择即可填入；OpenRouter 使用专用的语音转文字模型目录（`GET /api/v1/audio/transcriptions/models`），其他服务使用 OpenAI 兼容的 `/models` 接口。获取失败或列表不全时仍可手动填写模型。OpenRouter 快速预设仍保留给已有的自定义 HTTP 配置，新配置建议直接选择独立的 OpenRouter 提供商。
 
+编辑器会在内存中保留模型列表，最长 5 分钟。要立即更新，桌面端点击下拉框右侧的「获取模型」，Android 在模型选择框里点「刷新」。更换地址或密钥后会清空列表。OpenRouter 官方目录是公开的，能获取列表不代表密钥可用。桌面端可用「检查识别」确认访问权限。
+
+<details>
+<summary>查看桌面端的模型搜索和手动输入入口</summary>
+
+![识别模型下拉框中的搜索栏、模型 ID 和自定义模型选项](assets/speech-model-picker-zh.png)
+
+</details>
+
 | 快速填写预设 | 默认服务地址 | 示例模型 | API Key |
 | --- | --- | --- | --- |
 | **Groq** | `https://api.groq.com/openai/v1` | `whisper-large-v3-turbo` | 填写 Groq API Key |

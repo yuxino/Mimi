@@ -1,5 +1,6 @@
 //! Bounded model discovery for OpenAI-compatible HTTP speech recognition.
 
+use crate::clients::transport::provider_network::ProviderNetwork;
 use crate::core::protocols::recognition::openai_http_asr;
 use crate::core::protocols::recognition::openai_http_asr::MAX_MODEL_CATALOG_BYTES;
 use futures_util::StreamExt;
@@ -13,6 +14,8 @@ pub enum SpeechModelCatalogError {
     InvalidEndpoint,
     #[error("custom_speech_authentication_failed")]
     AuthenticationFailed,
+    #[error("custom_speech_quota_exhausted")]
+    QuotaExhausted,
     #[error("custom_speech_rate_limited")]
     RateLimited,
     #[error("custom_speech_unreachable")]
@@ -23,8 +26,14 @@ pub enum SpeechModelCatalogError {
     SessionRejected,
     #[error("custom_speech_model_catalog_invalid")]
     InvalidResponse,
-    #[error("custom_speech_model_catalog_empty")]
-    Empty,
+}
+
+fn transport_error(error: reqwest::Error) -> SpeechModelCatalogError {
+    if error.is_timeout() {
+        SpeechModelCatalogError::SetupTimeout
+    } else {
+        SpeechModelCatalogError::Unreachable
+    }
 }
 
 /// Fetch the selectable transcription models from the configured service.
@@ -33,37 +42,37 @@ pub enum SpeechModelCatalogError {
 pub async fn fetch_speech_models(
     endpoint: &str,
     api_key: &str,
+    network: &ProviderNetwork,
 ) -> Result<Vec<String>, SpeechModelCatalogError> {
     let endpoint = openai_http_asr::endpoint(endpoint)
         .map_err(|_| SpeechModelCatalogError::InvalidEndpoint)?;
-    let api_key = api_key.trim();
+    let api_key = if endpoint == openai_http_asr::openrouter_endpoint() {
+        ""
+    } else {
+        api_key.trim()
+    };
     if api_key.len() > 4096
         || api_key.chars().any(char::is_control)
         || reqwest::header::HeaderValue::from_str(&format!("Bearer {api_key}")).is_err()
     {
         return Err(SpeechModelCatalogError::AuthenticationFailed);
     }
-    let _ = rustls::crypto::ring::default_provider().install_default();
-    let client = reqwest::Client::builder()
-        .redirect(reqwest::redirect::Policy::none())
+    let url = openai_http_asr::model_catalog_url(&endpoint);
+    let client = network
+        .http_client_builder(&url)
+        .map_err(|_| SpeechModelCatalogError::Unreachable)?
         .build()
         .map_err(|_| SpeechModelCatalogError::Unreachable)?;
-    let mut request = client
-        .get(openai_http_asr::model_catalog_url(&endpoint))
-        .timeout(MODEL_CATALOG_TIMEOUT);
+    let mut request = client.get(url).timeout(MODEL_CATALOG_TIMEOUT);
     if !api_key.is_empty() {
         request = request.bearer_auth(api_key);
     }
-    let response = request.send().await.map_err(|error| {
-        if error.is_timeout() {
-            SpeechModelCatalogError::SetupTimeout
-        } else {
-            SpeechModelCatalogError::Unreachable
-        }
-    })?;
+    let response = request.send().await.map_err(transport_error)?;
     match response.status().as_u16() {
         200..=299 => {}
         401 | 403 => return Err(SpeechModelCatalogError::AuthenticationFailed),
+        402 => return Err(SpeechModelCatalogError::QuotaExhausted),
+        408 | 504 => return Err(SpeechModelCatalogError::SetupTimeout),
         429 => return Err(SpeechModelCatalogError::RateLimited),
         _ => return Err(SpeechModelCatalogError::SessionRejected),
     }
@@ -76,18 +85,14 @@ pub async fn fetch_speech_models(
     let mut stream = response.bytes_stream();
     let mut bytes = Vec::new();
     while let Some(chunk) = stream.next().await {
-        let chunk = chunk.map_err(|_| SpeechModelCatalogError::Unreachable)?;
+        let chunk = chunk.map_err(transport_error)?;
         if chunk.len() > MAX_MODEL_CATALOG_BYTES - bytes.len() {
             return Err(SpeechModelCatalogError::InvalidResponse);
         }
         bytes.extend_from_slice(&chunk);
     }
-    let models = openai_http_asr::parse_model_catalog(&endpoint, &bytes)
-        .map_err(|_| SpeechModelCatalogError::InvalidResponse)?;
-    if models.is_empty() {
-        return Err(SpeechModelCatalogError::Empty);
-    }
-    Ok(models)
+    openai_http_asr::parse_model_catalog(&endpoint, &bytes)
+        .map_err(|_| SpeechModelCatalogError::InvalidResponse)
 }
 
 #[cfg(test)]
@@ -131,17 +136,67 @@ mod tests {
                 .await
                 .unwrap();
         });
-        let models = fetch_speech_models(&format!("http://{addr}/v1"), "synthetic-key")
-            .await
-            .unwrap();
+        let models = fetch_speech_models(
+            &format!("http://{addr}/v1"),
+            "synthetic-key",
+            &ProviderNetwork::default(),
+        )
+        .await
+        .unwrap();
         assert_eq!(models, vec!["whisper-1", "custom-model"]);
         server.await.unwrap();
     }
 
     #[tokio::test]
+    async fn catalog_follows_the_selected_proxy_and_maps_status_without_reading_errors() {
+        use crate::core::services::network_proxy::{ProxyConfig, ProxyMode};
+        use SpeechModelCatalogError::*;
+        for (status, expected) in [
+            (401, AuthenticationFailed),
+            (402, QuotaExhausted),
+            (403, AuthenticationFailed),
+            (408, SetupTimeout),
+            (429, RateLimited),
+            (504, SetupTimeout),
+            (302, SessionRejected),
+            (500, SessionRejected),
+        ] {
+            let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+            let proxy = format!("http://{}", listener.local_addr().unwrap());
+            let network = ProviderNetwork::resolve(&ProxyConfig {
+                mode: ProxyMode::Custom,
+                url: Some(proxy),
+            })
+            .unwrap();
+            let server = tokio::spawn(async move {
+                let (mut socket, _) = listener.accept().await.unwrap();
+                let mut raw = Vec::new();
+                while !raw.ends_with(b"\r\n\r\n") {
+                    raw.push(socket.read_u8().await.unwrap());
+                }
+                assert!(raw.starts_with(b"GET http://localhost:9000/v1/models "));
+                assert!(!String::from_utf8_lossy(&raw)
+                    .to_ascii_lowercase()
+                    .contains("authorization:"));
+                socket.write_all(format!("HTTP/1.1 {status} Test\r\nLocation: http://localhost:1/\r\nContent-Length: 6\r\n\r\nopaque").as_bytes()).await.unwrap();
+            });
+            assert_eq!(
+                fetch_speech_models("http://localhost:9000/v1", "", &network).await,
+                Err(expected)
+            );
+            server.await.unwrap();
+        }
+    }
+
+    #[tokio::test]
     async fn reports_empty_catalogs_and_rejects_invalid_endpoints_without_network() {
         assert_eq!(
-            fetch_speech_models("http://remote.example/v1", "synthetic-key").await,
+            fetch_speech_models(
+                "http://remote.example/v1",
+                "synthetic-key",
+                &ProviderNetwork::default()
+            )
+            .await,
             Err(SpeechModelCatalogError::InvalidEndpoint)
         );
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
@@ -164,8 +219,13 @@ mod tests {
                 .unwrap();
         });
         assert_eq!(
-            fetch_speech_models(&format!("http://{addr}/v1"), "").await,
-            Err(SpeechModelCatalogError::Empty)
+            fetch_speech_models(
+                &format!("http://{addr}/v1"),
+                "",
+                &ProviderNetwork::default()
+            )
+            .await,
+            Ok(Vec::new())
         );
         server.await.unwrap();
     }

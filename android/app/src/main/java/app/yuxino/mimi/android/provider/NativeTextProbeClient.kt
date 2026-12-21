@@ -87,7 +87,10 @@ internal fun nativeTextProbeResult(result: JSONObject): TranslationResult {
     if (result.optString("service") == "available") return TranslationResult.Success("", elapsed)
     val code = when (result.optString("reason")) {
         "authenticationRejected", "credentialsMissing", "credentialsAccessDenied" -> "translation_http_401"
-        "serviceNotActivated", "quotaExhausted", "concurrencyLimited" -> "translation_http_429"
+        "quotaExhausted" -> "service_quota_exhausted"
+        "concurrencyLimited" -> "translation_http_429"
+        "openRouterPermissionDenied" -> "openrouter_scribe_permission_denied"
+        "serviceNotActivated" -> "tencent_service_activation_required"
         "timeout" -> "translation_timeout"
         else -> "translation_network"
     }

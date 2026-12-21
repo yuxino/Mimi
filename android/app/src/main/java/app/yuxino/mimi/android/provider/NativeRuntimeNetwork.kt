@@ -22,6 +22,18 @@ internal object NativeRuntimeNetwork {
         return JSONObject().put("proxy", proxy).put("trustRoots", trustRoots())
     }
 
+    fun speechCatalogSnapshot(endpoint: String): JSONObject {
+        val url = NativeRuntimeConfiguration.exchange(JSONObject()
+            .put("operation", "speech_model_catalog_endpoint").put("endpoint", endpoint)).getString("endpoint")
+        val proxy = nativeProxySnapshot(JSONObject().put("mode", "system").put("url", JSONObject.NULL),
+            url, ProxySelector.getDefault()) {
+            NetworkSecurityPolicy.getInstance().isCleartextTrafficPermitted(it)
+        }
+        return JSONObject().put("speechProxy", proxy)
+            .put("textProxy", JSONObject().put("mode", "direct").put("url", JSONObject.NULL))
+            .put("trustRoots", trustRoots())
+    }
+
     fun textSnapshot(configuration: JSONObject): JSONObject {
         val endpoints = NativeRuntimeConfiguration.exchange(JSONObject().put("operation", "text_probe_endpoint").put("configuration", configuration))
         val proxy = nativeProxySnapshot(JSONObject().put("mode", "system").put("url", JSONObject.NULL),

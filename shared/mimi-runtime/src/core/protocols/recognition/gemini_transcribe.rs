@@ -84,6 +84,7 @@ pub enum ServerEvent {
     Rejected,
     GoAway,
     AuthenticationRejected,
+    RateLimited,
     Ignored,
 }
 
@@ -93,13 +94,11 @@ pub fn decode(text: &str) -> Result<ServerEvent, ProtocolError> {
     }
     let value: Value = serde_json::from_str(text).map_err(|_| ProtocolError)?;
     if let Some(error) = value.get("error") {
-        return Ok(
-            if matches!(error.get("code").and_then(Value::as_i64), Some(401 | 403)) {
-                ServerEvent::AuthenticationRejected
-            } else {
-                ServerEvent::Rejected
-            },
-        );
+        return Ok(match error.get("code").and_then(Value::as_i64) {
+            Some(401 | 403) => ServerEvent::AuthenticationRejected,
+            Some(429) => ServerEvent::RateLimited,
+            _ => ServerEvent::Rejected,
+        });
     }
     if value.get("setupComplete").is_some() {
         return Ok(ServerEvent::Created);

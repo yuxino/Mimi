@@ -41,6 +41,10 @@ pub enum CustomSpeechClientError {
     InvalidModel,
     #[error("custom_speech_authentication_failed")]
     AuthenticationFailed,
+    #[error("custom_speech_rate_limited")]
+    RateLimited,
+    #[error("custom_speech_quota_exhausted")]
+    QuotaExhausted,
     #[error("custom_speech_unreachable")]
     Unreachable,
     #[error("custom_speech_session_rejected")]
@@ -351,10 +355,14 @@ impl CustomSpeechClient {
         .await
         .map_err(|_| CustomSpeechClientError::Unreachable)?
         .map_err(|error| {
-            if crate::clients::transport::connection_diagnostics::authentication_rejected(&error) {
-                CustomSpeechClientError::AuthenticationFailed
-            } else {
-                CustomSpeechClientError::Unreachable
+            use CustomSpeechClientError as Failure;
+            match crate::clients::transport::connection_diagnostics::upgrade_status(&error) {
+                Some(401 | 403) => Failure::AuthenticationFailed,
+                Some(402) => Failure::QuotaExhausted,
+                Some(408 | 504) => Failure::SetupTimeout,
+                Some(429) => Failure::RateLimited,
+                Some(400..=499) => Failure::SessionRejected,
+                _ => Failure::Unreachable,
             }
         })?;
         let (sink, stream) = socket.split();

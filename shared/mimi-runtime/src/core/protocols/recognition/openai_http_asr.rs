@@ -237,38 +237,42 @@ pub fn parse_model_catalog(
     }
     let value: Value =
         serde_json::from_slice(bytes).map_err(|_| OpenAIHttpAsrProtocolError::Response)?;
+    if value.get("error").is_some_and(|error| !error.is_null()) {
+        return Err(OpenAIHttpAsrProtocolError::Response);
+    }
     let data = value
         .get("data")
-        .and_then(Value::as_array)
+        .or_else(|| value.get("models"))
+        .unwrap_or(&value)
+        .as_array()
         .ok_or(OpenAIHttpAsrProtocolError::Response)?;
     let host = endpoint
         .host_str()
         .unwrap_or_default()
-        .trim_end_matches('.')
-        .to_ascii_lowercase();
-    let filter = !uses_openrouter_json_body(endpoint) && filtered_model_catalog_host(&host);
+        .trim_end_matches('.');
+    let filter = filtered_model_catalog_host(host);
+    let openrouter = uses_openrouter_json_body(endpoint);
     let mut models = Vec::new();
     let mut seen = std::collections::HashSet::new();
-    let mut fallback = Vec::new();
     for item in data {
-        let Some(raw) = item.get("id").and_then(Value::as_str) else {
+        // Some compatible gateways return a flat array of IDs. A display
+        // name is not an ID and must not be sent as the transcription model.
+        let Some(raw) = item.as_str().or_else(|| item.get("id")?.as_str()) else {
             continue;
         };
-        let id = raw.trim();
-        if id.is_empty() || id.len() > 256 || id.chars().any(char::is_control) {
+        let Ok(id) = validate_model(raw) else {
+            continue;
+        };
+        if !seen.insert(raw.trim())
+            || (filter && !is_likely_transcription_model(&id))
+            || (openrouter && id == super::elevenlabs_scribe::MODEL)
+        {
             continue;
         }
-        if !seen.insert(id.to_owned()) {
-            continue;
-        }
-        if !filter || is_likely_transcription_model(id) {
-            models.push(id.to_owned());
-        } else {
-            fallback.push(id.to_owned());
-        }
+        models.push(id);
     }
-    if filter && models.is_empty() {
-        models = fallback;
+    if !data.is_empty() && seen.is_empty() {
+        return Err(OpenAIHttpAsrProtocolError::Response);
     }
     Ok(models)
 }
@@ -607,6 +611,52 @@ mod tests {
             language_hint(SourceLanguage::BrazilianPortuguese),
             Some("pt")
         );
+    }
+
+    #[test]
+    fn catalogs_never_fall_back_to_chat_or_realtime_models() {
+        for host in [
+            "api.openai.com",
+            "api.groq.com",
+            "api.siliconflow.cn",
+            "api.siliconflow.com",
+        ] {
+            let cloud = endpoint(&format!("https://{host}/v1")).unwrap();
+            assert!(
+                parse_model_catalog(&cloud, br#"{"data":[{"id":"gpt-4o"},"embedding"]}"#)
+                    .unwrap()
+                    .is_empty()
+            );
+        }
+        assert_eq!(
+            parse_model_catalog(
+                &openrouter_endpoint(),
+                br#"{"data":["elevenlabs/scribe-v3-live","elevenlabs/scribe-v2"]}"#
+            )
+            .unwrap(),
+            ["elevenlabs/scribe-v2"]
+        );
+        let local = endpoint("http://localhost:9000/prefix/v1/audio/transcriptions/").unwrap();
+        assert_eq!(model_catalog_url(&local).path(), "/prefix/v1/models");
+        assert_eq!(
+            parse_model_catalog(
+                &local,
+                br#"{"models":[" custom ",{"id":"custom"},"bad\nname",null,{"id":"other"}]}"#
+            )
+            .unwrap(),
+            ["custom", "other"]
+        );
+        assert_eq!(
+            parse_model_catalog(&local, br#"["a","b"]"#).unwrap(),
+            ["a", "b"]
+        );
+        for malformed in [
+            br#"{"data":[{"name":"display only"}]}"#.as_slice(),
+            br#"{"error":"failure","data":[]}"#,
+            br#"{"data":["\tbad"]}"#,
+        ] {
+            assert!(parse_model_catalog(&local, malformed).is_err());
+        }
     }
 
     #[test]

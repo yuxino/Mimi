@@ -3592,6 +3592,8 @@
   .service-editor-module--languages .settings-row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .service-editor-module .service-stage .settings-field > .config-input-group,
   .service-editor-module .service-stage .settings-field > .settings-select-wrap,
+  .service-editor-module .service-stage .settings-field > .model-catalog-picker,
+  .service-editor-module .service-stage .settings-field > .model-catalog-custom,
   .service-editor-module .service-stage .settings-field > .alibaba-setup-control,
   .service-editor-module .service-stage .settings-field > .service-setup-control { grid-column: 1 / -1; }
   .service-editor-module .service-stage__heading { gap: 8px 12px; }

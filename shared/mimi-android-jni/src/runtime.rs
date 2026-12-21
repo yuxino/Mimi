@@ -702,6 +702,16 @@ pub fn exchange(request: &str) -> Result<String, &'static str> {
         }
         "merge_snapshots" => crate::snapshot_merge::merge(&value)?,
         "resolve_credentials_draft" => configuration::resolve_credentials_draft(&value)?,
+        "speech_model_catalog_endpoint" => {
+            use mimi_runtime::core::protocols::recognition::openai_http_asr;
+            let endpoint = openai_http_asr::endpoint(
+                value["endpoint"]
+                    .as_str()
+                    .ok_or("native_runtime_invalid_request")?,
+            )
+            .map_err(|_| "custom_speech_endpoint_invalid")?;
+            json!({"endpoint": openai_http_asr::model_catalog_url(&endpoint).as_str()})
+        }
         "speech_model_catalog" => {
             let endpoint = value["endpoint"]
                 .as_str()
@@ -709,17 +719,16 @@ pub fn exchange(request: &str) -> Result<String, &'static str> {
             let api_key = value["apiKey"]
                 .as_str()
                 .ok_or("native_runtime_invalid_request")?;
-            let models = executor().block_on(
+            let networks: StageNetworkInput = serde_json::from_value(value["network"].clone())
+                .map_err(|_| "native_network_invalid")?;
+            let (network, _) = networks.resolve()?;
+            match executor().block_on(
                 mimi_runtime::clients::recognition::model_catalog::fetch_speech_models(
-                    endpoint, api_key,
+                    endpoint, api_key, &network,
                 ),
-            );
-            match models {
+            ) {
                 Ok(models) => json!({"models": models}),
-                Err(mimi_runtime::clients::recognition::model_catalog::SpeechModelCatalogError::Empty) => {
-                    json!({"models": []})
-                }
-                Err(_) => return Err("speech_model_catalog_failed"),
+                Err(error) => json!({"error": error.to_string()}),
             }
         }
         "policy" => {

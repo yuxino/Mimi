@@ -101,6 +101,12 @@ impl SafeFailure {
             };
         }
         let runtime_failure = match error {
+            "custom_speech_rate_limited" => {
+                Some(("asr_recognition", "rate_limit", "SPEECH_RATE_LIMITED"))
+            }
+            "custom_speech_quota_exhausted" => {
+                Some(("asr_recognition", "configuration", "SPEECH_QUOTA_EXHAUSTED"))
+            }
             "openai_realtime_session_expired" | "openai_realtime_setup_expired" => Some((
                 "websocket_connection",
                 "timeout",
@@ -654,6 +660,8 @@ impl SafeFailure {
             | "openai_realtime_service_error"
             | "openai_realtime_service_unavailable"
             | "openai_realtime_setup_expired"
+            | "custom_speech_rate_limited"
+            | "custom_speech_quota_exhausted"
             | "translation_rate_limited"
             | "translation_temporarily_unavailable"
             | "translation_backlog_overflow"

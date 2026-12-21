@@ -673,39 +673,42 @@ impl SettingsStore {
     }
 
     /// Resolve the endpoint and credential used by an explicit speech model-list
-    /// request. A blank draft key reuses the saved key only for the same fixed
-    /// official destination; changing a custom endpoint never reuses it.
+    /// request. Only the same normalized endpoint may reuse a saved key.
+    /// The public OpenRouter catalog never needs credentials.
     pub fn speech_model_catalog_request(
         &self,
         profile: &ServiceProfile,
         endpoint: &str,
         api_key: &str,
     ) -> Result<(String, String), String> {
+        use mimi_runtime::core::protocols::recognition::openai_http_asr;
         if !profile.provider.is_openai_http_asr() {
             return Err("provider_mismatch".to_string());
         }
         let normalized = if profile.provider == ProviderKind::OpenRouter {
-            mimi_runtime::core::protocols::recognition::openai_http_asr::openrouter_endpoint()
-                .to_string()
+            openai_http_asr::openrouter_endpoint().to_string()
         } else {
-            mimi_runtime::core::protocols::recognition::openai_http_asr::endpoint(endpoint)
+            openai_http_asr::endpoint(endpoint)
                 .map_err(|_| "custom_speech_endpoint_invalid".to_string())?
                 .to_string()
         };
+        // The public catalog does not require opening the credential store.
+        if normalized == openai_http_asr::openrouter_endpoint().as_str() {
+            return Ok((normalized, String::new()));
+        }
         let draft_key = api_key.trim();
         let key = if !draft_key.is_empty() {
             draft_key.to_owned()
         } else {
-            match self.credentials_for_profile(profile).ok().flatten() {
+            // A manual refresh can recover after the credential store is unlocked.
+            self.retry_profile_credential_errors(profile, true, false);
+            match self.credentials_for_profile(profile)? {
                 Some(ProviderCredentials::CustomSpeech {
                     endpoint: saved_endpoint,
                     api_key: saved_key,
                     ..
                 }) => {
-                    let same = profile.provider == ProviderKind::OpenRouter
-                        || mimi_runtime::core::protocols::recognition::openai_http_asr::endpoint(
-                            &saved_endpoint,
-                        )
+                    let same = openai_http_asr::endpoint(&saved_endpoint)
                         .is_ok_and(|saved| saved.as_str() == normalized);
                     if same {
                         saved_key

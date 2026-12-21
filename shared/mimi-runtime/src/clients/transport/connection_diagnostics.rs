@@ -845,15 +845,15 @@ fn apple_test_phrase(source: SourceLanguage) -> Option<&'static str> {
 
 fn recognition_reason(error: &RecognitionClientError) -> ConnectionCheckReason {
     use crate::clients::recognition::elevenlabs_scribe_client::ElevenLabsScribeClientError as Scribe;
-    match error {
-        RecognitionClientError::OpenAIHttp(OpenAIHttpAsrClientError::RateLimited)
-        | RecognitionClientError::Scribe(Scribe::RateLimited | Scribe::RetryLater) => {
-            return ConnectionCheckReason::ConcurrencyLimited
-        }
-        RecognitionClientError::Scribe(Scribe::QuotaExhausted) => {
-            return ConnectionCheckReason::QuotaExhausted
-        }
-        RecognitionClientError::Scribe(Scribe::PermissionDenied) => {
+    match error.recognition_http_status() {
+        Some(429) => return ConnectionCheckReason::ConcurrencyLimited,
+        Some(402) => return ConnectionCheckReason::QuotaExhausted,
+        Some(403)
+            if matches!(
+                error,
+                RecognitionClientError::Scribe(Scribe::PermissionDenied)
+            ) =>
+        {
             return ConnectionCheckReason::OpenRouterPermissionDenied
         }
         _ => {}
@@ -927,11 +927,20 @@ fn audio3_reason(error: &Audio3ASRClientError) -> ConnectionCheckReason {
     }
 }
 
+fn translation_http_reason(status: u16) -> ConnectionCheckReason {
+    match status {
+        401 | 403 => ConnectionCheckReason::AuthenticationRejected,
+        402 => ConnectionCheckReason::QuotaExhausted,
+        408 | 504 => ConnectionCheckReason::Timeout,
+        429 => ConnectionCheckReason::ConcurrencyLimited,
+        _ => ConnectionCheckReason::ServiceRejected,
+    }
+}
+
 fn deeplx_reason(error: &DeepLXError) -> ConnectionCheckReason {
     match error {
-        DeepLXError::Rejected(401 | 403) => ConnectionCheckReason::AuthenticationRejected,
-        DeepLXError::Rejected(429) => ConnectionCheckReason::ConcurrencyLimited,
         DeepLXError::Rejected(456) => ConnectionCheckReason::QuotaExhausted,
+        DeepLXError::Rejected(status) => translation_http_reason(*status),
         DeepLXError::Timeout => ConnectionCheckReason::Timeout,
         DeepLXError::Connection => ConnectionCheckReason::Unreachable,
         DeepLXError::Endpoint => ConnectionCheckReason::InvalidConfiguration,
@@ -941,9 +950,8 @@ fn deeplx_reason(error: &DeepLXError) -> ConnectionCheckReason {
 
 fn deepl_reason(error: &DeepLError) -> ConnectionCheckReason {
     match error {
-        DeepLError::Rejected(401 | 403) => ConnectionCheckReason::AuthenticationRejected,
-        DeepLError::Rejected(429) => ConnectionCheckReason::ConcurrencyLimited,
         DeepLError::Rejected(456) => ConnectionCheckReason::QuotaExhausted,
+        DeepLError::Rejected(status) => translation_http_reason(*status),
         DeepLError::Timeout => ConnectionCheckReason::Timeout,
         DeepLError::Connection => ConnectionCheckReason::Unreachable,
         DeepLError::InvalidKey => ConnectionCheckReason::InvalidConfiguration,
@@ -965,26 +973,18 @@ fn qwen_reason(error: &QwenMTClientError) -> ConnectionCheckReason {
             _ => ConnectionCheckReason::AppleTranslationFailed,
         },
         QwenMTClientError::OpenAICompatible(error) => openai_compatible_reason(error),
+        QwenMTClientError::DeepL(error) => deepl_reason(error),
         QwenMTClientError::DeepLX(error) => deeplx_reason(error),
         QwenMTClientError::MissingAPIKey => ConnectionCheckReason::CredentialsMissing,
-        QwenMTClientError::RequestFailed {
-            status_code: 402,
-            message,
-        } if message.starts_with("openrouter_scribe_") => ConnectionCheckReason::QuotaExhausted,
         QwenMTClientError::RequestFailed {
             status_code: 403,
             message,
         } if message.starts_with("openrouter_scribe_") => {
             ConnectionCheckReason::OpenRouterPermissionDenied
         }
-        QwenMTClientError::RequestFailed {
-            status_code: 429,
-            message,
-        } if message.starts_with("openrouter_scribe_") => ConnectionCheckReason::ConcurrencyLimited,
-        QwenMTClientError::RequestFailed {
-            status_code: 401 | 403,
-            ..
-        } => ConnectionCheckReason::AuthenticationRejected,
+        QwenMTClientError::RequestFailed { status_code, .. } => {
+            translation_http_reason(*status_code)
+        }
         QwenMTClientError::RequestTimedOut => ConnectionCheckReason::Timeout,
         _ => ConnectionCheckReason::ServiceRejected,
     }
@@ -993,7 +993,7 @@ fn qwen_reason(error: &QwenMTClientError) -> ConnectionCheckReason {
 fn openai_compatible_reason(error: &OpenAICompatibleError) -> ConnectionCheckReason {
     match error {
         OpenAICompatibleError::APIKey => ConnectionCheckReason::CredentialsMissing,
-        OpenAICompatibleError::Rejected(401 | 403) => ConnectionCheckReason::AuthenticationRejected,
+        OpenAICompatibleError::Rejected(status) => translation_http_reason(*status),
         OpenAICompatibleError::Timeout => ConnectionCheckReason::Timeout,
         OpenAICompatibleError::Connection => ConnectionCheckReason::Unreachable,
         OpenAICompatibleError::Endpoint
@@ -1076,9 +1076,15 @@ pub(crate) fn connection_reason(error: &ConnectError) -> ConnectionCheckReason {
     }
 }
 
+pub(crate) fn upgrade_status(error: &tokio_tungstenite::tungstenite::Error) -> Option<u16> {
+    match error {
+        tokio_tungstenite::tungstenite::Error::Http(response) => Some(response.status().as_u16()),
+        _ => None,
+    }
+}
+
 pub fn authentication_rejected(error: &tokio_tungstenite::tungstenite::Error) -> bool {
-    matches!(error, tokio_tungstenite::tungstenite::Error::Http(response)
-        if matches!(response.status().as_u16(), 401 | 403))
+    matches!(upgrade_status(error), Some(401 | 403))
 }
 
 /// Authentication labels shared with Android, without changing either wire protocol.

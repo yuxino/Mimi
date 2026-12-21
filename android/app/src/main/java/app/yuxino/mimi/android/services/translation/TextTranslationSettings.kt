@@ -415,15 +415,7 @@ internal class TextTranslationSettings(private val activity: AppCompatActivity, 
             if (epoch != generation || activity.isDestroyed || activity.isFinishing) return@runOnUiThread
             request = null; updateCheckEnabled(); check.setText(R.string.translation_check)
             result.visibility = View.VISIBLE
-            result.text = when (outcome) {
-                is TranslationResult.Success -> activity.getString(R.string.translation_check_success, outcome.elapsedMs)
-                is TranslationResult.Failure -> activity.getString(when (outcome.code) {
-                    "translation_http_401" -> R.string.translation_check_auth
-                    "translation_http_429" -> R.string.translation_check_busy
-                    "translation_timeout" -> R.string.translation_check_timeout
-                    else -> R.string.translation_check_failure
-                }, outcome.elapsedMs)
-            }
+            result.text = ServiceSettingsUi.probeMessage(activity, outcome)
             revealResult()
         } }
     }
