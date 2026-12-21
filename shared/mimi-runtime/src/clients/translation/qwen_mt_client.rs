@@ -6,8 +6,10 @@ use crate::core::protocols::translation::qwen_mt::{
     QwenMTRejectionCategory, QwenMTRequestEncoder, QwenMTResponseDecoder, QwenMTStreamDecoder,
     QwenMTStreamText, QwenMTTerm,
 };
+use crate::core::services::glossary::ActiveTranslationGlossary;
 use crate::pipeline_log;
 use futures_util::StreamExt;
+use std::sync::{Arc, RwLock};
 use std::time::Duration;
 
 // A sentence translation should stay far below these bounds. Enforce byte
@@ -27,6 +29,7 @@ pub struct QwenMTClient {
     model_override: Option<String>,
     domain_hint: Option<String>,
     terms: Vec<QwenMTTerm>,
+    glossary: Arc<RwLock<ActiveTranslationGlossary>>,
     client: reqwest::Client,
     streaming_timeout: Duration,
 }
@@ -82,6 +85,7 @@ impl QwenMTClient {
             model_override: None,
             domain_hint,
             terms,
+            glossary: Arc::new(RwLock::new(ActiveTranslationGlossary::default())),
             client: http_client_builder()
                 .build()
                 .map_err(|_| QwenMTClientError::InvalidHTTPResponse)?,
@@ -107,6 +111,17 @@ impl QwenMTClient {
         self.endpoint = QwenMTEndpoint::new_with_base(base_override)
             .map_err(|_| QwenMTClientError::InvalidHTTPResponse)?;
         Ok(self)
+    }
+
+    pub fn with_glossary(self, glossary: ActiveTranslationGlossary) -> Self {
+        self.update_glossary(glossary);
+        self
+    }
+
+    pub fn update_glossary(&self, glossary: ActiveTranslationGlossary) {
+        if let Ok(mut guard) = self.glossary.write() {
+            *guard = glossary;
+        }
     }
 
     pub async fn translate(
@@ -247,6 +262,13 @@ impl QwenMTClient {
                 message: "Qwen-MT returned no translated text.".into(),
             });
         }
+        let glossary = self
+            .glossary
+            .read()
+            .map(|guard| guard.clone())
+            .unwrap_or_default();
+        let merged_domain = glossary.append_qwen_mt_domain_hint(self.domain_hint.as_deref());
+        let merged_terms = glossary.merge_qwen_mt_terms(&self.terms);
         let request = QwenMTRequestEncoder::request_for_model(
             &trimmed_text,
             source_language_override.unwrap_or(self.source_language),
@@ -254,8 +276,8 @@ impl QwenMTClient {
             self.model,
             self.model_override.as_deref(),
             stream,
-            self.domain_hint.as_deref(),
-            &self.terms,
+            merged_domain.as_deref(),
+            &merged_terms,
             translation_memory,
         )
         .map_err(|_| QwenMTClientError::InvalidHTTPResponse)?;

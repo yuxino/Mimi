@@ -7,6 +7,7 @@ use super::{
     LiveTranslationConfiguration, ProviderNetwork, ProviderNetworkError, QwenMTClient,
     QwenMTClientError, QwenMTModel, SourceLanguage, TextTranslationCredentials,
 };
+use crate::core::services::glossary::ActiveTranslationGlossary;
 
 #[derive(Clone)]
 pub(super) enum TextTranslationClient {
@@ -40,7 +41,8 @@ impl TextTranslationClient {
                 crate::clients::translation::deepl_client::DeepLClient::new(
                     api_key, source, target,
                 )
-                .map_err(QwenMTClientError::DeepL)?,
+                .map_err(QwenMTClientError::DeepL)?
+                .with_glossary(configuration.glossary.clone()),
             )),
             TextTranslationCredentials::DeepLX { endpoint, token } => Ok(Self::DeepLX(
                 crate::clients::translation::deeplx_client::DeepLXClient::new(
@@ -56,7 +58,8 @@ impl TextTranslationClient {
                     source,
                     target,
                 )
-                .map_err(QwenMTClientError::OpenAICompatible)?,
+                .map_err(QwenMTClientError::OpenAICompatible)?
+                .with_glossary(configuration.glossary.clone()),
             )),
             TextTranslationCredentials::OpenAICompatible {
                 endpoint,
@@ -71,7 +74,8 @@ impl TextTranslationClient {
                 crate::clients::translation::openai_compatible_client::OpenAICompatibleClient::new(
                     endpoint, api_key, model, source, target,
                 )
-                .map_err(QwenMTClientError::OpenAICompatible)?,
+                .map_err(QwenMTClientError::OpenAICompatible)?
+                .with_glossary(configuration.glossary.clone()),
             )),
         }
     }
@@ -106,6 +110,21 @@ impl TextTranslationClient {
             Self::DeepLX(_) | Self::DeepL(_) | Self::OpenAICompatible(_) => true,
         }
     }
+    pub(super) fn clear_recent(&self) {
+        if let Self::OpenAICompatible(client) = self {
+            client.clear_recent();
+        }
+    }
+
+    pub(super) fn update_glossary(&self, glossary: ActiveTranslationGlossary) {
+        match self {
+            Self::Qwen(client, _) => client.update_glossary(glossary),
+            Self::DeepL(client) => client.update_glossary(glossary),
+            Self::OpenAICompatible(client) => client.update_glossary(glossary),
+            Self::Apple(_) | Self::Disabled | Self::DeepLX(_) => {}
+        }
+    }
+
     pub(super) async fn translate(
         &self,
         text: &str,

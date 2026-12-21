@@ -7,9 +7,10 @@ use super::{
     abort_task, clear_task_if_id, next_nonzero, pipeline_log, source_draft_event,
     translation_policy, Arc, Duration, EnqueueOutcome, FinalBoundary, HighQualityTranslationClient,
     LiveTranslateServerEvent, MeasuredTranslation, PartialHandler, PreviewCancellationReason,
-    QwenMTClientError, TaskSlot, TranslationEvidenceIdentity, TranslationLatency,
-    TranslationLatencyKind, TranslationRecoveryReason, TranslationRequest, TranslationWorkOwner,
-    MAX_FINAL_QUEUE_DEPTH, MAX_FINAL_REQUEST_AGE, OVERLOAD_ERROR_CODE, OVERLOAD_ERROR_MESSAGE,
+    QwenMTClientError, TaskSlot, TextTranslationClient, TranslationEvidenceIdentity,
+    TranslationLatency, TranslationLatencyKind, TranslationRecoveryReason, TranslationRequest,
+    TranslationWorkOwner, MAX_FINAL_QUEUE_DEPTH, MAX_FINAL_REQUEST_AGE, OVERLOAD_ERROR_CODE,
+    OVERLOAD_ERROR_MESSAGE,
 };
 
 impl HighQualityTranslationClient {
@@ -218,6 +219,12 @@ impl HighQualityTranslationClient {
                 );
             });
             let deadline = request.enqueued_at + MAX_FINAL_REQUEST_AGE;
+            let history = match self.mt.as_ref() {
+                TextTranslationClient::OpenAICompatible(client) => {
+                    client.history_revision().map(|revision| (client, revision))
+                }
+                _ => None,
+            };
             let result = if same_language {
                 Ok(MeasuredTranslation {
                     text: request.text.clone(),
@@ -269,6 +276,9 @@ impl HighQualityTranslationClient {
                                         milliseconds,
                                         kind: TranslationLatencyKind::Request,
                                     });
+                                if let Some((client, revision)) = history {
+                                    client.confirm(revision, &request.text, &translation.text);
+                                }
                             }
                             true
                         }
@@ -489,6 +499,7 @@ impl HighQualityTranslationClient {
         inner.pipeline_failed = false;
         inner.final_completion_in_progress = false;
         inner.deferred_overload = false;
+        self.mt.clear_recent();
     }
 
     pub(super) async fn wait_for_final_translations(&self, timeout: Duration) {

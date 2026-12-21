@@ -2,10 +2,11 @@
 
 use crate::core::{
     models::SourceLanguage, models::TargetLanguage, protocols::translation::deepl,
-    protocols::translation::deepl::DeepLError,
+    protocols::translation::deepl::DeepLError, services::glossary::ActiveTranslationGlossary,
 };
 use futures_util::StreamExt;
 use reqwest::header::{HeaderValue, AUTHORIZATION};
+use std::sync::{Arc, RwLock};
 use std::time::Duration;
 
 #[derive(Clone)]
@@ -15,6 +16,7 @@ pub struct DeepLClient {
     client: reqwest::Client,
     source: SourceLanguage,
     target: TargetLanguage,
+    glossary: Arc<RwLock<ActiveTranslationGlossary>>,
     timeout: Duration,
 }
 
@@ -52,6 +54,7 @@ impl DeepLClient {
             authorization,
             source,
             target,
+            glossary: Arc::new(RwLock::new(ActiveTranslationGlossary::default())),
             timeout: Duration::from_secs(8),
             client: reqwest::Client::builder()
                 .redirect(reqwest::redirect::Policy::none())
@@ -60,12 +63,34 @@ impl DeepLClient {
         })
     }
 
+    pub fn with_glossary(self, glossary: ActiveTranslationGlossary) -> Self {
+        self.update_glossary(glossary);
+        self
+    }
+
+    pub fn update_glossary(&self, glossary: ActiveTranslationGlossary) {
+        if let Ok(mut guard) = self.glossary.write() {
+            *guard = glossary;
+        }
+    }
+
     pub async fn translate(
         &self,
         text: &str,
         source: Option<SourceLanguage>,
     ) -> Result<String, DeepLError> {
-        let body = deepl::request_with_detected_source(text, self.source, source, self.target)?;
+        let context = self
+            .glossary
+            .read()
+            .ok()
+            .and_then(|guard| guard.deepl_context());
+        let body = deepl::request_with_detected_source_and_context(
+            text,
+            self.source,
+            source,
+            self.target,
+            context.as_deref(),
+        )?;
         tokio::time::timeout(self.timeout, async {
             crate::development_content::request(
                 crate::development_content::RequestProtocol::DeepL,

@@ -5,6 +5,7 @@ use crate::core::protocols::translation::qwen_mt::QwenMTModel;
 use crate::core::services::credentials::{
     ProviderCredentials, ProviderCredentialsError, TextTranslationCredentials,
 };
+use crate::core::services::glossary::{ActiveTranslationGlossary, GlossaryValidationError};
 use crate::core::services::network_proxy::{ProxyConfig, ProxyConfigError};
 use crate::core::services::provider::{
     alibaba_workspace_id_is_valid, normalize_speech_model_override,
@@ -73,6 +74,8 @@ pub enum LiveTranslationConfigurationError {
     InvalidSpeechEndpointOverride,
     #[error("{0}")]
     NetworkProxy(#[from] ProxyConfigError),
+    #[error("{0}")]
+    Glossary(#[from] GlossaryValidationError),
 }
 
 #[derive(Clone, PartialEq, Eq, serde::Deserialize)]
@@ -104,6 +107,8 @@ pub struct LiveTranslationConfiguration {
     /// Recognition (or the shared integrated realtime connection).
     pub network_proxy: ProxyConfig,
     pub text_network_proxy: ProxyConfig,
+    #[serde(default, skip_serializing_if = "ActiveTranslationGlossary::is_empty")]
+    pub glossary: ActiveTranslationGlossary,
 }
 
 impl fmt::Debug for LiveTranslationConfiguration {
@@ -129,6 +134,7 @@ impl fmt::Debug for LiveTranslationConfiguration {
             .field("text_network_proxy", &self.text_network_proxy)
             .field("translation_mode", &self.translation_mode)
             .field("network_proxy", &self.network_proxy)
+            .field("glossary", &self.glossary)
             .finish()
     }
 }
@@ -339,6 +345,7 @@ impl LiveTranslationConfiguration {
             translation_mode,
             network_proxy: ProxyConfig::default(),
             text_network_proxy: ProxyConfig::default(),
+            glossary: ActiveTranslationGlossary::default(),
         }
     }
 
@@ -367,7 +374,13 @@ impl LiveTranslationConfiguration {
             translation_mode,
             network_proxy: ProxyConfig::default(),
             text_network_proxy: ProxyConfig::default(),
+            glossary: ActiveTranslationGlossary::default(),
         }
+    }
+
+    pub fn with_glossary(mut self, glossary: ActiveTranslationGlossary) -> Self {
+        self.glossary = glossary;
+        self
     }
 
     pub fn with_network_proxy(mut self, network_proxy: ProxyConfig) -> Self {
@@ -656,6 +669,8 @@ impl LiveTranslationConfiguration {
             return Err(LiveTranslationConfigurationError::UnsupportedTranslationMode);
         }
 
+        let glossary = self.glossary.validated()?;
+
         Ok(Self {
             provider: self.provider,
             qwen_mt_model: self.qwen_mt_model,
@@ -674,6 +689,7 @@ impl LiveTranslationConfiguration {
             translation_mode,
             network_proxy,
             text_network_proxy,
+            glossary,
         })
     }
 }

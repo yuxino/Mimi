@@ -14,10 +14,11 @@ use crate::core::protocols::realtime::openai_realtime::{
     OpenAIRealtimeRequestEncoder, OpenAIRealtimeServerEvent, OpenRouterRealtimeEndpoint,
     OpenRouterRealtimeRequestEncoder,
 };
+use crate::core::services::glossary::ActiveTranslationGlossary;
 use crate::core::subtitles::openai_transcript_committer::OpenAITranscriptPairCommitter;
 use futures_util::StreamExt;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use std::sync::Arc;
+use std::sync::{Arc, RwLock};
 use std::time::Duration;
 use thiserror::Error;
 use tokio::net::TcpStream;
@@ -172,12 +173,24 @@ pub struct OpenAIRealtimeClient {
     api_key: String,
     target_language: TargetLanguage,
     family: OpenAIRealtimeFamily,
+    glossary: Arc<RwLock<ActiveTranslationGlossary>>,
     events: ProviderEventSender,
 }
 
 impl OpenAIRealtimeClient {
     pub(crate) fn network_endpoint(&self) -> url::Url {
         self.endpoint.clone()
+    }
+
+    pub fn with_glossary(self, glossary: ActiveTranslationGlossary) -> Self {
+        self.update_glossary(glossary);
+        self
+    }
+
+    pub fn update_glossary(&self, glossary: ActiveTranslationGlossary) {
+        if let Ok(mut guard) = self.glossary.write() {
+            *guard = glossary;
+        }
     }
 
     pub fn content_revision(&self) -> u64 {
@@ -361,6 +374,7 @@ impl OpenAIRealtimeClient {
             api_key: api_key.to_string(),
             target_language,
             family,
+            glossary: Arc::new(RwLock::new(ActiveTranslationGlossary::default())),
             events,
         })
     }
@@ -421,9 +435,15 @@ impl OpenAIRealtimeClient {
         *self.inner.receive_task.lock().await = Some(task);
 
         let update = if self.family == OpenAIRealtimeFamily::OpenRouter {
-            OpenRouterRealtimeRequestEncoder::session_update(
+            let glossary = self
+                .glossary
+                .read()
+                .map(|guard| guard.clone())
+                .unwrap_or_default();
+            OpenRouterRealtimeRequestEncoder::session_update_with_glossary(
                 self.target_language,
                 Some(&setup_event_id),
+                &glossary,
             )
         } else {
             OpenAIRealtimeRequestEncoder::session_update_for_model(

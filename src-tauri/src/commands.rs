@@ -6,6 +6,7 @@
 pub(crate) mod app;
 pub(crate) mod apple_resources;
 pub(crate) mod connection;
+pub(crate) mod glossary;
 pub(crate) mod help;
 pub(crate) mod overlay;
 pub(crate) mod profiles;
@@ -26,6 +27,7 @@ use std::sync::Arc;
 use tauri::{AppHandle, Manager};
 
 pub struct AppState {
+    pub glossary_commit: std::sync::Mutex<()>,
     pub settings: Arc<SettingsStore>,
     pub session: Arc<SessionManager>,
     /// Single source of truth for the overlay window geometry.

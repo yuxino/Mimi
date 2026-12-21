@@ -24,7 +24,7 @@ pub(super) fn file_matches_bytes(path: &Path, expected: &[u8]) -> bool {
         && contents == expected
 }
 
-pub(super) fn atomic_write(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+pub(crate) fn atomic_write(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     let parent = path.parent().ok_or_else(|| {
         std::io::Error::new(ErrorKind::InvalidInput, "catalog path has no parent")
     })?;
@@ -32,6 +32,8 @@ pub(super) fn atomic_write(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     let file_name = path
         .file_name()
         .and_then(|name| name.to_str())
+        // Leave room for the UUID suffix, even for a long export filename.
+        .filter(|name| name.len() <= 217)
         .unwrap_or(PROFILE_CATALOG_FILE);
     let temporary = parent.join(format!(
         ".{file_name}.{}.tmp",

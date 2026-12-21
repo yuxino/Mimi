@@ -199,6 +199,7 @@ pub fn run() {
                 &settings,
             )));
             app.manage(AppState {
+                glossary_commit: Default::default(),
                 settings: Arc::clone(&settings),
                 session: Arc::clone(&session),
                 overlay: Arc::clone(&overlay),
@@ -452,6 +453,9 @@ pub fn run() {
             commands::help::open_text_translation_setup_page,
             commands::help::open_service_setup_page,
             commands::settings::settings_save,
+            commands::glossary::glossary_get,
+            commands::glossary::glossary_save,
+            commands::glossary::glossary_export_set,
             commands::profiles::profile_create,
             commands::profiles::profile_duplicate,
             commands::profiles::profile_update,

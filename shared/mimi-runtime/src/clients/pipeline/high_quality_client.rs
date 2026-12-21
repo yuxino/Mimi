@@ -35,6 +35,7 @@ use crate::core::services::configuration::LiveTranslationConfiguration;
 #[cfg(test)]
 use crate::core::services::credentials::ProviderCredentials;
 use crate::core::services::credentials::TextTranslationCredentials;
+use crate::core::services::glossary::ActiveTranslationGlossary;
 use crate::core::subtitles::committer::ASRDraftCommitter;
 use crate::core::subtitles::preview_pacing::{
     MTRequestBudget, PreviewCandidate, PreviewRequestPacer,
@@ -312,6 +313,15 @@ impl HighQualityTranslationClient {
 
     pub fn set_audio_pending_gate(&self, gate: crate::core::audio::pending_pcm::PendingPcmGate) {
         self.asr_client.set_audio_pending_gate(gate);
+    }
+
+    pub fn with_glossary(self, glossary: ActiveTranslationGlossary) -> Self {
+        self.update_glossary(glossary);
+        self
+    }
+
+    pub fn update_glossary(&self, glossary: ActiveTranslationGlossary) {
+        self.mt.update_glossary(glossary);
     }
 
     #[cfg(test)]
@@ -978,6 +988,7 @@ impl HighQualityTranslationClient {
             next_nonzero(&mut inner.draft_revision);
             // Keep provider final-ID/replay watermarks and quota state.
             inner.preview_request_pacer.finish_utterance();
+            self.mt.clear_recent();
             *self.translation_latency.lock().unwrap() = None;
             self.events.advance_content_revision()
         };

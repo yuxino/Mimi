@@ -5,6 +5,7 @@
 //! instructions and only surfaces the input/output transcripts.
 
 use crate::core::models::{SourceLanguage, TargetLanguage};
+use crate::core::services::glossary::ActiveTranslationGlossary;
 use base64::Engine;
 use serde_json::{json, Map, Value};
 use thiserror::Error;
@@ -114,17 +115,35 @@ impl XAIRealtimeRequestEncoder {
         transcription_model: &str,
         event_id: Option<&str>,
     ) -> Result<Value, XAIRealtimeProtocolError> {
+        Self::session_update_for_model_with_glossary(
+            source_language,
+            target_language,
+            transcription_model,
+            event_id,
+            &ActiveTranslationGlossary::default(),
+        )
+    }
+
+    pub fn session_update_for_model_with_glossary(
+        source_language: SourceLanguage,
+        target_language: TargetLanguage,
+        transcription_model: &str,
+        event_id: Option<&str>,
+        glossary: &ActiveTranslationGlossary,
+    ) -> Result<Value, XAIRealtimeProtocolError> {
         let target_name = target_language_name(target_language)
             .ok_or(XAIRealtimeProtocolError::InvalidTargetLanguage)?;
         let transcription_model = transcription_model.trim();
         if !crate::core::services::provider::speech_model_override_is_valid(transcription_model) {
             return Err(XAIRealtimeProtocolError::InvalidEndpoint);
         }
+        let instructions =
+            glossary.append_realtime_instructions(&translation_instructions(target_name));
         let mut value = json!({
             "type": "session.update",
             "session": {
                 "voice": XAIRealtimeEndpoint::VOICE,
-                "instructions": translation_instructions(target_name),
+                "instructions": instructions,
                 "reasoning": {
                     "effort": "none"
                 },

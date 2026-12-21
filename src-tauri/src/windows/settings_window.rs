@@ -13,6 +13,8 @@ pub fn ensure_settings_window(app: &AppHandle) {
     let Some(window) = app.get_webview_window("settings") else {
         let builder =
             WebviewWindowBuilder::new(app, "settings", WebviewUrl::App("index.html".into()))
+                // Allow HTML file drops in the glossary import dialog.
+                .disable_drag_drop_handler()
                 .title(dev_title("Mimi"))
                 .inner_size(760.0, 720.0)
                 .min_inner_size(520.0, 560.0)

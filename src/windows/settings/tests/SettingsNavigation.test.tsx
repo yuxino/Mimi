@@ -11,6 +11,7 @@ import { TARGET_LANGUAGE_DISPLAY_NAMES } from "../../../lib/types";
 import { sourceLanguagesForSettings, targetLanguagesForSettings } from "../../../lib/providers/providerCapabilities";
 import { profileCredentialEditorState, profileRevealCredential } from "../../../lib/ipc";
 import { settingsPageCopy } from "../navigation/SettingsPageCopy";
+import { glossaryCopy } from "../glossary/glossaryCopy";
 import { SettingsView } from "../SettingsView";
 import { Timeline } from "../../overlay/timeline/Timeline";
 
@@ -66,7 +67,7 @@ it.each(["en", "zh"] as const)("keeps diagnostics under General's advanced secti
   await mount();
   expect([...host.querySelectorAll(".settings-category-nav button")].map((button) => button.textContent)).toEqual([
     I18N.settings.subtitleTitle, settingsPageCopy().voice, settingsPageCopy().models, I18N.settings.sessionExportTitle,
-    I18N.settings.applicationTitle,
+    settingsPageCopy().glossary, I18N.settings.applicationTitle,
   ]);
   expect(host.querySelector("#subtitle-settings .source-language-grid")).toBeNull();
   expect(host.querySelector("#subtitle-settings [aria-label=\"" + I18N.settings.translateTo + "\"]")).toBeNull();
@@ -78,7 +79,7 @@ it.each(["en", "zh"] as const)("keeps diagnostics under General's advanced secti
   expect(host.querySelector("#advanced-settings #settings-category-diagnostics")?.textContent).toBe(I18N.settings.openDiagnostics);
   for (const [category, description] of [
     ["subtitles", undefined], ["voice", undefined], ["service", undefined],
-    ["export", I18N.settings.exportPageDescription], ["general", undefined],
+    ["export", I18N.settings.exportPageDescription], ["glossary", glossaryCopy().pageHelp], ["general", undefined],
     ["diagnostics", I18N.settings.diagnosticsHelp],
   ] as const) {
     await select(category);

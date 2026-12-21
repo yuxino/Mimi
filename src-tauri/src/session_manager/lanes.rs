@@ -164,6 +164,9 @@ impl SessionManager {
             .lock()
             .unwrap()
             .set_atomic_preview(client.uses_atomic_preview());
+        // Construction and budget restoration may have raced a glossary save.
+        // Refresh under the slot lock so either this or the push sees it.
+        client.update_glossary(self.settings.active_glossary());
         *slot = Some(client);
         self.lane(source)
             .client_generation
@@ -211,6 +214,23 @@ impl SessionManager {
         *self.active_settings.lock().unwrap() = None;
         self.active_settings_generation
             .store(NO_GENERATION, Ordering::SeqCst);
+    }
+
+    /// Hot-updates the active glossary across running translation clients and
+    /// retains it in active settings for any subsequent reconnect or recovery.
+    pub fn update_glossary(
+        &self,
+        glossary: crate::core::services::glossary::ActiveTranslationGlossary,
+    ) {
+        if let Some(config) = self.active_settings.lock().unwrap().as_mut() {
+            config.glossary = glossary.clone();
+        }
+        for source in [AudioSource::System, AudioSource::Microphone] {
+            let client = self.lane(source).client.lock().unwrap().clone();
+            if let Some(client) = client {
+                client.update_glossary(glossary.clone());
+            }
+        }
     }
 
     pub(super) fn client_for_generation(

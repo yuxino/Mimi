@@ -3,6 +3,40 @@ use crate::core::protocols::translation::qwen_mt::MAX_TRANSLATION_BYTES;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
 #[test]
+fn hot_glossary_overrides_fillers_and_only_supported_models_get_domains() {
+    use crate::core::services::glossary::GlossaryTerm;
+    for model in [QwenMTModel::Lite, QwenMTModel::Flash, QwenMTModel::Plus] {
+        let client = QwenMTClient::new(
+            "test",
+            SourceLanguage::Japanese,
+            TargetLanguage::SimplifiedChinese,
+            model,
+            Some("base".into()),
+            vec![QwenMTTerm::new("A", "B")],
+            Duration::from_secs(5),
+        )
+        .unwrap();
+        let body = || client.make_body("A", None, false, &[]).unwrap();
+        let original = body();
+        client.clone().update_glossary(ActiveTranslationGlossary {
+            terms: vec![GlossaryTerm::new("A", "C")],
+            context: "example".into(),
+            include_recent_context: true,
+        });
+        let value: serde_json::Value = serde_json::from_str(&body()).unwrap();
+        let options = &value["translation_options"];
+        assert_eq!(
+            options["terms"],
+            serde_json::json!([{"source":"A","target":"C"}])
+        );
+        assert_eq!(options.get("domains").is_some(), model != QwenMTModel::Lite);
+        assert!(!body().contains("Recent preceding"));
+        client.update_glossary(Default::default());
+        assert_eq!(original, body());
+    }
+}
+
+#[test]
 fn sse_accepts_every_utf8_chunk_boundary_and_ignores_data_after_done() {
     let data =
         "data: {\"choices\":[{\"delta\":{\"content\":\"今天\"}}]}\r\n\ndata: [DONE]\ninvalid";

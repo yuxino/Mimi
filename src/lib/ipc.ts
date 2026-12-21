@@ -15,6 +15,7 @@ import type {
   ProfileOptionsDraft,
   AudioInput,
   AudioSource,
+  GlossaryCatalog,
   ProviderCredentialsInput,
   SessionStateEvent,
   SessionArchiveState,
@@ -158,6 +159,30 @@ export function appOpenReleases(): Promise<void> {
 
 export function settingsSave(draft: SettingsDraft): Promise<SettingsSnapshot> {
   return invoke<SettingsSnapshot>("settings_save", { draft });
+}
+
+export function glossaryGet(): Promise<GlossaryCatalog> {
+  return isTauri
+    ? invoke<GlossaryCatalog>("glossary_get")
+    : Promise.resolve({ schemaVersion: 1, enabled: true, includeRecentContext: true, sets: [] });
+}
+
+export function glossarySave(catalog: GlossaryCatalog): Promise<GlossaryCatalog> {
+  return isTauri
+    ? invoke<GlossaryCatalog>("glossary_save", { catalog })
+    : Promise.resolve(catalog);
+}
+
+export function glossaryExportSet(setId: string): Promise<boolean> {
+  return invoke<boolean>("glossary_export_set", { setId });
+}
+
+export function listenGlossaryChanged(
+  handler: (catalog: GlossaryCatalog) => void,
+): Promise<UnlistenFn> {
+  return listen<GlossaryCatalog>("glossary-changed", (event) =>
+    handler(event.payload),
+  );
 }
 
 export function profileCreate(

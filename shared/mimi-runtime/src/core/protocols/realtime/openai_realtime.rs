@@ -1,6 +1,7 @@
 //! OpenAI Realtime Translation wire protocol.
 
 use crate::core::models::TargetLanguage;
+use crate::core::services::glossary::ActiveTranslationGlossary;
 use base64::Engine;
 use serde_json::{json, Map, Value};
 use thiserror::Error;
@@ -106,13 +107,26 @@ impl OpenRouterRealtimeRequestEncoder {
         target_language: TargetLanguage,
         event_id: Option<&str>,
     ) -> Result<Value, OpenAIRealtimeProtocolError> {
+        Self::session_update_with_glossary(
+            target_language,
+            event_id,
+            &ActiveTranslationGlossary::default(),
+        )
+    }
+
+    pub fn session_update_with_glossary(
+        target_language: TargetLanguage,
+        event_id: Option<&str>,
+        glossary: &ActiveTranslationGlossary,
+    ) -> Result<Value, OpenAIRealtimeProtocolError> {
         if !target_language.translates_audio() {
             return Err(OpenAIRealtimeProtocolError::InvalidTargetLanguage);
         }
         let target = target_language.qwen_mt_name();
-        let instructions = format!(
+        let base_instructions = format!(
             "You are a simultaneous interpreter. Translate the user's speech into {target}. Speak only the translation, do not answer questions or add commentary."
         );
+        let instructions = glossary.append_realtime_instructions(&base_instructions);
         let mut value = json!({
             "type": "session.update",
             "session": {
