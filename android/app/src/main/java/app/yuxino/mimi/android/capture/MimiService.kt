@@ -341,7 +341,11 @@ class MimiService : Service() {
                 }
                 SharedRuntimeEngine(checkNotNull(configuration), listener, source.id, historyHandle)
             }
-            val lane = CaptureLane(source, sessionEngine)
+            val lane = CaptureLane(
+                source = source,
+                engine = sessionEngine,
+                enableEchoCancellation = shouldEnableAcousticEchoCancellation(input, source),
+            )
             lanes[source] = lane
             if (testEngines == null) sessionEngine.start()
             lane.prepare(projection)

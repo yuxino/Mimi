@@ -3,9 +3,12 @@ package app.yuxino.mimi.android.capture
 import android.Manifest
 import android.media.AudioAttributes
 import android.media.AudioFormat
+import android.media.AudioManager
 import android.media.AudioPlaybackCaptureConfiguration
 import android.media.AudioRecord
 import android.media.MediaRecorder
+import android.media.audiofx.AcousticEchoCanceler
+import android.media.audiofx.AudioEffect
 import android.media.projection.MediaProjection
 import android.os.Process
 import android.os.SystemClock
@@ -14,6 +17,7 @@ import androidx.annotation.RequiresPermission
 import app.yuxino.mimi.android.provider.ProviderEngine
 import app.yuxino.mimi.android.resample.StreamResampler
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
 import kotlin.concurrent.thread
 
 /**
@@ -21,10 +25,16 @@ import kotlin.concurrent.thread
  * The service prepares every selected lane before starting any worker, and
  * stops every recorder before releasing a lane or finishing its shared runtime.
  */
-internal class CaptureLane(val source: CaptureSource, val engine: ProviderEngine) {
+internal class CaptureLane(
+    val source: CaptureSource,
+    val engine: ProviderEngine,
+    private val enableEchoCancellation: Boolean = false,
+    private val attachEchoCanceler: (Int) -> AutoCloseable? = ::createAcousticEchoCanceler,
+) {
     private var record: AudioRecord? = null
     private var worker: Thread? = null
     private val capturing = AtomicBoolean(false)
+    private val echoCanceler = AtomicReference<AutoCloseable?>(null)
     private var health: CaptureHealth? = null
 
     val isCapturing: Boolean get() = capturing.get()
@@ -64,8 +74,15 @@ internal class CaptureLane(val source: CaptureSource, val engine: ProviderEngine
         } else {
             builder.setAudioSource(MediaRecorder.AudioSource.MIC)
         }
-        record = builder.build()
-        check(record?.state == AudioRecord.STATE_INITIALIZED) { "capture_uninitialized" }
+        val created = builder.build()
+        record = created
+        check(created.state == AudioRecord.STATE_INITIALIZED) { "capture_uninitialized" }
+        if (enableEchoCancellation && source == CaptureSource.MICROPHONE) {
+            val attached = runCatching { attachEchoCanceler(created.audioSessionId) }.getOrNull()
+            echoCanceler.getAndSet(attached)?.let { prior ->
+                runCatching { prior.close() }
+            }
+        }
     }
 
     fun start(onAudioSubmitted: (ByteArray) -> Unit, onFailure: () -> Unit) {
@@ -83,7 +100,14 @@ internal class CaptureLane(val source: CaptureSource, val engine: ProviderEngine
         check(record.recordingState == AudioRecord.RECORDSTATE_RECORDING) { "capture_not_started" }
         capturing.set(true)
         worker = thread(name = "mimi-capture-${source.id}") {
-            runCaptureWorker(capturing, onFailure, release = { record.release() }) {
+            runCaptureWorker(
+                capturing,
+                onFailure,
+                release = {
+                    releaseEchoCanceler()
+                    record.release()
+                },
+            ) {
                 Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO)
                 while (capturing.get()) {
                     val read = if (floatBuffer != null) {
@@ -121,9 +145,11 @@ internal class CaptureLane(val source: CaptureSource, val engine: ProviderEngine
             if (worker != null) {
                 worker?.join(600)
             } else {
+                releaseEchoCanceler()
                 record?.release()
             }
         } catch (_: Exception) { }
+        releaseEchoCanceler()
         try {
             engine.stop()
         } catch (_: Exception) {
@@ -131,8 +157,34 @@ internal class CaptureLane(val source: CaptureSource, val engine: ProviderEngine
         }
     }
 
+    private fun releaseEchoCanceler() {
+        echoCanceler.getAndSet(null)?.let { active ->
+            runCatching { active.close() }
+        }
+    }
+
     private companion object {
         const val CAPTURE_RATE_HZ = 48_000
+    }
+}
+
+internal fun shouldEnableAcousticEchoCancellation(
+    input: CaptureInput,
+    source: CaptureSource,
+): Boolean = input == CaptureInput.BOTH && source == CaptureSource.MICROPHONE
+
+internal fun createAcousticEchoCanceler(audioSessionId: Int): AutoCloseable? {
+    if (audioSessionId == AudioManager.ERROR || !AcousticEchoCanceler.isAvailable()) return null
+    val effect = runCatching { AcousticEchoCanceler.create(audioSessionId) }.getOrNull() ?: return null
+    return try {
+        if (effect.setEnabled(true) != AudioEffect.SUCCESS) {
+            runCatching { effect.release() }
+            return null
+        }
+        AutoCloseable { runCatching { effect.release() } }
+    } catch (_: RuntimeException) {
+        runCatching { effect.release() }
+        null
     }
 }
 

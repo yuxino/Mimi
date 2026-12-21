@@ -93,7 +93,12 @@ internal class CaptureStartFlow(
         starting = true
         onChanged()
         val manager = activity.getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
-        ActivityCompat.startActivityForResult(activity, manager.createScreenCaptureIntent(), REQ_PROJECTION, null)
+        ActivityCompat.startActivityForResult(
+            activity,
+            MediaProjectionIntents.createSystemPlaybackCaptureIntent(manager),
+            REQ_PROJECTION,
+            null,
+        )
     }
 
     fun onRequestPermissionsResult(requestCode: Int, grantResults: IntArray) {
