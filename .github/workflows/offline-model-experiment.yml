@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   english-chinese-cpu:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -24,9 +24,9 @@ jobs:
       - name: Install benchmark tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg cmake g++
-          python3 -m venv "$RUNNER_TEMP/offline-venv"
-          "$RUNNER_TEMP/offline-venv/bin/pip" install pyarrow==20.0.0
+          sudo apt-get install -y ffmpeg cmake g++ python3.12-venv
+          python3.12 -m venv "$RUNNER_TEMP/offline-venv"
+          "$RUNNER_TEMP/offline-venv/bin/pip" install --only-binary=:all: pyarrow==20.0.0
       - name: Run isolated benchmark
         shell: bash
         run: |
