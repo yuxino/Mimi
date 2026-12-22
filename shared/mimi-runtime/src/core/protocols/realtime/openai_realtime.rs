@@ -107,8 +107,21 @@ impl OpenRouterRealtimeRequestEncoder {
         target_language: TargetLanguage,
         event_id: Option<&str>,
     ) -> Result<Value, OpenAIRealtimeProtocolError> {
-        Self::session_update_with_glossary(
+        Self::session_update_for_model(
             target_language,
+            OpenRouterRealtimeEndpoint::OPENROUTER_MODEL,
+            event_id,
+        )
+    }
+
+    pub fn session_update_for_model(
+        target_language: TargetLanguage,
+        model: &str,
+        event_id: Option<&str>,
+    ) -> Result<Value, OpenAIRealtimeProtocolError> {
+        Self::session_update_for_model_with_glossary(
+            target_language,
+            model,
             event_id,
             &ActiveTranslationGlossary::default(),
         )
@@ -116,6 +129,20 @@ impl OpenRouterRealtimeRequestEncoder {
 
     pub fn session_update_with_glossary(
         target_language: TargetLanguage,
+        event_id: Option<&str>,
+        glossary: &ActiveTranslationGlossary,
+    ) -> Result<Value, OpenAIRealtimeProtocolError> {
+        Self::session_update_for_model_with_glossary(
+            target_language,
+            OpenRouterRealtimeEndpoint::OPENROUTER_MODEL,
+            event_id,
+            glossary,
+        )
+    }
+
+    pub fn session_update_for_model_with_glossary(
+        target_language: TargetLanguage,
+        model: &str,
         event_id: Option<&str>,
         glossary: &ActiveTranslationGlossary,
     ) -> Result<Value, OpenAIRealtimeProtocolError> {
@@ -127,14 +154,24 @@ impl OpenRouterRealtimeRequestEncoder {
             "You are a simultaneous interpreter. Translate the user's speech into {target}. Speak only the translation, do not answer questions or add commentary."
         );
         let instructions = glossary.append_realtime_instructions(&base_instructions);
+        let mut input = json!({
+            "format": { "type": "audio/pcm", "rate": OpenRouterRealtimeEndpoint::SAMPLE_RATE_HZ }
+        });
+        // Gemini Live Duplex takes turns by itself and rejects
+        // `audio.input.turn_detection`. Other OpenRouter realtime models only
+        // respond after server VAD detects the end of a spoken turn.
+        if !model
+            .trim()
+            .eq_ignore_ascii_case("google/gemini-live-duplex-1")
+        {
+            input["turn_detection"] = json!({ "type": "server_vad" });
+        }
         let mut value = json!({
             "type": "session.update",
             "session": {
                 "type": "realtime",
                 "instructions": instructions,
-                "audio": {
-                    "input": { "format": { "type": "audio/pcm", "rate": OpenRouterRealtimeEndpoint::SAMPLE_RATE_HZ } }
-                },
+                "audio": { "input": input },
                 "output_modalities": ["audio"]
             }
         });
@@ -650,6 +687,69 @@ mod tests {
             OpenAIRealtimeServerEvent::ProviderError {
                 failure: OpenAIRealtimeFailure::Authentication,
                 related_event_id: None
+            }
+        );
+    }
+
+    #[test]
+    fn openrouter_default_duplex_session_leaves_turns_to_provider() {
+        assert_eq!(
+            OpenRouterRealtimeEndpoint::OPENROUTER_MODEL,
+            "google/gemini-live-duplex-1"
+        );
+        let value = OpenRouterRealtimeRequestEncoder::session_update(
+            TargetLanguage::SimplifiedChinese,
+            Some("mimi-session-update-0"),
+        )
+        .unwrap();
+        assert!(value["session"]["audio"]["input"]
+            .get("turn_detection")
+            .is_none());
+        assert_eq!(value["session"]["output_modalities"], json!(["audio"]));
+        assert!(value["session"]["audio"]["input"]
+            .get("transcription")
+            .is_none());
+        assert_eq!(value["event_id"], "mimi-session-update-0");
+    }
+
+    #[test]
+    fn openrouter_vad_model_override_enables_server_turns() {
+        let value = OpenRouterRealtimeRequestEncoder::session_update_for_model(
+            TargetLanguage::SimplifiedChinese,
+            "qwen/qwen-audio-3.1-realtime-flash",
+            Some("mimi-session-update-0"),
+        )
+        .unwrap();
+        assert_eq!(
+            value["session"]["audio"]["input"]["turn_detection"]["type"],
+            "server_vad"
+        );
+        assert_eq!(value["session"]["output_modalities"], json!(["audio"]));
+        assert!(value["session"]["audio"]["input"]
+            .get("transcription")
+            .is_none());
+    }
+
+    #[test]
+    fn openrouter_audio_transcript_events_map_to_captions() {
+        assert_eq!(
+            OpenAIRealtimeServerEvent::decode_openrouter(
+                r#"{"type":"conversation.item.input_audio_transcription.completed","transcript":"Hello."}"#
+            )
+            .unwrap(),
+            OpenAIRealtimeServerEvent::SourceTranscriptDelta {
+                text: "Hello.".into(),
+                elapsed_ms: None
+            }
+        );
+        assert_eq!(
+            OpenAIRealtimeServerEvent::decode_openrouter(
+                r#"{"type":"response.output_audio_transcript.delta","delta":"你好。"}"#
+            )
+            .unwrap(),
+            OpenAIRealtimeServerEvent::TranslationTranscriptDelta {
+                text: "你好。".into(),
+                elapsed_ms: None
             }
         );
     }
