@@ -30,6 +30,27 @@ python -B "$script/packs.py" --cache "$work/cache" status > "$work/results/pack-
 python -B "$script/benchmark.py" --cache "$work/cache" --parquet "$work/sample.parquet" \
   --whisper "$work/whisper-build/bin/whisper-cli" --jfk "$work/whisper/samples/jfk.wav" --output "$work/results"
 timeout 120 node "$script/translate.mjs" "$work/bergamot/package" "$work/cache/mt-en-zh" "$script/translation-cases.json" > "$work/results/mt.jsonl"
+# Multi-language ASR and two-stage Chinese translation; model packs are optional.
+for pack in mt-ja-en-base-memory mt-ja-en-tiny mt-ko-en-base-memory; do
+  python -B "$script/packs.py" --cache "$work/cache" install "$pack"
+done
+python -B "$script/packs.py" --cache "$work/cache" status > "$work/results/cjk-pack-sizes.json"
+python -B "$script/cjk-benchmark.py" --cache "$work/cache" --audio "$work/cjk-audio" \
+  --whisper "$work/whisper-build/bin/whisper-cli" --output "$work/results"
+timeout 240 node "$script/cjk-translate.mjs" "$work/bergamot/package" "$work/cache" \
+  "$script/cjk-translation-cases.json" "$work/results/cjk-asr.json" > "$work/results/cjk-mt.jsonl"
+python -B "$script/packs.py" --cache "$work/cache" remove mt-ja-en-tiny
+python -B "$script/packs.py" --cache "$work/cache" status > "$work/results/after-remove-ja-tiny.json"
+python - "$work/results/after-remove-ja-tiny.json" <<'PY2'
+import json,sys
+s=json.load(open(sys.argv[1]))
+assert not s['mt-ja-en-tiny']['installed']
+assert s['mt-ja-en-base-memory']['installed'] and s['mt-en-zh']['installed']
+assert s['mt-ko-en-base-memory']['installed']
+PY2
+for pack in mt-ja-en-base-memory mt-ko-en-base-memory; do
+  python -B "$script/packs.py" --cache "$work/cache" remove "$pack"
+done
 # Test removal without affecting the other language pack. All models remain optional.
 python -B "$script/packs.py" --cache "$work/cache" remove asr-tiny
 python -B "$script/packs.py" --cache "$work/cache" status > "$work/results/after-remove-one.json"

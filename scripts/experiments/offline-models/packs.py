@@ -29,6 +29,9 @@ PACKS = {
 }
 
 
+PACKS.update(json.loads(Path(__file__).with_name("cjk-packs.json").read_text()))
+
+
 def digest(path):
     sha = hashlib.sha256()
     with path.open("rb") as stream:

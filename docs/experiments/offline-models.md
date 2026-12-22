@@ -54,3 +54,38 @@ python3 -B scripts/experiments/offline-models/packs.py --cache /tmp/mimi-model-c
 ```
 
 脚本验证固定文件大小和 SHA-256，临时构建后才公布完整模型；独立删除并验证其他模型仍然可用。CI 最后删除全部实验模型。正式的模型设置 UI、实时流式集成和 Android/Windows 打包不在本 PR 中。
+
+## 补充：日语、韩语、普通话（第二轮 CPU 实测）
+
+第一轮 CI 的 Ubuntu 默认 Python 为 3.14.4，PyArrow 20 无匹配 wheel，回退源码编译后因缺失 Arrow SDK 失败；模型 benchmark 尚未运行。已固定 Ubuntu 24.04 和 Python 3.12，并使用仅 wheel 的安装方式。
+
+增加 11 段真实公开 [FLEURS](https://huggingface.co/datasets/google/fleurs) 测试音频（[mteb/fleurs](https://huggingface.co/datasets/mteb/fleurs) 固定数据集 revision `c170aa8edef91f66587fc80354e143dfcc7aaaa6`，源数据集 CC BY 4.0）。5 段日语、3 段韩语、3 段普通话；仅测试时下载约 8 MB 音频，不打包到应用。每条数据固定 ID、参考文本及音频 SHA-256，数据集更新不会静默替换样本。依然是指定语种、4 线程 CPU、冷启动逐段识别，不是流式字幕性能。
+
+CER 为字符错误率，NFKC 标准化、忽略标点/空格。普通话同时报告 OpenCC `t2s` 繁转简后的 CER（数字写法差异仍计错）。
+
+| 语种 | Tiny CER | Base CER | Tiny 耗时中位数 | Base 耗时中位数 |
+|---|---:|---:|---:|---:|
+| 日语 (5 段) | 44.40% | 28.00% | 1.40 s | 2.64 s |
+| 韩语 (3 段) | 18.90% | 12.60% | 1.14 s | 2.33 s |
+| 普通话 (3 段)，原始 CER | 41.98% | 32.10% | 1.32 s | 2.14 s |
+| 普通话，繁转简 CER | 34.57% | 9.88% | 同上 | 同上 |
+
+这批小样本显示 Base 优于 Tiny，特别是 CJK；**不应将 Tiny 作为日语默认引擎**。两者都可能误识别日语专名。英语 WER 不能直接与上述 CER 比较；还需更多语者、真实直播、短片段和真机测试。
+
+### 日/韩译中：体积与质量
+
+Mozilla 注册表目前没有直接 ja-zh 或 ko-zh 模型（官方 Argos 模型索引也无这两条直接路径）。本实验比较本地 ASR → 原文 → 英文 → 中文与原音频 → Whisper 英语 → 中文。未测试直接翻译模型，不将中转冒充直译。以下均为不含运行时的模型文件，按语言单独点选/删除：
+
+| 识别 + 翻译路径 | 下载 | 解压占用 |
+|---|---:|---:|
+| Tiny + ja-en base-memory（Mozilla Android 发布）+ en-zh | 107.04 MB | 136.84 MB |
+| Tiny + ja-en tiny（Mozilla **未发布实验权重**）+ en-zh | 93.34 MB | 118.32 MB |
+| Base + ja-en base-memory + en-zh | 134.60 MB | 164.39 MB |
+| Tiny + ko-en base-memory + en-zh | 106.14 MB | 136.07 MB |
+| Tiny 直接语音转英语 + en-zh | 68.90 MB | 82.07 MB |
+
+用 7 条自编日语、3 条韩语字幕测试，以及真实音频的参考文本、Tiny/Base 识别结果，和日语 Whisper speech-to-English 的两次推理结果，共得到 66 条分阶段翻译记录。日语两种文本中转模型能处理七点半、15/5 等常见数字，但都把忙碌的习语直译，并将直播/配信误成送货；韩语模型有将「明天」误为「今天」的情况。日语音频直接译英语的 Tiny/Base 路径出现无关订阅/评论提示等幻觉，几乎无法保真，**不建议用它节省模型**。这不是一般直播准确率的估计，也未测过直接日译中。
+
+在云端运行过程中，日语 base-memory（日→英→中）测试的后续总耗时中位数约 118 ms，实验 tiny 约 98 ms（第二段英译中复用已加载模型，首条包括初始化；两组耗时不可等价于端到端字幕延迟）。模型表现目前优先保留现有付费/用户自定义引擎；免费英文体验可另行评估，日语优先寻找质量明显更好的轻量 ASR 候选，无需默认下载多个语言包。
+
+新增 CI 报告 `cjk-asr.json`、`cjk-mt.jsonl`、`cjk-pack-sizes.json` 以及单独删除 ja-en tiny 后的结果；只在明确调用实验时下载。要求日语模型包删除不影响其他语言与英译中包，不将模型或语音数据放入生产包。Python 测试环境另需 `opencc-python-reimplemented==0.1.7`。

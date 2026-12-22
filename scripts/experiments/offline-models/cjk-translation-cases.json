@@ -1,0 +1,12 @@
+[
+  {"id":"ja-time","from":"ja","text":"明日の朝、七時半に駅で待ち合わせしましょう。","meaning":"明早七点半在车站碰面"},
+  {"id":"ja-negative","from":"ja","text":"まだファイルを削除しないでください。","meaning":"请先不要删除文件"},
+  {"id":"ja-numbers","from":"ja","text":"十五個注文しましたが、届いたのは五個だけです。","meaning":"订了15个，只收到5个"},
+  {"id":"ja-colloquial","from":"ja","text":"えっと、ちょっと待って。今は無理だけど、あとでなら大丈夫。","meaning":"稍等，现在不行，之后可以"},
+  {"id":"ja-names","from":"ja","text":"明日、田中さんと東京でMimiの配信を見ます。","meaning":"明天和田中在东京看Mimi直播"},
+  {"id":"ja-idiom","from":"ja","text":"あの人は猫の手も借りたいほど忙しそうです。","meaning":"非常忙，恨不得多个人帮忙"},
+  {"id":"ja-stream","from":"ja","text":"音声が途切れたので、字幕が表示されるまで少し待ってください。","meaning":"音频断了，请稍等字幕显示"},
+  {"id":"ko-time","from":"ko","text":"내일 아침 일곱 시 반에 역에서 만나요.","meaning":"明早七点半车站见"},
+  {"id":"ko-negative","from":"ko","text":"아직 파일을 삭제하지 마세요.","meaning":"先不要删除文件"},
+  {"id":"ko-numbers","from":"ko","text":"열다섯 개를 주문했지만 다섯 개만 도착했어요.","meaning":"订了15个，只收到5个"}
+]
