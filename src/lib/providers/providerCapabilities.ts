@@ -210,7 +210,7 @@ export interface ActiveSpeechModelConfig {
 export const DEFAULT_SPEECH_TRANSLATION_MODELS: Readonly<Partial<Record<ServiceProvider, string>>> = {
   googleGeminiLive: "gemini-4-live-translate",
   openAIRealtime: "gpt-realtime-translate",
-  openRouterRealtime: "google/gemini-live-duplex-1",
+  openRouterRealtime: "x-ai/grok-voice",
   alibabaCloud: "qwen3.8-livetranslate-flash-realtime",
   xAIRealtime: "grok-voice-latest",
   tencentCloud: "hunyuan-translation-lite",

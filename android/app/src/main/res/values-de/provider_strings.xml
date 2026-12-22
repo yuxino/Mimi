@@ -79,7 +79,7 @@
     <string name="speech_search_models">Modelle suchen</string>
     <string name="speech_openrouter_realtime_detail">Das Live-Sprachmodell übersetzt direkt. Ein separater Textdienst ist nicht nötig.</string>
     <string name="speech_openrouter_realtime_name">OpenRouter Realtime</string>
-    <string name="speech_openrouter_realtime_help">Erstellen Sie in den OpenRouter-Schlüsseleinstellungen einen API-Schlüssel. Echtzeit-Simultanübersetzung verbindet sich mit wss://openrouter.ai/api/alpha/realtime; Standardmodell ist google/gemini-live-duplex-1 und erfordert Zugriff und Guthaben für dieses Realtime-Modell. Realtime ist Alpha und kann sich ändern.</string>
+    <string name="speech_openrouter_realtime_help">Erstellen Sie in den OpenRouter-Schlüsseleinstellungen einen API-Schlüssel. Echtzeit-Simultanübersetzung verbindet sich mit wss://openrouter.ai/api/alpha/realtime; Standardmodell ist x-ai/grok-voice und erfordert Zugriff und Guthaben für dieses Realtime-Modell. Realtime ist Alpha und kann sich ändern.</string>
     <string name="speech_recognition_label">Spracherkennung</string>
     <string name="speech_openrouter_realtime_model_help">Für das Standardmodell leer lassen oder die vollständige ID eines Echtzeitübersetzungsmodells eingeben (Anbieter/Modell, bis zu 128 Zeichen).</string>
     <string name="speech_recognition_realtime_label">Echtzeit-Spracherkennung (Alpha)</string>

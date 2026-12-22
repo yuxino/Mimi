@@ -79,7 +79,7 @@
     <string name="speech_search_models">Cari model</string>
     <string name="speech_openrouter_realtime_detail">Model suara menerjemahkan secara langsung tanpa layanan terjemahan teks terpisah.</string>
     <string name="speech_openrouter_realtime_name">OpenRouter Realtime</string>
-    <string name="speech_openrouter_realtime_help">Buat kunci API di pengaturan kunci OpenRouter. Terjemahan simultan real-time terhubung ke wss://openrouter.ai/api/alpha/realtime; model default adalah google/gemini-live-duplex-1 dan memerlukan akses serta saldo untuk model real-time tersebut. Realtime masih Alpha dan dapat berubah.</string>
+    <string name="speech_openrouter_realtime_help">Buat kunci API di pengaturan kunci OpenRouter. Terjemahan simultan real-time terhubung ke wss://openrouter.ai/api/alpha/realtime; model default adalah x-ai/grok-voice dan memerlukan akses serta saldo untuk model real-time tersebut. Realtime masih Alpha dan dapat berubah.</string>
     <string name="speech_recognition_label">Pengenalan ucapan</string>
     <string name="speech_openrouter_realtime_model_help">Kosongkan untuk memakai model bawaan atau masukkan ID lengkap model terjemahan langsung (penyedia/model, maksimal 128 karakter).</string>
     <string name="speech_recognition_realtime_label">Pengenalan ucapan real-time (Alpha)</string>

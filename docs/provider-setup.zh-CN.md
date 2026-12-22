@@ -233,7 +233,7 @@ Apple Speech 只在**Apple 芯片、macOS 26 或更新版本、系统识别引�
 
 - **语音识别**（默认）分段生成原文字幕，默认模型为 `openai/whisper-1`。需要译文时另选[文字翻译服务](#text-translation)。桌面端打开模型下拉框可搜索模型，Android 点「获取模型」后选择，也可以直接输入模型 ID。
 - **实时语音识别（Alpha）** 将 16 kHz 音频流式发送到固定模型 `elevenlabs/scribe-v3-live`，边说边显示原文字幕。需要译文时另选[文字翻译服务](#text-translation)。按连接时长计费，静音期间也会计费。长时间使用时会自动续接，短时间内可能同时计费两个连接。
-- **同声传译（Alpha）** 用实时语音模型直接翻译，无需另配文字服务。默认模型为 `google/gemini-live-duplex-1`，连接地址为 `wss://openrouter.ai/api/alpha/realtime`。更换模型时，填写账号可用且支持实时翻译的完整 `提供商/模型` ID。Alpha 接口和可用模型可能变化。
+- **同声传译（Alpha）** 用实时语音模型直接翻译，无需另配文字服务。默认模型为 `x-ai/grok-voice`，连接地址为 `wss://openrouter.ai/api/alpha/realtime`。更换模型时，填写账号可用且支持实时翻译的完整 `提供商/模型` ID。Alpha 接口和可用模型可能变化。
 
 <a id="custom-recognition"></a>
 
@@ -463,7 +463,7 @@ Apple Speech、自定义 OpenAI 实时和 DashScope WebSocket 识别，以及内
 | xAI Grok Voice | `grok-voice-latest`；识别和翻译来自同一 Voice 会话 | 已有 Voice 配置保留此模式（支持可选模型覆盖） |
 | [OpenRouter](#openrouter) — 语音识别 | 默认使用 `openai/whisper-1` 分段转写 | 可以获取模型列表或手动输入模型 ID。需要译文时另选文字翻译服务 |
 | [OpenRouter](#openrouter) — 实时语音识别（Alpha，Mimi 1.8.2 起） | 固定使用 `elevenlabs/scribe-v3-live` 流式识别 | 仅需 API Key。需要译文时另选文字翻译服务 |
-| [OpenRouter](#openrouter) — 同声传译（Alpha） | 默认使用 `google/gemini-live-duplex-1` 直接翻译语音 | 需有权访问实时翻译模型。可用模型可能变化 |
+| [OpenRouter](#openrouter) — 同声传译（Alpha） | 默认使用 `x-ai/grok-voice` 直接翻译语音 | 需有权访问实时翻译模型。可用模型可能变化 |
 | Apple Speech | macOS `SpeechTranscriber` 与已下载语言包；文字翻译单独配置 | 选择本机语言包；无云端模型 ID |
 | 自定义识别（OpenAI 兼容 HTTP） | 识别：`POST /audio/transcriptions`（本地 RMS VAD 分段 + 用户填入的模型 ID）；文字翻译单独配置 | 支持 Groq / SiliconFlow / OpenAI / OpenRouter / Faster-Whisper (Local) 预设或自定义地址。OpenRouter 发送 base64 JSON，其他地址仍为 multipart。多数服务的 API Key 选填 |
 | 自定义 DashScope / OpenAI Realtime 识别 | 识别使用用户填入的模型 ID；文字翻译单独配置 | 端点、模型由用户填写；远程需识别 Key，本机回环可选 |

@@ -82,7 +82,7 @@ impl OpenAIRealtimeEndpoint {
 pub struct OpenRouterRealtimeEndpoint;
 
 impl OpenRouterRealtimeEndpoint {
-    pub const OPENROUTER_MODEL: &'static str = "google/gemini-live-duplex-1";
+    pub const OPENROUTER_MODEL: &'static str = "x-ai/grok-voice";
     pub const SAMPLE_RATE_HZ: u32 = 24_000;
 
     pub fn url_for_model(model: &str) -> Result<url::Url, OpenAIRealtimeProtocolError> {
@@ -692,31 +692,13 @@ mod tests {
     }
 
     #[test]
-    fn openrouter_default_duplex_session_leaves_turns_to_provider() {
+    fn openrouter_default_grok_session_uses_server_vad() {
         assert_eq!(
             OpenRouterRealtimeEndpoint::OPENROUTER_MODEL,
-            "google/gemini-live-duplex-1"
+            "x-ai/grok-voice"
         );
         let value = OpenRouterRealtimeRequestEncoder::session_update(
             TargetLanguage::SimplifiedChinese,
-            Some("mimi-session-update-0"),
-        )
-        .unwrap();
-        assert!(value["session"]["audio"]["input"]
-            .get("turn_detection")
-            .is_none());
-        assert_eq!(value["session"]["output_modalities"], json!(["audio"]));
-        assert!(value["session"]["audio"]["input"]
-            .get("transcription")
-            .is_none());
-        assert_eq!(value["event_id"], "mimi-session-update-0");
-    }
-
-    #[test]
-    fn openrouter_vad_model_override_enables_server_turns() {
-        let value = OpenRouterRealtimeRequestEncoder::session_update_for_model(
-            TargetLanguage::SimplifiedChinese,
-            "qwen/qwen-audio-3.1-realtime-flash",
             Some("mimi-session-update-0"),
         )
         .unwrap();
@@ -728,6 +710,21 @@ mod tests {
         assert!(value["session"]["audio"]["input"]
             .get("transcription")
             .is_none());
+        assert_eq!(value["event_id"], "mimi-session-update-0");
+    }
+
+    #[test]
+    fn openrouter_duplex_override_keeps_provider_managed_turns() {
+        let value = OpenRouterRealtimeRequestEncoder::session_update_for_model(
+            TargetLanguage::SimplifiedChinese,
+            "google/gemini-live-duplex-1",
+            Some("mimi-session-update-0"),
+        )
+        .unwrap();
+        assert!(value["session"]["audio"]["input"]
+            .get("turn_detection")
+            .is_none());
+        assert_eq!(value["session"]["output_modalities"], json!(["audio"]));
     }
 
     #[test]

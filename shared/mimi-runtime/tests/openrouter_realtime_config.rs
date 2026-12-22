@@ -19,7 +19,7 @@ fn openrouter_realtime_is_a_separate_validated_provider() {
     let validated = configuration
         .validated()
         .expect("OpenRouter Realtime config");
-    assert_eq!(validated.model_names(), vec!["google/gemini-live-duplex-1"]);
+    assert_eq!(validated.model_names(), vec!["x-ai/grok-voice"]);
     assert!(!validated.uses_realtime_asr());
     assert!(!validated.uses_independent_asr());
     let mut overridden = configuration.clone();

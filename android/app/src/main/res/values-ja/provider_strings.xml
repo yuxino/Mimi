@@ -79,7 +79,7 @@
     <string name="speech_search_models">モデルを検索</string>
     <string name="speech_openrouter_realtime_detail">リアルタイム音声モデルが直接翻訳します。別途テキスト翻訳サービスは不要です。</string>
     <string name="speech_openrouter_realtime_name">OpenRouter Realtime</string>
-    <string name="speech_openrouter_realtime_help">OpenRouter のキー設定で API キーを作成してください。リアルタイム同時通訳は wss://openrouter.ai/api/alpha/realtime に接続します。既定モデルは google/gemini-live-duplex-1 で、そのリアルタイムモデルへのアクセス権と残高が必要です。Realtime は Alpha であり変更される可能性があります。</string>
+    <string name="speech_openrouter_realtime_help">OpenRouter のキー設定で API キーを作成してください。リアルタイム同時通訳は wss://openrouter.ai/api/alpha/realtime に接続します。既定モデルは x-ai/grok-voice で、そのリアルタイムモデルへのアクセス権と残高が必要です。Realtime は Alpha であり変更される可能性があります。</string>
     <string name="speech_recognition_label">音声認識</string>
     <string name="speech_openrouter_realtime_model_help">空欄で既定のモデルを使用します。変更するにはリアルタイム翻訳モデルの完全な ID（プロバイダー/モデル、最大 128 文字）を入力します。</string>
     <string name="speech_recognition_realtime_label">リアルタイム音声認識（Alpha）</string>
