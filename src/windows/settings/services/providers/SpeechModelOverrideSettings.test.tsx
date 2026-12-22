@@ -155,6 +155,8 @@ describe("SpeechModelOverrideSettings", () => {
       await Promise.resolve();
     });
     expect(listProviderModels).toHaveBeenCalledWith("gemini-1", "translation");
+    // The fetched list replaces the manual input instead of stacking a second box.
+    expect(host.querySelectorAll<HTMLInputElement>(".speech-model-override-field input")).toHaveLength(0);
     const trigger = host.querySelector<HTMLButtonElement>('button[role="combobox"]')!;
     expect(trigger).toBeTruthy();
     act(() => trigger.click());

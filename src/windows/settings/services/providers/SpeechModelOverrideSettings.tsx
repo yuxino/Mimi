@@ -20,6 +20,8 @@ import { SettingsHelp } from "../../feedback/SettingsHelp";
 import { useSettingsToast } from "../../feedback/useSettingsToast";
 import { useProviderModelCatalog } from "./useProviderModelCatalog";
 
+const CUSTOM_MODEL_OPTION = "\u0001";
+
 type CopyEntry = {
   save: string;
   reset: string;
@@ -83,6 +85,7 @@ export function ModelOverrideField({
   const [draft, setDraft] = useState(savedValue);
   const [saveError, setSaveError] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [customMode, setCustomMode] = useState(false);
   const inFlight = useRef(false);
   const catalog = useProviderModelCatalog({
     profileId: profileId ?? "",
@@ -95,6 +98,17 @@ export function ModelOverrideField({
   const wrongMode = allowNamespaced && trimmed === DEFAULT_SPEECH_RECOGNITION_MODELS.openRouterRealtimeAsr;
   const valid = !wrongMode && isValidSpeechModelOverride(trimmed, allowNamespaced);
   const fetchLabel = catalog.loading ? I18N.settings.speechFetchingModels : I18N.settings.speechFetchModels;
+  const hasCatalog = catalogEnabled && catalog.models.length > 0;
+  const inputVisible = !hasCatalog || customMode;
+  const catalogOptions = Array.from(new Set([
+    "",
+    ...catalog.models,
+    ...(savedValue ? [savedValue] : []),
+    ...(draft ? [draft] : []),
+  ])).map((id) => ({
+    value: id,
+    label: id === "" ? `${strings.placeholderPrefix}${defaultModel}` : id,
+  }));
 
   const commit = async (nextValue: string) => {
     if (disabled || inFlight.current) return;
@@ -117,73 +131,87 @@ export function ModelOverrideField({
     }
   };
 
+  const modelInput = (
+    <ConfigInput
+      id={inputId}
+      type="text"
+      autoComplete="off"
+      spellCheck={false}
+      maxLength={128}
+      disabled={disabled || busy}
+      value={draft}
+      placeholder={`${strings.placeholderPrefix}${defaultModel}`}
+      aria-invalid={!valid || saveError || undefined}
+      onValueChange={(value) => {
+        setDraft(value);
+        setSaveError(false);
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" && dirty && valid && !disabled && !busy) {
+          event.preventDefault();
+          void commit(draft);
+        }
+      }}
+    />
+  );
+  const fetchButton = catalogEnabled ? (
+    <button
+      type="button"
+      className="settings-button settings-button--quiet settings-button--compact"
+      aria-label={fetchLabel}
+      title={fetchLabel}
+      aria-busy={catalog.loading || undefined}
+      disabled={disabled || busy || catalog.loading}
+      onClick={catalog.refresh}
+    >
+      {catalog.loading ? <span className="settings-spinner" aria-hidden="true" /> : <Icon name="download" />}
+    </button>
+  ) : null;
+
   return (
     <div className="speech-model-override-field">
-      <div className="settings-field">
+      <div className={hasCatalog ? "settings-field model-catalog-field" : "settings-field"}>
         <span className="service-stage__field-label">
-          <label htmlFor={inputId}>{label}</label>
+          <label htmlFor={inputVisible ? inputId : undefined}>{label}</label>
           <SettingsHelp text={strings.help} label={I18N.settings.helpLabel} />
         </span>
-        <div className={catalogEnabled ? "model-catalog-picker" : undefined}>
-          <ConfigInput
-            id={inputId}
-            type="text"
-            autoComplete="off"
-            spellCheck={false}
-            maxLength={128}
-            disabled={disabled || busy}
-            value={draft}
-            placeholder={`${strings.placeholderPrefix}${defaultModel}`}
-            aria-invalid={!valid || saveError || undefined}
-            onValueChange={(value) => {
-              setDraft(value);
-              setSaveError(false);
-            }}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" && dirty && valid && !disabled && !busy) {
-                event.preventDefault();
-                void commit(draft);
-              }
-            }}
-          />
-          {catalogEnabled && (
-            <button
-              type="button"
-              className="settings-button settings-button--quiet settings-button--compact"
-              aria-label={fetchLabel}
-              title={fetchLabel}
-              aria-busy={catalog.loading || undefined}
-              disabled={disabled || busy || catalog.loading}
-              onClick={catalog.refresh}
-            >
-              {catalog.loading ? <span className="settings-spinner" aria-hidden="true" /> : <Icon name="download" />}
-            </button>
-          )}
-        </div>
+        {hasCatalog ? (
+          <div className="model-catalog-picker">
+            <SettingsSelect
+              label={label}
+              disabled={disabled || busy}
+              value={customMode ? CUSTOM_MODEL_OPTION : draft}
+              options={[
+                ...catalogOptions,
+                { value: CUSTOM_MODEL_OPTION, label: I18N.settings.speechCustomModel },
+              ]}
+              valueLabel={I18N.settings.speechModelsChoose}
+              searchLabel={I18N.settings.speechSearchModels}
+              emptyMessage={I18N.settings.speechModelsEmpty}
+              loadingMessage={catalog.loading ? I18N.settings.speechFetchingModels : undefined}
+              onOpen={catalog.open}
+              onChange={(value) => {
+                if (value === CUSTOM_MODEL_OPTION) {
+                  setCustomMode(true);
+                } else {
+                  setCustomMode(false);
+                  setDraft(value);
+                }
+                setSaveError(false);
+              }}
+            />
+            {fetchButton}
+          </div>
+        ) : (
+          <div className={catalogEnabled ? "model-catalog-picker" : undefined}>
+            {modelInput}
+            {fetchButton}
+          </div>
+        )}
+        {hasCatalog && customMode && (
+          <div className="model-catalog-custom">{modelInput}</div>
+        )}
       </div>
-      {catalogEnabled && catalog.models.length > 0 && (
-        <SettingsSelect
-          label={label}
-          disabled={disabled || busy}
-          value={draft}
-          options={[
-            { value: "", label: `${strings.placeholderPrefix}${defaultModel}` },
-            ...Array.from(new Set([...(draft ? [draft] : []), ...catalog.models])).map((id) => ({
-              value: id,
-              label: id,
-            })),
-          ]}
-          valueLabel={I18N.settings.speechModelsChoose}
-          searchLabel={I18N.settings.speechSearchModels}
-          emptyMessage={I18N.settings.speechModelsEmpty}
-          loadingMessage={catalog.loading ? I18N.settings.speechFetchingModels : undefined}
-          onOpen={catalog.open}
-          onChange={(value) => {
-            setDraft(value);
-            setSaveError(false);
-          }}
-        />
-      )}
       {catalogEnabled && catalog.empty && (
         <span className="credential-unavailable" role="status">{I18N.settings.speechModelsEmpty}</span>
       )}
