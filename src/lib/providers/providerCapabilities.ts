@@ -326,6 +326,19 @@ export function activeSpeechSourceTranscriptionConfig(
   };
 }
 
+const PROVIDERS_WITH_MODEL_CATALOG: ReadonlySet<ServiceProvider> = new Set([
+  "openAIRealtime",
+  "googleGeminiLive",
+  "xAIRealtime",
+  "alibabaCloud",
+  "openRouterRealtime",
+]);
+
+/** Built-in speech providers whose model override field can pull a live list. */
+export function supportsProviderModelCatalog(provider: ServiceProvider): boolean {
+  return PROVIDERS_WITH_MODEL_CATALOG.has(provider);
+}
+
 export function textTranslationForProfile(profile: ServiceProfile): TextTranslation {
   if (usesAlibabaRealtime(profile) || (profile.provider === "xAIRealtime" && !usesXaiAsr(profile)) || (supportsSpeechTranslationMode(profile.provider) && !usesBuiltinAsr(profile))) return "followService";
   return profile.textTranslation ?? (usesXaiAsr(profile) ? "xAI" : usesBuiltinAsr(profile) ? "openAICompatible" : profile.provider === "deepLX" ? "deepLX" : "followService");

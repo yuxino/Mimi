@@ -1,9 +1,13 @@
 //! Bounded model discovery for OpenAI-compatible HTTP speech recognition.
 
 use crate::clients::transport::provider_network::ProviderNetwork;
+use crate::core::protocols::endpoint::resolve_http_endpoint;
 use crate::core::protocols::recognition::openai_http_asr;
 use crate::core::protocols::recognition::openai_http_asr::MAX_MODEL_CATALOG_BYTES;
+use crate::core::services::provider::ProviderKind;
 use futures_util::StreamExt;
+use serde_json::Value;
+use std::collections::HashSet;
 use std::time::Duration;
 
 const MODEL_CATALOG_TIMEOUT: Duration = Duration::from_secs(12);
@@ -26,6 +30,8 @@ pub enum SpeechModelCatalogError {
     SessionRejected,
     #[error("custom_speech_model_catalog_invalid")]
     InvalidResponse,
+    #[error("speech_model_catalog_unsupported")]
+    UnsupportedProvider,
 }
 
 fn transport_error(error: reqwest::Error) -> SpeechModelCatalogError {
@@ -93,6 +99,336 @@ pub async fn fetch_speech_models(
     }
     openai_http_asr::parse_model_catalog(&endpoint, &bytes)
         .map_err(|_| SpeechModelCatalogError::InvalidResponse)
+}
+
+fn validate_override_catalog_key(api_key: &str) -> Result<&str, SpeechModelCatalogError> {
+    let api_key = api_key.trim();
+    if api_key.is_empty()
+        || api_key.len() > 4096
+        || api_key.chars().any(char::is_control)
+        || reqwest::header::HeaderValue::from_str(&format!("Bearer {api_key}")).is_err()
+    {
+        return Err(SpeechModelCatalogError::AuthenticationFailed);
+    }
+    Ok(api_key)
+}
+
+async fn fetch_catalog_bytes(
+    url: &url::Url,
+    api_key: &str,
+    google_api_key_header: bool,
+    network: &ProviderNetwork,
+) -> Result<Vec<u8>, SpeechModelCatalogError> {
+    let client = network
+        .http_client_builder(url)
+        .map_err(|_| SpeechModelCatalogError::Unreachable)?
+        .build()
+        .map_err(|_| SpeechModelCatalogError::Unreachable)?;
+    let mut request = client.get(url.clone()).timeout(MODEL_CATALOG_TIMEOUT);
+    request = if google_api_key_header {
+        request.header("x-goog-api-key", api_key)
+    } else {
+        request.bearer_auth(api_key)
+    };
+    let response = request.send().await.map_err(transport_error)?;
+    match response.status().as_u16() {
+        200..=299 => {}
+        401 | 403 => return Err(SpeechModelCatalogError::AuthenticationFailed),
+        402 => return Err(SpeechModelCatalogError::QuotaExhausted),
+        408 | 504 => return Err(SpeechModelCatalogError::SetupTimeout),
+        429 => return Err(SpeechModelCatalogError::RateLimited),
+        _ => return Err(SpeechModelCatalogError::SessionRejected),
+    }
+    if response
+        .content_length()
+        .is_some_and(|length| length > MAX_MODEL_CATALOG_BYTES as u64)
+    {
+        return Err(SpeechModelCatalogError::InvalidResponse);
+    }
+    let mut stream = response.bytes_stream();
+    let mut bytes = Vec::new();
+    while let Some(chunk) = stream.next().await {
+        let chunk = chunk.map_err(transport_error)?;
+        if chunk.len() > MAX_MODEL_CATALOG_BYTES - bytes.len() {
+            return Err(SpeechModelCatalogError::InvalidResponse);
+        }
+        bytes.extend_from_slice(&chunk);
+    }
+    Ok(bytes)
+}
+
+fn push_unique_model(
+    models: &mut Vec<String>,
+    seen: &mut HashSet<String>,
+    provider: ProviderKind,
+    raw: &str,
+) {
+    let id = raw.trim();
+    if id.is_empty()
+        || id.len() > 128
+        || !crate::core::services::provider::speech_model_override_is_valid_for(provider, id)
+        || !seen.insert(id.to_owned())
+    {
+        return;
+    }
+    models.push(id.to_owned());
+}
+
+fn parse_openai_style_models(
+    bytes: &[u8],
+    provider: ProviderKind,
+) -> Result<Vec<String>, SpeechModelCatalogError> {
+    let value: Value =
+        serde_json::from_slice(bytes).map_err(|_| SpeechModelCatalogError::InvalidResponse)?;
+    if value.get("error").is_some_and(|error| !error.is_null()) {
+        return Err(SpeechModelCatalogError::InvalidResponse);
+    }
+    let data = value
+        .get("data")
+        .and_then(Value::as_array)
+        .ok_or(SpeechModelCatalogError::InvalidResponse)?;
+    let mut models = Vec::new();
+    let mut seen = HashSet::new();
+    for item in data {
+        if let Some(id) = item
+            .as_str()
+            .or_else(|| item.get("id").and_then(Value::as_str))
+        {
+            push_unique_model(&mut models, &mut seen, provider, id);
+        }
+    }
+    Ok(models)
+}
+
+fn parse_gemini_models(bytes: &[u8]) -> Result<Vec<String>, SpeechModelCatalogError> {
+    let value: Value =
+        serde_json::from_slice(bytes).map_err(|_| SpeechModelCatalogError::InvalidResponse)?;
+    if value.get("error").is_some_and(|error| !error.is_null()) {
+        return Err(SpeechModelCatalogError::InvalidResponse);
+    }
+    let data = value
+        .get("models")
+        .and_then(Value::as_array)
+        .ok_or(SpeechModelCatalogError::InvalidResponse)?;
+    let mut models = Vec::new();
+    let mut seen = HashSet::new();
+    for item in data {
+        let Some(name) = item.get("name").and_then(Value::as_str) else {
+            continue;
+        };
+        let id = name.strip_prefix("models/").unwrap_or(name);
+        let speech_capable = item
+            .get("supportedGenerationMethods")
+            .and_then(Value::as_array)
+            .is_some_and(|methods| {
+                methods
+                    .iter()
+                    .filter_map(Value::as_str)
+                    .any(|method| method == "bidiGenerateContent")
+            })
+            || id.contains("live")
+            || id.contains("transcribe");
+        if !speech_capable {
+            continue;
+        }
+        push_unique_model(&mut models, &mut seen, ProviderKind::GoogleGeminiLive, id);
+    }
+    Ok(models)
+}
+
+fn parse_openrouter_realtime_models(bytes: &[u8]) -> Result<Vec<String>, SpeechModelCatalogError> {
+    let value: Value =
+        serde_json::from_slice(bytes).map_err(|_| SpeechModelCatalogError::InvalidResponse)?;
+    if value.get("error").is_some_and(|error| !error.is_null()) {
+        return Err(SpeechModelCatalogError::InvalidResponse);
+    }
+    let data = value
+        .get("data")
+        .and_then(Value::as_array)
+        .ok_or(SpeechModelCatalogError::InvalidResponse)?;
+    let mut models = Vec::new();
+    let mut seen = HashSet::new();
+    for item in data {
+        let Some(id) = item.get("id").and_then(Value::as_str) else {
+            continue;
+        };
+        let audio_input = item
+            .get("input_modalities")
+            .and_then(Value::as_array)
+            .is_some_and(|modalities| {
+                modalities
+                    .iter()
+                    .any(|modality| modality.get("type").and_then(Value::as_str) == Some("audio"))
+            });
+        let audio_or_text_output = item
+            .get("output_modalities")
+            .and_then(Value::as_array)
+            .is_some_and(|modalities| {
+                modalities.iter().any(|modality| {
+                    matches!(
+                        modality.get("type").and_then(Value::as_str),
+                        Some("audio" | "text")
+                    )
+                })
+            });
+        let openai_realtime =
+            item.get("endpoints")
+                .and_then(Value::as_array)
+                .is_some_and(|endpoints| {
+                    endpoints.iter().any(|endpoint| {
+                        endpoint.get("event_schema").and_then(Value::as_str)
+                            == Some("openai_realtime")
+                    })
+                });
+        if audio_input && audio_or_text_output && openai_realtime {
+            push_unique_model(&mut models, &mut seen, ProviderKind::OpenRouterRealtime, id);
+        }
+    }
+    Ok(models)
+}
+
+/// Fetch the model IDs for a built-in speech provider that supports a model
+/// override. Each provider exposes its own catalog; the result is normalized to
+/// the IDs Mimi stores in `speechModelOverrides`.
+pub async fn fetch_override_models(
+    provider: ProviderKind,
+    endpoint_override: Option<&str>,
+    api_key: &str,
+    slot: &str,
+    network: &ProviderNetwork,
+) -> Result<Vec<String>, SpeechModelCatalogError> {
+    let api_key = validate_override_catalog_key(api_key)?;
+    let slot = match slot {
+        "translation" | "recognition" | "sourceTranscription" => slot,
+        _ => return Err(SpeechModelCatalogError::InvalidEndpoint),
+    };
+    match provider {
+        ProviderKind::OpenAIRealtime => {
+            let url = resolve_http_endpoint(
+                endpoint_override,
+                "https://api.openai.com/v1/models",
+                "/v1/models",
+                &["/v1"],
+            )
+            .map_err(|_| SpeechModelCatalogError::InvalidEndpoint)?;
+            let bytes = fetch_catalog_bytes(&url, api_key, false, network).await?;
+            parse_openai_style_models(&bytes, provider)
+        }
+        ProviderKind::XAIRealtime => {
+            let url = resolve_http_endpoint(
+                endpoint_override,
+                "https://api.x.ai/v1/models",
+                "/v1/models",
+                &["/v1"],
+            )
+            .map_err(|_| SpeechModelCatalogError::InvalidEndpoint)?;
+            let bytes = fetch_catalog_bytes(&url, api_key, false, network).await?;
+            parse_openai_style_models(&bytes, provider)
+        }
+        ProviderKind::GoogleGeminiLive => {
+            let mut url = resolve_http_endpoint(
+                endpoint_override,
+                "https://generativelanguage.googleapis.com/v1beta/models",
+                "/v1beta/models",
+                &["/v1beta"],
+            )
+            .map_err(|_| SpeechModelCatalogError::InvalidEndpoint)?;
+            url.query_pairs_mut().append_pair("pageSize", "1000");
+            let bytes = fetch_catalog_bytes(&url, api_key, true, network).await?;
+            parse_gemini_models(&bytes)
+        }
+        ProviderKind::AlibabaCloud => {
+            let base = resolve_http_endpoint(
+                endpoint_override,
+                "https://dashscope.aliyuncs.com/api/v1/models",
+                "/api/v1/models",
+                &["/api/v1"],
+            )
+            .map_err(|_| SpeechModelCatalogError::InvalidEndpoint)?;
+            let mut models = Vec::new();
+            let mut seen = HashSet::new();
+            let mut page_no = 1usize;
+            loop {
+                let mut url = base.clone();
+                url.query_pairs_mut()
+                    .append_pair("page_no", &page_no.to_string())
+                    .append_pair("page_size", "100");
+                let bytes = fetch_catalog_bytes(&url, api_key, false, network).await?;
+                let (page, total, returned_page, page_size) = parse_alibaba_models(&bytes, slot)?;
+                for model in page {
+                    if seen.insert(model.clone()) {
+                        models.push(model);
+                    }
+                }
+                if returned_page * page_size >= total || page_size == 0 || page_no >= 32 {
+                    break;
+                }
+                page_no += 1;
+            }
+            Ok(models)
+        }
+        ProviderKind::OpenRouterRealtime => {
+            let url = url::Url::parse("https://openrouter.ai/api/alpha/realtime/models")
+                .map_err(|_| SpeechModelCatalogError::InvalidEndpoint)?;
+            let bytes = fetch_catalog_bytes(&url, api_key, false, network).await?;
+            parse_openrouter_realtime_models(&bytes)
+        }
+        _ => Err(SpeechModelCatalogError::UnsupportedProvider),
+    }
+}
+
+fn parse_alibaba_models(
+    bytes: &[u8],
+    slot: &str,
+) -> Result<(Vec<String>, usize, usize, usize), SpeechModelCatalogError> {
+    let value: Value =
+        serde_json::from_slice(bytes).map_err(|_| SpeechModelCatalogError::InvalidResponse)?;
+    if value
+        .get("success")
+        .and_then(Value::as_bool)
+        .is_some_and(|success| !success)
+        || value.get("code").is_some_and(|code| !code.is_null())
+    {
+        return Err(SpeechModelCatalogError::InvalidResponse);
+    }
+    let output = value
+        .get("output")
+        .ok_or(SpeechModelCatalogError::InvalidResponse)?;
+    let data = output
+        .get("models")
+        .and_then(Value::as_array)
+        .ok_or(SpeechModelCatalogError::InvalidResponse)?;
+    let total = output
+        .get("total")
+        .and_then(Value::as_u64)
+        .unwrap_or(data.len() as u64) as usize;
+    let returned_page = output.get("page_no").and_then(Value::as_u64).unwrap_or(1) as usize;
+    let page_size = output
+        .get("page_size")
+        .and_then(Value::as_u64)
+        .unwrap_or(data.len() as u64) as usize;
+    let mut models = Vec::new();
+    let mut seen = HashSet::new();
+    for item in data {
+        let Some(id) = item.get("model").and_then(Value::as_str) else {
+            continue;
+        };
+        let capabilities = item.get("capabilities").and_then(Value::as_array);
+        let compatible = capabilities.is_some_and(|capabilities| {
+            capabilities
+                .iter()
+                .filter_map(Value::as_str)
+                .any(|capability| match slot {
+                    "translation" => capability == "Realtime-Audio-Translate",
+                    "recognition" | "sourceTranscription" => capability == "Realtime-ASR",
+                    _ => false,
+                })
+        });
+        if compatible {
+            push_unique_model(&mut models, &mut seen, ProviderKind::AlibabaCloud, id);
+        }
+    }
+    Ok((models, total, returned_page, page_size))
 }
 
 #[cfg(test)]
@@ -226,6 +562,92 @@ mod tests {
             )
             .await,
             Ok(Vec::new())
+        );
+        server.await.unwrap();
+    }
+
+    #[test]
+    fn provider_catalog_parsers_keep_valid_speech_models_only() {
+        let openai = parse_openai_style_models(
+            br#"{"data":[{"id":"gpt-realtime-translate"},{"id":"gpt-live-transcribe"},{"id":"bad model"}]}"#,
+            ProviderKind::OpenAIRealtime,
+        )
+        .unwrap();
+        assert_eq!(
+            openai,
+            vec!["gpt-realtime-translate", "gpt-live-transcribe"]
+        );
+
+        let gemini = parse_gemini_models(
+            br#"{"models":[{"name":"models/gemini-4-live-translate","supportedGenerationMethods":["bidiGenerateContent"]},{"name":"models/gemini-2.5-pro","supportedGenerationMethods":["generateContent"]},{"name":"models/gemini-3.5-transcribe"}]}"#,
+        )
+        .unwrap();
+        assert_eq!(
+            gemini,
+            vec!["gemini-4-live-translate", "gemini-3.5-transcribe"]
+        );
+
+        let alibaba = parse_alibaba_models(
+            br#"{"success":true,"output":{"total":3,"page_no":1,"page_size":100,"models":[{"model":"qwen3.8-livetranslate-flash-realtime","capabilities":["Realtime-Audio-Translate"]},{"model":"qwen-audio-3.0-asr-flash-streaming","capabilities":["Realtime-ASR"]},{"model":"qwen4-max","capabilities":["TG"]}]}}"#,
+            "translation",
+        )
+        .unwrap();
+        assert_eq!(alibaba.0, vec!["qwen3.8-livetranslate-flash-realtime"]);
+
+        let router = parse_openrouter_realtime_models(
+            br#"{"data":[{"id":"x-ai/grok-voice","input_modalities":[{"type":"audio"}],"output_modalities":[{"type":"audio"}],"endpoints":[{"event_schema":"openai_realtime"}]},{"id":"openai/gpt-live-1.2","input_modalities":[{"type":"audio"}],"output_modalities":[{"type":"audio"}],"endpoints":[{"event_schema":"gpt_live"}]},{"id":"inworld/inworld-tts","input_modalities":[{"type":"text"}],"output_modalities":[{"type":"audio"}],"endpoints":[{"event_schema":"openai_realtime"}]}]}"#,
+        )
+        .unwrap();
+        assert_eq!(router, vec!["x-ai/grok-voice"]);
+    }
+
+    #[tokio::test]
+    async fn override_catalog_forwards_auth_only_to_the_provider_models_endpoint() {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        let server = tokio::spawn(async move {
+            let (mut socket, _) = listener.accept().await.unwrap();
+            let mut raw = Vec::new();
+            let mut buffer = [0u8; 2048];
+            loop {
+                let read = socket.read(&mut buffer).await.unwrap();
+                assert!(read > 0);
+                raw.extend_from_slice(&buffer[..read]);
+                if raw.windows(4).any(|part| part == b"\r\n\r\n") {
+                    break;
+                }
+            }
+            let request = String::from_utf8_lossy(&raw).to_ascii_lowercase();
+            assert!(request.contains("get /v1/models"), "{request}");
+            assert!(
+                request.contains("authorization: bearer synthetic-key"),
+                "{request}"
+            );
+            let body = r#"{"data":[{"id":"gpt-realtime-translate"},{"id":"gpt-live-transcribe"}]}"#;
+            socket
+                .write_all(
+                    format!(
+                        "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+                        body.len(),
+                        body
+                    )
+                    .as_bytes(),
+                )
+                .await
+                .unwrap();
+        });
+        let models = fetch_override_models(
+            ProviderKind::OpenAIRealtime,
+            Some(&format!("http://{addr}/v1")),
+            "synthetic-key",
+            "translation",
+            &ProviderNetwork::default(),
+        )
+        .await
+        .unwrap();
+        assert_eq!(
+            models,
+            vec!["gpt-realtime-translate", "gpt-live-transcribe"]
         );
         server.await.unwrap();
     }

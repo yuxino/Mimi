@@ -462,6 +462,13 @@ export function listSpeechModels(profileId: string, endpoint: string, apiKey: st
   return invoke("profile_list_speech_models", { profileId, endpoint, apiKey });
 }
 
+export type SpeechModelSlot = "translation" | "recognition" | "sourceTranscription";
+
+/** Lists a built-in speech provider's models for the given model override slot. */
+export function listProviderModels(profileId: string, slot: SpeechModelSlot): Promise<string[]> {
+  return invoke("profile_list_provider_models", { profileId, slot });
+}
+
 /** Opens one fixed macOS privacy page; never changes a grant. */
 export function appOpenAudioPrivacySettings(): Promise<void> {
   return invoke("app_open_audio_privacy_settings");

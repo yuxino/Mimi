@@ -6,16 +6,19 @@ import {
   activeSpeechModelConfig,
   activeSpeechSourceTranscriptionConfig,
   isValidSpeechModelOverride,
+  supportsProviderModelCatalog,
 } from "../../../../lib/providers/providerCapabilities";
+import type { SpeechModelSlot } from "../../../../lib/ipc";
 import type {
   ServiceProfile,
   SettingsSnapshot,
   SpeechModelOverrides,
 } from "../../../../lib/types";
 import { ConfigInput } from "../../controls/ConfigInput";
-import { InlineFeedback } from "../../controls/SettingsPrimitives";
+import { InlineFeedback, SettingsSelect } from "../../controls/SettingsPrimitives";
 import { SettingsHelp } from "../../feedback/SettingsHelp";
 import { useSettingsToast } from "../../feedback/useSettingsToast";
+import { useProviderModelCatalog } from "./useProviderModelCatalog";
 
 type CopyEntry = {
   save: string;
@@ -52,6 +55,9 @@ export function ModelOverrideField({
   defaultModel,
   savedValue,
   disabled,
+  profileId,
+  slot,
+  catalogEnabled,
   allowNamespaced = false,
   onCommit,
 }: {
@@ -60,6 +66,9 @@ export function ModelOverrideField({
   defaultModel: string;
   savedValue: string;
   disabled: boolean;
+  profileId?: string;
+  slot?: SpeechModelSlot;
+  catalogEnabled?: boolean;
   allowNamespaced?: boolean;
   onCommit: (normalized: string) => Promise<boolean>;
 }) {
@@ -75,11 +84,17 @@ export function ModelOverrideField({
   const [saveError, setSaveError] = useState(false);
   const [busy, setBusy] = useState(false);
   const inFlight = useRef(false);
+  const catalog = useProviderModelCatalog({
+    profileId: profileId ?? "",
+    slot: slot ?? "translation",
+    enabled: catalogEnabled ?? false,
+  });
 
   const trimmed = draft.trim();
   const dirty = trimmed !== savedValue;
   const wrongMode = allowNamespaced && trimmed === DEFAULT_SPEECH_RECOGNITION_MODELS.openRouterRealtimeAsr;
   const valid = !wrongMode && isValidSpeechModelOverride(trimmed, allowNamespaced);
+  const fetchLabel = catalog.loading ? I18N.settings.speechFetchingModels : I18N.settings.speechFetchModels;
 
   const commit = async (nextValue: string) => {
     if (disabled || inFlight.current) return;
@@ -109,28 +124,72 @@ export function ModelOverrideField({
           <label htmlFor={inputId}>{label}</label>
           <SettingsHelp text={strings.help} label={I18N.settings.helpLabel} />
         </span>
-        <ConfigInput
-          id={inputId}
-          type="text"
-          autoComplete="off"
-          spellCheck={false}
-          maxLength={128}
+        <div className={catalogEnabled ? "model-catalog-picker" : undefined}>
+          <ConfigInput
+            id={inputId}
+            type="text"
+            autoComplete="off"
+            spellCheck={false}
+            maxLength={128}
+            disabled={disabled || busy}
+            value={draft}
+            placeholder={`${strings.placeholderPrefix}${defaultModel}`}
+            aria-invalid={!valid || saveError || undefined}
+            onValueChange={(value) => {
+              setDraft(value);
+              setSaveError(false);
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && dirty && valid && !disabled && !busy) {
+                event.preventDefault();
+                void commit(draft);
+              }
+            }}
+          />
+          {catalogEnabled && (
+            <button
+              type="button"
+              className="settings-button settings-button--quiet settings-button--compact"
+              aria-label={fetchLabel}
+              title={fetchLabel}
+              aria-busy={catalog.loading || undefined}
+              disabled={disabled || busy || catalog.loading}
+              onClick={catalog.refresh}
+            >
+              {catalog.loading ? <span className="settings-spinner" aria-hidden="true" /> : <Icon name="download" />}
+            </button>
+          )}
+        </div>
+      </div>
+      {catalogEnabled && catalog.models.length > 0 && (
+        <SettingsSelect
+          label={label}
           disabled={disabled || busy}
           value={draft}
-          placeholder={`${strings.placeholderPrefix}${defaultModel}`}
-          aria-invalid={!valid || saveError || undefined}
-          onValueChange={(value) => {
+          options={[
+            { value: "", label: `${strings.placeholderPrefix}${defaultModel}` },
+            ...Array.from(new Set([...(draft ? [draft] : []), ...catalog.models])).map((id) => ({
+              value: id,
+              label: id,
+            })),
+          ]}
+          valueLabel={I18N.settings.speechModelsChoose}
+          searchLabel={I18N.settings.speechSearchModels}
+          emptyMessage={I18N.settings.speechModelsEmpty}
+          loadingMessage={catalog.loading ? I18N.settings.speechFetchingModels : undefined}
+          onOpen={catalog.open}
+          onChange={(value) => {
             setDraft(value);
             setSaveError(false);
           }}
-          onKeyDown={(event) => {
-            if (event.key === "Enter" && dirty && valid && !disabled && !busy) {
-              event.preventDefault();
-              void commit(draft);
-            }
-          }}
         />
-      </div>
+      )}
+      {catalogEnabled && catalog.empty && (
+        <span className="credential-unavailable" role="status">{I18N.settings.speechModelsEmpty}</span>
+      )}
+      {catalogEnabled && catalog.error && (
+        <span className="credential-unavailable" role="alert">{catalog.error}</span>
+      )}
       {!valid && <InlineFeedback tone="error">{wrongMode ? shared.openRouterScribeWrongMode : strings.invalid}</InlineFeedback>}
       {valid && saveError && <InlineFeedback tone="error">{strings.failed}</InlineFeedback>}
       {(dirty || savedValue.length > 0) && (
@@ -188,6 +247,7 @@ export function SpeechModelOverrideSettings({
   const config = activeSpeechModelConfig(profile);
   const sourceTranscription = activeSpeechSourceTranscriptionConfig(profile);
   if (!config) return null;
+  const catalogEnabled = supportsProviderModelCatalog(profile.provider);
 
   const shared = I18N.provider;
   const primaryLabel =
@@ -219,6 +279,9 @@ export function SpeechModelOverrideSettings({
         defaultModel={config.defaultModel}
         savedValue={config.overrideModel}
         disabled={disabled}
+        profileId={profile.id}
+        slot={config.slot}
+        catalogEnabled={catalogEnabled}
         allowNamespaced={profile.provider === "openRouterRealtime"}
         onCommit={(normalized) => commitSlot(config.slot, normalized)}
       />
@@ -230,6 +293,9 @@ export function SpeechModelOverrideSettings({
           defaultModel={sourceTranscription.defaultModel}
           savedValue={sourceTranscription.overrideModel}
           disabled={disabled}
+          profileId={profile.id}
+          slot="sourceTranscription"
+          catalogEnabled={catalogEnabled}
           allowNamespaced={profile.provider === "openRouterRealtime"}
           onCommit={(normalized) => commitSlot("sourceTranscription", normalized)}
         />

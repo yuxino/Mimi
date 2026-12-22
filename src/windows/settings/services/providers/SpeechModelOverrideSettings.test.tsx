@@ -3,11 +3,17 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { setStoredUiLanguage } from "../../../../lib/i18n";
+import { I18N, setStoredUiLanguage } from "../../../../lib/i18n";
+import { listProviderModels } from "../../../../lib/ipc";
 import { activeSpeechModelConfig } from "../../../../lib/providers/providerCapabilities";
 import type { ServiceProfile, SettingsSnapshot } from "../../../../lib/types";
 import { QwenMTModelSettings } from "./QwenMTModelSettings";
 import { SpeechModelOverrideSettings } from "./SpeechModelOverrideSettings";
+
+vi.mock("../../../../lib/ipc", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../../../lib/ipc")>()),
+  listProviderModels: vi.fn(),
+}));
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -124,15 +130,35 @@ describe("SpeechModelOverrideSettings", () => {
     expect(host.textContent).toContain("without prefixes like models/");
 
     // Cancel restores saved value and reveals Use default action.
-    const cancelButton = host.querySelector<HTMLButtonElement>("button.settings-button--quiet")!;
+    const quietButtons = () => Array.from(host.querySelectorAll<HTMLButtonElement>("button.settings-button--quiet"));
+    const cancelButton = quietButtons().find((button) => button.textContent?.includes("Cancel"))!;
     act(() => cancelButton.click());
     expect(input.value).toBe("gemini-3.5-live-translate-preview");
 
-    const resetButton = host.querySelector<HTMLButtonElement>("button.settings-button--quiet")!;
+    const resetButton = quietButtons().find((button) => button.textContent?.includes("Use default"))!;
     await act(async () => {
       resetButton.click();
     });
     expect(onSave).toHaveBeenCalledWith({ speechModelOverrides: {} });
+  });
+
+  it("fetches the built-in provider model list for the active slot", async () => {
+    setStoredUiLanguage("en");
+    vi.mocked(listProviderModels).mockReset().mockResolvedValue(["gemini-4-live-translate", "gemini-3.5-live-translate-preview"]);
+    const { host } = mount(geminiProfile());
+    const fetch = host.querySelector<HTMLButtonElement>(
+      `button[aria-label="${I18N.settings.speechFetchModels}"]`,
+    )!;
+    expect(fetch).toBeTruthy();
+    await act(async () => {
+      fetch.click();
+      await Promise.resolve();
+    });
+    expect(listProviderModels).toHaveBeenCalledWith("gemini-1", "translation");
+    const trigger = host.querySelector<HTMLButtonElement>('button[role="combobox"]')!;
+    expect(trigger).toBeTruthy();
+    act(() => trigger.click());
+    expect(document.body.textContent).toContain("gemini-3.5-live-translate-preview");
   });
 
   it("resolves mode-specific slots across supported providers and hides unsupported ones", () => {

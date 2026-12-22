@@ -673,6 +673,42 @@ impl SettingsStore {
         configuration.validated().map_err(|error| error.to_string())
     }
 
+    /// Resolve the saved credential and endpoint override for a model-list
+    /// request from the built-in speech model override fields. Credentials stay
+    /// in the native process; only the provider's model IDs cross IPC.
+    pub fn speech_override_model_catalog_request(
+        &self,
+        profile: &ServiceProfile,
+        slot: &str,
+    ) -> Result<(ProviderKind, Option<String>, String), String> {
+        use mimi_runtime::core::services::provider::ProviderKind;
+        if !matches!(slot, "translation" | "recognition" | "sourceTranscription") {
+            return Err("speech_model_catalog_unsupported".into());
+        }
+        if !matches!(
+            profile.provider,
+            ProviderKind::OpenAIRealtime
+                | ProviderKind::GoogleGeminiLive
+                | ProviderKind::XAIRealtime
+                | ProviderKind::AlibabaCloud
+                | ProviderKind::OpenRouterRealtime
+        ) {
+            return Err("speech_model_catalog_unsupported".into());
+        }
+        let credentials = self
+            .credentials_for_profile(profile)?
+            .ok_or_else(|| "custom_speech_authentication_failed".to_string())?;
+        let api_key = credentials
+            .direct_api_key()
+            .ok_or_else(|| "custom_speech_authentication_failed".to_string())?
+            .to_owned();
+        Ok((
+            profile.provider,
+            profile.speech_endpoint_override.clone(),
+            api_key,
+        ))
+    }
+
     /// Resolve the endpoint and credential used by an explicit speech model-list
     /// request. Only the same normalized endpoint may reuse a saved key.
     /// The public OpenRouter catalog never needs credentials.
