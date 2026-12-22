@@ -440,8 +440,14 @@ impl OpenAIRealtimeClient {
                 .read()
                 .map(|guard| guard.clone())
                 .unwrap_or_default();
-            OpenRouterRealtimeRequestEncoder::session_update_with_glossary(
+            let model = self
+                .endpoint
+                .query_pairs()
+                .find_map(|(key, value)| (key == "model").then(|| value.into_owned()))
+                .unwrap_or_else(|| OpenRouterRealtimeEndpoint::OPENROUTER_MODEL.to_string());
+            OpenRouterRealtimeRequestEncoder::session_update_for_model_with_glossary(
                 self.target_language,
+                &model,
                 Some(&setup_event_id),
                 &glossary,
             )
