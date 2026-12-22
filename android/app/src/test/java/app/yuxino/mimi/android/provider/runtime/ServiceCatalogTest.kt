@@ -16,6 +16,16 @@ import org.junit.Test
 class ServiceCatalogTest {
     private fun config(provider:ServiceProvider, vararg pairs:Pair<String,String>) = ServiceConfiguration(provider,mapOf("apiKey" to "test-key") + pairs)
 
+    @Test fun modelCatalogFetchCoversBuiltInSpeechModelOverrides() {
+        for (provider in listOf(ServiceProvider.OPENAI, ServiceProvider.GEMINI, ServiceProvider.XAI,
+                ServiceProvider.DASHSCOPE, ServiceProvider.OPENROUTER_REALTIME)) {
+            assertTrue(provider.supportsProviderModelCatalog)
+        }
+        assertFalse(ServiceProvider.TENCENT.supportsProviderModelCatalog)
+        assertFalse(ServiceProvider.BAIDU.supportsProviderModelCatalog)
+        assertFalse(ServiceProvider.OPENROUTER_REALTIME_ASR.supportsProviderModelCatalog)
+    }
+
     @Test fun scribeIsNotASimultaneousTranslationModel() {
         assertFalse(isValidSpeechModelOverride("elevenlabs/scribe-v3-live", allowNamespaced = true))
         assertTrue(isValidSpeechModelOverride("google/gemini-live-duplex-1", allowNamespaced = true))

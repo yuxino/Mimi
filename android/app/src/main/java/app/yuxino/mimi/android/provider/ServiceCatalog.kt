@@ -80,6 +80,12 @@ enum class ServiceProvider(
     val supportsSpeechModelOverride: Boolean get() =
         this != OPENROUTER_REALTIME_ASR && (defaultTranslationModel != null || defaultRecognitionModel != null)
 
+    /** Built-in providers whose override field can pull a live model catalog. */
+    val supportsProviderModelCatalog: Boolean get() = when (this) {
+        OPENAI, GEMINI, XAI, DASHSCOPE, OPENROUTER_REALTIME -> true
+        else -> false
+    }
+
     private fun usesIndependentTranslation(alibabaRealtimeMode: String, xaiSpeechMode: String, speechTranslationMode: String): Boolean =
         this == DASHSCOPE && alibabaRealtimeMode != "liveTranslate" || this == XAI && xaiSpeechMode == "asrMt" ||
             supportsSpeechTranslationMode && speechTranslationMode == "asrMt" || defaultsToOriginalCaptions

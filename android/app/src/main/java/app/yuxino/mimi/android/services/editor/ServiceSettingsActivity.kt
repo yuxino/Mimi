@@ -44,8 +44,11 @@ class ServiceSettingsActivity : AppCompatActivity() {
     private var workspaceInput: Pair<TextInputLayout, TextInputEditText>? = null
     private var speechModelInput: Pair<TextInputLayout, TextInputEditText>? = null
     private var speechModelHeading: View? = null
+    private var speechModelFetchButton: MaterialButton? = null
     private var sourceTranscriptionInput: Pair<TextInputLayout, TextInputEditText>? = null
     private var sourceTranscriptionHeading: View? = null
+    private var sourceTranscriptionFetchButton: MaterialButton? = null
+    private var providerModelFetching = false
     private var activeSpeechModelSlot: String? = null
     private var translationModelDraft: String = ""
     private var recognitionModelDraft: String = ""
@@ -298,6 +301,13 @@ class ServiceSettingsActivity : AppCompatActivity() {
                 override fun afterTextChanged(s: android.text.Editable?) = Unit
             })
             speechModelInput = modelField
+            if (provider.supportsProviderModelCatalog) {
+                val fetch = providerModelFetchButton("speech-model-catalog") {
+                    fetchProviderModelList(activeSpeechModelSlot ?: "translation", modelField)
+                }
+                speechModelFetchButton = fetch
+                content.addView(fetch, LinearLayout.LayoutParams(-2, -2).apply { gravity = Gravity.END })
+            }
             provider.defaultSourceTranscriptionModel?.let { defaultSourceModel ->
                 val sourceHeading = HelpUi.heading(
                     this,
@@ -323,6 +333,13 @@ class ServiceSettingsActivity : AppCompatActivity() {
                     override fun afterTextChanged(s: android.text.Editable?) = Unit
                 })
                 sourceTranscriptionInput = sourceField
+                if (provider.supportsProviderModelCatalog) {
+                    val fetch = providerModelFetchButton("speech-source-transcription-catalog") {
+                        fetchProviderModelList("sourceTranscription", sourceField)
+                    }
+                    sourceTranscriptionFetchButton = fetch
+                    content.addView(fetch, LinearLayout.LayoutParams(-2, -2).apply { gravity = Gravity.END })
+                }
             }
         }
         if ((provider in listOf(ServiceProvider.DASHSCOPE, ServiceProvider.XAI) || provider.supportsSpeechTranslationMode || provider.defaultsToOriginalCaptions) && !storageUnavailable) {
@@ -461,6 +478,96 @@ class ServiceSettingsActivity : AppCompatActivity() {
             .setNeutralButton(R.string.session_history_refresh) { _, _ -> fetchHttpModelList(force = true) }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
+    }
+
+    private fun providerModelFetchButton(tag: String, onFetch: () -> Unit): MaterialButton =
+        MaterialButton(this, null, com.google.android.material.R.attr.borderlessButtonStyle).apply {
+            this.tag = tag
+            setText(R.string.speech_fetch_models)
+            textSize = 16f
+            isAllCaps = false
+            isSingleLine = false
+            minimumHeight = dp(48)
+            setTextColor(ContextCompat.getColor(context, R.color.mimi_text))
+            setOnClickListener { if (isEnabled) onFetch() }
+        }
+
+    private fun showSpeechModelDialog(
+        models: List<String>,
+        field: Pair<TextInputLayout, TextInputEditText>,
+        slot: String,
+    ) {
+        val current = field.second.text?.toString()?.trim().orEmpty()
+        modelDialog = androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle(R.string.speech_models_choose)
+            .setSingleChoiceItems(models.toTypedArray(), models.indexOf(current)) { dialog, which ->
+                if (MimiService.isSessionBusy || storageUnavailable) return@setSingleChoiceItems
+                val choice = models.getOrNull(which) ?: return@setSingleChoiceItems
+                field.second.setText(choice)
+                field.first.error = null
+                dialog.dismiss()
+            }
+            .setNeutralButton(R.string.session_history_refresh) { _, _ -> fetchProviderModelList(slot, field) }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun fetchProviderModelList(
+        slot: String,
+        field: Pair<TextInputLayout, TextInputEditText>,
+    ) {
+        if (providerModelFetching || storageUnavailable || MimiService.isSessionBusy) return
+        val key = inputs["apiKey"]?.second?.text?.toString()?.trim().orEmpty()
+            .ifBlank { saved.value("apiKey") }
+        if (key.isBlank()) {
+            Toast.makeText(this, R.string.speech_models_unavailable, Toast.LENGTH_LONG).show()
+            return
+        }
+        val button = if (slot == "sourceTranscription") sourceTranscriptionFetchButton else speechModelFetchButton
+        providerModelFetching = true
+        button?.apply {
+            isEnabled = false
+            text = getString(R.string.speech_fetching_models)
+        }
+        val started = SystemClock.elapsedRealtime()
+        httpModelExecutor.execute {
+            var error = ""
+            val result = runCatching {
+                val network = NativeRuntimeNetwork.providerCatalogSnapshot(provider.wireProvider, slot)
+                val response = NativeRuntimeConfiguration.exchange(org.json.JSONObject()
+                    .put("operation", "provider_model_catalog")
+                    .put("provider", provider.wireProvider)
+                    .put("slot", slot)
+                    .put("apiKey", key)
+                    .put("network", network))
+                error = response.optString("error")
+                response.optJSONArray("models")?.let { models ->
+                    (0 until models.length()).map { models.getString(it) }
+                }
+            }.getOrNull()
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                providerModelFetching = false
+                button?.apply {
+                    isEnabled = true
+                    text = getString(R.string.speech_fetch_models)
+                }
+                if (result != null && result.isNotEmpty()) {
+                    showSpeechModelDialog(result, field, slot)
+                    return@runOnUiThread
+                }
+                val now = SystemClock.elapsedRealtime()
+                val message = when {
+                    result != null -> getString(R.string.speech_models_empty)
+                    error == "custom_speech_authentication_failed" -> getString(R.string.translation_check_auth, now - started)
+                    error == "custom_speech_rate_limited" -> getString(R.string.speech_rate_limited)
+                    error == "custom_speech_quota_exhausted" -> getString(R.string.speech_quota_exhausted)
+                    error == "custom_speech_setup_timeout" -> getString(R.string.translation_check_timeout, now - started)
+                    else -> getString(R.string.speech_models_unavailable)
+                }
+                Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+            }
+        }
     }
 
     private fun fetchHttpModelList(force: Boolean = false) {
@@ -629,6 +736,8 @@ class ServiceSettingsActivity : AppCompatActivity() {
         httpPresetGuideButton?.isEnabled = presetEditing
         httpModelFetchButton?.isEnabled = presetEditing && !httpModels.loading
         httpModelFetchButton?.setText(if (httpModels.loading) R.string.speech_fetching_models else R.string.speech_fetch_models)
+        speechModelFetchButton?.isEnabled = presetEditing && !providerModelFetching
+        sourceTranscriptionFetchButton?.isEnabled = presetEditing && !providerModelFetching
         removeSpeechKey?.isEnabled = presetEditing
         setupKey?.isEnabled = !running && !storageUnavailable
         translationSettings?.setEditingEnabled(!running && !storageUnavailable)
@@ -663,6 +772,7 @@ class ServiceSettingsActivity : AppCompatActivity() {
             val visible = defaultModel != null
             speechModelHeading?.visibility = if (visible) View.VISIBLE else View.GONE
             ServiceSettingsUi.fieldVisible(layout, visible)
+            speechModelFetchButton?.visibility = if (visible) View.VISIBLE else View.GONE
             if (defaultModel != null) {
                 val title = getString(if (usesRecognition) R.string.speech_recognition_model_label else R.string.speech_translation_model_label)
                 (speechModelHeading as? android.view.ViewGroup)?.let { heading ->
@@ -686,6 +796,7 @@ class ServiceSettingsActivity : AppCompatActivity() {
                 val showSource = !usesRecognition && provider.defaultSourceTranscriptionModel != null
                 sourceTranscriptionHeading?.visibility = if (showSource) View.VISIBLE else View.GONE
                 ServiceSettingsUi.fieldVisible(sourceLayout, showSource)
+                sourceTranscriptionFetchButton?.visibility = if (showSource) View.VISIBLE else View.GONE
                 if (showSource) {
                     sourceLayout.error = if (isValidSpeechModelOverrideForProvider(sourceTranscriptionDraft)) null else getString(speechModelError)
                 }

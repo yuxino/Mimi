@@ -287,6 +287,52 @@ fn parse_openrouter_realtime_models(bytes: &[u8]) -> Result<Vec<String>, SpeechM
     Ok(models)
 }
 
+/// Endpoint of the provider's model catalog. Android uses this to resolve its
+/// platform proxy/trust snapshot before calling `fetch_override_models`.
+pub fn override_catalog_url(
+    provider: ProviderKind,
+    endpoint_override: Option<&str>,
+    slot: &str,
+) -> Result<url::Url, SpeechModelCatalogError> {
+    match slot {
+        "translation" | "recognition" | "sourceTranscription" => {}
+        _ => return Err(SpeechModelCatalogError::InvalidEndpoint),
+    }
+    let url = match provider {
+        ProviderKind::OpenAIRealtime => resolve_http_endpoint(
+            endpoint_override,
+            "https://api.openai.com/v1/models",
+            "/v1/models",
+            &["/v1"],
+        ),
+        ProviderKind::XAIRealtime => resolve_http_endpoint(
+            endpoint_override,
+            "https://api.x.ai/v1/models",
+            "/v1/models",
+            &["/v1"],
+        ),
+        ProviderKind::GoogleGeminiLive => resolve_http_endpoint(
+            endpoint_override,
+            "https://generativelanguage.googleapis.com/v1beta/models",
+            "/v1beta/models",
+            &["/v1beta"],
+        ),
+        ProviderKind::AlibabaCloud => resolve_http_endpoint(
+            endpoint_override,
+            "https://dashscope.aliyuncs.com/api/v1/models",
+            "/api/v1/models",
+            &["/api/v1"],
+        ),
+        ProviderKind::OpenRouterRealtime => {
+            return url::Url::parse("https://openrouter.ai/api/alpha/realtime/models")
+                .map_err(|_| SpeechModelCatalogError::InvalidEndpoint);
+        }
+        _ => return Err(SpeechModelCatalogError::UnsupportedProvider),
+    }
+    .map_err(|_| SpeechModelCatalogError::InvalidEndpoint)?;
+    Ok(url)
+}
+
 /// Fetch the model IDs for a built-in speech provider that supports a model
 /// override. Each provider exposes its own catalog; the result is normalized to
 /// the IDs Mimi stores in `speechModelOverrides`.
@@ -302,49 +348,20 @@ pub async fn fetch_override_models(
         "translation" | "recognition" | "sourceTranscription" => slot,
         _ => return Err(SpeechModelCatalogError::InvalidEndpoint),
     };
+    let url = override_catalog_url(provider, endpoint_override, slot)?;
     match provider {
-        ProviderKind::OpenAIRealtime => {
-            let url = resolve_http_endpoint(
-                endpoint_override,
-                "https://api.openai.com/v1/models",
-                "/v1/models",
-                &["/v1"],
-            )
-            .map_err(|_| SpeechModelCatalogError::InvalidEndpoint)?;
-            let bytes = fetch_catalog_bytes(&url, api_key, false, network).await?;
-            parse_openai_style_models(&bytes, provider)
-        }
-        ProviderKind::XAIRealtime => {
-            let url = resolve_http_endpoint(
-                endpoint_override,
-                "https://api.x.ai/v1/models",
-                "/v1/models",
-                &["/v1"],
-            )
-            .map_err(|_| SpeechModelCatalogError::InvalidEndpoint)?;
+        ProviderKind::OpenAIRealtime | ProviderKind::XAIRealtime => {
             let bytes = fetch_catalog_bytes(&url, api_key, false, network).await?;
             parse_openai_style_models(&bytes, provider)
         }
         ProviderKind::GoogleGeminiLive => {
-            let mut url = resolve_http_endpoint(
-                endpoint_override,
-                "https://generativelanguage.googleapis.com/v1beta/models",
-                "/v1beta/models",
-                &["/v1beta"],
-            )
-            .map_err(|_| SpeechModelCatalogError::InvalidEndpoint)?;
+            let mut url = url;
             url.query_pairs_mut().append_pair("pageSize", "1000");
             let bytes = fetch_catalog_bytes(&url, api_key, true, network).await?;
             parse_gemini_models(&bytes)
         }
         ProviderKind::AlibabaCloud => {
-            let base = resolve_http_endpoint(
-                endpoint_override,
-                "https://dashscope.aliyuncs.com/api/v1/models",
-                "/api/v1/models",
-                &["/api/v1"],
-            )
-            .map_err(|_| SpeechModelCatalogError::InvalidEndpoint)?;
+            let base = url;
             let mut models = Vec::new();
             let mut seen = HashSet::new();
             let mut page_no = 1usize;
@@ -368,8 +385,6 @@ pub async fn fetch_override_models(
             Ok(models)
         }
         ProviderKind::OpenRouterRealtime => {
-            let url = url::Url::parse("https://openrouter.ai/api/alpha/realtime/models")
-                .map_err(|_| SpeechModelCatalogError::InvalidEndpoint)?;
             let bytes = fetch_catalog_bytes(&url, api_key, false, network).await?;
             parse_openrouter_realtime_models(&bytes)
         }
