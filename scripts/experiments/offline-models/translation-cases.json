@@ -1,0 +1,12 @@
+[
+  {"id":"meeting", "text":"Please turn on the subtitles before the meeting begins.", "meaning":"会前打开字幕"},
+  {"id":"time", "text":"The train leaves at seven thirty tomorrow morning.", "meaning":"明早七点半出发，不是七点"},
+  {"id":"negation", "text":"I did not say we should delete the file.", "meaning":"我没说我们应该删除文件"},
+  {"id":"stream", "text":"The live stream is still buffering, so please wait a moment.", "meaning":"直播仍在缓冲，请稍等"},
+  {"id":"numbers", "text":"We shipped 15 boxes, not 50, and two of them were damaged.", "meaning":"15箱而非50箱，其中两箱损坏"},
+  {"id":"name", "text":"Mimi can translate subtitles while Alice watches the video.", "meaning":"保留 Mimi 和 Alice，观看视频时翻译字幕"},
+  {"id":"context", "text":"It is raining cats and dogs, so the match has been called off.", "meaning":"雨势很大，比赛取消；非字面猫狗"},
+  {"id":"technical", "text":"Use the local model to transcribe system audio without uploading the recording.", "meaning":"本地模型转录系统音频，不上传录音"},
+  {"id":"spoken", "text":"Well, I mean, we can try it again, but not right now.", "meaning":"可以再试，但不是现在"},
+  {"id":"ambiguous", "text":"I left the bank and walked along the river.", "meaning":"离开银行（也可能是河岸），沿河步行"}
+]

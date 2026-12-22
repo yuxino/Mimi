@@ -1,0 +1,44 @@
+name: Offline model experiment
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/offline-model-experiment.yml'
+      - 'scripts/experiments/offline-models/**'
+      - 'docs/experiments/offline-models.md'
+
+permissions:
+  contents: read
+
+jobs:
+  english-chinese-cpu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+      - name: Install benchmark tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg cmake g++
+          python3 -m venv "$RUNNER_TEMP/offline-venv"
+          "$RUNNER_TEMP/offline-venv/bin/pip" install pyarrow==20.0.0
+      - name: Run isolated benchmark
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$RUNNER_TEMP/offline-venv/bin:$PATH"
+          bash scripts/experiments/offline-models/run.sh "$RUNNER_TEMP/mimi-offline"
+      - name: Upload public-fixture results
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: offline-model-experiment
+          path: |
+            ${{ runner.temp }}/mimi-offline/results/*.json
+            ${{ runner.temp }}/mimi-offline/results/*.jsonl
+          if-no-files-found: warn
