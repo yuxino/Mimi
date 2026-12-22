@@ -53,7 +53,7 @@ enum class ServiceProvider(
     val supportsSpeechTranslationMode: Boolean get() = this in listOf(OPENAI, GEMINI, AZURE)
 
     val defaultTranslationModel: String? get() = when (this) {
-        OPENROUTER_REALTIME -> "google/gemini-live-duplex-1"
+        OPENROUTER_REALTIME -> "x-ai/grok-voice"
         GEMINI -> "gemini-4-live-translate"
         OPENAI -> "gpt-realtime-translate"
         DASHSCOPE -> "qwen3.8-livetranslate-flash-realtime"

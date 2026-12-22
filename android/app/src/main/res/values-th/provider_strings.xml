@@ -79,7 +79,7 @@
     <string name="speech_search_models">ค้นหาโมเดล</string>
     <string name="speech_openrouter_realtime_detail">โมเดลเสียงแปลโดยตรงแบบเรียลไทม์ ไม่ต้องใช้บริการแปลข้อความแยกต่างหาก</string>
     <string name="speech_openrouter_realtime_name">OpenRouter Realtime</string>
-    <string name="speech_openrouter_realtime_help">สร้าง API Key ในหน้าการตั้งค่าคีย์ของ OpenRouter การแปลแบบเรียลไทม์เชื่อมต่อกับ wss://openrouter.ai/api/alpha/realtime โมเดลเริ่มต้นคือ google/gemini-live-duplex-1 และต้องมีสิทธิ์เข้าถึงและยอดเงินสำหรับโมเดลเรียลไทม์นั้น Realtime เป็น Alpha และอาจเปลี่ยนแปลงได้</string>
+    <string name="speech_openrouter_realtime_help">สร้าง API Key ในหน้าการตั้งค่าคีย์ของ OpenRouter การแปลแบบเรียลไทม์เชื่อมต่อกับ wss://openrouter.ai/api/alpha/realtime โมเดลเริ่มต้นคือ x-ai/grok-voice และต้องมีสิทธิ์เข้าถึงและยอดเงินสำหรับโมเดลเรียลไทม์นั้น Realtime เป็น Alpha และอาจเปลี่ยนแปลงได้</string>
     <string name="speech_recognition_label">การรู้จำเสียง</string>
     <string name="speech_openrouter_realtime_model_help">เว้นว่างเพื่อใช้โมเดลเริ่มต้น หรือป้อนรหัสโมเดลแปลแบบเรียลไทม์แบบเต็ม (ผู้ให้บริการ/โมเดล สูงสุด 128 อักขระ)</string>
     <string name="speech_recognition_realtime_label">การรู้จำเสียงแบบเรียลไทม์ (Alpha)</string>

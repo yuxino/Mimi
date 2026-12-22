@@ -79,7 +79,7 @@
     <string name="speech_search_models">搜尋模型</string>
     <string name="speech_openrouter_realtime_detail">即時語音模型直接翻譯，無需另設文字翻譯服務。</string>
     <string name="speech_openrouter_realtime_name">OpenRouter Realtime</string>
-    <string name="speech_openrouter_realtime_help">在 OpenRouter 金鑰頁面建立 API Key。即時同聲會連線 wss://openrouter.ai/api/alpha/realtime；預設模型是 google/gemini-live-duplex-1，需要帳號有該即時模型的存取權限和餘額。Realtime 目前為 Alpha，模型和介面可能變更。</string>
+    <string name="speech_openrouter_realtime_help">在 OpenRouter 金鑰頁面建立 API Key。即時同聲會連線 wss://openrouter.ai/api/alpha/realtime；預設模型是 x-ai/grok-voice，需要帳號有該即時模型的存取權限和餘額。Realtime 目前為 Alpha，模型和介面可能變更。</string>
     <string name="speech_recognition_label">語音辨識</string>
     <string name="speech_openrouter_realtime_model_help">留空使用預設模型，或填寫完整的即時翻譯模型 ID（供應商/模型，最多 128 個字元）。</string>
     <string name="speech_recognition_realtime_label">即時語音辨識（Alpha）</string>

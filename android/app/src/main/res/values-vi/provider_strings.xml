@@ -79,7 +79,7 @@
     <string name="speech_search_models">Tìm kiếm mô hình</string>
     <string name="speech_openrouter_realtime_detail">Mô hình giọng nói dịch trực tiếp mà không cần dịch vụ dịch văn bản riêng.</string>
     <string name="speech_openrouter_realtime_name">OpenRouter Realtime</string>
-    <string name="speech_openrouter_realtime_help">Tạo khóa API trong phần cài đặt khóa OpenRouter. Dịch đồng thời theo thời gian thực kết nối tới wss://openrouter.ai/api/alpha/realtime; mô hình mặc định là google/gemini-live-duplex-1 và cần quyền truy cập cùng số dư cho mô hình thời gian thực đó. Realtime hiện là Alpha và có thể thay đổi.</string>
+    <string name="speech_openrouter_realtime_help">Tạo khóa API trong phần cài đặt khóa OpenRouter. Dịch đồng thời theo thời gian thực kết nối tới wss://openrouter.ai/api/alpha/realtime; mô hình mặc định là x-ai/grok-voice và cần quyền truy cập cùng số dư cho mô hình thời gian thực đó. Realtime hiện là Alpha và có thể thay đổi.</string>
     <string name="speech_recognition_label">Nhận dạng giọng nói</string>
     <string name="speech_openrouter_realtime_model_help">Để trống để dùng mô hình mặc định hoặc nhập ID đầy đủ của mô hình dịch trực tiếp (nhà cung cấp/mô hình, tối đa 128 ký tự).</string>
     <string name="speech_recognition_realtime_label">Nhận dạng giọng nói thời gian thực (Alpha)</string>

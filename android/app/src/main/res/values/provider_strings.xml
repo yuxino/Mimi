@@ -79,7 +79,7 @@
     <string name="speech_search_models">Search models</string>
     <string name="speech_openrouter_realtime_detail">The live voice model translates directly. No separate text service is needed.</string>
     <string name="speech_openrouter_realtime_name">OpenRouter Realtime</string>
-    <string name="speech_openrouter_realtime_help">Create an API key in OpenRouter key settings. Realtime simultaneous translation connects to wss://openrouter.ai/api/alpha/realtime; the default model is google/gemini-live-duplex-1 and requires account access and balance for that realtime model. Realtime is Alpha and may change.</string>
+    <string name="speech_openrouter_realtime_help">Create an API key in OpenRouter key settings. Realtime simultaneous translation connects to wss://openrouter.ai/api/alpha/realtime; the default model is x-ai/grok-voice and requires account access and balance for that realtime model. Realtime is Alpha and may change.</string>
     <string name="speech_recognition_label">Speech recognition</string>
     <string name="speech_openrouter_realtime_model_help">Leave blank for the default or enter a full realtime translation model ID (provider/model, up to 128 characters).</string>
     <string name="speech_recognition_realtime_label">Realtime speech recognition (Alpha)</string>
