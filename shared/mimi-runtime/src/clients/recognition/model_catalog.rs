@@ -174,9 +174,29 @@ fn push_unique_model(
     models.push(id.to_owned());
 }
 
+/// OpenAI's `/v1/models` is not scoped to speech. Each override slot uses a
+/// different protocol family, so keep only the families that the selected
+/// slot's client can actually drive.
+fn openai_style_model_supports_slot(provider: ProviderKind, slot: &str, id: &str) -> bool {
+    match (provider, slot) {
+        (ProviderKind::OpenAIRealtime, "translation") => id.starts_with("gpt-realtime-translate"),
+        (ProviderKind::OpenAIRealtime, "recognition") => id.starts_with("gpt-live-transcribe"),
+        (ProviderKind::OpenAIRealtime, "sourceTranscription") => {
+            id.starts_with("gpt-realtime-whisper")
+        }
+        (ProviderKind::XAIRealtime, "translation") => {
+            id.starts_with("grok-voice") && !id.contains("transcribe")
+        }
+        (ProviderKind::XAIRealtime, "recognition") => id.starts_with("grok-voice-transcribe"),
+        (ProviderKind::XAIRealtime, "sourceTranscription") => id.starts_with("grok-transcribe"),
+        _ => false,
+    }
+}
+
 fn parse_openai_style_models(
     bytes: &[u8],
     provider: ProviderKind,
+    slot: &str,
 ) -> Result<Vec<String>, SpeechModelCatalogError> {
     let value: Value =
         serde_json::from_slice(bytes).map_err(|_| SpeechModelCatalogError::InvalidResponse)?;
@@ -194,13 +214,15 @@ fn parse_openai_style_models(
             .as_str()
             .or_else(|| item.get("id").and_then(Value::as_str))
         {
-            push_unique_model(&mut models, &mut seen, provider, id);
+            if openai_style_model_supports_slot(provider, slot, id) {
+                push_unique_model(&mut models, &mut seen, provider, id);
+            }
         }
     }
     Ok(models)
 }
 
-fn parse_gemini_models(bytes: &[u8]) -> Result<Vec<String>, SpeechModelCatalogError> {
+fn parse_gemini_models(bytes: &[u8], slot: &str) -> Result<Vec<String>, SpeechModelCatalogError> {
     let value: Value =
         serde_json::from_slice(bytes).map_err(|_| SpeechModelCatalogError::InvalidResponse)?;
     if value.get("error").is_some_and(|error| !error.is_null()) {
@@ -217,6 +239,14 @@ fn parse_gemini_models(bytes: &[u8]) -> Result<Vec<String>, SpeechModelCatalogEr
             continue;
         };
         let id = name.strip_prefix("models/").unwrap_or(name);
+        // Gemini Live Translate accepts `translationConfig`; the separate
+        // transcribe-live models use `inputAudioTranscription` only. Other
+        // live/native-audio models are conversational and not valid here.
+        let compatible_slot = match slot {
+            "translation" => id.contains("live-translate"),
+            "recognition" | "sourceTranscription" => id.contains("transcribe-live"),
+            _ => false,
+        };
         let speech_capable = item
             .get("supportedGenerationMethods")
             .and_then(Value::as_array)
@@ -228,7 +258,7 @@ fn parse_gemini_models(bytes: &[u8]) -> Result<Vec<String>, SpeechModelCatalogEr
             })
             || id.contains("live")
             || id.contains("transcribe");
-        if !speech_capable {
+        if !speech_capable || !compatible_slot {
             continue;
         }
         push_unique_model(&mut models, &mut seen, ProviderKind::GoogleGeminiLive, id);
@@ -271,16 +301,30 @@ fn parse_openrouter_realtime_models(bytes: &[u8]) -> Result<Vec<String>, SpeechM
                     )
                 })
             });
-        let openai_realtime =
+        // OpenAI-Realtime-compatible schema is not enough: several relay
+        // protocols omit caller transcripts or do not finalize pairs for
+        // Mimi's caption pipeline. Keep the providers exercised end-to-end
+        // (source + translation + final pair) with Mimi's OpenRouter client.
+        let compatible_protocol =
             item.get("endpoints")
                 .and_then(Value::as_array)
                 .is_some_and(|endpoints| {
                     endpoints.iter().any(|endpoint| {
                         endpoint.get("event_schema").and_then(Value::as_str)
                             == Some("openai_realtime")
+                            && matches!(
+                                endpoint.get("protocol").and_then(Value::as_str),
+                                Some(
+                                    "xai_realtime"
+                                        | "alibaba_realtime"
+                                        | "gemini_live"
+                                        | "gemini_live_duplex"
+                                        | "elevenlabs_realtime"
+                                )
+                            )
                     })
                 });
-        if audio_input && audio_or_text_output && openai_realtime {
+        if audio_input && audio_or_text_output && compatible_protocol {
             push_unique_model(&mut models, &mut seen, ProviderKind::OpenRouterRealtime, id);
         }
     }
@@ -352,13 +396,13 @@ pub async fn fetch_override_models(
     match provider {
         ProviderKind::OpenAIRealtime | ProviderKind::XAIRealtime => {
             let bytes = fetch_catalog_bytes(&url, api_key, false, network).await?;
-            parse_openai_style_models(&bytes, provider)
+            parse_openai_style_models(&bytes, provider, slot)
         }
         ProviderKind::GoogleGeminiLive => {
             let mut url = url;
             url.query_pairs_mut().append_pair("pageSize", "1000");
             let bytes = fetch_catalog_bytes(&url, api_key, true, network).await?;
-            parse_gemini_models(&bytes)
+            parse_gemini_models(&bytes, slot)
         }
         ProviderKind::AlibabaCloud => {
             let base = url;
@@ -600,24 +644,90 @@ mod tests {
     }
 
     #[test]
-    fn provider_catalog_parsers_keep_valid_speech_models_only() {
-        let openai = parse_openai_style_models(
-            br#"{"data":[{"id":"gpt-realtime-translate"},{"id":"gpt-live-transcribe"},{"id":"bad model"}]}"#,
-            ProviderKind::OpenAIRealtime,
-        )
-        .unwrap();
+    fn provider_catalog_parsers_keep_models_compatible_with_each_slot() {
+        let openai_body = br#"{"data":[{"id":"gpt-realtime-translate"},{"id":"gpt-realtime-translate-2026-01-01"},{"id":"gpt-live-transcribe"},{"id":"gpt-realtime-whisper"},{"id":"gpt-realtime"},{"id":"gpt-4o-transcribe"},{"id":"bad model"}]}"#;
         assert_eq!(
-            openai,
-            vec!["gpt-realtime-translate", "gpt-live-transcribe"]
+            parse_openai_style_models(openai_body, ProviderKind::OpenAIRealtime, "translation")
+                .unwrap(),
+            vec![
+                "gpt-realtime-translate",
+                "gpt-realtime-translate-2026-01-01"
+            ]
+        );
+        assert_eq!(
+            parse_openai_style_models(openai_body, ProviderKind::OpenAIRealtime, "recognition")
+                .unwrap(),
+            vec!["gpt-live-transcribe"]
+        );
+        assert_eq!(
+            parse_openai_style_models(
+                openai_body,
+                ProviderKind::OpenAIRealtime,
+                "sourceTranscription"
+            )
+            .unwrap(),
+            vec!["gpt-realtime-whisper"]
         );
 
-        let gemini = parse_gemini_models(
-            br#"{"models":[{"name":"models/gemini-4-live-translate","supportedGenerationMethods":["bidiGenerateContent"]},{"name":"models/gemini-2.5-pro","supportedGenerationMethods":["generateContent"]},{"name":"models/gemini-3.5-transcribe"}]}"#,
+        let xai_body = br#"{"data":[{"id":"grok-voice-latest"},{"id":"grok-voice-1.5"},{"id":"grok-voice-transcribe-2.0"},{"id":"grok-transcribe"},{"id":"grok-4.3"}]}"#;
+        assert_eq!(
+            parse_openai_style_models(xai_body, ProviderKind::XAIRealtime, "translation").unwrap(),
+            vec!["grok-voice-latest", "grok-voice-1.5"]
+        );
+        assert_eq!(
+            parse_openai_style_models(xai_body, ProviderKind::XAIRealtime, "recognition").unwrap(),
+            vec!["grok-voice-transcribe-2.0"]
+        );
+        assert_eq!(
+            parse_openai_style_models(xai_body, ProviderKind::XAIRealtime, "sourceTranscription")
+                .unwrap(),
+            vec!["grok-transcribe"]
+        );
+
+        let gemini_body = br#"{"models":[
+            {"name":"models/gemini-4-live-translate","supportedGenerationMethods":["bidiGenerateContent"]},
+            {"name":"models/gemini-3.5-live-translate-preview","supportedGenerationMethods":["bidiGenerateContent"]},
+            {"name":"models/gemini-3.5-transcribe-live","supportedGenerationMethods":["bidiGenerateContent"]},
+            {"name":"models/gemini-3.5-transcribe","supportedGenerationMethods":["generateContent"]},
+            {"name":"models/gemini-3.1-flash-live-preview","supportedGenerationMethods":["bidiGenerateContent"]},
+            {"name":"models/gemini-2.5-flash-native-audio-latest","supportedGenerationMethods":["bidiGenerateContent"]},
+            {"name":"models/gemini-live-duplex-1"},
+            {"name":"models/gemini-transcribe-live-1","supportedGenerationMethods":["bidiGenerateContent"]},
+            {"name":"models/gemini-2.5-pro","supportedGenerationMethods":["generateContent"]}
+        ]}"#;
+        assert_eq!(
+            parse_gemini_models(gemini_body, "translation").unwrap(),
+            vec![
+                "gemini-4-live-translate",
+                "gemini-3.5-live-translate-preview"
+            ]
+        );
+        assert_eq!(
+            parse_gemini_models(gemini_body, "recognition").unwrap(),
+            vec!["gemini-3.5-transcribe-live", "gemini-transcribe-live-1"]
+        );
+
+        let router = parse_openrouter_realtime_models(
+            br#"{"data":[
+                {"id":"x-ai/grok-voice","input_modalities":[{"type":"audio"}],"output_modalities":[{"type":"audio"}],"endpoints":[{"protocol":"xai_realtime","event_schema":"openai_realtime"}]},
+                {"id":"google/gemini-live-duplex-1","input_modalities":[{"type":"audio"}],"output_modalities":[{"type":"audio"}],"endpoints":[{"protocol":"gemini_live_duplex","event_schema":"openai_realtime"}]},
+                {"id":"elevenlabs/realtime-v1-mini","input_modalities":[{"type":"audio"}],"output_modalities":[{"type":"audio"}],"endpoints":[{"protocol":"elevenlabs_realtime","event_schema":"openai_realtime"}]},
+                {"id":"microsoft/realtime-flash-1","input_modalities":[{"type":"audio"}],"output_modalities":[{"type":"audio"}],"endpoints":[{"protocol":"azure_voice_live","event_schema":"openai_realtime"}]},
+                {"id":"meta/muse-realtime-voice-1.0","input_modalities":[{"type":"audio"}],"output_modalities":[{"type":"audio"}],"endpoints":[{"protocol":"meta_realtime","event_schema":"openai_realtime"}]},
+                {"id":"fish-audio/realtime-1-mini","input_modalities":[{"type":"audio"}],"output_modalities":[{"type":"audio"}],"endpoints":[{"protocol":"fish_audio_realtime","event_schema":"openai_realtime"}]},
+                {"id":"openai/gpt-realtime-2.1","input_modalities":[{"type":"audio"}],"output_modalities":[{"type":"audio"}],"endpoints":[{"protocol":"openai_realtime","event_schema":"openai_realtime"}]},
+                {"id":"openai/gpt-live-1.2","input_modalities":[{"type":"audio"}],"output_modalities":[{"type":"audio"}],"endpoints":[{"protocol":"openai_live","event_schema":"gpt_live"}]},
+                {"id":"inworld/inworld-tts","input_modalities":[{"type":"text"}],"output_modalities":[{"type":"audio"}],"endpoints":[{"protocol":"xai_realtime","event_schema":"openai_realtime"}]}
+            ]}"#,
         )
         .unwrap();
         assert_eq!(
-            gemini,
-            vec!["gemini-4-live-translate", "gemini-3.5-transcribe"]
+            router,
+            vec![
+                "x-ai/grok-voice",
+                "google/gemini-live-duplex-1",
+                "elevenlabs/realtime-v1-mini"
+            ]
         );
 
         let alibaba = parse_alibaba_models(
@@ -626,12 +736,6 @@ mod tests {
         )
         .unwrap();
         assert_eq!(alibaba.0, vec!["qwen3.8-livetranslate-flash-realtime"]);
-
-        let router = parse_openrouter_realtime_models(
-            br#"{"data":[{"id":"x-ai/grok-voice","input_modalities":[{"type":"audio"}],"output_modalities":[{"type":"audio"}],"endpoints":[{"event_schema":"openai_realtime"}]},{"id":"openai/gpt-live-1.2","input_modalities":[{"type":"audio"}],"output_modalities":[{"type":"audio"}],"endpoints":[{"event_schema":"gpt_live"}]},{"id":"inworld/inworld-tts","input_modalities":[{"type":"text"}],"output_modalities":[{"type":"audio"}],"endpoints":[{"event_schema":"openai_realtime"}]}]}"#,
-        )
-        .unwrap();
-        assert_eq!(router, vec!["x-ai/grok-voice"]);
     }
 
     #[test]
@@ -709,10 +813,7 @@ mod tests {
         )
         .await
         .unwrap();
-        assert_eq!(
-            models,
-            vec!["gpt-realtime-translate", "gpt-live-transcribe"]
-        );
+        assert_eq!(models, vec!["gpt-realtime-translate"]);
         server.await.unwrap();
     }
 }
