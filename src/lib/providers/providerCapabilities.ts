@@ -331,6 +331,7 @@ const PROVIDERS_WITH_MODEL_CATALOG: ReadonlySet<ServiceProvider> = new Set([
   "googleGeminiLive",
   "xAIRealtime",
   "alibabaCloud",
+  "deepLX",
   "openRouterRealtime",
 ]);
 

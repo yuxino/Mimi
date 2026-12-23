@@ -367,6 +367,12 @@ pub fn override_catalog_url(
             "/api/v1/models",
             &["/api/v1"],
         ),
+        ProviderKind::DeepLX if slot == "recognition" => resolve_http_endpoint(
+            endpoint_override,
+            "https://dashscope.aliyuncs.com/api/v1/models",
+            "/api/v1/models",
+            &["/api/v1"],
+        ),
         ProviderKind::OpenRouterRealtime => {
             return url::Url::parse("https://openrouter.ai/api/alpha/realtime/models")
                 .map_err(|_| SpeechModelCatalogError::InvalidEndpoint);
@@ -404,7 +410,7 @@ pub async fn fetch_override_models(
             let bytes = fetch_catalog_bytes(&url, api_key, true, network).await?;
             parse_gemini_models(&bytes, slot)
         }
-        ProviderKind::AlibabaCloud => {
+        ProviderKind::AlibabaCloud | ProviderKind::DeepLX => {
             let base = url;
             let mut models = Vec::new();
             let mut seen = HashSet::new();
@@ -766,6 +772,16 @@ mod tests {
                 "qwen-audio-3.0-asr-flash-streaming",
                 "qwen-audio-3.1-asr-flash-streaming"
             ]
+        );
+        assert_eq!(
+            override_catalog_url(ProviderKind::DeepLX, None, "recognition")
+                .unwrap()
+                .as_str(),
+            "https://dashscope.aliyuncs.com/api/v1/models"
+        );
+        assert_eq!(
+            override_catalog_url(ProviderKind::DeepLX, None, "translation"),
+            Err(SpeechModelCatalogError::UnsupportedProvider)
         );
     }
 

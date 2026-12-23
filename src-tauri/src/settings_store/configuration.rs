@@ -691,6 +691,7 @@ impl SettingsStore {
                 | ProviderKind::GoogleGeminiLive
                 | ProviderKind::XAIRealtime
                 | ProviderKind::AlibabaCloud
+                | ProviderKind::DeepLX
                 | ProviderKind::OpenRouterRealtime
         ) {
             return Err("speech_model_catalog_unsupported".into());
@@ -700,6 +701,7 @@ impl SettingsStore {
             .ok_or_else(|| "custom_speech_authentication_failed".to_string())?;
         let api_key = credentials
             .direct_api_key()
+            .or_else(|| credentials.alibaba_key())
             .ok_or_else(|| "custom_speech_authentication_failed".to_string())?
             .to_owned();
         Ok((
