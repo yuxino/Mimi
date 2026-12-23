@@ -428,6 +428,24 @@ fn parse_alibaba_models(
         let Some(id) = item.get("model").and_then(Value::as_str) else {
             continue;
         };
+        // The catalog exposes several DashScope protocol generations. Mimi's
+        // LiveTranslate client speaks the 3.8 workspace host protocol, while
+        // its ASR+MT slot uses the Audio3 `qwen-audio-3.*` streaming contract.
+        // Keep the list to models that match those protocols: 3.5 LiveTranslate
+        // (and other Realtime-ASR families) return partial/unsupported streams
+        // through the 3.8 client.
+        let supported_family = match slot {
+            "translation" => id.starts_with("qwen3.8-livetranslate-"),
+            "recognition" | "sourceTranscription" => {
+                id.starts_with("qwen-audio-3.")
+                    && id.contains("-asr-")
+                    && id.ends_with("-streaming")
+            }
+            _ => false,
+        };
+        if !supported_family {
+            continue;
+        }
         let capabilities = item.get("capabilities").and_then(Value::as_array);
         let compatible = capabilities.is_some_and(|capabilities| {
             capabilities
@@ -614,6 +632,37 @@ mod tests {
         )
         .unwrap();
         assert_eq!(router, vec!["x-ai/grok-voice"]);
+    }
+
+    #[test]
+    fn alibaba_catalog_lists_only_models_compatible_with_mimi_protocols() {
+        let body = br#"{"success":true,"output":{"total":9,"page_no":1,"page_size":100,"models":[
+            {"model":"qwen3.8-livetranslate-flash-realtime","capabilities":["Realtime-Audio-Translate"]},
+            {"model":"qwen3.8-livetranslate-flash-realtime-2026-10-01","capabilities":["Realtime-Audio-Translate"]},
+            {"model":"qwen3.5-livetranslate-flash-realtime","capabilities":["Realtime-Audio-Translate"]},
+            {"model":"qwen3.5-livetranslate-flash-realtime-2026-05-19","capabilities":["Realtime-Audio-Translate"]},
+            {"model":"qwen-audio-3.0-asr-flash-streaming","capabilities":["Realtime-ASR"]},
+            {"model":"qwen-audio-3.1-asr-flash-streaming","capabilities":["Realtime-ASR"]},
+            {"model":"qwen3-asr-flash-realtime","capabilities":["Realtime-ASR"]},
+            {"model":"paraformer-realtime-v2","capabilities":["Realtime-ASR"]},
+            {"model":"qwen4-max","capabilities":["TG"]}
+        ]}}"#;
+        let (translation, ..) = parse_alibaba_models(body, "translation").unwrap();
+        assert_eq!(
+            translation,
+            vec![
+                "qwen3.8-livetranslate-flash-realtime",
+                "qwen3.8-livetranslate-flash-realtime-2026-10-01"
+            ]
+        );
+        let (recognition, ..) = parse_alibaba_models(body, "recognition").unwrap();
+        assert_eq!(
+            recognition,
+            vec![
+                "qwen-audio-3.0-asr-flash-streaming",
+                "qwen-audio-3.1-asr-flash-streaming"
+            ]
+        );
     }
 
     #[tokio::test]
