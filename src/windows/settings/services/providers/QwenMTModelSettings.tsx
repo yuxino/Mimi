@@ -51,6 +51,9 @@ export function QwenMTModelSettings({ profile, disabled, onSave, onSaveOverride 
         defaultModel={defaultQwenMtModelName(profile.qwenMtModel)}
         savedValue={savedOverride}
         disabled={disabled}
+        profileId={profile.id}
+        slot="qwenMt"
+        catalogEnabled
         onCommit={async (normalized) => {
           const updated = await onSaveOverride(normalized);
           const acknowledged =

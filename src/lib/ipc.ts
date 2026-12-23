@@ -462,7 +462,7 @@ export function listSpeechModels(profileId: string, endpoint: string, apiKey: st
   return invoke("profile_list_speech_models", { profileId, endpoint, apiKey });
 }
 
-export type SpeechModelSlot = "translation" | "recognition" | "sourceTranscription";
+export type SpeechModelSlot = "translation" | "recognition" | "sourceTranscription" | "qwenMt";
 
 /** Lists a built-in speech provider's models for the given model override slot. */
 export function listProviderModels(profileId: string, slot: SpeechModelSlot): Promise<string[]> {

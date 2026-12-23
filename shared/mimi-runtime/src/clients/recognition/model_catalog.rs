@@ -339,7 +339,7 @@ pub fn override_catalog_url(
     slot: &str,
 ) -> Result<url::Url, SpeechModelCatalogError> {
     match slot {
-        "translation" | "recognition" | "sourceTranscription" => {}
+        "translation" | "recognition" | "sourceTranscription" | "qwenMt" => {}
         _ => return Err(SpeechModelCatalogError::InvalidEndpoint),
     }
     let url = match provider {
@@ -395,7 +395,7 @@ pub async fn fetch_override_models(
 ) -> Result<Vec<String>, SpeechModelCatalogError> {
     let api_key = validate_override_catalog_key(api_key)?;
     let slot = match slot {
-        "translation" | "recognition" | "sourceTranscription" => slot,
+        "translation" | "recognition" | "sourceTranscription" | "qwenMt" => slot,
         _ => return Err(SpeechModelCatalogError::InvalidEndpoint),
     };
     let url = override_catalog_url(provider, endpoint_override, slot)?;
@@ -491,6 +491,7 @@ fn parse_alibaba_models(
                     && id.contains("-asr-")
                     && id.ends_with("-streaming")
             }
+            "qwenMt" => id.starts_with("qwen-mt-"),
             _ => false,
         };
         if !supported_family {
@@ -504,6 +505,7 @@ fn parse_alibaba_models(
                 .any(|capability| match slot {
                     "translation" => capability == "Realtime-Audio-Translate",
                     "recognition" | "sourceTranscription" => capability == "Realtime-ASR",
+                    "qwenMt" => capability == "TG",
                     _ => false,
                 })
         });
@@ -755,7 +757,10 @@ mod tests {
             {"model":"qwen-audio-3.1-asr-flash-streaming","capabilities":["Realtime-ASR"]},
             {"model":"qwen3-asr-flash-realtime","capabilities":["Realtime-ASR"]},
             {"model":"paraformer-realtime-v2","capabilities":["Realtime-ASR"]},
-            {"model":"qwen4-max","capabilities":["TG"]}
+            {"model":"qwen4-max","capabilities":["TG"]},
+            {"model":"qwen-mt-lite","capabilities":["TG"]},
+            {"model":"qwen-mt-uni","capabilities":["Multimodal-Omni"]},
+            {"model":"qwen-mt-image","capabilities":["IG"]}
         ]}}"#;
         let (translation, ..) = parse_alibaba_models(body, "translation").unwrap();
         assert_eq!(
@@ -773,6 +778,8 @@ mod tests {
                 "qwen-audio-3.1-asr-flash-streaming"
             ]
         );
+        let (qwen_mt, ..) = parse_alibaba_models(body, "qwenMt").unwrap();
+        assert_eq!(qwen_mt, vec!["qwen-mt-lite"]);
         assert_eq!(
             override_catalog_url(ProviderKind::DeepLX, None, "recognition")
                 .unwrap()

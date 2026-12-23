@@ -682,7 +682,11 @@ impl SettingsStore {
         slot: &str,
     ) -> Result<(ProviderKind, Option<String>, String), String> {
         use mimi_runtime::core::services::provider::ProviderKind;
-        if !matches!(slot, "translation" | "recognition" | "sourceTranscription") {
+        if !matches!(
+            slot,
+            "translation" | "recognition" | "sourceTranscription" | "qwenMt"
+        ) || (slot == "qwenMt" && profile.provider != ProviderKind::AlibabaCloud)
+        {
             return Err("speech_model_catalog_unsupported".into());
         }
         if !matches!(
