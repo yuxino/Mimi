@@ -149,6 +149,7 @@ fn placeholders(language: &str) -> (&'static str, &'static str) {
         NativeUiLanguage::Polish => ("Nieznana aplikacja", "Nienazwany strumień audio"),
         NativeUiLanguage::Dutch => ("Onbekende toepassing", "Naamloze audiostream"),
         NativeUiLanguage::Ukrainian => ("Невідома програма", "Аудіопотік без назви"),
+        NativeUiLanguage::Arabic => ("تطبيق غير معروف", "تدفق صوتي بلا اسم"),
         _ => ("Unknown application", "Unnamed audio stream"),
     }
 }
@@ -593,6 +594,7 @@ mod tests {
     }
     #[test]
     fn names_are_localized_sanitized_disambiguated_and_registry_is_bounded() {
+        assert_eq!(placeholders("ar"), ("تطبيق غير معروف", "تدفق صوتي بلا اسم"));
         let mut registry = Registry {
             connected: true,
             ..Default::default()

@@ -15,7 +15,9 @@ async (page) => {
     const root = createRoot(host);
     const failures = [];
     let checked = 0;
-    for (const language of ['en', 'zh', 'zh-TW', 'ja', 'de', 'fr', 'ko', 'th', 'ru', 'es', 'pt-BR', 'it', 'vi', 'id', 'tr', 'pl', 'nl', 'uk']) {
+    for (const language of ['en', 'zh', 'zh-TW', 'ja', 'de', 'fr', 'ko', 'th', 'ru', 'es', 'pt-BR', 'it', 'vi', 'id', 'tr', 'pl', 'nl', 'uk', 'ar']) {
+      document.documentElement.lang = language === "zh" ? "zh-CN" : language;
+      document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
       setStoredUiLanguage(language);
       const fixtures = [];
       const addFixture = (id, settings, phase, zoom, width = 280, audioRecording = 'off') => {

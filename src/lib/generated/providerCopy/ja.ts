@@ -78,5 +78,10 @@ export const PROVIDER_COPY = {
   "openRouterScribePermissionDenied": "OpenRouter がアクセスを拒否しました。リアルタイムモデルの権限、利用規約、ワークスペースの制限を確認してください。",
   "openRouterScribeQuotaExhausted": "OpenRouter の残高または利用枠が不足しています。請求と使用量を確認してください。",
   "openRouterScribeRateLimited": "OpenRouter の利用制限に達しました。同時接続数を減らし、後でもう一度お試しください。",
-  "openRouterScribeWrongMode": "Scribe v3 Live を使うには、OpenRouter の「リアルタイム音声認識（Alpha）」を選択してください。"
+  "openRouterScribeWrongMode": "Scribe v3 Live を使うには、OpenRouter の「リアルタイム音声認識（Alpha）」を選択してください。",
+  "providerPermissionDenied": "アクセスが拒否されました。プロジェクトとモデルの利用権限を確認してください。",
+  "providerRegionUnsupported": "この地域ではサービスを利用できません。接続先と対応地域を確認してください。",
+  "providerModelUnavailable": "モデルを利用できません。モデル ID とアカウントの権限を確認してください。",
+  "providerTimeout": "応答がタイムアウトしました。ネットワークを確認して再試行してください。",
+  "providerUnreachable": "サービスに接続できません。ネットワークと接続先を確認してください。"
 } as const;

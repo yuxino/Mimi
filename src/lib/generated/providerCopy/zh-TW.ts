@@ -78,5 +78,10 @@ export const PROVIDER_COPY = {
   "openRouterScribePermissionDenied": "OpenRouter 拒絕存取。請檢查即時模型權限、使用條款和工作區限制。",
   "openRouterScribeQuotaExhausted": "OpenRouter 餘額或額度不足。請檢查帳單和用量。",
   "openRouterScribeRateLimited": "OpenRouter 已限制請求。請減少同時連線數，稍後重試。",
-  "openRouterScribeWrongMode": "使用 Scribe v3 Live 時，請選擇 OpenRouter 的「即時語音辨識（Alpha）」模式。"
+  "openRouterScribeWrongMode": "使用 Scribe v3 Live 時，請選擇 OpenRouter 的「即時語音辨識（Alpha）」模式。",
+  "providerPermissionDenied": "服務拒絕存取。請檢查專案權限和模型授權。",
+  "providerRegionUnsupported": "目前地區不支援這項服務。請確認服務位址和可用地區。",
+  "providerModelUnavailable": "模型無法使用。請確認模型 ID 和帳號權限。",
+  "providerTimeout": "服務回應逾時。請檢查網路後再試。",
+  "providerUnreachable": "無法連線至服務。請檢查網路和服務位址。"
 } as const;

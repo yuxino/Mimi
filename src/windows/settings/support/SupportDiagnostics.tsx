@@ -289,7 +289,7 @@ export function SupportDiagnostics({ visible = false, onOpenAudio, onOpenService
     </section>}
     {report !== null && <details className="settings-diagnostic-preview" open={manualCopy || detailsOpen} onToggle={(event) => { const open = event.currentTarget.open; setDetailsOpen(open); if (!open) setManualCopy(false); }}>
       <summary><ChevronRight size={16} aria-hidden="true" /><span>{text.preview}</span></summary>
-      {(manualCopy || detailsOpen) && (manualCopy ? <textarea aria-label={text.preview} value={report} readOnly rows={10} wrap="off" spellCheck={false} /> : <pre tabIndex={0} aria-label={text.preview}>{report}</pre>)}
+      {(manualCopy || detailsOpen) && (manualCopy ? <textarea dir="ltr" aria-label={text.preview} value={report} readOnly rows={10} wrap="off" spellCheck={false} /> : <pre dir="ltr" tabIndex={0} aria-label={text.preview}>{report}</pre>)}
     </details>}
   </section>;
 }

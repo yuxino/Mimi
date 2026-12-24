@@ -8,7 +8,7 @@ export async function verifyXaiSettingsLayout(page, baseUrl = "http://127.0.0.1:
   await page.cdp("Emulation.setFocusEmulationEnabled", { enabled: true });
   const failures = [];
   let checked = 0;
-  for (const width of [520, 952]) for (const language of ["en", "zh", "zh-TW", "ja", "de", "fr", "ko", "th", "ru", "es", "pt-BR", "it", "vi", "id", "tr", "pl", "nl", "uk"]) for (const theme of ["light", "dark"]) for (const mode of ["voice", "asrMt"]) {
+  for (const width of [520, 952]) for (const language of ["en", "zh", "zh-TW", "ja", "de", "fr", "ko", "th", "ru", "es", "pt-BR", "it", "vi", "id", "tr", "pl", "nl", "uk", "ar"]) for (const theme of ["light", "dark"]) for (const mode of ["voice", "asrMt"]) {
     await page.cdp("Emulation.setDeviceMetricsOverride", { width, height: 1000, deviceScaleFactor: 1, mobile: false });
     await page.cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: theme }] });
     const issues = await page.evaluate(async next => {
@@ -33,7 +33,7 @@ export async function verifyXaiSettingsLayout(page, baseUrl = "http://127.0.0.1:
   return { checked, failures };
 }
 
-export async function verifyProfileActionsLayout(page, baseUrl = "http://127.0.0.1:1420", { platforms = ["macos", "windows", "linux"], states = ["idle", "paused", "confirmation"], widths = [520, 828, 952, 1600], languages = ["en", "zh", "zh-TW", "ja", "de", "fr", "ko", "th", "ru", "es", "pt-BR", "it", "vi", "id", "tr", "pl", "nl", "uk"], themes = ["light", "dark"] } = {}) {
+export async function verifyProfileActionsLayout(page, baseUrl = "http://127.0.0.1:1420", { platforms = ["macos", "windows", "linux"], states = ["idle", "paused", "confirmation"], widths = [520, 828, 952, 1600], languages = ["en", "zh", "zh-TW", "ja", "de", "fr", "ko", "th", "ru", "es", "pt-BR", "it", "vi", "id", "tr", "pl", "nl", "uk", "ar"], themes = ["light", "dark"] } = {}) {
   await page.goto(new URL("/scripts/frontend/fixtures/settings-layout.html", baseUrl).href);
   await page.waitForFunction(() => window.layoutReady === true);
   await page.cdp("Page.bringToFront", {});
@@ -63,7 +63,8 @@ export async function verifyProfileActionsLayout(page, baseUrl = "http://127.0.0
           const icon = identity.querySelector(":scope > .provider-icon");
           const copy = identity.querySelector(".service-row__copy");
           for (const artwork of icon.querySelectorAll("img, svg")) {
-            if (rect(artwork).width > 0 && (rect(artwork).right > rect(copy).left - 4 || rect(artwork).width > rect(icon).width + 1)) issues.push("provider artwork crowds the profile name");
+            const gap = document.dir === "rtl" ? rect(artwork).left - rect(copy).right : rect(copy).left - rect(artwork).right;
+            if (rect(artwork).width > 0 && (gap < 4 || rect(artwork).width > rect(icon).width + 1)) issues.push("provider artwork crowds the profile name");
           }
           if (Boolean(row.querySelector(".profile-active-badge")) !== (row.dataset.active === "true")) issues.push("current configuration marker missing");
           for (let index = 0; index < buttons.length; index++) {
@@ -108,7 +109,7 @@ export async function verifyQwenMTModelLayout(page, baseUrl = "http://127.0.0.1:
   await page.cdp("Emulation.setFocusEmulationEnabled", { enabled: true });
   const failures = [];
   let checked = 0;
-  for (const width of [520, 952]) for (const language of ["en", "zh", "zh-TW", "ja", "de", "fr", "ko", "th", "ru", "es", "pt-BR", "it", "vi", "id", "tr", "pl", "nl", "uk"]) for (const theme of ["light", "dark"]) {
+  for (const width of [520, 952]) for (const language of ["en", "zh", "zh-TW", "ja", "de", "fr", "ko", "th", "ru", "es", "pt-BR", "it", "vi", "id", "tr", "pl", "nl", "uk", "ar"]) for (const theme of ["light", "dark"]) {
     await page.cdp("Emulation.setDeviceMetricsOverride", { width, height: 1000, deviceScaleFactor: 1, mobile: false });
     await page.cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: theme }] });
     for (const credentialStorage of storageModes) for (const model of ["lite", "flash", "plus"]) {
@@ -122,9 +123,11 @@ export async function verifyQwenMTModelLayout(page, baseUrl = "http://127.0.0.1:
         if (!picker) return ["model picker missing"];
         const row = picker.closest(".settings-field");
         const rect = node => node.getBoundingClientRect();
-        if (row.scrollWidth > row.clientWidth + 1 || rect(picker).right > rect(row).right + 1) issues.push("model row overflow");
+        if (row.scrollWidth > row.clientWidth + 1 || rect(picker).left < rect(row).left - 1 || rect(picker).right > rect(row).right + 1) issues.push("model row overflow");
         const labelBounds = rect(row.firstElementChild), pickerBounds = rect(picker);
-        if (labelBounds.bottom > pickerBounds.top + 1 && labelBounds.right > pickerBounds.left + 1) issues.push("model label overlaps picker");
+        const labelEnd = document.dir === "rtl" ? -labelBounds.left : labelBounds.right;
+        const pickerStart = document.dir === "rtl" ? -pickerBounds.right : pickerBounds.left;
+        if (labelBounds.bottom > pickerBounds.top + 1 && labelEnd > pickerStart + 1) issues.push("model label overlaps picker");
         const help = row.querySelector(".settings-help-control__button");
         if (!help || getComputedStyle(help).cursor !== "pointer") issues.push("model help missing or wrong cursor");
         if (getComputedStyle(picker).cursor !== "pointer") issues.push("model picker cursor");
@@ -151,7 +154,7 @@ export default async function verifySettingsLayout(page, baseUrl = "http://127.0
   let checked = 0;
   for (const width of widths) {
     await page.cdp("Emulation.setDeviceMetricsOverride", { width, height: 1000, deviceScaleFactor: 1, mobile: false });
-    for (const language of ["en", "zh", "zh-TW", "ja", "de", "fr", "ko", "th", "ru", "es", "pt-BR", "it", "vi", "id", "tr", "pl", "nl", "uk"]) for (const theme of ["light", "dark"]) {
+    for (const language of ["en", "zh", "zh-TW", "ja", "de", "fr", "ko", "th", "ru", "es", "pt-BR", "it", "vi", "id", "tr", "pl", "nl", "uk", "ar"]) for (const theme of ["light", "dark"]) {
       await page.cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: theme }] });
       for (const platform of (appleOnly || appleTranslationOnly ? ["macos"] : ["windows", "macos", "linux"])) {
         const cases = (appleOnly || appleTranslationOnly ? [] : platform === "windows" ? ["idle", "receiving", "silent", "noData", "paused", "missing", "empty", "failed"] : ["idle"])
@@ -203,6 +206,9 @@ export default async function verifySettingsLayout(page, baseUrl = "http://127.0
             await new Promise(resolve => setTimeout(resolve, 0));
             const issues = [];
             const rect = node => node.getBoundingClientRect();
+            const rtl = document.dir === "rtl";
+            if (rtl !== (next.language === "ar")) issues.push("unexpected settings direction");
+            const gap = (a, b) => rtl ? a.left - b.right : b.left - a.right;
             if (next.guideTab === "operations") {
               const panel = document.querySelector("#quick-start-panel-operations");
               const rows = [...panel.querySelectorAll("dl > div")];
@@ -220,7 +226,7 @@ export default async function verifySettingsLayout(page, baseUrl = "http://127.0
             if (document.querySelector(".services-hint, .settings-diagnostic-privacy")) issues.push("detached help footer");
             for (const group of document.querySelectorAll(".credential-storage-help, .service-detail__name-help, .provider-picker__name-help, .provider-picker__group-heading, .service-stage__name-help")) {
               const context = group.firstElementChild, help = group.querySelector(".settings-help-control__button");
-              if (help && rect(group).width > 0 && rect(help).left - rect(context).right > 8) issues.push("detached contextual help");
+              if (help && rect(group).width > 0 && gap(rect(context), rect(help)) > 8) issues.push("detached contextual help");
             }
             for (const dialog of document.querySelectorAll('[role="dialog"], [role="alertdialog"]')) {
               if (dialog.scrollWidth > dialog.clientWidth + 1 || rect(dialog).left < 0 || rect(dialog).right > innerWidth + 1) issues.push("dialog overflow");
@@ -229,7 +235,7 @@ export default async function verifySettingsLayout(page, baseUrl = "http://127.0
               const group = button.closest(".config-input");
               const input = group.querySelector("input"), paste = group.querySelector(".config-input__paste");
               if (!button.getAttribute("aria-label") || !button.title) issues.push("unlabeled credential eye");
-              if (rect(button).left < rect(input).left || rect(button).right > rect(paste).left) issues.push("credential action overlap");
+              if (gap(rect(input), rect(button)) < 0 || gap(rect(button), rect(paste)) < 0) issues.push("credential action overlap");
               if (group.querySelectorAll("input").length !== 1) issues.push("duplicate credential input");
             }
             const hasOutline = node => {
@@ -268,8 +274,8 @@ export default async function verifySettingsLayout(page, baseUrl = "http://127.0
               const control = row.querySelector(".settings-row__control");
               const lr = rect(label), cr = rect(control), rr = rect(row);
               if (rr.width === 0 || rr.height === 0) continue;
-              if (row.scrollWidth > row.clientWidth + 1 || cr.right > rr.right + 1) issues.push("row overflow");
-              if (lr.right > cr.left + 1 && lr.bottom > cr.top + 1 && cr.bottom > lr.top + 1 && cr.width > 0) issues.push("label/control overlap");
+              if (row.scrollWidth > row.clientWidth + 1 || cr.left < rr.left - 1 || cr.right > rr.right + 1) issues.push("row overflow");
+              if (gap(lr, cr) < -1 && lr.bottom > cr.top + 1 && cr.bottom > lr.top + 1 && cr.width > 0) issues.push("label/control overlap");
               if (row.querySelector(".settings-row__copy").offsetWidth < 100 && row.querySelector('[role="combobox"]')) issues.push("squeezed picker label");
               const feedback = row.querySelector(".settings-row__feedback");
               if (feedback && rect(feedback).top < cr.bottom - 1) issues.push("feedback beside control");
@@ -286,7 +292,7 @@ export default async function verifySettingsLayout(page, baseUrl = "http://127.0
               if (next.appleSpeechVariant === "failed" && !speech.querySelector('[role="alert"]')) issues.push("Apple speech failure missing");
               if (["prepared", "installed"].includes(next.appleSpeechVariant) && speech.querySelector(".apple-speech-resource-actions button")) issues.push("Apple speech selected action remains");
               for (const group of apple?.querySelectorAll(".apple-speech-resource-actions, .apple-speech-tutorial") ?? []) {
-                if (group.scrollWidth > group.clientWidth + 1 || rect(group).right > rect(apple).right + 1) issues.push("Apple resource overflow");
+                if (group.scrollWidth > group.clientWidth + 1 || rect(group).left < rect(apple).left - 1 || rect(group).right > rect(apple).right + 1) issues.push("Apple resource overflow");
               }
               for (const button of apple?.querySelectorAll("button[aria-expanded]") ?? []) {
                 if (!button.disabled && getComputedStyle(button).cursor !== "pointer") issues.push("Apple disclosure cursor");
@@ -314,7 +320,7 @@ export default async function verifySettingsLayout(page, baseUrl = "http://127.0
               }
               if ([...document.querySelectorAll('#translation-languages, [role="switch"]')].some(node => rect(node).width > 0)) issues.push("Apple translation duplicate language section");
               for (const group of stage?.querySelectorAll(".apple-speech-resource-actions, .apple-speech-tutorial, .settings-feedback") ?? []) {
-                if (group.scrollWidth > group.clientWidth + 1 || rect(group).right > rect(translation).right + 1) issues.push("Apple translation overflow");
+                if (group.scrollWidth > group.clientWidth + 1 || rect(group).left < rect(translation).left - 1 || rect(group).right > rect(translation).right + 1) issues.push("Apple translation overflow");
                 if (parseFloat(getComputedStyle(group).fontSize) < 14) issues.push("Apple translation small print");
               }
               if (tutorial && getComputedStyle(tutorial.querySelector("ol")).listStyleType !== "decimal") issues.push("Apple translation missing step numbers");
@@ -335,7 +341,8 @@ export default async function verifySettingsLayout(page, baseUrl = "http://127.0
               if (["cancelled", "failed"].includes(variant) && !translation?.querySelector(".settings-feedback")) issues.push("Apple translation preparation feedback missing");
             }
             const output = [...document.querySelectorAll(".settings-row")].find(row => row.querySelector('[role="combobox"]')?.getAttribute("aria-label") === window.layoutFixtureLabels.output);
-            if (!next.category && !next.editor && !next.providerPicker && !next.providerConfirmation && (next.platform === "windows") !== Boolean(output)) issues.push("platform output visibility");
+            if (next.listProfiles && !document.querySelector("#service-profiles-panel:not(.is-inactive) .service-row")) issues.push("configuration list missing");
+            if (!next.category && !next.editor && !next.listProfiles && !next.providerPicker && !next.providerConfirmation && (next.platform === "windows") !== Boolean(output)) issues.push("platform output visibility");
             if (!next.editor && output && ["idle", "paused"].includes(next.state) && output.querySelector('[role="status"]')) issues.push("persistent idle guidance");
             if (!document.querySelector(".settings-console").classList.contains(`settings-console--${next.theme}`)) issues.push("wrong fixture theme");
             results.push(issues);
@@ -360,7 +367,7 @@ export default async function verifySettingsLayout(page, baseUrl = "http://127.0
 /** Actual settings and floating controls; catalogs and native actions are fixtures. */
 export async function verifyLanguageCatalogLayouts(page, baseUrl = "http://127.0.0.1:1420", {
   surfaces = ["settings", "overlay"], overlayWidths = [240, 280, 360, 420],
-  languages = ["zh", "zh-TW", "en", "ja", "de", "fr", "ko", "th", "ru", "es", "pt-BR", "it", "vi", "id", "tr", "pl", "nl", "uk"], themes = ["light", "dark"],
+  languages = ["zh", "zh-TW", "en", "ja", "de", "fr", "ko", "th", "ru", "es", "pt-BR", "it", "vi", "id", "tr", "pl", "nl", "uk", "ar"], themes = ["light", "dark"],
 } = {}) {
   await page.goto(new URL("/scripts/frontend/fixtures/settings-layout.html", baseUrl).href);
   await page.waitForFunction(() => window.layoutReady === true);
@@ -403,6 +410,10 @@ export async function verifyLanguageCatalogLayouts(page, baseUrl = "http://127.0
             await document.fonts.ready;
             await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
             const issues = [];
+            const rtl = language === "ar";
+            if (getComputedStyle(source).direction !== (rtl ? "rtl" : "ltr")) issues.push("unexpected language picker direction");
+            if (surface === "overlay" && getComputedStyle(source.closest(".overlay-control-panel")).direction !== "ltr") issues.push("native scrollbar edge changed");
+            const start = rtl ? "right" : "left", end = rtl ? "left" : "right";
             const sourceRect = source.getBoundingClientRect(), targetRect = target.getBoundingClientRect();
             if (surface === "settings" && (Math.abs(sourceRect.left - targetRect.left) > 1 || Math.abs(sourceRect.right - targetRect.right) > 1)) return ["language controls misaligned"];
             let expectedTarget;
@@ -462,7 +473,7 @@ export async function verifyLanguageCatalogLayouts(page, baseUrl = "http://127.0
               const overlaps = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
               if (Math.abs(boxes[0].top - boxes[1].top) <= 1) {
                 if (overlaps(...boxes)
-                  || Math.abs(boxes[0].left - pairBox.left) > 1 || Math.abs(boxes[1].right - pairBox.right) > 1) issues.push("side-by-side language columns overlap or misalign");
+                  || Math.abs(boxes[0][start] - pairBox[start]) > 1 || Math.abs(boxes[1][end] - pairBox[end]) > 1) issues.push("side-by-side language columns overlap or misalign");
                 if (Math.abs(sourceRect.height - targetRect.height) > 1 || Math.abs(sourceRect.top - targetRect.top) > 1) issues.push("side-by-side language fields have uneven height or alignment");
               } else if (boxes[1].top < boxes[0].bottom - 1 || boxes.some(box => Math.abs(box.left - pairBox.left) > 1 || Math.abs(box.right - pairBox.right) > 1)) issues.push("stacked language rows misalign");
               if (entry.provider === "alibabaCloud" && (source.disabled || target.disabled)) issues.push("English to Traditional Chinese pickers unavailable");
@@ -471,8 +482,9 @@ export async function verifyLanguageCatalogLayouts(page, baseUrl = "http://127.0
                 const label = column.querySelector(".overlay-control-picker__label");
                 const labelBox = label.getBoundingClientRect();
                 if (label.firstElementChild?.textContent !== (index === 0 ? sourceLabel : window.layoutFixtureLabels.target)) issues.push("language field label missing or stale");
-                if (Math.abs(field.right - box.right) > 1 || Math.abs(labelBox.left - box.left) > 1
-                  || field.left < box.left - 1 || field.bottom > box.bottom + 1 || labelBox.right > box.right + 1
+                if (Math.abs(field[end] - box[end]) > 1 || Math.abs(labelBox[start] - box[start]) > 1
+                  || field.left < box.left - 1 || field.right > box.right + 1 || field.bottom > box.bottom + 1
+                  || labelBox.left < box.left - 1 || labelBox.right > box.right + 1
                   || overlaps(labelBox, field)) issues.push("language label and value overlap or lose row alignment");
                 for (const text of [label.firstElementChild, button.querySelector(".mimi-select__label")]) {
                   const range = document.createRange();
@@ -533,7 +545,7 @@ export async function verifyLanguageCatalogLayouts(page, baseUrl = "http://127.0
             if (surface === "settings" && !heading) return ["language catalog help heading missing"];
             if (heading) {
               const title = heading.querySelector("h3").getBoundingClientRect(), help = heading.querySelector("button").getBoundingClientRect();
-              if (help.left - title.right > 12 || Math.abs((title.top + title.height / 2) - (help.top + help.height / 2)) > 1) return ["detached language catalog help"];
+              if ((rtl ? title.left - help.right : help.left - title.right) > 12 || Math.abs((title.top + title.height / 2) - (help.top + help.height / 2)) > 1) return ["detached language catalog help"];
             }
             trigger.scrollIntoView({ block: "nearest" });
             // The picker dismisses on page scroll; settle our reveal before opening it.

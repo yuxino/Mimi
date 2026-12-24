@@ -91,4 +91,9 @@
     <string name="openrouter_scribe_quota_exhausted">OpenRouter 餘額或額度不足。請檢查帳單和用量。</string>
     <string name="openrouter_scribe_rate_limited">OpenRouter 已限制請求。請減少同時連線數，稍後重試。</string>
     <string name="openrouter_scribe_wrong_mode">使用 Scribe v3 Live 時，請選擇 OpenRouter 的「即時語音辨識（Alpha）」模式。</string>
+    <string name="provider_permission_denied">服務拒絕存取。請檢查專案權限和模型授權。</string>
+    <string name="provider_region_unsupported">目前地區不支援這項服務。請確認服務位址和可用地區。</string>
+    <string name="provider_model_unavailable">模型無法使用。請確認模型 ID 和帳號權限。</string>
+    <string name="provider_timeout">服務回應逾時。請檢查網路後再試。</string>
+    <string name="provider_unreachable">無法連線至服務。請檢查網路和服務位址。</string>
 </resources>

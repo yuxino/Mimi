@@ -32,6 +32,7 @@
     <string name="preview_pl" translatable="false">To jest przykładowy napis.</string>
     <string name="preview_nl" translatable="false">Dit is een voorbeeldondertitel.</string>
     <string name="preview_uk" translatable="false">Це приклад субтитрів.</string>
+    <string name="preview_ar" translatable="false">هذا مثال على النص المعروض.</string>
     <string name="language_source_title">What language is being spoken?</string>
     <string name="language_target_title">Which caption language would you like?</string>
     <string name="language_sheet_hint">Saved automatically and used when captions next start.</string>

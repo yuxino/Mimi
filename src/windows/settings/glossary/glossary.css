@@ -545,7 +545,7 @@
 
 .glossary-search__icon {
   position: absolute;
-  left: 9px;
+  inset-inline-start: 9px;
   font-size: 12.5px;
   color: var(--settings-text-faint);
   pointer-events: none;
@@ -554,7 +554,8 @@
 .glossary-search input {
   width: 158px;
   min-height: 29px;
-  padding: 4px 10px 4px 28px;
+  padding: 4px 10px;
+  padding-inline-start: 28px;
   border: 1px solid var(--settings-border);
   border-radius: 7px;
   background: var(--settings-control);
@@ -613,7 +614,7 @@
 }
 
 .glossary-input--with-kbd {
-  padding-right: 30px;
+  padding-inline-end: 30px;
 }
 
 .glossary-input:focus {
@@ -624,7 +625,7 @@
 
 .glossary-kbd {
   position: absolute;
-  right: 7px;
+  inset-inline-end: 7px;
   display: inline-grid;
   place-items: center;
   min-width: 18px;
@@ -673,7 +674,8 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) 12px minmax(0, 1fr);
   gap: 10px;
-  padding: 4px 66px 6px 35px;
+  padding-block: 4px 6px;
+  padding-inline: 35px 66px;
   border-bottom: 1px solid var(--settings-border);
   color: var(--settings-text-faint);
   font-size: 11px;
@@ -749,7 +751,7 @@
   background: transparent;
   color: var(--settings-text);
   font-size: 13px;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
@@ -948,8 +950,8 @@
 }
 
 .glossary-hit-chip__set {
-  padding-left: 5px;
-  border-left: 1px solid var(--settings-border);
+  padding-inline-start: 5px;
+  border-inline-start: 1px solid var(--settings-border);
   color: var(--settings-text-faint);
   font-size: 10.5px;
 }
@@ -1308,7 +1310,7 @@
 }
 
 .glossary-context-box__top .settings-help-control {
-  margin-right: auto;
+  margin-inline-end: auto;
 }
 
 .glossary-term-row__badges {

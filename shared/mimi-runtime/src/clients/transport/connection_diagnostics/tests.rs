@@ -181,6 +181,15 @@ async fn typed_grok_text_probe_uses_its_fixed_endpoint_and_selected_text_proxy()
 #[test]
 fn apple_probe_reports_resource_recovery_without_network_or_credential_advice() {
     for (label, expected) in [
+        ("apple_speech_setup_timeout", ConnectionCheckReason::Timeout),
+        (
+            "apple_speech_reservation_limit",
+            ConnectionCheckReason::AppleSpeechUnavailable,
+        ),
+        (
+            "apple_speech_resources_unavailable",
+            ConnectionCheckReason::AppleSpeechUnavailable,
+        ),
         (
             "apple_speech_preparing",
             ConnectionCheckReason::AppleSpeechPreparing,
@@ -204,10 +213,6 @@ fn apple_probe_reports_resource_recovery_without_network_or_credential_advice() 
         (
             "apple_speech_unavailable",
             ConnectionCheckReason::AppleSpeechUnavailable,
-        ),
-        (
-            "apple_speech_setup_timeout",
-            ConnectionCheckReason::AppleSpeechRecognitionFailed,
         ),
         (
             "unknown-private-error",
@@ -586,7 +591,32 @@ async fn assert_chat_probe_contract(chatmock: bool) {
         (
             403,
             "private response",
-            Err(ConnectionCheckReason::AuthenticationRejected),
+            Err(ConnectionCheckReason::PermissionDenied),
+        ),
+        (
+            429,
+            r#"{"error":{"code":"insufficient_quota","message":"private response"}}"#,
+            Err(ConnectionCheckReason::QuotaExhausted),
+        ),
+        (
+            429,
+            r#"{"error":{"message":"insufficient_quota"}}"#,
+            Err(ConnectionCheckReason::ConcurrencyLimited),
+        ),
+        (
+            403,
+            r#"{"error":{"code":"unsupported_country_region_territory"}}"#,
+            Err(ConnectionCheckReason::RegionUnsupported),
+        ),
+        (
+            404,
+            r#"{"error":{"code":"model_not_found"}}"#,
+            Err(ConnectionCheckReason::ModelUnavailable),
+        ),
+        (
+            404,
+            "unknown gateway",
+            Err(ConnectionCheckReason::ServiceRejected),
         ),
         (
             302,
@@ -854,7 +884,14 @@ async fn realtime_probe_requires_ready_and_disconnects_on_ready_rejection_and_ti
 
 #[tokio::test]
 async fn http_authentication_rejection_cannot_be_a_successful_probe() {
-    for status in [401, 403] {
+    for (status, expected) in [
+        (401, ConnectionCheckReason::AuthenticationRejected),
+        (403, ConnectionCheckReason::PermissionDenied),
+        (402, ConnectionCheckReason::QuotaExhausted),
+        (429, ConnectionCheckReason::ConcurrencyLimited),
+        (408, ConnectionCheckReason::Timeout),
+        (404, ConnectionCheckReason::ServiceRejected),
+    ] {
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
         let address = listener.local_addr().unwrap();
         let server = tokio::spawn(async move {
@@ -875,7 +912,7 @@ async fn http_authentication_rejection_cannot_be_a_successful_probe() {
         );
         assert_eq!(
             probe_realtime(&client, Duration::from_secs(2)).await,
-            Err(ConnectionCheckReason::AuthenticationRejected)
+            Err(expected)
         );
         server.await.unwrap();
     }
@@ -1216,6 +1253,14 @@ fn translation_probes_preserve_rejection_reasons_across_direct_and_wrapped_clien
             QwenMTClientError::DeepL(DeepLError::Rejected(status)),
             QwenMTClientError::DeepLX(DeepLXError::Rejected(status)),
         ] {
+            let expected = if matches!(
+                error,
+                QwenMTClientError::OpenAICompatible(OpenAICompatibleError::Rejected(403))
+            ) {
+                PermissionDenied
+            } else {
+                expected
+            };
             assert_eq!(qwen_reason(&error), expected);
         }
     }

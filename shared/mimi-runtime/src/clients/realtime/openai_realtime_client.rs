@@ -111,6 +111,8 @@ impl OpenAIRealtimeClientError {
             }
             Self::ProviderRejected(failure) => Some(failure.label()),
             Self::UpgradeUnavailable => Some("openai_realtime_service_unavailable"),
+            Self::SessionSetupTimedOut | Self::HealthCheckTimedOut => Some("provider_timeout"),
+            Self::TransportFailure | Self::NotConnected => Some("provider_unreachable"),
             _ => None,
         }
     }
@@ -121,28 +123,19 @@ fn upgrade_failure(error: tokio_tungstenite::tungstenite::Error) -> OpenAIRealti
     let tokio_tungstenite::tungstenite::Error::Http(response) = error else {
         return OpenAIRealtimeClientError::TransportFailure;
     };
-    let failure = match response.status().as_u16() {
-        400 => Failure::InvalidRequest,
-        401 => Failure::Authentication,
-        403 => Failure::Permission,
-        404 => Failure::ModelUnavailable,
-        429 => {
-            // HTTP 429 also covers quota and billing. Only an exact code can
-            // establish which limit was reached when a response body is present.
-            let body_failure = response
-                .body()
-                .as_deref()
-                .filter(|body| body.len() <= 16 * 1024)
-                .and_then(|body| serde_json::from_slice::<serde_json::Value>(body).ok())
-                .map(|body| Failure::from_error(&body["error"]));
-            if body_failure == Some(Failure::Quota) {
-                Failure::Quota
-            } else {
-                Failure::RateLimited
-            }
-        }
-        500 | 502 | 503 | 504 => return OpenAIRealtimeClientError::UpgradeUnavailable,
-        _ => return OpenAIRealtimeClientError::TransportFailure,
+    let status = response.status().as_u16();
+    let failure = match crate::core::protocols::openai_error::Rejection::http(
+        status,
+        response.body().as_deref().unwrap_or_default(),
+    ) {
+        Some(rejection) => Failure::from(rejection),
+        None => match status {
+            400 => Failure::InvalidRequest,
+            408 | 504 => return OpenAIRealtimeClientError::SessionSetupTimedOut,
+            401..=499 => Failure::Rejected,
+            500..=599 => return OpenAIRealtimeClientError::UpgradeUnavailable,
+            _ => return OpenAIRealtimeClientError::TransportFailure,
+        },
     };
     OpenAIRealtimeClientError::setup_rejection(failure)
 }
@@ -408,7 +401,7 @@ impl OpenAIRealtimeClient {
             crate::clients::transport::provider_network::websocket(request, &self.network),
         )
         .await
-        .map_err(|_| OpenAIRealtimeClientError::TransportFailure)?
+        .map_err(|_| OpenAIRealtimeClientError::SessionSetupTimedOut)?
         .map_err(upgrade_failure)?;
         let (sink, stream) = socket.split();
         *self.inner.sink.lock().await = Some(sink);

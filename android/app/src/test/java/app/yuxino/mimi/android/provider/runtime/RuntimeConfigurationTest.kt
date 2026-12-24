@@ -187,6 +187,16 @@ class RuntimeConfigurationTest {
         assertFalse(ServiceProvider.OPENROUTER_REALTIME_ASR.supportsSpeechModelOverride)
     }
 
+    @Test fun openAIFilePresetDoesNotMigrateSavedModelsOrChangeLocalWhisper() {
+        val preset = httpAsrPresetForEndpoint("https://api.openai.com/v1")!!
+        assertEquals("gpt-transcribe", preset.model)
+        assertEquals("whisper-1", HTTP_ASR_PRESETS.first { it.id == "fasterWhisperLocal" }.model)
+        val saved = ServiceConfiguration(ServiceProvider.CUSTOM_HTTP, mapOf(
+            "endpoint" to preset.endpoint, "model" to "gpt-4o-mini-transcribe", "apiKey" to "synthetic-key",
+        ))
+        assertEquals("gpt-4o-mini-transcribe", saved.runtimeCredentials().getString("model"))
+    }
+
     @Test fun openRouterSpeechUsesTheSharedHttpRuntimeWithAFixedEndpoint() {
         val speech = ServiceConfiguration(ServiceProvider.OPENROUTER, mapOf("model" to "openai/whisper-1", "apiKey" to "synthetic-key"))
         val config = buildRuntimeConfiguration(speech, TranslationConfiguration(provider = TextTranslationProvider.NONE), "en", "original", "lite")

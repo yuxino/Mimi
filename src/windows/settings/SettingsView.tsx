@@ -16,7 +16,7 @@ import {
   subtitleBackgroundHex,
 } from "../../lib/subtitles/subtitleColor";
 import type { SubtitleDisplayMode } from "../../lib/types";
-import { MAX_SUBTITLE_FONT_SIZE, MIN_SUBTITLE_FONT_SIZE, subtitleTextStyle } from "../../lib/subtitles/subtitleTypography";
+import { MAX_SUBTITLE_FONT_SIZE, MIN_SUBTITLE_FONT_SIZE, needsSubtitleContrast, subtitleTextStyle } from "../../lib/subtitles/subtitleTypography";
 import { subtitleFontFamily } from "../../lib/subtitles/subtitleFont";
 import { SubtitleFontControl } from "./appearance/SubtitleFontControl";
 import { SubtitleColorControl } from "./appearance/SubtitleColorControl";
@@ -99,7 +99,7 @@ export function SettingsView() {
     color: settings.audioInput === "microphone" ? settings.microphoneSubtitleColor ?? "yellow" : settings.subtitleColor,
     blendsWithBackground: settings.subtitleBlendsWithBackground,
     lightBackground: previewLightSurface,
-    lowOpacityBackground: !settings.subtitleBlendsWithBackground && (settings.subtitleBackgroundOpacity ?? 80) < 35,
+    lowOpacityBackground: !settings.subtitleBlendsWithBackground && needsSubtitleContrast(settings.subtitleBackgroundOpacity),
   });
 
   const activeProfile =
@@ -356,10 +356,10 @@ export function SettingsView() {
                         }}
                       >
                         {settings.subtitleDisplayMode !== "translation" && (
-                          <span style={previewTextStyle("source")}>{I18N.settings.previewOriginal}</span>
+                          <span dir="auto" style={previewTextStyle("source")}>{I18N.settings.previewOriginal}</span>
                         )}
                         {settings.subtitleDisplayMode !== "original" && (
-                          <strong style={previewTextStyle("translation")}>{I18N.settings.previewTranslation}</strong>
+                          <strong dir="auto" style={previewTextStyle("translation")}>{I18N.settings.previewTranslation}</strong>
                         )}
                       </div>
                     </div>

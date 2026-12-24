@@ -91,4 +91,9 @@
     <string name="openrouter_scribe_quota_exhausted">OpenRouter-tegoed of quotum is op. Controleer de facturering en het gebruik.</string>
     <string name="openrouter_scribe_rate_limited">Aanvraaglimiet van OpenRouter bereikt. Beperk het aantal gelijktijdige verbindingen en probeer het later opnieuw.</string>
     <string name="openrouter_scribe_wrong_mode">Kies voor Scribe v3 Live de realtime spraakherkenning (Alpha) in OpenRouter.</string>
+    <string name="provider_permission_denied">Toegang geweigerd. Controleer de projectrechten en de toegang tot het model.</string>
+    <string name="provider_region_unsupported">Deze dienst is niet beschikbaar in je regio. Controleer het adres en de ondersteunde regio’s.</string>
+    <string name="provider_model_unavailable">Model niet beschikbaar. Controleer de model-ID en je accountrechten.</string>
+    <string name="provider_timeout">De wachttijd is verstreken. Controleer je verbinding en probeer het opnieuw.</string>
+    <string name="provider_unreachable">De dienst is niet bereikbaar. Controleer je verbinding en het adres van de dienst.</string>
 </resources>

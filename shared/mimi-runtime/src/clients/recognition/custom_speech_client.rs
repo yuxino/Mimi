@@ -29,6 +29,18 @@ const CLOSE_TIMEOUT: Duration = Duration::from_millis(250);
 const IDLE_COMMIT_DELAY: Duration = Duration::from_millis(600);
 const MAX_FINAL_WAIT: Duration = Duration::from_secs(45);
 const CLEAR_TIMEOUT: Duration = Duration::from_secs(1);
+impl From<crate::core::protocols::openai_error::Rejection> for CustomSpeechClientError {
+    fn from(error: crate::core::protocols::openai_error::Rejection) -> Self {
+        use crate::core::protocols::openai_error::Rejection;
+        match error {
+            Rejection::Authentication => Self::AuthenticationFailed,
+            Rejection::Access(reason) => Self::Access(reason),
+            Rejection::Quota => Self::QuotaExhausted,
+            Rejection::RateLimited => Self::RateLimited,
+        }
+    }
+}
+
 type Sink = futures_util::stream::SplitSink<WebSocketStream<MaybeTlsStream<TcpStream>>, Message>;
 
 #[derive(Debug, Clone, PartialEq, Eq, Error)]
@@ -39,17 +51,19 @@ pub enum CustomSpeechClientError {
     InvalidEndpoint,
     #[error("custom_speech_model_invalid")]
     InvalidModel,
+    #[error(transparent)]
+    Access(#[from] crate::core::protocols::openai_error::AccessFailure),
     #[error("custom_speech_authentication_failed")]
     AuthenticationFailed,
     #[error("custom_speech_rate_limited")]
     RateLimited,
     #[error("custom_speech_quota_exhausted")]
     QuotaExhausted,
-    #[error("custom_speech_unreachable")]
+    #[error("provider_unreachable")]
     Unreachable,
     #[error("custom_speech_session_rejected")]
     SessionRejected,
-    #[error("custom_speech_setup_timeout")]
+    #[error("provider_timeout")]
     SetupTimeout,
     #[error("custom_speech_protocol_invalid")]
     InvalidProtocol,
@@ -57,7 +71,7 @@ pub enum CustomSpeechClientError {
     InvalidAudio,
     #[error("custom_speech_not_connected")]
     NotConnected,
-    #[error("custom_speech_health_timeout")]
+    #[error("provider_timeout")]
     HealthTimeout,
 }
 
@@ -353,14 +367,19 @@ impl CustomSpeechClient {
             ),
         )
         .await
-        .map_err(|_| CustomSpeechClientError::Unreachable)?
+        .map_err(|_| CustomSpeechClientError::SetupTimeout)?
         .map_err(|error| {
             use CustomSpeechClientError as Failure;
+            if let tokio_tungstenite::tungstenite::Error::Http(ref response) = error {
+                if let Some(rejection) = crate::core::protocols::openai_error::Rejection::http(
+                    response.status().as_u16(),
+                    response.body().as_deref().unwrap_or_default(),
+                ) {
+                    return Failure::from(rejection);
+                }
+            }
             match crate::clients::transport::connection_diagnostics::upgrade_status(&error) {
-                Some(401 | 403) => Failure::AuthenticationFailed,
-                Some(402) => Failure::QuotaExhausted,
                 Some(408 | 504) => Failure::SetupTimeout,
-                Some(429) => Failure::RateLimited,
                 Some(400..=499) => Failure::SessionRejected,
                 _ => Failure::Unreachable,
             }
@@ -728,8 +747,8 @@ impl CustomSpeechClient {
                     }
                     self.inner.cleared.notify_waiters();
                 }
-                ServerEvent::AuthenticationRejected => {
-                    self.fail(CustomSpeechClientError::AuthenticationFailed, generation);
+                ServerEvent::ProviderRejected(rejection) => {
+                    self.fail(rejection.into(), generation);
                     let _ = setup.send(SetupState::Rejected);
                     return;
                 }

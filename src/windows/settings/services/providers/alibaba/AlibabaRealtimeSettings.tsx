@@ -25,6 +25,7 @@ const copy = {
   tr: { saved: "Kaydedildi.", save: "Kaydet", failed: "Kaydedilemedi. Çalışma alanı kimliğini kontrol edip tekrar deneyin." },
   pl: { saved: "Zapisano.", save: "Zapisz", failed: "Nie udało się zapisać. Sprawdź ID obszaru roboczego i spróbuj ponownie." },
   nl: { saved: "Opgeslagen.", save: "Opslaan", failed: "Kan niet opslaan. Controleer de werkruimte-ID en probeer het opnieuw." },
+  ar: { saved: "تم الحفظ.", save: "حفظ", failed: "تعذّر الحفظ. تحقّق من معرّف مساحة العمل وحاول مجددًا." },
   uk: { saved: "Збережено.", save: "Зберегти", failed: "Не вдалося зберегти. Перевірте ID робочої області й спробуйте ще раз." },
 };
 

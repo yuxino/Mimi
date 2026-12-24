@@ -31,6 +31,24 @@
     "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
 }
 
+/* Preserve Arabic joining and marks without changing the subtitle font choice. */
+:root:lang(ar) {
+  --mimi-ui-font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Geeza Pro",
+    "Noto Sans Arabic", Tahoma, system-ui, sans-serif;
+}
+
+/* A source and its translation can have opposite directions within one window. */
+[data-utterance-id] span[dir="auto"],
+.session-transcript__entry p[dir="auto"],
+.session-workspace__manual-copy {
+  unicode-bidi: plaintext;
+}
+
+/* These icons express reading order. Physical window and playback controls stay put. */
+:root[dir="rtl"] :is(.lucide-arrow-right, .lucide-chevron-left, .lucide-chevron-right) {
+  scale: -1 1;
+}
+
 :root:lang(th) {
   --mimi-ui-font: -apple-system, BlinkMacSystemFont, "Thonburi",
     "Leelawadee UI", "Tahoma", "Noto Sans Thai", "Segoe UI Variable Text",
@@ -234,8 +252,10 @@ body.settings-body {
 .pulse--still .pulse__ring, .pulse--still .pulse__dot,
 .pulse-off .pulse__ring, .pulse-off .pulse__dot { animation: none !important; transition: none; }
 
-/* Thin, unobtrusive scrollbars for the overlay timeline. */
+/* Native drag hit testing reserves the physical right scrollbar. Each
+   caption sets its own text direction, independent of the scroll container. */
 .overlay-timeline {
+  direction: ltr;
   outline: none;
 }
 

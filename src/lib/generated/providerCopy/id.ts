@@ -78,5 +78,10 @@ export const PROVIDER_COPY = {
   "openRouterScribePermissionDenied": "OpenRouter menolak akses. Periksa izin model waktu nyata, ketentuan, dan batasan ruang kerja.",
   "openRouterScribeQuotaExhausted": "Saldo atau kuota OpenRouter habis. Periksa tagihan dan penggunaan.",
   "openRouterScribeRateLimited": "Batas permintaan OpenRouter tercapai. Kurangi koneksi bersamaan dan coba lagi nanti.",
-  "openRouterScribeWrongMode": "Untuk menggunakan Scribe v3 Live, pilih pengenalan suara waktu nyata (Alpha) di OpenRouter."
+  "openRouterScribeWrongMode": "Untuk menggunakan Scribe v3 Live, pilih pengenalan suara waktu nyata (Alpha) di OpenRouter.",
+  "providerPermissionDenied": "Akses ditolak. Periksa izin proyek dan akses ke model.",
+  "providerRegionUnsupported": "Layanan tidak tersedia di wilayah Anda. Periksa alamat layanan dan wilayah yang didukung.",
+  "providerModelUnavailable": "Model tidak tersedia. Periksa ID model dan izin akun.",
+  "providerTimeout": "Waktu tunggu habis. Periksa koneksi dan coba lagi.",
+  "providerUnreachable": "Tidak dapat terhubung ke layanan. Periksa koneksi dan alamat layanan."
 } as const;

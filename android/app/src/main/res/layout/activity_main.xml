@@ -12,12 +12,12 @@
         android:minHeight="48dp"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:paddingHorizontal="24dp"
-        android:paddingTop="8dp"
-        android:paddingBottom="8dp">
+        android:paddingHorizontal="16dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp">
         <ImageView
-            android:layout_width="32dp"
-            android:layout_height="32dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
             android:src="@drawable/mimi_brand_small"
             android:contentDescription="@string/brand_description" />
         <LinearLayout
@@ -25,14 +25,33 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:layout_marginStart="10dp"
+            android:layout_marginStart="6dp"
             android:orientation="vertical" />
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/subtitle_appearance_action"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minWidth="48dp"
+            android:minHeight="48dp"
+            android:maxWidth="144dp"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="6dp"
+            android:paddingVertical="4dp"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:text="@string/caption_style_controls"
+            android:textColor="@color/mimi_text"
+            android:textSize="14sp"
+            android:fontFamily="sans-serif-medium"
+            android:drawablePadding="2dp"
+            app:drawableEndCompat="@drawable/ic_chevron" />
     </LinearLayout>
     <RadioGroup
         android:id="@+id/settings_tabs"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="24dp"
+        android:layout_marginHorizontal="16dp"
         android:background="@drawable/mimi_surface"
         android:padding="4dp"
         android:orientation="horizontal"
@@ -51,7 +70,7 @@
             android:gravity="center"
             android:paddingHorizontal="6dp"
             android:text="@string/navigation_captions"
-            android:textColor="@color/mimi_text"
+            android:textColor="@color/mimi_tab_text"
             android:textSize="14sp"
             android:fontFamily="sans-serif-medium" />
         <RadioButton
@@ -67,7 +86,7 @@
             android:gravity="center"
             android:paddingHorizontal="6dp"
             android:text="@string/navigation_services"
-            android:textColor="@color/mimi_text"
+            android:textColor="@color/mimi_tab_text"
             android:textSize="14sp"
             android:fontFamily="sans-serif-medium" />
         <RadioButton
@@ -82,7 +101,7 @@
             android:background="@drawable/mimi_segment"
             android:gravity="center"
             android:text="@string/navigation_more"
-            android:textColor="@color/mimi_text"
+            android:textColor="@color/mimi_tab_text"
             android:textSize="14sp"
             android:fontFamily="sans-serif-medium"
             android:paddingHorizontal="6dp" />
@@ -95,8 +114,8 @@
         <app.yuxino.mimi.android.ui.layout.ControlScrollView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingHorizontal="24dp"
-            android:paddingBottom="12dp"
+            android:paddingHorizontal="16dp"
+            android:paddingBottom="8dp"
             android:clipToPadding="false">
             <app.yuxino.mimi.android.captions.SubtitlePreviewView
                 android:id="@+id/subtitle_preview"
@@ -114,7 +133,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="24dp"
+            android:paddingHorizontal="16dp"
             android:paddingTop="4dp"
             android:paddingBottom="16dp">
             <LinearLayout
@@ -122,30 +141,25 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
-                <LinearLayout
-                    android:id="@+id/capture_input_heading"
+                <app.yuxino.mimi.android.ui.layout.LabeledPickerRow
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical" />
-                <Spinner
-                    android:id="@+id/audio_input"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:minHeight="56dp"
-                    android:layout_marginTop="8dp"
-                    android:background="@drawable/settings_field"
-                    android:popupBackground="@color/mimi_bg"
-                    android:spinnerMode="dropdown"
-                    android:contentDescription="@string/capture_input_label" />
-                <TextView
-                    android:id="@+id/status_hint"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:visibility="gone"
-                    android:textSize="16sp"
-                    android:textColor="@color/mimi_muted"
-                    android:lineSpacingExtra="3dp" />
+                    android:baselineAligned="false">
+                    <LinearLayout
+                        android:id="@+id/capture_input_heading"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+                    <Spinner
+                        android:id="@+id/audio_input"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="56dp"
+                        android:background="@drawable/settings_field"
+                        android:popupBackground="@color/mimi_bg"
+                        android:spinnerMode="dropdown"
+                        android:contentDescription="@string/capture_input_label" />
+                </app.yuxino.mimi.android.ui.layout.LabeledPickerRow>
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -183,8 +197,8 @@
                     <ImageView
                         android:layout_width="20dp"
                         android:layout_height="20dp"
-                        android:layout_marginStart="12dp"
-                        android:layout_marginEnd="12dp"
+                        android:layout_marginStart="6dp"
+                        android:layout_marginEnd="6dp"
                         android:src="@drawable/ic_arrow"
                         android:importantForAccessibility="no"
                         app:tint="@color/mimi_muted" />
@@ -217,6 +231,15 @@
                             android:textColor="@color/mimi_text" />
                     </LinearLayout>
                 </LinearLayout>
+                <TextView
+                    android:id="@+id/status_hint"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:visibility="gone"
+                    android:textSize="14sp"
+                    android:textColor="@color/mimi_muted"
+                    android:lineSpacingExtra="3dp" />
                 <LinearLayout
                     android:id="@+id/service_settings"
                     android:layout_width="match_parent"
@@ -362,13 +385,14 @@
     </app.yuxino.mimi.android.captions.CaptionWorkspace>
     <app.yuxino.mimi.android.ui.layout.SessionControlsLayout
         android:id="@+id/session_controls"
+        android:background="@drawable/caption_action_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingStart="24dp"
-        android:paddingEnd="24dp"
-        android:paddingTop="12dp"
-        android:paddingBottom="16dp">
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="12dp">
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -391,6 +415,7 @@
                 app:layout_constraintHorizontal_bias="0" />
             <ImageButton
                 android:id="@+id/status_help"
+                android:contentDescription="@string/home_setup_status"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 app:layout_constraintStart_toEndOf="@id/status"

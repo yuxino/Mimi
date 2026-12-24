@@ -15,12 +15,12 @@ it("reads native support and the exact selected pair without requesting a downlo
   ]);
 });
 
-it("prepares only the explicit pair with the effective interface language", async () => {
+it.each(["ja", "ar"] as const)("prepares only the explicit pair with the %s interface", async uiLanguage => {
   const { setStoredUiLanguage } = await import("../../i18n");
-  setStoredUiLanguage("ja");
+  setStoredUiLanguage(uiLanguage);
   const { prepareAppleTranslationLanguages } = await import("../../ipc");
   await prepareAppleTranslationLanguages("en", "zh");
-  expect(invoke).toHaveBeenCalledExactlyOnceWith("prepare_apple_translation_languages", { sourceLanguage: "en", targetLanguage: "zh", uiLanguage: "ja" });
+  expect(invoke).toHaveBeenCalledExactlyOnceWith("prepare_apple_translation_languages", { sourceLanguage: "en", targetLanguage: "zh", uiLanguage });
   setStoredUiLanguage("system");
 });
 

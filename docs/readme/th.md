@@ -11,7 +11,7 @@
   </p>
   <p><a href="https://github.com/yuxino/mimi/releases/latest"><strong>ดาวน์โหลด Mimi</strong></a> · <a href="https://mimi.yuxino.cn/th/">เว็บไซต์</a> · <a href="../usage.th.md">คู่มือใช้งาน</a> · <a href="../provider-setup.md#choose">ตั้งค่าบริการ</a></p>
   <p>
-    <a href="../../README_EN.md">English</a> · <a href="../../README.md">简体中文</a> · <a href="zh-TW.md">繁體中文</a> · <a href="ja.md">日本語</a> · <a href="th.md"><strong>ภาษาไทย</strong></a> · <a href="ko.md">한국어</a> · <a href="fr.md">Français</a> · <a href="de.md">Deutsch</a> · <a href="ru.md">Русский</a> · <a href="es.md">Español</a> · <a href="pt-BR.md">Português (Brasil)</a> · <a href="it.md">Italiano</a> · <a href="vi.md">Tiếng Việt</a> · <a href="id.md">Bahasa Indonesia</a> · <a href="tr.md">Türkçe</a> · <a href="pl.md">Polski</a> · <a href="nl.md">Nederlands</a> · <a href="uk.md">Українська</a>
+    <a href="../../README_EN.md">English</a> · <a href="../../README.md">简体中文</a> · <a href="zh-TW.md">繁體中文</a> · <a href="ja.md">日本語</a> · <a href="th.md"><strong>ภาษาไทย</strong></a> · <a href="ko.md">한국어</a> · <a href="fr.md">Français</a> · <a href="de.md">Deutsch</a> · <a href="ru.md">Русский</a> · <a href="es.md">Español</a> · <a href="pt-BR.md">Português (Brasil)</a> · <a href="it.md">Italiano</a> · <a href="vi.md">Tiếng Việt</a> · <a href="id.md">Bahasa Indonesia</a> · <a href="tr.md">Türkçe</a> · <a href="pl.md">Polski</a> · <a href="nl.md">Nederlands</a> · <a href="uk.md">Українська</a> · <a href="ar.md" dir="rtl">العربية</a>
   </p>
 </div>
 
@@ -19,11 +19,13 @@
 ![Mimi — บทสนทนาภาษาอังกฤษพร้อมคำบรรยายภาษาไทย](../assets/readme-preview-th.webp)
 <!-- mimi-preview:end -->
 
+*ตัวอย่างหน้าจอพร้อมบทสนทนาและคำแปลที่เตรียมไว้*
+
 ## ดาวน์โหลด
 
 <p>
   <a href="https://github.com/yuxino/mimi/releases/latest"><img src="../assets/platforms/macos.svg" height="90" alt="macOS 13+ (DMG)"></a>
-  <a href="https://github.com/yuxino/mimi/releases/latest"><img src="../assets/platforms/windows.svg" height="90" alt="Windows x64 (EXE / ZIP)"></a>
+  <a href="https://github.com/yuxino/mimi/releases/latest"><img src="../assets/platforms/windows.svg" height="90" alt="Windows x64 (EXE / MSI / ZIP)"></a>
   <a href="https://github.com/yuxino/mimi/releases/latest"><img src="../assets/platforms/linux.svg" height="90" alt="Linux x86_64 (AppImage / DEB)"></a>
   <a href="../../android/README.md#start"><img src="../assets/platforms/android.svg" height="90" alt="Android 10+ (APK)"></a>
 </p>
@@ -34,8 +36,8 @@
 
 - **คำบรรยายสองภาษาเรียลไทม์**: สลับสองภาษา / คำแปล / ต้นฉบับได้ทันที พร้อมล็อกหน้าต่างและคลิกทะลุ
 - **จับเสียงเฉพาะแอป**: เลือกแอปเดียวบน macOS / Win 11, สตรีมเดียวบน Linux, ไมค์ หรือพร้อมกันสองแหล่ง
-- **ฟรี โอเพนซอร์ส & BYOK**: ไม่มีค่าสมาชิกรายเดือน, Mac ชิป Apple (macOS 26+) รันในเครื่องได้ไม่ต้องใช้คีย์
-- **ไม่บันทึกเป็นค่าเริ่มต้น**: เปิดบันทึกเมื่อต้องการบนเดสก์ท็อปและส่งออก TXT / Markdown / WAV
+- **ฟรีและเป็นโอเพนซอร์ส** บริการคลาวด์ต้องใช้ข้อมูลยืนยันตัวตนของคุณเองและอาจคิดค่าบริการตามการใช้งาน บน Mac ที่ใช้ชิป Apple และ macOS 26 ขึ้นไป คุณสามารถรู้จำเสียงและแปลภาษาในเครื่องได้เมื่อติดตั้งชุดภาษาที่รองรับ
+- **ปิดการบันทึกคำบรรยายไว้ตามค่าเริ่มต้น** บนเดสก์ท็อปและ Android คุณเลือกบันทึกและส่งออกคำบรรยายเป็น TXT หรือ Markdown ได้ บนเดสก์ท็อปยังบันทึกเสียงและส่งออกเป็น WAV ได้ด้วย
 
 ## ผู้ให้บริการที่รองรับ
 
@@ -44,7 +46,9 @@
 - **แปลสดขั้นตอนเดียว**: `เสียง → ต้นฉบับ + คำแปล` ในบริการเดียว ตั้งค่าง่ายสุด
 - **รู้จำเสียง + แปลข้อความ**: `เสียง → รู้จำเสียง → แปลข้อความ` จับคู่บริการได้อิสระ หรือดูเฉพาะต้นฉบับ
 
-**บริการเสียง** (คลิกโลโก้เพื่อดูวิธีตั้งค่า ส่วนใหญ่รองรับทั้งแปลสดและรู้จำเสียง)
+**บริการเสียง**
+
+เลือกโลโก้เพื่อดูวิธีตั้งค่า โหมดและภาษาที่ใช้ได้ขึ้นอยู่กับแต่ละบริการ
 
 <p>
   <a href="../provider-setup.md#openai-realtime"><img src="../assets/providers/openai.svg" height="48" alt="OpenAI"></a>
@@ -59,7 +63,7 @@
   <a href="../provider-setup.md#apple-speech"><img src="../assets/providers/apple-speech.svg" height="48" alt="Apple Speech"></a>
 </p>
 
-รองรับ [บริการรู้จำเสียงแบบกำหนดเอง](../provider-setup.md#custom-recognition) (HTTP: Groq / SiliconFlow / Faster-Whisper ในเครื่อง, Realtime / DashScope WS) และ[กำหนด Endpoint เอง](../provider-setup.md#custom-endpoint)
+รองรับ [บริการรู้จำเสียงแบบกำหนดเอง](../provider-setup.md#custom-recognition) (HTTP: OpenAI / OpenRouter / Groq / SiliconFlow / Faster-Whisper ในเครื่อง, Realtime / DashScope WS) และ[กำหนด Endpoint เอง](../provider-setup.md#custom-endpoint)
 
 **แปลข้อความ** (จับคู่กับโหมดรู้จำเสียง + แปลข้อความ)
 
@@ -82,7 +86,7 @@
 
 ## Star History
 
-หาก Mimi ช่วยคุณได้ ฝากกด **Star** ⭐ เป็นกำลังใจให้หน่อยนะครับ!
+หาก Mimi ช่วยคุณได้ ฝากกด **Star** เป็นกำลังใจให้หน่อยนะครับ!
 
 <a href="https://www.star-history.com/#yuxino/mimi&amp;Date">
   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=yuxino/mimi&amp;type=Date" />

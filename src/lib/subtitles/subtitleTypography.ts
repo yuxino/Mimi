@@ -6,12 +6,23 @@ export const MAX_SUBTITLE_FONT_SIZE = 48;
 export const DEFAULT_SUBTITLE_FONT_SIZE = 16;
 export const SUBTITLE_LINE_HEIGHT = 1.32;
 export const SUBTITLE_SOURCE_SCALE = 0.9;
-export const IMMERSIVE_TEXT_SHADOW =
-  "0 2px 5px rgba(0,0,0,0.98), 0 0 2px rgba(0,0,0,0.95), 0 0 12px rgba(0,0,0,0.72)";
-export const LOW_OPACITY_DARK_TEXT_SHADOW =
-  "0 1px 3px rgba(0,0,0,0.88), 0 0 2px rgba(0,0,0,0.75)";
-export const LOW_OPACITY_LIGHT_TEXT_SHADOW =
-  "0 1px 2px rgba(255,255,255,0.88), 0 0 2px rgba(255,255,255,0.72)";
+
+/** Match the toolbar's contrast threshold and the 80% legacy card default. */
+export function needsSubtitleContrast(opacity = 80): boolean {
+  return opacity < 70;
+}
+
+// Paint behind the glyphs. A centered stroke can swallow fine CJK stems, and
+// a wide blurred halo bleeds into the next line of tightly spaced captions.
+function inkEdge(rgb: string, width: number): string {
+  const ink = `rgba(${rgb},0.9)`;
+  return `0 -${width}px ${ink}, 0 ${width}px ${ink}, -${width}px 0 ${ink}, ${width}px 0 ${ink}, 0 0 1px ${ink}`;
+}
+
+export const LOW_OPACITY_DARK_TEXT_SHADOW = inkEdge("0,0,0", 1);
+export const LOW_OPACITY_LIGHT_TEXT_SHADOW = inkEdge("255,255,255", 1);
+const largeDarkEdge = inkEdge("0,0,0", 2);
+const largeLightEdge = inkEdge("255,255,255", 2);
 
 export function normalizeSubtitleFontSize(value: number): number {
   return Number.isFinite(value)
@@ -41,7 +52,7 @@ interface SubtitleTextStyleOptions {
   keepTextOpaque?: boolean;
   preserveLineBreaks?: boolean;
   lightBackground?: boolean;
-  /** Very translucent or transparent backgrounds add a contrasting halo so text stays legible. */
+  /** The video beneath a translucent card can change contrast at any time. */
   lowOpacityBackground?: boolean;
 }
 
@@ -55,18 +66,18 @@ export function subtitleTextStyle({
   const laneFontSize = subtitleLaneFontSize(fontSize, displayMode, kind);
   const referenceNeutral = lightBackground ? "#141414" : "#FFFFFF";
   const resolvedHex = isReference && !tintReference ? referenceNeutral : subtitleColorHex(color);
-  const textShadow = blendsWithBackground
-    ? IMMERSIVE_TEXT_SHADOW
-    : lowOpacityBackground
-      ? isLightHexColor(resolvedHex) ? LOW_OPACITY_DARK_TEXT_SHADOW : LOW_OPACITY_LIGHT_TEXT_SHADOW
-      : undefined;
+  const lightInk = isLightHexColor(resolvedHex);
+  const needsEdge = blendsWithBackground || lowOpacityBackground || lightInk === lightBackground;
+  const textShadow = !needsEdge ? undefined : laneFontSize >= 32
+    ? lightInk ? largeDarkEdge : largeLightEdge
+    : lightInk ? LOW_OPACITY_DARK_TEXT_SHADOW : LOW_OPACITY_LIGHT_TEXT_SHADOW;
   return {
     fontSize: laneFontSize,
     fontFamily,
     fontWeight: isReference ? 400 : 500,
     color: hexToRgba(resolvedHex, isReference && !keepTextOpaque ? 0.86 : 1),
     lineHeight: `${subtitleLineHeight(laneFontSize)}px`,
-    overflowWrap: "break-word" as const,
+    overflowWrap: "anywhere" as const,
     whiteSpace: preserveLineBreaks ? "pre-line" as const : undefined,
     textShadow,
   };

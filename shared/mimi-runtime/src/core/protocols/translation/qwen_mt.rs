@@ -140,6 +140,18 @@ impl std::fmt::Display for QwenMTClientError {
 impl std::error::Error for QwenMTClientError {}
 
 impl QwenMTClientError {
+    /// Only explicitly classified service details may cross into UI status.
+    pub(crate) fn provider_label(&self) -> Option<&'static str> {
+        match self {
+            Self::OpenAICompatible(error) => error.provider_label(),
+            Self::DeepL(super::deepl::DeepLError::Rejected(402 | 456))
+            | Self::DeepLX(super::deeplx::DeepLXError::Rejected(402 | 456)) => {
+                Some("translation_quota_exhausted")
+            }
+            _ => None,
+        }
+    }
+
     pub fn retry_class(&self) -> mimi_core::translation_policy::RetryClass {
         use mimi_core::translation_policy::{classify_http, RetryClass};
         match self {
@@ -157,6 +169,9 @@ impl QwenMTClientError {
                 _ => RetryClass::Temporary,
             },
             Self::OpenAICompatible(error) if error.retryable() => match error {
+                super::openai_compatible::OpenAICompatibleError::Classified(
+                    crate::core::protocols::openai_error::Rejection::RateLimited,
+                ) => RetryClass::RateLimited,
                 super::openai_compatible::OpenAICompatibleError::Rejected(code) => {
                     classify_http(*code)
                 }

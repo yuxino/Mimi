@@ -161,6 +161,39 @@ internal class CaptionPreviewParityChecks(private val test: Instrumentation) {
         cases++
         (actual() as? CaptionPanelView)?.let { checkNoFloatingAppearanceEditor(it) }
     }
+    private fun checkSampleAndContrast(home: MainActivity) {
+        val preview = SubtitlePreviewView(home)
+        preview.configure(16, Color.WHITE, 100, 85, "zh", false, backgroundColor = Color.WHITE)
+        val panel = preview.frame as CaptionPanelView
+        for (tag in listOf("overlay-adjust-mark", "overlay-drag-mark", "overlay-opacity-slider", "overlay-resize")) {
+            check(panel.findViewWithTag<View>(tag).visibility != View.VISIBLE)
+        }
+        check(panel.source.text.isNotBlank() && panel.source.text.toString() != panel.translation.text.toString())
+        check(CaptionColorMath.contrast(panel.translation.currentTextColor, Color.WHITE) >= 4.5)
+        val initial = panel.translation.textSize
+        val saved = SettingsStore.fontSize(context)
+        preview.previewAdjustment(R.id.font_size, 24)
+        check(panel.translation.textSize > initial && SettingsStore.fontSize(context) == saved)
+        val savedWidth = SettingsStore.overlayWidthPercent(context)
+        val exact = View.MeasureSpec.makeMeasureSpec(home.window.decorView.width, View.MeasureSpec.EXACTLY)
+        preview.stage.measure(exact, exact)
+        val before = panel.measuredWidth
+        preview.previewAdjustment(R.id.overlay_width, 55)
+        preview.stage.measure(exact, exact)
+        check(panel.measuredWidth < before && SettingsStore.overlayWidthPercent(context) == savedWidth)
+        preview.previewAdjustment(R.id.overlay_bg_alpha, 35)
+        check((panel.translation as app.yuxino.mimi.android.capture.LatestCaptionTextView).outlineColor != 0)
+        val low = CaptionFrameStyle(16, Color.WHITE, 100, 35, CaptionDisplayMode.BILINGUAL, CaptionAlignment.CENTER)
+        panel.applySurfaceChrome(low)
+        for (row in listOf(panel.source, panel.translation)) {
+            check((row as app.yuxino.mimi.android.capture.LatestCaptionTextView).outlineColor != 0)
+            check(row.paddingLeft > 0 && row.paddingRight > 0)
+        }
+        panel.applySurfaceChrome(low.copy(backgroundAlpha = 80))
+        check(panel.translation.currentTextColor == Color.WHITE)
+        check((panel.translation as app.yuxino.mimi.android.capture.LatestCaptionTextView).outlineColor == 0)
+    }
+
     private fun assertCompleteLaneBudget(panel: CaptionPanelView, name: String) {
         for (row in listOf(panel.source, panel.translation).filter { it.visibility == View.VISIBLE }) {
             check(row.maxLines >= 1) { "Visible caption lane has no complete row at $name" }
@@ -255,6 +288,7 @@ internal class CaptionPreviewParityChecks(private val test: Instrumentation) {
             for (tag in tags) {
                 ui { manager.applicationLocales = LocaleList.forLanguageTags(tag) }
                 home = test.startActivitySync(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) as MainActivity
+                ui { checkSampleAndContrast(checkNotNull(home)) }
                 if (restoreTouchMode == null) ui { restoreTouchMode = home.window.decorView.isInTouchMode }
                 context.startService(Intent(context, MimiService::class.java).setAction(MimiService.ACTION_UI_PREVIEW).putExtra("preview_over_own_ui", true))
                 await { root() != null }; ui { running(true) }

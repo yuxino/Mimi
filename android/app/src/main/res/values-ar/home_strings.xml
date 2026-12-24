@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="brand_description">أيقونة شخصية Mimi</string>
+    <string name="home_title">النص الفوري</string>
+    <string name="home_description">اعرض نصًا لما تسمعه في التطبيقات الأخرى. تقيّد بعض التطبيقات التقاط الصوت.</string>
+    <string name="home_source">لغة الكلام</string>
+    <string name="home_target">الترجمة إلى</string>
+    <string name="home_service">خدمة الترجمة</string>
+    <string name="home_setup_action">إعداد خدمة الترجمة</string>
+    <string name="home_setup_status">الاستخدام لأول مرة</string>
+    <string name="home_setup_hint">اختر خدمة وأضف بيانات الدخول الخاصة بك.</string>
+    <string name="home_ready_status">جاهز للبدء</string>
+    <string name="home_ready_hint">سيظهر النص فوق التطبيقات الأخرى عند البدء.</string>
+    <string name="home_overlay_hint">اسمح الآن بالظهور فوق التطبيقات الأخرى في إعدادات النظام.</string>
+    <string name="home_starting_status">بانتظار الإذن</string>
+    <string name="preview_label">معاينة النص</string>
+    <string name="preview_example">مثال توضيحي</string>
+    <string name="preview_source">هذا مثال على النص المعروض.</string>
+    <string name="preview_zh">这是一条示例字幕。</string>
+    <string name="preview_en">This is a sample subtitle.</string>
+    <string name="preview_ja">字幕の表示例です。</string>
+    <string name="language_source_title">ما لغة الكلام؟</string>
+    <string name="language_target_title">بأي لغة تريد عرض النص؟</string>
+    <string name="language_sheet_hint">يُحفظ اختيارك تلقائيًا ويسري عند بدء عرض النص في المرة القادمة.</string>
+    <string name="language_saved">تم اختيار %1$s</string>
+    <string name="language_saved_next_session">ستُستخدم لغة %1$s في الجلسة القادمة</string>
+    <string name="undo">تراجع</string>
+    <string name="capture_audio_detected">تم رصد صوت من التطبيقات</string>
+    <string name="capture_waiting">بانتظار صوت من التطبيقات</string>
+    <string name="capture_no_pcm">لم تصل أي بيانات صوتية بعد</string>
+    <string name="capture_silent">لم يُرصد صوت يمكن معالجته</string>
+    <string name="capture_no_sound_hint">لم يُرصد صوت يمكن معالجته. تحقق من التشغيل، فقد يقيّد التطبيق التقاط الصوت.</string>
+    <string name="capture_source_hint">المصدر هو صوت التطبيقات. رصد الصوت لا يعني نجاح التعرّف على الكلام.</string>
+    <string name="copy_capture_diagnostics">نسخ بيانات تشخيص التقاط الصوت</string>
+    <string name="capture_diagnostics_copied">تم النسخ من دون صوت أو نصوص أو بيانات دخول</string>
+    <string name="capture_diagnostics_copy_failed">تعذّر نسخ بيانات التشخيص. أعد المحاولة.</string>
+</resources>

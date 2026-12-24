@@ -17,6 +17,7 @@ class InterfaceLanguageCatalogTest {
         "es" to "values-es", "pt-BR" to "values-pt-rBR", "it" to "values-it",
         "vi" to "values-vi", "id" to "values-in", "tr" to "values-tr",
         "pl" to "values-pl", "nl" to "values-nl", "uk" to "values-uk",
+        "ar" to "values-ar",
     )
     private fun strings(directory: String): Map<String, String> = buildMap {
         resources.resolve(directory).listFiles()!!.filter { it.name.endsWith("strings.xml") }.forEach { file ->
@@ -95,6 +96,7 @@ class InterfaceLanguageCatalogTest {
             "pl" to "pl", "pl-PL" to "pl",
             "nl" to "nl", "nl-BE" to "nl",
             "uk" to "uk", "uk-UA" to "uk",
+            "ar" to "ar", "ar-EG" to "ar", "ar-SA" to "ar", "ar-MA" to "ar",
         ).forEach { (tag, expected) ->
             assertEquals(tag, expected, InterfaceLanguage.tags[InterfaceLanguage.indexOf(Locale.forLanguageTag(tag))])
         }
@@ -122,7 +124,9 @@ class InterfaceLanguageCatalogTest {
             "pl-PL" to "pl",
             "nl-NL" to "nl",
             "uk-UA" to "uk",
-            "ar-SA" to "en",
+            "ar-SA" to "ar",
+            "ar-EG" to "ar",
+            "fi-FI" to "en",
         ).forEach { (tag, expected) ->
             assertEquals(tag, expected, InterfaceLanguage.defaultTargetLanguageForLocale(Locale.forLanguageTag(tag)))
         }

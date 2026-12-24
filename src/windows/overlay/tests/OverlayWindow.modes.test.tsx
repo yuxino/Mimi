@@ -586,6 +586,20 @@ it("applies background opacity to expanded and collapsed cards and restores it a
   expect(backgrounds()).toContain("rgba(0, 0, 0, 0.35)");
 });
 
+it("protects both languages across mid-opacity frames without replacing text or changing the saved color", async () => {
+  await mount({ ...empty, history: [confirmed] }, "bilingual", {
+    subtitleBackgroundOpacity: 36, subtitleBackgroundColor: "#000000", subtitleColor: "white",
+  });
+  const lanes = () => Array.from(host.querySelectorAll<HTMLElement>("[data-utterance-id] [aria-label]:not([role]) > span"));
+  const originalLanes = lanes();
+  expect(originalLanes).toHaveLength(2);
+  expect(originalLanes.every(lane => lane.style.textShadow.length > 0)).toBe(true);
+  await act(() => useStore.setState(state => ({ settings: { ...state.settings, subtitleBackgroundOpacity: 80 } })));
+  expect(lanes().every((lane, index) => lane === originalLanes[index] && !lane.style.textShadow)).toBe(true);
+  expect(visibleLanes()).toEqual([confirmed.source, confirmed.translation]);
+  expect(useStore.getState().settings.subtitleColor).toBe("white");
+});
+
 
 it.each(modes)("removes completed and raw previews immediately in %s and does not resurrect timer work", async displayMode => {
   const pair = { source: "Replaceable source.", translation: "会替换的预览。", utteranceId: "draft-1" };

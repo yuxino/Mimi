@@ -91,4 +91,9 @@
     <string name="openrouter_scribe_quota_exhausted">OpenRouter credits or quota exhausted. Check billing and usage.</string>
     <string name="openrouter_scribe_rate_limited">OpenRouter rate limit reached. Reduce concurrent connections and try again later.</string>
     <string name="openrouter_scribe_wrong_mode">To use Scribe v3 Live, select Realtime speech recognition (Alpha) in OpenRouter.</string>
+    <string name="provider_permission_denied">Access denied. Check project permissions and model access.</string>
+    <string name="provider_region_unsupported">This service is unavailable in your region. Check the endpoint and supported regions.</string>
+    <string name="provider_model_unavailable">Model unavailable. Check the model ID and account permissions.</string>
+    <string name="provider_timeout">The service timed out. Check your connection and try again.</string>
+    <string name="provider_unreachable">Could not reach the service. Check your connection and the endpoint.</string>
 </resources>

@@ -154,6 +154,15 @@ const copy = {
     openai_realtime_invalid_request: "OpenAI heeft de sessieparameters afgewezen.",
     openai_realtime_service_error: "OpenAI meldde een servicefout. Probeer het zo opnieuw.",
   },
+  "ar": {
+    openai_realtime_session_expired: "انتهت جلسة OpenAI الفورية.",
+    openai_realtime_permission_denied: "رفضت OpenAI الوصول. تحقّق من أذونات المشروع والمنطقة.",
+    openai_realtime_quota_exhausted: "نفدت حصة OpenAI أو رصيد الحساب. راجع الفوترة والاستخدام.",
+    openai_realtime_rate_limited: "تحدّ OpenAI من معدّل الطلبات. انتظر قليلًا وراجع حدود الاستخدام.",
+    openai_realtime_model_unavailable: "نموذج OpenAI أو عنوان الخدمة المطلوب غير متاح.",
+    openai_realtime_invalid_request: "رفضت OpenAI إعدادات الجلسة.",
+    openai_realtime_service_error: "أبلغت OpenAI عن خطأ في الخدمة. حاول بعد قليل.",
+  },
   "uk": {
     openai_realtime_session_expired: "Сеанс OpenAI у реальному часі завершився.",
     openai_realtime_permission_denied: "OpenAI відмовив у доступі. Перевірте права проєкту та регіон.",

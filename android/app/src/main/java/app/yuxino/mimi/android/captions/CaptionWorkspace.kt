@@ -25,18 +25,18 @@ class CaptionWorkspace @JvmOverloads constructor(context: Context, attrs: Attrib
         val sideBySide = showsPreview && width >= dp(480) && width > height
         orientation = if (sideBySide) HORIZONTAL else VERTICAL
         preview.findViewById<SubtitlePreviewView>(R.id.subtitle_preview)?.limitHeight(
-            if (sideBySide) height else (height - dp(128)).coerceAtLeast(0))
+            ((if (sideBySide) height else height - dp(120)) - preview.paddingTop - preview.paddingBottom).coerceAtLeast(0))
         val previewParams = preview.layoutParams as LayoutParams
         val controlsParams = controls.layoutParams as LayoutParams
         // Measurement already owns layout; reuse parameters without requesting another pass.
         if (sideBySide) {
-            previewParams.width = (width * .4f).toInt().coerceAtMost(dp(400))
+            previewParams.width = minOf((width * .55f).toInt(), width - dp(264), dp(560))
             previewParams.height = LayoutParams.MATCH_PARENT
             controlsParams.width = 0
             controlsParams.height = LayoutParams.MATCH_PARENT
         } else {
             preview.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
-                MeasureSpec.makeMeasureSpec((height - dp(128)).coerceAtLeast(0), MeasureSpec.AT_MOST))
+                MeasureSpec.makeMeasureSpec((height - dp(120)).coerceAtLeast(0), MeasureSpec.AT_MOST))
             previewParams.width = LayoutParams.MATCH_PARENT
             previewParams.height = if (showsPreview) preview.measuredHeight else 0
             controlsParams.width = LayoutParams.MATCH_PARENT

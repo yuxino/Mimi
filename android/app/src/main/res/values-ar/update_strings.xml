@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_update_version">الإصدار %1$s</string>
+    <string name="app_update_check">التحقّق من وجود تحديثات</string>
+    <string name="app_update_checking">جارٍ التحقّق…</string>
+    <string name="app_update_download">تنزيل ملف APK</string>
+    <string name="app_update_current">تستخدم أحدث إصدار.</string>
+    <string name="app_update_available">يتوفر الإصدار %1$s</string>
+    <string name="app_update_failed">تعذّر التحقّق من وجود تحديثات. أعد المحاولة.</string>
+    <string name="app_update_open_failed">تعذّر فتح رابط التنزيل. ثبّت متصفحًا أو فعّله، ثم أعد المحاولة.</string>
+</resources>

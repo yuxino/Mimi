@@ -103,6 +103,12 @@ const copy = {
     "failed": "Kan Systeeminstellingen niet openen. Open handmatig Privacy en beveiliging → Scherm- en systeemaudio-opname.",
     "guide": "Gebruik op macOS 14.2 of nieuwer «Alleen systeemaudio-opname». Bestaande schermopnamemachtigingen blijven werken zonder nieuwe toestemming. Eerdere macOS-versies vereisen «Scherm- en systeemaudio-opname». Mimi legt alleen audio vast en slaat geen schermbeelden op."
   },
+  ar: {
+    "denied": "لم يُمنح إذن تسجيل صوت النظام. افتح إعدادات النظام ← الخصوصية والأمان ← تسجيل الشاشة وصوت النظام، واسمح لتطبيق Mimi بتسجيل صوت النظام. اتبع تعليمات إعادة التشغيل ثم حاول مجددًا.",
+    "open": "فتح أذونات صوت النظام",
+    "failed": "تعذّر فتح إعدادات النظام. افتح «الخصوصية والأمان» ثم «تسجيل الشاشة وصوت النظام» يدويًا.",
+    "guide": "في macOS 14.2 أو أحدث، اختر «تسجيل صوت النظام فقط». يظل إذن تسجيل الشاشة السابق ساريًا من دون طلب إذن آخر. تتطلب الإصدارات الأقدم إذن تسجيل الشاشة وصوت النظام. يلتقط Mimi الصوت من دون حفظ صور الشاشة."
+  },
   "uk": {
     "denied": "Немає дозволу на записування системного звуку. У «Системних параметрах → Приватність і безпека → Запис екрана та системного аудіо» дозвольте Mimi записувати системний звук, потім виконайте вказівки системи щодо перезапуску та спробуйте ще раз.",
     "open": "Відкрити дозволи системного звуку",

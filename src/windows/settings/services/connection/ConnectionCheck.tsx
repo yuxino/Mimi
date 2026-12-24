@@ -4,7 +4,8 @@ import { Icon } from "../../../../components/Icon";
 import { InlineFeedback } from "../../controls/SettingsPrimitives";
 import { SettingsHelp } from "../../feedback/SettingsHelp";
 import { I18N } from "../../../../lib/i18n";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+import { writeDiagnosticClipboard } from "../../../../lib/clipboard/diagnosticClipboard";
 import type { ProviderCredentialsInput } from "../../../../lib/types";
 
 export type DraftCheckOutcome = { input: symbol; result: ConnectionDiagnostic | null; error: string | null };
@@ -28,6 +29,28 @@ export function DraftConnectionCheck({ draft, context, outcome, onCheck, ...prop
     disabled={props.disabled || draft === null} onCheck={() => onCheck(input)} />;
 }
 
+function CheckDetails({ code }: { code: string }) {
+  const [response, setResponse] = useState<"valueCopied" | "copyFailed" | null>(null);
+  async function copy() {
+    try {
+      await writeDiagnosticClipboard(Promise.resolve(code));
+      setResponse("valueCopied");
+    } catch {
+      setResponse("copyFailed");
+    }
+  }
+  return <details className="connection-check__details">
+    <summary>{I18N.settings.diagnosticsTitle}</summary>
+    <div>
+      <code dir="ltr">{code}</code>
+      <button type="button" className="settings-button settings-button--quiet settings-button--compact" onClick={copy}>
+        <Icon name="copy" />{I18N.settings.copyValue}
+      </button>
+      <span role="status">{response && I18N.settings[response]}</span>
+    </div>
+  </details>;
+}
+
 export function ConnectionCheck({ result, error, pending, disabled, onCheck, platform, label }: {
   result: ConnectionDiagnostic | null; error: string | null;
   pending: boolean; disabled: boolean; onCheck: () => void; platform?: DiagnosticPlatform;
@@ -36,10 +59,19 @@ export function ConnectionCheck({ result, error, pending, disabled, onCheck, pla
   const labels = diagnosticCopy(platform);
   const tone = result?.service === "available" ? "success" : result && (result.service === "unavailable" || result.credential !== "present" || result.reason) ? "error" : "info";
   const elapsedMs = result?.service !== "notTested" && typeof result?.elapsedMs === "number" && Number.isFinite(result.elapsedMs) && result.elapsedMs >= 0 ? Math.round(result.elapsedMs) : null;
-  return <div className="connection-check">
-    {result && !pending && <InlineFeedback tone={tone} icon={tone === "info" ? "help" : undefined}>{connectionDiagnosticMessage(result, platform)}{elapsedMs !== null && <span className="connection-check__elapsed">{labels.elapsed}: {elapsedMs} ms</span>}</InlineFeedback>}
-    {error && <InlineFeedback tone="error">{error}</InlineFeedback>}
+  // The IPC response may carry future fields. Only copy a recognized local code
+  // and bounded numeric timing. Do not serialize the result or user input.
+  const code = !pending && result?.service === "unavailable" && result.credential === "present"
+    && typeof result.reason === "string" && Object.hasOwn(labels.reasons, result.reason)
+    ? ["mimi", result.reason, ...(elapsedMs === null ? [] : [`${elapsedMs} ms`])].join(" · ") : null;
+  return <div className="connection-check" data-failure={tone === "error" && !pending || undefined}>
+    {result && !pending && <InlineFeedback tone={tone} icon={tone === "info" ? "help" : undefined}>
+      {connectionDiagnosticMessage(result, platform)}
+      {elapsedMs !== null && <span className="connection-check__elapsed">{labels.elapsed}: <bdi dir="ltr">{elapsedMs} ms</bdi></span>}
+    </InlineFeedback>}
+    {!pending && error && <InlineFeedback tone="error">{error}</InlineFeedback>}
     {elapsedMs !== null && !pending && <SettingsHelp text={labels.elapsedHelp} label={I18N.settings.helpLabel} />}
     <button type="button" className="settings-button settings-button--quiet settings-button--compact" disabled={disabled || pending} aria-busy={pending || undefined} onClick={onCheck}>{pending ? <span className="settings-spinner" aria-hidden="true" /> : <Icon name="checkmark-circle" />}{pending ? labels.testing : label ?? labels.test}</button>
+    {code && <CheckDetails key={code} code={code} />}
   </div>;
 }

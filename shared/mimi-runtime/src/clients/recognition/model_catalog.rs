@@ -16,15 +16,17 @@ const MODEL_CATALOG_TIMEOUT: Duration = Duration::from_secs(12);
 pub enum SpeechModelCatalogError {
     #[error("custom_speech_endpoint_invalid")]
     InvalidEndpoint,
+    #[error(transparent)]
+    Access(#[from] crate::core::protocols::openai_error::AccessFailure),
     #[error("custom_speech_authentication_failed")]
     AuthenticationFailed,
     #[error("custom_speech_quota_exhausted")]
     QuotaExhausted,
     #[error("custom_speech_rate_limited")]
     RateLimited,
-    #[error("custom_speech_unreachable")]
+    #[error("provider_unreachable")]
     Unreachable,
-    #[error("custom_speech_setup_timeout")]
+    #[error("provider_timeout")]
     SetupTimeout,
     #[error("custom_speech_session_rejected")]
     SessionRejected,
@@ -32,6 +34,18 @@ pub enum SpeechModelCatalogError {
     InvalidResponse,
     #[error("speech_model_catalog_unsupported")]
     UnsupportedProvider,
+}
+
+impl From<crate::core::protocols::openai_error::Rejection> for SpeechModelCatalogError {
+    fn from(error: crate::core::protocols::openai_error::Rejection) -> Self {
+        use crate::core::protocols::openai_error::Rejection;
+        match error {
+            Rejection::Authentication => Self::AuthenticationFailed,
+            Rejection::Access(reason) => Self::Access(reason),
+            Rejection::Quota => Self::QuotaExhausted,
+            Rejection::RateLimited => Self::RateLimited,
+        }
+    }
 }
 
 fn transport_error(error: reqwest::Error) -> SpeechModelCatalogError {
@@ -101,13 +115,13 @@ async fn fetch_catalog_bytes(
         request.bearer_auth(api_key)
     };
     let response = request.send().await.map_err(transport_error)?;
-    match response.status().as_u16() {
-        200..=299 => {}
-        401 | 403 => return Err(SpeechModelCatalogError::AuthenticationFailed),
-        402 => return Err(SpeechModelCatalogError::QuotaExhausted),
-        408 | 504 => return Err(SpeechModelCatalogError::SetupTimeout),
-        429 => return Err(SpeechModelCatalogError::RateLimited),
-        _ => return Err(SpeechModelCatalogError::SessionRejected),
+    if !response.status().is_success() {
+        let status = response.status().as_u16();
+        let rejection = crate::clients::transport::openai_error::http_rejection(response).await;
+        return Err(rejection.map(Into::into).unwrap_or(match status {
+            408 | 504 => SpeechModelCatalogError::SetupTimeout,
+            _ => SpeechModelCatalogError::SessionRejected,
+        }));
     }
     if response
         .content_length()
@@ -574,18 +588,27 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn catalog_follows_the_selected_proxy_and_maps_status_without_reading_errors() {
+    async fn catalog_follows_the_selected_proxy_and_maps_bounded_errors() {
         use crate::core::services::network_proxy::{ProxyConfig, ProxyMode};
         use SpeechModelCatalogError::*;
-        for (status, expected) in [
-            (401, AuthenticationFailed),
-            (402, QuotaExhausted),
-            (403, AuthenticationFailed),
-            (408, SetupTimeout),
-            (429, RateLimited),
-            (504, SetupTimeout),
-            (302, SessionRejected),
-            (500, SessionRejected),
+        for (status, body, expected) in [
+            (401, "opaque", AuthenticationFailed),
+            (
+                429,
+                r#"{"error":{"type":"insufficient_quota","message":"SYNTHETIC"}}"#,
+                QuotaExhausted,
+            ),
+            (402, "opaque", QuotaExhausted),
+            (
+                403,
+                "opaque",
+                Access(crate::core::protocols::openai_error::AccessFailure::Permission),
+            ),
+            (408, "opaque", SetupTimeout),
+            (429, "opaque", RateLimited),
+            (504, "opaque", SetupTimeout),
+            (302, "opaque", SessionRejected),
+            (500, "opaque", SessionRejected),
         ] {
             let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
             let proxy = format!("http://{}", listener.local_addr().unwrap());
@@ -604,7 +627,7 @@ mod tests {
                 assert!(!String::from_utf8_lossy(&raw)
                     .to_ascii_lowercase()
                     .contains("authorization:"));
-                socket.write_all(format!("HTTP/1.1 {status} Test\r\nLocation: http://localhost:1/\r\nContent-Length: 6\r\n\r\nopaque").as_bytes()).await.unwrap();
+                socket.write_all(format!("HTTP/1.1 {status} Test\r\nLocation: http://localhost:1/\r\nContent-Length: {}\r\n\r\n{body}",body.len()).as_bytes()).await.unwrap();
             });
             assert_eq!(
                 fetch_speech_models("http://localhost:9000/v1", "", &network).await,

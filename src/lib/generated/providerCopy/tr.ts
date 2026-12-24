@@ -78,5 +78,10 @@ export const PROVIDER_COPY = {
   "openRouterScribePermissionDenied": "OpenRouter erişimi reddetti. Gerçek zamanlı model izinlerini, koşulları ve çalışma alanı kısıtlamalarını kontrol edin.",
   "openRouterScribeQuotaExhausted": "OpenRouter bakiyesi veya kotası tükendi. Faturalandırmayı ve kullanımı kontrol edin.",
   "openRouterScribeRateLimited": "OpenRouter istek sınırına ulaşıldı. Eş zamanlı bağlantıları azaltıp daha sonra tekrar deneyin.",
-  "openRouterScribeWrongMode": "Scribe v3 Live için OpenRouter’da gerçek zamanlı konuşma tanımayı (Alfa) seçin."
+  "openRouterScribeWrongMode": "Scribe v3 Live için OpenRouter’da gerçek zamanlı konuşma tanımayı (Alfa) seçin.",
+  "providerPermissionDenied": "Erişim reddedildi. Proje izinlerini ve model erişimini kontrol edin.",
+  "providerRegionUnsupported": "Hizmet bölgenizde kullanılamıyor. Hizmet adresini ve desteklenen bölgeleri kontrol edin.",
+  "providerModelUnavailable": "Model kullanılamıyor. Model kimliğini ve hesap izinlerini kontrol edin.",
+  "providerTimeout": "Yanıt süresi doldu. Bağlantınızı kontrol edip tekrar deneyin.",
+  "providerUnreachable": "Hizmete bağlanılamadı. Bağlantınızı ve hizmet adresini kontrol edin."
 } as const;

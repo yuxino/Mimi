@@ -558,6 +558,41 @@ export const sessionWorkspaceCopy: Record<ResolvedUiLanguage, typeof en> = {
     stopPlayback: "Stop de huidige sessie voordat u een opname afspeelt.",
     back: "Alle sessies", wav: "Audio (.wav)", pause: "Audio pauzeren", loadingAudio: "Audio laden…", retryAudio: "Audio opnieuw proberen", seek: "Afspeelpositie", playFailed: "Afspelen mislukt. Probeer het opnieuw.", audioReady: "Klaar om af te spelen",
   },
+  ar: {
+  search: "البحث باسم الجلسة", filter: "عرض الجلسات", all: "الكل", text: "تتضمن نصًا", audio: "تتضمن صوتًا",
+  noMatches: "لا توجد جلسات تطابق عامل التصفية.", rename: "إعادة التسمية", name: "اسم الجلسة", nameHelp: "120 حرفًا كحدّ أقصى. اتركه فارغًا لاستخدام التاريخ والوقت.",
+  save: "حفظ الاسم", renamed: "تغيّر اسم الجلسة", renameFailed: "تعذّر حفظ الاسم. حاول مجددًا.",
+  select: "تحديد", done: "تم", selectAll: "تحديد الكل", deselectAll: "إلغاء التحديد", clearAll: "مسح الكل",
+  selectedCount: (count: number) => `عدد الجلسات المحددة: ${count}`,
+  deleteSelected: (count: number) => count > 0 ? `حذف (${count})` : "حذف",
+  deleteSelectedConfirm: (count: number) => count === 1
+    ? "هل تريد حذف الجلسة المحفوظة مع الترجمة والصوت؟"
+    : `هل تريد حذف الجلسات المحفوظة المحددة وعددها ${count}، بما فيها الترجمة والصوت؟`,
+  clearAllConfirm: (count: number) => count === 1
+    ? "هل تريد حذف الجلسة الوحيدة المحفوظة مع الترجمة والصوت؟"
+    : `هل تريد حذف كل الجلسات المحفوظة وعددها ${count}، بما فيها الترجمة والصوت؟`,
+  deletedSessions: (count: number) => count === 1 ? "حُذفت جلسة واحدة" : `عدد الجلسات المحذوفة: ${count}`,
+  deletePartialFailed: (deleted: number, failed: number) => `حُذف: ${deleted}، وتعذّر حذف: ${failed}. حاول مجددًا.`,
+  deleteFailedWithReason: (reason: string) => `تعذّر حذف التسجيل (${reason}). حاول مجددًا.`,
+  deletePartialFailedWithReason: (deleted: number, failed: number, reason: string) => `حُذف: ${deleted}، وتعذّر حذف: ${failed} (${reason}). حاول مجددًا.`,
+  deleteFailureReasons: {
+    activeSession: "الجلسة الحالية لا تزال نشطة",
+    historyDisabled: "مخزن السجل المحلي غير متاح",
+    notFound: "ملف التسجيل مفقود أو حُذف من قبل",
+    permissionDenied: "رُفض الوصول إلى الملف",
+    invalidId: "معرّف التسجيل غير صالح",
+    ioError: "تعذّرت العملية على الملف المحلي",
+    commandDenied: "أذونات التطبيق تمنع هذه العملية",
+  },
+  reading: "عرض القراءة", bilingual: "الأصل والترجمة", source: "الأصل فقط", translation: "الترجمة فقط",
+  copy: "نسخ المقطع", copied: "نُسخ المقطع", copyFailed: "تعذّر النسخ. حدّد النص أدناه وانسخه.",
+  export: "تصدير", format: "تنسيق الملف", plain: "نص عادي (.txt)", markdown: "Markdown (.md)",
+  content: "المحتوى", timestamps: "تضمين أوقات تأكيد النصوص", timing: "تشير الأوقات إلى لحظة تأكيد نص الترجمة، وقد تختلف عن موضع الصوت.",
+  whole: "تُصدّر الجلسة المحددة بالكامل. تؤثّر عوامل تصفية البحث في القراءة فقط.", chooseFile: "اختيار مكان الحفظ",
+  active: "أوقف الجلسة الحالية لتغيير خيارات الحفظ أو تصدير محتواها. تظل الجلسات المحفوظة متاحة.",
+  stopPlayback: "أوقف الجلسة الحالية قبل تشغيل أي تسجيل.",
+  back: "كل الجلسات", wav: "صوت (.wav)", pause: "إيقاف الصوت مؤقتًا", loadingAudio: "جارٍ تحميل الصوت…", retryAudio: "إعادة محاولة تشغيل الصوت", seek: "موضع التشغيل", playFailed: "تعذّر التشغيل. حاول مجددًا.", audioReady: "جاهز للتشغيل",
+},
   uk: {
     search: "Знайти сеанс за назвою", filter: "Показати сеанси", all: "Усі", text: "Із текстом", audio: "Зі звуком",
     noMatches: "Немає сеансів, що відповідають цьому фільтру.", rename: "Перейменувати", name: "Назва сеансу", nameHelp: "До 120 символів. Залиште порожнім, щоб використовувати дату й час.",

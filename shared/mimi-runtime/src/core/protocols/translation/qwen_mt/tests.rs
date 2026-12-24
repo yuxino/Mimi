@@ -772,7 +772,10 @@ fn recovery_classification_preserves_authentication_and_bounded_rate_limit_backo
         let error = QwenMTClientError::OpenAICompatible(
             super::super::openai_compatible::OpenAICompatibleError::Rejected(status_code),
         );
-        assert!(error.is_authentication_failure());
+        assert_eq!(error.is_authentication_failure(), status_code == 401);
+        if status_code == 403 {
+            assert_eq!(error.provider_label(), Some("provider_permission_denied"));
+        }
         assert_eq!(error.recovery_reason(), None);
         assert_eq!(QwenMTRetryPolicy::delay(&error, 1), None);
     }

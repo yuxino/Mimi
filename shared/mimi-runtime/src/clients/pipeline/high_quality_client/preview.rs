@@ -339,6 +339,8 @@ impl HighQualityTranslationClient {
                     ) {
                         self.finish_preview_http(&mut inner, preview_id);
                         if error.is_authentication_failure()
+                            || (error.provider_label().is_some()
+                                && error.recovery_reason().is_none())
                             || matches!(error, QwenMTClientError::UnsupportedSource)
                         {
                             inner.pipeline_failed = true;

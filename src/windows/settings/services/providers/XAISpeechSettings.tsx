@@ -22,6 +22,7 @@ const copy = {
   tr: { mode: "Konuşma modu", asr: "Akışlı konuşma tanıma (ASR)", help: "Konuşmayı xAI ile tanıyın ve metin çevirisi hizmetini ayrıca seçin. Grok Voice duraklamalardan sonra bölümler hâlinde çevirir. Değiştirmek için altyazıları durdurun.", failed: "Konuşma modu kaydedilemedi. Tekrar deneyin." },
   pl: { mode: "Tryb mowy", asr: "Strumieniowe rozpoznawanie mowy (ASR)", help: "Rozpoznawaj mowę przez xAI i osobno wybierz usługę tłumaczenia tekstu. Grok Voice tłumaczy fragmentami po pauzach. Zatrzymaj napisy, aby zmienić tryb.", failed: "Nie udało się zapisać trybu mowy. Spróbuj ponownie." },
   nl: { mode: "Spraakmodus", asr: "Streaming spraakherkenning (ASR)", help: "Herken spraak met xAI en kies apart een tekstvertaaldienst. Grok Voice vertaalt in segmenten na pauzes. Stop ondertitels om te wisselen.", failed: "Kan spraakmodus niet opslaan. Probeer het opnieuw." },
+  ar: { mode: "وضع الكلام", asr: "التعرّف المتدفّق على الكلام (ASR)", help: "استخدم xAI للتعرّف على الكلام واختر خدمة الترجمة النصية بشكل منفصل. يترجم Grok Voice المقاطع بعد توقّف المتحدّث قليلًا. أوقف الترجمة للتبديل.", failed: "تعذّر حفظ وضع الكلام. حاول مجددًا." },
   uk: { mode: "Режим мовлення", asr: "Потокове розпізнавання мовлення (ASR)", help: "xAI розпізнає мовлення, а сервіс перекладу тексту обирається окремо. Grok Voice перекладає фрагментами після пауз. Зупиніть субтитри, щоб змінити режим.", failed: "Не вдалося зберегти режим мовлення. Спробуйте ще раз." },
 };
 

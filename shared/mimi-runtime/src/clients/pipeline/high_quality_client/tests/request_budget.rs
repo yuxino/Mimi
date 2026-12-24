@@ -46,7 +46,20 @@ async fn lite_rejects_known_unsupported_source_before_http_or_request_accounting
 
 #[tokio::test]
 async fn rejected_inflight_preview_discards_queued_work_without_automatic_retry() {
-    for status in [401, 429] {
+    for (status, body, terminal) in [
+        (401, "", Some("translation_authentication_failed")),
+        (429, "", None),
+        (
+            429,
+            r#"{"error":{"code":"insufficient_quota","message":"synthetic-private"}}"#,
+            Some("translation_quota_exhausted"),
+        ),
+        (
+            403,
+            r#"{"error":{"code":"unsupported_country_region_territory"}}"#,
+            Some("provider_region_unsupported"),
+        ),
+    ] {
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
         let endpoint = format!("http://{}", listener.local_addr().unwrap());
         let (started, started_rx) = oneshot::channel();
@@ -56,7 +69,7 @@ async fn rejected_inflight_preview_discards_queued_work_without_automatic_retry(
             let _ = read_synthetic_request(&mut socket).await;
             started.send(()).unwrap();
             release_rx.await.unwrap();
-            write_synthetic_response(&mut socket, status, "").await;
+            write_synthetic_response(&mut socket, status, body).await;
             assert!(
                 tokio::time::timeout(Duration::from_millis(300), listener.accept())
                     .await
@@ -64,15 +77,36 @@ async fn rejected_inflight_preview_discards_queued_work_without_automatic_retry(
             );
         });
         let (sender, mut events) = provider_event_channel();
-        let mut client = HighQualityTranslationClient::new_deeplx(
-            "synthetic-asr",
-            &endpoint,
-            "",
-            SourceLanguage::English,
-            TargetLanguage::Japanese,
-            sender,
-        )
+        let mut client = if body.is_empty() {
+            HighQualityTranslationClient::new_deeplx(
+                "synthetic-asr",
+                &endpoint,
+                "",
+                SourceLanguage::English,
+                TargetLanguage::Japanese,
+                sender,
+            )
+        } else {
+            HighQualityTranslationClient::new_openai_compatible(
+                "synthetic-asr",
+                &endpoint,
+                "synthetic-translation-key",
+                "synthetic-model",
+                SourceLanguage::English,
+                TargetLanguage::Japanese,
+                sender,
+            )
+        }
         .unwrap();
+        client
+            .set_network(
+                ProviderNetwork::resolve(&crate::core::services::network_proxy::ProxyConfig {
+                    mode: crate::core::services::network_proxy::ProxyMode::Direct,
+                    url: None,
+                })
+                .unwrap(),
+            )
+            .unwrap();
         client.stable_draft_delay = Duration::from_secs(60);
         client.maximum_wait_delay = Duration::from_secs(60);
         client
@@ -115,12 +149,16 @@ async fn rejected_inflight_preview_discards_queued_work_without_automatic_retry(
         tokio::time::timeout(Duration::from_secs(2), async {
             loop {
                 match events.recv().await.unwrap() {
-                    LiveTranslateServerEvent::Error { code, .. } if status == 401 => {
-                        assert_eq!(code, "translation_authentication_failed");
+                    LiveTranslateServerEvent::Error { code, message } => {
+                        assert_eq!(Some(code.as_str()), terminal);
+                        assert!(!message.contains("synthetic-private"));
+                        if !body.is_empty() {
+                            assert_eq!(message, code);
+                        }
                         break;
                     }
                     LiveTranslateServerEvent::TranslationDeferred(recovery)
-                        if status == 429 && !recovery.retry_scheduled =>
+                        if terminal.is_none() && !recovery.retry_scheduled =>
                     {
                         assert_eq!(recovery.reason, TranslationRecoveryReason::RateLimited);
                         break;
@@ -140,8 +178,11 @@ async fn rejected_inflight_preview_discards_queued_work_without_automatic_retry(
         {
             let inner = client.state.lock().await;
             assert!(inner.pending_preview_revision.is_none());
-            assert_eq!(inner.pipeline_failed, status == 401);
-            if status == 429 {
+            assert_eq!(inner.pipeline_failed, terminal.is_some());
+            if terminal.is_some() {
+                assert!(inner.mt_cooldown.is_none());
+            }
+            if terminal.is_none() {
                 assert!(!inner
                     .preview_request_pacer
                     .suppression_remaining(std::time::Instant::now())

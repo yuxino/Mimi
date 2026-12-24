@@ -175,7 +175,7 @@ export interface NetworkProxyConfig {
 }
 
 export type UiLanguage = "system" | "zh" | "zh-TW" | "en" | "ja" | "de" | "fr" | "ko" | "th" | "ru"
-  | "es" | "pt-BR" | "it" | "vi" | "id" | "tr" | "pl" | "nl" | "uk";
+  | "es" | "pt-BR" | "it" | "vi" | "id" | "tr" | "pl" | "nl" | "uk" | "ar";
 export type AudioSource = "system" | "microphone";
 export type AudioInput = AudioSource | "both";
 export type SystemAudioTarget = { kind: "system" } | { kind: "application"; id: string; name: string };
@@ -555,7 +555,7 @@ export function sourceLanguageDisplayName(language: SourceLanguage, locale = lan
       de: "Automatisch", fr: "Détection auto", ko: "자동 감지", th: "ตรวจจับอัตโนมัติ", ru: "Автоопределение",
       es: "Detección automática", "pt-BR": "Detecção automática", it: "Rilevamento automatico",
       vi: "Tự động nhận diện", id: "Deteksi otomatis", tr: "Otomatik algıla",
-      pl: "Wykryj automatycznie", nl: "Automatisch detecteren", uk: "Автовизначення",
+      pl: "Wykryj automatycznie", nl: "Automatisch detecteren", uk: "Автовизначення", ar: "اكتشاف تلقائي",
     }[locale]
     : languageDisplayNames(locale)[language];
 }
@@ -567,7 +567,7 @@ export function targetLanguageDisplayName(language: TargetLanguage, locale = lan
       de: "Nur Original", fr: "Original uniquement", ko: "원문만", th: "แสดงต้นฉบับเท่านั้น", ru: "Только оригинал",
       es: "Solo original", "pt-BR": "Somente original", it: "Solo originale",
       vi: "Chỉ nguyên bản", id: "Asli saja", tr: "Yalnızca orijinal",
-      pl: "Tylko oryginał", nl: "Alleen origineel", uk: "Лише оригінал",
+      pl: "Tylko oryginał", nl: "Alleen origineel", uk: "Лише оригінал", ar: "الأصل فقط",
     }[locale];
   }
   if (language === "zh") {
@@ -576,7 +576,7 @@ export function targetLanguageDisplayName(language: TargetLanguage, locale = lan
       de: "Chinesisch (vereinfacht)", fr: "Chinois simplifié", ko: "중국어 간체", th: "จีนตัวย่อ", ru: "Китайский (упрощённый)",
       es: "Chino simplificado", "pt-BR": "Chinês simplificado", it: "Cinese semplificato",
       vi: "Tiếng Trung giản thể", id: "Bahasa Tionghoa Sederhana", tr: "Basitleştirilmiş Çince",
-      pl: "Chiński uproszczony", nl: "Vereenvoudigd Chinees", uk: "Китайська (спрощена)",
+      pl: "Chiński uproszczony", nl: "Vereenvoudigd Chinees", uk: "Китайська (спрощена)", ar: "الصينية المبسّطة",
     }[locale];
   }
   if (language === "tl") {
@@ -585,7 +585,7 @@ export function targetLanguageDisplayName(language: TargetLanguage, locale = lan
       de: "Tagalog", fr: "Tagalog", ko: "타갈로그어", th: "ตากาล็อก", ru: "Тагальский",
       es: "Tagalo", "pt-BR": "Tagalo", it: "Tagalog",
       vi: "Tiếng Tagalog", id: "Tagalog", tr: "Tagalogca",
-      pl: "Tagalski", nl: "Tagalog", uk: "Тагальська",
+      pl: "Tagalski", nl: "Tagalog", uk: "Тагальська", ar: "التاغالوغية",
     }[locale];
   }
   return languageDisplayNames(locale)[language];

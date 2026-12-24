@@ -91,4 +91,9 @@
     <string name="openrouter_scribe_quota_exhausted">เครดิตหรือโควตา OpenRouter หมดแล้ว ตรวจสอบการเรียกเก็บเงินและการใช้งาน</string>
     <string name="openrouter_scribe_rate_limited">ถึงขีดจำกัดคำขอของ OpenRouter แล้ว ลดการเชื่อมต่อพร้อมกันแล้วลองอีกครั้งภายหลัง</string>
     <string name="openrouter_scribe_wrong_mode">หากต้องการใช้ Scribe v3 Live ให้เลือกการรู้จำเสียงแบบเรียลไทม์ (Alpha) ใน OpenRouter</string>
+    <string name="provider_permission_denied">เข้าถึงไม่ได้ โปรดตรวจสอบสิทธิ์ของโปรเจกต์และสิทธิ์ใช้โมเดล</string>
+    <string name="provider_region_unsupported">บริการนี้ไม่พร้อมใช้งานในภูมิภาคของคุณ โปรดตรวจสอบที่อยู่บริการและภูมิภาคที่รองรับ</string>
+    <string name="provider_model_unavailable">ใช้โมเดลนี้ไม่ได้ โปรดตรวจสอบรหัสโมเดลและสิทธิ์ของบัญชี</string>
+    <string name="provider_timeout">หมดเวลารอการตอบกลับ โปรดตรวจสอบเครือข่ายแล้วลองอีกครั้ง</string>
+    <string name="provider_unreachable">เชื่อมต่อบริการไม่ได้ โปรดตรวจสอบเครือข่ายและที่อยู่บริการ</string>
 </resources>

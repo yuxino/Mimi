@@ -86,7 +86,7 @@ internal class InterfaceLanguageChecks(private val instrumentation: Instrumentat
                 // Check every self-name, including rows below a narrow popup's viewport.
                 val names = listOf(
                     "简体中文", "繁體中文", "English", "日本語", "Deutsch", "한국어", "Français", "ภาษาไทย", "Русский",
-                    "Español", "Português (Brasil)", "Italiano", "Tiếng Việt", "Bahasa Indonesia", "Türkçe", "Polski", "Nederlands", "Українська",
+                    "Español", "Português (Brasil)", "Italiano", "Tiếng Việt", "Bahasa Indonesia", "Türkçe", "Polski", "Nederlands", "Українська", "العربية",
                 )
                 onUi { check((1 until picker().adapter.count).map { picker().adapter.getItem(it).toString() } == names) }
                 stage = "language_picker"
@@ -98,7 +98,7 @@ internal class InterfaceLanguageChecks(private val instrumentation: Instrumentat
                     list.setSelection(list.adapter.count - 1)
                 }
                 instrumentation.waitForIdleSync()
-                onUi { check(WindowInspector.getGlobalWindowViews().any { containsText(it, "Українська") }) }
+                onUi { check(WindowInspector.getGlobalWindowViews().any { containsText(it, names.last()) }) }
                 capture("picker-$theme")
                 instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
                 if (Build.VERSION.SDK_INT >= 33) checkSystemLanguageChange()
@@ -307,6 +307,10 @@ internal class InterfaceLanguageChecks(private val instrumentation: Instrumentat
                 else java.util.Locale.forLanguageTag(tag)
             val language = locale?.language
             check(settings!!.resources.configuration.locales[0].language == language)
+            if (language == "ar") {
+                check(settings!!.window.decorView.layoutDirection == View.LAYOUT_DIRECTION_RTL)
+                check(settings!!.getString(R.string.preview_ar) != settings!!.getString(R.string.preview_en))
+            }
             assertDebugAppLabels()
             val index = if (tag.isEmpty()) 0 else InterfaceLanguage.indexOf(locale)
             check(picker().selectedItemPosition == index)
@@ -328,12 +332,14 @@ internal class InterfaceLanguageChecks(private val instrumentation: Instrumentat
                 "pl" -> "Język interfejsu"
                 "nl" -> "Interfacetaal"
                 "uk" -> "Мова інтерфейсу"
+                "ar" -> "لغة الواجهة"
                 else -> "Interface language"
             }
             check(containsText(settings!!.window.decorView, label)) { "Interface copy did not follow the chosen language" }
             val foreign = context.createConfigurationContext(android.content.res.Configuration(context.resources.configuration).apply {
                 setLocales(android.os.LocaleList.forLanguageTags(if (language == "en") "de" else "en"))
             })
+            if (language == "ar") check(InterfaceLanguage.context(foreign).resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL)
             for (id in listOf(R.string.overlay_listening_empty, R.string.overlay_adjust,
                 R.string.settings_alignment, R.string.notification_channel, R.string.capture_failed)) {
                 check(InterfaceLanguage.context(foreign).getString(id) == settings!!.getString(id)) {

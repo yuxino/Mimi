@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="translation_title">ترجمة النص</string>
+    <string name="translation_builtin">Alibaba Cloud (مدمجة)</string>
+    <string name="translation_chatmock">ChatMock</string>
+    <string name="translation_openai_compatible">واجهة API متوافقة مع OpenAI</string>
+    <string name="translation_endpoint">عنوان خدمة الترجمة</string>
+    <string name="translation_model">نموذج الترجمة</string>
+    <string name="translation_key">مفتاح API للترجمة</string>
+    <string name="translation_key_optional">اترك الحقل فارغًا إذا لم تكن المصادقة مطلوبة</string>
+    <string name="translation_local_http">السماح باتصالات HTTP المحلية غير المشفّرة</string>
+    <string name="translation_remove_key">إزالة المفتاح</string>
+    <string name="translation_check">اختبار الترجمة</string>
+    <string name="translation_checking">جارٍ الاختبار…</string>
+    <string name="translation_check_success">نجح الاختبار · %1$d مللي ثانية</string>
+    <string name="translation_check_failure">فشل الاختبار · %1$d مللي ثانية. تحقّق من العنوان والنموذج والمفتاح وحالة الخادم.</string>
+    <string name="translation_required">أدخل عنوان خدمة الترجمة واسم النموذج.</string>
+    <string name="translation_invalid">العنوان أو النموذج غير صالح. استخدم HTTPS أو اسمح صراحةً باستخدام HTTP لعنوان استرجاع محلي مدعوم. يجب ألّا يتضمن العنوان بيانات دخول أو معلمات استعلام أو معرّف جزء.</string>
+    <string name="translation_help">اتصل بخدمة نصوص متوافقة مع OpenAI Chat Completions. أدخل العنوان الأساسي المنتهي بـ ‎/v1‎ أو العنوان الكامل المنتهي بـ ‎/v1/chat/completions‎ ومعرّف النموذج. يجب أن تقبل الخدمة الحقول model وmessages والإعداد ‎stream: false‎، وأن تُرجع النص كاملًا في ‎choices[0].message.content‎. اترك مفتاح API فارغًا إذا لم تكن المصادقة مطلوبة.\n\nتبقى الإعدادات المحفوظة ضمن الخيار الموحّد السابق هنا. أصبح لخدمة ChatMock خيار مستقل بعنوان ونموذج ومفتاح خاص بها.</string>
+    <string name="translation_help_chatmock" tools:ignore="TypographyDashes">شغّل خدمة ChatMock، ثم أدخل أحد معرّفات النماذج التي يعيدها ‎/v1/models‎. يشير العنوان الافتراضي ‎http://127.0.0.1:8000/v1‎ إلى هذا الهاتف أو المحاكي. لاستخدام ChatMock على الكمبيوتر، أدخل عنوان HTTPS الخاص به. للتطوير، استخدم الأمر ‎adb reverse tcp:8000 tcp:8000‎ أو العنوان ‎http://10.0.2.2:8000/v1‎ في محاكي Android. يتطلب استخدام HTTP محليًا إذنًا صريحًا.\n\nتنطبق صفة «محلي» على نقطة نهاية ChatMock فقط. تعمل نماذج الترجمة عبر الإنترنت من خلال الحساب المسجّل في ChatMock، ولا تعمل على الهاتف أو الكمبيوتر. خيارات الخادم الموصى بها هي ‎--reasoning-compat legacy --reasoning-summary none‎. اترك مفتاح API فارغًا ما لم تكن المصادقة مطلوبة. لا تدخل كلمة مرور ChatGPT أو رمز تسجيل الدخول. سجّل الدخول من خلال ChatMock.</string>
+    <string name="translation_service_name">%1$s + %2$s</string>
+    <string name="translation_check_auth">فشلت المصادقة · %1$d مللي ثانية. تحقّق من مفتاح API ومن صلاحية الوصول إلى الخدمة.</string>
+    <string name="translation_check_not_found">تعذّر العثور على نقطة النهاية أو النموذج · %1$d مللي ثانية. راجع العنوان واسم النموذج.</string>
+    <string name="translation_check_busy">تجاوزت الطلبات الحد المسموح · %1$d مللي ثانية. راجع حصة الاستخدام أو أعد المحاولة لاحقًا.</string>
+    <string name="translation_check_timeout">انتهت مهلة الطلب · %1$d مللي ثانية. تحقّق من الشبكة أو زمن استجابة الخادم.</string>
+    <string name="translation_check_response">استجابة غير متوافقة · %1$d مللي ثانية. تحقّق من نوع الخدمة وبيانات الترجمة التي أعادتها.</string>
+    <string name="translation_saved_field">%1$s (محفوظ)</string>
+    <string name="translation_none">بلا ترجمة (النص الأصلي فقط)</string>
+    <string name="translation_deepl">DeepL</string>
+    <string name="translation_deeplx">DeepLX</string>
+    <string name="translation_deepl_key">مفتاح API الخاص بخدمة DeepL</string>
+    <string name="translation_token">رمز وصول من نوع Bearer</string>
+    <string name="translation_deeplx_endpoint">عنوان خدمة DeepLX</string>
+    <string name="translation_endpoint_required">أدخل عنوان خدمة الترجمة.</string>
+    <string name="translation_key_required">أدخل مفتاح API للترجمة.</string>
+    <string name="translation_key_invalid">تنسيق المفتاح غير صالح. أدخل المفتاح من جديد.</string>
+    <string name="translation_help_builtin">تتعرّف خدمة Alibaba Cloud Audio 3.0 على الكلام، ثم يترجم Qwen-MT النص باستخدام مفتاح API الخاص بالصوت أعلاه. يعرض نموذجا Lite وFlash الترجمة تدريجيًا، بينما يعيد Plus النص كاملًا. انقر على «حفظ واستخدام» لتطبيق الإعداد.</string>
+    <string name="translation_help_none">اعرض النص الأصلي بعد التعرّف على الكلام من دون الاتصال بخدمة ترجمة النصوص. احفظ اختيارك لتطبيقه.</string>
+    <string name="translation_help_speech">تتعرّف خدمة الصوت المختارة على الكلام، ولا تتلقى خدمة الترجمة إلا النص الناتج. للتعرّف على الكلام ولكل خدمة ترجمة مفتاح مستقل.</string>
+    <string name="translation_help_deepl">استخدم واجهة DeepL الرسمية للترجمة بمفتاح API مستقل خاص بها. تستخدم المفاتيح المجانية المنتهية بـ ‎:fx‎ العنوان ‎api-free.deepl.com‎، وتستخدم المفاتيح الأخرى ‎api.deepl.com‎. يختار Mimi العنوان الرسمي تلقائيًا، لذا لا يلزم إدخال عنوان أو نموذج. لا يُستخدم مفتاح التعرّف على الكلام مع DeepL إطلاقًا.</string>
+    <string name="translation_help_deeplx">اتصل بخدمة DeepLX الخاصة بك. أدخل عنوان الترجمة المنتهي بـ ‎/translate‎. تُضاف هذه اللاحقة تلقائيًا إن لم تكن موجودة. لا يلزم تحديد نموذج. أدخل رمز الوصول فقط إذا كانت الخدمة تتطلب مصادقة Bearer.\n\nيجب أن تقبل الخدمة الحقول text وsource_lang وtarget_lang، وأن تُرجع ‎code: 200‎ مع النص المترجم في الحقل data. تختلف نقطة النهاية وطريقة المصادقة بين DeepLX وواجهة DeepL الرسمية.</string>
+    <string name="translation_help_network">استخدم HTTPS للخدمات البعيدة. يشير العنوانان ‎127.0.0.1‎ وlocalhost إلى الهاتف أو المحاكي الحالي نفسه. يتطلب HTTP المحلي غير المشفّر إذنًا ويقتصر على localhost و‎127.0.0.1‎ و‎[::1]‎ وعنوان مضيف المحاكي ‎10.0.2.2‎. يمكن للمطوّرين إعادة توجيه منفذ على الكمبيوتر باستخدام ‎adb reverse‎. عند تغيير الخدمة أو العنوان، لا يستخدم التطبيق مفتاح خدمة أخرى ولا يعيد استخدام مفتاح الوجهة السابقة.</string>
+    <string name="translation_service_custom">خدمة ترجمة مخصّصة</string>
+    <string name="translation_service_original">%1$s (النص الأصلي فقط)</string>
+</resources>

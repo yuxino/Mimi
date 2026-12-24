@@ -85,6 +85,13 @@ export const recordingStatusCopy: Record<ResolvedUiLanguage, Record<VisibleRecor
     limited: { short: "Opnamelimiet", label: "Audio-opname heeft de opslaglimiet bereikt" },
     error: { short: "Opnamefout", label: "Fout bij audio-opname" },
   },
+  ar: {
+    starting: { short: "جارٍ التحضير", label: "جارٍ التحضير لتسجيل الصوت" },
+    recording: { short: "جارٍ التسجيل", label: "تسجيل الصوت" },
+    paused: { short: "التسجيل معلّق", label: "تسجيل الصوت متوقف مؤقتًا" },
+    limited: { short: "حدّ التسجيل", label: "بلغ تسجيل الصوت حدّ التخزين" },
+    error: { short: "خطأ في التسجيل", label: "خطأ في تسجيل الصوت" },
+  },
   uk: {
     starting: { short: "Підготовка", label: "Підготовка до записування звуку" },
     recording: { short: "Записування", label: "Записування звуку" },

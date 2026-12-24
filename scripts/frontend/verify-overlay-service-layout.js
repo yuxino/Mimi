@@ -1,7 +1,7 @@
 // Browser harness for the actual overlay components. Start Vite on port 1420,
 // then pass this complete function to the project's supported browser page API.
 // Synthetic state only; this does not verify native window or capture behavior.
-async (page, { baseUrl = "http://127.0.0.1:1420", widths = [360, 420, 552, 640], languages = ["zh", "zh-TW", "en", "ja", "de", "fr", "ko", "th", "ru", "es", "pt-BR", "it", "vi", "id", "tr", "pl", "nl", "uk"], themes = ["dark", "light"], serviceCases, checkSubtitleLanes = true, subtitleMotionOnly = false, subtitleModesOnly = false, readoutLayoutOnly = false, subtitleHistoryOnly = false } = {}) => {
+async (page, { baseUrl = "http://127.0.0.1:1420", widths = [360, 420, 552, 640], languages = ["zh", "zh-TW", "en", "ja", "de", "fr", "ko", "th", "ru", "es", "pt-BR", "it", "vi", "id", "tr", "pl", "nl", "uk", "ar"], themes = ["dark", "light"], serviceCases, checkSubtitleLanes = true, subtitleMotionOnly = false, subtitleModesOnly = false, readoutLayoutOnly = false, subtitleHistoryOnly = false } = {}) => {
   await page.goto(`${baseUrl}/?window=overlay`);
   await page.cdp("Emulation.setFocusEmulationEnabled", { enabled: true });
   await page.waitForSelector(".overlay-surface");
@@ -624,12 +624,13 @@ async (page, { baseUrl = "http://127.0.0.1:1420", widths = [360, 420, 552, 640],
           const overlaps = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
           const pairBox = pair?.getBoundingClientRect(), contentBox = content.getBoundingClientRect();
           if (pairBox && (pairBox.left < contentBox.left - 1 || pairBox.right > contentBox.right + 1)) issues.push("language pair outside panel content");
+          const end = document.dir === "rtl" ? "left" : "right";
           for (const picker of pickers) {
             const button = picker.querySelector('[role="combobox"]');
             const field = button?.getBoundingClientRect(), column = picker.getBoundingClientRect();
             const labelBox = picker.querySelector(".overlay-control-picker__label")?.getBoundingClientRect();
-            if (!field || !labelBox || Math.abs(field.right - column.right) > 1 || labelBox.left < column.left - 1
-              || field.left < column.left - 1 || field.bottom > column.bottom + 1 || labelBox.right > column.right + 1
+            if (!field || !labelBox || Math.abs(field[end] - column[end]) > 1 || labelBox.left < column.left - 1
+              || field.left < column.left - 1 || field.right > column.right + 1 || field.bottom > column.bottom + 1 || labelBox.right > column.right + 1
               || labelBox.top < column.top - 1 || labelBox.bottom > column.bottom + 1
               || overlaps(labelBox, field)) issues.push("language field edge or label obscured");
           }

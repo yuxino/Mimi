@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profiles_add">إضافة إعداد</string>
+    <string name="profiles_empty">اختر خدمة لإنشاء أول إعداد لك.</string>
+    <string name="profiles_name">اسم الإعداد</string>
+    <string name="profiles_save">حفظ</string>
+    <string name="profiles_duplicate">إنشاء نسخة</string>
+    <string name="profiles_delete">حذف</string>
+    <string name="profiles_delete_title">هل تريد حذف «%1$s»؟</string>
+    <string name="profiles_delete_message">سيُحذف هذا الإعداد وبيانات الدخول الخاصة به. ستبقى الإعدادات الأخرى كما هي.</string>
+    <string name="profiles_copy_name">%1$s (نسخة)</string>
+    <string name="profiles_limit">يمكنك الاحتفاظ بما يصل إلى 20 إعدادًا.</string>
+    <string name="profiles_retry">إعادة المحاولة</string>
+    <string name="profile_none">لم تحدّد أي إعداد</string>
+    <string name="profiles_list_help">يمكنك حفظ إعدادات متعددة، حتى للخدمة نفسها. انقر على إعداد لاستخدامه، أو على «الإعدادات» لتعديله. ستجد خياري النسخ والحذف في قائمة المحرّر.</string>
+    <string name="profiles_translation_help_save">يرسل الاختبار مثالًا ثابتًا ولا يحفظ التغييرات. تبقى المسودات في المحرّر عند تبديل الخدمة. انقر على «حفظ» لاعتماد الخدمة المختارة. تُخزّن المفاتيح مشفّرة على هذا الجهاز.</string>
+    <string name="guide_add_provider">إضافة %1$s</string>
+    <string name="profiles_load_failed">تعذّر تحميل هذا الإعداد. أعد المحاولة من «الإعدادات».</string>
+    <string name="profiles_add_short">إضافة</string>
+    <string name="profiles_use_named">استخدام %1$s</string>
+    <string name="profiles_duplicated">تم إنشاء نسخة من الإعداد</string>
+</resources>

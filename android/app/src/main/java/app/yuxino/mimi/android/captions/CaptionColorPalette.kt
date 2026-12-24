@@ -21,7 +21,8 @@ internal class CaptionColorPalette(context: Context) : ViewGroup(context) {
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
         val cellWidth = width / columns
         for (index in 0 until childCount) {
-            val x = index % columns * cellWidth
+            val start = index % columns * cellWidth
+            val x = if (layoutDirection == LAYOUT_DIRECTION_RTL) width - start - cellWidth else start
             val y = index / columns * touchSize
             getChildAt(index).layout(x, y, x + cellWidth, y + touchSize)
         }

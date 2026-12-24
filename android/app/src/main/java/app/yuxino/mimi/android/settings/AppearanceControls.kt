@@ -22,6 +22,7 @@ import app.yuxino.mimi.android.captions.CaptionColorPalette
 import app.yuxino.mimi.android.captions.CaptionColorPickerDialog
 import app.yuxino.mimi.android.captions.CaptionDisplayMode
 import app.yuxino.mimi.android.ui.HelpUi
+import app.yuxino.mimi.android.ui.layout.LabeledPickerRow
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.materialswitch.MaterialSwitch
 
@@ -33,6 +34,7 @@ internal class AppearanceControls(
     private val main = Handler(Looper.getMainLooper())
     private var observing: (() -> Unit)? = null
     private var syncing = false
+    var previewAdjustment: ((Int, Int) -> Unit)? = null
     private val refreshers = mutableListOf<() -> Unit>()
     private val styles = LinearLayout(context).apply {
         id = R.id.appearance_panel; orientation = VERTICAL
@@ -303,7 +305,8 @@ internal class AppearanceControls(
                     if (!fromUser || syncing) return
                     value.text = if (id == R.id.history_lines && progress == 0) context.getString(R.string.settings_history_off)
                         else context.getString(format, progress)
-                    if (!tracking) save { write(progress) }
+                    if (tracking) previewAdjustment?.invoke(id, progress)
+                    else save { write(progress) }
                 }
 
                 override fun onStartTrackingTouch(seekBar: SeekBar?) {
@@ -313,6 +316,7 @@ internal class AppearanceControls(
                 override fun onStopTrackingTouch(seekBar: SeekBar?) {
                     tracking = false
                     if (!syncing && seekBar != null) save { write(seekBar.progress) }
+                    previewAdjustment?.invoke(id, read())
                 }
             })
         }
@@ -325,8 +329,10 @@ internal class AppearanceControls(
         return seek
     }
     private fun picker(id: Int, title: Int, items: List<String>, read: () -> Int, write: (Int) -> Unit, parent: LinearLayout = this): Spinner {
-        parent.addView(if (id == R.id.display_mode) helpHeading(title, R.string.settings_display_mode_help, "display-mode-help")
-            else label(title), LayoutParams(-1, -2).apply { topMargin = dp(20); bottomMargin = dp(8) })
+        val row = LabeledPickerRow(context).apply { isBaselineAligned = false }
+        parent.addView(row, LayoutParams(-1, -2).apply { topMargin = dp(16) })
+        row.addView(if (id == R.id.display_mode) helpHeading(title, R.string.settings_display_mode_help, "display-mode-help")
+            else label(title).apply { minHeight = dp(40); gravity = Gravity.CENTER_VERTICAL }, LayoutParams(-1, -2))
         val spinner = Spinner(context).apply {
             this.id = id; contentDescription = context.getString(title)
             background = ContextCompat.getDrawable(context, R.drawable.settings_field)
@@ -342,7 +348,7 @@ internal class AppearanceControls(
                 override fun onNothingSelected(parent: AdapterView<*>?) = Unit
             }
         }
-        parent.addView(spinner, LayoutParams(-1, -2))
+        row.addView(spinner, LayoutParams(-1, -2))
         refreshers.add { if (spinner.selectedItemPosition != read()) spinner.setSelection(read()) }
         return spinner
     }

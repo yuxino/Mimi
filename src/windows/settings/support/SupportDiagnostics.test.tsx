@@ -355,7 +355,7 @@ it("keeps the previous snapshot identified after a failed refresh and clears tha
   expect(host.querySelector(".settings-diagnostic-status")?.textContent).toBe(I18N.settings.sessionPaused);
 });
 
-it.each(["en", "zh"] as const)("renders a runtime recognition failure with a neutral status and local category in %s", async language => {
+it.each(["en", "zh", "ar"] as const)("renders a runtime recognition failure with a neutral status and local category in %s", async language => {
   setStoredUiLanguage(language);
   const expected = {
     zh: ["字幕发生错误", "语音识别失败"],
@@ -375,6 +375,7 @@ it.each(["en", "zh"] as const)("renders a runtime recognition failure with a neu
     tr: ["Altyazı hatası", "Konuşma tanıma başarısız"],
     pl: ["Błąd napisów", "Błąd rozpoznawania mowy"],
     nl: ["Ondertitelfout", "Spraakherkenning mislukt"],
+    ar: ["خطأ في الترجمة", "تعذّر التعرّف على الكلام"],
     uk: ["Помилка субтитрів", "Помилка розпізнавання мовлення"],
   }[language];
   const classification = { category: "recognition", phase: "asr_recognition", code: "APPLE_SPEECH_RECOGNITION_FAILED", description: "private-native-description" };

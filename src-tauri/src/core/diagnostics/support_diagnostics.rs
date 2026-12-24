@@ -82,6 +82,7 @@ impl SafeFailure {
             return failure;
         }
         let translation_failure = match error {
+            "translation_quota_exhausted" => Some(("configuration", "TRANSLATION_QUOTA_EXHAUSTED")),
             "translation_rate_limited" => Some(("rate_limit", "TRANSLATION_RATE_LIMITED")),
             "translation_temporarily_unavailable" => {
                 Some(("service_error", "TRANSLATION_TEMPORARILY_UNAVAILABLE"))
@@ -101,6 +102,17 @@ impl SafeFailure {
             };
         }
         let runtime_failure = match error {
+            "provider_permission_denied" => {
+                Some(("unknown", "configuration", "PROVIDER_PERMISSION_DENIED"))
+            }
+            "provider_region_unsupported" => {
+                Some(("unknown", "configuration", "PROVIDER_REGION_UNSUPPORTED"))
+            }
+            "provider_model_unavailable" => {
+                Some(("unknown", "configuration", "PROVIDER_MODEL_UNAVAILABLE"))
+            }
+            "provider_timeout" => Some(("unknown", "timeout", "PROVIDER_TIMEOUT")),
+            "provider_unreachable" => Some(("unknown", "transport", "PROVIDER_UNREACHABLE")),
             "custom_speech_rate_limited" => {
                 Some(("asr_recognition", "rate_limit", "SPEECH_RATE_LIMITED"))
             }
@@ -663,6 +675,12 @@ impl SafeFailure {
             | "custom_speech_rate_limited"
             | "custom_speech_quota_exhausted"
             | "translation_rate_limited"
+            | "translation_quota_exhausted"
+            | "provider_permission_denied"
+            | "provider_region_unsupported"
+            | "provider_model_unavailable"
+            | "provider_timeout"
+            | "provider_unreachable"
             | "translation_temporarily_unavailable"
             | "translation_backlog_overflow"
             | "provider_event_backlog_overflow"

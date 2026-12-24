@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_heading">اختصارات النص الفوري</string>
+    <string name="shortcut_help">ينحسر الزر العائم إلى حافة الشاشة بعد ثلاث ثوانٍ. انقر عليه لإظهاره من جديد. يتيح لك الإشعار بدء عرض النص عندما يكون متوقفًا. سيطلب Android إذنك قبل بدء كل جلسة جديدة لالتقاط صوت النظام.</string>
+    <string name="shortcut_edge_label">زر عائم على حافة الشاشة</string>
+    <string name="shortcut_notification_label">إشعار عند توقف عرض النص</string>
+    <string name="shortcut_add_tile">إضافة إلى الإعدادات السريعة</string>
+    <string name="shortcut_tile_label">النص الفوري من Mimi</string>
+    <string name="shortcut_tile_manual">افتح «الإعدادات السريعة»، وانقر على «تعديل»، ثم أضف «النص الفوري من Mimi».</string>
+    <string name="shortcut_tile_already_added">الاختصار موجود في الإعدادات السريعة.</string>
+    <string name="shortcut_captions_off">عرض النص متوقف</string>
+    <string name="shortcut_notifications_blocked">اسمح بالإشعارات لاستخدام هذا الاختصار.</string>
+    <string name="shortcut_open_settings">الإعدادات</string>
+    <string name="shortcut_settings_unavailable">إعدادات النظام غير متاحة.</string>
+    <string name="caption_edge_move">نقل إلى الحافة المقابلة</string>
+    <string name="shortcut_reveal_edge">إظهار زر النص الفوري</string>
+    <string name="shortcut_resume_captions">استئناف عرض النص</string>
+    <string name="shortcut_captions_paused">عرض النص متوقف مؤقتًا</string>
+    <string name="shortcut_resume_after_unlock">توقفت مشاركة الشاشة عند قفل الهاتف.</string>
+</resources>

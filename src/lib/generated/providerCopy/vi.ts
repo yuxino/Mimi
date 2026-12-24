@@ -78,5 +78,10 @@ export const PROVIDER_COPY = {
   "openRouterScribePermissionDenied": "OpenRouter từ chối truy cập. Hãy kiểm tra quyền dùng mô hình thời gian thực, điều khoản và giới hạn của không gian làm việc.",
   "openRouterScribeQuotaExhausted": "Đã hết số dư hoặc hạn mức OpenRouter. Hãy kiểm tra thanh toán và mức sử dụng.",
   "openRouterScribeRateLimited": "Đã đạt giới hạn yêu cầu của OpenRouter. Hãy giảm số kết nối đồng thời và thử lại sau.",
-  "openRouterScribeWrongMode": "Để dùng Scribe v3 Live, chọn nhận dạng giọng nói theo thời gian thực (Alpha) trong OpenRouter."
+  "openRouterScribeWrongMode": "Để dùng Scribe v3 Live, chọn nhận dạng giọng nói theo thời gian thực (Alpha) trong OpenRouter.",
+  "providerPermissionDenied": "Truy cập bị từ chối. Hãy kiểm tra quyền của dự án và quyền dùng mô hình.",
+  "providerRegionUnsupported": "Dịch vụ này không có ở khu vực của bạn. Hãy kiểm tra địa chỉ dịch vụ và khu vực được hỗ trợ.",
+  "providerModelUnavailable": "Không thể dùng mô hình. Hãy kiểm tra ID mô hình và quyền của tài khoản.",
+  "providerTimeout": "Đã hết thời gian chờ phản hồi. Hãy kiểm tra kết nối rồi thử lại.",
+  "providerUnreachable": "Không thể kết nối đến dịch vụ. Hãy kiểm tra mạng và địa chỉ dịch vụ."
 } as const;

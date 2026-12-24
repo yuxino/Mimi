@@ -726,6 +726,7 @@ impl ConnectError {
     pub fn recognition_failure_label(&self) -> Option<&'static str> {
         match self {
             Self::OpenAI(error) => return error.recognition_failure_label(),
+            Self::MT(error) if error.provider_label().is_some() => return error.provider_label(),
             Self::TencentCloud(error) => return error.recognition_failure_label(),
             Self::Gemini(GeminiLiveClientError::AuthenticationFailed)
             | Self::Xai(XAIRealtimeClientError::AuthenticationFailed)
@@ -802,6 +803,8 @@ impl ConnectError {
             "apple_speech_reservation_limit" => "apple_speech_reservation_limit",
             "apple_speech_resources_unavailable" => "apple_speech_resources_unavailable",
             "apple_speech_status_failed" => "apple_speech_status_failed",
+            "apple_speech_setup_timeout" => "apple_speech_setup_timeout",
+            "apple_speech_service_unavailable" => "apple_speech_service_unavailable",
             _ => return None,
         })
     }
@@ -814,7 +817,13 @@ impl ConnectError {
                 if message.starts_with("openrouter_scribe_")
                     || matches!(
                         message.as_str(),
-                        "custom_speech_rate_limited" | "custom_speech_quota_exhausted"
+                        "custom_speech_rate_limited"
+                            | "custom_speech_quota_exhausted"
+                            | "provider_permission_denied"
+                            | "provider_region_unsupported"
+                            | "provider_model_unavailable"
+                            | "provider_timeout"
+                            | "provider_unreachable"
                     ) =>
             {
                 Some(crate::core::lifecycle::recovery::normalize_provider_error_code(message))
@@ -845,6 +854,9 @@ impl ConnectError {
             }
         }
         if let Self::MT(error) = self {
+            if let Some(label) = error.provider_label() {
+                return label;
+            }
             if let Some(label) = self.speech_limit_or_scribe_label() {
                 return label;
             }

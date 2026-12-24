@@ -45,7 +45,7 @@
   background: transparent;
   font-size: 12px;
   line-height: 1;
-  text-align: left;
+  text-align: start;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
   cursor: pointer;
   opacity: 1;
@@ -259,6 +259,10 @@
   scrollbar-width: thin;
 }
 
+/* hitsVerticalScrollbar reserves the physical right edge for dragging. */
+:root[dir="rtl"] .overlay-control-panel { direction: ltr; }
+:root[dir="rtl"] .overlay-control-panel__content { direction: rtl; }
+
 .overlay-control-panel__content {
   display: flex;
   min-width: 0;
@@ -349,7 +353,7 @@
   color: var(--control-text-muted);
   background: transparent;
   font: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
@@ -531,7 +535,7 @@
   padding: 4px 0;
   border-radius: 7px;
   color: var(--control-text-muted);
-  text-align: right;
+  text-align: end;
   line-height: 1.3;
   hyphens: none;
   overflow-wrap: normal;

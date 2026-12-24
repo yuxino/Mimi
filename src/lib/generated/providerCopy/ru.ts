@@ -78,5 +78,10 @@ export const PROVIDER_COPY = {
   "openRouterScribePermissionDenied": "OpenRouter отказал в доступе. Проверьте права на модель реального времени, условия и ограничения рабочей области.",
   "openRouterScribeQuotaExhausted": "Средства или квота OpenRouter исчерпаны. Проверьте оплату и расход.",
   "openRouterScribeRateLimited": "Достигнут лимит запросов OpenRouter. Сократите число одновременных подключений и повторите позже.",
-  "openRouterScribeWrongMode": "Для Scribe v3 Live выберите распознавание речи в реальном времени (Alpha) в OpenRouter."
+  "openRouterScribeWrongMode": "Для Scribe v3 Live выберите распознавание речи в реальном времени (Alpha) в OpenRouter.",
+  "providerPermissionDenied": "Доступ запрещён. Проверьте права в проекте и доступ к модели.",
+  "providerRegionUnsupported": "Сервис недоступен в вашем регионе. Проверьте адрес сервиса и список поддерживаемых регионов.",
+  "providerModelUnavailable": "Модель недоступна. Проверьте её идентификатор и права учётной записи.",
+  "providerTimeout": "Время ожидания истекло. Проверьте подключение и повторите попытку.",
+  "providerUnreachable": "Не удалось подключиться к сервису. Проверьте сеть и адрес сервиса."
 } as const;

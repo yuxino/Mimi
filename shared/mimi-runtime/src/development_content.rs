@@ -323,6 +323,9 @@ fn safe_attempt_error(error: &QwenMTClientError) -> (&'static str, Option<u16>, 
         | QwenMTClientError::OpenAICompatible(OpenAICompatibleError::Timeout) => {
             ("request_timeout", None, true)
         }
+        QwenMTClientError::OpenAICompatible(OpenAICompatibleError::Classified(_)) => {
+            ("request_rejected", None, false)
+        }
         QwenMTClientError::RequestFailed { status_code, .. }
         | QwenMTClientError::DeepL(DeepLError::Rejected(status_code))
         | QwenMTClientError::DeepLX(DeepLXError::Rejected(status_code))

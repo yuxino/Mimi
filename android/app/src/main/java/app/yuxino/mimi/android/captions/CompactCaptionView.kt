@@ -25,12 +25,13 @@ internal class CompactCaptionView(context: Context) : LinearLayout(context) {
 
     fun applyStyle(style: CaptionFrameStyle, immersive: Boolean) {
         CaptionTypography.apply(source, translation, style.fontSize, immersive, style.mode == CaptionDisplayMode.ORIGINAL)
-        CaptionTypography.applyContrast(status, immersive)
         status.textSize = style.fontSize.toFloat(); status.setTextColor(style.color)
         source.setTextColor(if (style.mode == CaptionDisplayMode.ORIGINAL) style.color else 0xFFE7E7E7.toInt())
         translation.setTextColor(style.color)
-        listOf(status, source, translation, timestamp).forEach { it.gravity = style.alignment.gravity }
-        CaptionTypography.applyContrast(timestamp, immersive)
+        listOf(status, source, translation, timestamp).forEach {
+            it.gravity = style.alignment.gravity
+            CaptionTypography.applyEdge(it, immersive)
+        }
         CaptionSurface.apply(this, style, immersive)
     }
 

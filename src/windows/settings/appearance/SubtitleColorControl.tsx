@@ -106,6 +106,7 @@ export function SubtitleColorControl<T extends string = SubtitleColor>({
         </label>
         <input
           type="text"
+          dir="ltr"
           className={`subtitle-color-hex${hexError ? " is-invalid" : ""}`}
           value={hexDraft}
           disabled={disabled}

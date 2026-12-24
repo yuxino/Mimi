@@ -6,6 +6,21 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class ProviderErrorFeedbackTest {
+    @Test fun sharedFailuresKeepRemediesDistinctAndRejectUnrecognizedDetail() {
+        for ((code, message) in mapOf(
+            "provider_permission_denied" to R.string.provider_permission_denied,
+            "provider_region_unsupported" to R.string.provider_region_unsupported,
+            "provider_model_unavailable" to R.string.provider_model_unavailable,
+            "provider_timeout" to R.string.provider_timeout,
+            "provider_unreachable" to R.string.provider_unreachable,
+            "translation_quota_exhausted" to R.string.speech_quota_exhausted,
+            "translation_rate_limited" to R.string.speech_rate_limited,
+        )) {
+            assertEquals(message, providerErrorMessageResource(code))
+            assertEquals(R.string.capture_failed, providerErrorMessageResource("$code: detail"))
+        }
+    }
+
     @Test fun scribeFailuresKeepAccountPolicySeparateFromAuthentication() {
         for ((code, message) in mapOf(
             "openrouter_scribe_permission_denied" to R.string.openrouter_scribe_permission_denied,

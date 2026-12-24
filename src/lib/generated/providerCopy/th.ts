@@ -78,5 +78,10 @@ export const PROVIDER_COPY = {
   "openRouterScribePermissionDenied": "OpenRouter ปฏิเสธการเข้าถึง โปรดตรวจสอบสิทธิ์โมเดลแบบเรียลไทม์ ข้อกำหนด และข้อจำกัดของพื้นที่ทำงาน",
   "openRouterScribeQuotaExhausted": "เครดิตหรือโควตา OpenRouter หมดแล้ว ตรวจสอบการเรียกเก็บเงินและการใช้งาน",
   "openRouterScribeRateLimited": "ถึงขีดจำกัดคำขอของ OpenRouter แล้ว ลดการเชื่อมต่อพร้อมกันแล้วลองอีกครั้งภายหลัง",
-  "openRouterScribeWrongMode": "หากต้องการใช้ Scribe v3 Live ให้เลือกการรู้จำเสียงแบบเรียลไทม์ (Alpha) ใน OpenRouter"
+  "openRouterScribeWrongMode": "หากต้องการใช้ Scribe v3 Live ให้เลือกการรู้จำเสียงแบบเรียลไทม์ (Alpha) ใน OpenRouter",
+  "providerPermissionDenied": "เข้าถึงไม่ได้ โปรดตรวจสอบสิทธิ์ของโปรเจกต์และสิทธิ์ใช้โมเดล",
+  "providerRegionUnsupported": "บริการนี้ไม่พร้อมใช้งานในภูมิภาคของคุณ โปรดตรวจสอบที่อยู่บริการและภูมิภาคที่รองรับ",
+  "providerModelUnavailable": "ใช้โมเดลนี้ไม่ได้ โปรดตรวจสอบรหัสโมเดลและสิทธิ์ของบัญชี",
+  "providerTimeout": "หมดเวลารอการตอบกลับ โปรดตรวจสอบเครือข่ายแล้วลองอีกครั้ง",
+  "providerUnreachable": "เชื่อมต่อบริการไม่ได้ โปรดตรวจสอบเครือข่ายและที่อยู่บริการ"
 } as const;

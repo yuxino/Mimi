@@ -25,6 +25,7 @@ pub(crate) fn supports_preparation_ui_language(language: &str) -> bool {
             | "pl"
             | "nl"
             | "uk"
+            | "ar"
     )
 }
 
@@ -441,10 +442,11 @@ mod tests {
 
     #[test]
     fn preparation_accepts_resolved_interface_languages_only() {
-        for language in [
-            "en", "zh", "zh-TW", "ja", "de", "fr", "ko", "th", "ru", "es", "pt-BR", "it", "vi",
-            "id", "tr", "pl", "nl", "uk",
-        ] {
+        let catalog: serde_json::Value =
+            serde_json::from_str(include_str!("../../provider-copy.json")).unwrap();
+        let languages = catalog["locales"].as_object().unwrap();
+        assert!(!languages.is_empty());
+        for language in languages.keys() {
             assert!(supports_preparation_ui_language(language), "{language}");
         }
         for language in ["system", "zh-Hant", "zh_tw", "fr-CA", "", "invalid"] {

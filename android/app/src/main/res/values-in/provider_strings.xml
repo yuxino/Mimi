@@ -91,4 +91,9 @@
     <string name="openrouter_scribe_quota_exhausted">Saldo atau kuota OpenRouter habis. Periksa tagihan dan penggunaan.</string>
     <string name="openrouter_scribe_rate_limited">Batas permintaan OpenRouter tercapai. Kurangi koneksi bersamaan dan coba lagi nanti.</string>
     <string name="openrouter_scribe_wrong_mode">Untuk menggunakan Scribe v3 Live, pilih pengenalan suara waktu nyata (Alpha) di OpenRouter.</string>
+    <string name="provider_permission_denied">Akses ditolak. Periksa izin proyek dan akses ke model.</string>
+    <string name="provider_region_unsupported">Layanan tidak tersedia di wilayah Anda. Periksa alamat layanan dan wilayah yang didukung.</string>
+    <string name="provider_model_unavailable">Model tidak tersedia. Periksa ID model dan izin akun.</string>
+    <string name="provider_timeout">Waktu tunggu habis. Periksa koneksi dan coba lagi.</string>
+    <string name="provider_unreachable">Tidak dapat terhubung ke layanan. Periksa koneksi dan alamat layanan.</string>
 </resources>

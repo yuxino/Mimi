@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="services_heading">خدمات الترجمة</string>
+    <string name="services_key_note">استخدم بيانات الدخول الخاصة بك. يفرض المزوّد رسومًا على الاستخدام. تُحفظ بيانات الدخول مشفّرة على هذا الجهاز.</string>
+    <string name="service_missing">يحتاج إلى إعداد</string>
+    <string name="service_edit">الإعدادات</string>
+    <string name="service_edit_named">إعداد %1$s</string>
+    <string name="service_stop_first">أوقف عرض النص قبل تغيير الخدمة أو بيانات الدخول.</string>
+    <string name="service_secret_saved">محفوظ · اترك الحقل فارغًا للاحتفاظ بالقيمة الحالية</string>
+    <string name="service_required">مطلوب</string>
+    <string name="service_invalid">الإعداد غير صالح. تحقق من عنوان الخدمة وحقول بيانات الدخول.</string>
+    <string name="service_save_failed">تعذّر الحفظ. أعد المحاولة.</string>
+</resources>

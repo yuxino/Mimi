@@ -18,7 +18,7 @@ internal val HTTP_ASR_PRESETS: List<HttpAsrPreset> = listOf(
         "https://console.groq.com/keys", "https://console.groq.com/docs/speech-to-text"),
     HttpAsrPreset("siliconflow", "SiliconFlow", "https://api.siliconflow.cn/v1", "FunAudioLLM/SenseVoiceSmall",
         "https://cloud.siliconflow.cn/account/ak", "https://docs.siliconflow.cn/docs/userguide/quickstart"),
-    HttpAsrPreset("openai", "OpenAI", "https://api.openai.com/v1", "gpt-4o-mini-transcribe",
+    HttpAsrPreset("openai", "OpenAI", "https://api.openai.com/v1", "gpt-transcribe",
         "https://platform.openai.com/api-keys", "https://platform.openai.com/docs/guides/speech-to-text"),
     HttpAsrPreset("openrouter", "OpenRouter", OPENROUTER_SPEECH_ENDPOINT, OPENROUTER_SPEECH_MODEL,
         "https://openrouter.ai/settings/keys", "https://openrouter.ai/docs/guides/overview/multimodal/stt"),

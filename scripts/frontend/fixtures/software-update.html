@@ -105,6 +105,7 @@ window.applyUpdateCase = async (options = {}) => {
 
   document.documentElement.dataset.platform = next.platform;
   document.documentElement.lang = next.language === "zh" ? "zh-CN" : next.language;
+  document.documentElement.dir = next.language === "ar" ? "rtl" : "ltr";
   history.replaceState(null, "", "#application-settings");
   localStorage.setItem("mimi.settings-theme", next.theme);
   setStoredUiLanguage(next.language);

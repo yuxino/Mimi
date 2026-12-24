@@ -448,6 +448,7 @@ window.applyLayoutCase = async next => {
   document.body.dataset.window = next.surface === "overlay" ? "overlay-control" : "settings";
   document.documentElement.dataset.platform = next.platform;
   document.documentElement.lang = next.language === "zh" ? "zh-CN" : next.language;
+  document.documentElement.dir = next.language === "ar" ? "rtl" : "ltr";
   location.hash = next.category ?? (next.editor || next.listProfiles || next.emptyProfiles || next.providerPicker || next.providerConfirmation ? "service-profiles" : "voice-settings");
   localStorage.setItem("mimi.settings-theme", next.theme);
   setStoredUiLanguage(next.language);

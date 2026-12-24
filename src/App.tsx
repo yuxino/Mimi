@@ -38,6 +38,7 @@ export default function App({ settingsView: PreloadedSettingsView }: { settingsV
 
   useLayoutEffect(() => {
     document.documentElement.lang = uiLanguage === "zh" ? "zh-CN" : uiLanguage;
+    document.documentElement.dir = uiLanguage === "ar" ? "rtl" : "ltr";
   }, [uiLanguage]);
 
   useEffect(() => {

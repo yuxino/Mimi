@@ -72,7 +72,7 @@
   position: absolute;
   top: 8px;
   bottom: 8px;
-  left: -2px;
+  inset-inline-start: -2px;
   width: 1px;
   background: rgba(255, 255, 255, 0.22);
   pointer-events: none;
@@ -134,7 +134,9 @@
 }
 
 /* Compact left-edge background opacity slider revealed on hover while unlocked. */
+/* Keep the hidden readout on the inside so it cannot push the track into captions in RTL. */
 .overlay-opacity-slider {
+  direction: ltr;
   position: absolute;
   left: 1px;
   top: 38px;

@@ -287,6 +287,22 @@
       "dirtyUi": true,
       "localeSha256": "f81627c109cd98cb33593ed91b75b908d77d0489091fa711a74523ccd184c1b1",
       "sha256": "54080ce143bbebea71eb90c9a79de32f480a10ba8e448be92b3543888bc7c7bd"
+    },
+    "ar": {
+      "locale": "ar",
+      "uiLanguage": "ar",
+      "sourceLanguage": "en",
+      "targetLanguage": "ar",
+      "subtitlePairs": 3,
+      "file": "readme-preview-ar.webp",
+      "width": 1920,
+      "height": 1080,
+      "browser": "Ego Lite (Chrome/158.0.0.0)",
+      "platform": "darwin",
+      "revision": "64a8b101d89750ead6e389d2893e751c0f59b7ae",
+      "dirtyUi": true,
+      "localeSha256": "4226092266276578aedbec39787bb123b60b4095642a47219a6b159b8c785c3f",
+      "sha256": "3494f486126c7aeb620f1588ef811249b1000f77dccaf78935070313082a7e59"
     }
   }
 }

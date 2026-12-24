@@ -13,6 +13,7 @@ import { SUPPLEMENTAL as ptBR } from "./pt-BR-supplemental";
 import { SUPPLEMENTAL as ru } from "./ru-supplemental";
 import { SUPPLEMENTAL as th } from "./th-supplemental";
 import { SUPPLEMENTAL as tr } from "./tr-supplemental";
+import { SUPPLEMENTAL as ar } from "./ar-supplemental";
 import { SUPPLEMENTAL as uk } from "./uk-supplemental";
 import { SUPPLEMENTAL as vi } from "./vi-supplemental";
 
@@ -29,7 +30,7 @@ function assertComplete(actual: object, expected: object, path: string) {
 it.each([
   ["zh-TW", zhTW], ["de", de], ["fr", fr], ["ko", ko], ["th", th], ["ru", ru],
   ["es", es], ["pt-BR", ptBR], ["it", itLocale], ["vi", vi], ["id", id],
-  ["tr", tr], ["pl", pl], ["nl", nl], ["uk", uk],
+  ["tr", tr], ["pl", pl], ["nl", nl], ["uk", uk], ["ar", ar],
 ] as const)("keeps audio, diagnostics and control-panel copy complete in %s", (locale, copy) => {
   assertComplete(copy, SUPPLEMENTAL_EN, locale);
   expect(copy.applicationAudio_copy.title).not.toBe(SUPPLEMENTAL_EN.applicationAudio_copy.title);

@@ -91,4 +91,9 @@
     <string name="openrouter_scribe_quota_exhausted">Saldo ou cota do OpenRouter esgotados. Verifique o faturamento e o uso.</string>
     <string name="openrouter_scribe_rate_limited">Limite de solicitações do OpenRouter atingido. Reduza as conexões simultâneas e tente novamente mais tarde.</string>
     <string name="openrouter_scribe_wrong_mode">Para usar o Scribe v3 Live, selecione o reconhecimento de fala em tempo real (Alpha) no OpenRouter.</string>
+    <string name="provider_permission_denied">Acesso negado. Confira as permissões do projeto e o acesso ao modelo.</string>
+    <string name="provider_region_unsupported">O serviço não está disponível na sua região. Confira o endereço e as regiões atendidas.</string>
+    <string name="provider_model_unavailable">Modelo indisponível. Confira o ID do modelo e as permissões da conta.</string>
+    <string name="provider_timeout">O tempo de espera se esgotou. Confira a conexão e tente novamente.</string>
+    <string name="provider_unreachable">Não foi possível acessar o serviço. Confira a conexão e o endereço do serviço.</string>
 </resources>

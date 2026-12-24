@@ -1,0 +1,107 @@
+<div align="center" dir="rtl">
+  <img src="../../src-tauri/icons/128x128@2x.png" width="96" alt="Mimi">
+  <h1>Mimi</h1>
+  <p>تابع الفيديو والبث المباشر والدروس مع ترجمة فورية تظهر فوق ما تشاهده.</p>
+  <p>
+    <a href="https://github.com/yuxino/mimi/releases/latest"><img src="https://img.shields.io/github/v/release/yuxino/mimi?style=flat&amp;logo=github&amp;logoColor=white" alt="أحدث إصدار"></a>
+    <a href="https://github.com/yuxino/mimi/stargazers"><img src="https://img.shields.io/github/stars/yuxino/mimi?style=flat&amp;logo=github&amp;color=e889b5" alt="نجوم GitHub"></a>
+    <a href="https://github.com/yuxino/mimi/releases"><img src="https://img.shields.io/github/downloads/yuxino/mimi/total?style=flat&amp;labelColor=555&amp;color=e889b5" alt="إجمالي التنزيلات"></a>
+    <a href="https://github.com/yuxino/mimi/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/yuxino/mimi/ci.yml?style=flat&amp;logo=githubactions&amp;logoColor=white&amp;branch=main&amp;event=push&amp;label=CI" alt="حالة الاختبارات على الفرع الرئيسي"></a>
+    <a href="../../LICENSE"><img src="https://img.shields.io/github/license/yuxino/mimi?style=flat&amp;logo=opensourceinitiative&amp;logoColor=white" alt="ترخيص MIT"></a>
+  </p>
+  <p><a href="https://github.com/yuxino/mimi/releases/latest"><strong>تنزيل Mimi</strong></a> · <a href="https://mimi.yuxino.cn/ar/">الموقع الرسمي</a> · <a href="../usage.md">دليل الاستخدام بالإنجليزية</a> · <a href="../provider-setup.md#choose">إعداد الخدمات بالإنجليزية</a></p>
+  <p dir="ltr">
+    <a href="../../README_EN.md">English</a> · <a href="../../README.md">简体中文</a> · <a href="zh-TW.md">繁體中文</a> · <a href="ja.md">日本語</a> · <a href="th.md">ภาษาไทย</a> · <a href="ko.md">한국어</a> · <a href="fr.md">Français</a> · <a href="de.md">Deutsch</a> · <a href="ru.md">Русский</a> · <a href="es.md">Español</a> · <a href="pt-BR.md">Português (Brasil)</a> · <a href="it.md">Italiano</a> · <a href="vi.md">Tiếng Việt</a> · <a href="id.md">Bahasa Indonesia</a> · <a href="tr.md">Türkçe</a> · <a href="pl.md">Polski</a> · <a href="nl.md">Nederlands</a> · <a href="uk.md">Українська</a> · <a href="ar.md" dir="rtl"><strong>العربية</strong></a>
+  </p>
+</div>
+
+<!-- mimi-preview:start -->
+![معاينة واجهة Mimi بحوار إنجليزي نموذجي وترجمته العربية](../assets/readme-preview-ar.webp)
+<!-- mimi-preview:end -->
+
+<div dir="rtl">
+
+*تعرض المعاينة حوارًا أُعدّ مسبقًا لتوضيح شكل النص وترجمته في الواجهة.*
+
+## التنزيل
+
+<p dir="ltr">
+  <a href="https://github.com/yuxino/mimi/releases/latest"><img src="../assets/platforms/macos.svg" height="90" alt="macOS 13+ (DMG)"></a>
+  <a href="https://github.com/yuxino/mimi/releases/latest"><img src="../assets/platforms/windows.svg" height="90" alt="Windows x64 (EXE / MSI / ZIP)"></a>
+  <a href="https://github.com/yuxino/mimi/releases/latest"><img src="../assets/platforms/linux.svg" height="90" alt="Linux x86_64 (AppImage / DEB)"></a>
+  <a href="../../android/README.md#start"><img src="../assets/platforms/android.svg" height="90" alt="Android 10+ (APK)"></a>
+</p>
+
+نزّل الملف المناسب لجهازك من صفحة الإصدارات. يتطلّب التطبيق على أجهزة Mac نظام macOS 13 أو أحدث، وتحتاج ميزات Apple المحلية إلى إصدار أحدث ومواصفات إضافية. على أجهزة Android، يمكنك البدء من [دليل تثبيت ملف APK وتشغيله](../../android/README.md#start) بالإنجليزية.
+
+## أول ترجمة لك
+
+1. افتح **النماذج والخدمات** في إعدادات الكمبيوتر، أو **الخدمات** على Android. اختر [خدمة تدعم لغتك](../provider-setup.md#choose)، وأدخل بياناتها المطلوبة ثم احفظ الإعداد.
+2. اختر **صوت النظام** لمتابعة فيديو أو **الميكروفون** لالتقاط حديثك. عند اختيار المصدرين معًا، يعالج التطبيق صوت كل منهما على حدة ويعرض نصّه بشكل مستقل.
+3. حدّد لغة الكلام واللغة التي تريد القراءة بها. شغّل مقطعًا قصيرًا فيه حوار، ثم ابدأ عرض النص وامنح التطبيق الأذونات اللازمة. قد تمنع بعض تطبيقات Android التقاط الصوت الذي تشغّله.
+
+يمكنك عرض النص الأصلي والترجمة معًا، أو الاكتفاء بأحدهما. على الكمبيوتر يمكنك اختيار تطبيق بعينه في macOS وWindows 11، أو تدفّق صوتي واحد في Linux.
+
+## الخصوصية والتكلفة
+
+- **Mimi مجاني ومفتوح المصدر.** قد تفرض الخدمات السحابية رسومًا حسب الاستخدام. تتلقّى خدمة التعرّف السحابية الصوت الذي اخترته، وتتلقّى خدمة ترجمة النصوص البعيدة النص الذي تعرّف عليه التطبيق. يُحسب استخدام كل مصدر صوتي على حدة.
+- **المعالجة على الجهاز.** على جهاز Mac مزوّد بشريحة Apple ويعمل بنظام macOS 26 أو أحدث، يمكنك استخدام [التعرّف على الكلام](../provider-setup.md#apple-speech) و[الترجمة](../provider-setup.md#apple-translation) من Apple دون مفتاح API، إذا كانت اللغات مدعومة وثبّتَّ حزمها. قد تحتاج إلى اتصال بالإنترنت لتنزيل الحزم.
+- **حفظ النصوص متوقّف افتراضيًا.** يمكنك تفعيله على الكمبيوتر وAndroid وتصدير النصوص بصيغة TXT أو Markdown. يتوفّر تسجيل الصوت وتصديره بصيغة WAV على الكمبيوتر فقط.
+
+## اختيار الخدمة
+
+**الترجمة الفورية** تتيح لخدمة واحدة استقبال الصوت وإرجاع النص الأصلي وترجمته. يتيح لك **التعرّف على الكلام ثم الترجمة** اختيار خدمة مستقلة لترجمة النص، أو عرض النص الأصلي فقط. تختلف اللغات والأوضاع المتاحة من خدمة إلى أخرى.
+
+### خدمات الصوت
+
+اختر شعار الخدمة لفتح تعليمات الإعداد بالإنجليزية.
+
+<p>
+  <a href="../provider-setup.md#openai-realtime"><img src="../assets/providers/openai.svg" height="48" alt="OpenAI"></a>
+  <a href="../provider-setup.md#google-gemini"><img src="../assets/providers/gemini.svg" height="48" alt="Google Gemini"></a>
+  <a href="../provider-setup.md#xai-grok"><img src="../assets/providers/xai.svg" height="48" alt="xAI Grok"></a>
+  <a href="../provider-setup.md#openrouter"><img src="../assets/providers/openrouter.svg" height="48" alt="OpenRouter"></a>
+  <a href="../provider-setup.md#azure-openai"><img src="../assets/providers/azure.svg" height="48" alt="Azure OpenAI"></a>
+  <a href="../provider-setup.md#alibaba-cloud"><img src="../assets/providers/alibaba-cloud.svg" height="48" alt="Alibaba Cloud"></a>
+  <a href="../provider-setup.md#volcano-engine"><img src="../assets/providers/volcano-engine.svg" height="48" alt="Volcano Engine"></a>
+  <a href="../provider-setup.md#tencent-cloud"><img src="../assets/providers/tencent-cloud.svg" height="48" alt="Tencent Cloud"></a>
+  <a href="../provider-setup.md#baidu-translate"><img src="../assets/providers/baidu-translate.svg" height="48" alt="Baidu Translate"></a>
+  <a href="../provider-setup.md#apple-speech"><img src="../assets/providers/apple-speech.svg" height="48" alt="Apple Speech"></a>
+</p>
+
+يمكنك أيضًا [إعداد خدمة تعرّف مخصّصة](../provider-setup.md#custom-recognition) عبر HTTP أو WebSocket، أو [تغيير عنوان الاتصال](../provider-setup.md#custom-endpoint). يستخدم الإعداد المسبق الجديد لخدمة OpenAI عبر HTTP النموذج `gpt-transcribe`. تظلّ إعداداتك المحفوظة كما هي، بما فيها إعدادات Faster-Whisper المحلي وOpenRouter.
+
+### خدمات ترجمة النصوص
+
+<p>
+  <a href="../provider-setup.md#deepl"><img src="../assets/providers/deepl.svg" height="48" alt="DeepL"></a>
+  <a href="../provider-setup.md#openai-compatible"><img src="../assets/providers/deepseek.svg" height="48" alt="DeepSeek"></a>
+  <a href="../provider-setup.md#openai-compatible"><img src="../assets/providers/qwen.svg" height="48" alt="Qwen"></a>
+  <a href="../provider-setup.md#openai-compatible"><img src="../assets/providers/kimi.svg" height="48" alt="Kimi"></a>
+  <a href="../provider-setup.md#openai-compatible"><img src="../assets/providers/siliconflow.svg" height="48" alt="SiliconFlow"></a>
+  <a href="../provider-setup.md#openai-compatible"><img src="../assets/providers/index-translate.svg" height="48" alt="Index-Translate"></a>
+  <a href="../provider-setup.md#apple-translation"><img src="../assets/providers/apple-translate.svg" height="48" alt="Apple Translate"></a>
+  <a href="../provider-setup.md#openai-compatible"><img src="../assets/providers/ollama.svg" height="48" alt="Ollama"></a>
+  <a href="../provider-setup.md#openai-compatible"><img src="../assets/providers/lm-studio.svg" height="48" alt="LM Studio"></a>
+  <a href="../provider-setup.md#openai-compatible"><img src="../assets/providers/tokenhub.svg" height="48" alt="TokenHub"></a>
+  <a href="../provider-setup.md#openai-compatible"><img src="../assets/providers/qianfan.svg" height="48" alt="Qianfan"></a>
+  <a href="../provider-setup.md#openai-compatible"><img src="../assets/providers/volcano-ark.svg" height="48" alt="Volcano Ark"></a>
+</p>
+
+تشمل الخيارات الأخرى OpenAI وGemini وGrok من xAI وOpenRouter و[DeepLX](../provider-setup.md#deeplx) و[ChatMock](../provider-setup.md#chatmock) و[واجهات متوافقة مع OpenAI](../provider-setup.md#openai-compatible).
+
+[دليل الاستخدام](../usage.md) · [المساهمة في المشروع](../../.github/CONTRIBUTING.md) · [الأمان والخصوصية](../../.github/SECURITY.md) — هذه الأدلة بالإنجليزية.
+
+## دعم المشروع
+
+إذا أفادك Mimi، يمكنك إضافة نجمة إلى [المشروع على GitHub](https://github.com/yuxino/mimi) لتسهيل الرجوع إليه.
+
+<a href="https://www.star-history.com/#yuxino/mimi&amp;Date">
+  <img alt="عدد نجوم المشروع على GitHub بمرور الوقت" src="https://api.star-history.com/svg?repos=yuxino/mimi&amp;type=Date" />
+</a>
+
+</div>
+
+---
+
+<p align="center"><a href="../../LICENSE">MIT</a> © 2026 yuxino</p>

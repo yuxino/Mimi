@@ -269,6 +269,20 @@ internal class CaptionPanelView(
         setPreviewOnly(!adjustable)
     }
 
+    /** Only the offline sample is display-only. Keep the real frame size and
+     * reading budget, centering its insets when no adjustment targets exist. */
+    fun setPreviewState(live: Boolean, adjustable: Boolean) {
+        setAdjustable(live && adjustable)
+        findViewWithTag<View>("overlay-adjust-mark").visibility = if (live) View.VISIBLE else View.INVISIBLE
+        val insets = transcriptScroll.layoutParams as FrameLayout.LayoutParams
+        val top = if (live) dp(CaptionAdjustmentSwitch.TARGET_DP) else chromeHeight() / 2
+        if (insets.topMargin != top) {
+            insets.bottomMargin = chromeHeight() - top
+            insets.topMargin = top
+            transcriptScroll.layoutParams = insets
+        }
+    }
+
     fun applyStyle(style: CaptionFrameStyle) {
         sourceViewport.reset()
         displayMode = style.mode; showDividers = style.dividers
@@ -279,8 +293,6 @@ internal class CaptionPanelView(
         minimumTimeLine = CaptionTypography.minimumLineHeight(timestamp)
         status.textSize = style.fontSize.toFloat()
         history.textSize = (style.fontSize - 1).coerceAtLeast(12).toFloat()
-        status.setTextColor(style.color)
-        translation.setTextColor(style.color)
         listOf(status, source, translation, history, timestamp).forEach { it.gravity = style.alignment.gravity }
         applySurfaceChrome(style)
         findViewWithTag<View>("history-divider").visibility = if (history.visibility == View.VISIBLE && style.dividers) View.VISIBLE else View.GONE
@@ -290,22 +302,19 @@ internal class CaptionPanelView(
     /** Live background opacity/color updates keep text/chrome contrast synchronized without relayout. */
     fun applySurfaceChrome(style: CaptionFrameStyle) {
         lightSurface = CaptionColorMath.isLightSurface(style.backgroundColor, style.backgroundAlpha)
-        lowOpacitySurface = style.backgroundAlpha.coerceIn(0, 100) < 35
+        lowOpacitySurface = style.backgroundAlpha < 60
         opacitySlider.progress = style.backgroundAlpha
         opacitySlider.lightSurface = lightSurface
-        applySourceTextColor(style.mode, style.color)
+        val ink = CaptionColorMath.readingInk(style.color, style.backgroundColor, style.backgroundAlpha)
+        status.setTextColor(ink)
+        translation.setTextColor(ink)
+        applySourceTextColor(style.mode)
         history.setTextColor(if (lightSurface) 0xFF525252.toInt() else if (lowOpacitySurface) 0xFFE6E6E6.toInt() else 0xFFB9B9B9.toInt())
         timestamp.setTextColor(if (lightSurface) 0xFF525252.toInt() else if (lowOpacitySurface) 0xFFE6E6E6.toInt() else 0xFFBBBBBB.toInt())
-        val shadowRadius = if (lowOpacitySurface) dp(3).toFloat() else 0f
-        val shadowDy = if (lowOpacitySurface) dp(1).toFloat() else 0f
-        val primaryShadow = if (!lowOpacitySurface) Color.TRANSPARENT
-            else if (CaptionColorMath.isLightColor(style.color)) 0xE0000000.toInt() else 0xD9FFFFFF.toInt()
-        val referenceShadow = if (lowOpacitySurface) 0xE0000000.toInt() else Color.TRANSPARENT
-        translation.setShadowLayer(shadowRadius, 0f, shadowDy, primaryShadow)
-        status.setShadowLayer(shadowRadius, 0f, shadowDy, primaryShadow)
-        source.setShadowLayer(shadowRadius, 0f, shadowDy, if (style.mode == CaptionDisplayMode.ORIGINAL) primaryShadow else referenceShadow)
-        history.setShadowLayer(shadowRadius, 0f, shadowDy, referenceShadow)
-        timestamp.setShadowLayer(shadowRadius, 0f, shadowDy, referenceShadow)
+        val protectEdges = lowOpacitySurface || style.opacity < 80
+        for (row in listOf(translation, status, source, history, timestamp)) {
+            CaptionTypography.applyEdge(row, protectEdges)
+        }
         findViewWithTag<View>("history-divider").setBackgroundColor(if (lightSurface) 0x3D000000 else 0xFF555555.toInt())
         (findViewWithTag<View>("overlay-drag-mark").background as? GradientDrawable)?.setColor(
             if (lightSurface) 0xFF525252.toInt() else if (lowOpacitySurface) 0xFF8E8E93.toInt() else 0xFFB9B9B9.toInt(),
@@ -319,9 +328,9 @@ internal class CaptionPanelView(
     }
 
     /** Matches live surface contrast so incoming captions do not flicker mid-drag on the opacity slider. */
-    fun applySourceTextColor(mode: CaptionDisplayMode, primaryColor: Int) {
+    fun applySourceTextColor(mode: CaptionDisplayMode) {
         source.setTextColor(when {
-            mode == CaptionDisplayMode.ORIGINAL -> primaryColor
+            mode == CaptionDisplayMode.ORIGINAL -> translation.currentTextColor
             lightSurface -> 0xFF3A3A3C.toInt()
             lowOpacitySurface -> 0xFFF2F2F2.toInt()
             else -> 0xFFD5D5D5.toInt()

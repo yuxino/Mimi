@@ -160,5 +160,14 @@
     "alt": "Mimi — англійський діалог з українськими субтитрами",
     "source": ["You kept the ticket?", "Of course. You said we’d go together.", "I thought you’d forgotten."],
     "translation": ["Ти зберіг квиток?", "Звісно. Ти ж казала, що підемо разом.", "Я думала, ти забув."]
+  },
+  "ar": {
+    "uiLanguage": "ar",
+    "sourceLanguage": "en",
+    "targetLanguage": "ar",
+    "readmes": ["docs/readme/ar.md"],
+    "alt": "معاينة واجهة Mimi بحوار إنجليزي نموذجي وترجمته العربية",
+    "source": ["You kept the ticket?", "Of course. You said we’d go together.", "I thought you’d forgotten."],
+    "translation": ["ما زلت تحتفظ بالتذكرة؟", "طبعًا، قلتِ إننا سنذهب معًا.", "ظننت أنك نسيت."]
   }
 }

@@ -38,17 +38,19 @@ pub enum OpenAIHttpAsrClientError {
     InvalidEndpoint,
     #[error("custom_speech_model_invalid")]
     InvalidModel,
+    #[error(transparent)]
+    Access(#[from] crate::core::protocols::openai_error::AccessFailure),
     #[error("custom_speech_authentication_failed")]
     AuthenticationFailed,
     #[error("custom_speech_quota_exhausted")]
     QuotaExhausted,
     #[error("custom_speech_rate_limited")]
     RateLimited,
-    #[error("custom_speech_unreachable")]
+    #[error("provider_unreachable")]
     Unreachable,
     #[error("custom_speech_session_rejected")]
     SessionRejected,
-    #[error("custom_speech_setup_timeout")]
+    #[error("provider_timeout")]
     SetupTimeout,
     #[error("custom_speech_protocol_invalid")]
     InvalidProtocol,
@@ -56,6 +58,18 @@ pub enum OpenAIHttpAsrClientError {
     InvalidAudio,
     #[error("custom_speech_not_connected")]
     NotConnected,
+}
+
+impl From<crate::core::protocols::openai_error::Rejection> for OpenAIHttpAsrClientError {
+    fn from(error: crate::core::protocols::openai_error::Rejection) -> Self {
+        use crate::core::protocols::openai_error::Rejection;
+        match error {
+            Rejection::Authentication => Self::AuthenticationFailed,
+            Rejection::Access(reason) => Self::Access(reason),
+            Rejection::Quota => Self::QuotaExhausted,
+            Rejection::RateLimited => Self::RateLimited,
+        }
+    }
 }
 
 impl OpenAIHttpAsrClientError {
@@ -552,7 +566,11 @@ impl OpenAIHttpAsrClient {
             })?;
             let status = response.status().as_u16();
             if !(200..300).contains(&status) {
-                return Err(classify_http_status(status));
+                let failure =
+                    crate::clients::transport::openai_error::http_rejection(response).await;
+                return Err(failure
+                    .map(Into::into)
+                    .unwrap_or_else(|| classify_http_status(status)));
             }
             if response
                 .content_length()
@@ -569,8 +587,11 @@ impl OpenAIHttpAsrClient {
                 }
                 bytes.extend_from_slice(&chunk);
             }
-            openai_http_asr::decode_response(&bytes)
-                .map_err(|_| OpenAIHttpAsrClientError::InvalidProtocol)
+            openai_http_asr::decode_response(&bytes).map_err(|_| {
+                crate::core::protocols::openai_error::Rejection::from_body(&bytes)
+                    .map(Into::into)
+                    .unwrap_or(OpenAIHttpAsrClientError::InvalidProtocol)
+            })
         })
         .await
         .map_err(|_| OpenAIHttpAsrClientError::SetupTimeout)?
@@ -654,9 +675,6 @@ fn drain_publishable(content: &mut ContentState, outputs: &mut Vec<(u64, u64, St
 
 fn classify_http_status(status: u16) -> OpenAIHttpAsrClientError {
     match status {
-        401 | 403 => OpenAIHttpAsrClientError::AuthenticationFailed,
-        429 => OpenAIHttpAsrClientError::RateLimited,
-        402 => OpenAIHttpAsrClientError::QuotaExhausted,
         408 | 504 => OpenAIHttpAsrClientError::SetupTimeout,
         500..=599 => OpenAIHttpAsrClientError::Unreachable,
         _ => OpenAIHttpAsrClientError::SessionRejected,
@@ -832,9 +850,26 @@ mod tests {
                 OpenAIHttpAsrClientError::QuotaExhausted,
             ),
             (
+                "403 Forbidden",
+                r#"{"error":{"message":"insufficient_quota"}}"#,
+                OpenAIHttpAsrClientError::Access(
+                    crate::core::protocols::openai_error::AccessFailure::Permission,
+                ),
+            ),
+            (
+                "200 OK",
+                r#"{"error":{"code":"insufficient_quota"}}"#,
+                OpenAIHttpAsrClientError::QuotaExhausted,
+            ),
+            (
                 "504 Gateway Timeout",
                 "opaque",
                 OpenAIHttpAsrClientError::SetupTimeout,
+            ),
+            (
+                "429 Too Many Requests",
+                r#"{"error":{"type":"insufficient_quota","code":null,"message":"SYNTHETIC"}}"#,
+                OpenAIHttpAsrClientError::QuotaExhausted,
             ),
             (
                 "429 Too Many Requests",

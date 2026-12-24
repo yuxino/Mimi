@@ -9,9 +9,9 @@
     <a href="https://github.com/yuxino/mimi/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/yuxino/mimi/ci.yml?style=flat&amp;logo=githubactions&amp;logoColor=white&amp;branch=main&amp;event=push&amp;label=CI" alt="Status CI w gałęzi main"></a>
     <a href="../../LICENSE"><img src="https://img.shields.io/github/license/yuxino/mimi?style=flat&amp;logo=opensourceinitiative&amp;logoColor=white" alt="Licencja MIT"></a>
   </p>
-  <p><a href="https://github.com/yuxino/mimi/releases/latest"><strong>Pobierz Mimi</strong></a> · <a href="https://mimi.yuxino.cn/en/">Strona internetowa</a> · <a href="../usage.pl.md">Podręcznik użytkownika</a> · <a href="../provider-setup.md#choose">Konfiguracja usług</a></p>
+  <p><a href="https://github.com/yuxino/mimi/releases/latest"><strong>Pobierz Mimi</strong></a> · <a href="https://mimi.yuxino.cn/pl/">Strona internetowa</a> · <a href="../usage.pl.md">Podręcznik użytkownika</a> · <a href="../provider-setup.md#choose">Konfiguracja usług</a></p>
   <p>
-    <a href="../../README_EN.md">English</a> · <a href="../../README.md">简体中文</a> · <a href="zh-TW.md">繁體中文</a> · <a href="ja.md">日本語</a> · <a href="th.md">ภาษาไทย</a> · <a href="ko.md">한국어</a> · <a href="fr.md">Français</a> · <a href="de.md">Deutsch</a> · <a href="ru.md">Русский</a> · <a href="es.md">Español</a> · <a href="pt-BR.md">Português (Brasil)</a> · <a href="it.md">Italiano</a> · <a href="vi.md">Tiếng Việt</a> · <a href="id.md">Bahasa Indonesia</a> · <a href="tr.md">Türkçe</a> · <a href="pl.md"><strong>Polski</strong></a> · <a href="nl.md">Nederlands</a> · <a href="uk.md">Українська</a>
+    <a href="../../README_EN.md">English</a> · <a href="../../README.md">简体中文</a> · <a href="zh-TW.md">繁體中文</a> · <a href="ja.md">日本語</a> · <a href="th.md">ภาษาไทย</a> · <a href="ko.md">한국어</a> · <a href="fr.md">Français</a> · <a href="de.md">Deutsch</a> · <a href="ru.md">Русский</a> · <a href="es.md">Español</a> · <a href="pt-BR.md">Português (Brasil)</a> · <a href="it.md">Italiano</a> · <a href="vi.md">Tiếng Việt</a> · <a href="id.md">Bahasa Indonesia</a> · <a href="tr.md">Türkçe</a> · <a href="pl.md"><strong>Polski</strong></a> · <a href="nl.md">Nederlands</a> · <a href="uk.md">Українська</a> · <a href="ar.md" dir="rtl">العربية</a>
   </p>
 </div>
 
@@ -19,11 +19,13 @@
 ![Mimi — dialog po angielsku z polskimi napisami](../assets/readme-preview-pl.webp)
 <!-- mimi-preview:end -->
 
+*Podgląd interfejsu z przykładowym dialogiem i jego tłumaczeniem.*
+
 ## Pobierz
 
 <p>
   <a href="https://github.com/yuxino/mimi/releases/latest"><img src="../assets/platforms/macos.svg" height="90" alt="macOS 13+ (DMG)"></a>
-  <a href="https://github.com/yuxino/mimi/releases/latest"><img src="../assets/platforms/windows.svg" height="90" alt="Windows x64 (EXE / ZIP)"></a>
+  <a href="https://github.com/yuxino/mimi/releases/latest"><img src="../assets/platforms/windows.svg" height="90" alt="Windows x64 (EXE / MSI / ZIP)"></a>
   <a href="https://github.com/yuxino/mimi/releases/latest"><img src="../assets/platforms/linux.svg" height="90" alt="Linux x86_64 (AppImage / DEB)"></a>
   <a href="../../android/README.md#start"><img src="../assets/platforms/android.svg" height="90" alt="Android 10+ (APK)"></a>
 </p>
@@ -34,8 +36,8 @@
 
 - **Dwujęzyczne napisy na żywo**: dwujęzyczne / tłumaczenie / oryginał w każdej chwili, przypinanie i klikanie przez okno
 - **Dźwięk z wybranej aplikacji**: jedna aplikacja (macOS / Win 11), jeden strumień (Linux), mikrofon lub oba
-- **Darmowy, open source i BYOK**: bez abonamentu; na Macu Apple Silicon (macOS 26+) działa lokalnie bez klucza
-- **Prywatnie domyślnie**: nic nie jest zapisywane bez włączenia; eksport TXT / Markdown / WAV na życzenie
+- **Bezpłatna aplikacja z otwartym kodem źródłowym.** Usługi w chmurze wymagają własnych danych dostępowych i mogą naliczać opłaty za użycie. Na Macu z układem Apple i systemem macOS 26 lub nowszym odpowiednie pakiety językowe umożliwiają lokalne rozpoznawanie mowy i tłumaczenie.
+- **Zapisywanie napisów jest domyślnie wyłączone.** Na komputerze i w systemie Android można zapisywać napisy i eksportować je do formatu TXT lub Markdown. Na komputerze można też nagrywać dźwięk i eksportować go w formacie WAV.
 
 ## Dostawcy
 
@@ -44,7 +46,9 @@ Dwa proste sposoby korzystania z Mimi:
 - **Tłumaczenie bezpośrednie**: `Dźwięk → Oryginał + Tłumaczenie` w jednej usłudze, najprostsza konfiguracja
 - **Rozpoznawanie + Tłumaczenie**: `Dźwięk → Rozpoznawanie mowy → Tłumaczenie tekstu`, dowolne łączenie modeli lub sam oryginał
 
-**Usługi głosowe** (kliknij, aby skonfigurować; większość obsługuje oba tryby)
+**Usługi głosowe**
+
+Wybierz logo, aby zobaczyć instrukcję konfiguracji. Dostępne tryby i języki zależą od usługi.
 
 <p>
   <a href="../provider-setup.md#openai-realtime"><img src="../assets/providers/openai.svg" height="48" alt="OpenAI"></a>
@@ -59,7 +63,7 @@ Dwa proste sposoby korzystania z Mimi:
   <a href="../provider-setup.md#apple-speech"><img src="../assets/providers/apple-speech.svg" height="48" alt="Apple Speech"></a>
 </p>
 
-Obsługuje też [własne rozpoznawanie mowy](../provider-setup.md#custom-recognition) (HTTP zgodne z OpenAI: Groq / SiliconFlow / lokalny Faster-Whisper oraz Realtime / DashScope WS) i [własne punkty końcowe](../provider-setup.md#custom-endpoint).
+Obsługuje też [własne rozpoznawanie mowy](../provider-setup.md#custom-recognition) (HTTP zgodne z OpenAI: OpenAI / OpenRouter / Groq / SiliconFlow / lokalny Faster-Whisper oraz Realtime / DashScope WS) i [własne punkty końcowe](../provider-setup.md#custom-endpoint).
 
 **Tłumaczenie tekstu** (łącz z trybem Rozpoznawanie + Tłumaczenie)
 
@@ -82,7 +86,7 @@ Obsługuje też OpenAI / Gemini / xAI Grok / OpenRouter, [DeepLX](../provider-se
 
 ## Star History
 
-Jeśli Mimi jest dla Ciebie pomocny, zostaw **Star** ⭐!
+Jeśli Mimi jest dla Ciebie pomocny, zostaw **Star**!
 
 <a href="https://www.star-history.com/#yuxino/mimi&amp;Date">
   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=yuxino/mimi&amp;type=Date" />

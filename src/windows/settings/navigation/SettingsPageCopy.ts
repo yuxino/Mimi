@@ -18,6 +18,7 @@ const copy = {
   tr: { voice: "Ses ve Diller", glossary: "Sözlük", models: "Modeller ve Hizmetler", selection: "Etkin yapılandırma" },
   pl: { voice: "Dźwięk i języki", glossary: "Słownik", models: "Modele i usługi", selection: "Aktywna konfiguracja" },
   nl: { voice: "Audio en talen", glossary: "Woordenlijst", models: "Modellen en diensten", selection: "Actieve configuratie" },
+  ar: { voice: "الصوت واللغات", glossary: "المسرد", models: "النماذج والخدمات", selection: "الإعداد النشط" },
   uk: { voice: "Звук і мови", glossary: "Глосарій", models: "Моделі та сервіси", selection: "Активна конфігурація" },
 };
 export function settingsPageCopy() { return copy[effectiveUiLanguage()]; }

@@ -4,6 +4,7 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.view.Gravity
 import android.widget.TextView
+import app.yuxino.mimi.android.capture.LatestCaptionTextView
 
 /** Keep the native preview and floating caption typography in agreement. */
 internal object CaptionTypography {
@@ -38,7 +39,16 @@ internal object CaptionTypography {
 
     fun applyContrast(view: TextView, immersive: Boolean) {
         view.gravity = if (immersive) Gravity.CENTER_HORIZONTAL else Gravity.START
-        val density = view.resources.displayMetrics.density
-        view.setShadowLayer(if (immersive) 1.25f * density else 0f, 0f, if (immersive) 0.5f * density else 0f, Color.BLACK)
+        applyEdge(view, immersive)
+    }
+
+    fun applyEdge(view: TextView, enabled: Boolean) {
+        val edge = if (CaptionColorMath.isLightColor(view.currentTextColor)) 0xDE090B0F.toInt() else 0xDEFFFFFF.toInt()
+        if (view is LatestCaptionTextView) {
+            view.outlineColor = if (enabled) edge else Color.TRANSPARENT
+        } else {
+            val radius = if (enabled) .8f * view.resources.displayMetrics.density else 0f
+            view.setShadowLayer(radius, 0f, 0f, if (enabled) edge else Color.TRANSPARENT)
+        }
     }
 }

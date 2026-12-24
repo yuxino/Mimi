@@ -138,7 +138,13 @@ pub fn encode_multipart_request(
     };
     push_field(&mut body, "model", model);
     push_field(&mut body, "response_format", "json");
-    if let Some(language) = language {
+    // This file API accepts an array instead of the legacy scalar. Keep custom
+    // and saved legacy model IDs on their original wire format.
+    if model == "gpt-transcribe" {
+        if let Some(code) = iso_639_1_hint(language) {
+            push_field(&mut body, "languages[]", code);
+        }
+    } else if let Some(language) = language {
         push_field(&mut body, "language", language);
     }
     body.extend_from_slice(b"--");
@@ -163,10 +169,10 @@ pub fn uses_openrouter_json_body(endpoint: &url::Url) -> bool {
     host == "openrouter.ai" || host.ends_with(".openrouter.ai")
 }
 
-/// OpenRouter documents `language` as an ISO-639-1 code. Longer catalog codes
+/// For APIs that require ISO-639-1 hints, longer catalog codes
 /// such as `yue` are omitted so the service can detect the language instead of
 /// rejecting the request.
-pub fn openrouter_language_hint(language: Option<&str>) -> Option<&str> {
+fn iso_639_1_hint(language: Option<&str>) -> Option<&str> {
     language.filter(|code| code.len() == 2 && code.bytes().all(|byte| byte.is_ascii_lowercase()))
 }
 
@@ -183,7 +189,7 @@ pub fn encode_openrouter_json_request(
             "format": "wav",
         },
     });
-    if let Some(language) = openrouter_language_hint(language) {
+    if let Some(language) = iso_639_1_hint(language) {
         body["language"] = Value::String(language.to_owned());
     }
     serde_json::to_vec(&body).map_err(|_| OpenAIHttpAsrProtocolError::Audio)
@@ -495,6 +501,28 @@ mod tests {
                 endpoint(rejected),
                 Err(OpenAIHttpAsrProtocolError::Endpoint)
             );
+        }
+    }
+
+    #[test]
+    fn file_transcription_uses_only_the_language_field_for_the_selected_model() {
+        let encode = |model, lang| {
+            String::from_utf8(encode_multipart_request("test", &[], model, lang)).unwrap()
+        };
+        let file = encode("gpt-transcribe", Some("en"));
+        assert!(file.contains("name=\"languages[]\"\r\n\r\nen\r\n"));
+        assert!(!file.contains("name=\"language\""));
+        for hint in [None, Some("yue")] {
+            assert!(!encode("gpt-transcribe", hint).contains("name=\"language"));
+        }
+        for legacy in [
+            "gpt-4o-mini-transcribe",
+            "whisper-1",
+            "custom/gpt-transcribe",
+        ] {
+            let request = encode(legacy, Some("en"));
+            assert!(request.contains("name=\"language\"\r\n\r\nen\r\n"));
+            assert!(!request.contains("languages[]"));
         }
     }
 

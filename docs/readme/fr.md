@@ -11,7 +11,7 @@
   </p>
   <p><a href="https://github.com/yuxino/mimi/releases/latest"><strong>Télécharger Mimi</strong></a> · <a href="https://mimi.yuxino.cn/fr/">Site web</a> · <a href="../usage.fr.md">Mode d’emploi</a> · <a href="../provider-setup.md#choose">Configuration</a></p>
   <p>
-    <a href="../../README_EN.md">English</a> · <a href="../../README.md">简体中文</a> · <a href="zh-TW.md">繁體中文</a> · <a href="ja.md">日本語</a> · <a href="th.md">ภาษาไทย</a> · <a href="ko.md">한국어</a> · <a href="fr.md"><strong>Français</strong></a> · <a href="de.md">Deutsch</a> · <a href="ru.md">Русский</a> · <a href="es.md">Español</a> · <a href="pt-BR.md">Português (Brasil)</a> · <a href="it.md">Italiano</a> · <a href="vi.md">Tiếng Việt</a> · <a href="id.md">Bahasa Indonesia</a> · <a href="tr.md">Türkçe</a> · <a href="pl.md">Polski</a> · <a href="nl.md">Nederlands</a> · <a href="uk.md">Українська</a>
+    <a href="../../README_EN.md">English</a> · <a href="../../README.md">简体中文</a> · <a href="zh-TW.md">繁體中文</a> · <a href="ja.md">日本語</a> · <a href="th.md">ภาษาไทย</a> · <a href="ko.md">한국어</a> · <a href="fr.md"><strong>Français</strong></a> · <a href="de.md">Deutsch</a> · <a href="ru.md">Русский</a> · <a href="es.md">Español</a> · <a href="pt-BR.md">Português (Brasil)</a> · <a href="it.md">Italiano</a> · <a href="vi.md">Tiếng Việt</a> · <a href="id.md">Bahasa Indonesia</a> · <a href="tr.md">Türkçe</a> · <a href="pl.md">Polski</a> · <a href="nl.md">Nederlands</a> · <a href="uk.md">Українська</a> · <a href="ar.md" dir="rtl">العربية</a>
   </p>
 </div>
 
@@ -19,11 +19,13 @@
 ![Mimi — dialogue anglais avec sous-titres français](../assets/readme-preview-fr.webp)
 <!-- mimi-preview:end -->
 
+*Aperçu de l’interface avec un exemple de dialogue et sa traduction.*
+
 ## Téléchargement
 
 <p>
   <a href="https://github.com/yuxino/mimi/releases/latest"><img src="../assets/platforms/macos.svg" height="90" alt="macOS 13+ (DMG)"></a>
-  <a href="https://github.com/yuxino/mimi/releases/latest"><img src="../assets/platforms/windows.svg" height="90" alt="Windows x64 (EXE / ZIP)"></a>
+  <a href="https://github.com/yuxino/mimi/releases/latest"><img src="../assets/platforms/windows.svg" height="90" alt="Windows x64 (EXE / MSI / ZIP)"></a>
   <a href="https://github.com/yuxino/mimi/releases/latest"><img src="../assets/platforms/linux.svg" height="90" alt="Linux x86_64 (AppImage / DEB)"></a>
   <a href="../../android/README.md#start"><img src="../assets/platforms/android.svg" height="90" alt="Android 10+ (APK)"></a>
 </p>
@@ -34,8 +36,8 @@
 
 - **Sous-titres bilingues en direct** : bilingue, traduction ou original au choix, fenêtre épinglée et clic traversant
 - **Capture par application** : une seule app (macOS / Win 11), un flux (Linux), micro ou les deux à la fois
-- **Gratuit, open source & BYOK** : sans abonnement ; local sans clé sur Mac Apple Silicon (macOS 26+)
-- **Privé par défaut** : aucun enregistrement sans votre accord ; export TXT / Markdown / WAV à la demande
+- **Logiciel libre et gratuit.** Les services cloud nécessitent vos propres identifiants et peuvent facturer l’utilisation. Sur un Mac avec puce Apple sous macOS 26 ou version ultérieure, les packs de langues compatibles permettent la reconnaissance vocale et la traduction en local.
+- **La sauvegarde des sous-titres est désactivée par défaut.** Sur ordinateur et sur Android, vous pouvez les sauvegarder et les exporter en TXT ou Markdown. Sur ordinateur, vous pouvez aussi enregistrer le son et l’exporter en WAV.
 
 ## Fournisseurs
 
@@ -44,7 +46,9 @@ Deux façons simples d’utiliser Mimi :
 - **Traduction directe** : `Audio → Original + Traduction` en un seul service, le plus simple
 - **Reconnaissance + Traduction** : `Audio → Reconnaissance vocale → Traduction texte`, mixez librement vos modèles ou gardez l’original seul
 
-**Services vocaux** (cliquez pour configurer ; la plupart gèrent les deux modes)
+**Services vocaux**
+
+Sélectionnez un logo pour consulter le guide de configuration. Les modes et les langues varient selon le service.
 
 <p>
   <a href="../provider-setup.md#openai-realtime"><img src="../assets/providers/openai.svg" height="48" alt="OpenAI"></a>
@@ -59,7 +63,7 @@ Deux façons simples d’utiliser Mimi :
   <a href="../provider-setup.md#apple-speech"><img src="../assets/providers/apple-speech.svg" height="48" alt="Apple Speech"></a>
 </p>
 
-Prend aussi en charge la [reconnaissance personnalisée](../provider-setup.md#custom-recognition) (HTTP compatible OpenAI : Groq / SiliconFlow / Faster-Whisper local, et Realtime / DashScope WS) et les [endpoints personnalisés](../provider-setup.md#custom-endpoint).
+Prend aussi en charge la [reconnaissance personnalisée](../provider-setup.md#custom-recognition) (HTTP compatible OpenAI : OpenAI / OpenRouter / Groq / SiliconFlow / Faster-Whisper local, et Realtime / DashScope WS) et les [endpoints personnalisés](../provider-setup.md#custom-endpoint).
 
 **Traduction de texte** (à associer au mode Reconnaissance + Traduction)
 
@@ -82,7 +86,7 @@ Prend aussi en charge OpenAI / Gemini / xAI Grok / OpenRouter, [DeepLX](../provi
 
 ## Star History
 
-Si Mimi vous est utile, pensez à laisser une **Star** ⭐ !
+Si Mimi vous est utile, pensez à laisser une **Star** !
 
 <a href="https://www.star-history.com/#yuxino/mimi&amp;Date">
   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=yuxino/mimi&amp;type=Date" />

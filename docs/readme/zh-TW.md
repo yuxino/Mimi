@@ -11,7 +11,7 @@
   </p>
   <p><a href="https://github.com/yuxino/mimi/releases/latest"><strong>下載 Mimi</strong></a> · <a href="https://mimi.yuxino.cn/zh-tw/">官網</a> · <a href="../usage.zh-TW.md">使用指南</a> · <a href="../provider-setup.zh-CN.md#choose">服務設定</a></p>
   <p>
-    <a href="../../README_EN.md">English</a> · <a href="../../README.md">简体中文</a> · <a href="zh-TW.md"><strong>繁體中文</strong></a> · <a href="ja.md">日本語</a> · <a href="th.md">ภาษาไทย</a> · <a href="ko.md">한국어</a> · <a href="fr.md">Français</a> · <a href="de.md">Deutsch</a> · <a href="ru.md">Русский</a> · <a href="es.md">Español</a> · <a href="pt-BR.md">Português (Brasil)</a> · <a href="it.md">Italiano</a> · <a href="vi.md">Tiếng Việt</a> · <a href="id.md">Bahasa Indonesia</a> · <a href="tr.md">Türkçe</a> · <a href="pl.md">Polski</a> · <a href="nl.md">Nederlands</a> · <a href="uk.md">Українська</a>
+    <a href="../../README_EN.md">English</a> · <a href="../../README.md">简体中文</a> · <a href="zh-TW.md"><strong>繁體中文</strong></a> · <a href="ja.md">日本語</a> · <a href="th.md">ภาษาไทย</a> · <a href="ko.md">한국어</a> · <a href="fr.md">Français</a> · <a href="de.md">Deutsch</a> · <a href="ru.md">Русский</a> · <a href="es.md">Español</a> · <a href="pt-BR.md">Português (Brasil)</a> · <a href="it.md">Italiano</a> · <a href="vi.md">Tiếng Việt</a> · <a href="id.md">Bahasa Indonesia</a> · <a href="tr.md">Türkçe</a> · <a href="pl.md">Polski</a> · <a href="nl.md">Nederlands</a> · <a href="uk.md">Українська</a> · <a href="ar.md" dir="rtl">العربية</a>
   </p>
 </div>
 
@@ -19,11 +19,13 @@
 ![Mimi — 外語對白，中文字幕](../assets/readme-preview-zh-TW.webp)
 <!-- mimi-preview:end -->
 
+*介面預覽中的對話和譯文為預設範例。*
+
 ## 下載
 
 <p>
   <a href="https://github.com/yuxino/mimi/releases/latest"><img src="../assets/platforms/macos.svg" height="90" alt="macOS 13+ (DMG)"></a>
-  <a href="https://github.com/yuxino/mimi/releases/latest"><img src="../assets/platforms/windows.svg" height="90" alt="Windows x64 (EXE / ZIP)"></a>
+  <a href="https://github.com/yuxino/mimi/releases/latest"><img src="../assets/platforms/windows.svg" height="90" alt="Windows x64 (EXE / MSI / ZIP)"></a>
   <a href="https://github.com/yuxino/mimi/releases/latest"><img src="../assets/platforms/linux.svg" height="90" alt="Linux x86_64 (AppImage / DEB)"></a>
   <a href="../../android/README.zh-CN.md#start"><img src="../assets/platforms/android.svg" height="90" alt="Android 10+ (APK)"></a>
 </p>
@@ -32,19 +34,21 @@
 
 ## 特色
 
-- **即時雙語字幕**：雙語 / 僅譯文 / 僅原文隨切，支援懸浮置頂與點擊穿透
-- **依應用程式獨立採音**：macOS / Win 11 單應用、Linux 單串流、麥克風或雙路同時
-- **免費開源，自備金鑰**：無軟體訂閱費，亦支援 Apple 晶片 Mac 本機免金鑰運行
-- **預設不儲存**：不落盤字幕與錄音，桌面端可按需開啟並匯出 TXT / Markdown / WAV
+- **即時雙語字幕**。可切換雙語、僅譯文或僅原文。支援的系統可將浮動視窗置頂，並讓點擊穿透視窗。
+- **獨立音源**。可在 macOS 和 Windows 11 選取單一應用程式，在 Linux 選取單一播放串流。也可單獨使用麥克風，或同時處理兩路音訊。
+- **免費開源**。使用雲端服務時需提供自己的 API 憑證，服務商可能按用量收費。配備 Apple 晶片的 Mac 在 macOS 26 以上版本安裝對應語言套件後，可使用 Apple 本機語音辨識和翻譯。
+- **預設關閉字幕儲存**。電腦版和 Android 版皆可選擇儲存並匯出 TXT 或 Markdown。電腦版還能開啟錄音並匯出 WAV。
 
 ## 支援的服務商
 
-Mimi 支援兩種模式，按需任選其一即可：
+可依需求選擇以下兩種方式。
 
-- **一步直譯（同聲傳譯）**：`聲音 → 原文 + 譯文`，只配一個服務，開箱最省心
-- **先聽後譯（識別 + 翻譯）**：`聲音 → 語音識別 → 文字翻譯`，自由混搭更省錢，也可只看原文
+- **同步口譯**。由同一項服務提供原文和譯文。
+- **語音辨識與文字翻譯**。可另外選擇相容的文字翻譯服務，也可以只看原文。
 
-**語音服務**（點擊品牌圖示直達設定，多數同時支援一步直譯與純識別）
+**語音服務**
+
+點選圖示查看設定方式。可用模式和語言依服務而異。
 
 <p>
   <a href="../provider-setup.zh-CN.md#openai-realtime"><img src="../assets/providers/openai.svg" height="48" alt="OpenAI"></a>
@@ -59,9 +63,9 @@ Mimi 支援兩種模式，按需任選其一即可：
   <a href="../provider-setup.zh-CN.md#apple-speech"><img src="../assets/providers/apple-speech.svg" height="48" alt="Apple Speech"></a>
 </p>
 
-另支援 [自訂語音識別](../provider-setup.zh-CN.md#custom-recognition)（OpenAI 相容 HTTP：Groq / 矽基流動 / 本機 Faster-Whisper，及 Realtime / DashScope WS）與[自訂端點位址](../provider-setup.zh-CN.md#custom-endpoint)。
+[自訂語音辨識](../provider-setup.zh-CN.md#custom-recognition) 支援 HTTP 轉寫（含 Groq、矽基流動等預設）、OpenAI Realtime 和 DashScope WebSocket。新選用的 OpenAI HTTP 預設會填入 `gpt-transcribe`。已儲存的設定、本機 Faster-Whisper 和 OpenRouter 會保留原有模型。亦可[自訂 API 位址](../provider-setup.zh-CN.md#custom-endpoint)。
 
-**文字翻譯**（配「先聽後譯」自由混搭）
+**文字翻譯**
 
 <p>
   <a href="../provider-setup.zh-CN.md#deepl"><img src="../assets/providers/deepl.svg" height="48" alt="DeepL"></a>
@@ -78,11 +82,11 @@ Mimi 支援兩種模式，按需任選其一即可：
   <a href="../provider-setup.zh-CN.md#openai-compatible"><img src="../assets/providers/volcano-ark.svg" height="48" alt="Volcano Ark"></a>
 </p>
 
-也支援 OpenAI / Gemini / xAI Grok / OpenRouter、[DeepLX](../provider-setup.zh-CN.md#deeplx)、[ChatMock](../provider-setup.zh-CN.md#chatmock) 及任意 [OpenAI 相容介面](../provider-setup.zh-CN.md#openai-compatible)。
+也支援 OpenAI / Gemini / xAI Grok / OpenRouter、[DeepLX](../provider-setup.zh-CN.md#deeplx)、[ChatMock](../provider-setup.zh-CN.md#chatmock) 及其他 [OpenAI 相容介面](../provider-setup.zh-CN.md#openai-compatible)。
 
 ## Star History
 
-如果 Mimi 幫到了你，歡迎點個 **Star** ⭐ 支持一下，也方便日後追蹤更新。
+如果 Mimi 幫到了你，歡迎點個 **Star** 支持一下，也方便日後追蹤更新。
 
 <a href="https://www.star-history.com/#yuxino/mimi&amp;Date">
   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=yuxino/mimi&amp;type=Date" />

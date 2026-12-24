@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="runtime_connecting">جارٍ الاتصال…</string>
+    <string name="runtime_rate_retry">تجاوزت طلبات الترجمة الحد المسموح · بانتظار إعادة المحاولة</string>
+    <string name="runtime_rate_wait">تجاوزت طلبات الترجمة الحد المسموح · بانتظار كلام جديد</string>
+    <string name="runtime_unavailable_retry">الترجمة غير متاحة · بانتظار إعادة المحاولة</string>
+    <string name="runtime_unavailable_wait">الترجمة غير متاحة · بانتظار كلام جديد</string>
+    <string name="runtime_translation_delayed">تأخرت الترجمة · يستمر الاستماع</string>
+</resources>

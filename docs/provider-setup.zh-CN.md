@@ -265,10 +265,12 @@ Apple Speech 只在**Apple 芯片、macOS 26 或更新版本、系统识别引�
 | --- | --- | --- | --- |
 | **Groq** | `https://api.groq.com/openai/v1` | `whisper-large-v3-turbo` | 填写 Groq API Key |
 | **SiliconFlow（硅基流动）** | `https://api.siliconflow.cn/v1` | `FunAudioLLM/SenseVoiceSmall` | 填写 SiliconFlow API Key |
-| **OpenAI** | `https://api.openai.com/v1` | `gpt-4o-mini-transcribe` | 填写 OpenAI API Key |
+| **OpenAI** | `https://api.openai.com/v1` | `gpt-transcribe` | 填写 OpenAI API Key |
 | **OpenRouter** | `https://openrouter.ai/api/v1` | `openai/whisper-1` | 填写 OpenRouter API Key |
 | **Faster-Whisper (Local)** | `http://127.0.0.1:8000/v1` | `whisper-1` | 本地免认证时留空 |
 | **自定义（兼容 HTTP 网关等）** | 填写基础 URL（如 `https://your-gateway.example/v1`）或完整 `/audio/transcriptions` 地址 | 填写网关实际支持的转写模型 ID | 按服务要求填写或留空 |
+
+新选 OpenAI HTTP 预设会填入 [`gpt-transcribe`](https://developers.openai.com/api/docs/guides/speech-to-text)。已保存的模型保持不变。OpenAI [计划于 2027 年 2 月 26 日停用 `gpt-4o-mini-transcribe`](https://developers.openai.com/api/docs/deprecations)。若已保存这个模型，请先确认[价格](https://developers.openai.com/api/docs/models/gpt-transcribe)和账号权限，再手动修改模型。此变更不影响本地 Whisper 和 OpenRouter。
 
 OpenRouter 的 `/audio/transcriptions` 使用 JSON 里的 base64 WAV（`input_audio`）。地址位于 `openrouter.ai` 时，Mimi 会发送这种 JSON；其他 HTTP 服务仍使用 multipart。请从语音转文字模型页复制完整的「提供商/模型」名称（例如默认的 `openai/whisper-1`）。此接口只适用于转写模型。OpenRouter 必须填写 API Key；只有服务允许无认证请求的自定义 HTTP 端点才可留空。
 

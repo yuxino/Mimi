@@ -83,6 +83,21 @@ it("keeps full confirmed history open when sentence dividers are toggled", async
   expect(timeline.querySelector(".subtitle-separator")).toBeNull();
 });
 
+it.each([14, 24, 48])("reserves horizontal ink overhang without changing the wrap width at %ipx", async fontSize => {
+  measuredHeight = 600;
+  const timeline = await render([confirmed], fontSize);
+  const lanes = timeline.querySelectorAll<HTMLElement>("[aria-label]:not([role])");
+  expect(lanes).toHaveLength(2);
+  for (const lane of lanes) {
+    const ink = lane.firstElementChild as HTMLElement;
+    expect(ink.style.overflowWrap).toBe("anywhere");
+    expect(Number.parseFloat(lane.style.marginInline)).toBeLessThan(0);
+    expect(Number.parseFloat(lane.style.marginInline) + Number.parseFloat(ink.style.paddingInline)).toBe(0);
+    expect(lane.style.overflow).toBe("hidden");
+    expect(ink.style.bottom).toBe("0px");
+  }
+});
+
 it("starts short text in normal flow before measured clipping bounds later growth", async () => {
   const blocks = [{ ...confirmed, source: null, translation: "短句" }];
   const initial = document.createElement("div");

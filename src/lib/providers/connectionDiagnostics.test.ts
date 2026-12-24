@@ -40,8 +40,8 @@ it.each(UI_LANGUAGES)("keeps shared quota and rate-limit recovery independent of
     expect(message).not.toBe(diagnosticCopy().unavailable);
   }
   const limited = messages[1];
-  expect(limited).toMatch(/later|稍后|稍後|しばらく|später|잠시 후|plus tard|ภายหลัง|позже|más tarde|mais tarde|più tardi|sau|nanti|daha sonra|później|пізніше/i);
-  expect(limited).toMatch(/requests|请求|請求|リクエスト|Anfragen|요청|requêtes|คำขอ|запросов|solicitudes|solicitações|richieste|yêu cầu|permintaan|istek|żądań|verzoeken|запитів/i);
+  expect(limited).toMatch(/later|稍后|稍後|しばらく|später|잠시 후|plus tard|ภายหลัง|позже|más tarde|mais tarde|più tardi|sau|nanti|daha sonra|później|пізніше|لاحقًا/i);
+  expect(limited).toMatch(/requests|请求|請求|リクエスト|Anfragen|요청|requêtes|คำขอ|запросов|solicitudes|solicitações|richieste|yêu cầu|permintaan|istek|żądań|verzoeken|запитів|الطلبات/i);
   const activation = connectionDiagnosticMessage({
     credential: "present", service: "unavailable", reason: "serviceNotActivated",
   });
@@ -643,4 +643,27 @@ it.each(UI_LANGUAGES)("keeps speech rate limits distinct from exhausted credit i
   expect(credentialErrorMessage("custom_speech_quota_exhausted")).toBe(reasons.quotaExhausted);
   expect(sessionErrorSettingsTarget("custom_speech_quota_exhausted")).toBe("service");
   expect(credentialErrorMessage("custom_speech_rate_limited: private")).toBeNull();
+});
+
+it.each(UI_LANGUAGES)("keeps quota, retry and provider configuration failures distinct in %s", language => {
+  setStoredUiLanguage(language);
+  const messages = new Set<string>();
+  for (const [label, reason, target] of [
+    ["translation_quota_exhausted", "quotaExhausted", "service"],
+    ["provider_permission_denied", "permissionDenied", "service"],
+    ["provider_region_unsupported", "regionUnsupported", "service"],
+    ["provider_model_unavailable", "modelUnavailable", "service"],
+    ["provider_timeout", "timeout", null],
+    ["provider_unreachable", "unreachable", null],
+  ] as const) {
+    const message = credentialErrorMessage(label);
+    expect(message).toBeTruthy();
+    expect(message).not.toEqual(credentialErrorMessage("translation_rate_limited"));
+    expect(sessionErrorSettingsTarget(label)).toBe(target);
+    expect(connectionDiagnosticMessage({ credential: "present", service: "unavailable", reason }))
+      .toContain(message);
+    messages.add(message!);
+  }
+  expect(messages.size).toBe(6);
+  expect(credentialErrorMessage("provider_permission_denied raw provider message")).toBeNull();
 });

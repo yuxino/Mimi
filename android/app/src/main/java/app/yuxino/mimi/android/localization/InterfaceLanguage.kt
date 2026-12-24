@@ -21,7 +21,7 @@ import java.util.concurrent.CopyOnWriteArraySet
 internal object InterfaceLanguage {
     val tags = listOf(
         "", "zh-Hans", "zh-Hant", "en", "ja", "de", "ko", "fr", "th", "ru",
-        "es", "pt-BR", "it", "vi", "id", "tr", "pl", "nl", "uk",
+        "es", "pt-BR", "it", "vi", "id", "tr", "pl", "nl", "uk", "ar",
     )
     private val labelIds = listOf(
         R.string.settings_language_system, R.string.settings_language_chinese,
@@ -32,7 +32,7 @@ internal object InterfaceLanguage {
         R.string.settings_language_italian, R.string.settings_language_vietnamese,
         R.string.settings_language_indonesian, R.string.settings_language_turkish,
         R.string.settings_language_polish, R.string.settings_language_dutch,
-        R.string.settings_language_ukrainian,
+        R.string.settings_language_ukrainian, R.string.settings_language_arabic,
     )
     private val listeners = CopyOnWriteArraySet<() -> Unit>()
 
@@ -100,6 +100,7 @@ internal object InterfaceLanguage {
         "pl" -> "pl"
         "nl" -> "nl"
         "uk" -> "uk"
+        "ar" -> "ar"
         else -> "en"
     }
 

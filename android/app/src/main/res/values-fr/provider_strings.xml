@@ -91,4 +91,9 @@
     <string name="openrouter_scribe_quota_exhausted">Crédit ou quota OpenRouter épuisé. Vérifiez la facturation et la consommation.</string>
     <string name="openrouter_scribe_rate_limited">Limite de requêtes OpenRouter atteinte. Réduisez les connexions simultanées et réessayez plus tard.</string>
     <string name="openrouter_scribe_wrong_mode">Pour utiliser Scribe v3 Live, sélectionnez la reconnaissance vocale en temps réel (Alpha) dans OpenRouter.</string>
+    <string name="provider_permission_denied">Accès refusé. Vérifiez les autorisations du projet et l’accès au modèle.</string>
+    <string name="provider_region_unsupported">Ce service est indisponible dans votre région. Vérifiez son adresse et les régions prises en charge.</string>
+    <string name="provider_model_unavailable">Modèle indisponible. Vérifiez son identifiant et les autorisations du compte.</string>
+    <string name="provider_timeout">Délai de réponse dépassé. Vérifiez votre connexion et réessayez.</string>
+    <string name="provider_unreachable">Service inaccessible. Vérifiez votre connexion et l’adresse du service.</string>
 </resources>

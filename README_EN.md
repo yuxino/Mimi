@@ -11,7 +11,7 @@
   </p>
   <p><a href="https://github.com/yuxino/mimi/releases/latest"><strong>Download Mimi</strong></a> · <a href="https://mimi.yuxino.cn/en/">Website</a> · <a href="docs/usage.md">User guide</a> · <a href="docs/provider-setup.md#choose">Service setup</a></p>
   <p>
-    <a href="README_EN.md"><strong>English</strong></a> · <a href="docs/readme/zh-CN.md">简体中文</a> · <a href="docs/readme/zh-TW.md">繁體中文</a> · <a href="docs/readme/ja.md">日本語</a> · <a href="docs/readme/th.md">ภาษาไทย</a> · <a href="docs/readme/ko.md">한국어</a> · <a href="docs/readme/fr.md">Français</a> · <a href="docs/readme/de.md">Deutsch</a> · <a href="docs/readme/ru.md">Русский</a> · <a href="docs/readme/es.md">Español</a> · <a href="docs/readme/pt-BR.md">Português (Brasil)</a> · <a href="docs/readme/it.md">Italiano</a> · <a href="docs/readme/vi.md">Tiếng Việt</a> · <a href="docs/readme/id.md">Bahasa Indonesia</a> · <a href="docs/readme/tr.md">Türkçe</a> · <a href="docs/readme/pl.md">Polski</a> · <a href="docs/readme/nl.md">Nederlands</a> · <a href="docs/readme/uk.md">Українська</a>
+    <a href="README_EN.md"><strong>English</strong></a> · <a href="docs/readme/zh-CN.md">简体中文</a> · <a href="docs/readme/zh-TW.md">繁體中文</a> · <a href="docs/readme/ja.md">日本語</a> · <a href="docs/readme/th.md">ภาษาไทย</a> · <a href="docs/readme/ko.md">한국어</a> · <a href="docs/readme/fr.md">Français</a> · <a href="docs/readme/de.md">Deutsch</a> · <a href="docs/readme/ru.md">Русский</a> · <a href="docs/readme/es.md">Español</a> · <a href="docs/readme/pt-BR.md">Português (Brasil)</a> · <a href="docs/readme/it.md">Italiano</a> · <a href="docs/readme/vi.md">Tiếng Việt</a> · <a href="docs/readme/id.md">Bahasa Indonesia</a> · <a href="docs/readme/tr.md">Türkçe</a> · <a href="docs/readme/pl.md">Polski</a> · <a href="docs/readme/nl.md">Nederlands</a> · <a href="docs/readme/uk.md">Українська</a> · <a href="docs/readme/ar.md" dir="rtl">العربية</a>
   </p>
 </div>
 
@@ -19,11 +19,13 @@
 ![Mimi — Japanese dialogue with English subtitles](docs/assets/readme-preview-en.webp)
 <!-- mimi-preview:end -->
 
+*Interface preview with sample dialogue and translations.*
+
 ## Download
 
 <p>
   <a href="https://github.com/yuxino/mimi/releases/latest"><img src="docs/assets/platforms/macos.svg" height="90" alt="macOS 13+ (DMG)"></a>
-  <a href="https://github.com/yuxino/mimi/releases/latest"><img src="docs/assets/platforms/windows.svg" height="90" alt="Windows x64 (EXE / ZIP)"></a>
+  <a href="https://github.com/yuxino/mimi/releases/latest"><img src="docs/assets/platforms/windows.svg" height="90" alt="Windows x64 (EXE / MSI / ZIP)"></a>
   <a href="https://github.com/yuxino/mimi/releases/latest"><img src="docs/assets/platforms/linux.svg" height="90" alt="Linux x86_64 (AppImage / DEB)"></a>
   <a href="android/README.md#start"><img src="docs/assets/platforms/android.svg" height="90" alt="Android 10+ (APK)"></a>
 </p>
@@ -32,19 +34,21 @@
 
 ## Features
 
-- **Live bilingual subtitles**: switch bilingual, translation-only, or original-only anytime, with always-on-top & click-through
-- **Per-app audio capture**: single app on macOS / Win 11, single stream on Linux, microphone, or both at once
-- **Free, open-source & BYOK**: no app subscription; Apple silicon Macs (macOS 26+) also run locally without API keys
-- **Private by default**: nothing is saved unless you opt in on desktop to search or export TXT / Markdown / WAV
+- **Live subtitles.** Show the original and translation together, or choose either one. Keep the window on top and pass clicks through where supported.
+- **Separate audio inputs.** Select one app on macOS or Windows 11, or one playback stream on Linux. Use your microphone on its own or alongside playback, with separate captions for each input.
+- **Free and open source.** Use your own credentials for cloud services, which may charge for usage. Apple silicon Macs running macOS 26 or later can use Apple’s on-device recognition and translation with supported language packs.
+- **Saving captions is off by default.** On desktop and Android, you can save and export captions as TXT or Markdown. Desktop also offers optional audio recording and WAV export.
 
 ## Providers
 
-Two simple ways to run Mimi—pick whichever fits you best:
+Choose how Mimi handles speech and translation.
 
-- **Direct Live Translate**: `Audio → Original + Translation` in one service, easiest setup
-- **Recognize + Translate**: `Audio → Speech Recognition → Text Translation`, mix any speech & text models or show original-only
+- **Simultaneous translation.** One service provides the transcript and translation.
+- **Recognition and text translation.** Choose a compatible text translator separately, or keep only the original transcript.
 
-**Speech Services** (click any badge for setup; most support both direct live translation and speech recognition)
+**Speech Services**
+
+Choose a badge for setup instructions. Available modes and languages vary by service.
 
 <p>
   <a href="docs/provider-setup.md#openai-realtime"><img src="docs/assets/providers/openai.svg" height="48" alt="OpenAI"></a>
@@ -59,9 +63,9 @@ Two simple ways to run Mimi—pick whichever fits you best:
   <a href="docs/provider-setup.md#apple-speech"><img src="docs/assets/providers/apple-speech.svg" height="48" alt="Apple Speech"></a>
 </p>
 
-Also supports [custom speech recognition](docs/provider-setup.md#custom-recognition) (OpenAI-compatible HTTP with Groq / SiliconFlow / local Faster-Whisper presets, plus Realtime / DashScope WS) and [custom endpoints](docs/provider-setup.md#custom-endpoint).
+[Custom recognition](docs/provider-setup.md#custom-recognition) supports HTTP transcription (including Groq and SiliconFlow presets), OpenAI Realtime and DashScope WebSocket protocols. The new OpenAI HTTP preset selects `gpt-transcribe`. Saved configurations, local Faster-Whisper and OpenRouter keep their existing models. You can also [change the API endpoint](docs/provider-setup.md#custom-endpoint).
 
-**Text Translation** (mix freely with Recognize + Translate)
+**Text translation**
 
 <p>
   <a href="docs/provider-setup.md#deepl"><img src="docs/assets/providers/deepl.svg" height="48" alt="DeepL"></a>
@@ -78,11 +82,11 @@ Also supports [custom speech recognition](docs/provider-setup.md#custom-recognit
   <a href="docs/provider-setup.md#openai-compatible"><img src="docs/assets/providers/volcano-ark.svg" height="48" alt="Volcano Ark"></a>
 </p>
 
-Also supports OpenAI / Gemini / xAI Grok / OpenRouter, [DeepLX](docs/provider-setup.md#deeplx), [ChatMock](docs/provider-setup.md#chatmock), and any [OpenAI-compatible API](docs/provider-setup.md#openai-compatible).
+Also supports OpenAI / Gemini / xAI Grok / OpenRouter, [DeepLX](docs/provider-setup.md#deeplx), [ChatMock](docs/provider-setup.md#chatmock), and other [OpenAI-compatible API](docs/provider-setup.md#openai-compatible).
 
 ## Star History
 
-If Mimi saves you another subtitle subscription, consider giving it a **Star** ⭐!
+If Mimi helps you, you can **Star** the project on GitHub to find it again.
 
 <a href="https://www.star-history.com/#yuxino/mimi&amp;Date">
   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=yuxino/mimi&amp;type=Date" />

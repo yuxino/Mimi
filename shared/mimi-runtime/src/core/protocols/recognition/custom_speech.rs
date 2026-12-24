@@ -125,7 +125,7 @@ pub enum ServerEvent {
     Delta { item_id: String, text: String },
     Completed { item_id: String, text: String },
     Rejected,
-    AuthenticationRejected,
+    ProviderRejected(crate::core::protocols::openai_error::Rejection),
     Ignored,
 }
 
@@ -192,16 +192,11 @@ pub fn decode(text: &str) -> Result<ServerEvent, CustomSpeechProtocolError> {
             text: transcript(&event, "transcript")?,
         }),
         // Never retain provider messages or arbitrary error codes.
-        "error" | "conversation.item.input_audio_transcription.failed" => {
-            if matches!(
-                event.pointer("/error/code").and_then(Value::as_str),
-                Some("invalid_api_key" | "authentication_error")
-            ) {
-                Ok(ServerEvent::AuthenticationRejected)
-            } else {
-                Ok(ServerEvent::Rejected)
-            }
-        }
+        "error" | "conversation.item.input_audio_transcription.failed" => Ok(
+            crate::core::protocols::openai_error::Rejection::from_error(&event["error"])
+                .map(ServerEvent::ProviderRejected)
+                .unwrap_or(ServerEvent::Rejected),
+        ),
         _ => Ok(ServerEvent::Ignored),
     }
 }

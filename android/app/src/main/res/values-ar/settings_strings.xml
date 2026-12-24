@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_interface_language">لغة الواجهة</string>
+    <string name="settings_language_system">حسب لغة النظام</string>
+    <string name="settings_language_failed">تعذّر تغيير لغة الواجهة. أعد المحاولة.</string>
+    <string name="settings_back">رجوع</string>
+    <string name="more_help_and_about">المساعدة ومعلومات التطبيق</string>
+    <string name="settings_font">حجم النص</string>
+    <string name="settings_color">لون النص</string>
+    <string name="settings_opacity">عتامة النص</string>
+    <string name="settings_background">عتامة الخلفية</string>
+    <string name="settings_immersive">وضع النص فقط</string>
+    <string name="settings_immersive_help">يعرض النص فقط ويُبقي عناصر التحكم في الفيديو متاحة. تسري التغييرات فورًا. انقر على «خروج» بجوار النص أو أوقف هذا الوضع من الصفحة الرئيسية.</string>
+    <string name="settings_history">الاحتفاظ بسجل النصوص</string>
+    <string name="settings_history_help">هذا الخيار غير مفعّل افتراضيًا. يبقى السجل لهذه الجلسة فقط ويُمسح عند تعطيل الخيار أو إيقاف الجلسة.</string>
+    <string name="settings_reset">إعادة ضبط موضع النص</string>
+    <string name="settings_reset_done">عاد النص إلى منتصف أسفل الشاشة</string>
+    <string name="settings_saved">تم الحفظ</string>
+    <string name="settings_font_value">%1$d sp</string>
+    <string name="settings_percent_value">%1$d%%</string>
+    <string name="settings_history_off">متوقف</string>
+    <string name="settings_history_value">عدد الأسطر: %1$d</string>
+    <string name="settings_color_white">أبيض (افتراضي)</string>
+    <string name="settings_color_teal">أخضر مزرق</string>
+    <string name="settings_color_yellow">أصفر</string>
+    <string name="settings_color_green">أخضر</string>
+    <string name="settings_color_pink">وردي</string>
+    <string name="settings_color_custom">لون مخصّص</string>
+    <string name="settings_bg_color">لون الخلفية</string>
+    <string name="settings_bg_color_black">أسود (افتراضي)</string>
+    <string name="settings_bg_color_charcoal">رمادي فحمي</string>
+    <string name="settings_bg_color_slate">رمادي مزرق</string>
+    <string name="settings_bg_color_warm">داكن دافئ</string>
+    <string name="settings_bg_color_white">أبيض</string>
+    <string name="settings_hex_color">رمز اللون السداسي (HEX)</string>
+    <string name="settings_hex_invalid">أدخل رمز لون سداسيًا من 6 خانات، مثل ‎#1E293B‎.</string>
+    <string name="settings_display_mode">طريقة العرض</string>
+    <string name="display_translation">الترجمة فقط</string>
+    <string name="display_original">النص الأصلي فقط</string>
+    <string name="display_bilingual">النص الأصلي والترجمة</string>
+    <string name="settings_width">عرض منطقة النص</string>
+    <string name="overlay_drag">سحب النص</string>
+    <string name="overlay_resize">تغيير حجم منطقة النص</string>
+    <string name="stopping_capture">جارٍ إيقاف عرض النص…</string>
+    <string name="service_stop_failed">تعذّر إيقاف عرض النص. أعد المحاولة.</string>
+    <string name="settings_display_mode_help">يتغيّر ما يظهر على الشاشة فقط. يستمر التعرّف على الكلام والترجمة عبر الخدمة المختارة.</string>
+</resources>

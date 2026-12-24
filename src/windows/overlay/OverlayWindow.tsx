@@ -1,6 +1,7 @@
 import { isSystemAudioPermissionDenied } from "../../lib/audio/systemAudioPermissions";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { isLightSubtitleBackground, subtitleBackgroundColor } from "../../lib/subtitles/subtitleColor";
+import { needsSubtitleContrast } from "../../lib/subtitles/subtitleTypography";
 import { effectiveUiLanguage, I18N } from "../../lib/i18n";
 import { isIndependentAsrProfile } from "../../lib/providers/providerCapabilities";
 import { limitRecentSubtitles } from "../../lib/subtitles/subtitleDisplay";
@@ -405,7 +406,7 @@ export function OverlayWindow() {
         data-overlay-locked={presentationLocked ? "" : undefined}
         data-overlay-draggable={!presentationLocked && !controlAction.pending ? "" : undefined}
         data-overlay-has-captions={blocks.length > 0 ? "" : undefined}
-        data-low-opacity={(settings.subtitleBackgroundOpacity ?? 80) < 70 ? "" : undefined}
+        data-low-opacity={needsSubtitleContrast(settings.subtitleBackgroundOpacity) ? "" : undefined}
         data-light-surface={lightSurface ? "" : undefined}
         onPointerDownCapture={event => startOverlayContentDrag(event, presentationLocked || controlAction.pending)}
         style={{
@@ -563,7 +564,7 @@ export function OverlayWindow() {
               audioInput={settings.audioInput}
               microphoneColor={settings.microphoneSubtitleColor}
               lightBackground={lightSurface}
-              lowOpacityBackground={(settings.subtitleBackgroundOpacity ?? 80) < 35}
+              lowOpacityBackground={needsSubtitleContrast(settings.subtitleBackgroundOpacity)}
               motionEnabled={motionOn}
               followTailRequest={followTailRequest}
               onReadingHistoryChange={setReadingHistory}
@@ -582,7 +583,7 @@ export function OverlayWindow() {
     return (
       <div
         className="overlay-compact-canvas relative h-full w-full"
-        data-low-opacity={(settings.subtitleBackgroundOpacity ?? 80) < 70 ? "" : undefined}
+        data-low-opacity={needsSubtitleContrast(settings.subtitleBackgroundOpacity) ? "" : undefined}
         data-light-surface={lightSurface ? "" : undefined}
         role="group"
         aria-label={`${I18N.overlay.collapsedAccessibilityPrefix}${phaseLabel} · ${audioInputLabel(settings.audioInput, settings.systemAudioTarget)}${recordingLabel ? ` · ${recordingLabel}` : ""}`}

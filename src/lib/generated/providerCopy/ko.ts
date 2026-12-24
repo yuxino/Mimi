@@ -78,5 +78,10 @@ export const PROVIDER_COPY = {
   "openRouterScribePermissionDenied": "OpenRouter가 접근을 거부했습니다. 실시간 모델 권한, 이용 약관 및 작업 공간 제한을 확인하세요.",
   "openRouterScribeQuotaExhausted": "OpenRouter 잔액 또는 할당량이 부족합니다. 청구 및 사용량을 확인하세요.",
   "openRouterScribeRateLimited": "OpenRouter 요청 한도에 도달했습니다. 동시 연결 수를 줄이고 나중에 다시 시도하세요.",
-  "openRouterScribeWrongMode": "Scribe v3 Live를 사용하려면 OpenRouter에서 실시간 음성 인식(Alpha)을 선택하세요."
+  "openRouterScribeWrongMode": "Scribe v3 Live를 사용하려면 OpenRouter에서 실시간 음성 인식(Alpha)을 선택하세요.",
+  "providerPermissionDenied": "접근이 거부되었습니다. 프로젝트 및 모델 사용 권한을 확인하세요.",
+  "providerRegionUnsupported": "현재 지역에서는 이 서비스를 이용할 수 없습니다. 서비스 주소와 지원 지역을 확인하세요.",
+  "providerModelUnavailable": "모델을 사용할 수 없습니다. 모델 ID와 계정 권한을 확인하세요.",
+  "providerTimeout": "응답 시간이 초과되었습니다. 네트워크를 확인한 후 다시 시도하세요.",
+  "providerUnreachable": "서비스에 연결할 수 없습니다. 네트워크와 서비스 주소를 확인하세요."
 } as const;

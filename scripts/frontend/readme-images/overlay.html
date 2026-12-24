@@ -42,6 +42,7 @@ window.readmeReady = (async () => {
     throw new Error(`Unsupported README locale: ${locale}`);
   }
   document.documentElement.lang = entry.uiLanguage === "zh" ? "zh-CN" : entry.uiLanguage;
+  document.documentElement.dir = entry.uiLanguage === "ar" ? "rtl" : "ltr";
   setStoredUiLanguage(entry.uiLanguage);
   const initial = useStore.getState();
   useStore.setState({

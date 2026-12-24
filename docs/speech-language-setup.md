@@ -22,7 +22,8 @@ Examples of configuration values (use your own service key; region/account avail
 | --- | --- | --- | --- |
 | OpenAI-compatible HTTP (`POST /audio/transcriptions`) | `https://api.groq.com/openai/v1` or `http://127.0.0.1:8000/v1` | `whisper-large-v3-turbo`, `FunAudioLLM/SenseVoiceSmall`, or `whisper-1` | Multipart form field `language=en` (omitted for Service default or mixed zh/en; regional codes normalized to ISO-639-1) |
 | DashScope WebSocket | `wss://dashscope.aliyuncs.com/api-ws/v1/inference` | `qwen-audio-3.0-asr-flash-streaming` | `payload.parameters.language_hints: ["en"]` |
-| OpenAI standalone transcription WebSocket | `wss://api.openai.com/v1/realtime` | `gpt-4o-mini-transcribe` | `session.audio.input.transcription.language: "en"` |
+| OpenAI HTTP transcription | `https://api.openai.com/v1` | `gpt-transcribe` | Multipart `languages[]=en`. Automatic, mixed and non-ISO-639-1 hints are omitted. |
+| Legacy OpenAI standalone transcription WebSocket | `wss://api.openai.com/v1/realtime` | `gpt-4o-mini-transcribe` | `session.audio.input.transcription.language: "en"` |
 | OpenAI live transcription family WebSocket | Same standalone transcription URL, or a documented compatible endpoint | `gpt-live-transcribe` | `session.audio.input.transcription.languages: ["en"]` |
 
 The model name selects the field shape; it does not establish compatibility of a custom host. Remote addresses require `https://` (HTTP ASR) or `wss://` (WebSocket ASR); only loopback accepts plaintext `http://` or `ws://`. No URL query parameters are accepted by the custom editor. Bearer authentication (when provided), PCM/WAV format, acknowledgements and result events must match the selected protocol. See [DashScope events](https://help.aliyun.com/zh/model-studio/qwen-audio-asr-streaming-client-events) and [OpenAI transcription](https://developers.openai.com/api/docs/guides/realtime-transcription).
@@ -99,7 +100,7 @@ No real/paid provider requests or audio capture were made for this recheck.
 4. 「服务默认」代表不发送语言参数，是否自动检测取决于对端。选择英语等具体语言会发送对应参数；请先确认该模型接受这个代码。保存只写入配置；识别检查成功仅说明本次建立会话成功，不证明识别质量或所有候选语言均可用。
 5. 点击识别旁的检查操作。识别正常后，再独立配置并检查文字翻译，再到「声音与语言」选择翻译目标。
 
-OpenAI 兼容 HTTP 识别通过 multipart 表单字段发送标准化 ISO-639-1 语言提示（如 `language=en`，地区变体归一为基础语种代码，「服务默认」与中英混合省略该字段）；阿里兼容 WebSocket 接入发送 `language_hints: ["en"]`；OpenAI 实时独立转写通常发送 `transcription.language: "en"`，`gpt-live-transcribe` 系列改用 `transcription.languages: ["en"]`。自动/服务默认时省略这些字段。模型名只用于选择字段形状，不能证明任意兼容地址支持该能力。区域地址与账户权限请以服务自己的文档为准；这里不会自动探测私有地址。
+OpenAI 的 `gpt-transcribe` 通过 multipart 发送 `languages[]=en`，自动、中英混合和非两字母语言提示会省略。其他 OpenAI 兼容 HTTP 识别通过 multipart 表单字段发送语言提示（如 `language=en`，地区变体归一为基础语种代码，「服务默认」与中英混合省略该字段）；阿里兼容 WebSocket 接入发送 `language_hints: ["en"]`；OpenAI 实时独立转写通常发送 `transcription.language: "en"`，`gpt-live-transcribe` 系列改用 `transcription.languages: ["en"]`。自动/服务默认时省略这些字段。模型名只用于选择字段形状，不能证明任意兼容地址支持该能力。区域地址与账户权限请以服务自己的文档为准；这里不会自动探测私有地址。
 
 自定义识别提供 Mimi 可编码的完整语言目录，**不是任意模型的支持承诺**。配置里声明的语言范围和独立文字翻译服务会进一步筛选；只显示原文时保留识别服务自己的范围。通用 Chat Completions／ChatMock 的目标是传给模型的翻译指令，实际效果仍由模型决定。
 
