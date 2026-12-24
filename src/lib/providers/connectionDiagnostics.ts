@@ -456,6 +456,14 @@ export function profileErrorMessage(error: unknown, fallback = I18N.settings.pro
   return sessionActionErrorMessage(label, fallback);
 }
 
+/** A top-up can happen outside Mimi and produces no settings change. */
+export function isSessionQuotaError(label: string): boolean {
+  return [
+    "openai_realtime_quota_exhausted", "custom_speech_quota_exhausted", "translation_quota_exhausted",
+    "openrouter_scribe_quota_exhausted", "tencent_quota_exhausted",
+  ].includes(label);
+}
+
 /** Exact safe labels only: navigation never starts capture or downloads resources. */
 export function sessionErrorSettingsTarget(error: unknown): SettingsNavigationTarget | null {
   const label = error instanceof Error ? error.message : error;
@@ -483,8 +491,6 @@ export function sessionErrorSettingsTarget(error: unknown): SettingsNavigationTa
     "credential_authentication_failed",
     "custom_speech_authentication_failed",
     "custom_speech_credentials_missing",
-    "custom_speech_quota_exhausted",
-    "translation_quota_exhausted",
     "provider_permission_denied",
     "provider_region_unsupported",
     "provider_model_unavailable",
@@ -500,14 +506,11 @@ export function sessionErrorSettingsTarget(error: unknown): SettingsNavigationTa
     "tencent_configuration_rejected",
     "tencent_service_activation_required",
     "openrouter_scribe_wrong_mode",
-    "openrouter_scribe_quota_exhausted",
     "openrouter_scribe_permission_denied",
     "openai_realtime_permission_denied",
-    "openai_realtime_quota_exhausted",
     "openai_realtime_model_unavailable",
     "openai_realtime_invalid_request",
-    "tencent_quota_exhausted",
-  ].includes(label) || builtinServiceErrors.missing.has(label) ||
+  ].includes(label) || isSessionQuotaError(label) || builtinServiceErrors.missing.has(label) ||
     builtinServiceErrors.invalidConfiguration.has(label)) return "service";
   return audio3ErrorRequiresConfiguration(label) ? "service" : null;
 }

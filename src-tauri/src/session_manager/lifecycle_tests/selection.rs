@@ -1,5 +1,6 @@
 //! Selection behavior regressions.
 
+use super::super::profile_repair::{CredentialScope, Repair};
 use super::*;
 
 #[test]
@@ -690,4 +691,108 @@ fn mode_change_during_source_switch_requires_reconnect() {
         crate::core::models::TargetLanguage::SimplifiedChinese,
         TranslationMode::LowLatency,
     ));
+}
+
+#[test]
+fn replacing_active_profile_after_a_successful_commit_retires_its_own_rejections() {
+    for error in [
+        "credential_authentication_failed",
+        "custom_speech_credentials_missing",
+        "text_translation_credentials_missing",
+        "openai_realtime_quota_exhausted",
+        "custom_speech_quota_exhausted",
+        "translation_quota_exhausted",
+        "openrouter_scribe_quota_exhausted",
+        "tencent_quota_exhausted",
+    ] {
+        let mut controller = TranslationSessionController::default();
+        seed_ui_test_live_subtitles(&mut controller, AudioInput::System);
+        controller.did_fail(error);
+        let subtitles = controller.state.subtitles.clone();
+        assert_eq!(
+            profile_switch_action(&controller.state.status, false, false, 0),
+            Ok(ProfileSwitchAction::SelectOnly)
+        );
+        let replacement = Repair::profile_selection(true, ProviderKind::OpenAIRealtime);
+        let expected = replacement.snapshot(&controller.state.status, 42, NO_GENERATION);
+        let epoch = AtomicU64::new(42);
+        let active = Mutex::new(None);
+        commit_profile_selection(&epoch, 42, &active, None, || Ok(())).unwrap();
+        assert!(
+            clear_stale_configuration_error(&mut controller, expected.as_ref(), 42, true),
+            "{error}"
+        );
+        assert_eq!(controller.state.status, SessionStatus::Idle);
+        assert_eq!(controller.state.subtitles, subtitles);
+        assert!(!SessionStateEvent::from(&controller.state).is_active);
+    }
+}
+
+#[test]
+fn switching_profiles_does_not_clear_a_failed_write_or_a_newer_identical_error() {
+    for error in [
+        "credential_authentication_failed",
+        "translation_quota_exhausted",
+    ] {
+        let mut controller = TranslationSessionController::default();
+        controller.did_fail(error);
+        let status = controller.state.status.clone();
+        assert!(
+            Repair::profile_selection(false, ProviderKind::OpenAIRealtime)
+                .snapshot(&status, 42, NO_GENERATION)
+                .is_none()
+        );
+        let replacement = Repair::profile_selection(true, ProviderKind::OpenAIRealtime);
+        assert!(replacement.snapshot(&status, 42, 9).is_none());
+        let expected = replacement.snapshot(&status, 42, NO_GENERATION);
+        assert!(expected.is_some());
+        let epoch = AtomicU64::new(42);
+        let commit = commit_profile_selection(&epoch, 42, &Mutex::new(None), None, || {
+            Err("save_failed".into())
+        });
+        assert!(commit.is_err());
+        assert!(!clear_stale_configuration_error(
+            &mut controller,
+            expected.as_ref(),
+            42,
+            commit.is_ok()
+        ));
+        assert_eq!(controller.state.status, status);
+        controller.begin_connecting();
+        controller.did_fail(error);
+        assert!(!clear_stale_configuration_error(
+            &mut controller,
+            expected.as_ref(),
+            43,
+            true
+        ));
+        assert_eq!(controller.state.status, status);
+    }
+}
+
+#[test]
+fn replacing_profiles_preserves_unrelated_errors_and_does_not_relax_quota_on_save() {
+    let replacement = Repair::profile_selection(true, ProviderKind::OpenAIRealtime);
+    for label in [
+        "transport_error",
+        "System audio capture permission was denied.",
+        "provider_region_unsupported",
+        "translation_quota_exhausted: extra",
+    ] {
+        assert!(replacement
+            .snapshot(&SessionStatus::Error(label.into()), 42, NO_GENERATION)
+            .is_none());
+    }
+    for action in [
+        Repair::Credentials(ProviderKind::OpenAIRealtime, CredentialScope::Both),
+        Repair::Configuration,
+    ] {
+        assert!(action
+            .snapshot(
+                &SessionStatus::Error("translation_quota_exhausted".into()),
+                42,
+                NO_GENERATION
+            )
+            .is_none());
+    }
 }

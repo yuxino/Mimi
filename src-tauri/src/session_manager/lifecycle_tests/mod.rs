@@ -9,8 +9,7 @@ use super::fixtures::{finish_ui_test_archive, seed_ui_test_live_subtitles, ui_te
 use super::history::{append_recorded_audio, finalize_pending_history, LocalCaptureStats};
 use super::lanes::{connect_source_group, release_retired_sources, EventPumpCleanup};
 use super::lifecycle::{
-    apply_establish_failure_state, clear_stale_configuration_error, session_connect_error,
-    session_error_requires_user_action,
+    apply_establish_failure_state, session_connect_error, session_error_requires_user_action,
 };
 use super::ownership::{
     accepted_pause_transition_is_valid, begin_pause_request, clear_owned_value_if_generation,
@@ -20,6 +19,7 @@ use super::ownership::{
     retain_lifecycle_during_teardown, run_generation_bound_operation, start_request_can_proceed,
     try_begin_start, update_owned_value, SessionRequestGuard, SESSION_START_CANCELLED,
 };
+use super::profile_repair::clear_stale_configuration_error;
 use super::publication::{
     publish_stop_boundary, status_should_show_overlay, visible_session_latencies,
     HealthCheckLatency, SessionStateEvent, StateBroadcasts, StatusPayload,

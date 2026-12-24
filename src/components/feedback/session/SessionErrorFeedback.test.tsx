@@ -369,7 +369,7 @@ it.each(["en"] as const)("opens service settings for fixed authentication and co
       showSettings.mockClear();
       await mount(surface);
       expect(feedback().querySelector("p")?.textContent).toBe(isOverlaySurface(surface) ? localizedSessionErrorSummary(message) : message);
-      expect(configure().textContent).toBe(I18N.settings.openSpeechSettings);
+      expect(configure().textContent).toBe(message === I18N.settings.languageSwitchUnsupported ? I18N.settings.openSpeechSettings : I18N.settings.configureService);
       expect(feedback().querySelectorAll("button")).toHaveLength(1);
       expect([...host.querySelectorAll("button")].some(button => button.textContent === I18N.settings.sessionRetry)).toBe(false);
       await act(async () => configure().click());
@@ -405,3 +405,55 @@ it.each(["en"] as const)("retains retry for built-in timeouts and unclassified r
     }
   }
 });
+
+const quotaErrors = [
+  "openai_realtime_quota_exhausted", "custom_speech_quota_exhausted", "translation_quota_exhausted",
+  "openrouter_scribe_quota_exhausted", "tencent_quota_exhausted",
+] as const;
+
+const retryButton = () => [...host.querySelectorAll<HTMLButtonElement>("button")]
+  .find(button => button.textContent === I18N.settings.sessionRetry);
+
+it.each(["overlay", "control", "settings", "compact-settings"] as const)(
+  "keeps an explicit retry and the current profile accessible after a top-up in %s", async surface => {
+    for (const [index, message] of quotaErrors.entries()) {
+      await act(async () => root.render(null));
+      setStoredUiLanguage((["zh", "ar", "en", "ja", "uk"] as const)[index]);
+      showSettings.mockClear();
+      start.mockClear();
+      useStore.setState(state => ({ session: { ...state.session, status: { kind: "error", message } } }));
+      const { settings, session } = useStore.getState();
+      await mount(surface);
+      expect(feedback().textContent).not.toContain(message);
+      expect(retryButton(), message).toBeDefined();
+      expect(configure().textContent).toBe(I18N.overlay.openCurrentProfile);
+      expect(start).not.toHaveBeenCalled();
+      await act(async () => { retryButton()!.click(); retryButton()!.click(); });
+      expect(start).toHaveBeenCalledOnce();
+      expect(showSettings).not.toHaveBeenCalled();
+      expect(useStore.getState().settings).toBe(settings);
+      expect(useStore.getState().session.subtitles).toBe(session.subtitles);
+    }
+  },
+);
+
+it.each(["overlay", "control", "settings"] as const)(
+  "opens only the current configuration for quota errors until the required credentials are available in %s", async surface => {
+    for (const credentialState of ["missing", "unavailable", "present"] as const) {
+      await act(async () => root.render(null));
+      showSettings.mockClear();
+      useStore.setState(state => ({
+        settings: { ...state.settings, targetLanguage: "en", profiles: [
+          { id: "other", provider: "openAIRealtime", name: "Other", credentialState: "present" },
+          { id: "custom", provider: "customOpenAIHttpASR", name: "Current", speechCredentialState: "present", credentialState },
+        ] },
+        session: { ...state.session, status: { kind: "error", message: "translation_quota_exhausted" } },
+      }));
+      await mount(surface);
+      expect(Boolean(retryButton())).toBe(credentialState === "present");
+      await act(async () => configure().click());
+      expect(showSettings).toHaveBeenCalledExactlyOnceWith("activeProfile");
+      expect(start).not.toHaveBeenCalled();
+    }
+  },
+);

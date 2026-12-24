@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import { I18N, setStoredUiLanguage } from "../i18n";
-import { localizedSessionErrorSummary, localizedSessionStatusMessage } from "./sessionErrorPresentation";
+import { I18N, UI_LANGUAGES, setStoredUiLanguage } from "../i18n";
+import { localizedSessionErrorSummary, localizedSessionStatusMessage, sessionErrorRecovery, sessionErrorSettingsLabel } from "./sessionErrorPresentation";
 
 it("replaces an unrecognized provider body with the generic subtitle error", () => {
   setStoredUiLanguage("en");
@@ -19,4 +19,22 @@ it.each([
   ["字幕启动失败", "字幕启动失败"],
 ])("retains the first complete reason from an already localized message", (message, expected) => {
   expect(localizedSessionErrorSummary(message)).toBe(expected);
+});
+
+it.each(UI_LANGUAGES)("offers localized recovery only for the selected route in %s", language => {
+  setStoredUiLanguage(language);
+  try {
+    const code = "custom_speech_quota_exhausted";
+    const service = { id: "current", name: "Current", provider: "customOpenAIHttpASR",
+      credentialState: "missing", speechCredentialState: "present" } as const;
+    const settings = { activeProfileId: service.id, profiles: [service], targetLanguage: "original" as const };
+    expect(sessionErrorRecovery(code, settings)).toEqual({ target: "activeProfile", requiresConfiguration: false });
+    expect(sessionErrorRecovery(code, { ...settings, targetLanguage: "en" }).requiresConfiguration).toBe(true);
+    expect(sessionErrorRecovery(code, { ...settings, profiles: [] })).toEqual({ target: "service", requiresConfiguration: true });
+    expect(sessionErrorRecovery(code + ": private", settings).target).toBeNull();
+    expect(sessionErrorSettingsLabel("activeProfile")).toBe(I18N.overlay.openCurrentProfile);
+    expect(I18N.overlay.openCurrentProfile.trim()).toBeTruthy();
+    expect(I18N.settings.sessionRetry.trim()).toBeTruthy();
+    expect(localizedSessionStatusMessage(code)).not.toBe(I18N.settings.sessionError);
+  } finally { setStoredUiLanguage("system"); }
 });

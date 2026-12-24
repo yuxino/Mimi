@@ -51,19 +51,6 @@ pub(super) fn apply_establish_failure_state(
     }
 }
 
-/// These fixed application errors cannot improve through automatic reconnect.
-/// Starting again is an explicit user action after authorization or system stop.
-pub(super) fn configuration_failure_requires_repair(error: &str) -> bool {
-    crate::core::protocols::recognition::audio3::failure_requires_configuration(error)
-        || matches!(
-            error,
-            "apple_translation_unavailable"
-                | "apple_translation_assets_missing"
-                | "apple_translation_language_unsupported"
-                | "apple_translation_invalid_input"
-        )
-}
-
 pub(super) fn session_error_requires_user_action(error: &str) -> bool {
     provider_error_requires_user_action(error)
         || matches!(
@@ -93,67 +80,7 @@ pub(super) fn session_connect_error(error: ConnectError) -> String {
         .unwrap_or_else(|| error.to_string())
 }
 
-/// A successful repair may retire only the error observed before that write.
-pub(super) fn clear_stale_configuration_error(
-    controller: &mut TranslationSessionController,
-    expected: Option<&(u64, String)>,
-    current_epoch: u64,
-    changed: bool,
-) -> bool {
-    let Some((epoch, error)) = expected else {
-        return false;
-    };
-    if !changed
-        || *epoch != current_epoch
-        || !configuration_failure_requires_repair(error)
-        || controller.state.status != SessionStatus::Error(error.clone())
-    {
-        return false;
-    }
-    controller.did_stop();
-    true
-}
-
 impl SessionManager {
-    /// Called under the settings mutation guard before a persisted repair.
-    pub fn configuration_failure_snapshot(&self) -> Option<(u64, String)> {
-        let controller = self.controller.lock().unwrap();
-        match &controller.state.status {
-            SessionStatus::Error(error)
-                if configuration_failure_requires_repair(error)
-                    && self.active_generation.load(Ordering::SeqCst) == NO_GENERATION =>
-            {
-                Some((
-                    self.lifecycle_sequence.load(Ordering::SeqCst),
-                    error.clone(),
-                ))
-            }
-            _ => None,
-        }
-    }
-
-    /// Does not start capture, erase subtitles or clear a newer session's error.
-    pub fn configuration_saved(self: &Arc<Self>, expected: Option<(u64, String)>, changed: bool) {
-        let cleared = {
-            let _transition = self.generation_transition.lock().unwrap();
-            if self.active_generation.load(Ordering::SeqCst) != NO_GENERATION {
-                return;
-            }
-            if changed {
-                self.recovery_continuity.lock().unwrap().clear();
-            }
-            clear_stale_configuration_error(
-                &mut self.controller.lock().unwrap(),
-                expected.as_ref(),
-                self.lifecycle_sequence.load(Ordering::SeqCst),
-                changed,
-            )
-        };
-        if cleared {
-            self.publish_state();
-        }
-    }
-
     pub(super) fn can_pause_current_session(&self) -> bool {
         let status = self.controller.lock().unwrap().state.status.clone();
         pause_transition_is_valid(

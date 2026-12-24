@@ -371,7 +371,10 @@ impl SessionManager {
         {
             return Ok(());
         }
-        let configuration_failure = self.configuration_failure_snapshot();
+        let configuration_failure = self.profile_selection_failure_snapshot(
+            current_profile.id != profile_id,
+            current_profile.effective_provider(),
+        );
         let (_, profiles) = self.settings.profile_catalog()?;
         let profile = profiles
             .iter()
