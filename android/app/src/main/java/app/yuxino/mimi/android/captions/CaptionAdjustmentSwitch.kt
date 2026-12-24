@@ -24,10 +24,18 @@ internal class CaptionAdjustmentSwitch(context: Context, private val paintsContr
         // which is drawn outside onDraw after keyboard input leaves touch mode.
         if (!paintsControl) defaultFocusHighlightEnabled = false
         thumbIconDrawable = null
-        trackDecorationDrawable = null
+        // A transparent panel can sit over either light or dark content. Keep an
+        // opposite-tone edge inside the mark, without enlarging the hit target.
+        trackDecorationDrawable = if (paintsControl) GradientDrawable().apply {
+            cornerRadius = dp(10).toFloat()
+            setColor(Color.TRANSPARENT)
+            setStroke(dp(1).coerceAtLeast(1), Color.WHITE)
+        } else null
         thumbDrawable = InsetDrawable(GradientDrawable().apply {
             shape = GradientDrawable.OVAL
             setColor(Color.WHITE); setSize(dp(16), dp(16))
+            // Inset the fill by 2dp without changing the thumb's layout or travel.
+            setStroke(dp(4), Color.TRANSPARENT)
         }, 0, dp(2), 0, dp(2))
         trackDrawable = GradientDrawable().apply {
             cornerRadius = dp(10).toFloat()
@@ -41,12 +49,13 @@ internal class CaptionAdjustmentSwitch(context: Context, private val paintsContr
     fun applySurfaceContrast(lightSurface: Boolean) {
         val states = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf())
         if (lightSurface) {
-            trackTintList = ColorStateList(states, intArrayOf(0xFF1C1C1E.toInt(), 0x40000000))
-            thumbTintList = ColorStateList(states, intArrayOf(Color.WHITE, 0xFF525252.toInt()))
+            trackTintList = ColorStateList(states, intArrayOf(0xFF1C1C1E.toInt(), 0xFF080808.toInt()))
+            thumbTintList = ColorStateList(states, intArrayOf(Color.WHITE, 0xFFEAEAEA.toInt()))
         } else {
-            trackTintList = ColorStateList(states, intArrayOf(0xFFF4F4F4.toInt(), 0x4DFFFFFF))
-            thumbTintList = ColorStateList(states, intArrayOf(0xFF171717.toInt(), 0xFFB9B9B9.toInt()))
+            trackTintList = ColorStateList(states, intArrayOf(0xFFF4F4F4.toInt(), 0xFFEAEAEA.toInt()))
+            thumbTintList = ColorStateList(states, intArrayOf(0xFF171717.toInt(), 0xFF080808.toInt()))
         }
+        trackDecorationTintList = thumbTintList
     }
 
     override fun onDraw(canvas: Canvas) {

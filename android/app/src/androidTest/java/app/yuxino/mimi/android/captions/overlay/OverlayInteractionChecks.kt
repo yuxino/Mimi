@@ -21,6 +21,7 @@ import app.yuxino.mimi.android.CaptureProbeActivity
 import app.yuxino.mimi.android.MainActivity
 import app.yuxino.mimi.android.R
 import app.yuxino.mimi.android.captions.CaptionAlignment
+import app.yuxino.mimi.android.captions.CaptionColorMath
 import app.yuxino.mimi.android.captions.CaptionDisplayMode
 import app.yuxino.mimi.android.captions.CaptionPanelView
 import app.yuxino.mimi.android.captions.CaptionReviewBackdrop
@@ -290,7 +291,15 @@ internal class OverlayInteractionChecks(private val test: Instrumentation) {
             }
             check(backgroundPixel() == compositorPixel) { "Lock visibly dimmed the caption compositor surface" }
             check(captionCompositorPixels().contentEquals(captionPixels)) { "Lock changed caption pixels outside controls/handles" }
-            check(!compositorPixels(checkNotNull(nativeFrame(toggle))).contentEquals(switchPixels)) { "Locked switch paint did not change state" }
+            val lockedBounds = checkNotNull(nativeFrame(toggle))
+            val lockedPixels = compositorPixels(lockedBounds)
+            check(!lockedPixels.contentEquals(switchPixels)) { "Locked switch paint did not change state" }
+            // The 48dp hit target encloses a 32dp switch. Sample both halves at
+            // ±8dp after compositing over the bright host, independent of RTL.
+            val w = lockedBounds.width()
+            val line = (lockedBounds.height() / 2) * w
+            val contrast = CaptionColorMath.contrast(lockedPixels[line + w / 3], lockedPixels[line + 2 * w / 3])
+            check(contrast >= 3.0) { "Locked switch thumb blends into its track: $contrast" }
             val beforePassThrough = underlyingTaps
             tapVisible(panel)
             waitFor { underlyingTaps == beforePassThrough + 1 }
