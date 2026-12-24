@@ -15,11 +15,20 @@
   </p>
 </div>
 
+<p align="center"><strong>На комп’ютері</strong></p>
+
 <!-- mimi-preview:start -->
 ![Mimi — англійський діалог з українськими субтитрами](../assets/readme-preview-uk.webp)
 <!-- mimi-preview:end -->
 
-*Попередній перегляд інтерфейсу зі зразком діалогу та перекладом.*
+<p align="center"><strong>Android</strong> &nbsp;·&nbsp; <a href="https://mimi.yuxino.cn/uk/?lang=uk#android">Переглянути відео про налаштування на Android</a></p>
+
+<p align="center" dir="ltr">
+  <img width="77%" src="../assets/android/uk-overlay.webp" alt="Двомовні субтитри поверх відео в альбомній орієнтації">
+  <img width="19.5%" src="../assets/android/uk-style.webp" alt="Налаштування вигляду субтитрів">
+</p>
+
+<p align="center"><em>Знімки екрана Android зроблено в емуляторі Android 15. В обох версіях наведено приклад діалогу.</em></p>
 
 ## Завантажити
 

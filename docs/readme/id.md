@@ -15,11 +15,20 @@
   </p>
 </div>
 
+<p align="center"><strong>Desktop</strong></p>
+
 <!-- mimi-preview:start -->
 ![Mimi — dialog bahasa Inggris dengan subtitel bahasa Indonesia](../assets/readme-preview-id.webp)
 <!-- mimi-preview:end -->
 
-*Pratinjau antarmuka dengan contoh percakapan dan terjemahannya.*
+<p align="center"><strong>Android</strong> &nbsp;·&nbsp; <a href="https://mimi.yuxino.cn/id/?lang=id#android">Tonton video pengaturan Android</a></p>
+
+<p align="center" dir="ltr">
+  <img width="77%" src="../assets/android/id-overlay.webp" alt="Takarir mengambang dua bahasa dalam mode lanskap">
+  <img width="19.5%" src="../assets/android/id-style.webp" alt="Pengaturan gaya takarir">
+</p>
+
+<p align="center"><em>Tangkapan layar Android diambil dari emulator Android 15. Kedua pratinjau memakai contoh percakapan.</em></p>
 
 ## Unduh
 

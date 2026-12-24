@@ -15,11 +15,20 @@
   </p>
 </div>
 
+<p align="center"><strong>Desktop</strong></p>
+
 <!-- mimi-preview:start -->
 ![Mimi — dialogo in inglese con sottotitoli in italiano](../assets/readme-preview-it.webp)
 <!-- mimi-preview:end -->
 
-*Anteprima dell’interfaccia con un dialogo di esempio e la sua traduzione.*
+<p align="center"><strong>Android</strong> &nbsp;·&nbsp; <a href="https://mimi.yuxino.cn/it/?lang=it#android">Guarda il video della configurazione su Android</a></p>
+
+<p align="center" dir="ltr">
+  <img width="77%" src="../assets/android/it-overlay.webp" alt="Sottotitoli bilingui in sovrimpressione in orizzontale">
+  <img width="19.5%" src="../assets/android/it-style.webp" alt="Impostazioni dello stile dei sottotitoli">
+</p>
+
+<p align="center"><em>Le schermate Android provengono da un emulatore Android 15. Entrambe le anteprime usano un dialogo di esempio.</em></p>
 
 ## Download
 

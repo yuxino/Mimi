@@ -15,11 +15,20 @@
   </p>
 </div>
 
+<p align="center"><strong>Computador</strong></p>
+
 <!-- mimi-preview:start -->
 ![Mimi — diálogo em inglês com legendas em português](../assets/readme-preview-pt-BR.webp)
 <!-- mimi-preview:end -->
 
-*Prévia da interface com um diálogo de exemplo e sua tradução.*
+<p align="center"><strong>Android</strong> &nbsp;·&nbsp; <a href="https://mimi.yuxino.cn/pt-br/?lang=pt-BR#android">Ver o vídeo de configuração no Android</a></p>
+
+<p align="center" dir="ltr">
+  <img width="77%" src="../assets/android/pt-BR-overlay.webp" alt="Legendas flutuantes em dois idiomas no modo paisagem">
+  <img width="19.5%" src="../assets/android/pt-BR-style.webp" alt="Configurações de estilo das legendas">
+</p>
+
+<p align="center"><em>As capturas do Android foram feitas em um emulador do Android 15. As duas prévias usam um diálogo de exemplo.</em></p>
 
 ## Download
 

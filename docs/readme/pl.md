@@ -15,11 +15,20 @@
   </p>
 </div>
 
+<p align="center"><strong>Komputer</strong></p>
+
 <!-- mimi-preview:start -->
 ![Mimi — dialog po angielsku z polskimi napisami](../assets/readme-preview-pl.webp)
 <!-- mimi-preview:end -->
 
-*Podgląd interfejsu z przykładowym dialogiem i jego tłumaczeniem.*
+<p align="center"><strong>Android</strong> &nbsp;·&nbsp; <a href="https://mimi.yuxino.cn/pl/?lang=pl#android">Zobacz nagranie konfiguracji na Androidzie</a></p>
+
+<p align="center" dir="ltr">
+  <img width="77%" src="../assets/android/pl-overlay.webp" alt="Dwujęzyczne napisy w nakładce w orientacji poziomej">
+  <img width="19.5%" src="../assets/android/pl-style.webp" alt="Ustawienia wyglądu napisów">
+</p>
+
+<p align="center"><em>Zrzuty ekranu z Androida pochodzą z emulatora Androida 15. Oba podglądy pokazują przykładowy dialog.</em></p>
 
 ## Pobierz
 

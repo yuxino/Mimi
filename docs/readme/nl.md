@@ -15,11 +15,20 @@
   </p>
 </div>
 
+<p align="center"><strong>Desktop</strong></p>
+
 <!-- mimi-preview:start -->
 ![Mimi — Engelse dialoog met Nederlandse ondertitels](../assets/readme-preview-nl.webp)
 <!-- mimi-preview:end -->
 
-*Voorbeeld van de interface met een voorbeelddialoog en vertaling.*
+<p align="center"><strong>Android</strong> &nbsp;·&nbsp; <a href="https://mimi.yuxino.cn/nl/?lang=nl#android">Bekijk de video over het instellen van Android</a></p>
+
+<p align="center" dir="ltr">
+  <img width="77%" src="../assets/android/nl-overlay.webp" alt="Zwevende tweetalige ondertiteling in liggende stand">
+  <img width="19.5%" src="../assets/android/nl-style.webp" alt="Instellingen voor de ondertitelstijl">
+</p>
+
+<p align="center"><em>De Android-schermafbeeldingen komen uit een Android 15-emulator. Beide voorbeelden tonen een voorbeelddialoog.</em></p>
 
 ## Downloaden
 
