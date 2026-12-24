@@ -2,13 +2,17 @@ package app.yuxino.mimi.android.services.editor
 
 import android.app.Activity
 import android.app.Instrumentation
+import android.content.ContextWrapper
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.os.Bundle
+import android.os.SystemClock
 import android.view.View
+import android.view.inspector.WindowInspector
 import android.widget.Spinner
 import app.yuxino.mimi.android.R
 import app.yuxino.mimi.android.capture.MimiService
+import app.yuxino.mimi.android.provider.OPENROUTER_SPEECH_MODEL
 import app.yuxino.mimi.android.provider.ServiceConfiguration
 import app.yuxino.mimi.android.provider.ServiceProvider
 import app.yuxino.mimi.android.provider.TextTranslationProvider
@@ -40,6 +44,7 @@ internal class SpeechCredentialDraftChecks(private val test: Instrumentation) {
             azure()
             tencent()
             baidu()
+            openRouter()
         } catch (_: Throwable) {
             failure = stage
         } finally {
@@ -51,7 +56,7 @@ internal class SpeechCredentialDraftChecks(private val test: Instrumentation) {
         }
         test.finish(if (failure == null) Activity.RESULT_OK else Activity.RESULT_CANCELED, Bundle().apply {
             putString("stream", if (failure == null)
-                "Speech credential draft UI passed: Azure endpoint, Tencent account/SecretID and Baidu account changes reject blank replacement secrets; unchanged owners retain synthetic secrets; Azure probe and native Save paths checked; exact profile/preferences snapshot restored; no provider request or capture.\n"
+                "Speech credential draft UI passed: Azure endpoint, Tencent account/SecretID and Baidu account changes reject blank replacement secrets; unchanged owners retain synthetic secrets; Azure probe and OpenRouter mode changes checked; exact profile/preferences snapshot restored; no provider request or capture.\n"
             else "Speech credential draft UI failed: stage=$failure; no credential values logged.\n")
         })
     }
@@ -155,6 +160,74 @@ internal class SpeechCredentialDraftChecks(private val test: Instrumentation) {
         onUi { check(field<TextInputEditText>(editor, "credential-appKey").text.isNullOrBlank()) }
         save(editor)
         check(SettingsStore.profileConfiguration(context, id).credentials == replacement)
+    }
+
+    private fun openRouter() {
+        stage = "openrouter_fixture"
+        val key = "synthetic-openrouter-key"
+        val id = create(ServiceConfiguration(ServiceProvider.OPENROUTER, mapOf("apiKey" to key, "model" to OPENROUTER_SPEECH_MODEL)))
+        var editor = open(id)
+        val before = catalog()
+        stage = "openrouter_cancel"
+        changeMode(editor, ServiceProvider.OPENROUTER_REALTIME_ASR, cancel = true)
+        onUi { check(field<TextInputEditText>(editor, "credential-model").text.toString() == OPENROUTER_SPEECH_MODEL) }
+        stage = "openrouter_draft"
+        editor = changeMode(editor, ServiceProvider.OPENROUTER_REALTIME)
+        onUi {
+            field<TextInputEditText>(editor, "credential-speech-model").setText("google/gemini-live-duplex-1")
+            field<TextInputEditText>(editor, "credential-apiKey").setText("synthetic-replacement")
+        }
+        editor = changeMode(editor, ServiceProvider.OPENROUTER_REALTIME_ASR)
+        check(catalog() == before)
+        stage = "openrouter_save_asr_with_hidden_translation_model"
+        save(editor)
+        val asr = SettingsStore.profileConfiguration(context, id)
+        check(asr.provider == ServiceProvider.OPENROUTER_REALTIME_ASR && asr.speechModelOverrides.isEmpty)
+        check(asr.value("apiKey") == "synthetic-replacement")
+        stage = "openrouter_reopen_and_retain_key"
+        editor = changeMode(open(id), ServiceProvider.OPENROUTER)
+        onUi { check(field<TextInputEditText>(editor, "credential-apiKey").text.isNullOrBlank()) }
+        save(editor)
+        val http = SettingsStore.profileConfiguration(context, id)
+        check(http.provider == ServiceProvider.OPENROUTER && http.value("apiKey") == "synthetic-replacement")
+        check(http.value("model") == OPENROUTER_SPEECH_MODEL)
+        stage = "openrouter_save_translation"
+        editor = changeMode(open(id), ServiceProvider.OPENROUTER_REALTIME)
+        onUi { field<TextInputEditText>(editor, "credential-speech-model").setText("x-ai/grok-voice") }
+        save(editor)
+        val translation = SettingsStore.profileConfiguration(context, id)
+        check(translation.provider == ServiceProvider.OPENROUTER_REALTIME)
+        check(translation.speechModelOverrides.translation == "x-ai/grok-voice")
+        check(translation.value("apiKey") == "synthetic-replacement")
+    }
+
+    private fun changeMode(editor: ServiceSettingsActivity, target: ServiceProvider, cancel: Boolean = false): ServiceSettingsActivity {
+        onUi { check(field<View>(editor, "openrouter-edit-mode").performClick()) }
+        test.waitForIdleSync()
+        onUi {
+            val option = WindowInspector.getGlobalWindowViews().firstNotNullOf {
+                it.findViewWithTag<View>("openrouter-mode-${target.id}")
+            }
+            option.performClick()
+            val button = if (cancel) android.R.id.button2 else android.R.id.button1
+            check(option.rootView.findViewById<View>(button).performClick())
+        }
+        test.waitForIdleSync()
+        if (cancel) return editor
+        val deadline = SystemClock.uptimeMillis() + 5000
+        while (SystemClock.uptimeMillis() < deadline) {
+            var next: ServiceSettingsActivity? = null
+            onUi {
+                next = WindowInspector.getGlobalWindowViews().firstNotNullOfOrNull { root ->
+                    val button = root.findViewWithTag<View>("openrouter-edit-mode") ?: return@firstNotNullOfOrNull null
+                    generateSequence(button.context) { (it as? ContextWrapper)?.baseContext }
+                        .filterIsInstance<ServiceSettingsActivity>().firstOrNull { it !== editor }
+                }
+            }
+            next?.let { activities += it; test.waitForIdleSync(); return it }
+            SystemClock.sleep(20)
+        }
+        error("mode_change_timeout")
     }
 
     private fun create(config: ServiceConfiguration): String = checkNotNull(SettingsStore.saveProfile(context, null,

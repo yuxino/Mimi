@@ -811,10 +811,33 @@ class ServiceSettingsActivity : AppCompatActivity() {
         try { startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url))) }
         catch (_: android.content.ActivityNotFoundException) { Toast.makeText(this, R.string.guide_no_browser, Toast.LENGTH_SHORT).show() }
     }
-    private fun currentSpeechModelOverrides(): SpeechModelOverrides =
-        if (provider.supportsSpeechModelOverride) {
-            SpeechModelOverrides(translationModelDraft, recognitionModelDraft, sourceTranscriptionDraft).normalized()
-        } else SpeechModelOverrides()
+    private fun validatedSpeechModelOverrides(): SpeechModelOverrides? {
+        // A Realtime model may remain in the draft while editing HTTP or Scribe.
+        // Neither of those modes accepts a speech override.
+        if (!provider.supportsSpeechModelOverride) return SpeechModelOverrides()
+        val modelOverrides = SpeechModelOverrides(translationModelDraft, recognitionModelDraft, sourceTranscriptionDraft).normalized()
+        val activeModelText = if (activeSpeechModelSlot == "recognition") recognitionModelDraft else translationModelDraft
+        val activeModelValid = isValidSpeechModelOverrideForProvider(activeModelText)
+        val sourceModelVisible = activeSpeechModelSlot != "recognition" && sourceTranscriptionInput != null
+        val sourceModelValid = isValidSpeechModelOverrideForProvider(sourceTranscriptionDraft)
+        val allModelsValid = isValidSpeechModelOverrideForProvider(modelOverrides.translation) &&
+            isValidSpeechModelOverrideForProvider(modelOverrides.recognition) &&
+            isValidSpeechModelOverrideForProvider(modelOverrides.sourceTranscription)
+        speechModelInput?.first?.error = if (activeModelValid) null else getString(speechModelError)
+        if (sourceModelVisible) {
+            sourceTranscriptionInput?.first?.error = if (sourceModelValid) null else getString(speechModelError)
+        }
+        if (!activeModelValid || (sourceModelVisible && !sourceModelValid) || !allModelsValid) {
+            if (activeModelValid && (!sourceModelVisible || sourceModelValid)) {
+                status.setText(speechModelError)
+                status.visibility = View.VISIBLE
+            } else {
+                status.visibility = View.GONE
+            }
+            return null
+        }
+        return modelOverrides
+    }
 
     private fun updateSpeechMode() {
         val live = alibabaMode?.selectedItemPosition == 1
@@ -914,25 +937,7 @@ class ServiceSettingsActivity : AppCompatActivity() {
     }
     private fun speechProbeConfiguration(): org.json.JSONObject? {
         if (storageUnavailable || MimiService.isSessionBusy || speechSettings == null) return null
-        val modelOverrides = currentSpeechModelOverrides()
-        val activeModelText = if (activeSpeechModelSlot == "recognition") recognitionModelDraft else translationModelDraft
-        val activeModelValid = !provider.supportsSpeechModelOverride || isValidSpeechModelOverrideForProvider(activeModelText)
-        val sourceModelVisible = activeSpeechModelSlot != "recognition" && sourceTranscriptionInput != null
-        val sourceModelValid = isValidSpeechModelOverrideForProvider(sourceTranscriptionDraft)
-        val allModelsValid = isValidSpeechModelOverrideForProvider(modelOverrides.translation) &&
-            isValidSpeechModelOverrideForProvider(modelOverrides.recognition) &&
-            isValidSpeechModelOverrideForProvider(modelOverrides.sourceTranscription)
-        speechModelInput?.first?.error = if (activeModelValid) null else getString(speechModelError)
-        if (sourceModelVisible) {
-            sourceTranscriptionInput?.first?.error = if (sourceModelValid) null else getString(speechModelError)
-        }
-        if (!activeModelValid || (sourceModelVisible && !sourceModelValid) || !allModelsValid) {
-            if (activeModelValid && (!sourceModelVisible || sourceModelValid)) {
-                status.setText(speechModelError)
-                status.visibility = View.VISIBLE
-            }
-            return null
-        }
+        val modelOverrides = validatedSpeechModelOverrides() ?: return null
         val values = speechDraftValues(if (provider.supportsSpeechTranslationMode) speechSettings!!.speechMode else saved.speechTranslationMode) ?: return null
         val config = ServiceConfiguration(provider, values, saved.endpoint, saved.model,
             xaiSpeechMode = if (provider == ServiceProvider.XAI) speechSettings!!.speechMode else saved.xaiSpeechMode,
@@ -966,24 +971,7 @@ class ServiceSettingsActivity : AppCompatActivity() {
         val workspace = workspaceInput?.second?.text?.toString()?.trim().orEmpty()
         workspaceInput?.first?.error = if (live && workspace.isBlank()) getString(R.string.service_required) else null
         if (live && workspace.isBlank()) valid = false
-        val modelOverrides = currentSpeechModelOverrides()
-        val activeModelText = if (activeSpeechModelSlot == "recognition") recognitionModelDraft else translationModelDraft
-        val activeModelValid = isValidSpeechModelOverrideForProvider(activeModelText)
-        val sourceModelVisible = activeSpeechModelSlot != "recognition" && sourceTranscriptionInput != null
-        val sourceModelValid = isValidSpeechModelOverrideForProvider(sourceTranscriptionDraft)
-        val allModelsValid = isValidSpeechModelOverrideForProvider(modelOverrides.translation) &&
-            isValidSpeechModelOverrideForProvider(modelOverrides.recognition) &&
-            isValidSpeechModelOverrideForProvider(modelOverrides.sourceTranscription)
-        speechModelInput?.first?.error = if (activeModelValid) null else getString(speechModelError)
-        if (sourceModelVisible) {
-            sourceTranscriptionInput?.first?.error = if (sourceModelValid) null else getString(speechModelError)
-        }
-        if (!activeModelValid || (sourceModelVisible && !sourceModelValid)) valid = false
-        if (activeModelValid && (!sourceModelVisible || sourceModelValid) && !allModelsValid) {
-            status.setText(speechModelError)
-            status.visibility = View.VISIBLE
-            return
-        }
+        val modelOverrides = validatedSpeechModelOverrides() ?: return
         if(!valid) { status.visibility = View.GONE; return }
         val values = speechDraftValues(if (provider.supportsSpeechTranslationMode) speechSettings?.speechMode ?: saved.speechTranslationMode else saved.speechTranslationMode) ?: return
         // Keep legacy `model` untouched for old-profile compatibility; explicit
