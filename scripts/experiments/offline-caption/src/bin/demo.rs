@@ -117,7 +117,7 @@ async fn consume(mut rx: ProviderEventReceiver, begin: Instant) -> Result<usize,
 #[tokio::main(worker_threads = 2)]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut args = std::env::args_os().skip(1);
-    let cache = PathBuf::from(args.next().ok_or("wire cache required")?);
+    let cache = PathBuf::from(args.next().ok_or("wire cache or offline bundle required")?);
     let node = PathBuf::from(args.next().ok_or("absolute node path required")?);
     let dir = tempfile::tempdir()?;
     let root = dir.path().canonicalize()?;
@@ -136,9 +136,16 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         )
         .await?;
     assert!(service.installed());
-    assert_eq!(progress.load(Ordering::Relaxed), 97_338_216);
+    let imported = progress.load(Ordering::Relaxed);
+    let expected = if cache.is_file() {
+        cache.metadata()?.len()
+    } else {
+        97_338_216
+    };
+    assert_eq!(imported, expected);
+    assert!(matches!(imported, 97_338_216 | 110_506_650));
     println!(
-        "install_ms={} wire_bytes=97338216",
+        "install_ms={} imported_bytes={imported}",
         install.elapsed().as_millis()
     );
     let stop = Arc::new(AtomicBool::new(false));

@@ -1,11 +1,13 @@
-//! One app-private pack. The caller provides a read-only, flat wire cache.
+//! One app-private pack. Import from a flat cache or a single file.
+//! A bundle contains manifest-ordered wire bytes or verified disk bytes. Never read
+//! filenames, offsets, lengths or digests from the package itself.
 //! Only the small receipt is replaced; an unpublished generation is never leased.
 use flate2::read::MultiGzDecoder;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::{
     fs::{self, File, TryLockError},
-    io::{self, Read, Seek, Write},
+    io::{self, Read, Seek, SeekFrom, Write},
     path::{Path, PathBuf},
     sync::{
         atomic::{AtomicBool, Ordering},
@@ -122,6 +124,42 @@ fn verify(
     if remaining != 0 || format!("{:x}", sha.finalize()) != expected {
         return Err(Error::Integrity);
     }
+    Ok(())
+}
+
+/// Assemble one file from an existing trusted cache for offline lab use.
+/// The fixed manifest comes from this build, never from the source directory.
+/// Keep bytes on disk and never replace an existing destination.
+pub fn bundle_cache(source: &Path, output: &Path) -> Result<(), Error> {
+    let pack: Pack = serde_json::from_str(MANIFEST).map_err(|_| Error::Invalid)?;
+    write_bundle(&pack, source, output)
+}
+
+fn write_bundle(pack: &Pack, source: &Path, output: &Path) -> Result<(), Error> {
+    directory(source)?;
+    let parent = output
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or(Path::new("."));
+    directory(parent)?;
+    if output.try_exists()? {
+        return Err(Error::Invalid);
+    }
+    let mut tmp = tempfile::NamedTempFile::new_in(parent)?;
+    for a in &pack.files {
+        let path = source.join(&a.wire_name);
+        regular(&path, a.wire_bytes)?;
+        verify(
+            File::open(path)?,
+            &mut tmp,
+            a.wire_bytes,
+            &a.wire_sha256,
+            |_| Ok(()),
+        )?;
+    }
+    tmp.as_file().sync_all()?;
+    tmp.persist_noclobber(output)
+        .map_err(|e| Error::Io(e.error))?;
     Ok(())
 }
 
@@ -276,48 +314,67 @@ impl Manager {
         };
         self.check_cancelled(cancel)?;
         let old = self.receipt()?;
-        let (total, needed) = self
+        let (wire_total, disk_total) = self
             .pack
             .files
             .iter()
-            .try_fold((0_u64, RESERVE), |(wire, disk), f| {
+            .try_fold((0_u64, 0_u64), |(wire, disk), f| {
                 Some((
                     wire.checked_add(f.wire_bytes)?,
                     disk.checked_add(f.disk_bytes)?,
                 ))
             })
             .ok_or(Error::Invalid)?;
+        let needed = disk_total.checked_add(RESERVE).ok_or(Error::Invalid)?;
         if free_disk_bytes < needed {
             return Err(Error::Disk);
         }
-        directory(source)?;
+        let meta = fs::symlink_metadata(source)?;
+        // Both encodings must converge on the same pinned, installed bytes.
+        // Length only selects a parser. It never substitutes for validation.
+        let expanded = meta.is_file() && meta.len() == disk_total && disk_total != wire_total;
+        let total = if expanded { disk_total } else { wire_total };
+        let mut bundle = if meta.is_dir() {
+            None
+        } else if meta.is_file() && meta.len() == total {
+            Some(File::open(source)?)
+        } else {
+            return Err(Error::Integrity);
+        };
         let stage = tempfile::Builder::new()
             .prefix(PREFIX)
             .tempdir_in(&self.root)?;
         let mut done = 0;
         for asset in &self.pack.files {
             self.check_cancelled(cancel)?;
-            let path = source.join(&asset.wire_name);
-            regular(&path, asset.wire_bytes)?;
-            let mut wire = File::open(path)?;
+            let mut file;
+            let (wire, offset, size) = if let Some(stream) = &mut bundle {
+                (stream, done, total)
+            } else {
+                let path = source.join(&asset.wire_name);
+                regular(&path, asset.wire_bytes)?;
+                file = File::open(path)?;
+                (&mut file, 0, asset.wire_bytes)
+            };
             let mut output = File::create_new(stage.path().join(&asset.name))?;
             let progress = |n| {
                 done += n;
                 callback(done, total);
                 self.check_cancelled(cancel)
             };
-            if asset.wire_name.ends_with(".gz") {
+            if !expanded && asset.wire_name.ends_with(".gz") {
                 // Verify compressed data before passing any of it to the decoder.
                 verify(
-                    &mut wire,
+                    Read::by_ref(wire).take(asset.wire_bytes),
                     io::sink(),
                     asset.wire_bytes,
                     &asset.wire_sha256,
                     progress,
                 )?;
-                wire.rewind()?;
+                wire.seek(SeekFrom::Start(offset))?;
+                // A gzip reader must not consume bytes from the next asset.
                 verify(
-                    MultiGzDecoder::new(wire),
+                    MultiGzDecoder::new(Read::by_ref(wire).take(asset.wire_bytes)),
                     &mut output,
                     asset.disk_bytes,
                     &asset.sha256,
@@ -326,16 +383,22 @@ impl Manager {
             } else {
                 // Identical raw payloads need one read and one digest, even for
                 // the large ASR file. A lease still verifies the persisted file.
-                if asset.wire_bytes != asset.disk_bytes || asset.wire_sha256 != asset.sha256 {
+                if !expanded
+                    && (asset.wire_bytes != asset.disk_bytes || asset.wire_sha256 != asset.sha256)
+                {
                     return Err(Error::Integrity);
                 }
                 verify(
-                    wire,
+                    Read::by_ref(wire).take(asset.disk_bytes),
                     &mut output,
-                    asset.wire_bytes,
-                    &asset.wire_sha256,
+                    asset.disk_bytes,
+                    &asset.sha256,
                     progress,
                 )?;
+            }
+            // A bounded reader would otherwise hide a concurrent append.
+            if wire.metadata()?.len() != size {
+                return Err(Error::Integrity);
             }
             output.sync_all()?;
         }
@@ -407,6 +470,173 @@ mod tests {
             }]
         });
         (source, manifest)
+    }
+
+    // A gzip member at a nonzero offset with a following raw member catches
+    // both accidental rewinds to byte zero and reads past the member boundary.
+    fn bundle_fixture() -> (tempfile::TempDir, Value, PathBuf) {
+        let (source, mut manifest) = sample();
+        let mut bytes = fs::read(source.path().join("x.gz")).unwrap();
+        for name in ["first", "last"] {
+            let hash = format!("{:x}", Sha256::digest(name.as_bytes()));
+            let asset = json!({
+                "name":name, "wire_name":name, "disk_bytes":name.len(), "wire_bytes":name.len(),
+                "wire_sha256":hash, "sha256":hash
+            });
+            fs::write(source.path().join(name), name).unwrap();
+            let files = manifest["files"].as_array_mut().unwrap();
+            if name == "first" {
+                bytes.splice(0..0, name.bytes());
+                files.insert(0, asset);
+            } else {
+                bytes.extend_from_slice(name.as_bytes());
+                files.push(asset);
+            }
+        }
+        let bundle = source.path().join("captions.mimipack");
+        fs::write(&bundle, bytes).unwrap();
+        (source, manifest, bundle)
+    }
+
+    #[test]
+    fn writer_round_trips_and_never_clobbers_or_publishes_bad_input() {
+        let (source, manifest, expected) = bundle_fixture();
+        let root = tempfile::tempdir().unwrap();
+        let dest = tempfile::tempdir().unwrap();
+        let m = manager(root.path(), &manifest);
+        let out = dest.path().join("transfer.mimipack");
+        write_bundle(&m.pack, source.path(), &out).unwrap();
+        let bytes = fs::read(&expected).unwrap();
+        assert_eq!(fs::read(&out).unwrap(), bytes);
+        assert!(write_bundle(&m.pack, source.path(), &out).is_err());
+        assert_eq!(fs::read(&out).unwrap(), bytes);
+        m.install(&out, RESERVE + 14, |_, _| {}).unwrap();
+        assert!(m.lease().is_ok());
+        fs::write(source.path().join("last"), b"oops").unwrap();
+        let bad = dest.path().join("invalid.mimipack");
+        assert!(matches!(
+            write_bundle(&m.pack, source.path(), &bad),
+            Err(Error::Integrity)
+        ));
+        assert!(!bad.exists());
+        assert_eq!(fs::read_dir(dest.path()).unwrap().count(), 1);
+    }
+
+    #[test]
+    fn expanded_bundle_verifies_disk_hashes_and_keeps_prior_receipt() {
+        let (_source, manifest, bundle) = bundle_fixture();
+        let root = tempfile::tempdir().unwrap();
+        let m = manager(root.path(), &manifest);
+        let bytes = b"firstmodellast";
+        fs::write(&bundle, bytes).unwrap();
+        let seen = Cell::new(0);
+        m.install(&bundle, RESERVE + 14, |n, total| {
+            assert_eq!(total, 14);
+            seen.set(n);
+        })
+        .unwrap();
+        assert_eq!(seen.get(), 14);
+        let before = m.lease().unwrap().path().to_owned();
+        fs::write(&bundle, b"firstmodeXlast").unwrap();
+        assert!(matches!(
+            m.install(&bundle, RESERVE + 14, |_, _| {}),
+            Err(Error::Integrity)
+        ));
+        assert_eq!(m.lease().unwrap().path(), before);
+    }
+
+    #[test]
+    fn single_file_import_respects_member_boundaries_and_lease() {
+        let root = tempfile::tempdir().unwrap();
+        let (_source, manifest, bundle) = bundle_fixture();
+        let m = manager(root.path(), &manifest);
+        let total = bundle.metadata().unwrap().len();
+        let last = Cell::new(0);
+        m.install(&bundle, RESERVE + 14, |n, len| {
+            assert_eq!(len, total);
+            assert!(last.replace(n) < n && n <= total);
+        })
+        .unwrap();
+        assert_eq!(last.get(), total);
+        let lease = m.lease().unwrap();
+        for (name, value) in [("first", "first"), ("x", "model"), ("last", "last")] {
+            assert_eq!(fs::read_to_string(lease.path().join(name)).unwrap(), value);
+        }
+        assert!(matches!(
+            m.install(&bundle, u64::MAX, |_, _| {}),
+            Err(Error::Busy)
+        ));
+        drop(lease);
+        m.remove().unwrap();
+        assert_eq!(bundle.metadata().unwrap().len(), total);
+    }
+
+    #[test]
+    fn truncated_oversized_corrupt_or_reordered_bundle_keeps_current() {
+        let root = tempfile::tempdir().unwrap();
+        let (source, manifest, bundle) = bundle_fixture();
+        let m = manager(root.path(), &manifest);
+        m.install(source.path(), u64::MAX, |_, _| {}).unwrap();
+        let path = m.lease().unwrap().path().to_owned();
+        let good = fs::read(&bundle).unwrap();
+        let mut reordered = good.clone();
+        reordered.rotate_left(5);
+        let mut corrupt = good.clone();
+        corrupt[6] ^= 1;
+        for bytes in [
+            &good[..good.len() - 1],
+            &[good.as_slice(), b"!"].concat(),
+            &corrupt,
+            &reordered,
+        ] {
+            fs::write(&bundle, bytes).unwrap();
+            assert!(matches!(
+                m.install(&bundle, u64::MAX, |_, _| {}),
+                Err(Error::Integrity)
+            ));
+            assert_eq!(m.lease().unwrap().path(), path);
+        }
+        assert_eq!(fs::read_dir(&m.root).unwrap().count(), 3);
+    }
+
+    #[test]
+    fn cancellation_and_append_during_import_do_not_publish_a_bundle() {
+        let root = tempfile::tempdir().unwrap();
+        let (source, manifest, bundle) = bundle_fixture();
+        let m = manager(root.path(), &manifest);
+        m.install(source.path(), u64::MAX, |_, _| {}).unwrap();
+        let path = m.lease().unwrap().path().to_owned();
+        assert!(matches!(
+            m.install(&bundle, u64::MAX, |n, _| if n > 5 {
+                m.cancel()
+            }),
+            Err(Error::Cancelled)
+        ));
+        assert!(matches!(
+            m.install(&bundle, u64::MAX, |n, total| if n == total {
+                File::options()
+                    .append(true)
+                    .open(&bundle)
+                    .unwrap()
+                    .write_all(b"!")
+                    .unwrap();
+            }),
+            Err(Error::Integrity)
+        ));
+        assert_eq!(m.lease().unwrap().path(), path);
+        assert_eq!(fs::read_dir(&m.root).unwrap().count(), 3);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn refuses_single_file_symlink() {
+        let root = tempfile::tempdir().unwrap();
+        let (source, manifest, bundle) = bundle_fixture();
+        let link = source.path().join("link");
+        std::os::unix::fs::symlink(bundle, &link).unwrap();
+        let m = manager(root.path(), &manifest);
+        assert!(m.install(&link, u64::MAX, |_, _| panic!()).is_err());
+        assert!(!m.installed());
     }
 
     fn manager(root: &Path, manifest: &Value) -> Manager {

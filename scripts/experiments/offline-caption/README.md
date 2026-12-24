@@ -10,8 +10,7 @@ tests. No live capture, signed desktop app or mobile build was tested.
 
 ## Reproduce locally
 
-Use a fresh, trusted checkout of the above revision and apply the supplied
-patch at the repository root. Run from `scripts/experiments/offline-caption`.
+Check out the experiment branch or apply its patch to the base revision. Run from `scripts/experiments/offline-caption`.
 The lab was tested with macOS arm64, Rust 1.95, Node 24.13, CMake and Apple
 Clang. Cargo dependencies from the lockfile must already be cached for the
 offline commands. Compile only code from trusted sources.
@@ -43,6 +42,42 @@ counts, then exercises cancellation and removal. No transcript is printed.
 The test cache is temporary. The input cache is unchanged. Build outputs
 remain under the lab’s `target/` directory. A custom Cargo target directory
 relocates Rust artifacts only.
+
+## Offline transfer between lab machines
+
+One optional file can replace the entire `blobs/` directory. With the
+original, previously obtained inputs, run the following on the source machine.
+
+```sh
+cargo run --release --offline --locked --bin bundle -- /path/to/inputs/blobs /path/to/english.mimipack
+```
+
+The writer verifies each input, uses a temporary file and refuses to overwrite
+an existing destination. Only the six public model assets belong in this file.
+Do not upload it or include it in a release. On a prepared test machine with
+both pinned engine archives and cached build dependencies, use
+
+```sh
+sh demo.sh /path/to/engine-inputs /path/to/english.mimipack
+```
+
+The same `prepare` and `choose` paths handle the cache and single-file inputs.
+The headerless v1 lab format is concatenation in the exact order of
+[pack.json](pack.json). Two input encodings are accepted.
+
+| Input | Bytes | Checks |
+| --- | ---: | --- |
+| Original wire files, four gzip members | 97,338,216 | Individual wire length and SHA-256 before bounded decompression, then disk length and SHA-256 |
+| Already expanded files | 110,506,650 | Individual disk length and SHA-256, including the exact original shortlist |
+
+Total length selects the reader. Names, boundaries and digests come only
+from the compiled manifest. The expanded option lets a separate transport
+deliver identical verified bytes with a different compression format.
+A generic ZIP archive is not a supported input. Truncation, appended bytes,
+wrong order, symlinks, corrupted payloads and cancellation are covered by tests.
+The input file remains untouched and needs its own space in addition to the
+installation budget. This is a local importer only. The app does not fetch
+from community repositories, and there is no change to the service picker.
 
 ## Host contract
 
