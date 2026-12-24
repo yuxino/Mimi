@@ -416,3 +416,27 @@ it("keeps language controls out of an empty configuration state and opens its si
   expect(host.querySelector("#service-add-profile")).toBeNull();
   expect(saveProfileCredentials).not.toHaveBeenCalled();
 });
+
+it("moves focus through the sidebar without switching pages or writing settings", async () => {
+  await mount();
+  const nav = host.querySelector("nav.settings-category-nav")!;
+  const items = [...nav.querySelectorAll("button")];
+  const move = (key: string, altKey = false) => document.activeElement!.dispatchEvent(
+    new KeyboardEvent("keydown", { key, altKey, bubbles: true, cancelable: true }),
+  );
+  items[0].focus();
+  move("ArrowDown");
+  expect(document.activeElement).toBe(items[1]);
+  move("End");
+  expect(document.activeElement).toBe(items.at(-1));
+  move("ArrowDown");
+  expect(document.activeElement).toBe(items[0]);
+  move("ArrowUp");
+  expect(document.activeElement).toBe(items.at(-1));
+  move("Home");
+  move("ArrowDown", true);
+  expect(document.activeElement).toBe(items[0]);
+  expect(items[0].getAttribute("aria-current")).toBe("page");
+  expect(saveSettings).not.toHaveBeenCalled();
+  expect(saveProfileCredentials).not.toHaveBeenCalled();
+});

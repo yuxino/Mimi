@@ -1,3 +1,4 @@
+import appIcon from "../../../src-tauri/icons/64x64.png";
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { SubtitleSessionControls } from "./session/SubtitleSessionControls";
 import { Icon } from "../../components/Icon";
@@ -248,11 +249,30 @@ export function SettingsView() {
       <aside className="settings-sidebar">
         <div className="settings-sidebar-scroll">
           <div className="settings-brand">
+            <img src={appIcon} width="36" height="36" alt="" draggable={false} />
             <span className="settings-brand__name">Mimi</span>
             <span className="settings-brand__label">{I18N.settings.windowTitle}</span>
           </div>
           <nav
             className="settings-category-nav"
+            onKeyDown={(event) => {
+              if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+              const items = Array.from(event.currentTarget.querySelectorAll("button"));
+              const index = items.findIndex((item) => item === event.target);
+              if (index < 0) return;
+              const last = items.length - 1;
+              let next: number;
+              switch (event.key) {
+                case "ArrowUp": next = index === 0 ? last : index - 1; break;
+                case "ArrowDown": next = index === last ? 0 : index + 1; break;
+                case "Home": next = 0; break;
+                case "End": next = last; break;
+                default: return;
+              }
+              // Leave page navigation to Enter/Space so browsing can't discard an edit.
+              event.preventDefault();
+              items[next]?.focus();
+            }}
             aria-label={I18N.settings.windowTitle}
           >
             {categories.map((category) => {

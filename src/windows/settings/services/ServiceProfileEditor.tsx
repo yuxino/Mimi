@@ -209,6 +209,7 @@ export function ServiceProfileEditor({
       </>
     ) : profile.provider === "openRouterRealtime" ? speechModelOverrideControl : undefined;
 
+  const credentialState = credentialStateForTarget(profile, settings.targetLanguage);
   return (
     <div className="service-detail" hidden={hidden}>
       <div className="service-detail__header">
@@ -232,16 +233,17 @@ export function ServiceProfileEditor({
                 <SettingsHelp text={profileDescription(profile)} label={I18N.settings.helpLabel} />
               </div>
               <div className="service-detail__status">
-                {credentialStateForTarget(profile, settings.targetLanguage) !== "present" && (
+                {credentialState !== "present" && (
                   <CredentialBadge
-                    state={credentialStateForTarget(profile, settings.targetLanguage)}
+                    state={credentialState}
                     nativeSpeech={profile.provider === "appleSpeech"}
                   />
                 )}
                 {profile.id === settings.activeProfileId && (
                   <span className="profile-active-badge">
-                    <Icon name="checkmark" />
-                    {I18N.settings.activeProfile}
+                    {credentialState === "present"
+                      ? <><Icon name="checkmark" />{I18N.settings.activeProfile}</>
+                      : I18N.settings.currentProfile}
                   </span>
                 )}
               </div>
