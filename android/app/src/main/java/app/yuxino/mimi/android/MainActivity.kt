@@ -98,9 +98,11 @@ class MainActivity : AppCompatActivity() {
                 }
             })
         bindSections(savedInstanceState)
-        bindCaptureInput()
+        findViewById<android.widget.LinearLayout>(R.id.capture_input_heading).addView(HelpUi.heading(this,
+            getString(R.string.capture_input_label), getString(R.string.capture_input_help), 17f, "capture-input-help"))
+        bindCaptureInput(findViewById(R.id.audio_input))
 
-        guide = FirstRunGuide(this) { beginStartFlow(permissionOnly = guide.step == 2) }
+        guide = FirstRunGuide(this, ::bindCaptureInput) { beginStartFlow(permissionOnly = guide.step == 2) }
         startStop = findViewById(R.id.start_stop)
         findViewById<View>(R.id.first_run_guide).setOnClickListener { guide.open() }
         if (savedInstanceState?.getBoolean("guide_open") == true) guide.open(savedInstanceState.getInt("guide_step"), savedInstanceState.getString("guide_provider"), savedInstanceState.getString("guide_profile"))
@@ -274,10 +276,8 @@ class MainActivity : AppCompatActivity() {
         styles.requestLayout()
     }
 
-    private fun bindCaptureInput() {
-        findViewById<android.widget.LinearLayout>(R.id.capture_input_heading).addView(HelpUi.heading(this,
-            getString(R.string.capture_input_label), getString(R.string.capture_input_help), 17f, "capture-input-help"))
-        val picker = findViewById<Spinner>(R.id.audio_input)
+    private fun bindCaptureInput(picker: Spinner) {
+        picker.isEnabled = !starting && !MimiService.isSessionBusy
         picker.adapter = ArrayAdapter(this, R.layout.mimi_spinner_item, listOf(
             getString(R.string.capture_input_system), getString(R.string.capture_input_microphone), getString(R.string.capture_input_both),
         )).apply { setDropDownViewResource(R.layout.mimi_spinner_dropdown) }
@@ -285,6 +285,7 @@ class MainActivity : AppCompatActivity() {
         picker.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
             override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
             override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
+                if (!picker.isAttachedToWindow) return
                 val selected = CaptureInput.entries[position]
                 if (selected == SettingsStore.captureInput(this@MainActivity)) return
                 if (!starting && !MimiService.isStarting && !MimiService.isRunning && !MimiService.isStopping) {
@@ -361,17 +362,19 @@ class MainActivity : AppCompatActivity() {
         val overlayOk = Settings.canDrawOverlays(this)
         val audioOk = ContextCompat.checkSelfPermission(this, android.Manifest.permission.RECORD_AUDIO) ==
             android.content.pm.PackageManager.PERMISSION_GRANTED
+        val checkAudio = !running && keyOk && overlayOk && !audioOk && captureStart.offerAudioSettings()
         findViewById<View>(R.id.immersive_subtitles).isEnabled = true
         startStop.isEnabled = !starting && !MimiService.isStarting && !MimiService.isStopping
         startStop.setText(when {
             MimiService.isStopping -> R.string.stopping_capture
             running -> R.string.stop_capture
             !keyOk -> R.string.home_setup_action
+            checkAudio -> R.string.guide_check_permissions
             else -> R.string.start_capture
         })
         startStop.setIconResource(when {
             running -> R.drawable.ic_stop
-            !keyOk -> R.drawable.ic_arrow
+            !keyOk || checkAudio -> R.drawable.ic_arrow
             else -> R.drawable.ic_play
         })
         findViewById<TextView>(R.id.status).setText(when {
@@ -381,6 +384,7 @@ class MainActivity : AppCompatActivity() {
             running && captureState == CaptureHealth.State.SILENT -> R.string.capture_silent
             running -> R.string.capture_waiting
             !keyOk -> R.string.home_setup_status
+            checkAudio -> R.string.home_starting_status
             else -> R.string.home_ready_status
         })
         val hint = when {

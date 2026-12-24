@@ -33,6 +33,7 @@ import app.yuxino.mimi.android.captions.overlay.OverlayInteractionChecks
 import app.yuxino.mimi.android.captions.overlay.OverlayListeningChecks
 import app.yuxino.mimi.android.captions.overlay.checkNoFloatingAppearanceEditor
 import app.yuxino.mimi.android.captions.overlay.checkOverlayChromeAlignment
+import app.yuxino.mimi.android.capture.CaptureInput
 import app.yuxino.mimi.android.capture.CaptureSourcesChecks
 import app.yuxino.mimi.android.capture.MimiService
 import app.yuxino.mimi.android.capture.PlaybackCaptureChecks
@@ -298,8 +299,27 @@ class UiSmokeInstrumentation : Instrumentation() {
         val originalStart = start.get(guide)
         val fixtureStart: () -> Unit = { requests++ }
         val previousError = MimiService.lastCaptureError
+        val previousInput = SettingsStore.captureInput(home)
         try {
-            onUi { start.set(guide, fixtureStart); guide.open(2) }
+            onUi { start.set(guide, fixtureStart); guide.open() }
+            checkGuideInput(home)
+            check(requests == 0)
+            onUi {
+                SettingsStore.setCaptureInput(home, CaptureInput.BOTH)
+                guide.open(3)
+            }
+            waitForIdleSync()
+            onUi {
+                val trial = WindowInspector.getGlobalWindowViews().firstNotNullOfOrNull {
+                    it.findViewWithTag<View>("guide-test")
+                }?.rootView ?: error("Dual-input trial missing")
+                check(containsText(trial, home.getString(R.string.guide_both_trial)))
+                check(containsText(trial, home.getString(R.string.capture_input_help)))
+                check(requests == 0 && !MimiService.isSessionBusy)
+                // The stopped-sharing fixture only applies to a source that uses MediaProjection.
+                SettingsStore.setCaptureInput(home, if (previousInput.needsProjection) previousInput else CaptureInput.SYSTEM)
+                guide.open(2)
+            }
             capture("guide-access-$guideLocale-$theme")
             onUi { guide.open(4) }
             capture("guide-waiting-$guideLocale-$theme")
@@ -322,7 +342,14 @@ class UiSmokeInstrumentation : Instrumentation() {
                 check(!MimiService.isRunning)
             }
         } finally {
-            onUi { guide.dismiss(); start.set(guide, originalStart); setCaptureErrorFixture(previousError); home.finish() }
+            onUi {
+                guide.dismiss()
+                start.set(guide, originalStart)
+                setCaptureErrorFixture(previousError)
+                SettingsStore.setCaptureInput(home, previousInput)
+                check(SettingsStore.captureInput(home) == previousInput)
+                home.finish()
+            }
         }
     }
 
@@ -339,6 +366,47 @@ class UiSmokeInstrumentation : Instrumentation() {
         (view is TextView && view.text.toString() == text) ||
         (view is android.view.ViewGroup && (0 until view.childCount).any { containsText(view.getChildAt(it), text) })
 
+    /** The first step must update both its disclosure and the home picker before any credentials. */
+    private fun checkGuideInput(home: MainActivity) {
+        fun picker() = WindowInspector.getGlobalWindowViews().firstNotNullOfOrNull {
+            it.findViewWithTag<Spinner>("guide-audio-input")
+        } ?: error("First step has no audio source picker")
+        val original = SettingsStore.captureInput(home)
+        fun choose(input: CaptureInput) {
+            onUi { check(picker().isEnabled); picker().setSelection(input.ordinal) }
+            val label = when (input) {
+                CaptureInput.SYSTEM -> R.string.capture_input_system
+                CaptureInput.MICROPHONE -> R.string.capture_input_microphone
+                CaptureInput.BOTH -> R.string.capture_input_both
+            }
+            val disclosure = home.getString(R.string.guide_selected_input, home.getString(label))
+            repeat(40) {
+                waitForIdleSync()
+                var synced = false
+                onUi {
+                    synced = SettingsStore.captureInput(home) == input &&
+                        home.findViewById<Spinner>(R.id.audio_input).selectedItemPosition == input.ordinal &&
+                        picker().selectedItemPosition == input.ordinal && containsText(picker().rootView, disclosure) &&
+                        containsText(picker().rootView, home.getString(R.string.capture_input_help)) == (input == CaptureInput.BOTH)
+                }
+                if (synced) return
+                SystemClock.sleep(50)
+            }
+            error("Guide did not update input, disclosure, billing and home for ${input.id}")
+        }
+        try {
+            waitForIdleSync()
+            onUi { check(picker().selectedItemPosition == original.ordinal) }
+            choose(CaptureInput.BOTH)
+            choose(CaptureInput.MICROPHONE)
+            choose(CaptureInput.SYSTEM)
+            if (original != CaptureInput.SYSTEM) choose(original)
+            check(!MimiService.isSessionBusy && !SettingsStore.isConfigured(home))
+        } finally {
+            if (SettingsStore.captureInput(home) != original) onUi { SettingsStore.setCaptureInput(home, original) }
+        }
+    }
+
     /** Dedicated blank emulator only; fixture is synthetic and never opens a provider session. */
     private fun firstRunGuide() {
         check(!SettingsStore.isConfigured(targetContext)) { "Use a blank emulator for first-run fixtures" }
@@ -354,6 +422,7 @@ class UiSmokeInstrumentation : Instrumentation() {
             waitForIdleSync()
         }
         capture("guide-first-$theme")
+        checkGuideInput(home)
         sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_TAB)
         onUi { check(WindowInspector.getGlobalWindowViews().any { it.findFocus()?.isEnabled == true }) }
         capture("guide-keyboard-focus-$theme")
@@ -1353,6 +1422,10 @@ class UiSmokeInstrumentation : Instrumentation() {
         private val immersive = SettingsStore.immersiveSubtitles(targetContext)
         private val adjustable = SettingsStore.overlayAdjustable(targetContext)
         private val helpPrefs = targetContext.getSharedPreferences("first_run", 0)
+        private val guideFlags = if (guideCopy)
+            listOf("seen", "overlay-granted", "audio-granted", "audio-denied").associateWith { key ->
+                if (helpPrefs.contains(key)) helpPrefs.getBoolean(key, false) else null
+            } else emptyMap()
         private val hadImmersiveSeen = helpPrefs.contains("immersive_seen")
         private val immersiveSeen = helpPrefs.getBoolean("immersive_seen", false)
         fun restore() {
@@ -1370,6 +1443,9 @@ class UiSmokeInstrumentation : Instrumentation() {
             SettingsStore.setImmersiveSubtitles(targetContext, immersive)
             SettingsStore.setOverlayAdjustable(targetContext, adjustable)
             helpPrefs.edit().apply {
+                guideFlags.forEach { (key, value) ->
+                    if (value == null) remove(key) else putBoolean(key, value)
+                }
                 if (hadImmersiveSeen) putBoolean("immersive_seen", immersiveSeen) else remove("immersive_seen")
             }.commit()
             SubtitleBus.clear()
