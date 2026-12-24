@@ -64,7 +64,7 @@ export const PROVIDER_COPY = {
   "speechFetchModels": "Modelle abrufen",
   "speechFetchingModels": "Modelle werden abgerufen…",
   "speechModelsUnavailable": "Modelle konnten nicht abgerufen werden. Prüfen Sie Adresse und API-Schlüssel und versuchen Sie es erneut.",
-  "speechModelsEmpty": "Der Dienst hat keine Transkriptionsmodelle zurückgegeben. Geben Sie das Modell manuell ein.",
+  "speechModelsEmpty": "Keine kompatiblen Modelle gefunden. Geben Sie die Modell-ID manuell ein.",
   "speechModelsChoose": "Modell auswählen",
   "speechCustomModel": "Benutzerdefiniertes Modell…",
   "speechSearchModels": "Modelle suchen",

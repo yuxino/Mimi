@@ -73,7 +73,7 @@
     <string name="speech_fetch_models">Ambil model</string>
     <string name="speech_fetching_models">Mengambil model…</string>
     <string name="speech_models_unavailable">Tidak dapat mengambil model. Periksa alamat dan kunci API, lalu coba lagi.</string>
-    <string name="speech_models_empty">Layanan tidak mengembalikan model transkripsi. Masukkan model secara manual.</string>
+    <string name="speech_models_empty">Tidak ada model yang kompatibel. Masukkan ID model secara manual.</string>
     <string name="speech_models_choose">Pilih model</string>
     <string name="speech_custom_model">Model kustom…</string>
     <string name="speech_search_models">Cari model</string>

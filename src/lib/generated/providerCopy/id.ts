@@ -64,7 +64,7 @@ export const PROVIDER_COPY = {
   "speechFetchModels": "Ambil model",
   "speechFetchingModels": "Mengambil model…",
   "speechModelsUnavailable": "Tidak dapat mengambil model. Periksa alamat dan kunci API, lalu coba lagi.",
-  "speechModelsEmpty": "Layanan tidak mengembalikan model transkripsi. Masukkan model secara manual.",
+  "speechModelsEmpty": "Tidak ada model yang kompatibel. Masukkan ID model secara manual.",
   "speechModelsChoose": "Pilih model",
   "speechCustomModel": "Model kustom…",
   "speechSearchModels": "Cari model",

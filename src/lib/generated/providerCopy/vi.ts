@@ -64,7 +64,7 @@ export const PROVIDER_COPY = {
   "speechFetchModels": "Lấy danh sách mô hình",
   "speechFetchingModels": "Đang lấy danh sách mô hình…",
   "speechModelsUnavailable": "Không thể lấy danh sách mô hình. Hãy kiểm tra địa chỉ và khóa API rồi thử lại.",
-  "speechModelsEmpty": "Dịch vụ không trả về mô hình phiên âm nào. Hãy nhập mô hình thủ công.",
+  "speechModelsEmpty": "Không tìm thấy mô hình tương thích. Hãy nhập ID mô hình theo cách thủ công.",
   "speechModelsChoose": "Chọn mô hình",
   "speechCustomModel": "Mô hình tùy chỉnh…",
   "speechSearchModels": "Tìm kiếm mô hình",

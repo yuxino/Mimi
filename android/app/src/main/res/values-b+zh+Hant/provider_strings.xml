@@ -73,7 +73,7 @@
     <string name="speech_fetch_models">取得模型</string>
     <string name="speech_fetching_models">正在取得模型…</string>
     <string name="speech_models_unavailable">無法取得模型清單，請檢查位址和 API Key 後重試。</string>
-    <string name="speech_models_empty">服務沒有回傳可用的語音轉文字模型，請手動填寫模型。</string>
+    <string name="speech_models_empty">找不到相容的模型，請手動輸入模型 ID。</string>
     <string name="speech_models_choose">選擇模型</string>
     <string name="speech_custom_model">自訂模型…</string>
     <string name="speech_search_models">搜尋模型</string>

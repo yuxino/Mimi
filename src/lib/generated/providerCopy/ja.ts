@@ -64,7 +64,7 @@ export const PROVIDER_COPY = {
   "speechFetchModels": "モデルを取得",
   "speechFetchingModels": "モデルを取得中…",
   "speechModelsUnavailable": "モデルを取得できません。アドレスと API キーを確認して再試行してください。",
-  "speechModelsEmpty": "音声文字起こし用のモデルが返されませんでした。モデルを手動で入力してください。",
+  "speechModelsEmpty": "対応するモデルが見つかりません。モデル ID を手動で入力してください。",
   "speechModelsChoose": "モデルを選択",
   "speechCustomModel": "カスタムモデル…",
   "speechSearchModels": "モデルを検索",

@@ -73,7 +73,7 @@
     <string name="speech_fetch_models">Загрузить модели</string>
     <string name="speech_fetching_models">Загрузка моделей…</string>
     <string name="speech_models_unavailable">Не удалось загрузить модели. Проверьте адрес и API-ключ и повторите попытку.</string>
-    <string name="speech_models_empty">Сервис не вернул модели транскрипции. Введите модель вручную.</string>
+    <string name="speech_models_empty">Совместимые модели не найдены. Введите идентификатор модели вручную.</string>
     <string name="speech_models_choose">Выберите модель</string>
     <string name="speech_custom_model">Своя модель…</string>
     <string name="speech_search_models">Поиск моделей</string>

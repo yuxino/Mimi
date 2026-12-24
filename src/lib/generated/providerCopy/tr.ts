@@ -64,7 +64,7 @@ export const PROVIDER_COPY = {
   "speechFetchModels": "Modelleri getir",
   "speechFetchingModels": "Modeller getiriliyor…",
   "speechModelsUnavailable": "Modeller getirilemedi. Adresi ve API anahtarını kontrol edip yeniden deneyin.",
-  "speechModelsEmpty": "Hizmet hiçbir döküm modeli döndürmedi. Modeli elle girin.",
+  "speechModelsEmpty": "Uyumlu model bulunamadı. Model kimliğini elle girin.",
   "speechModelsChoose": "Bir model seçin",
   "speechCustomModel": "Özel model…",
   "speechSearchModels": "Modellerde ara",

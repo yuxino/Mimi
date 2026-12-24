@@ -73,7 +73,7 @@
     <string name="speech_fetch_models">Lấy danh sách mô hình</string>
     <string name="speech_fetching_models">Đang lấy danh sách mô hình…</string>
     <string name="speech_models_unavailable">Không thể lấy danh sách mô hình. Hãy kiểm tra địa chỉ và khóa API rồi thử lại.</string>
-    <string name="speech_models_empty">Dịch vụ không trả về mô hình phiên âm nào. Hãy nhập mô hình thủ công.</string>
+    <string name="speech_models_empty">Không tìm thấy mô hình tương thích. Hãy nhập ID mô hình theo cách thủ công.</string>
     <string name="speech_models_choose">Chọn mô hình</string>
     <string name="speech_custom_model">Mô hình tùy chỉnh…</string>
     <string name="speech_search_models">Tìm kiếm mô hình</string>
