@@ -20,6 +20,8 @@ pub const PCM_SAMPLE_RATE: u32 = 16_000;
 pub const MAX_PCM_CHUNK_BYTES: usize = 128 * 1024;
 pub const MAX_RESPONSE_BYTES: usize = 1024 * 1024;
 pub const MAX_MODEL_CATALOG_BYTES: usize = 1024 * 1024;
+/// Initial transcript model when a profile switches to OpenRouter's HTTP mode.
+pub const OPENROUTER_DEFAULT_MODEL: &str = "openai/whisper-1";
 
 const VAD_FRAME_BYTES: usize = 640; // 20 ms of mono PCM16 at 16 kHz.
 const PREROLL_FRAMES: usize = 25; // 500 ms pre-roll.

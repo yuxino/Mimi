@@ -1373,3 +1373,69 @@ mod selected_qwen_model_tests {
         }
     }
 }
+
+#[test]
+fn openrouter_modes_switch_in_place_and_clear_incompatible_metadata() {
+    let mut http = ServiceProfile::new("or", "OR", ProviderKind::OpenRouter).unwrap();
+    http.custom_speech_source_languages = Some(vec![SourceLanguage::English]);
+    http.speech_recognition_name = Some("Local recognizer".into());
+    http.text_translation = Some(TextTranslation::DeepL);
+    http.language_preset = Some(ProfileLanguagePreset {
+        source_language: SourceLanguage::English,
+        target_language: TargetLanguage::Original,
+    });
+    let realtime_asr = http
+        .switched_openrouter_mode(ProviderKind::OpenRouterRealtimeAsr)
+        .unwrap();
+    assert_eq!(realtime_asr.provider, ProviderKind::OpenRouterRealtimeAsr);
+    assert_eq!(realtime_asr.id, http.id);
+    assert_eq!(realtime_asr.name, http.name);
+    assert_eq!(realtime_asr.custom_speech_source_languages, None);
+    assert_eq!(realtime_asr.speech_recognition_name, None);
+    assert_eq!(realtime_asr.text_translation, Some(TextTranslation::DeepL));
+    assert_eq!(realtime_asr.language_preset, http.language_preset);
+    assert_eq!(
+        realtime_asr.speech_model_overrides,
+        SpeechModelOverrides::default()
+    );
+
+    let translation = realtime_asr
+        .switched_openrouter_mode(ProviderKind::OpenRouterRealtime)
+        .unwrap();
+    assert_eq!(translation.provider, ProviderKind::OpenRouterRealtime);
+    assert_eq!(translation.text_translation, None);
+    assert!(translation.text_translation_names.is_empty());
+    assert_eq!(translation.language_preset, None);
+
+    let mut configured = translation.clone();
+    configured
+        .set_speech_model_overrides(&SpeechModelOverrides {
+            translation: Some("x-ai/grok-voice".into()),
+            recognition: None,
+            source_transcription: None,
+        })
+        .unwrap();
+    assert_eq!(
+        configured
+            .switched_openrouter_mode(ProviderKind::OpenRouter)
+            .unwrap()
+            .speech_model_overrides,
+        SpeechModelOverrides::default()
+    );
+    assert_eq!(
+        configured
+            .switched_openrouter_mode(ProviderKind::OpenRouterRealtime)
+            .unwrap(),
+        configured
+    );
+
+    let other = ServiceProfile::new("other", "Other", ProviderKind::OpenAIRealtime).unwrap();
+    assert_eq!(
+        other.switched_openrouter_mode(ProviderKind::OpenRouter),
+        Err(ServiceProfileError::UnsupportedOpenRouterModeSwitch)
+    );
+    assert_eq!(
+        http.switched_openrouter_mode(ProviderKind::XAIRealtime),
+        Err(ServiceProfileError::UnsupportedOpenRouterModeSwitch)
+    );
+}

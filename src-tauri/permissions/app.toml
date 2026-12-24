@@ -64,6 +64,7 @@ commands.allow = [
   "profile_duplicate",
   "profile_update",
   "profile_select",
+  "profile_switch_openrouter_mode",
   "profile_delete",
   "profile_save_credentials",
   "profile_test_connection",

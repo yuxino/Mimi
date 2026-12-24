@@ -1512,3 +1512,150 @@ fn custom_http_asr_allows_keyless_local_and_preserves_key_on_same_endpoint_model
             && api_key.is_empty()
     ));
 }
+
+#[test]
+fn openrouter_mode_switch_migrates_the_key_and_independent_text_destination() {
+    let fake = FakeSecretStore::default();
+    let store = settings(&fake);
+    let profile = store
+        .create_profile(ProviderKind::OpenRouter, "OpenRouter")
+        .unwrap();
+    store
+        .save_credentials(
+            &profile.id,
+            &custom_speech_request(
+                "https://openrouter.ai/api/v1",
+                "inworld/inworld-stt-1.5",
+                "synthetic-openrouter",
+            ),
+        )
+        .unwrap();
+    store.select_profile(&profile.id).unwrap();
+    store
+        .save_credentials(
+            &profile.id,
+            &translation_request(TextTranslation::DeepL, "", "", "synthetic-deepl:fx"),
+        )
+        .unwrap();
+    store
+        .mutate_catalog_with_normalization(None, |catalog| {
+            let current = catalog
+                .profiles
+                .iter_mut()
+                .find(|current| current.id == profile.id)
+                .unwrap();
+            current.speech_recognition_name = Some("Recognizer alias".into());
+            current.custom_speech_source_languages = Some(vec![SourceLanguage::English]);
+            Ok(())
+        })
+        .unwrap();
+    let source = store.profile(&profile.id).unwrap();
+    let destination = store.destination_value(&source).unwrap();
+    assert!(destination.is_some());
+
+    let realtime_asr = store
+        .switch_openrouter_mode(&profile.id, ProviderKind::OpenRouterRealtimeAsr)
+        .unwrap();
+    assert_eq!(realtime_asr.provider, ProviderKind::OpenRouterRealtimeAsr);
+    assert_eq!(realtime_asr.id, profile.id);
+    assert_eq!(realtime_asr.speech_recognition_name, None);
+    assert_eq!(realtime_asr.custom_speech_source_languages, None);
+    assert_eq!(realtime_asr.text_translation, Some(TextTranslation::DeepL));
+    assert_eq!(store.profile(&profile.id).unwrap(), realtime_asr);
+    assert_eq!(store.active_profile().unwrap().id, profile.id);
+    assert_eq!(store.load_api_key_for_profile(&source).unwrap(), None);
+    assert_eq!(
+        store
+            .load_api_key_for_profile(&realtime_asr)
+            .unwrap()
+            .as_deref(),
+        Some("synthetic-openrouter")
+    );
+    assert_eq!(store.destination_value(&realtime_asr).unwrap(), destination);
+    assert_eq!(store.destination_value(&source).unwrap(), None);
+    assert!(matches!(
+        store.credentials_for_profile(&realtime_asr).unwrap(),
+        Some(ProviderCredentials::ApiKey { api_key }) if api_key == "synthetic-openrouter"
+    ));
+    assert!(matches!(
+        store.text_credentials_for_profile(&realtime_asr).unwrap(),
+        Some(TextTranslationCredentials::DeepL { api_key }) if api_key == "synthetic-deepl:fx"
+    ));
+
+    let translation = store
+        .switch_openrouter_mode(&profile.id, ProviderKind::OpenRouterRealtime)
+        .unwrap();
+    assert_eq!(translation.text_translation, None);
+    assert_eq!(store.destination_value(&translation).unwrap(), None);
+    assert_eq!(
+        store
+            .load_api_key_for_profile(&translation)
+            .unwrap()
+            .as_deref(),
+        Some("synthetic-openrouter")
+    );
+
+    let http = store
+        .switch_openrouter_mode(&profile.id, ProviderKind::OpenRouter)
+        .unwrap();
+    let Some(ProviderCredentials::CustomSpeech {
+        endpoint,
+        model,
+        api_key,
+    }) = store.credentials_for_profile(&http).unwrap()
+    else {
+        panic!("expected HTTP speech credentials after switching back");
+    };
+    assert_eq!(
+        endpoint,
+        mimi_runtime::core::protocols::recognition::openai_http_asr::openrouter_endpoint().as_str()
+    );
+    assert_eq!(
+        model,
+        mimi_runtime::core::protocols::recognition::openai_http_asr::OPENROUTER_DEFAULT_MODEL
+    );
+    assert_eq!(api_key, "synthetic-openrouter");
+}
+
+#[test]
+fn openrouter_mode_switch_restores_the_old_profile_when_new_key_storage_fails() {
+    let fake = FakeSecretStore::default();
+    let store = settings(&fake);
+    let profile = store
+        .create_profile(ProviderKind::OpenRouter, "OpenRouter")
+        .unwrap();
+    store
+        .save_credentials(
+            &profile.id,
+            &custom_speech_request(
+                "https://openrouter.ai/api/v1",
+                "openai/whisper-1",
+                "synthetic-openrouter",
+            ),
+        )
+        .unwrap();
+    let target = profile
+        .switched_openrouter_mode(ProviderKind::OpenRouterRealtimeAsr)
+        .unwrap();
+    let target_account = crate::settings_store::credentials::credential_account(&target);
+    fake.make_unavailable(PROFILE_KEYCHAIN_SERVICE, &target_account);
+    assert!(store
+        .switch_openrouter_mode(&profile.id, ProviderKind::OpenRouterRealtimeAsr)
+        .is_err());
+    assert_eq!(
+        store.profile(&profile.id).unwrap().provider,
+        ProviderKind::OpenRouter
+    );
+    assert_eq!(
+        store
+            .credentials_for_profile(&profile)
+            .unwrap()
+            .unwrap()
+            .direct_api_key(),
+        Some("synthetic-openrouter")
+    );
+    assert_eq!(
+        store.active_profile().unwrap().provider,
+        ProviderKind::AlibabaCloud
+    );
+}

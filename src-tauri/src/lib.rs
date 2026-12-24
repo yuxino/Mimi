@@ -460,6 +460,7 @@ pub fn run() {
             commands::profiles::profile_duplicate,
             commands::profiles::profile_update,
             commands::profiles::profile_select,
+            commands::profiles::profile_switch_openrouter_mode,
             commands::profiles::profile_delete,
             commands::profiles::profile_save_credentials,
             commands::connection::profile_test_connection,

@@ -77,6 +77,8 @@ pub enum ServiceProfileError {
     UnsupportedSpeechEndpointOverride,
     #[error("Enter a valid HTTPS/WSS endpoint (or HTTP/WS on localhost), without URL credentials, query or fragment.")]
     InvalidSpeechEndpointOverride,
+    #[error("Only OpenRouter profiles can switch between OpenRouter modes.")]
+    UnsupportedOpenRouterModeSwitch,
 }
 
 /// A patch for one route's optional display name; an empty name removes it.
@@ -287,6 +289,53 @@ impl ServiceProfile {
             .map(ProxyConfig::validate)
             .transpose()?;
         Ok(profile)
+    }
+
+    /// Switch one OpenRouter profile between its three service modes in place.
+    /// Provider-specific metadata is cleared because the old wire protocol no
+    /// longer exists. The OpenRouter API key is migrated by the settings store.
+    pub fn switched_openrouter_mode(
+        &self,
+        target: ProviderKind,
+    ) -> Result<Self, ServiceProfileError> {
+        if !self.provider.is_openrouter_family() || !target.is_openrouter_family() {
+            return Err(ServiceProfileError::UnsupportedOpenRouterModeSwitch);
+        }
+        if self.provider == target {
+            return Ok(self.clone());
+        }
+        let mut next = self.clone();
+        next.provider = target;
+        // None of the OpenRouter modes use these fields. Keep only the
+        // translation override because OpenRouter Realtime uses that slot.
+        next.speech_translation_mode = SpeechTranslationMode::Simultaneous;
+        next.speech_endpoint_override = None;
+        next.qwen_mt_model_override = None;
+        next.custom_speech_source_languages = None;
+        next.speech_recognition_name = None;
+        next.speech_model_overrides = if target == ProviderKind::OpenRouterRealtime {
+            SpeechModelOverrides {
+                translation: self.speech_model_overrides.translation.clone(),
+                recognition: None,
+                source_transcription: None,
+            }
+        } else {
+            SpeechModelOverrides::default()
+        };
+        // OpenRouter Realtime is a translation route; every other mode only
+        // recognizes speech and may keep the independent text translation
+        // route (including its key slot, untouched in the credential store).
+        if !target.supports_text_translation() {
+            next.text_translation = None;
+            next.text_translation_names.clear();
+        }
+        let keep_preset = next
+            .language_preset
+            .is_some_and(|preset| next.validate_language_preset(preset).is_ok());
+        if !keep_preset {
+            next.language_preset = None;
+        }
+        next.validated()
     }
 
     pub fn set_xai_speech(

@@ -24,6 +24,7 @@ import type {
   ProviderCredentialsInput,
   QwenMTModel,
   ServiceProfile,
+  ServiceProvider,
   SettingsSnapshot,
   SourceLanguage,
   TextTranslationNameDraft,
@@ -38,10 +39,15 @@ import { ProfileLanguagePresetSettings } from "./languages/ProfileLanguagePreset
 import { ProfileLanguageSettings } from "./languages/ProfileLanguageSettings";
 import { NetworkProxySettings } from "./network/NetworkProxySettings";
 import { AutoSaveNameField } from "./profiles/AutoSaveNameField";
-import { profileDescription, profileTitle } from "./profiles/serviceProfilePresentation";
+import {
+  isOpenRouterModeProvider,
+  profileDescription,
+  profileTitle,
+} from "./profiles/serviceProfilePresentation";
 import { AlibabaRealtimeSettings } from "./providers/alibaba/AlibabaRealtimeSettings";
 import { AppleSpeechSettings } from "./providers/apple/AppleSpeechSettings";
 import type { useAppleSpeechSupport } from "./providers/apple/useAppleSpeechSupport";
+import { OpenRouterModeSettings } from "./providers/OpenRouterModeSettings";
 import { QwenMTModelSettings } from "./providers/QwenMTModelSettings";
 import { SpeechEndpointOverrideSettings } from "./providers/SpeechEndpointOverrideSettings";
 import { SpeechModelOverrideSettings } from "./providers/SpeechModelOverrideSettings";
@@ -80,6 +86,7 @@ interface ServiceProfileEditorProps {
   onSaveAlibabaRealtime: (profileId: string, mode: AlibabaRealtimeMode, workspaceId: string, savedMessage: string) => Promise<void>;
   onSaveQwenMtModel: (profileId: string, model: QwenMTModel) => Promise<void>;
   onSaveSpeechOptions: (profileId: string, options: ProfileOptionsDraft) => Promise<SettingsSnapshot>;
+  onSwitchOpenRouterMode: (profileId: string, provider: ServiceProvider) => Promise<SettingsSnapshot>;
   onSaveCredential: (profileId: string, credentials: ProviderCredentialsInput) => Promise<SettingsSnapshot | null>;
   onRequestCredentialDelete: (profileId: string) => void;
   onConfirmCredentialDelete: (profileId: string) => Promise<void>;
@@ -128,6 +135,7 @@ export function ServiceProfileEditor({
   onSaveAlibabaRealtime,
   onSaveQwenMtModel,
   onSaveSpeechOptions,
+  onSwitchOpenRouterMode,
   onSaveCredential,
   onRequestCredentialDelete,
   onConfirmCredentialDelete,
@@ -284,6 +292,14 @@ export function ServiceProfileEditor({
               onSave={(name) => onRename(profile.id, name)}
             />
           </div>
+          {isOpenRouterModeProvider(profile.provider) && (
+            <OpenRouterModeSettings
+              key={`${profile.id}:${profile.provider}`}
+              profile={profile}
+              disabled={mutationsDisabled}
+              onSwitch={(target) => onSwitchOpenRouterMode(profile.id, target)}
+            />
+          )}
         </ServiceEditorModule>
         {profile.provider === "alibabaCloud" && (
           <ServiceEditorModule kind="models">

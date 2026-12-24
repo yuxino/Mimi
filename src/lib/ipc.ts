@@ -196,6 +196,14 @@ export function profileDuplicate(profileId: string, name: string): Promise<Setti
   return invoke<SettingsSnapshot>("profile_duplicate", { profileId, name });
 }
 
+/** Switch one OpenRouter profile between its three service modes in place. */
+export function profileSwitchOpenRouterMode(
+  profileId: string,
+  provider: ServiceProvider,
+): Promise<SettingsSnapshot> {
+  return invoke<SettingsSnapshot>("profile_switch_openrouter_mode", { profileId, provider });
+}
+
 export function profileUpdate(
   profileId: string,
   name: string | undefined,

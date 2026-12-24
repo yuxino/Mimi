@@ -69,6 +69,7 @@ export function ServiceProfiles({
   const duplicateProfile = useStore((state) => state.duplicateProfile);
   const createProfile = useStore((state) => state.createProfile);
   const updateProfile = useStore((state) => state.updateProfile);
+  const switchOpenRouterMode = useStore((state) => state.switchOpenRouterMode);
   const selectProfile = useStore((state) => state.selectProfile);
   const deleteProfile = useStore((state) => state.deleteProfile);
   const saveProfileCredentials = useStore((state) => state.saveProfileCredentials);
@@ -360,6 +361,13 @@ export function ServiceProfiles({
       { invalidate: { profileId } },
     );
 
+  const handleSwitchOpenRouterMode = (profileId: string, provider: ServiceProvider) =>
+    runProfileMutation(
+      "save-model",
+      () => switchOpenRouterMode(profileId, provider),
+      { invalidate: { profileId } },
+    );
+
   const handleSaveProxy = async (profile: ServiceProfile, stage: "speech" | "text", config: NetworkProxyConfig) => {
     await runProfileMutation(
       "save-proxy",
@@ -588,6 +596,7 @@ export function ServiceProfiles({
               onSaveAlibabaRealtime={handleSaveAlibabaRealtime}
               onSaveQwenMtModel={handleSaveQwenMtModel}
               onSaveSpeechOptions={handleSaveSpeechOptions}
+              onSwitchOpenRouterMode={handleSwitchOpenRouterMode}
               onSaveCredential={handleSaveCredential}
               onRequestCredentialDelete={requestCredentialDelete}
               onConfirmCredentialDelete={confirmCredentialDelete}

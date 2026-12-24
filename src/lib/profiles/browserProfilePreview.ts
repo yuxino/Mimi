@@ -253,6 +253,55 @@ export function updatePreviewProfile(
   return snapshot;
 }
 
+/**
+ * Browser-only counterpart of the native OpenRouter mode switch. Native
+ * credentials are migrated by the Rust store; here only the profile shape is
+ * updated so the settings UI can be exercised without Tauri.
+ */
+export function switchPreviewOpenRouterMode(
+  current: SettingsSnapshot,
+  profileId: string,
+  provider: ServiceProvider,
+): SettingsSnapshot {
+  if(!["openRouter", "openRouterRealtimeAsr", "openRouterRealtime"].includes(provider)) {
+    throw new Error("provider-mismatch");
+  }
+  const profile = current.profiles.find(candidate => candidate.id === profileId);
+  if(!profile) throw new Error("profile-not-found");
+  if(!["openRouter", "openRouterRealtimeAsr", "openRouterRealtime"].includes(profile.provider)) {
+    throw new Error("provider-mismatch");
+  }
+  if(profile.provider === provider) return current;
+  const translation = profile.speechModelOverrides?.translation;
+  let next = {
+    ...profile,
+    provider,
+    speechTranslationMode: "simultaneous" as const,
+    speechEndpointOverride: undefined,
+    qwenMtModelOverride: undefined,
+    customSpeechSourceLanguages: undefined,
+    speechRecognitionName: undefined,
+    speechModelOverrides: provider === "openRouterRealtime" && translation
+      ? { translation }
+      : undefined,
+    textTranslation: provider === "openRouterRealtime" ? undefined : profile.textTranslation,
+    textTranslationNames: provider === "openRouterRealtime" ? {} : profile.textTranslationNames,
+  };
+  if(next.languagePreset) {
+    const capabilities = capabilitiesForProfile({ ...next, provider });
+    if(
+      !capabilities.sourceLanguages.includes(next.languagePreset.sourceLanguage)
+      || !capabilities.targetLanguages.includes(next.languagePreset.targetLanguage)
+    ) {
+      next = { ...next, languagePreset: undefined };
+    }
+  }
+  return {
+    ...current,
+    profiles: current.profiles.map(candidate => candidate.id === profileId ? next : candidate),
+  };
+}
+
 export function selectPreviewProfile(
   current: SettingsSnapshot,
   profileId: string,
