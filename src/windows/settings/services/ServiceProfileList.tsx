@@ -83,6 +83,7 @@ export function ServiceProfileList({
               profile,
               profile.languagePreset?.targetLanguage ?? settings.targetLanguage,
             );
+            const currentLabel = credentialState === "present" ? I18N.settings.activeProfile : I18N.settings.currentProfile;
             const credentialLabel = credentialStateText(credentialState, profile.provider === "appleSpeech");
             return (
               <div
@@ -101,7 +102,7 @@ export function ServiceProfileList({
                       <strong key={profile.name} title={profile.name}>{profileTitle(profile)}</strong>
                       <ProfileTranslationRoute profile={profile} />
                       {isActive && selectionChanges && (
-                        <span className="profile-active-badge">{I18N.settings.activeProfile}</span>
+                        <span className="profile-active-badge">{currentLabel}</span>
                       )}
                       {credentialState !== "present" && (
                         <span className="service-row__state">
@@ -123,12 +124,12 @@ export function ServiceProfileList({
                     className="service-row__action service-row__use"
                     data-current={showsCurrentState}
                     disabled={selectionDisabled || !canUseProfile(profile) || !selectionChanges}
-                    aria-label={`${showsCurrentState ? I18N.settings.activeProfile : I18N.settings.useProfile}: ${profile.name}`}
+                    aria-label={`${showsCurrentState ? currentLabel : I18N.settings.useProfile}: ${profile.name}`}
                     onClick={() => onSelectProfile(profile.id)}
                   >
-                    {showsCurrentState && <Icon name="checkmark" />}
+                    {showsCurrentState && credentialState === "present" && <Icon name="checkmark" />}
                     {showsCurrentState
-                      ? <span className="profile-active-badge">{I18N.settings.activeProfile}</span>
+                      ? <span className="profile-active-badge">{currentLabel}</span>
                       : I18N.settings.profileActionUse}
                   </button>
                   <button

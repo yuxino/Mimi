@@ -108,9 +108,9 @@ it("keeps common actions visible and copies the requested row through More witho
     expect(row.querySelector(".service-row__main")?.tagName).toBe("DIV");
   }
   expect(rows[0].querySelector<HTMLButtonElement>(".service-row__use")!.disabled).toBe(true);
-  expect(rows[0].querySelector(".service-row__use")!.textContent).toContain(I18N.settings.activeProfile);
+  expect(rows[0].querySelector(".service-row__use")!.textContent).toContain(I18N.settings.currentProfile);
   expect(rows[0].querySelectorAll(".profile-active-badge")).toHaveLength(1);
-  expect(rows[0].querySelector(".service-row__heading")!.textContent).not.toContain(I18N.settings.activeProfile);
+  expect(rows[0].querySelector(".service-row__heading")!.textContent).not.toContain(I18N.settings.currentProfile);
   await clickRowAction("duplicate", 1);
   expect(actions.duplicateProfile).toHaveBeenCalledExactlyOnceWith(other.id, copy.name);
   expect(actions.selectProfile).not.toHaveBeenCalled();

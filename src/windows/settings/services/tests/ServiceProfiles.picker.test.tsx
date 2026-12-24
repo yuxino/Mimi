@@ -38,7 +38,9 @@ it.each(["en"] as const)("omits normal credential status and keeps actionable cr
       expect(badge.getAttribute("aria-label")).toBe(label);
       expect(badge.tabIndex).toBe(-1);
     }
-    expect(harness.host.querySelector(".service-row .profile-active-badge")?.textContent).toBe(I18N.settings.activeProfile);
+    const selected = credentialState === "present" ? I18N.settings.activeProfile : I18N.settings.currentProfile;
+    expect(harness.host.querySelector(".service-row .profile-active-badge")?.textContent).toBe(selected);
+    expect(harness.host.querySelector(".service-row .service-row__use")?.getAttribute("aria-label")).toBe(`${selected}: ${profile.name}`);
     expect(actions.selectProfile).not.toHaveBeenCalled();
     expect(actions.updateProfile).not.toHaveBeenCalled();
     expect(actions.saveProfileCredentials).not.toHaveBeenCalled();
@@ -824,3 +826,14 @@ it("keeps an independent check for another profile when the active session fails
   expect(testProfileConnection).toHaveBeenCalledExactlyOnceWith("other-synthetic", "speech");
 });
 
+
+
+it.each(["missing", "unavailable"] as const)("does not claim that the selected profile is in use when credentials are %s", async (credentialState) => {
+  setStoredUiLanguage("zh");
+  await render({ ...settings, profiles: [{ ...profile, credentialState }] });
+  const status = harness.host.querySelector(".service-detail__status")!;
+  expect(status.querySelector(".profile-active-badge")?.textContent).toBe(I18N.settings.currentProfile);
+  expect(status.querySelector(".credential-badge")).not.toBeNull();
+  expect(status.textContent).not.toContain(I18N.settings.activeProfile);
+  expect(status.querySelector(".profile-active-badge svg")).toBeNull();
+});
