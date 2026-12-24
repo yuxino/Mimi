@@ -12,7 +12,11 @@ import { SettingsConfirmation } from "../../controls/SettingsConfirmation";
 import { SettingsHelp } from "../../feedback/SettingsHelp";
 import { InlineFeedback } from "../../controls/SettingsPrimitives";
 import type { useAppleSpeechSupport } from "../providers/apple/useAppleSpeechSupport";
-import { providerDescription } from "./serviceProfilePresentation";
+import {
+  openRouterModeLabel,
+  OPENROUTER_MODE_PROVIDERS,
+  providerDescription,
+} from "./serviceProfilePresentation";
 
 function groupHeading(id: ServiceProviderGroupId): { label: string; help?: string } {
   switch (id) {
@@ -31,11 +35,10 @@ function groupHeading(id: ServiceProviderGroupId): { label: string; help?: strin
 }
 
 function openRouterModes() {
-  return [
-    { provider: "openRouter", title: I18N.settings.speechRecognition },
-    { provider: "openRouterRealtimeAsr", title: I18N.settings.speechRecognitionRealtime },
-    { provider: "openRouterRealtime", title: `${I18N.provider.speechTranslationSimultaneousLabel} (Alpha)` },
-  ] as const;
+  return OPENROUTER_MODE_PROVIDERS.map(provider => ({
+    provider,
+    title: openRouterModeLabel(provider),
+  }));
 }
 
 /** A chosen provider stays local until the explicit Add confirmation. */

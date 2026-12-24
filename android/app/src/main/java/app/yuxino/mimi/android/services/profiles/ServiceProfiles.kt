@@ -1,6 +1,7 @@
 package app.yuxino.mimi.android.services.profiles
 
 import app.yuxino.mimi.android.provider.ServiceConfiguration
+import app.yuxino.mimi.android.provider.canSwitchOpenRouterModeTo
 import app.yuxino.mimi.android.provider.ServiceProvider
 import app.yuxino.mimi.android.provider.SpeechModelOverrides
 import app.yuxino.mimi.android.provider.TextTranslationProvider
@@ -108,7 +109,8 @@ internal class ServiceProfileRepository(private val disk: ProfilePersistence) {
         if (old == null && current.entries.size >= LIMIT) return null
         val cleaned = name.trim()
         if (cleaned.isEmpty() || cleaned.length > 80 || cleaned.any(Char::isISOControl)) return null
-        if (old != null && old.profile.provider != contents.speech.provider) return null
+        if (old != null && old.profile.provider != contents.speech.provider &&
+            !old.profile.provider.canSwitchOpenRouterModeTo(contents.speech.provider)) return null
         val profile = ServiceProfile(id ?: creationId ?: UUID.randomUUID().toString(), cleaned, contents.speech.provider)
         val entry = prepare(profile, contents) ?: return null
         val entries = if (old == null) current.entries + entry else current.entries.map { if (it.profile.id == id) entry else it }

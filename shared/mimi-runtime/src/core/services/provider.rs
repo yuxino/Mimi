@@ -300,6 +300,15 @@ impl ProviderKind {
         )
     }
 
+    /// The three OpenRouter modes are separate providers because each one has
+    /// its own wire protocol. An existing profile may switch between them.
+    pub const fn is_openrouter_family(self) -> bool {
+        matches!(
+            self,
+            Self::OpenRouter | Self::OpenRouterRealtimeAsr | Self::OpenRouterRealtime
+        )
+    }
+
     pub const fn default_translation_model(self) -> Option<&'static str> {
         use crate::core::protocols::realtime::{
             gemini_live::GeminiLiveEndpoint, openai_realtime::OpenAIRealtimeEndpoint,

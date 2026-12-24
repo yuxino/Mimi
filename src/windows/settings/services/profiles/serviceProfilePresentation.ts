@@ -8,6 +8,32 @@ import { speechRecognitionDisplayName } from "../../../../lib/providers/speechRe
 import { textTranslationDisplayName } from "../../../../lib/providers/textTranslationName";
 import type { CredentialState, ServiceProfile, ServiceProvider } from "../../../../lib/types";
 
+/** The three OpenRouter modes are separate providers with distinct wire protocols. */
+export const OPENROUTER_MODE_PROVIDERS = [
+  "openRouter",
+  "openRouterRealtimeAsr",
+  "openRouterRealtime",
+] as const;
+
+export type OpenRouterModeProvider = (typeof OPENROUTER_MODE_PROVIDERS)[number];
+
+export function isOpenRouterModeProvider(
+  provider: ServiceProvider,
+): provider is OpenRouterModeProvider {
+  return (OPENROUTER_MODE_PROVIDERS as readonly ServiceProvider[]).includes(provider);
+}
+
+export function openRouterModeLabel(provider: OpenRouterModeProvider): string {
+  switch(provider) {
+    case "openRouter":
+      return I18N.settings.speechRecognition;
+    case "openRouterRealtimeAsr":
+      return I18N.settings.speechRecognitionRealtime;
+    case "openRouterRealtime":
+      return `${I18N.provider.speechTranslationSimultaneousLabel} (Alpha)`;
+  }
+}
+
 function profileProviderName(profile: ServiceProfile): string {
   return providerDisplayName(profile.provider === "deepLX" ? "alibabaCloud" : profile.provider);
 }

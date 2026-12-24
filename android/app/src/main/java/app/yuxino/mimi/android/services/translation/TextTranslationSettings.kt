@@ -125,8 +125,23 @@ internal class TextTranslationSettings(private val activity: AppCompatActivity, 
     private var generation = 0
     private var editingEnabled = true
     val enabled: Boolean get() = selected != TextTranslationProvider.BUILTIN
-    val qwenMtModel: String get() = qwenModels[qwenModel.selectedItemPosition.coerceIn(qwenModels.indices)]
-    val qwenMtModelOverride: String get() = qwenMtOverride.text.toString().trim()
+    private val overrideTier: String? get() = qwenModels.firstOrNull { qwenMtOverride.text.toString().trim() == "qwen-mt-$it" }
+    val qwenMtModel: String get() = overrideTier ?: qwenModels[qwenModel.selectedItemPosition.coerceIn(qwenModels.indices)]
+    fun addQwenCatalogButton(button: MaterialButton, onChange: () -> Unit): Pair<TextInputLayout, TextInputEditText> {
+        qwenModelRow.addView(button, LinearLayout.LayoutParams(-2, -2).apply { gravity = Gravity.END })
+        onRouteChange = onChange
+        return qwenMtOverrideLayout to qwenMtOverride
+    }
+    private var onRouteChange: (() -> Unit)? = null
+    val qwenMtModelOverride: String get() = if (overrideTier == null) qwenMtOverride.text.toString().trim() else ""
+    fun selectQwenModel(id: String) {
+        val tier = qwenModels.indexOfFirst { id == "qwen-mt-$it" }
+        if (tier < 0) qwenMtOverride.setText(id)
+        else {
+            qwenMtOverride.setText("")
+            qwenModel.setSelection(tier)
+        }
+    }
     val view: View get() = root
 
     init {
@@ -167,6 +182,7 @@ internal class TextTranslationSettings(private val activity: AppCompatActivity, 
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
                 val value = s?.toString().orEmpty()
+                qwenModel.isEnabled = editingEnabled && value.isBlank()
                 qwenMtOverrideLayout.error = if (isValidSpeechModelOverride(value)) null else activity.getString(R.string.speech_model_override_invalid)
             }
             override fun afterTextChanged(s: Editable?) = Unit
@@ -246,6 +262,7 @@ internal class TextTranslationSettings(private val activity: AppCompatActivity, 
         applyPendingPreset()
         rememberDraft()
         selected = next
+        onRouteChange?.invoke()
         renderDraft()
     }
 
@@ -440,7 +457,8 @@ internal class TextTranslationSettings(private val activity: AppCompatActivity, 
     fun setEditingEnabled(enabled: Boolean) {
         editingEnabled = enabled
         if (!enabled) invalidateCheck()
-        listOf(mode, preset, setupKey, setupGuide, directSetupKey, qwenModel, qwenMtOverride, endpoint, model, key, localHttp, removeKey).forEach { it.isEnabled = enabled }
+        qwenModel.isEnabled = enabled && qwenMtOverride.text.isNullOrBlank()
+        listOf(mode, preset, setupKey, setupGuide, directSetupKey, qwenMtOverride, endpoint, model, key, localHttp, removeKey).forEach { it.isEnabled = enabled }
         updateCheckEnabled()
     }
     private fun dp(value: Int) = ServiceSettingsUi.dp(activity, value)

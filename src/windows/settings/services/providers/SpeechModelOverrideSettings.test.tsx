@@ -3,11 +3,17 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { setStoredUiLanguage } from "../../../../lib/i18n";
+import { I18N, setStoredUiLanguage } from "../../../../lib/i18n";
+import { listProviderModels } from "../../../../lib/ipc";
 import { activeSpeechModelConfig } from "../../../../lib/providers/providerCapabilities";
 import type { ServiceProfile, SettingsSnapshot } from "../../../../lib/types";
 import { QwenMTModelSettings } from "./QwenMTModelSettings";
 import { SpeechModelOverrideSettings } from "./SpeechModelOverrideSettings";
+
+vi.mock("../../../../lib/ipc", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../../../lib/ipc")>()),
+  listProviderModels: vi.fn(),
+}));
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -124,15 +130,106 @@ describe("SpeechModelOverrideSettings", () => {
     expect(host.textContent).toContain("without prefixes like models/");
 
     // Cancel restores saved value and reveals Use default action.
-    const cancelButton = host.querySelector<HTMLButtonElement>("button.settings-button--quiet")!;
+    const quietButtons = () => Array.from(host.querySelectorAll<HTMLButtonElement>("button.settings-button--quiet"));
+    const cancelButton = quietButtons().find((button) => button.textContent?.includes("Cancel"))!;
     act(() => cancelButton.click());
     expect(input.value).toBe("gemini-3.5-live-translate-preview");
 
-    const resetButton = host.querySelector<HTMLButtonElement>("button.settings-button--quiet")!;
+    const resetButton = quietButtons().find((button) => button.textContent?.includes("Use default"))!;
     await act(async () => {
       resetButton.click();
     });
     expect(onSave).toHaveBeenCalledWith({ speechModelOverrides: {} });
+  });
+
+  it("fetches the built-in provider model list for the active slot", async () => {
+    setStoredUiLanguage("en");
+    vi.mocked(listProviderModels).mockReset().mockResolvedValue(["gemini-4-live-translate", "gemini-3.5-live-translate-preview"]);
+    const { host } = mount(geminiProfile());
+    const fetch = host.querySelector<HTMLButtonElement>(
+      `button[aria-label="${I18N.settings.speechFetchModels}"]`,
+    )!;
+    expect(fetch).toBeTruthy();
+    await act(async () => {
+      fetch.click();
+      await Promise.resolve();
+    });
+    expect(listProviderModels).toHaveBeenCalledWith("gemini-1", "translation");
+    // The fetched list replaces the manual input instead of stacking a second box.
+    expect(host.querySelectorAll<HTMLInputElement>(".speech-model-override-field input")).toHaveLength(0);
+    const trigger = host.querySelector<HTMLButtonElement>('button[role="combobox"]')!;
+    expect(trigger).toBeTruthy();
+    act(() => trigger.click());
+    expect(document.body.textContent).toContain("gemini-3.5-live-translate-preview");
+    expect(Array.from(document.querySelectorAll('[role="option"]'))
+      .filter(option => option.textContent?.includes("gemini-4-live-translate"))).toHaveLength(1);
+  });
+
+  it("keeps one model control across manual entry, cancel, save and reset", async () => {
+    setStoredUiLanguage("en");
+    const model = "gemini-3.5-live-translate-preview";
+    vi.mocked(listProviderModels).mockReset().mockResolvedValue([model]);
+    const { host, onSave } = mount(geminiProfile());
+    const open = () => act(() => host.querySelector<HTMLButtonElement>('button[role="combobox"]')!.click());
+    const choose = (label: string) => act(() => {
+      Array.from(document.querySelectorAll<HTMLElement>('[role="option"]'))
+        .find(option => option.textContent === label)!.click();
+    });
+    await act(async () => host.querySelector<HTMLButtonElement>(`[aria-label="${I18N.settings.speechFetchModels}"]`)!.click());
+    open();
+    choose(I18N.settings.speechCustomModel);
+    expect(host.querySelector('[role="combobox"]')).toBeNull();
+    const input = host.querySelector<HTMLInputElement>("input")!;
+    setInputValue(input, "my-custom-model");
+    act(() => input.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
+    expect(host.querySelector("input")).toBeNull();
+    open();
+    choose(model);
+    await act(async () => host.querySelector<HTMLButtonElement>(".settings-button--primary")!.click());
+    expect(onSave).toHaveBeenCalledWith({ speechModelOverrides: { translation: model } });
+    const saved = geminiProfile({ speechModelOverrides: { translation: model } });
+    act(() => root!.render(<SpeechModelOverrideSettings profile={saved} disabled={false} onSave={onSave} />));
+    expect(host.querySelector('[role="combobox"]')?.textContent).toContain(model);
+    await act(async () => host.querySelector<HTMLButtonElement>(".credential-form__actions button")!.click());
+    act(() => root!.render(<SpeechModelOverrideSettings profile={geminiProfile()} disabled={false} onSave={onSave} />));
+    expect(host.querySelector('[role="combobox"]')?.textContent).toContain("Default:");
+    expect(listProviderModels).toHaveBeenCalledTimes(1);
+  });
+
+  it("ignores late responses when the saved endpoint or credentials change", async () => {
+    setStoredUiLanguage("en");
+    const profile = geminiProfile();
+    const { host, onSave } = mount(profile);
+    const render = (profile: ServiceProfile, credentialBusy = false) => act(() =>
+      root!.render(<SpeechModelOverrideSettings profile={profile} disabled={false} credentialBusy={credentialBusy} onSave={onSave} />));
+    const endpoint = { ...profile, speechEndpointOverride: "https://example.test" };
+    for (const change of [() => render(endpoint), () => render(endpoint, true)]) {
+      let finish!: (models: string[]) => void;
+      vi.mocked(listProviderModels).mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+      act(() => host.querySelector<HTMLButtonElement>(`[aria-label="${I18N.settings.speechFetchModels}"]`)!.click());
+      change();
+      await act(async () => finish(["obsolete-model"]));
+      expect(host.querySelector('[role="combobox"]')).toBeNull();
+    }
+  });
+
+  it("keeps typing during a fetch and lets the user retry an empty or failed request", async () => {
+    setStoredUiLanguage("en");
+    let finish!: (models: string[]) => void;
+    vi.mocked(listProviderModels).mockReset().mockResolvedValueOnce([]).mockRejectedValueOnce("custom_speech_rate_limited")
+      .mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+    const { host } = mount(geminiProfile());
+    const fetch = () => host.querySelector<HTMLButtonElement>(`[aria-label="${I18N.settings.speechFetchModels}"]`)!.click();
+    await act(async () => fetch());
+    expect(host.textContent).toContain(I18N.settings.speechModelsEmpty);
+    await act(async () => fetch());
+    expect(host.querySelector('[role="alert"]')).toBeTruthy();
+    act(fetch);
+    const input = host.querySelector<HTMLInputElement>("input")!;
+    setInputValue(input, "still-typing");
+    await act(async () => finish(["gemini-4-live-translate"]));
+    expect(host.querySelector<HTMLInputElement>("input")?.value).toBe("still-typing");
+    expect(host.querySelector('[role="alert"]')).toBeNull();
   });
 
   it("resolves mode-specific slots across supported providers and hides unsupported ones", () => {
@@ -226,5 +323,8 @@ describe("SpeechModelOverrideSettings", () => {
       saveButton.click();
     });
     expect(onSaveOverride).toHaveBeenCalledWith("qwen-mt-turbo");
+    setInputValue(input, "qwen-mt-plus");
+    await act(async () => saveButton.click());
+    expect(onSaveOverride).toHaveBeenLastCalledWith("", "plus");
   });
 });

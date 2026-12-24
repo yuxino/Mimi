@@ -73,7 +73,7 @@
     <string name="speech_fetch_models">Récupérer les modèles</string>
     <string name="speech_fetching_models">Récupération des modèles…</string>
     <string name="speech_models_unavailable">Impossible de récupérer les modèles. Vérifiez l’adresse et la clé API, puis réessayez.</string>
-    <string name="speech_models_empty">Le service n’a renvoyé aucun modèle de transcription. Saisissez le modèle manuellement.</string>
+    <string name="speech_models_empty">Aucun modèle compatible trouvé. Saisissez l’identifiant du modèle manuellement.</string>
     <string name="speech_models_choose">Choisir un modèle</string>
     <string name="speech_custom_model">Modèle personnalisé…</string>
     <string name="speech_search_models">Rechercher des modèles</string>

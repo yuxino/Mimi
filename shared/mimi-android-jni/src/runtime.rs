@@ -731,6 +731,42 @@ pub fn exchange(request: &str) -> Result<String, &'static str> {
                 Err(error) => json!({"error": error.to_string()}),
             }
         }
+        "provider_model_catalog_endpoint" => {
+            let provider: mimi_runtime::core::services::provider::ProviderKind =
+                serde_json::from_value(value["provider"].clone())
+                    .map_err(|_| "native_runtime_invalid_request")?;
+            let slot = value["slot"]
+                .as_str()
+                .ok_or("native_runtime_invalid_request")?;
+            match mimi_runtime::clients::recognition::model_catalog::override_catalog_url(
+                provider, None, slot,
+            ) {
+                Ok(endpoint) => json!({"endpoint": endpoint.as_str()}),
+                Err(error) => json!({"error": error.to_string()}),
+            }
+        }
+        "provider_model_catalog" => {
+            let provider: mimi_runtime::core::services::provider::ProviderKind =
+                serde_json::from_value(value["provider"].clone())
+                    .map_err(|_| "native_runtime_invalid_request")?;
+            let slot = value["slot"]
+                .as_str()
+                .ok_or("native_runtime_invalid_request")?;
+            let api_key = value["apiKey"]
+                .as_str()
+                .ok_or("native_runtime_invalid_request")?;
+            let networks: StageNetworkInput = serde_json::from_value(value["network"].clone())
+                .map_err(|_| "native_network_invalid")?;
+            let (network, _) = networks.resolve()?;
+            match executor().block_on(
+                mimi_runtime::clients::recognition::model_catalog::fetch_override_models(
+                    provider, None, api_key, slot, &network,
+                ),
+            ) {
+                Ok(models) => json!({"models": models}),
+                Err(error) => json!({"error": error.to_string()}),
+            }
+        }
         "policy" => {
             json!({"snapshotPublishIntervalMs":mimi_runtime::core::lifecycle::health::SNAPSHOT_PUBLISH_INTERVAL.as_millis() as u64,
                 "sessionFinishTimeoutMs":mimi_runtime::core::lifecycle::health::SESSION_FINISH_TIMEOUT.as_millis() as u64})

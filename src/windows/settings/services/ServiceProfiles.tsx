@@ -69,6 +69,7 @@ export function ServiceProfiles({
   const duplicateProfile = useStore((state) => state.duplicateProfile);
   const createProfile = useStore((state) => state.createProfile);
   const updateProfile = useStore((state) => state.updateProfile);
+  const switchOpenRouterMode = useStore((state) => state.switchOpenRouterMode);
   const selectProfile = useStore((state) => state.selectProfile);
   const deleteProfile = useStore((state) => state.deleteProfile);
   const saveProfileCredentials = useStore((state) => state.saveProfileCredentials);
@@ -113,7 +114,7 @@ export function ServiceProfiles({
   const mutationInFlight = useRef(false);
   const [pendingConfirmation, setPendingConfirmation] = useState<PendingConfirmation>(null);
   const mounted = useRef(false);
-  const [renderedProfileId, setRenderedProfileId] = useState(activeProfile?.id);
+  const [renderedProfile, setRenderedProfile] = useState(activeProfile);
 
   const selectedProfile = useMemo(
     () => settings.profiles.find((profile) => profile.id === selectedProfileId) ?? activeProfile,
@@ -139,8 +140,8 @@ export function ServiceProfiles({
   const pageKey = pickerVisible ? "picker" : showsEditor && selectedProfile ? `editor:${selectedProfile.id}` : "list";
   const rememberPagePosition = useServicePageNavigation(navigationRoot, pageKey, visible, openedProfileEditorRequest);
 
-  if (selectedProfile && selectedProfile.id !== renderedProfileId) {
-    setRenderedProfileId(selectedProfile.id);
+  if (selectedProfile && (selectedProfile.id !== renderedProfile?.id || selectedProfile.provider !== renderedProfile.provider)) {
+    setRenderedProfile(selectedProfile);
     setFeedback(null);
     setPendingConfirmation(null);
   }
@@ -357,6 +358,13 @@ export function ServiceProfiles({
     runProfileMutation(
       "save-model",
       () => updateProfile(profileId, undefined, options),
+      { invalidate: { profileId } },
+    );
+
+  const handleSwitchOpenRouterMode = (profileId: string, provider: ServiceProvider) =>
+    runProfileMutation(
+      "save-model",
+      () => switchOpenRouterMode(profileId, provider),
       { invalidate: { profileId } },
     );
 
@@ -588,6 +596,7 @@ export function ServiceProfiles({
               onSaveAlibabaRealtime={handleSaveAlibabaRealtime}
               onSaveQwenMtModel={handleSaveQwenMtModel}
               onSaveSpeechOptions={handleSaveSpeechOptions}
+              onSwitchOpenRouterMode={handleSwitchOpenRouterMode}
               onSaveCredential={handleSaveCredential}
               onRequestCredentialDelete={requestCredentialDelete}
               onConfirmCredentialDelete={confirmCredentialDelete}

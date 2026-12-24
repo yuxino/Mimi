@@ -1,4 +1,4 @@
-import { createPreviewProfile, duplicatePreviewProfile, updatePreviewProfile, selectPreviewProfile, deletePreviewProfile, savePreviewCredentials, deletePreviewCredentials } from "./profiles/browserProfilePreview";
+import { createPreviewProfile, duplicatePreviewProfile, updatePreviewProfile, switchPreviewOpenRouterMode, selectPreviewProfile, deletePreviewProfile, savePreviewCredentials, deletePreviewCredentials } from "./profiles/browserProfilePreview";
 import { audio3ErrorSummary } from "./providers/audio3Errors";
 import { localizedSessionErrorSummary, localizedSessionStatusMessage } from "./session/sessionErrorPresentation";
 import { shareUnchangedSubtitleHistory } from "./session/sessionSnapshot";
@@ -27,6 +27,7 @@ import {
   profileSaveCredentials,
   profileSelect,
   profileUpdate,
+  profileSwitchOpenRouterMode,
   sessionClearSubtitles,
   sessionGetState,
   sessionStart,
@@ -157,6 +158,10 @@ interface StoreState {
     profileId: string,
     name: string | undefined,
     options?: ProfileOptionsDraft,
+  ) => Promise<SettingsSnapshot>;
+  switchOpenRouterMode: (
+    profileId: string,
+    provider: ServiceProvider,
   ) => Promise<SettingsSnapshot>;
   selectProfile: (profileId: string, sourceLanguage?: SourceLanguage) => Promise<SettingsSnapshot>;
   deleteProfile: (profileId: string) => Promise<SettingsSnapshot>;
@@ -511,6 +516,22 @@ export const useStore = create<StoreState>()((set, get) => ({
       return snapshot;
     }
     const snapshot = updatePreviewProfile(get().settings, profileId, name, options);
+    set({ settings: snapshot });
+    return snapshot;
+  },
+
+  switchOpenRouterMode: async (profileId, provider) => {
+    ensureProfileMutationsAllowed(get().session);
+    if (isTauri) {
+      const revision = settingsResponseGate.capture();
+      const snapshot = await profileSwitchOpenRouterMode(profileId, provider);
+      if (settingsResponseGate.applyIfCurrent(revision)) {
+        settingsSaveCoordinator.invalidate();
+        set({ settings: snapshot });
+      }
+      return snapshot;
+    }
+    const snapshot = switchPreviewOpenRouterMode(get().settings, profileId, provider);
     set({ settings: snapshot });
     return snapshot;
   },

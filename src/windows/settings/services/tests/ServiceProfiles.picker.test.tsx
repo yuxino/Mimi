@@ -115,7 +115,7 @@ it.each(["openRouter", "openRouterRealtimeAsr", "openRouterRealtime"] as const)(
   expect(actions.createProfile).toHaveBeenCalledExactlyOnceWith(provider, providerDisplayName(provider));
   await render(created);
   expect(harness.host.querySelector(".service-stage--translation") !== null).toBe(provider === "openRouter" || provider === "openRouterRealtimeAsr");
-  expect(harness.host.querySelector(".model-catalog-picker") !== null).toBe(provider === "openRouter");
+  expect(harness.host.querySelector(".model-catalog-picker") !== null).toBe(provider === "openRouter" || provider === "openRouterRealtime");
   if (provider === "openRouterRealtime") expect(harness.host.textContent).toContain(I18N.provider.openRouterRealtimeModelHelp);
   if (provider === "openRouterRealtimeAsr") expect(harness.host.textContent).toContain("elevenlabs/scribe-v3-live");
 });

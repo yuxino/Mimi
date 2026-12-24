@@ -196,6 +196,14 @@ export function profileDuplicate(profileId: string, name: string): Promise<Setti
   return invoke<SettingsSnapshot>("profile_duplicate", { profileId, name });
 }
 
+/** Switch one OpenRouter profile between its three service modes in place. */
+export function profileSwitchOpenRouterMode(
+  profileId: string,
+  provider: ServiceProvider,
+): Promise<SettingsSnapshot> {
+  return invoke<SettingsSnapshot>("profile_switch_openrouter_mode", { profileId, provider });
+}
+
 export function profileUpdate(
   profileId: string,
   name: string | undefined,
@@ -460,6 +468,13 @@ export function testProfileConnection(profileId: string, stage?: ConnectionCheck
 /** Lists transcription models available at an HTTP ASR profile's endpoint. */
 export function listSpeechModels(profileId: string, endpoint: string, apiKey: string): Promise<string[]> {
   return invoke("profile_list_speech_models", { profileId, endpoint, apiKey });
+}
+
+export type SpeechModelSlot = "translation" | "recognition" | "sourceTranscription" | "qwenMt";
+
+/** Lists a built-in speech provider's models for the given model override slot. */
+export function listProviderModels(profileId: string, slot: SpeechModelSlot): Promise<string[]> {
+  return invoke("profile_list_provider_models", { profileId, slot });
 }
 
 /** Opens one fixed macOS privacy page; never changes a grant. */

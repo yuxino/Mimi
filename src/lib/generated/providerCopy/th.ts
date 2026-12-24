@@ -64,7 +64,7 @@ export const PROVIDER_COPY = {
   "speechFetchModels": "ดึงรายการโมเดล",
   "speechFetchingModels": "กำลังดึงรายการโมเดล…",
   "speechModelsUnavailable": "ไม่สามารถดึงรายการโมเดลได้ ตรวจสอบที่อยู่และ API Key แล้วลองอีกครั้ง",
-  "speechModelsEmpty": "บริการไม่ได้ส่งรายการโมเดลถอดเสียงกลับมา กรุณากรอกโมเดลด้วยตนเอง",
+  "speechModelsEmpty": "ไม่พบโมเดลที่เข้ากันได้ โปรดป้อนรหัสโมเดลด้วยตนเอง",
   "speechModelsChoose": "เลือกโมเดล",
   "speechCustomModel": "โมเดลที่กำหนดเอง…",
   "speechSearchModels": "ค้นหาโมเดล",

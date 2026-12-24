@@ -77,6 +77,8 @@ pub enum ServiceProfileError {
     UnsupportedSpeechEndpointOverride,
     #[error("Enter a valid HTTPS/WSS endpoint (or HTTP/WS on localhost), without URL credentials, query or fragment.")]
     InvalidSpeechEndpointOverride,
+    #[error("Only OpenRouter profiles can switch between OpenRouter modes.")]
+    UnsupportedOpenRouterModeSwitch,
 }
 
 /// A patch for one route's optional display name; an empty name removes it.
@@ -289,6 +291,38 @@ impl ServiceProfile {
         Ok(profile)
     }
 
+    /// Switch one OpenRouter profile between its three service modes in place.
+    /// Provider-specific metadata is cleared because the old wire protocol no
+    /// longer exists. The OpenRouter API key is migrated by the settings store.
+    pub fn switched_openrouter_mode(
+        &self,
+        target: ProviderKind,
+    ) -> Result<Self, ServiceProfileError> {
+        if !self.provider.is_openrouter_family() || !target.is_openrouter_family() {
+            return Err(ServiceProfileError::UnsupportedOpenRouterModeSwitch);
+        }
+        if self.provider == target {
+            return Ok(self.clone());
+        }
+        let mut next = self.clone();
+        next.provider = target;
+        next.speech_translation_mode = SpeechTranslationMode::Simultaneous;
+        next.speech_endpoint_override = None;
+        next.qwen_mt_model_override = None;
+        next.custom_speech_source_languages = None;
+        next.speech_recognition_name = None;
+        next.speech_model_overrides = SpeechModelOverrides::default();
+        // Keep the independent translator dormant during simultaneous translation,
+        // just like the other integrated modes. Only ASR may use it.
+        let keep_preset = next
+            .language_preset
+            .is_some_and(|preset| next.validate_language_preset(preset).is_ok());
+        if !keep_preset {
+            next.language_preset = None;
+        }
+        next.validated()
+    }
+
     pub fn set_xai_speech(
         &mut self,
         mode: XAISpeechMode,
@@ -466,6 +500,9 @@ impl ServiceProfile {
     }
 
     pub fn text_translation(&self) -> TextTranslation {
+        if self.provider == ProviderKind::OpenRouterRealtime {
+            return TextTranslation::FollowService;
+        }
         if self.provider.supports_speech_translation_mode() && !self.uses_realtime_asr() {
             return TextTranslation::FollowService;
         }
@@ -597,6 +634,7 @@ impl ServiceProfile {
     /// turn Grok Voice into a recognizer with an independent text phase.
     pub fn supports_text_translation_configuration(&self) -> bool {
         self.provider.supports_text_translation()
+            || self.provider == ProviderKind::OpenRouterRealtime
             || self.provider == ProviderKind::XAIRealtime
             || self.provider.supports_speech_translation_mode()
     }

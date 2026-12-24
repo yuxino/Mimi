@@ -254,6 +254,27 @@ pub async fn profile_select(
 }
 
 #[tauri::command]
+pub async fn profile_switch_openrouter_mode(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    profile_id: String,
+    provider: ProviderKind,
+) -> Result<SettingsSnapshotPayload, String> {
+    let _lifecycle = state.session.settings_mutation_guard(true).await?;
+    ensure_profile_mutation_allowed(state.session.has_active_session())?;
+    let previous_profile = state.settings.active_profile()?;
+    let configuration_failure = state.session.configuration_failure_snapshot();
+    let changes_active_speech_route = previous_profile.id == profile_id;
+    state
+        .settings
+        .switch_openrouter_mode(&profile_id, provider)?;
+    state
+        .session
+        .configuration_saved(configuration_failure, changes_active_speech_route);
+    emit_settings_snapshot(&app, &state.settings)
+}
+
+#[tauri::command]
 pub async fn profile_delete(
     app: AppHandle,
     state: State<'_, AppState>,

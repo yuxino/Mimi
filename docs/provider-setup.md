@@ -249,6 +249,10 @@ On desktop or Android, select **Models & Services → Add configuration → Clou
 - **Realtime speech recognition (Alpha)** streams 16 kHz audio to `elevenlabs/scribe-v3-live` and shows original captions as you speak. The model ID is fixed. For translations, add a [text translation service](#text-translation). Billing follows connection time, including silence. Long sessions reconnect automatically and may briefly bill two connections.
 - **Simultaneous translation (Alpha)** translates directly with a live voice model. No separate text service is needed. The default model is `x-ai/grok-voice` at `wss://openrouter.ai/api/alpha/realtime`. To override it, enter the full `provider/model` ID of a realtime translation model available to your account. The Alpha interface and available models may change.
 
+Stop subtitles to change the mode of an existing configuration. On desktop, choose **Service type** and confirm. On Android, tap the current mode below the configuration name, select a mode and tap **Save**. Mimi keeps your OpenRouter API key and resets incompatible models. Simultaneous translation pauses the separate text translator. Switching back to recognition restores the previous translation settings. Duplicate the configuration first if you want to keep a different model for each mode.
+
+For simultaneous translation, save the API key on desktop before clicking the download button beside the model. On Android, enter the API key and tap **Fetch models**. Choose a model and save your changes. If the list is empty, you can still enter a compatible model ID manually.
+
 <a id="custom-recognition"></a>
 
 ## Custom speech recognition and custom API endpoints

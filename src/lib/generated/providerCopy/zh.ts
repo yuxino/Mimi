@@ -64,7 +64,7 @@ export const PROVIDER_COPY = {
   "speechFetchModels": "获取模型",
   "speechFetchingModels": "正在获取模型…",
   "speechModelsUnavailable": "无法获取模型列表，请检查地址和 API Key 后重试。",
-  "speechModelsEmpty": "服务没有返回可用的语音转文字模型，请手动填写模型。",
+  "speechModelsEmpty": "没有找到兼容的模型，请手动填写模型 ID。",
   "speechModelsChoose": "选择模型",
   "speechCustomModel": "自定义模型…",
   "speechSearchModels": "搜索模型",

@@ -36,6 +36,22 @@ import org.junit.Test
 
 /** Actual JNI checks use synthetic credentials; live transport fixtures stay on loopback. */
 class NativeRuntimeJniTest {
+    @Test fun providerModelCatalogEndpointsResolveForEachSupportedProviderAcrossJni() {
+        fun endpoint(provider: String, slot: String) = NativeRuntimeConfiguration.exchange(JSONObject()
+            .put("operation", "provider_model_catalog_endpoint")
+            .put("provider", provider).put("slot", slot)).getString("endpoint")
+        assertEquals("https://api.openai.com/v1/models", endpoint("openAIRealtime", "translation"))
+        assertEquals("https://api.x.ai/v1/models", endpoint("xAIRealtime", "sourceTranscription"))
+        assertEquals("https://generativelanguage.googleapis.com/v1beta/models", endpoint("googleGeminiLive", "translation"))
+        assertEquals("https://dashscope.aliyuncs.com/api/v1/models", endpoint("alibabaCloud", "recognition"))
+        assertEquals("https://openrouter.ai/api/alpha/realtime/models", endpoint("openRouterRealtime", "translation"))
+        assertEquals("https://dashscope.aliyuncs.com/api/v1/models", endpoint("alibabaCloud", "qwenMt"))
+        val invalid = NativeRuntimeConfiguration.exchange(JSONObject()
+            .put("operation", "provider_model_catalog_endpoint")
+            .put("provider", "openRouterRealtime").put("slot", "recognition"))
+        assertEquals("speech_model_catalog_unsupported", invalid.getString("error"))
+    }
+
     @Test fun speechCatalogUsesItsOwnRouteAndOnlyReturnsModelIdsOrSafeErrorsAcrossJni() {
         val publicCatalog = NativeRuntimeConfiguration.exchange(JSONObject()
             .put("operation", "speech_model_catalog_endpoint").put("endpoint", "https://openrouter.ai/api/v1"))

@@ -340,6 +340,135 @@ impl SettingsStore {
         Ok(copy)
     }
 
+    /// Switch an OpenRouter profile between the HTTP ASR, Realtime ASR and
+    /// Realtime translation modes without asking for the API key again. The
+    /// credential slots are keyed by provider, so move them together with the
+    /// profile metadata and restore the old catalog if any step fails.
+    pub fn switch_openrouter_mode(
+        &self,
+        profile_id: &str,
+        target: ProviderKind,
+    ) -> Result<ServiceProfile, String> {
+        if self.catalog_write_blocked {
+            return Err(PROFILE_CATALOG_UNAVAILABLE.to_string());
+        }
+        if !target.is_openrouter_family() {
+            return Err("provider-mismatch".into());
+        }
+        let (_, profiles) = self.profile_catalog()?;
+        let current = profiles
+            .into_iter()
+            .find(|profile| profile.id == profile_id)
+            .ok_or_else(|| PROFILE_NOT_FOUND.to_string())?;
+        if !current.provider.is_openrouter_family() {
+            return Err("provider-mismatch".into());
+        }
+        if current.provider == target {
+            return Ok(current);
+        }
+        let updated = current
+            .switched_openrouter_mode(target)
+            .map_err(|error| error.to_string())?;
+
+        self.retry_profile_credential_errors(&current, true, true);
+        let previous_speech = self
+            .load_api_key_for_profile(&current)
+            .map_err(SecretStoreError::public_error)?;
+        let next_speech = previous_speech
+            .as_deref()
+            .map(|value| Self::openrouter_switched_speech_credentials(&current, target, value))
+            .transpose()?;
+        let previous_destination = self.destination_value(&current)?;
+        // A failed cleanup (or an interrupted earlier switch) can leave old
+        // accounts behind. Never activate those when the current profile has
+        // no corresponding credential. Snapshot both before changing either.
+        self.retry_profile_credential_errors(&updated, true, true);
+        let old_speech = self
+            .load_api_key_for_profile(&updated)
+            .map_err(SecretStoreError::public_error)?;
+        let old_text = self.destination_value(&updated)?;
+        let change_speech = next_speech != old_speech;
+        let change_text = previous_destination != old_text;
+        let write_speech = |value: Option<&str>| match value {
+            Some(value) => self.save_api_key_for_profile(&updated, value, true),
+            None => self.delete_api_key_for_profile(&updated),
+        };
+        let mut touched_text = false;
+        let result = (|| -> Result<(), String> {
+            if change_speech {
+                write_speech(next_speech.as_deref())?;
+            }
+            if change_text {
+                touched_text = true;
+                self.write_destination_value(&updated, previous_destination.as_deref(), true)?;
+            }
+            self.mutate_catalog_with_normalization(Some(profile_id), |catalog| {
+                let slot = catalog
+                    .profiles
+                    .iter_mut()
+                    .find(|profile| profile.id == profile_id)
+                    .ok_or_else(|| PROFILE_NOT_FOUND.to_string())?;
+                if *slot != current {
+                    return Err(PROFILE_CATALOG_UNAVAILABLE.to_string());
+                }
+                *slot = updated.clone();
+                Ok(())
+            })
+        })();
+        if let Err(error) = result {
+            if touched_text
+                && self
+                    .write_destination_value(&updated, old_text.as_deref(), false)
+                    .is_err()
+            {
+                tracing::warn!("openrouter mode switch rollback failed label=text_destination");
+            }
+            if change_speech && write_speech(old_speech.as_deref()).is_err() {
+                tracing::warn!("openrouter mode switch rollback failed label=speech");
+            }
+            return Err(error);
+        }
+
+        // The old provider accounts are unreachable after the catalog commit.
+        // Cleanup failure must not undo an otherwise complete switch.
+        if previous_speech.is_some() && self.delete_api_key_for_profile(&current).is_err() {
+            tracing::warn!("openrouter mode switch cleanup failed label=previous_speech");
+        }
+        if previous_destination.is_some()
+            && self.write_destination_value(&current, None, false).is_err()
+        {
+            tracing::warn!("openrouter mode switch cleanup failed label=previous_text_destination");
+        }
+        Ok(updated)
+    }
+
+    fn openrouter_switched_speech_credentials(
+        current: &ServiceProfile,
+        target: ProviderKind,
+        value: &str,
+    ) -> Result<String, String> {
+        let credentials = ProviderCredentials::decode_for_profile(current, value)
+            .map_err(|error| error.to_string())?;
+        let api_key = credentials
+            .direct_api_key()
+            .ok_or_else(|| "credential_unavailable".to_string())?
+            .to_owned();
+        let next = if target == ProviderKind::OpenRouter {
+            ProviderCredentials::CustomSpeech {
+                endpoint:
+                    mimi_runtime::core::protocols::recognition::openai_http_asr::openrouter_endpoint()
+                        .to_string(),
+                model: mimi_runtime::core::protocols::recognition::openai_http_asr::OPENROUTER_DEFAULT_MODEL
+                    .to_string(),
+                api_key,
+            }
+        } else {
+            ProviderCredentials::api_key(api_key)
+        };
+        next.encode_for_keychain(target)
+            .map_err(|error| error.to_string())
+    }
+
     #[cfg(test)]
     pub fn update_profile(&self, profile_id: &str, name: &str) -> Result<ServiceProfile, String> {
         self.update_profile_options(profile_id, Some(name), None, None, None, None, None, None)

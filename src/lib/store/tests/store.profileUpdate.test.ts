@@ -2,10 +2,10 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { SettingsSnapshot } from "../../types";
 import { disposeStoreSnapshotStreams, useStore } from "../../store";
 
-const native = vi.hoisted(() => ({ listenSettings: vi.fn(), listenSession: vi.fn(), getSettings: vi.fn(), getSession: vi.fn(), updateProfile: vi.fn(), createProfile: vi.fn() }));
+const native = vi.hoisted(() => ({ listenSettings: vi.fn(), listenSession: vi.fn(), getSettings: vi.fn(), getSession: vi.fn(), updateProfile: vi.fn(), createProfile: vi.fn(), switchOpenRouterMode: vi.fn() }));
 vi.mock("../../ipc", async original => ({ ...await original<typeof import("../../ipc")>(), isTauri: true,
   listenSettingsChanged: native.listenSettings, listenSessionState: native.listenSession,
-  settingsGet: native.getSettings, sessionGetState: native.getSession, profileUpdate: native.updateProfile, profileCreate: native.createProfile,
+  settingsGet: native.getSettings, sessionGetState: native.getSession, profileUpdate: native.updateProfile, profileCreate: native.createProfile, profileSwitchOpenRouterMode: native.switchOpenRouterMode,
 }));
 
 const initial = useStore.getState();
@@ -84,4 +84,16 @@ it("propagates a failed metadata write without changing the current snapshot", a
   native.updateProfile.mockRejectedValueOnce(new Error("profile_catalog_unavailable"));
   await expect(useStore.getState().updateProfile(profileId, "Unsaved name")).rejects.toThrow("profile_catalog_unavailable");
   expect(useStore.getState().settings).toBe(settings);
+});
+
+it("switches an OpenRouter mode through its dedicated command", async () => {
+  const switched: SettingsSnapshot = {
+    ...settings,
+    profiles: [{ ...settings.profiles[0], provider: "openRouterRealtimeAsr" }],
+  };
+  native.switchOpenRouterMode.mockResolvedValueOnce(switched);
+  const result = await useStore.getState().switchOpenRouterMode(profileId, "openRouterRealtimeAsr");
+  expect(native.switchOpenRouterMode).toHaveBeenCalledExactlyOnceWith(profileId, "openRouterRealtimeAsr");
+  expect(result).toBe(switched);
+  expect(useStore.getState().settings).toBe(switched);
 });

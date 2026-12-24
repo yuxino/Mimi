@@ -73,7 +73,7 @@
     <string name="speech_fetch_models">Modelle abrufen</string>
     <string name="speech_fetching_models">Modelle werden abgerufen…</string>
     <string name="speech_models_unavailable">Modelle konnten nicht abgerufen werden. Prüfen Sie Adresse und API-Schlüssel und versuchen Sie es erneut.</string>
-    <string name="speech_models_empty">Der Dienst hat keine Transkriptionsmodelle zurückgegeben. Geben Sie das Modell manuell ein.</string>
+    <string name="speech_models_empty">Keine kompatiblen Modelle gefunden. Geben Sie die Modell-ID manuell ein.</string>
     <string name="speech_models_choose">Modell auswählen</string>
     <string name="speech_custom_model">Benutzerdefiniertes Modell…</string>
     <string name="speech_search_models">Modelle suchen</string>

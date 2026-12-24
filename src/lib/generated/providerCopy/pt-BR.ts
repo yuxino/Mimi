@@ -64,7 +64,7 @@ export const PROVIDER_COPY = {
   "speechFetchModels": "Buscar modelos",
   "speechFetchingModels": "Buscando modelos…",
   "speechModelsUnavailable": "Não foi possível buscar os modelos. Verifique o endereço e a chave de API e tente novamente.",
-  "speechModelsEmpty": "O serviço não retornou modelos de transcrição. Informe o modelo manualmente.",
+  "speechModelsEmpty": "Nenhum modelo compatível encontrado. Insira o ID do modelo manualmente.",
   "speechModelsChoose": "Escolha um modelo",
   "speechCustomModel": "Modelo personalizado…",
   "speechSearchModels": "Pesquisar modelos",

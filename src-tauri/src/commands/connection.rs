@@ -42,6 +42,45 @@ pub async fn profile_list_speech_models(
     .map_err(|error| error.to_string())
 }
 
+/// List model IDs for a built-in speech provider's model override field.
+/// The saved credential stays in the native process and is forwarded only to
+/// the provider's official model catalog endpoint (or the configured override).
+#[tauri::command]
+pub async fn profile_list_provider_models(
+    state: tauri::State<'_, AppState>,
+    profile_id: String,
+    slot: String,
+) -> Result<Vec<String>, String> {
+    let (_, profiles) = state.settings.profile_catalog()?;
+    let profile = profiles
+        .iter()
+        .find(|profile| profile.id == profile_id)
+        .ok_or("profile_not_found")?;
+    let (provider, endpoint_override, api_key) = state
+        .settings
+        .speech_override_model_catalog_request(profile, &slot)?;
+    let proxy = if slot == "qwenMt" {
+        &profile.text_network_proxy
+    } else {
+        &profile.speech_network_proxy
+    };
+    let network = mimi_runtime::clients::transport::provider_network::ProviderNetwork::resolve(
+        proxy
+            .as_ref()
+            .unwrap_or(&state.settings.preferences().network_proxy),
+    )
+    .map_err(|_| "custom_speech_unreachable")?;
+    mimi_runtime::clients::recognition::model_catalog::fetch_override_models(
+        provider,
+        endpoint_override.as_deref(),
+        &api_key,
+        &slot,
+        &network,
+    )
+    .await
+    .map_err(|error| error.to_string())
+}
+
 /// Explicit authorization/readiness check. No capture or current-session changes.
 #[tauri::command]
 pub async fn profile_test_connection(

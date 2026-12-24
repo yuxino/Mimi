@@ -73,7 +73,7 @@
     <string name="speech_fetch_models">모델 가져오기</string>
     <string name="speech_fetching_models">모델을 가져오는 중…</string>
     <string name="speech_models_unavailable">모델을 가져올 수 없습니다. 주소와 API 키를 확인한 뒤 다시 시도하세요.</string>
-    <string name="speech_models_empty">서비스가 음성 인식 모델을 반환하지 않았습니다. 모델을 직접 입력하세요.</string>
+    <string name="speech_models_empty">호환되는 모델이 없습니다. 모델 ID를 직접 입력하세요.</string>
     <string name="speech_models_choose">모델 선택</string>
     <string name="speech_custom_model">사용자 지정 모델…</string>
     <string name="speech_search_models">모델 검색</string>

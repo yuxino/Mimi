@@ -253,6 +253,64 @@ export function updatePreviewProfile(
   return snapshot;
 }
 
+/**
+ * Browser-only counterpart of the native OpenRouter mode switch. Native
+ * credentials are migrated by the Rust store; here only the profile shape is
+ * updated so the settings UI can be exercised without Tauri.
+ */
+export function switchPreviewOpenRouterMode(
+  current: SettingsSnapshot,
+  profileId: string,
+  provider: ServiceProvider,
+): SettingsSnapshot {
+  if(!["openRouter", "openRouterRealtimeAsr", "openRouterRealtime"].includes(provider)) {
+    throw new Error("provider-mismatch");
+  }
+  const profile = current.profiles.find(candidate => candidate.id === profileId);
+  if(!profile) throw new Error("profile-not-found");
+  if(!["openRouter", "openRouterRealtimeAsr", "openRouterRealtime"].includes(profile.provider)) {
+    throw new Error("provider-mismatch");
+  }
+  if(profile.provider === provider) return current;
+  const speech = profile.speechCredentialState ?? profile.credentialState;
+  let next = {
+    ...profile,
+    provider,
+    speechTranslationMode: "simultaneous" as const,
+    speechEndpointOverride: undefined,
+    qwenMtModelOverride: undefined,
+    customSpeechSourceLanguages: undefined,
+    speechRecognitionName: undefined,
+    speechModelOverrides: undefined,
+    speechCredentialState: speech,
+    credentialState: provider === "openRouterRealtime" || !profile.textTranslation
+      || profile.textTranslation === "followService" || profile.textTranslation === "apple"
+      || profile.textCredentialState === "present" ? speech
+      : speech === "unavailable" ? "unavailable" as const : "missing" as const,
+  };
+  if(next.languagePreset) {
+    const capabilities = capabilitiesForProfile({ ...next, provider });
+    if(
+      !capabilities.sourceLanguages.includes(next.languagePreset.sourceLanguage)
+      || !capabilities.targetLanguages.includes(next.languagePreset.targetLanguage)
+    ) {
+      next = { ...next, languagePreset: undefined };
+    }
+  }
+  const snapshot = {
+    ...current,
+    profiles: current.profiles.map(candidate => candidate.id === profileId ? next : candidate),
+  };
+  if (current.activeProfileId === profileId) {
+    snapshot.languageCapabilities = undefined;
+    const targets = targetLanguagesForSettings(snapshot);
+    if (!targets.includes(snapshot.targetLanguage)) snapshot.targetLanguage = targets[0]!;
+    const sources = sourceLanguagesForSettings(snapshot);
+    if (!sources.includes(snapshot.sourceLanguage)) snapshot.sourceLanguage = sources[0]!;
+  }
+  return snapshot;
+}
+
 export function selectPreviewProfile(
   current: SettingsSnapshot,
   profileId: string,
