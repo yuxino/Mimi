@@ -11,6 +11,7 @@ mod lifecycle;
 #[cfg(test)]
 mod lifecycle_tests;
 mod ownership;
+mod profile_repair;
 mod publication;
 mod recording_state;
 mod recovery;

@@ -7,6 +7,7 @@ import android.provider.Settings
 import android.view.Gravity
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.Spinner
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import app.yuxino.mimi.android.R
@@ -24,11 +25,16 @@ import app.yuxino.mimi.android.services.setup.providerTitle
 import app.yuxino.mimi.android.settings.SettingsStore
 import app.yuxino.mimi.android.ui.HelpUi
 import app.yuxino.mimi.android.ui.layout.ControlScrollView
+import app.yuxino.mimi.android.ui.layout.LabeledPickerRow
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
 
 /** Phone setup keeps provider work separate from permission inspection. */
-internal class FirstRunGuide(private val activity: AppCompatActivity, private val start: () -> Unit) {
+internal class FirstRunGuide(
+    private val activity: AppCompatActivity,
+    private val bindInput: (Spinner) -> Unit,
+    private val start: () -> Unit,
+) {
     private var dialog: BottomSheetDialog? = null
     var step = 0
     private var selected = ServiceProvider.fromId(
@@ -86,7 +92,7 @@ internal class FirstRunGuide(private val activity: AppCompatActivity, private va
     fun dismiss() { dialog?.dismiss() }
     fun refresh() {
         if (Settings.canDrawOverlays(activity)) prefs.edit().putBoolean("overlay-granted", true).apply()
-        if (audioPermission()) prefs.edit().putBoolean("audio-granted", true).apply()
+        if (audioPermission()) prefs.edit().putBoolean("audio-granted", true).remove("audio-denied").apply()
         if (!showing) return
         val state = "$profileId:${selectedTitle()}:${configured()}:${Settings.canDrawOverlays(activity)}:" +
             "${input()}:${audioPermission()}:${MimiService.isRunning}:${MimiService.captureObservation?.state}:" +
@@ -136,13 +142,12 @@ internal class FirstRunGuide(private val activity: AppCompatActivity, private va
         when (step) {
             0 -> {
                 label(activity.getString(R.string.guide_intro), 24f)
-                label(activity.getString(R.string.guide_selected_input, inputLabel()), muted = true)
                 val profiles = runCatching { SettingsStore.profiles(activity) }.getOrElse {
                     label(activity.getString(R.string.guide_storage_unavailable))
                     button(activity.getString(R.string.profiles_retry), "guide-storage-retry") { render() }
                     return
                 }
-                body.addView(android.widget.Spinner(activity).apply {
+                body.addView(Spinner(activity).apply {
                     tag = "guide-provider"
                     adapter = android.widget.ArrayAdapter(activity, R.layout.guide_spinner_item,
                         profiles.map { it.name } + ORDERED_SERVICE_PROVIDERS.map { activity.getString(R.string.guide_add_provider, speechProviderName(activity, it)) }).apply { setDropDownViewResource(R.layout.mimi_spinner_dropdown) }
@@ -165,6 +170,21 @@ internal class FirstRunGuide(private val activity: AppCompatActivity, private va
                             activity.getString(R.string.guide_continue_provider, selectedTitle())
                     }, LinearLayout.LayoutParams(-1, -2))
                 } else label(providerDescription(activity, selected), muted = true)
+                body.addView(LabeledPickerRow(activity).apply {
+                    isBaselineAligned = false
+                    addView(HelpUi.heading(activity, activity.getString(R.string.capture_input_label),
+                        activity.getString(R.string.capture_input_help), 17f, "guide-input-help"))
+                    addView(Spinner(activity, Spinner.MODE_DROPDOWN).apply {
+                        tag = "guide-audio-input"
+                        contentDescription = activity.getString(R.string.capture_input_label)
+                        minimumHeight = dp(48)
+                        setBackgroundResource(R.drawable.settings_field)
+                        setPopupBackgroundResource(R.color.mimi_bg)
+                        bindInput(this)
+                    }, LinearLayout.LayoutParams(-1, -2))
+                }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
+                label(activity.getString(R.string.guide_selected_input, inputLabel()), muted = true)
+                if (input() == CaptureInput.BOTH) label(activity.getString(R.string.capture_input_help), muted = true)
                 button(activity.getString(R.string.guide_continue_provider, selectedTitle()), "guide-next") { step = 1; render() }
             }
             1 -> {
@@ -207,7 +227,14 @@ internal class FirstRunGuide(private val activity: AppCompatActivity, private va
                     CaptureInput.MICROPHONE -> R.string.guide_microphone_trial
                     CaptureInput.BOTH -> R.string.guide_both_trial
                 }), activity.getString(if (input().usesMicrophone) R.string.microphone_source_hint else R.string.guide_capture_limits), "guide-capture-help")
-                label(activity.getString(if (input().usesMicrophone) R.string.guide_microphone_trial_hint else R.string.guide_trial_hint, providerTitle(activity, selected)), muted = true)
+                val provider = providerTitle(activity, selected)
+                if (input() == CaptureInput.BOTH) {
+                    label(provider, muted = true)
+                    label(activity.getString(R.string.capture_input_help), muted = true)
+                } else {
+                    val hint = if (input().usesMicrophone) R.string.guide_microphone_trial_hint else R.string.guide_trial_hint
+                    label(activity.getString(hint, provider), muted = true)
+                }
                 label(when {
                     !MimiService.isRunning -> activity.getString(R.string.guide_not_started)
                     MimiService.captureObservation?.state == app.yuxino.mimi.android.capture.CaptureHealth.State.NO_PCM -> activity.getString(R.string.guide_no_pcm)

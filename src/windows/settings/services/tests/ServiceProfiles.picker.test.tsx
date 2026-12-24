@@ -3,15 +3,15 @@ import { SettingsToastRegion } from "../../feedback/SettingsToast";
 import { act } from "react";
 import { diagnosticCopy, profileErrorMessage } from "../../../../lib/providers/connectionDiagnostics";
 import { speechLanguageGuidance, targetLanguageOptionLabel } from "../../../../lib/providers/speechLanguageGuidance";
-import { I18N, providerDisplayName, setStoredUiLanguage } from "../../../../lib/i18n";
-import { profileRevealCredential, testProfileConnection } from "../../../../lib/ipc";
+import { I18N, providerDisplayName, setStoredUiLanguage, UI_LANGUAGES } from "../../../../lib/i18n";
+import { getAppleSpeechSupport, prepareAppleSpeechLanguage, profileRevealCredential, testProfileConnection } from "../../../../lib/ipc";
 import { serviceProviderGroups, sourceLanguagesForSettings, targetLanguagesForSettings } from "../../../../lib/providers/providerCapabilities";
 import { TARGET_LANGUAGE_DISPLAY_NAMES } from "../../../../lib/types";
 import { ProfileLanguageSettings } from "../languages/ProfileLanguageSettings";
 import { ServiceProfiles } from "../ServiceProfiles";
 import type { ServiceProfile, SettingsSnapshot } from "../../../../lib/types";
 import { expect, it, vi } from "vitest";
-import { createServiceProfilesHarness, profile, settings } from "./serviceProfilesTestHarness";
+import { appleSupport, createServiceProfilesHarness, profile, settings } from "./serviceProfilesTestHarness";
 
 const actions = vi.hoisted(() => ({
   createProfile: vi.fn(), duplicateProfile: vi.fn(), updateProfile: vi.fn(), selectProfile: vi.fn(),
@@ -836,4 +836,39 @@ it.each(["missing", "unavailable"] as const)("does not claim that the selected p
   expect(status.querySelector(".credential-badge")).not.toBeNull();
   expect(status.textContent).not.toContain(I18N.settings.activeProfile);
   expect(status.querySelector(".profile-active-badge svg")).toBeNull();
+});
+
+it.each(UI_LANGUAGES)("explains costs and verified Mac resources before the first service in %s", async language => {
+  setStoredUiLanguage(language);
+  vi.spyOn(navigator, "userAgent", "get").mockReturnValue("Macintosh");
+  let finish!: (value: typeof appleSupport) => void;
+  vi.mocked(getAppleSpeechSupport).mockReturnValueOnce(new Promise(resolve => { finish = resolve; }));
+  await render({ ...settings, profiles: [], activeProfileId: "" });
+  const intro = () => harness.host.querySelector(".provider-picker__intro")?.textContent;
+  expect(intro()).toContain(I18N.settings.quickStartServiceBody);
+  expect(intro()).not.toContain(I18N.settings.quickStartAppleBody);
+  await act(async () => finish(appleSupport));
+  expect(intro()).toContain(I18N.settings.quickStartAppleBody);
+  expect(harness.host.querySelector('[data-provider="appleSpeech"]')).not.toBeNull();
+  expect(harness.host.querySelector('[data-provider="customOpenAIHttpASR"]')?.parentElement
+    ?.querySelector(".settings-help-control__description")?.textContent).toBe(I18N.settings.customSpeechRequirementsOpenAIHttp);
+  await previewProvider("appleSpeech");
+  await click(I18N.settings.cancel);
+  expect(actions.createProfile).not.toHaveBeenCalled();
+  expect(prepareAppleSpeechLanguage).not.toHaveBeenCalled();
+  expect(testProfileConnection).not.toHaveBeenCalled();
+  expect(profileRevealCredential).not.toHaveBeenCalled();
+});
+
+it.each(["Linux", "Windows NT 10.0", "Macintosh"])("does not promise Apple or repeat first-use copy when adding a second service on %s", async agent => {
+  vi.spyOn(navigator, "userAgent", "get").mockReturnValue(agent);
+  if (agent === "Macintosh") vi.mocked(getAppleSpeechSupport).mockRejectedValueOnce(new Error("synthetic-failure"));
+  await render({ ...settings, profiles: [], activeProfileId: "" });
+  expect(harness.host.textContent).not.toContain(I18N.settings.quickStartAppleBody);
+  expect(harness.host.textContent).not.toContain("synthetic-failure");
+  await render();
+  await click(I18N.settings.addProfile);
+  expect(harness.host.querySelector(".provider-picker__intro")).toBeNull();
+  expect(actions.createProfile).not.toHaveBeenCalled();
+  expect(prepareAppleSpeechLanguage).not.toHaveBeenCalled();
 });

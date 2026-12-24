@@ -146,6 +146,10 @@ export function ServiceProfiles({
     setPendingConfirmation(null);
   }
 
+  // An external error action must not unmount a different editor and discard
+  // an unsubmitted credential. Let the user finish editing or switch explicitly.
+  const keepEditor = sessionStatusKind === "error" && showsEditor && selectedProfile?.id !== activeProfile?.id;
+
   if (visible && profileEditorRequest > 0 && profileEditorRequest !== handledProfileEditorRequest
     && pendingAction !== null && deferredProfileEditorRequest !== profileEditorRequest) {
     setDeferredProfileEditorRequest(profileEditorRequest);
@@ -158,7 +162,7 @@ export function ServiceProfiles({
     setHandledProfileEditorRequest(profileEditorRequest);
     // A failed deferred save must keep its draft and retry visible. A new
     // explicit navigation request can still leave that editor afterwards.
-    if (profileEditorRequest > 0 && activeProfile
+    if (profileEditorRequest > 0 && activeProfile && !keepEditor
       && !(deferredProfileEditorRequest === profileEditorRequest && (profileOperationFailed || feedback?.tone === "error"))) {
       setOpenedProfileEditorRequest(profileEditorRequest);
       setSelectedProfileId(activeProfile.id);
@@ -552,6 +556,15 @@ export function ServiceProfiles({
       <div ref={navigationRoot}>
         {!showsEditor && !pickerVisible && overview}
         <SettingsSection id="service-profiles" title={I18N.settings.serviceProfilesTitle} hideHeading>
+          {keepEditor && profileEditorRequest > 0 && activeProfile && (
+            <InlineFeedback tone="info">
+              {I18N.settings.currentProfile} · <bdi>{activeProfile.name}</bdi>{" "}
+              <button type="button" className="settings-link" disabled={pendingAction !== null}
+                onClick={() => { setShowsProviderPicker(false); openEditor(activeProfile.id); }}>
+                {I18N.overlay.openCurrentProfile}
+              </button>
+            </InlineFeedback>
+          )}
           {pickerVisible && (
             <ProviderPicker
               initialSetup={initialSetup}

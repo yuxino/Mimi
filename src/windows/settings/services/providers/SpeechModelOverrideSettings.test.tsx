@@ -317,6 +317,11 @@ describe("SpeechModelOverrideSettings", () => {
     });
     const input = host.querySelector<HTMLInputElement>("input")!;
     expect(input.placeholder).toBe("Default: qwen-mt-flash");
+    const field = input.closest(".service-stage .settings-field");
+    expect(field).not.toBeNull();
+    const catalog = field?.querySelector(":scope > .model-catalog-picker");
+    expect(catalog?.contains(input)).toBe(true);
+    expect(catalog?.querySelector(":scope > button.settings-button")).toBeTruthy();
     setInputValue(input, "qwen-mt-turbo");
     const saveButton = host.querySelector<HTMLButtonElement>("button.settings-button--primary")!;
     await act(async () => {

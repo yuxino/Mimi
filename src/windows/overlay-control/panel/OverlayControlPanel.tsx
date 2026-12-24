@@ -3,6 +3,7 @@ import { SettingsToastRegion } from "../../settings/feedback/SettingsToast";
 import { activeServiceProfile } from "../../../lib/providers/providerCapabilities";
 import { speechLanguageGuidance, targetLanguageOptionLabel } from "../../../lib/providers/speechLanguageGuidance";
 import { SettingsHelp } from "../../settings/feedback/SettingsHelp";
+import { sessionErrorSettingsLabel } from "../../../lib/session/sessionErrorPresentation";
 import { SessionErrorFeedback } from "../../../components/feedback/session/SessionErrorFeedback";
 import { useDesktopShortcuts } from "../../../lib/shortcuts/useDesktopShortcuts";
 import { Select } from "../../../components/inputs/Select";
@@ -245,7 +246,7 @@ export function OverlayControlPanel({
 
         {sessionErrorMessage && <SessionErrorFeedback permissionRequired={permissionRequired}
           message={sessionErrorMessage}
-          configureLabel={errorSettingsTarget === "appleSpeechResources" ? I18N.settings.appleSpeechOpenResources : undefined}
+          configureLabel={sessionErrorSettingsLabel(errorSettingsTarget)}
           onConfigure={() => performAction("settings", () => onShowSettings(errorSettingsTarget ?? "service"))}
           onRetry={onRetrySession ? () => performAction("retry", onRetrySession, false) : undefined}
           disabled={pendingAction !== null || isChangingSession}

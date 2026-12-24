@@ -282,8 +282,11 @@ pub async fn profile_delete(
 ) -> Result<SettingsSnapshotPayload, String> {
     let _lifecycle = state.session.settings_mutation_guard(true).await?;
     ensure_profile_mutation_allowed(state.session.has_active_session())?;
-    let was_active = state.settings.active_profile()?.id == profile_id;
-    let configuration_failure = state.session.configuration_failure_snapshot();
+    let current = state.settings.active_profile()?;
+    let was_active = current.id == profile_id;
+    let configuration_failure = state
+        .session
+        .profile_selection_failure_snapshot(was_active, current.effective_provider());
     state.settings.delete_profile(&profile_id)?;
     state
         .session
@@ -302,7 +305,9 @@ pub async fn profile_save_credentials(
     ensure_profile_mutation_allowed(state.session.has_active_session())?;
     let mut profile = state.settings.active_profile()?;
     let is_active_profile = profile.id == profile_id;
-    let configuration_failure = state.session.configuration_failure_snapshot();
+    let configuration_failure = state
+        .session
+        .credential_failure_snapshot(profile.effective_provider(), &credentials);
     if profile.provider == ProviderKind::AppleSpeech && is_active_profile {
         if let ProviderCredentials::AlibabaTranslation {
             text_translation, ..

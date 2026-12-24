@@ -118,7 +118,7 @@ export function SettingsView() {
   const [profileEditorRequest, setProfileEditorRequest] = useState(0);
   const [sessionReaderOpen, setSessionReaderOpen] = useState(false);
   const profileEditorSequence = useRef(0);
-  const diagnosticNavigationFocus = useRef<string | null>(null);
+  const navigationFocus = useRef<string | null>(null);
 
   // Resolve the first native snapshot once. An empty catalog opens services;
   // later additions and credential changes preserve the user's current page.
@@ -167,10 +167,15 @@ export function SettingsView() {
   }, [activeCategory]);
 
   useEffect(() => {
-    if (diagnosticNavigationFocus.current === null) return;
-    document.getElementById(diagnosticNavigationFocus.current)?.focus();
-    diagnosticNavigationFocus.current = null;
+    if (navigationFocus.current === null) return;
+    document.getElementById(navigationFocus.current)?.focus();
+    navigationFocus.current = null;
   }, [activeCategory]);
+
+  const openGuidePage = (category: "service" | "voice" | "subtitles") => {
+    navigationFocus.current = `settings-category-${category}`;
+    selectCategory(category);
+  };
 
   const navigateToSettings = useCallback((target: SettingsNavigationTarget = "service") => {
     const category = target === "export" ? "export" : target === "voice" ? "voice" : "service";
@@ -320,8 +325,9 @@ export function SettingsView() {
             {activeCategory === "guide" && (
               <div id="getting-started-panel" className="settings-category-panel">
                 <QuickStartGuide
-                  onConfigureService={() => selectCategory("service")}
-                  onOpenSubtitles={() => selectCategory("subtitles")}
+                  onConfigureService={() => openGuidePage("service")}
+                  onOpenVoice={() => openGuidePage("voice")}
+                  onOpenSubtitles={() => openGuidePage("subtitles")}
                 />
               </div>
             )}
@@ -536,7 +542,7 @@ export function SettingsView() {
 
             <div id="diagnostics-panel" className={`settings-category-panel${activeCategory !== "diagnostics" ? " is-inactive" : ""}`}>
               <button id="settings-diagnostics-back" type="button" className="settings-button settings-button--quiet service-back settings-diagnostics-back" onClick={() => {
-                diagnosticNavigationFocus.current = "settings-category-diagnostics";
+                navigationFocus.current = "settings-category-diagnostics";
                 selectCategory("general");
               }}>
                 <Icon name="chevron-left" />{I18N.settings.backToGeneral}
@@ -609,7 +615,7 @@ export function SettingsView() {
               <SettingsSection id="advanced-settings" title={I18N.settings.advancedTitle}>
                 <SettingsRow label={I18N.settings.diagnosticsTitle}>
                   <button id="settings-category-diagnostics" type="button" className="settings-button settings-button--quiet" aria-controls="diagnostics-panel" onClick={() => {
-                    diagnosticNavigationFocus.current = "settings-diagnostics-back";
+                    navigationFocus.current = "settings-diagnostics-back";
                     selectCategory("diagnostics");
                   }}>
                     {I18N.settings.openDiagnostics}<Icon name="chevron-right" />

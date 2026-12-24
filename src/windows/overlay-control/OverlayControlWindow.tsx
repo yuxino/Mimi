@@ -6,7 +6,7 @@ import { memo, useCallback, useEffect, useRef, useSyncExternalStore, type RefObj
 import { effectiveUiLanguage, I18N, subscribeUiLanguage } from "../../lib/i18n";
 import { useOverlayControlMode } from "../../lib/overlay/useOverlayControlMode";
 import { useDesktopShortcuts } from "../../lib/shortcuts/useDesktopShortcuts";
-import { sessionErrorSettingsTarget } from "../../lib/providers/connectionDiagnostics";
+import { sessionErrorRecovery } from "../../lib/session/sessionErrorPresentation";
 import {
   isTauri,
   listenOverlayPointerMotion,
@@ -47,8 +47,7 @@ export const OverlayControlWindow = memo(function OverlayControlWindow({ embedde
   const sessionStatusKind = useStore(selectSessionStatusKind);
   const sessionErrorMessage = useStore(selectSessionErrorMessage);
   const permissionRequired = useStore(state => state.session.status.kind === "error" && isSystemAudioPermissionDenied(state.session.status.message));
-  const errorSettingsTarget = useStore(state => state.session.status.kind === "error" ? sessionErrorSettingsTarget(state.session.status.message) : null);
-  const errorRequiresConfiguration = errorSettingsTarget !== null;
+  const sessionError = useStore(state => state.session.status.kind === "error" ? state.session.status.message : null);
   const start = useStore(state => state.start);
   const collapsed = useStore((state) => state.session.isOverlayCollapsed);
   const sessionIsPaused = useStore((state) => state.session.isPaused);
@@ -66,6 +65,7 @@ export const OverlayControlWindow = memo(function OverlayControlWindow({ embedde
     selectHasRecognizingSourceDraft,
   );
   const settings = useStore((state) => state.settings);
+  const { target: errorSettingsTarget, requiresConfiguration: errorRequiresConfiguration } = sessionErrorRecovery(sessionError, settings);
   const trackLanguageChange = useLanguageNormalizationToast(settings);
   const selectProfile = useStore((state) => state.selectProfile);
   const switchSourceLanguage = useStore((state) => state.switchSourceLanguage);

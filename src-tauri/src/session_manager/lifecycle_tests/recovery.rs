@@ -1,5 +1,6 @@
 //! Recovery behavior regressions.
 
+use super::super::profile_repair::{CredentialScope, Repair};
 use super::*;
 
 #[tokio::test]
@@ -558,7 +559,7 @@ fn persisted_configuration_repair_restores_idle_without_losing_subtitles() {
     seed_ui_test_live_subtitles(&mut controller, AudioInput::System);
     controller.did_fail(error);
     let subtitles = controller.state.subtitles.clone();
-    let expected = Some((42, error.to_string()));
+    let expected = Repair::Configuration.snapshot(&controller.state.status, 42, NO_GENERATION);
     assert!(!clear_stale_configuration_error(
         &mut controller,
         expected.as_ref(),
@@ -579,7 +580,9 @@ fn persisted_configuration_repair_restores_idle_without_losing_subtitles() {
 #[test]
 fn configuration_repair_never_clears_newer_or_unrelated_failures() {
     let old = "audio3_error.setup.unsupported_language.UNSUPPORTED_LANGUAGE";
-    let expected = Some((42, old.to_string()));
+    let expected =
+        Repair::Configuration.snapshot(&SessionStatus::Error(old.into()), 42, NO_GENERATION);
+    assert!(expected.is_some());
     for (status, epoch) in [
         (SessionStatus::Error(old.into()), 43),
         (
@@ -634,4 +637,160 @@ async fn delayed_health_or_recovery_cleanup_cannot_erase_replacement_task() {
         let replacement = slot.lock().unwrap().take().unwrap();
         replacement.abort();
     }
+}
+
+#[test]
+fn saving_active_credentials_clears_only_the_matching_auth_failure() {
+    for error in [
+        "credential_authentication_failed",
+        "custom_speech_authentication_failed",
+        "custom_speech_credentials_missing",
+        "text_translation_credentials_missing",
+        "xai_stt_credentials_missing",
+        "gemini_transcribe_credentials_missing",
+        "Add an OpenAI API key in Settings.",
+    ] {
+        let mut controller = TranslationSessionController::default();
+        seed_ui_test_live_subtitles(&mut controller, AudioInput::System);
+        controller.did_fail(error);
+        let subtitles = controller.state.subtitles.clone();
+        let expected = Repair::Credentials(ProviderKind::OpenAIRealtime, CredentialScope::Both)
+            .snapshot(&controller.state.status, 42, NO_GENERATION);
+        assert!(!super::super::profile_repair::configuration_failure_requires_repair(error));
+        assert!(!clear_stale_configuration_error(
+            &mut controller,
+            expected.as_ref(),
+            42,
+            false
+        ));
+        assert!(!clear_stale_configuration_error(
+            &mut controller,
+            expected.as_ref(),
+            43,
+            true
+        ));
+        assert!(
+            clear_stale_configuration_error(&mut controller, expected.as_ref(), 42, true),
+            "{error}"
+        );
+        assert_eq!(controller.state.status, SessionStatus::Idle);
+        assert_eq!(controller.state.subtitles, subtitles);
+    }
+
+    for error in [
+        "credential_authentication_failed: extra",
+        "openai_realtime_quota_exhausted",
+        "transport_error",
+    ] {
+        let mut controller = TranslationSessionController::default();
+        controller.did_fail(error);
+        let expected = Repair::Credentials(ProviderKind::OpenAIRealtime, CredentialScope::Both)
+            .snapshot(&controller.state.status, 42, NO_GENERATION);
+        assert!(!clear_stale_configuration_error(
+            &mut controller,
+            expected.as_ref(),
+            42,
+            true
+        ));
+    }
+}
+
+fn captures_error(action: Repair, label: &str) -> bool {
+    action
+        .snapshot(&SessionStatus::Error(label.into()), 42, NO_GENERATION)
+        .is_some()
+}
+
+#[test]
+fn credential_scope_matches_only_the_builtin_missing_provider() {
+    use crate::core::services::credentials::ProviderCredentialsError;
+    let provider = ProviderKind::CustomOpenAIASR;
+    let missing = ProviderCredentialsError::Missing(provider).to_string();
+    let other = ProviderCredentialsError::Missing(ProviderKind::GoogleGeminiLive).to_string();
+    for action in [
+        Repair::Credentials(provider, CredentialScope::Speech),
+        Repair::profile_selection(true, provider),
+    ] {
+        assert!(captures_error(action, &missing));
+        for unexpected in [
+            &other[..],
+            &format!("{missing} extra"),
+            "Add the connection credentials for unknown in Settings.",
+        ] {
+            assert!(!captures_error(action, unexpected));
+        }
+    }
+    assert!(!captures_error(Repair::Configuration, &missing));
+}
+
+#[test]
+fn credential_scope_speech_save_preserves_a_text_failure() {
+    use crate::core::services::credentials::ProviderCredentials;
+    for (provider, request) in [
+        (
+            ProviderKind::CustomOpenAIASR,
+            ProviderCredentials::CustomSpeech {
+                endpoint: String::new(),
+                model: String::new(),
+                api_key: "synthetic".into(),
+            },
+        ),
+        (
+            ProviderKind::OpenAIRealtime,
+            ProviderCredentials::api_key("synthetic"),
+        ),
+        (
+            ProviderKind::AzureOpenAIRealtime,
+            ProviderCredentials::AzureOpenAI {
+                endpoint: String::new(),
+                deployment: String::new(),
+                transcription_deployment: String::new(),
+                api_key: "synthetic".into(),
+            },
+        ),
+    ] {
+        let speech = Repair::credentials(provider, &request);
+        assert!(!captures_error(
+            speech,
+            "text_translation_credentials_missing"
+        ));
+        assert!(!captures_error(speech, "apple_translation_assets_missing"));
+        assert!(captures_error(speech, "custom_speech_credentials_missing"));
+        assert!(captures_error(speech, "credential_authentication_failed"));
+    }
+}
+
+#[test]
+fn credential_scope_text_save_preserves_a_speech_failure() {
+    use crate::core::services::credentials::{ProviderCredentials, ProviderCredentialsError};
+    use crate::core::services::provider::TextTranslation;
+    let provider = ProviderKind::CustomOpenAIASR;
+    let request = |key: &str| ProviderCredentials::AlibabaTranslation {
+        api_key: key.into(),
+        text_translation: TextTranslation::DeepL,
+        endpoint: String::new(),
+        token: "synthetic".into(),
+        model: String::new(),
+        clear_token: false,
+    };
+    let text = Repair::credentials(provider, &request(""));
+    for label in [
+        "custom_speech_credentials_missing",
+        "xai_stt_authentication_failed",
+        "audio3_error.setup.authentication.INVALID_API_KEY",
+        &ProviderCredentialsError::Missing(provider).to_string(),
+    ] {
+        assert!(!captures_error(text, label), "{label}");
+    }
+    assert!(captures_error(text, "text_translation_credentials_missing"));
+    assert!(captures_error(text, "credential_authentication_failed"));
+    let combined = Repair::credentials(ProviderKind::AlibabaCloud, &request("synthetic"));
+    assert!(captures_error(
+        combined,
+        "audio3_error.setup.authentication.INVALID_API_KEY"
+    ));
+    assert!(captures_error(
+        combined,
+        "text_translation_credentials_missing"
+    ));
 }

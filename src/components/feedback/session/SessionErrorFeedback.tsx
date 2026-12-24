@@ -20,7 +20,7 @@ interface SessionErrorFeedbackProps {
 }
 
 /** Ongoing failures stay readable beside their recovery actions. */
-export function SessionErrorFeedback({ message, summary, actionsHidden = false, onConfigure, configureLabel = I18N.settings.openSpeechSettings, onRetry, disabled = false, permissionRequired = false }: SessionErrorFeedbackProps) {
+export function SessionErrorFeedback({ message, summary, actionsHidden = false, onConfigure, configureLabel, onRetry, disabled = false, permissionRequired = false }: SessionErrorFeedbackProps) {
   const compact = summary !== undefined;
   const [opening, setOpening] = useState(false);
   const [openFailed, setOpenFailed] = useState(false);
@@ -40,8 +40,8 @@ export function SessionErrorFeedback({ message, summary, actionsHidden = false, 
       {permissionRequired && <button type="button" className="session-error-feedback__action" disabled={disabled || opening} onClick={() => { void openPermissions(); }}>
         <Icon name="gear" />{permission.open}
       </button>}
-      {!permissionRequired && (!compact || !onRetry) && <button type="button" className="session-error-feedback__action" disabled={disabled} onClick={onConfigure}>
-        <Icon name="gear" />{configureLabel}
+      {!permissionRequired && (!compact || !onRetry || configureLabel) && <button type="button" className="session-error-feedback__action" disabled={disabled} onClick={onConfigure}>
+        <Icon name="gear" />{configureLabel ?? I18N.settings.openSpeechSettings}
       </button>}
       {onRetry && <button type="button" className="session-error-feedback__action" disabled={disabled} onClick={onRetry}>
         <Icon name="play" />{I18N.settings.sessionRetry}

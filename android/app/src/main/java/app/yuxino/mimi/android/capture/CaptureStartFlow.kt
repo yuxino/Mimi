@@ -12,11 +12,21 @@ import android.provider.Settings
 import android.widget.Toast
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.core.content.edit
 import app.yuxino.mimi.android.R
 import app.yuxino.mimi.android.localization.InterfaceLanguage
 import app.yuxino.mimi.android.settings.SettingsStore
 
 internal enum class CaptureStartResult { STARTED, PERMISSIONS_READY, CANCELLED, SETUP_REQUIRED, FAILED }
+
+/** Only an explicit retry can leave Mimi. Coming back never authorizes a capture. */
+internal object AudioPermissionRecovery {
+    fun offerSettings(fromHome: Boolean, denied: Boolean, showRationale: Boolean) =
+        fromHome && denied && !showRationale
+
+    fun afterSettings(permissionOnly: Boolean, granted: Boolean, overlay: Boolean) =
+        if (permissionOnly && granted && overlay) CaptureStartResult.PERMISSIONS_READY else CaptureStartResult.CANCELLED
+}
 
 /** One visible Activity owns consent and service delivery, independently of its UI. */
 internal class CaptureStartFlow(
@@ -56,6 +66,18 @@ internal class CaptureStartFlow(
         try { continuePermissions() } catch (_: RuntimeException) { failed() }
     }
 
+    // A first request also has no rationale. Require a recorded denial before
+    // offering Settings, and never redirect tile/shortcut starts there.
+    fun offerAudioSettings() = AudioPermissionRecovery.offerSettings(
+        fromHome = fromMainScreen,
+        denied = activity.getSharedPreferences("first_run", 0).getBoolean("audio-denied", false),
+        showRationale = ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.RECORD_AUDIO),
+    )
+
+    private fun clearAudioDenial() {
+        activity.getSharedPreferences("first_run", 0).edit { remove("audio-denied") }
+    }
+
     private fun continuePermissions() {
         val selected = input ?: SettingsStore.captureInput(activity).also { input = it }
         if (requiredInput != null && (selected != requiredInput || SettingsStore.captureInput(activity) != requiredInput)) {
@@ -79,7 +101,10 @@ internal class CaptureStartFlow(
             starting = true
             onChanged()
             notice(if (selected.usesMicrophone) R.string.microphone_permission_hint else R.string.need_audio_permission)
-            ActivityCompat.requestPermissions(activity, arrayOf(Manifest.permission.RECORD_AUDIO), REQ_AUDIO)
+            if (offerAudioSettings()) {
+                ActivityCompat.startActivityForResult(activity, Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.fromParts("package", activity.packageName, null)), REQ_AUDIO_SETTINGS, null)
+            } else ActivityCompat.requestPermissions(activity, arrayOf(Manifest.permission.RECORD_AUDIO), REQ_AUDIO)
             return
         }
         if (permissionOnly) {
@@ -105,9 +130,11 @@ internal class CaptureStartFlow(
         when (requestCode) {
             REQ_AUDIO -> {
                 starting = false
-                if (grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) begin(permissionOnly)
-                else {
-                    denied("audio-denied")
+                if (grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) {
+                    clearAudioDenial()
+                    begin(permissionOnly)
+                } else {
+                    if (grantResults.isNotEmpty()) denied("audio-denied")
                     notice(R.string.guide_audio_denied)
                     finish(CaptureStartResult.CANCELLED)
                 }
@@ -122,6 +149,13 @@ internal class CaptureStartFlow(
     fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         try {
             when (requestCode) {
+                REQ_AUDIO_SETTINGS -> {
+                    // Leaving Settings never consents to starting a microphone or sharing the screen.
+                    val restored = ContextCompat.checkSelfPermission(activity, Manifest.permission.RECORD_AUDIO) ==
+                        PackageManager.PERMISSION_GRANTED
+                    if (restored) clearAudioDenial()
+                    finish(AudioPermissionRecovery.afterSettings(permissionOnly, restored, Settings.canDrawOverlays(activity)))
+                }
                 REQ_OVERLAY -> {
                     starting = false
                     if (Settings.canDrawOverlays(activity)) begin(permissionOnly)
@@ -214,5 +248,6 @@ internal class CaptureStartFlow(
         const val REQ_PROJECTION = 12
         const val REQ_AUDIO = 13
         const val REQ_OVERLAY = 14
+        const val REQ_AUDIO_SETTINGS = 15
     }
 }

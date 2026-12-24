@@ -680,3 +680,21 @@ it("keeps Alibaba recognition key access in legacy DeepLX configurations", async
   expect(harness.host.querySelector<HTMLInputElement>(selector)!.value).toBe("synthetic-legacy-recognition-key");
   expect(actions.saveProfileCredentials).not.toHaveBeenCalled();
 });
+
+it("keeps an unrelated draft until the user chooses to leave it during error recovery", async () => {
+  const other = { ...profile, id: "other", name: "Other" };
+  const snapshot = { ...settings, profiles: [profile, other], activeProfileId: profile.id };
+  const draw = (request: number) => harness.root.render(<ServiceProfiles settings={snapshot} sessionIsActive={false}
+    sessionStatusKind="error" profileEditorRequest={request} />);
+  await act(async () => draw(0));
+  await act(async () => harness.host.querySelectorAll<HTMLButtonElement>(".service-row__edit")[1].click());
+  await change('input[type="password"]', "synthetic-draft");
+  await act(async () => draw(1));
+  expect(harness.host.querySelector<HTMLInputElement>('input[type="password"]')?.value).toBe("synthetic-draft");
+  expect(harness.host.querySelector(".service-detail h2")?.textContent).toBe(other.name);
+  await click(I18N.overlay.openCurrentProfile);
+  expect(harness.host.querySelector(".service-detail h2")?.textContent).toBe(profile.name);
+  expect(actions.selectProfile).not.toHaveBeenCalled();
+  expect(actions.saveProfileCredentials).not.toHaveBeenCalled();
+  expect(profileRevealCredential).not.toHaveBeenCalled();
+});

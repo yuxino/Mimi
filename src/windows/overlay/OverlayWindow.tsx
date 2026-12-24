@@ -9,7 +9,7 @@ import { AudioInputIndicator } from "../../components/audio/AudioInputIndicator"
 import { RecordingIndicator } from "../../components/audio/RecordingIndicator";
 import { recordingStatusLabel } from "../../lib/audio/recordingStatus";
 import { SessionErrorFeedback } from "../../components/feedback/session/SessionErrorFeedback";
-import { sessionErrorSettingsTarget } from "../../lib/providers/connectionDiagnostics";
+import { sessionErrorRecovery, sessionErrorSettingsLabel } from "../../lib/session/sessionErrorPresentation";
 import { audioInputLabel } from "../../lib/audio/audioInput";
 import { hasEmbeddedOverlayControls, isTauri, listenOverlayPointerMotion } from "../../lib/ipc";
 import { OverlayControlWindow } from "../overlay-control/OverlayControlWindow";
@@ -67,9 +67,9 @@ export function OverlayWindow() {
   const shortcutPrefix = /Mac|iPhone|iPad|iPod/i.test(navigator.userAgent) ? "⌘⇧" : "Ctrl+Shift+";
   const hasSessionError = session.status.kind === "error";
   const permissionRequired = useStore(state => state.session.status.kind === "error" && isSystemAudioPermissionDenied(state.session.status.message));
-  const errorSettingsTarget = session.status.kind === "error" ? sessionErrorSettingsTarget(session.status.message) : null;
-  const errorRequiresConfiguration = errorSettingsTarget !== null;
+  const sessionError = session.status.kind === "error" ? session.status.message : null;
   const settings = useStore((state) => state.settings);
+  const { target: errorSettingsTarget, requiresConfiguration: errorRequiresConfiguration } = sessionErrorRecovery(sessionError, settings);
   const togglePaused = useStore((state) => state.togglePaused);
   const start = useStore((state) => state.start);
   const stop = useStore((state) => state.stop);
@@ -510,7 +510,7 @@ export function OverlayWindow() {
             message={sessionErrorMessage ?? I18N.settings.sessionError}
             summary={sessionErrorSummary ?? I18N.settings.sessionError}
             actionsHidden={controlMode === "panel"}
-            configureLabel={errorSettingsTarget === "appleSpeechResources" ? I18N.settings.appleSpeechOpenResources : undefined}
+            configureLabel={sessionErrorSettingsLabel(errorSettingsTarget)}
             onConfigure={() => runControlAction("settings", () => showSettings(errorSettingsTarget ?? "service"))}
             onRetry={errorRequiresConfiguration ? undefined : runSessionAction}
             disabled={sessionActionDisabled}

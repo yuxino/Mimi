@@ -2,7 +2,7 @@ import { isSystemAudioPermissionDenied } from "../../../lib/audio/systemAudioPer
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { SettingsNavigationTarget } from "../../../lib/ipc";
 import { I18N } from "../../../lib/i18n";
-import { sessionErrorSettingsTarget } from "../../../lib/providers/connectionDiagnostics";
+import { sessionErrorRecovery, sessionErrorSettingsLabel } from "../../../lib/session/sessionErrorPresentation";
 import { credentialStateForTarget } from "../../../lib/providers/providerCapabilities";
 import { useDesktopShortcuts } from "../../../lib/shortcuts/useDesktopShortcuts";
 import { selectSessionErrorMessage, selectSessionStatusKind, useStore } from "../../../lib/store";
@@ -16,13 +16,13 @@ export function SubtitleSessionControls({ visible = true, compact = false, onCon
   const sessionStatusKind = useStore(selectSessionStatusKind);
   const sessionErrorMessage = useStore(selectSessionErrorMessage);
   const permissionRequired = useStore(state => state.session.status.kind === "error" && isSystemAudioPermissionDenied(state.session.status.message));
-  const errorSettingsTarget = useStore(state => state.session.status.kind === "error" ? sessionErrorSettingsTarget(state.session.status.message) : null);
-  const errorRequiresConfiguration = errorSettingsTarget !== null;
+  const sessionError = useStore(state => state.session.status.kind === "error" ? state.session.status.message : null);
   const sessionIsActive = useStore(state => state.session.isActive);
   const sessionIsPaused = useStore(state => state.session.isPaused);
   const translationRecoveryReason = useStore(state => state.session.translationRecovery?.reason);
   const translationRecoveryRetryScheduled = useStore(state => state.session.translationRecovery?.retryScheduled);
   const settings = useStore(state => state.settings);
+  const { target: errorSettingsTarget, requiresConfiguration: errorRequiresConfiguration } = sessionErrorRecovery(sessionError, settings);
   const start = useStore(state => state.start), stop = useStore(state => state.stop);
   const togglePaused = useStore(state => state.togglePaused);
   const saveSettings = useStore(state => state.saveSettings);
@@ -133,7 +133,7 @@ export function SubtitleSessionControls({ visible = true, compact = false, onCon
               () => setOverlayLocked(checked),
               I18N.settings.settingSaveFailed(I18N.settings.lockPosition),
             )}
-            configureLabel={errorSettingsTarget === "appleSpeechResources" ? I18N.settings.appleSpeechOpenResources : undefined}
+            configureLabel={sessionErrorSettingsLabel(errorSettingsTarget)}
             onConfigure={() => onConfigure(errorSettingsTarget ?? "service")}
   /> : null;
 }
