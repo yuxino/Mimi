@@ -1,6 +1,11 @@
 import { useState, type KeyboardEvent } from "react";
 import { appOpenAudioPrivacySettings } from "../../../lib/ipc";
 import { diagnosticPlatform } from "../../../lib/providers/connectionDiagnostics";
+import { activeServiceProfile, sourceLanguagesForSettings, targetLanguagesForSettings } from "../../../lib/providers/providerCapabilities";
+import { speechLanguageGuidance, targetLanguageOptionLabel } from "../../../lib/providers/speechLanguageGuidance";
+import { useStore } from "../../../lib/store";
+import { audioInputLabel } from "../../../lib/audio/audioInput";
+import { settingsPageCopy } from "../navigation/SettingsPageCopy";
 import { systemAudioPermissionCopy } from "../../../lib/audio/systemAudioPermissions";
 import { I18N } from "../../../lib/i18n";
 import { useAppleSpeechSupport } from "../services/providers/apple/useAppleSpeechSupport";
@@ -8,11 +13,18 @@ import { useAppleSpeechSupport } from "../services/providers/apple/useAppleSpeec
 /** Re-openable help only; every session and credential action remains explicit. */
 export function QuickStartGuide({
   onConfigureService,
+  onOpenVoice,
   onOpenSubtitles,
 }: {
   onConfigureService: () => void;
+  onOpenVoice: () => void;
   onOpenSubtitles: () => void;
 }) {
+  const settings = useStore(state => state.settings);
+  const usesSystemAudio = settings.audioInput !== "microphone";
+  const showLanguages = activeServiceProfile(settings)
+    && sourceLanguagesForSettings(settings).includes(settings.sourceLanguage)
+    && targetLanguagesForSettings(settings).includes(settings.targetLanguage);
   const permission = systemAudioPermissionCopy();
   const isMac = diagnosticPlatform() === "macos";
   const apple = useAppleSpeechSupport(isMac);
@@ -72,9 +84,17 @@ export function QuickStartGuide({
           <li>
             <span className="quick-start-guide__number" aria-hidden="true">2</span>
             <div>
-              <h2>{I18N.settings.quickStartAudioTitle}</h2>
-              <p>{I18N.settings.quickStartAudioBody}</p>
-              {isMac && <>
+              <h2>{settingsPageCopy().voice}</h2>
+              <p>
+                <bdi>{audioInputLabel(settings.audioInput, settings.systemAudioTarget)}</bdi>
+                {showLanguages && <> · <bdi>{speechLanguageGuidance(settings).optionLabel(settings.sourceLanguage)}</bdi>
+                  {" · "}<bdi>{settings.targetLanguage === "original" ? I18N.settings.skipTranslation : targetLanguageOptionLabel(settings, settings.targetLanguage)}</bdi></>}
+              </p>
+              {settings.audioInput === "both" && <p>{I18N.settings.audioInputHelp}</p>}
+              <button type="button" className="settings-button settings-button--quiet settings-button--compact" onClick={onOpenVoice}>
+                {I18N.settings.openSpeechSettings}
+              </button>
+              {isMac && usesSystemAudio && <>
                 <p>{permission.guide}</p>
                 <button type="button" className="settings-button settings-button--quiet settings-button--compact" disabled={openingPermissions} onClick={() => { void openPermissions(); }}>
                   {permission.open}
@@ -86,10 +106,11 @@ export function QuickStartGuide({
           <li>
             <span className="quick-start-guide__number" aria-hidden="true">3</span>
             <div>
-              <h2>{I18N.settings.quickStartDisplayTitle}</h2>
+              <h2>{I18N.settings.quickStartAudioTitle}</h2>
+              <p>{usesSystemAudio ? I18N.settings.quickStartAudioBody : I18N.settings.audioInputMicrophoneHelp}</p>
               <p>{I18N.settings.quickStartDisplayBody}</p>
               <button type="button" className="settings-button settings-button--quiet settings-button--compact" onClick={onOpenSubtitles}>
-                {I18N.settings.quickStartOpenSubtitles}
+                {I18N.settings.subtitleTitle} · {I18N.settings.liveSubtitles}
               </button>
             </div>
           </li>

@@ -17,6 +17,7 @@ let host: HTMLDivElement;
 let root: Root;
 const onConfigureService = vi.fn();
 const onOpenSubtitles = vi.fn();
+const onOpenVoice = vi.fn();
 
 beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
@@ -65,7 +66,7 @@ it("keeps Apple guidance hidden while support is unconfirmed or the query fails"
 });
 
 async function mount() {
-  await act(async () => root.render(<QuickStartGuide onConfigureService={onConfigureService} onOpenSubtitles={onOpenSubtitles} />));
+  await act(async () => root.render(<QuickStartGuide onConfigureService={onConfigureService} onOpenVoice={onOpenVoice} onOpenSubtitles={onOpenSubtitles} />));
 }
 
 function tab(id: string) {
@@ -94,6 +95,7 @@ it.each(["en", "zh"] as const)("separates setup and common actions without invok
   expect(panel("operations").hidden).toBe(true);
   expect(onConfigureService).not.toHaveBeenCalled();
   expect(onOpenSubtitles).not.toHaveBeenCalled();
+  expect(onOpenVoice).not.toHaveBeenCalled();
   expect(appOpenAudioPrivacySettings).not.toHaveBeenCalled();
 });
 

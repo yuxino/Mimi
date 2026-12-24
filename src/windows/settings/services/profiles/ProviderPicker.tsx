@@ -7,6 +7,7 @@ import {
   serviceProviderGroups,
   type ServiceProviderGroupId,
 } from "../../../../lib/providers/providerCapabilities";
+import { diagnosticPlatform } from "../../../../lib/providers/connectionDiagnostics";
 import type { ServiceProvider } from "../../../../lib/types";
 import { SettingsConfirmation } from "../../controls/SettingsConfirmation";
 import { SettingsHelp } from "../../feedback/SettingsHelp";
@@ -82,6 +83,11 @@ export function ProviderPicker(
           </button>
         )}
       </div>
+      {initialSetup && <div className="provider-picker__intro">
+        <p>{I18N.settings.quickStartServiceBody}</p>
+        {diagnosticPlatform() === "macos" && !apple.loading && apple.support?.available
+          && <p>{I18N.settings.quickStartAppleBody}</p>}
+      </div>}
       {!selectedProvider && requiresStop
         && <InlineFeedback tone="info">{I18N.settings.profileCreateRequiresStop}</InlineFeedback>}
       {!selectedProvider && feedback
@@ -120,6 +126,7 @@ export function ProviderPicker(
                     <SettingsHelp
                       text={provider === "openRouter"
                         ? openRouterModes().map(mode => `${mode.title} · ${providerDescription(mode.provider)}`).join("\n")
+                        : initialSetup && provider === "customOpenAIHttpASR" ? I18N.settings.customSpeechRequirementsOpenAIHttp
                         : isCustomSpeechProvider(provider) ? I18N.settings.customSpeechDescription : providerDescription(provider)}
                       label={`${providerDisplayName(provider)}: ${I18N.settings.helpLabel}`}
                     />

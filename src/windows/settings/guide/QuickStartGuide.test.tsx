@@ -7,6 +7,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { I18N, setStoredUiLanguage } from "../../../lib/i18n";
 import { useStore } from "../../../lib/store";
 import { SettingsView } from "../SettingsView";
+import { settingsPageCopy } from "../navigation/SettingsPageCopy";
 
 vi.mock("../../../lib/ipc", async importOriginal => ({
   ...await importOriginal<typeof import("../../../lib/ipc")>(),
@@ -103,7 +104,7 @@ it.each(["en"] as const)("restores the guide deep link and labels in %s", async 
   expect(host.querySelector(".settings-page-header h1")?.textContent).toBe(I18N.settings.quickStartTitle);
   expect(host.querySelector(".settings-guide-entry")?.getAttribute("aria-current")).toBe("page");
   expect([...host.querySelectorAll(".quick-start-guide h2")].map((heading) => heading.textContent)).toEqual([
-    I18N.settings.quickStartServiceTitle, I18N.settings.quickStartAudioTitle, I18N.settings.quickStartDisplayTitle,
+    I18N.settings.quickStartServiceTitle, settingsPageCopy().voice, I18N.settings.quickStartAudioTitle,
   ]);
   expect(start).not.toHaveBeenCalled();
   expect(saveSettings).not.toHaveBeenCalled();
@@ -151,7 +152,7 @@ it.each(["en", "zh"] as const)("explains macOS audio-only and existing grants wi
   await mount();
   expect(host.textContent).toContain(systemAudioPermissionCopy().guide);
   expect(host.textContent).toContain("14.2");
-  const button = host.querySelector<HTMLButtonElement>(".quick-start-guide li:nth-child(2) button")!;
+  const button = host.querySelector<HTMLButtonElement>(".quick-start-guide li:nth-child(2) button:nth-of-type(2)")!;
   expect(button.textContent).toBe(systemAudioPermissionCopy().open);
   expect(appOpenAudioPrivacySettings).not.toHaveBeenCalled();
   await act(async () => button.click());
@@ -167,7 +168,7 @@ it.each(["Windows NT 10.0", "Linux"])("omits the macOS permission guide on %s", 
   window.history.replaceState(null, "", "#getting-started");
   await mount();
   expect(host.textContent).not.toContain(systemAudioPermissionCopy().guide);
-  expect(host.querySelector(".quick-start-guide li:nth-child(2) button")).toBeNull();
+  expect(host.querySelector(".quick-start-guide li:nth-child(2) button:nth-of-type(2)")).toBeNull();
   expect(start).not.toHaveBeenCalled();
   vi.restoreAllMocks();
 });
@@ -177,7 +178,7 @@ it("keeps a manual privacy path if opening settings from the guide fails", async
   vi.mocked(appOpenAudioPrivacySettings).mockRejectedValueOnce(new Error("private-opener-detail"));
   window.history.replaceState(null, "", "#getting-started");
   await mount();
-  const button = host.querySelector<HTMLButtonElement>(".quick-start-guide li:nth-child(2) button")!;
+  const button = host.querySelector<HTMLButtonElement>(".quick-start-guide li:nth-child(2) button:nth-of-type(2)")!;
   await act(async () => button.click());
   expect(host.querySelector('[role="alert"]')?.textContent).toBe(systemAudioPermissionCopy().failed);
   expect(host.textContent).not.toContain("private-opener-detail");
@@ -185,5 +186,63 @@ it("keeps a manual privacy path if opening settings from the guide fails", async
   expect(start).not.toHaveBeenCalled();
   expect(saveSettings).not.toHaveBeenCalled();
   expect(saveProfileCredentials).not.toHaveBeenCalled();
+  vi.restoreAllMocks();
+});
+
+it.each([false, true])("routes to actual settings pages with keyboard focus without starting capture, configured=%s", async configured => {
+  setStoredUiLanguage(configured ? "ar" : "zh");
+  const settings = configured
+    ? { ...initial.settings, profiles: initial.settings.profiles.map(profile => ({ ...profile, credentialState: "present" as const })) }
+    : { ...initial.settings, profiles: [], activeProfileId: "" };
+  useStore.setState({ settings });
+  await mount();
+  for (const [step, category, panel] of [
+    [1, "service", "service-profiles"], [2, "voice", "voice-settings"], [3, "subtitles", "subtitle-settings"],
+  ] as const) {
+    await clickGuide();
+    const button = host.querySelector<HTMLButtonElement>(`.quick-start-guide li:nth-child(${step}) button`)!;
+    expect(button.tabIndex).toBe(0);
+    if (step === 2) expect(button.textContent).toBe(I18N.settings.openSpeechSettings);
+    if (step === 3) expect(button.textContent).toContain(I18N.settings.liveSubtitles);
+    await act(async () => { button.focus(); button.click(); });
+    expect(window.location.hash).toBe(`#${panel}`);
+    expect(document.activeElement).toBe(host.querySelector(`#settings-category-${category}`));
+    expect(document.activeElement?.getAttribute("aria-current")).toBe("page");
+    if (step === 2) {
+      expect(host.querySelector(".settings-page-header h1")?.textContent).toBe(settingsPageCopy().voice);
+      expect(host.querySelector(".voice-settings")).not.toBeNull();
+      expect(Boolean(host.querySelector("#translation-languages"))).toBe(configured);
+    }
+    if (step === 3) {
+      const toggle = host.querySelector<HTMLButtonElement>('.settings-session-card [role="switch"]')!;
+      expect(toggle.getAttribute("aria-label")).toBe(I18N.settings.liveSubtitles);
+      expect(toggle.disabled).toBe(!configured);
+    }
+  }
+  expect(start).not.toHaveBeenCalled();
+  expect(saveProfileCredentials).not.toHaveBeenCalled();
+  expect(saveSettings).not.toHaveBeenCalled();
+  expect(appOpenAudioPrivacySettings).not.toHaveBeenCalled();
+});
+
+it("shows only the selected audio path and explains independent usage for both sources", async () => {
+  vi.spyOn(navigator, "userAgent", "get").mockReturnValue("Macintosh");
+  window.history.replaceState(null, "", "#getting-started");
+  const settings = { ...initial.settings, sourceLanguage: "ja" as const, targetLanguage: "original" as const,
+    activeProfileId: "local", profiles: [{ id: "local", provider: "customOpenAIHttpASR" as const,
+      name: "Local fixture", credentialState: "missing" as const, speechCredentialState: "present" as const }] };
+  useStore.setState({ settings: { ...settings, audioInput: "microphone" } });
+  await mount();
+  const guide = host.querySelector(".quick-start-guide")!;
+  expect(guide.textContent).toContain(I18N.settings.audioInputMicrophoneHelp);
+  expect(guide.textContent).toContain(I18N.settings.skipTranslation);
+  expect(guide.textContent).not.toContain(systemAudioPermissionCopy().guide);
+  expect(guide.textContent).not.toContain(I18N.settings.quickStartAudioBody);
+  await act(async () => useStore.setState({ settings: { ...settings, audioInput: "both" } }));
+  expect(guide.textContent).toContain(I18N.settings.audioInputHelp);
+  expect(guide.textContent).toContain(systemAudioPermissionCopy().guide);
+  expect(start).not.toHaveBeenCalled();
+  expect(saveSettings).not.toHaveBeenCalled();
+  expect(appOpenAudioPrivacySettings).not.toHaveBeenCalled();
   vi.restoreAllMocks();
 });
