@@ -230,6 +230,7 @@ private func preparationInstruction(_ uiLanguage: String) -> String {
     case "pl": "Postępuj zgodnie ze wskazówkami systemu macOS, aby pobrać lub włączyć języki tłumaczenia."
     case "nl": "Volg de macOS-aanwijzingen om vertaaltalen te downloaden of in te schakelen."
     case "uk": "Дотримуйтеся вказівок macOS, щоб завантажити або ввімкнути мови перекладу."
+    case "ar": "اتبع إرشادات macOS لتنزيل لغات الترجمة أو تفعيلها."
     default: "Follow the macOS prompt to download or enable translation languages."
     }
 }
@@ -253,6 +254,7 @@ private func preparationCancelLabel(_ uiLanguage: String) -> String {
     case "pl": "Anuluj"
     case "nl": "Annuleren"
     case "uk": "Скасувати"
+    case "ar": "إلغاء"
     default: "Cancel"
     }
 }
@@ -271,6 +273,7 @@ private struct PreparationView: View {
         let locale = Locale(identifier: uiLanguage)
         let sourceName = locale.localizedString(forIdentifier: source.minimalIdentifier) ?? source.minimalIdentifier
         let targetName = locale.localizedString(forIdentifier: target.minimalIdentifier) ?? target.minimalIdentifier
+        if uiLanguage == "ar" { return "من \(sourceName) إلى \(targetName)" }
         return "\(sourceName) → \(targetName)"
     }
     var body: some View {
@@ -285,6 +288,7 @@ private struct PreparationView: View {
         }
         .padding(24)
         .frame(width: 370)
+        .environment(\.layoutDirection, uiLanguage == "ar" ? .rightToLeft : .leftToRight)
         .translationTask(source: source, target: target) { session in
             await TranslationWork.shared.prepareSession(session, request: request, source: source, target: target)
         }
@@ -499,7 +503,7 @@ public func mimiAppleTranslationStatus(_ identifier: UInt64, _ source: UnsafePoi
 }
 
 private func supportsPreparationUiLanguage(_ language: String) -> Bool {
-    ["en", "zh", "zh-TW", "ja", "de", "fr", "ko", "th", "ru", "es", "pt-BR", "it", "vi", "id", "tr", "pl", "nl", "uk"].contains(language)
+    ["en", "zh", "zh-TW", "ja", "de", "fr", "ko", "th", "ru", "es", "pt-BR", "it", "vi", "id", "tr", "pl", "nl", "uk", "ar"].contains(language)
 }
 
 @_cdecl("mimi_apple_translation_prepare")
@@ -674,7 +678,7 @@ func runTranslationReadinessTests() async throws {
 // TranslationSession, showing UI, querying assets, or accessing the network.
 @MainActor
 func runTranslationBridgeInvariantTests() throws {
-    for language in ["en", "zh", "zh-TW", "ja", "de", "fr", "ko", "th", "ru", "es", "pt-BR", "it", "vi", "id", "tr", "pl", "nl", "uk"] {
+    for language in ["en", "zh", "zh-TW", "ja", "de", "fr", "ko", "th", "ru", "es", "pt-BR", "it", "vi", "id", "tr", "pl", "nl", "uk", "ar"] {
         precondition(supportsPreparationUiLanguage(language))
     }
     for language in ["system", "zh-Hant", "zh_tw", "fr-CA", "invalid", ""] {
@@ -683,12 +687,13 @@ func runTranslationBridgeInvariantTests() throws {
     precondition(preparationInstruction("zh-TW") == "請依照系統提示下載或啟用翻譯語言套件。")
     precondition(preparationInstruction("zh-TW") != preparationInstruction("zh"))
     precondition(preparationCancelLabel("zh-TW") == "取消")
-    for language in ["th", "ru", "es", "pt-BR", "it", "vi", "id", "tr", "pl", "nl", "uk"] {
+    for language in ["th", "ru", "es", "pt-BR", "it", "vi", "id", "tr", "pl", "nl", "uk", "ar"] {
         precondition(preparationInstruction(language) != preparationInstruction("en"))
         precondition(preparationCancelLabel(language) != preparationCancelLabel("en"))
     }
     precondition(preparationCancelLabel("th") == "ยกเลิก")
     precondition(preparationCancelLabel("ru") == "Отмена")
+    precondition(preparationCancelLabel("ar") == "إلغاء")
     let registry = TranslationRequests()
     let requests = (1...8).map { TranslationRequest(UInt64($0), .query, testCallback) }
     for request in requests { precondition(registry.insert(request)) }
