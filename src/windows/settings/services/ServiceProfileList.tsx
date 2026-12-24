@@ -99,7 +99,7 @@ export function ServiceProfileList({
                   <ProviderIcon provider={profile.provider === "deepLX" ? "alibabaCloud" : profile.provider} size={24} />
                   <span className="service-row__copy">
                     <span className="service-row__heading">
-                      <strong key={profile.name} title={profile.name}>{profileTitle(profile)}</strong>
+                      <strong dir="auto" key={profile.name} title={profile.name}>{profileTitle(profile)}</strong>
                       <ProfileTranslationRoute profile={profile} />
                       {isActive && selectionChanges && (
                         <span className="profile-active-badge">{currentLabel}</span>
@@ -112,7 +112,7 @@ export function ServiceProfileList({
                     </span>
                     {profile.languagePreset && (
                       <span className="service-row__provider">
-                        {SOURCE_LANGUAGE_DISPLAY_NAMES[profile.languagePreset.sourceLanguage]} → {TARGET_LANGUAGE_DISPLAY_NAMES[profile.languagePreset.targetLanguage]}
+                        <bdi>{SOURCE_LANGUAGE_DISPLAY_NAMES[profile.languagePreset.sourceLanguage]}</bdi> <span className="language-pair-arrow">→</span> <bdi>{TARGET_LANGUAGE_DISPLAY_NAMES[profile.languagePreset.targetLanguage]}</bdi>
                       </span>
                     )}
                     {secondaryLabel && <span className="service-row__provider">{secondaryLabel}</span>}

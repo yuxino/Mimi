@@ -78,5 +78,10 @@ export const PROVIDER_COPY = {
   "openRouterScribePermissionDenied": "OpenRouter heeft toegang geweigerd. Controleer de rechten voor het realtimemodel, de voorwaarden en de beperkingen van de werkruimte.",
   "openRouterScribeQuotaExhausted": "OpenRouter-tegoed of quotum is op. Controleer de facturering en het gebruik.",
   "openRouterScribeRateLimited": "Aanvraaglimiet van OpenRouter bereikt. Beperk het aantal gelijktijdige verbindingen en probeer het later opnieuw.",
-  "openRouterScribeWrongMode": "Kies voor Scribe v3 Live de realtime spraakherkenning (Alpha) in OpenRouter."
+  "openRouterScribeWrongMode": "Kies voor Scribe v3 Live de realtime spraakherkenning (Alpha) in OpenRouter.",
+  "providerPermissionDenied": "Toegang geweigerd. Controleer de projectrechten en de toegang tot het model.",
+  "providerRegionUnsupported": "Deze dienst is niet beschikbaar in je regio. Controleer het adres en de ondersteunde regio’s.",
+  "providerModelUnavailable": "Model niet beschikbaar. Controleer de model-ID en je accountrechten.",
+  "providerTimeout": "De wachttijd is verstreken. Controleer je verbinding en probeer het opnieuw.",
+  "providerUnreachable": "De dienst is niet bereikbaar. Controleer je verbinding en het adres van de dienst."
 } as const;

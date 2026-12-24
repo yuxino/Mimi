@@ -8,7 +8,7 @@ export default async function verifySoftwareUpdate(page, baseUrl = "http://127.0
   try {
     for (const width of [520, 760]) {
       await page.cdp("Emulation.setDeviceMetricsOverride", { width, height: 1000, deviceScaleFactor: 1, mobile: false });
-      for (const language of ["zh", "zh-TW", "en", "ja", "de", "ko", "fr", "th", "ru", "es", "pt-BR", "it", "vi", "id", "tr", "pl", "nl", "uk"]) for (const theme of ["light", "dark"]) {
+      for (const language of ["zh", "zh-TW", "en", "ja", "de", "ko", "fr", "th", "ru", "es", "pt-BR", "it", "vi", "id", "tr", "pl", "nl", "uk", "ar"]) for (const theme of ["light", "dark"]) {
         const cases = ["normal", "checking", "noUpdate", "available", "checkError", "downloading", "downloadingUnknown", "verifying", "downloaded", "downloadError", "installing", "installError", "restartReady", "restarting", "restartError", "windowsInstallerStarted"]
           .flatMap(state => [{ width, language, theme, state, notesOpen: false },
             ...(["normal", "checking", "noUpdate", "checkError"].includes(state) ? [] : [{ width, language, theme, state, notesOpen: true }])]);
@@ -36,7 +36,7 @@ export default async function verifySoftwareUpdate(page, baseUrl = "http://127.0
               if (node.scrollWidth > node.clientWidth + 1 || rect(node).left < -1 || rect(node).right > innerWidth + 1) issues.push(`horizontal clipping: ${node.className || node.tagName}`);
             }
             const cr = rect(copy), ar = rect(actions);
-            if (cr.right > ar.left + 1 && cr.bottom > ar.top + 1 && ar.bottom > cr.top + 1) issues.push("copy/action overlap");
+            if (cr.right > ar.left + 1 && cr.left < ar.right - 1 && cr.bottom > ar.top + 1 && ar.bottom > cr.top + 1) issues.push("copy/action overlap");
             if (!document.querySelector(".settings-console").classList.contains(`settings-console--${next.theme}`)) issues.push("wrong theme");
             if (next.state === "normal" && document.querySelector(".settings-toast")) issues.push("automatic no-update toast");
             if (next.state === "noUpdate" && !document.querySelector(".settings-toast")) issues.push("manual no-update missing toast");

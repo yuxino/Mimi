@@ -14,6 +14,7 @@
     <string name="settings_language_polish" translatable="false">Polski</string>
     <string name="settings_language_dutch" translatable="false">Nederlands</string>
     <string name="settings_language_ukrainian" translatable="false">Українська</string>
+    <string name="settings_language_arabic" translatable="false">العربية</string>
     <string name="settings_interface_language">Interface language</string>
     <string name="settings_language_system">Follow system</string>
     <string name="settings_language_failed">Could not change the interface language. Try again.</string>

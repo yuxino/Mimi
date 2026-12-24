@@ -106,6 +106,21 @@ class MainActivity : AppCompatActivity() {
         if (savedInstanceState?.getBoolean("guide_open") == true) guide.open(savedInstanceState.getInt("guide_step"), savedInstanceState.getString("guide_provider"), savedInstanceState.getString("guide_profile"))
         else if (intent.getStringExtra("settings_section") != "services" && guide.shouldOpen()) guide.open()
         findViewById<View>(R.id.service_settings).setOnClickListener { openSettings() }
+        findViewById<TextView>(R.id.subtitle_appearance_action).apply {
+            val label = text
+            val width = resources.configuration.screenWidthDp
+            // Keep the brand and help target intact when the localized label is long.
+            if (width < 360 || resources.configuration.fontScale > 1.15f || paint.measureText(label.toString()) > dp(106)) {
+                contentDescription = label
+                tooltipText = label
+                text = null
+                gravity = Gravity.CENTER
+                setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, R.drawable.ic_caption_adjust, 0)
+                compoundDrawablePadding = 0
+                setPaddingRelative(dp(12), dp(12), dp(12), dp(12))
+            }
+            setOnClickListener { showSubtitleStyles() }
+        }
         findViewById<View>(R.id.source_language_action).setOnClickListener { showLanguages(source = true) }
         findViewById<View>(R.id.target_language_action).setOnClickListener { showLanguages(source = false) }
         findViewById<View>(R.id.brand_header).visibility = if (resources.configuration.orientation ==
@@ -207,6 +222,7 @@ class MainActivity : AppCompatActivity() {
             }, onCancelled = { appearance.sync() })
             else { immersiveHelp.dismiss(); SettingsStore.setImmersiveSubtitles(this, false) }
         }
+        appearance.previewAdjustment = findViewById<SubtitlePreviewView>(R.id.subtitle_preview)::previewAdjustment
         findViewById<LinearLayout>(R.id.home_panel).apply {
             addView(appearance, LinearLayout.LayoutParams(-1, -2))
         }
@@ -226,6 +242,7 @@ class MainActivity : AppCompatActivity() {
         fun showSection(selected: Int) {
             sections.forEach { (tab, panel) -> findViewById<View>(panel).visibility = if (tab == selected) View.VISIBLE else View.GONE }
             findViewById<CaptionWorkspace>(R.id.caption_workspace).showsPreview = selected == R.id.tab_caption
+            findViewById<View>(R.id.subtitle_appearance_action).visibility = if (selected == R.id.tab_caption) View.VISIBLE else View.GONE
             currentSection = selected
             syncSessionControls()
             appUpdates.setPageVisible(selected == R.id.tab_general)
@@ -342,6 +359,8 @@ class MainActivity : AppCompatActivity() {
         val captureState = MimiService.captureObservation?.state
         val keyOk = SettingsStore.isConfigured(this)
         val overlayOk = Settings.canDrawOverlays(this)
+        val audioOk = ContextCompat.checkSelfPermission(this, android.Manifest.permission.RECORD_AUDIO) ==
+            android.content.pm.PackageManager.PERMISSION_GRANTED
         findViewById<View>(R.id.immersive_subtitles).isEnabled = true
         startStop.isEnabled = !starting && !MimiService.isStarting && !MimiService.isStopping
         startStop.setText(when {
@@ -370,9 +389,12 @@ class MainActivity : AppCompatActivity() {
             running -> if (input == CaptureInput.MICROPHONE) R.string.microphone_source_hint else if (input == CaptureInput.BOTH) R.string.capture_both_source_hint else R.string.capture_source_hint
             !keyOk -> R.string.home_setup_hint
             !overlayOk -> R.string.home_overlay_hint
-            else -> if (input == CaptureInput.MICROPHONE) R.string.microphone_ready_hint else if (input == CaptureInput.BOTH) R.string.capture_both_source_hint else R.string.home_ready_hint
+            !audioOk -> if (input.usesMicrophone) R.string.microphone_permission_hint else R.string.need_audio_permission
+            input == CaptureInput.BOTH -> R.string.capture_input_help
+            input == CaptureInput.MICROPHONE -> R.string.microphone_source_hint
+            else -> R.string.home_ready_hint
         }
-        val needsAction = !running && (!keyOk || !overlayOk) ||
+        val needsAction = !running && (!keyOk || !overlayOk || !audioOk || input == CaptureInput.BOTH) ||
             running && (captureState == CaptureHealth.State.NO_PCM || captureState == CaptureHealth.State.SILENT)
         findViewById<TextView>(R.id.status_hint).apply {
             setText(hint); visibility = if (needsAction) View.VISIBLE else View.GONE
@@ -402,6 +424,10 @@ class MainActivity : AppCompatActivity() {
             if (separate) setImageResource(translationProviderIcon(translation))
         }
         val profile = SettingsStore.activeProfile(this)
+        // Empty setup already has a persistent action and a tab. Keep the
+        // shortcut once it can show an actual profile or a running session.
+        findViewById<View>(R.id.service_settings).visibility =
+            if (profile != null || keyOk || running) View.VISIBLE else View.GONE
         findViewById<android.widget.ImageView>(R.id.provider_icon).visibility = if (profile == null) View.GONE else View.VISIBLE
         findViewById<TextView>(R.id.provider_summary).text = profile?.name ?: getString(R.string.profile_none)
         findViewById<TextView>(R.id.model_summary).apply {

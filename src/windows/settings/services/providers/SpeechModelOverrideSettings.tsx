@@ -48,6 +48,7 @@ const COPY: Record<ReturnType<typeof effectiveUiLanguage>, CopyEntry> = {
   tr: { save: "Kaydet", reset: "Varsayılan", saved: "Model kaydedildi.", resetSaved: "Varsayılan model geri yüklendi.", failed: "Model kaydedilemedi. Tekrar deneyin." },
   pl: { save: "Zapisz", reset: "Domyślny", saved: "Zapisano model.", resetSaved: "Przywrócono model domyślny.", failed: "Nie udało się zapisać modelu. Spróbuj ponownie." },
   nl: { save: "Opslaan", reset: "Standaard", saved: "Model opgeslagen.", resetSaved: "Standaardmodel hersteld.", failed: "Kan het model niet opslaan. Probeer het opnieuw." },
+  ar: { save: "حفظ", reset: "استخدام الافتراضي", saved: "حُفظ النموذج.", resetSaved: "استُعيد النموذج الافتراضي المضمّن.", failed: "تعذّر حفظ إعداد النموذج. حاول مجددًا." },
   uk: { save: "Зберегти", reset: "За замовчуванням", saved: "Модель збережено.", resetSaved: "Відновлено модель за замовчуванням.", failed: "Не вдалося зберегти модель. Спробуйте ще раз." },
 };
 

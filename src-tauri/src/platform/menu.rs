@@ -340,6 +340,17 @@ fn native_menu_labels(language: NativeUiLanguage) -> NativeMenuLabels {
             #[cfg(any(target_os = "macos", test))]
             show_in_dock: "Показувати в Dock",
         },
+        NativeUiLanguage::Arabic => NativeMenuLabels {
+            start_subtitles: "بدء عرض النص",
+            stop_subtitles: "إيقاف عرض النص",
+            toggle_devtools: "فتح أدوات المطوّرين",
+            settings: "الإعدادات…",
+            quit: "إنهاء Mimi",
+            subtitle_display: "طريقة عرض النص",
+            display_modes: ["الترجمة فقط", "النص الأصلي والترجمة", "النص الأصلي فقط"],
+            #[cfg(any(target_os = "macos", test))]
+            show_in_dock: "إظهار في Dock",
+        },
         NativeUiLanguage::English => NativeMenuLabels {
             start_subtitles: "Start Subtitles",
             stop_subtitles: "Stop Subtitles",

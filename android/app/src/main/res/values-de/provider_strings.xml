@@ -91,4 +91,9 @@
     <string name="openrouter_scribe_quota_exhausted">OpenRouter-Guthaben oder Kontingent aufgebraucht. Prüfe Abrechnung und Nutzung.</string>
     <string name="openrouter_scribe_rate_limited">OpenRouter-Anfragelimit erreicht. Reduziere die Anzahl gleichzeitiger Verbindungen und versuche es später erneut.</string>
     <string name="openrouter_scribe_wrong_mode">Wähle für Scribe v3 Live die Echtzeit-Spracherkennung (Alpha) in OpenRouter.</string>
+    <string name="provider_permission_denied">Zugriff verweigert. Prüfe die Berechtigungen für Projekt und Modell.</string>
+    <string name="provider_region_unsupported">Der Dienst ist in deiner Region nicht verfügbar. Prüfe den Endpunkt und die unterstützten Regionen.</string>
+    <string name="provider_model_unavailable">Modell nicht verfügbar. Prüfe die Modell-ID und deine Zugriffsrechte.</string>
+    <string name="provider_timeout">Zeitüberschreitung. Prüfe deine Verbindung und versuche es erneut.</string>
+    <string name="provider_unreachable">Dienst nicht erreichbar. Prüfe deine Verbindung und den Endpunkt.</string>
 </resources>

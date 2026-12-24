@@ -194,7 +194,7 @@ export const CUSTOM_HTTP_ASR_PRESETS: readonly CustomHttpAsrPreset[] = [
     id: "openai",
     label: "OpenAI",
     endpoint: "https://api.openai.com/v1",
-    model: "gpt-4o-mini-transcribe",
+    model: "gpt-transcribe",
   },
   {
     id: "openrouter",

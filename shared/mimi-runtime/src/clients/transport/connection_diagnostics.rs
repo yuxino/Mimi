@@ -58,6 +58,9 @@ pub enum ConnectionCheckReason {
     LocalRecognitionOverloaded,
     LocalRecognitionTimeout,
     AuthenticationRejected,
+    PermissionDenied,
+    RegionUnsupported,
+    ModelUnavailable,
     ServiceNotActivated,
     OpenRouterPermissionDenied,
     QuotaExhausted,
@@ -124,6 +127,14 @@ impl ConnectionDiagnostic {
 /// Only known, content-free labels influence the public preparation result.
 pub fn preparation_failure(error: &str) -> ConnectionDiagnostic {
     let local_reason = match error {
+        "apple_speech_assets_missing" => Some(ConnectionCheckReason::AppleSpeechAssetsMissing),
+        "apple_speech_preparing" => Some(ConnectionCheckReason::AppleSpeechPreparing),
+        "apple_speech_unavailable"
+        | "apple_speech_resources_unavailable"
+        | "apple_speech_reservation_limit" => Some(ConnectionCheckReason::AppleSpeechUnavailable),
+        "apple_speech_setup_timeout"
+        | "apple_speech_runtime_timeout"
+        | "apple_translation_timeout" => Some(ConnectionCheckReason::Timeout),
         "apple_translation_assets_missing" => {
             Some(ConnectionCheckReason::AppleTranslationAssetsMissing)
         }
@@ -843,8 +854,24 @@ fn apple_test_phrase(source: SourceLanguage) -> Option<&'static str> {
     )
 }
 
+impl From<crate::core::protocols::openai_error::AccessFailure> for ConnectionCheckReason {
+    fn from(access: crate::core::protocols::openai_error::AccessFailure) -> Self {
+        use crate::core::protocols::openai_error::AccessFailure;
+        match access {
+            AccessFailure::Permission => Self::PermissionDenied,
+            AccessFailure::Region => Self::RegionUnsupported,
+            AccessFailure::Model => Self::ModelUnavailable,
+        }
+    }
+}
+
 fn recognition_reason(error: &RecognitionClientError) -> ConnectionCheckReason {
     use crate::clients::recognition::elevenlabs_scribe_client::ElevenLabsScribeClientError as Scribe;
+    if let RecognitionClientError::OpenAIHttp(OpenAIHttpAsrClientError::Access(access))
+    | RecognitionClientError::Custom(CustomSpeechClientError::Access(access)) = error
+    {
+        return (*access).into();
+    }
     match error.recognition_http_status() {
         Some(429) => return ConnectionCheckReason::ConcurrencyLimited,
         Some(402) => return ConnectionCheckReason::QuotaExhausted,
@@ -878,7 +905,12 @@ fn recognition_reason(error: &RecognitionClientError) -> ConnectionCheckReason {
             "apple_speech_language_unsupported" => {
                 ConnectionCheckReason::AppleSpeechLanguageUnsupported
             }
-            "apple_speech_unavailable" => ConnectionCheckReason::AppleSpeechUnavailable,
+            "apple_speech_unavailable"
+            | "apple_speech_resources_unavailable"
+            | "apple_speech_reservation_limit" => ConnectionCheckReason::AppleSpeechUnavailable,
+            "apple_speech_setup_timeout" | "apple_speech_runtime_timeout" => {
+                ConnectionCheckReason::Timeout
+            }
             _ => ConnectionCheckReason::AppleSpeechRecognitionFailed,
         };
     }
@@ -991,8 +1023,16 @@ fn qwen_reason(error: &QwenMTClientError) -> ConnectionCheckReason {
 }
 
 fn openai_compatible_reason(error: &OpenAICompatibleError) -> ConnectionCheckReason {
+    use crate::core::protocols::openai_error::Rejection;
     match error {
         OpenAICompatibleError::APIKey => ConnectionCheckReason::CredentialsMissing,
+        OpenAICompatibleError::Classified(rejection) => match rejection {
+            Rejection::Quota => ConnectionCheckReason::QuotaExhausted,
+            Rejection::Access(access) => (*access).into(),
+            Rejection::Authentication => ConnectionCheckReason::AuthenticationRejected,
+            Rejection::RateLimited => ConnectionCheckReason::ConcurrencyLimited,
+        },
+        OpenAICompatibleError::Rejected(403) => ConnectionCheckReason::PermissionDenied,
         OpenAICompatibleError::Rejected(status) => translation_http_reason(*status),
         OpenAICompatibleError::Timeout => ConnectionCheckReason::Timeout,
         OpenAICompatibleError::Connection => ConnectionCheckReason::Unreachable,
@@ -1029,12 +1069,19 @@ pub(crate) fn connection_reason(error: &ConnectError) -> ConnectionCheckReason {
         ConnectError::OpenAI(OpenAI::ProviderRejected(OpenAIFailure::RateLimited)) => {
             ConnectionCheckReason::ConcurrencyLimited
         }
-        ConnectError::OpenAI(OpenAI::ProviderRejected(
-            OpenAIFailure::ModelUnavailable | OpenAIFailure::InvalidRequest,
-        )) => ConnectionCheckReason::InvalidConfiguration,
-        ConnectError::OpenAI(
-            OpenAI::AuthenticationFailed | OpenAI::ProviderRejected(OpenAIFailure::Permission),
-        )
+        ConnectError::OpenAI(OpenAI::ProviderRejected(OpenAIFailure::Permission)) => {
+            ConnectionCheckReason::PermissionDenied
+        }
+        ConnectError::OpenAI(OpenAI::ProviderRejected(OpenAIFailure::RegionUnsupported)) => {
+            ConnectionCheckReason::RegionUnsupported
+        }
+        ConnectError::OpenAI(OpenAI::ProviderRejected(OpenAIFailure::ModelUnavailable)) => {
+            ConnectionCheckReason::ModelUnavailable
+        }
+        ConnectError::OpenAI(OpenAI::ProviderRejected(OpenAIFailure::InvalidRequest)) => {
+            ConnectionCheckReason::InvalidConfiguration
+        }
+        ConnectError::OpenAI(OpenAI::AuthenticationFailed)
         | ConnectError::Live(Live::AuthenticationFailed)
         | ConnectError::Gemini(Gemini::AuthenticationFailed)
         | ConnectError::AzureOpenAI(Azure::AuthenticationFailed)

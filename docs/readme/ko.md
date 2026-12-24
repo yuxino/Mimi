@@ -11,7 +11,7 @@
   </p>
   <p><a href="https://github.com/yuxino/mimi/releases/latest"><strong>Mimi 다운로드</strong></a> · <a href="https://mimi.yuxino.cn/ko/">웹사이트</a> · <a href="../usage.ko.md">사용 안내</a> · <a href="../provider-setup.md#choose">서비스 설정</a></p>
   <p>
-    <a href="../../README_EN.md">English</a> · <a href="../../README.md">简体中文</a> · <a href="zh-TW.md">繁體中文</a> · <a href="ja.md">日本語</a> · <a href="th.md">ภาษาไทย</a> · <a href="ko.md"><strong>한국어</strong></a> · <a href="fr.md">Français</a> · <a href="de.md">Deutsch</a> · <a href="ru.md">Русский</a> · <a href="es.md">Español</a> · <a href="pt-BR.md">Português (Brasil)</a> · <a href="it.md">Italiano</a> · <a href="vi.md">Tiếng Việt</a> · <a href="id.md">Bahasa Indonesia</a> · <a href="tr.md">Türkçe</a> · <a href="pl.md">Polski</a> · <a href="nl.md">Nederlands</a> · <a href="uk.md">Українська</a>
+    <a href="../../README_EN.md">English</a> · <a href="../../README.md">简体中文</a> · <a href="zh-TW.md">繁體中文</a> · <a href="ja.md">日本語</a> · <a href="th.md">ภาษาไทย</a> · <a href="ko.md"><strong>한국어</strong></a> · <a href="fr.md">Français</a> · <a href="de.md">Deutsch</a> · <a href="ru.md">Русский</a> · <a href="es.md">Español</a> · <a href="pt-BR.md">Português (Brasil)</a> · <a href="it.md">Italiano</a> · <a href="vi.md">Tiếng Việt</a> · <a href="id.md">Bahasa Indonesia</a> · <a href="tr.md">Türkçe</a> · <a href="pl.md">Polski</a> · <a href="nl.md">Nederlands</a> · <a href="uk.md">Українська</a> · <a href="ar.md" dir="rtl">العربية</a>
   </p>
 </div>
 
@@ -19,11 +19,13 @@
 ![Mimi — 영어 대화에 한국어 자막 표시](../assets/readme-preview-ko.webp)
 <!-- mimi-preview:end -->
 
+*예시 대화와 번역으로 구성한 화면입니다.*
+
 ## 다운로드
 
 <p>
   <a href="https://github.com/yuxino/mimi/releases/latest"><img src="../assets/platforms/macos.svg" height="90" alt="macOS 13+ (DMG)"></a>
-  <a href="https://github.com/yuxino/mimi/releases/latest"><img src="../assets/platforms/windows.svg" height="90" alt="Windows x64 (EXE / ZIP)"></a>
+  <a href="https://github.com/yuxino/mimi/releases/latest"><img src="../assets/platforms/windows.svg" height="90" alt="Windows x64 (EXE / MSI / ZIP)"></a>
   <a href="https://github.com/yuxino/mimi/releases/latest"><img src="../assets/platforms/linux.svg" height="90" alt="Linux x86_64 (AppImage / DEB)"></a>
   <a href="../../android/README.md#start"><img src="../assets/platforms/android.svg" height="90" alt="Android 10+ (APK)"></a>
 </p>
@@ -34,8 +36,8 @@
 
 - **실시간 이중 언어 자막**: 이중 언어·번역·원문 즉시 전환, 항상 위 고정 및 클릭 통과 지원
 - **앱별 오디오 캡처**: macOS / Win 11 단일 앱, Linux 개별 스트림, 마이크 또는 동시 캡처
-- **무료 오픈 소스 & BYOK**: 앱 구독료 없음, Apple Silicon Mac(macOS 26+)은 키 없이 로컬 실행
-- **기본 미저장**: 자막과 녹음을 저장하지 않으며, 필요 시 데스크톱에서 TXT / Markdown / WAV 내보내기
+- **무료 오픈 소스 앱입니다.** 클라우드 서비스에는 본인의 인증 정보가 필요하며 사용량에 따라 요금이 부과될 수 있습니다. Apple Silicon Mac에서 macOS 26 이상을 사용하고 지원되는 언어 팩을 설치하면 기기에서 음성을 인식하고 번역할 수 있습니다.
+- **자막 저장은 기본적으로 꺼져 있습니다.** 데스크톱과 Android에서 자막을 저장한 뒤 TXT 또는 Markdown으로 내보낼 수 있습니다. 녹음과 WAV 내보내기는 데스크톱에서만 지원합니다.
 
 ## 지원 서비스
 
@@ -44,7 +46,9 @@
 - **한 번에 동시통역**: `음성 → 원문 + 번역`을 서비스 하나로 바로 처리 (가장 간편)
 - **인식 후 번역**: `음성 → 음성 인식 → 텍스트 번역`을 자유롭게 조합 (원문만 표시 가능)
 
-**음성 서비스** (아이콘 클릭 시 설정 안내, 대부분 동시통역과 인식 모두 지원)
+**음성 서비스**
+
+로고를 선택하면 설정 방법을 확인할 수 있습니다. 지원 모드와 언어는 서비스마다 다릅니다.
 
 <p>
   <a href="../provider-setup.md#openai-realtime"><img src="../assets/providers/openai.svg" height="48" alt="OpenAI"></a>
@@ -59,7 +63,7 @@
   <a href="../provider-setup.md#apple-speech"><img src="../assets/providers/apple-speech.svg" height="48" alt="Apple Speech"></a>
 </p>
 
-[사용자 지정 음성 인식](../provider-setup.md#custom-recognition)(Groq / SiliconFlow / 로컬 Faster-Whisper HTTP, Realtime / DashScope WS) 및 [사용자 지정 엔드포인트](../provider-setup.md#custom-endpoint)도 지원합니다.
+[사용자 지정 음성 인식](../provider-setup.md#custom-recognition)(OpenAI / OpenRouter / Groq / SiliconFlow / 로컬 Faster-Whisper HTTP, Realtime / DashScope WS) 및 [사용자 지정 엔드포인트](../provider-setup.md#custom-endpoint)도 지원합니다.
 
 **텍스트 번역** (‘인식 후 번역’과 자유롭게 조합)
 
@@ -82,7 +86,7 @@ OpenAI / Gemini / xAI Grok / OpenRouter, [DeepLX](../provider-setup.md#deeplx), 
 
 ## Star History
 
-Mimi가 도움이 되었다면 **Star** ⭐ 로 응원해 주세요!
+Mimi가 도움이 되었다면 **Star** 로 응원해 주세요!
 
 <a href="https://www.star-history.com/#yuxino/mimi&amp;Date">
   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=yuxino/mimi&amp;type=Date" />

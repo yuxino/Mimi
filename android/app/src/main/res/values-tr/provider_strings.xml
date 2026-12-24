@@ -91,4 +91,9 @@
     <string name="openrouter_scribe_quota_exhausted">OpenRouter bakiyesi veya kotası tükendi. Faturalandırmayı ve kullanımı kontrol edin.</string>
     <string name="openrouter_scribe_rate_limited">OpenRouter istek sınırına ulaşıldı. Eş zamanlı bağlantıları azaltıp daha sonra tekrar deneyin.</string>
     <string name="openrouter_scribe_wrong_mode">Scribe v3 Live için OpenRouter’da gerçek zamanlı konuşma tanımayı (Alfa) seçin.</string>
+    <string name="provider_permission_denied">Erişim reddedildi. Proje izinlerini ve model erişimini kontrol edin.</string>
+    <string name="provider_region_unsupported">Hizmet bölgenizde kullanılamıyor. Hizmet adresini ve desteklenen bölgeleri kontrol edin.</string>
+    <string name="provider_model_unavailable">Model kullanılamıyor. Model kimliğini ve hesap izinlerini kontrol edin.</string>
+    <string name="provider_timeout">Yanıt süresi doldu. Bağlantınızı kontrol edip tekrar deneyin.</string>
+    <string name="provider_unreachable">Hizmete bağlanılamadı. Bağlantınızı ve hizmet adresini kontrol edin.</string>
 </resources>

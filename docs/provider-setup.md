@@ -279,10 +279,12 @@ The editor keeps the list in memory for up to five minutes. To check again immed
 | --- | --- | --- | --- |
 | **Groq** | `https://api.groq.com/openai/v1` | `whisper-large-v3-turbo` | Your Groq API key |
 | **SiliconFlow** | `https://api.siliconflow.cn/v1` | `FunAudioLLM/SenseVoiceSmall` | Your SiliconFlow API key |
-| **OpenAI** | `https://api.openai.com/v1` | `gpt-4o-mini-transcribe` | Your OpenAI API key |
+| **OpenAI** | `https://api.openai.com/v1` | `gpt-transcribe` | Your OpenAI API key |
 | **OpenRouter** | `https://openrouter.ai/api/v1` | `openai/whisper-1` | Your OpenRouter API key |
 | **Faster-Whisper (Local)** | `http://127.0.0.1:8000/v1` | `whisper-1` | Leave blank if unauthenticated |
 | **Custom (compatible gateway, etc.)** | Base URL (e.g. `https://your-gateway.example/v1`) or full `/audio/transcriptions` URL | Model ID supported by that server | Optional, as required by the service |
+
+The OpenAI HTTP preset now selects [`gpt-transcribe`](https://developers.openai.com/api/docs/guides/speech-to-text) for new setups. Saved model IDs stay unchanged. OpenAI [plans to retire `gpt-4o-mini-transcribe` on February 26, 2027](https://developers.openai.com/api/docs/deprecations). If your saved profile uses that model, check [pricing](https://developers.openai.com/api/docs/models/gpt-transcribe) and access before editing the model field. Local Whisper and OpenRouter are separate services.
 
 OpenRouter's `/audio/transcriptions` endpoint receives base64 WAV inside a JSON `input_audio` object. Mimi sends that body when the address is on `openrouter.ai` and keeps multipart form data for other HTTP services. Copy the full `provider/model` slug from the speech-to-text model page (for example `openai/whisper-1`, the default). Use transcription models only with this endpoint. OpenRouter requires an API key; a custom HTTP endpoint may omit one only when that service allows unauthenticated requests.
 

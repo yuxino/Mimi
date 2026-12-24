@@ -78,5 +78,10 @@ export const PROVIDER_COPY = {
   "openRouterScribePermissionDenied": "OpenRouter 拒绝了访问。请检查实时模型权限、使用条款和工作区限制。",
   "openRouterScribeQuotaExhausted": "OpenRouter 余额或额度不足。请检查计费和用量。",
   "openRouterScribeRateLimited": "OpenRouter 已限流。请减少并发连接，稍后重试。",
-  "openRouterScribeWrongMode": "使用 Scribe v3 Live 时，请选择 OpenRouter 的「实时语音识别（Alpha）」模式。"
+  "openRouterScribeWrongMode": "使用 Scribe v3 Live 时，请选择 OpenRouter 的「实时语音识别（Alpha）」模式。",
+  "providerPermissionDenied": "服务拒绝访问。请检查项目权限和模型授权。",
+  "providerRegionUnsupported": "当前地区不支持这项服务。请核对服务地址和可用地区。",
+  "providerModelUnavailable": "模型不可用。请核对模型 ID 和账号权限。",
+  "providerTimeout": "服务响应超时。请检查网络后重试。",
+  "providerUnreachable": "无法连接服务。请检查网络和服务地址。"
 } as const;

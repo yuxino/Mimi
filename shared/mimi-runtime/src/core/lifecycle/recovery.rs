@@ -23,6 +23,12 @@ pub fn normalize_provider_error_code(code: &str) -> &'static str {
         return crate::core::protocols::realtime::tencent_cloud::provider_rejection_label(status);
     }
     match code {
+        "provider_permission_denied" => "provider_permission_denied",
+        "provider_region_unsupported" => "provider_region_unsupported",
+        "provider_model_unavailable" => "provider_model_unavailable",
+        "translation_quota_exhausted" => "translation_quota_exhausted",
+        "provider_timeout" => "provider_timeout",
+        "provider_unreachable" => "provider_unreachable",
         "transport_error"
         | "custom_speech_unreachable"
         | "custom_speech_not_connected"
@@ -93,13 +99,23 @@ pub fn provider_error_requires_user_action(error: &str) -> bool {
     crate::core::protocols::recognition::audio3::failure_requires_configuration(error)
         || matches!(
             error,
-            "apple_translation_unavailable"
+            "apple_speech_reservation_limit"
+                | "apple_speech_resources_unavailable"
+                | "apple_speech_assets_missing"
+                | "apple_speech_preparing"
+                | "apple_speech_language_unsupported"
+                | "apple_speech_unavailable"
+                | "apple_translation_unavailable"
                 | "apple_translation_assets_missing"
                 | "apple_translation_language_unsupported"
                 | "apple_translation_invalid_input"
                 | "credential_authentication_failed"
                 | "custom_speech_authentication_failed"
                 | "custom_speech_quota_exhausted"
+                | "translation_quota_exhausted"
+                | "provider_permission_denied"
+                | "provider_region_unsupported"
+                | "provider_model_unavailable"
                 | "custom_speech_credentials_missing"
                 | "custom_speech_endpoint_invalid"
                 | "custom_speech_model_invalid"
@@ -367,6 +383,8 @@ pub fn provider_error_is_retryable(code: &str) -> bool {
     matches!(
         normalize_provider_error_code(code),
         "transport_error"
+            | "provider_timeout"
+            | "provider_unreachable"
             | "provider_event_backlog_overflow"
             | "live_translate_unexpected_session_end"
             | "alibaba_realtime_service_unavailable"
@@ -396,7 +414,9 @@ pub fn provider_recovery_minimum_delay(code: &str) -> Duration {
         | "translation_rate_limited"
         | "translation_backlog_overflow" => Duration::from_secs(8),
         "openrouter_scribe_rate_limited" => Duration::from_secs(60),
-        "translation_temporarily_unavailable"
+        "provider_timeout"
+        | "provider_unreachable"
+        | "translation_temporarily_unavailable"
         | "live_translate_unexpected_session_end"
         | "alibaba_realtime_idle_timeout"
         | "volcano_provider_error.45000081"
@@ -592,6 +612,40 @@ mod schedule_tests {
                 provider_error_requires_user_action(code),
                 case["requiresUserAction"].as_bool().unwrap(),
                 "{id}"
+            );
+        }
+    }
+
+    #[test]
+    fn quota_access_and_network_labels_keep_distinct_recovery_policies() {
+        for code in [
+            "custom_speech_quota_exhausted",
+            "openai_realtime_quota_exhausted",
+            "translation_quota_exhausted",
+            "provider_permission_denied",
+            "provider_region_unsupported",
+            "provider_model_unavailable",
+        ] {
+            assert_eq!(normalize_provider_error_code(code), code);
+            assert!(provider_error_requires_user_action(code));
+            assert!(!provider_error_is_retryable(code));
+            assert_eq!(
+                normalize_provider_error_code(&format!("{code} SYNTHETIC")),
+                "provider_error"
+            );
+        }
+        for (code, ms) in [
+            ("provider_timeout", 600),
+            ("provider_unreachable", 600),
+            ("custom_speech_rate_limited", 8000),
+            ("translation_rate_limited", 8000),
+        ] {
+            assert_eq!(normalize_provider_error_code(code), code);
+            assert!(provider_error_is_retryable(code));
+            assert!(!provider_error_requires_user_action(code));
+            assert_eq!(
+                provider_recovery_minimum_delay(code),
+                Duration::from_millis(ms)
             );
         }
     }

@@ -33,6 +33,12 @@ use std::time::{Duration, Instant};
 
 const KNOWN_ERROR_CODES: &[&str] = &[
     "transport_error",
+    "provider_permission_denied",
+    "provider_region_unsupported",
+    "provider_model_unavailable",
+    "provider_timeout",
+    "provider_unreachable",
+    "translation_quota_exhausted",
     "custom_speech_unreachable",
     "custom_speech_not_connected",
     "custom_speech_health_timeout",

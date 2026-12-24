@@ -36,6 +36,8 @@ class NativeTextProbeClientTest {
         assertEquals(TranslationResult.Success("", 321), nativeTextProbeResult(diagnostic()))
         for ((reason, code) in listOf("authenticationRejected" to "translation_http_401", "quotaExhausted" to "service_quota_exhausted",
             "openRouterPermissionDenied" to "openrouter_scribe_permission_denied", "serviceNotActivated" to "tencent_service_activation_required",
+            "permissionDenied" to "provider_permission_denied", "regionUnsupported" to "provider_region_unsupported",
+            "modelUnavailable" to "provider_model_unavailable", "unreachable" to "provider_unreachable",
             "concurrencyLimited" to "translation_http_429", "timeout" to "translation_timeout", "serviceRejected" to "translation_network",
             "synthetic-secret-response" to "translation_network")) {
             assertEquals(TranslationResult.Failure(code, 321), nativeTextProbeResult(diagnostic("unavailable", reason)))

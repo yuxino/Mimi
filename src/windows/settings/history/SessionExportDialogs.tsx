@@ -204,6 +204,7 @@ export function SessionExportDialogs({
         >
           <textarea
             className="session-workspace__manual-copy"
+            dir="auto"
             readOnly
             value={manualCopy}
             aria-label={copy.copy}

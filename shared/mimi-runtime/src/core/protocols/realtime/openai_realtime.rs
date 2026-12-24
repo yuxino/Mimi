@@ -270,6 +270,7 @@ impl OpenAIRealtimeRequestEncoder {
 pub enum OpenAIRealtimeFailure {
     Authentication,
     Permission,
+    RegionUnsupported,
     Quota,
     RateLimited,
     ModelUnavailable,
@@ -279,40 +280,34 @@ pub enum OpenAIRealtimeFailure {
     Rejected,
 }
 
+impl From<crate::core::protocols::openai_error::Rejection> for OpenAIRealtimeFailure {
+    fn from(failure: crate::core::protocols::openai_error::Rejection) -> Self {
+        use crate::core::protocols::openai_error::{AccessFailure, Rejection};
+        match failure {
+            Rejection::Authentication => Self::Authentication,
+            Rejection::Access(AccessFailure::Permission) => Self::Permission,
+            Rejection::Access(AccessFailure::Region) => Self::RegionUnsupported,
+            Rejection::Access(AccessFailure::Model) => Self::ModelUnavailable,
+            Rejection::Quota => Self::Quota,
+            Rejection::RateLimited => Self::RateLimited,
+        }
+    }
+}
+
 impl OpenAIRealtimeFailure {
     pub fn from_error(value: &Value) -> Self {
         let code = value["code"].as_str();
         let kind = value["type"].as_str();
         match code {
-            Some("invalid_api_key" | "authentication_error" | "unauthorized") => {
-                Self::Authentication
-            }
-            Some(
-                "authorization_error"
-                | "permission_denied"
-                | "forbidden"
-                | "unsupported_country_region_territory",
-            ) => Self::Permission,
-            Some(
-                "insufficient_quota"
-                | "billing_hard_limit_reached"
-                | "credit_balance_exhausted"
-                | "organization_spend_limit_exceeded"
-                | "project_spend_limit_exceeded"
-                | "organization_usage_limit_exceeded",
-            ) => Self::Quota,
-            Some("rate_limit_exceeded" | "slow_down") => Self::RateLimited,
-            Some("model_not_found") => Self::ModelUnavailable,
             Some("session_expired") => Self::SessionExpired,
             Some("server_is_overloaded") => Self::ServiceError,
-            _ => match kind.or(code) {
-                Some("authentication_error" | "unauthorized") => Self::Authentication,
-                Some("authorization_error" | "permission_denied" | "forbidden") => Self::Permission,
-                Some("rate_limit_error") => Self::RateLimited,
-                Some("invalid_request_error") => Self::InvalidRequest,
-                Some("server_error" | "service_unavailable_error") => Self::ServiceError,
-                _ => Self::Rejected,
-            },
+            _ => crate::core::protocols::openai_error::Rejection::from_error(value)
+                .map(Self::from)
+                .unwrap_or_else(|| match kind.or(code) {
+                    Some("invalid_request_error") => Self::InvalidRequest,
+                    Some("server_error" | "service_unavailable_error") => Self::ServiceError,
+                    _ => Self::Rejected,
+                }),
         }
     }
 
@@ -323,6 +318,7 @@ impl OpenAIRealtimeFailure {
             self,
             Self::Authentication
                 | Self::Permission
+                | Self::RegionUnsupported
                 | Self::Quota
                 | Self::ModelUnavailable
                 | Self::SessionExpired
@@ -333,6 +329,7 @@ impl OpenAIRealtimeFailure {
         match self {
             Self::Authentication => "credential_authentication_failed",
             Self::Permission => "openai_realtime_permission_denied",
+            Self::RegionUnsupported => "provider_region_unsupported",
             Self::Quota => "openai_realtime_quota_exhausted",
             Self::RateLimited => "openai_realtime_rate_limited",
             Self::ModelUnavailable => "openai_realtime_model_unavailable",

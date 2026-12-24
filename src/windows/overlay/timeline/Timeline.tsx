@@ -1,7 +1,7 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 import { effectiveUiLanguage, I18N, subscribeUiLanguage } from "../../../lib/i18n";
 import { subtitleFontFamily } from "../../../lib/subtitles/subtitleFont";
-import { IMMERSIVE_TEXT_SHADOW, LOW_OPACITY_DARK_TEXT_SHADOW, subtitleLineHeight, subtitleTextStyle } from "../../../lib/subtitles/subtitleTypography";
+import { LOW_OPACITY_DARK_TEXT_SHADOW, LOW_OPACITY_LIGHT_TEXT_SHADOW, subtitleLineHeight, subtitleTextStyle } from "../../../lib/subtitles/subtitleTypography";
 import type { SettingsSnapshot, SubtitleAlignment, SubtitleColor } from "../../../lib/types";
 import { observeTimelineResize } from "./timelineResize";
 import { hitsVerticalScrollbar } from "../interaction/overlayContentDrag";
@@ -16,7 +16,9 @@ import {
 
 // SVG strokes do not receive text-shadow. Keep small source icons legible
 // over light video frames without adding a background to immersive subtitles.
-const IMMERSIVE_ICON_FILTER = "drop-shadow(0 1px 1px #000) drop-shadow(0 0 2px #000)";
+const DARK_ICON_EDGE = "drop-shadow(0 0 1px #000) drop-shadow(0 1px 1px #000)";
+const LIGHT_ICON_EDGE = "drop-shadow(0 0 1px #fff) drop-shadow(0 1px 1px #fff)";
+const LANE_INK_BLEED = 3;
 /** Vertical rhythm: lines of one utterance sit close, sentences breathe. */
 const LANE_GAP = 2;
 const BLOCK_PADDING_Y = 2;
@@ -48,7 +50,7 @@ interface TimelineProps {
   blendsWithBackground?: boolean;
   /** Light opaque background switches neutral reference text and timestamps to dark ink. */
   lightBackground?: boolean;
-  /** Very translucent backgrounds add contrasting shadows so text stays legible over bright windows. */
+  /** Give text a contrasting edge over video showing through the card. */
   lowOpacityBackground?: boolean;
   /** Resolved motion setting: gates the roll-up glide. */
   motionEnabled?: boolean;
@@ -334,19 +336,20 @@ export const Timeline = memo(function Timeline({
           && (!microphoneEnabled || blockViewportHeight !== null && blockViewportHeight < 80);
         const tintReference = mixedSources && (microphoneEnabled || block.audioSource === "microphone");
         const hasMetadata = (showSource && !inlineSource) || timestamp !== null;
-        const metadataColor = blendsWithBackground
-          ? "rgba(255,255,255,0.95)"
-          : lightBackground ? "rgba(0,0,0,0.6)" : lowOpacityBackground ? "rgba(255,255,255,0.88)" : "rgba(255,255,255,0.6)";
-        const metadataShadow = blendsWithBackground
-          ? IMMERSIVE_TEXT_SHADOW
-          : lowOpacityBackground ? LOW_OPACITY_DARK_TEXT_SHADOW : undefined;
+        const protectMetadata = blendsWithBackground || lowOpacityBackground;
+        const darkMetadata = lightBackground && !blendsWithBackground;
+        const metadataColor = blendsWithBackground ? "rgba(255,255,255,0.95)"
+          : darkMetadata ? lowOpacityBackground ? "rgba(0,0,0,0.88)" : "rgba(0,0,0,0.6)"
+          : lowOpacityBackground ? "rgba(255,255,255,0.88)" : "rgba(255,255,255,0.6)";
+        const metadataShadow = !protectMetadata ? undefined
+          : darkMetadata ? LOW_OPACITY_LIGHT_TEXT_SHADOW : LOW_OPACITY_DARK_TEXT_SHADOW;
         const sourceIndicator = showSource && <span className="subtitle-audio-source" role="img"
           aria-label={block.audioSource === "system" ? I18N.settings.audioInputSystem : I18N.settings.audioInputMicrophone}
           title={block.audioSource === "system" ? I18N.settings.audioInputSystem : I18N.settings.audioInputMicrophone}
           style={{ display: "inline-flex", alignItems: "center", fontSize: blendsWithBackground ? 16 : 14, flexShrink: 0,
             color: metadataColor }}>
           <Icon name={block.audioSource === "system" ? "speaker" : "microphone"}
-            style={{ filter: blendsWithBackground || lowOpacityBackground ? IMMERSIVE_ICON_FILTER : undefined }} />
+            style={{ filter: !protectMetadata ? undefined : darkMetadata ? LIGHT_ICON_EDGE : DARK_ICON_EDGE }} />
         </span>;
         const metadataHeight = hasMetadata ? METADATA_HEIGHT : 0;
         const availableLaneHeight = blockViewportHeight === null ? null
@@ -512,6 +515,7 @@ const Lane = memo(function Lane({
     return (
       <span
         {...(__MIMI_DEVELOPMENT_BUILD__ ? { "data-debug-lane": kind } : {})}
+        dir="auto"
         className={entering ? "block min-w-0 subtitle-lane" : "block min-w-0"}
         hidden={hidden}
         style={{ textAlign: alignment, ...textStyle, display: hidden ? "none" : undefined }}
@@ -594,11 +598,15 @@ function CompactLane({
         // Later measurements retain the existing explicit clipping/glide path.
         height: innerHeight > 0 ? Math.min(innerHeight, maximumHeight) : undefined,
         maxHeight: maximumHeight,
+        // Borrow a few pixels from the row gutter for glyph overhang and the
+        // contrast edge. Matching padding below keeps line breaks unchanged.
+        marginInline: -LANE_INK_BLEED,
         overflow: "hidden",
       }}
     >
       <span
         ref={innerRef}
+        dir="auto"
         className={entering ? "subtitle-lane" : undefined}
         aria-hidden="true"
         style={{
@@ -606,6 +614,7 @@ function CompactLane({
           flexShrink: 0,
           left: 0,
           right: 0,
+          paddingInline: LANE_INK_BLEED,
           // Text starts on the first line while it fits; once it fills the
           // budget the same element stays pinned to the bottom so new content
           // grows upward and the old content rolls off the top.

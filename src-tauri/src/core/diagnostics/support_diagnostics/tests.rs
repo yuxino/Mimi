@@ -460,6 +460,11 @@ fn mt_failure_labels_and_provider_codes_remain_fixed_and_private() {
     let marker = "synthetic-secret /Users/private caption-words https://private.invalid";
     for (label, category, code) in [
         (
+            "translation_quota_exhausted",
+            "configuration",
+            "TRANSLATION_QUOTA_EXHAUSTED",
+        ),
+        (
             "translation_rate_limited",
             "rate_limit",
             "TRANSLATION_RATE_LIMITED",
@@ -839,6 +844,25 @@ fn gemini_continuity_diagnostics_preserve_safe_codes() {
             "GEMINI_LIVE_SERVICE_UNAVAILABLE"
         )
     );
+}
+
+#[test]
+fn shared_service_rejections_use_only_exact_safe_labels() {
+    for label in [
+        "provider_permission_denied",
+        "provider_region_unsupported",
+        "provider_model_unavailable",
+        "provider_timeout",
+        "provider_unreachable",
+    ] {
+        let failure = SafeFailure::from_provider_error(label, "SYNTHETIC");
+        assert_eq!(failure.code, label.to_ascii_uppercase());
+        assert_eq!(failure, SafeFailure::from_error(label));
+        assert_eq!(
+            SafeFailure::from_provider_error(&format!("{label} SYNTHETIC"), "private").code,
+            "OTHER"
+        );
+    }
 }
 
 #[test]

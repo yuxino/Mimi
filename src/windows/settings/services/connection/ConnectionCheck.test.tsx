@@ -72,6 +72,7 @@ it.each(["en"] as const)("shows measured check duration with its meaning in help
   setStoredUiLanguage(language);
   await render({ credential: "present", service: "available", reason: null, elapsedMs: 123.4 });
   expect(host.querySelector(".connection-check__elapsed")?.textContent).toBe(`${diagnosticCopy().elapsed}: 123 ms`);
+  expect(host.querySelector('.connection-check__elapsed bdi[dir="ltr"]')?.textContent).toBe("123 ms");
   expect(host.querySelector(".settings-help-control__description")?.textContent).toBe(diagnosticCopy().elapsedHelp);
   expect(host.querySelector(".settings-feedback")?.textContent).toContain(diagnosticCopy().available);
   expect(host.querySelector("small")).toBeNull();
@@ -221,5 +222,27 @@ it("invalidates saved results when the checked language or resource state change
   for (const context of ["ja:ready", "en:ready", "en:missing"]) {
     await renderDraft({ onCheck: check, context, outcome });
     expect(host.querySelector(".settings-feedback, .connection-check__elapsed")).toBeNull();
+  }
+});
+
+it("offers a single safe, copyable code for provider failures and drops it on retry", async () => {
+  const write = vi.fn<(text: string) => Promise<void>>().mockResolvedValue(undefined);
+  Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: write } });
+  try {
+    const result = { credential: "present", service: "unavailable", reason: "quotaExhausted",
+      elapsedMs: 82.7, providerBody: "synthetic private content" } as const;
+    await render(result);
+    const details = host.querySelector("details")!;
+    expect(details.open).toBe(false);
+    expect(details.textContent).not.toContain(result.providerBody);
+    await act(() => details.querySelector("button")!.click());
+    expect(write).toHaveBeenCalledWith("mimi · quotaExhausted · 83 ms");
+    await act(() => root.render(<ConnectionCheck result={result} error={null} pending disabled={false} onCheck={vi.fn()} />));
+    expect(host.querySelector("details, [role=alert]")).toBeNull();
+    await render({ ...result, reason: "synthetic private content" as never });
+    expect(host.textContent).not.toContain("synthetic private content");
+    expect(host.querySelector("details")).toBeNull();
+  } finally {
+    Reflect.deleteProperty(navigator, "clipboard");
   }
 });

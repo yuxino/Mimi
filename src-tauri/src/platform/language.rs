@@ -20,6 +20,7 @@ pub(crate) enum NativeUiLanguage {
     Polish,
     Dutch,
     Ukrainian,
+    Arabic,
 }
 
 impl NativeUiLanguage {
@@ -44,6 +45,7 @@ impl NativeUiLanguage {
             Self::Polish => TargetLanguage::Polish,
             Self::Dutch => TargetLanguage::Dutch,
             Self::Ukrainian => TargetLanguage::Ukrainian,
+            Self::Arabic => TargetLanguage::Arabic,
         }
     }
 }
@@ -55,9 +57,8 @@ pub(crate) fn effective_native_ui_language(
     let language = match override_language {
         Some("zh") | Some("zh-TW") | Some("en") | Some("ja") | Some("de") | Some("fr")
         | Some("ko") | Some("th") | Some("ru") | Some("es") | Some("pt-BR") | Some("it")
-        | Some("vi") | Some("id") | Some("tr") | Some("pl") | Some("nl") | Some("uk") => {
-            override_language
-        }
+        | Some("vi") | Some("id") | Some("tr") | Some("pl") | Some("nl") | Some("uk")
+        | Some("ar") => override_language,
         _ => system_language,
     }
     .unwrap_or("en")
@@ -100,6 +101,7 @@ pub(crate) fn effective_native_ui_language(
         "pl" => NativeUiLanguage::Polish,
         "nl" => NativeUiLanguage::Dutch,
         "uk" => NativeUiLanguage::Ukrainian,
+        "ar" => NativeUiLanguage::Arabic,
         _ => NativeUiLanguage::English,
     }
 }
@@ -153,6 +155,20 @@ pub(crate) fn system_language_code() -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn arabic_regions_and_posix_locales_share_the_same_interface() {
+        for locale in ["ar", "ar-SA", "ar-EG", "AR_AE.UTF-8", "ar_MA.UTF-8@arabic"] {
+            assert_eq!(
+                effective_native_ui_language(None, Some(locale)),
+                NativeUiLanguage::Arabic
+            );
+            assert_eq!(
+                effective_native_ui_language(Some("en"), Some(locale)),
+                NativeUiLanguage::English
+            );
+        }
+    }
 
     #[test]
     fn posix_locales_strip_charset_and_modifier_before_chinese_script_detection() {

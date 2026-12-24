@@ -6,6 +6,7 @@ import android.widget.ArrayAdapter
 import android.widget.LinearLayout
 import android.widget.Spinner
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.doOnLayout
 import app.yuxino.mimi.android.R
 import app.yuxino.mimi.android.provider.*
 import app.yuxino.mimi.android.ui.HelpUi
@@ -89,11 +90,17 @@ internal class SpeechModeSettings(
         request = NativeTextProbeClient(networkSnapshot = NativeRuntimeNetwork::snapshot, speech = true).check(session) { outcome -> activity.runOnUiThread {
             if (generation != epoch || activity.isFinishing || activity.isDestroyed) return@runOnUiThread
             request = null; button.isEnabled = mode.isEnabled; button.setText(R.string.xai_check_speech)
-            result.apply {
-                visibility = View.VISIBLE
-                text = ServiceSettingsUi.probeMessage(activity, outcome)
-            }
+            showResult(outcome)
         } }
+    }
+
+    private fun showResult(outcome: TranslationResult) {
+        result.visibility = View.VISIBLE
+        result.text = ServiceSettingsUi.probeMessage(activity, outcome)
+        // Only a completed, user-initiated check should move the settings page.
+        result.doOnLayout {
+            if (it.isShown) it.requestRectangleOnScreen(android.graphics.Rect(0, 0, it.width, it.height), false)
+        }
     }
 
     fun setEditingEnabled(enabled: Boolean) {

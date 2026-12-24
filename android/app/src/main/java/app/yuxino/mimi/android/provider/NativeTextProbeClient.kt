@@ -89,9 +89,13 @@ internal fun nativeTextProbeResult(result: JSONObject): TranslationResult {
         "authenticationRejected", "credentialsMissing", "credentialsAccessDenied" -> "translation_http_401"
         "quotaExhausted" -> "service_quota_exhausted"
         "concurrencyLimited" -> "translation_http_429"
+        "permissionDenied" -> "provider_permission_denied"
+        "regionUnsupported" -> "provider_region_unsupported"
+        "modelUnavailable" -> "provider_model_unavailable"
         "openRouterPermissionDenied" -> "openrouter_scribe_permission_denied"
         "serviceNotActivated" -> "tencent_service_activation_required"
         "timeout" -> "translation_timeout"
+        "unreachable" -> "provider_unreachable"
         else -> "translation_network"
     }
     return TranslationResult.Failure(code, elapsed)

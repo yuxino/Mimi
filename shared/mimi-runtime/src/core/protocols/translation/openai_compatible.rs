@@ -2,6 +2,7 @@
 //! This adapter does not replace the Alibaba Audio 3.0 recognizer.
 
 use crate::core::models::{SourceLanguage, TargetLanguage};
+use crate::core::protocols::openai_error::Rejection;
 use crate::core::services::glossary::{ActiveTranslationGlossary, RecentSubtitleContextPair};
 use serde_json::{json, Value};
 
@@ -26,15 +27,34 @@ pub enum OpenAICompatibleError {
     Response,
     #[error("The custom translation service returned too much data.")]
     TooLarge,
-    #[error("The custom translation service rejected the request (HTTP {0}). Check its API key, model and service address.")]
+    #[error("The custom translation service rejected the request.")]
+    Classified(Rejection),
+    #[error("The custom translation service rejected the request (HTTP {0}).")]
     Rejected(u16),
 }
 
 impl OpenAICompatibleError {
+    pub(crate) fn provider_label(&self) -> Option<&'static str> {
+        Some(match self {
+            Self::Classified(Rejection::Quota) | Self::Rejected(402) => {
+                "translation_quota_exhausted"
+            }
+            Self::Classified(Rejection::Access(reason)) => reason.label(),
+            Self::Classified(Rejection::RateLimited) | Self::Rejected(429) => {
+                "translation_rate_limited"
+            }
+            Self::Rejected(403) => "provider_permission_denied",
+            Self::Timeout | Self::Rejected(408 | 504) => "provider_timeout",
+            Self::Connection => "provider_unreachable",
+            _ => return None,
+        })
+    }
+
     pub fn retryable(&self) -> bool {
         use mimi_core::translation_policy::{classify_http, RetryClass};
         let class = match self {
             Self::Timeout | Self::Connection => RetryClass::Temporary,
+            Self::Classified(Rejection::RateLimited) => RetryClass::RateLimited,
             Self::Rejected(code) if *code <= 599 => classify_http(*code),
             _ => RetryClass::Permanent,
         };
@@ -42,11 +62,18 @@ impl OpenAICompatibleError {
     }
 
     pub fn authentication_failure(&self) -> bool {
-        matches!(self, Self::APIKey | Self::Rejected(401 | 403))
+        matches!(
+            self,
+            Self::APIKey | Self::Rejected(401) | Self::Classified(Rejection::Authentication)
+        )
     }
 
     pub fn diagnostic_label(&self) -> String {
         match self {
+            Self::Classified(_) => self
+                .provider_label()
+                .unwrap_or("openai_compatible.rejected")
+                .into(),
             Self::Endpoint => "openai_compatible.endpoint".into(),
             Self::Model => "openai_compatible.model".into(),
             Self::APIKey => "openai_compatible.api_key".into(),
@@ -186,6 +213,12 @@ pub fn decode(bytes: &[u8]) -> Result<String, OpenAICompatibleError> {
     }
     let value: Value =
         serde_json::from_slice(bytes).map_err(|_| OpenAICompatibleError::Response)?;
+    if let Some(failure) = value
+        .get("error")
+        .and_then(crate::core::protocols::openai_error::Rejection::from_error)
+    {
+        return Err(OpenAICompatibleError::Classified(failure));
+    }
     let choice = value
         .get("choices")
         .and_then(Value::as_array)

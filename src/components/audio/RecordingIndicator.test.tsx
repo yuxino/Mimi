@@ -33,7 +33,8 @@ const recordingLabels: Record<ResolvedUiLanguage, string> = {
   ru: "Идёт запись звука",
   es: "Grabando audio", "pt-BR": "Gravando áudio", it: "Registrazione audio in corso",
   vi: "Đang ghi âm", id: "Sedang merekam audio", tr: "Ses kaydediliyor",
-  pl: "Nagrywanie dźwięku", nl: "Audio wordt opgenomen", uk: "Записування звуку",
+  pl: "Nagrywanie dźwięku", nl: "Audio wordt opgenomen", ar: "تسجيل الصوت",
+  uk: "Записування звуку",
 };
 const states = ["starting", "recording", "paused", "limited", "error"] as const satisfies AudioRecordingStatus[];
 

@@ -113,12 +113,12 @@ export function ConfigInput({ onValueChange, onPasteValue, onGroupBlur, action, 
   };
   return <span className="config-input-group" onBlur={event => { if (!switchingField.current) onGroupBlur?.(event); }}>
     <span className={`config-input${action ? " config-input--with-action" : ""}${canCopy ? " config-input--copyable" : ""}${canExpand ? " config-input--expandable" : ""}${isExpanded ? " config-input--expanded" : ""}`}>
-      {isExpanded ? <textarea {...props} ref={assignField} rows={3} wrap="soft" onChange={event => change(event.target.value)} onKeyDown={event => {
+      {isExpanded ? <textarea dir="ltr" {...props} ref={assignField} rows={3} wrap="soft" onChange={event => change(event.target.value)} onKeyDown={event => {
         const composing = event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229;
         if (!composing && event.key === "Escape") { event.preventDefault(); event.stopPropagation(); toggle(); }
         if (!composing && event.key === "Enter") event.preventDefault();
         onKeyDown?.(event);
-      }} /> : <input {...props} type={type} ref={assignField} onKeyDown={onKeyDown} onChange={event => change(event.target.value)} />}
+      }} /> : <input dir="ltr" {...props} type={type} ref={assignField} onKeyDown={onKeyDown} onChange={event => change(event.target.value)} />}
       {action}
       {canCopy && <button type="button" className="config-input__copy" aria-label={I18N.settings.copyValue} title={I18N.settings.copyValue}
         disabled={props.disabled || !String(props.value ?? "") || busy} onClick={() => { void copy(); }}><Icon name="copy" /></button>}

@@ -18,7 +18,8 @@
     "tr": "values-tr",
     "pl": "values-pl",
     "nl": "values-nl",
-    "uk": "values-uk"
+    "uk": "values-uk",
+    "ar": "values-ar"
   },
   "scope": "Shared built-in service capabilities and setup prerequisites. Desktop-only Apple/custom speech and platform capture, permissions, navigation, storage and feedback remain in their platform resources. Each entry's scope controls its platform outputs; Android-only setup instructions are not emitted to the desktop catalog.",
   "entries": {
@@ -47,7 +48,8 @@
         "tr": "Eşzamanlı çeviriyi destekler\nveya konuşma tanıma sonrasında seçtiğiniz bir hizmetle çeviri yapabilirsiniz.",
         "pl": "Obsługuje tłumaczenie symultaniczne\nlub rozpoznawanie mowy, a następnie tłumaczenie przez wybraną usługę.",
         "nl": "Ondersteunt simultane vertaling,\nof spraakherkenning gevolgd door vertaling met een dienst naar keuze.",
-        "uk": "Підтримує синхронний переклад.\nТакож можна спочатку розпізнати мовлення, а потім перекласти його через обраний сервіс."
+        "uk": "Підтримує синхронний переклад.\nТакож можна спочатку розпізнати мовлення, а потім перекласти його через обраний сервіс.",
+        "ar": "يدعم الترجمة الفورية،\nأو التعرّف على الكلام ثم ترجمته بخدمة تختارها."
       }
     },
     "providerOpenAIDescription": {
@@ -75,7 +77,8 @@
         "tr": "Eşzamanlı çeviriyi destekler.\nGerçek zamanlı konuşma tanımayı seçtiğiniz bir metin çeviri hizmetiyle birlikte de kullanabilirsiniz.",
         "pl": "Obsługuje tłumaczenie symultaniczne.\nMożesz też użyć rozpoznawania mowy w czasie rzeczywistym z wybraną usługą tłumaczenia tekstu.",
         "nl": "Ondersteunt simultane vertaling.\nJe kunt ook realtime spraakherkenning combineren met een tekstvertaaldienst naar keuze.",
-        "uk": "Підтримує синхронний переклад.\nВи також можете використовувати розпізнавання мовлення в реальному часі з обраним сервісом перекладу тексту."
+        "uk": "Підтримує синхронний переклад.\nВи також можете використовувати розпізнавання мовлення в реальному часі з обраним сервісом перекладу тексту.",
+        "ar": "يدعم الترجمة الفورية.\nيمكنك أيضًا استخدام التعرّف على الكلام لحظيًا مع خدمة ترجمة نصوص تختارها."
       }
     },
     "providerGoogleGeminiDescription": {
@@ -103,7 +106,8 @@
         "tr": "Eşzamanlı çeviriyi destekler.\nGerçek zamanlı konuşma tanımayı seçtiğiniz bir metin çeviri hizmetiyle birlikte de kullanabilirsiniz.",
         "pl": "Obsługuje tłumaczenie symultaniczne.\nMożesz też użyć rozpoznawania mowy w czasie rzeczywistym z wybraną usługą tłumaczenia tekstu.",
         "nl": "Ondersteunt simultane vertaling.\nJe kunt ook realtime spraakherkenning combineren met een tekstvertaaldienst naar keuze.",
-        "uk": "Підтримує синхронний переклад.\nВи також можете використовувати розпізнавання мовлення в реальному часі з обраним сервісом перекладу тексту."
+        "uk": "Підтримує синхронний переклад.\nВи також можете використовувати розпізнавання мовлення в реальному часі з обраним сервісом перекладу тексту.",
+        "ar": "يدعم الترجمة الفورية.\nيمكنك أيضًا استخدام التعرّف على الكلام لحظيًا مع خدمة ترجمة نصوص تختارها."
       }
     },
     "providerAzureOpenAIDescription": {
@@ -131,7 +135,8 @@
         "tr": "Eşzamanlı çeviriyi destekler.\nGerçek zamanlı konuşma tanımayı seçtiğiniz bir metin çeviri hizmetiyle birlikte de kullanabilirsiniz.",
         "pl": "Obsługuje tłumaczenie symultaniczne.\nMożesz też użyć rozpoznawania mowy w czasie rzeczywistym z wybraną usługą tłumaczenia tekstu.",
         "nl": "Ondersteunt simultane vertaling.\nJe kunt ook realtime spraakherkenning combineren met een tekstvertaaldienst naar keuze.",
-        "uk": "Підтримує синхронний переклад.\nВи також можете використовувати розпізнавання мовлення в реальному часі з обраним сервісом перекладу тексту."
+        "uk": "Підтримує синхронний переклад.\nВи також можете використовувати розпізнавання мовлення в реальному часі з обраним сервісом перекладу тексту.",
+        "ar": "يدعم الترجمة الفورية.\nيمكنك أيضًا استخدام التعرّف على الكلام لحظيًا مع خدمة ترجمة نصوص تختارها."
       }
     },
     "providerVolcanoEngineDescription": {
@@ -159,7 +164,8 @@
         "tr": "Doubao Simultaneous Interpretation 2.0 ile özgün metni ve çeviriyi gerçek zamanlı döndürür.\nÇeviri hizmeti ayrı olarak değiştirilemez.",
         "pl": "Korzysta z Doubao Simultaneous Interpretation 2.0, aby zwracać tekst źródłowy i tłumaczenie w czasie rzeczywistym.\nUsługi tłumaczenia nie można zmienić osobno.",
         "nl": "Gebruikt Doubao Simultaneous Interpretation 2.0 om originele tekst en vertaling in realtime terug te geven.\nDe vertaaldienst kan niet afzonderlijk worden gewijzigd.",
-        "uk": "Використовує Doubao Simultaneous Interpretation 2.0 для виведення оригіналу й перекладу в реальному часі.\nСервіс перекладу не можна змінити окремо."
+        "uk": "Використовує Doubao Simultaneous Interpretation 2.0 для виведення оригіналу й перекладу в реальному часі.\nСервіс перекладу не можна змінити окремо.",
+        "ar": "يعرض النص الأصلي والترجمة لحظيًا باستخدام Doubao Simultaneous Interpretation 2.0.\nلا يمكن تغيير خدمة الترجمة على حدة."
       }
     },
     "providerTencentCloudDescription": {
@@ -187,7 +193,8 @@
         "tr": "Tencent Cloud konuşmayı gerçek zamanlı tanır ve çevirir.\nÇeviri hizmeti ayrı olarak değiştirilemez.",
         "pl": "Tencent Cloud rozpoznaje i tłumaczy mowę w czasie rzeczywistym.\nUsługi tłumaczenia nie można zmienić osobno.",
         "nl": "Tencent Cloud herkent en vertaalt spraak in realtime.\nDe vertaaldienst kan niet afzonderlijk worden gewijzigd.",
-        "uk": "Tencent Cloud розпізнає та перекладає мовлення в реальному часі.\nСервіс перекладу не можна змінити окремо."
+        "uk": "Tencent Cloud розпізнає та перекладає мовлення в реальному часі.\nСервіс перекладу не можна змінити окремо.",
+        "ar": "تتعرّف Tencent Cloud على الكلام وتترجمه لحظيًا.\nلا يمكن تغيير خدمة الترجمة على حدة."
       }
     },
     "providerBaiduTranslateDescription": {
@@ -215,7 +222,8 @@
         "tr": "Baidu konuşmayı gerçek zamanlı tanır ve çevirir.\nÇeviri hizmeti ayrı olarak değiştirilemez.",
         "pl": "Baidu rozpoznaje i tłumaczy mowę w czasie rzeczywistym.\nUsługi tłumaczenia nie można zmienić osobno.",
         "nl": "Baidu herkent en vertaalt spraak in realtime.\nDe vertaaldienst kan niet afzonderlijk worden gewijzigd.",
-        "uk": "Baidu розпізнає та перекладає мовлення в реальному часі.\nСервіс перекладу не можна змінити окремо."
+        "uk": "Baidu розпізнає та перекладає мовлення в реальному часі.\nСервіс перекладу не можна змінити окремо.",
+        "ar": "تتعرّف Baidu على الكلام وتترجمه لحظيًا.\nلا يمكن تغيير خدمة الترجمة على حدة."
       }
     },
     "providerXAIDescription": {
@@ -243,7 +251,8 @@
         "tr": "xAI akışlı konuşma tanımayı seçtiğiniz ayrı bir metin çeviri hizmetiyle kullanın.\nKonuşma duraklamalarından sonra çeviri için Grok Voice da kullanılabilir.",
         "pl": "Korzystaj ze strumieniowego rozpoznawania mowy xAI z wybraną usługą tłumaczenia tekstu.\nDostępny jest też Grok Voice, tłumaczący po pauzach w mowie.",
         "nl": "Gebruik xAI-streamingherkenning met een aparte tekstvertaaldienst naar keuze.\nGrok Voice is ook beschikbaar om na spreekpauzes te vertalen.",
-        "uk": "Використовуйте потокове розпізнавання мовлення xAI з окремим сервісом перекладу тексту на ваш вибір.\nТакож доступний Grok Voice для перекладу після пауз у мовленні."
+        "uk": "Використовуйте потокове розпізнавання мовлення xAI з окремим сервісом перекладу тексту на ваш вибір.\nТакож доступний Grok Voice для перекладу після пауз у мовленні.",
+        "ar": "استخدم التعرّف المباشر على الكلام من xAI مع خدمة ترجمة نصوص تختارها.\nيمكنك أيضًا استخدام Grok Voice للترجمة عند توقّف المتحدث قليلًا."
       }
     },
     "providerAlibabaSetup": {
@@ -270,7 +279,8 @@
         "tr": "Model Studio’yu etkinleştirin ve bir API anahtarı oluşturun. Eşzamanlı çeviri için Pekin çalışma alanı kimliği de gerekir.",
         "pl": "Włącz Model Studio i utwórz klucz API. Tłumaczenie symultaniczne wymaga również ID obszaru roboczego w Pekinie.",
         "nl": "Schakel Model Studio in en maak een API-sleutel aan. Voor simultane vertaling is ook een werkruimte-ID in Peking vereist.",
-        "uk": "Увімкніть Model Studio та створіть API-ключ. Для синхронного перекладу також потрібен ID робочої області в Пекіні."
+        "uk": "Увімкніть Model Studio та створіть API-ключ. Для синхронного перекладу також потрібен ID робочої області в Пекіні.",
+        "ar": "فعّل Model Studio وأنشئ مفتاح API. تتطلّب الترجمة الفورية أيضًا معرّف مساحة عمل في بكين."
       }
     },
     "providerOpenAISetup": {
@@ -297,7 +307,8 @@
         "tr": "Realtime erişimine sahip bir OpenAI API projesi ve anahtarı oluşturun. ChatGPT abonelikleri API kullanımını içermez.",
         "pl": "Utwórz projekt i klucz OpenAI API z dostępem do Realtime. Subskrypcja ChatGPT nie obejmuje korzystania z API.",
         "nl": "Maak een OpenAI API-project en -sleutel met toegang tot Realtime. ChatGPT-abonnementen bevatten geen API-gebruik.",
-        "uk": "Створіть проєкт і ключ OpenAI API із доступом до Realtime. Підписка ChatGPT не включає використання API."
+        "uk": "Створіть проєкт і ключ OpenAI API із доступом до Realtime. Підписка ChatGPT не включає використання API.",
+        "ar": "أنشئ مشروعًا ومفتاح API على منصة OpenAI مع صلاحية استخدام Realtime. لا تشمل اشتراكات ChatGPT استخدام API."
       }
     },
     "providerGoogleGeminiSetup": {
@@ -324,7 +335,8 @@
         "tr": "Google AI Studio’da bir Gemini API anahtarı oluşturun ve projenizde Live API erişimini kontrol edin.",
         "pl": "Utwórz klucz API Gemini w Google AI Studio i sprawdź dostępność Live API dla swojego projektu.",
         "nl": "Maak een Gemini API-sleutel in Google AI Studio en controleer of de Live API beschikbaar is voor je project.",
-        "uk": "Створіть API-ключ Gemini у Google AI Studio та перевірте доступність Live API для вашого проєкту."
+        "uk": "Створіть API-ключ Gemini у Google AI Studio та перевірте доступність Live API для вашого проєкту.",
+        "ar": "أنشئ مفتاح Gemini API في Google AI Studio وتحقّق من إتاحة Live API لمشروعك."
       }
     },
     "providerAzureOpenAISetup": {
@@ -351,7 +363,8 @@
         "tr": "Realtime destekleyen bir Azure OpenAI kaynağı oluşturun. Eşzamanlı çeviri için çeviri ve transkripsiyon dağıtımları gerekir. ASR + MT yalnızca transkripsiyon dağıtımı gerektirir; metin çevirisi ayrı yapılandırılır. Gerçek dağıtım adlarınızı girin.",
         "pl": "Utwórz zasób Azure OpenAI obsługujący Realtime. Tłumaczenie symultaniczne wymaga wdrożeń tłumaczenia i transkrypcji. ASR + MT wymaga tylko wdrożenia transkrypcji, a tłumaczenie tekstu konfiguruje się osobno. Wpisz rzeczywiste nazwy swoich wdrożeń.",
         "nl": "Maak een Azure OpenAI-resource aan die Realtime ondersteunt. Simultane vertaling vereist een vertaal- en transcriptie-implementatie. ASR + MT vereist alleen een transcriptie-implementatie, terwijl tekstvertaling apart wordt ingesteld. Gebruik je daadwerkelijke implementatienamen.",
-        "uk": "Створіть ресурс Azure OpenAI із підтримкою Realtime. Для синхронного перекладу потрібні розгортання перекладу та транскрибування. Для ASR + MT потрібне лише розгортання транскрибування, а переклад тексту налаштовується окремо. Укажіть фактичні назви своїх розгортань."
+        "uk": "Створіть ресурс Azure OpenAI із підтримкою Realtime. Для синхронного перекладу потрібні розгортання перекладу та транскрибування. Для ASR + MT потрібне лише розгортання транскрибування, а переклад тексту налаштовується окремо. Укажіть фактичні назви своїх розгортань.",
+        "ar": "أنشئ مورد Azure OpenAI يدعم Realtime. تتطلّب الترجمة الفورية نشر نموذج للترجمة وآخر للنسخ. في وضع ASR + MT يكفي نشر نموذج النسخ وإعداد ترجمة النصوص بشكل منفصل. أدخل أسماء عمليات النشر الفعلية."
       }
     },
     "providerVolcanoEngineSetup": {
@@ -378,7 +391,8 @@
         "tr": "Hesabınızı doğrulayın ve yeni Doubao Voice konsolunda Simultaneous Interpretation 2.0 özelliğini etkinleştirin. Mimi eski AppID/Access Token yerine yeni API anahtarını kullanır.",
         "pl": "Zweryfikuj konto i włącz Simultaneous Interpretation 2.0 w nowej konsoli Doubao Voice. Mimi używa nowego klucza API, a nie starszej pary AppID/Access Token.",
         "nl": "Verifieer je account en schakel Simultaneous Interpretation 2.0 in via de nieuwe Doubao Voice-console. Mimi gebruikt de nieuwe API-sleutel, niet de oude AppID/Access Token.",
-        "uk": "Підтвердьте обліковий запис і ввімкніть Simultaneous Interpretation 2.0 у новій консолі Doubao Voice. Mimi використовує новий API-ключ, а не застарілі AppID / Access Token."
+        "uk": "Підтвердьте обліковий запис і ввімкніть Simultaneous Interpretation 2.0 у новій консолі Doubao Voice. Mimi використовує новий API-ключ, а не застарілі AppID / Access Token.",
+        "ar": "وثّق حسابك وفعّل Simultaneous Interpretation 2.0 في لوحة Doubao Voice الجديدة. يستخدم Mimi مفتاح API الجديد بدلًا من AppID ورمز الوصول القديمين."
       }
     },
     "providerTencentCloudSetup": {
@@ -406,7 +420,8 @@
         "tr": "Gerçek zamanlı konuşma çevirisi, hesabınızın AppID bilgisini ve aynı hesaba ait bir SecretID / SecretKey çiftini gerektirir. AppID’yi UIN değil, Account Information sayfasında; anahtar çiftini CAM API Keys sayfasında bulabilirsiniz. Hizmeti ASR konsolunda etkinleştirin. Tek bir Hunyuan model API anahtarı bu API’yi doğrulayamaz. Kullandıkça öde açıkça etkinleştirilmelidir.",
         "pl": "Tłumaczenie mowy w czasie rzeczywistym wymaga AppID konta oraz pary SecretID / SecretKey z tego samego konta. AppID znajdziesz na stronie Account Information (to nie jest UIN), a parę kluczy w CAM API Keys. Włącz usługę w konsoli ASR. Pojedynczy klucz API modelu Hunyuan nie uwierzytelni tego API. Płatność zgodnie z użyciem trzeba włączyć ręcznie.",
         "nl": "Realtime spraakvertaling vereist de AppID van je account en een SecretID / SecretKey-paar van hetzelfde account. Je vindt AppID onder Account Information (niet UIN) en het sleutelpaar onder CAM API Keys. Schakel de dienst in via de ASR-console. Een enkele API-sleutel van het Hunyuan-model werkt niet voor deze API. Betalen naar gebruik moet expliciet worden ingeschakeld.",
-        "uk": "Для перекладу мовлення в реальному часі потрібні AppID облікового запису та пара SecretID / SecretKey з того самого облікового запису. AppID міститься на сторінці Account Information (це не UIN), а пара ключів — у CAM API Keys. Увімкніть сервіс у консолі ASR. Один API-ключ моделі Hunyuan не підходить для автентифікації в цьому API. Оплату за фактом використання потрібно ввімкнути окремо."
+        "uk": "Для перекладу мовлення в реальному часі потрібні AppID облікового запису та пара SecretID / SecretKey з того самого облікового запису. AppID міститься на сторінці Account Information (це не UIN), а пара ключів — у CAM API Keys. Увімкніть сервіс у консолі ASR. Один API-ключ моделі Hunyuan не підходить для автентифікації в цьому API. Оплату за фактом використання потрібно ввімкнути окремо.",
+        "ar": "للترجمة الصوتية الفورية تحتاج إلى AppID ومفتاحَي SecretID وSecretKey للحساب نفسه. انسخ AppID من معلومات الحساب وتجنّب استخدام UIN. يتوفّر المفتاحان في CAM API Keys. فعّل الخدمة في لوحة ASR. لا يكفي مفتاح نموذج Hunyuan وحده للمصادقة. يجب تفعيل الدفع حسب الاستخدام يدويًا."
       }
     },
     "providerBaiduTranslateSetup": {
@@ -433,7 +448,8 @@
         "tr": "Baidu AI Cloud’da gerçek zamanlı konuşma çevirisi erişimine sahip bir Machine Translation uygulaması oluşturun. AppKey, uygulamanın Secret Key’i değil, API Key değeridir.",
         "pl": "Utwórz aplikację Machine Translation w Baidu AI Cloud z dostępem do tłumaczenia mowy w czasie rzeczywistym. AppKey oznacza API Key aplikacji, a nie Secret Key.",
         "nl": "Maak een Machine Translation-app in Baidu AI Cloud met toegang tot realtime spraakvertaling. AppKey verwijst naar de API Key van de app, niet naar de Secret Key.",
-        "uk": "Створіть застосунок Machine Translation у Baidu AI Cloud із доступом до перекладу мовлення в реальному часі. AppKey — це API Key застосунку, а не Secret Key."
+        "uk": "Створіть застосунок Machine Translation у Baidu AI Cloud із доступом до перекладу мовлення в реальному часі. AppKey — це API Key застосунку, а не Secret Key.",
+        "ar": "أنشئ تطبيق ترجمة آلية في Baidu AI Cloud مع صلاحية الترجمة الصوتية الفورية. أدخل مفتاح API للتطبيق في حقل AppKey، وليس المفتاح السري."
       }
     },
     "providerXAISetup": {
@@ -460,7 +476,8 @@
         "tr": "xAI Console’dan bir API anahtarı alın ve kullandığınız xAI modellerinin erişim ve kredi durumunu kontrol edin. Grok metin çeviri anahtarını ayrı kaydedin; konuşma tanımayla aynı mevcut anahtarı veya farklı anahtarları kullanabilirsiniz.",
         "pl": "Uzyskaj klucz API w xAI Console i sprawdź dostęp oraz środki dla używanych modeli xAI. Klucz do tłumaczenia tekstu Grok zapisz osobno — możesz użyć tego samego klucza co do rozpoznawania lub osobnych kluczy.",
         "nl": "Haal een API-sleutel op in xAI Console en controleer de toegang en tegoeden voor de gebruikte xAI-modellen. Sla de Grok-sleutel voor tekstvertaling apart op; je kunt dezelfde sleutel als voor herkenning gebruiken of verschillende sleutels.",
-        "uk": "Отримайте API-ключ у xAI Console та перевірте доступ і баланс для моделей xAI, які використовуєте. Ключ для перекладу тексту Grok збережіть окремо: можна використати той самий ключ, що й для розпізнавання, або різні ключі."
+        "uk": "Отримайте API-ключ у xAI Console та перевірте доступ і баланс для моделей xAI, які використовуєте. Ключ для перекладу тексту Grok збережіть окремо: можна використати той самий ключ, що й для розпізнавання, або різні ключі.",
+        "ar": "احصل على مفتاح API من لوحة xAI، وتحقّق من صلاحية استخدام النماذج ورصيدك. احفظ مفتاح ترجمة النصوص من Grok بشكل منفصل. يمكنك استخدام مفتاح التعرّف نفسه أو مفتاح آخر."
       }
     },
     "alibabaModeLabel": {
@@ -488,7 +505,8 @@
         "tr": "Tanıma ve çeviri",
         "pl": "Rozpoznawanie i tłumaczenie",
         "nl": "Herkenning en vertaling",
-        "uk": "Розпізнавання та переклад"
+        "uk": "Розпізнавання та переклад",
+        "ar": "التعرّف والترجمة"
       },
       "desktopModeField": "label"
     },
@@ -517,7 +535,8 @@
         "tr": "ASR + MT",
         "pl": "ASR + MT",
         "nl": "ASR + MT",
-        "uk": "ASR + MT"
+        "uk": "ASR + MT",
+        "ar": "ASR + MT"
       },
       "desktopModeField": "chain"
     },
@@ -546,7 +565,8 @@
         "tr": "Eşzamanlı çeviri",
         "pl": "Tłumaczenie symultaniczne",
         "nl": "Simultane vertaling",
-        "uk": "Синхронний переклад"
+        "uk": "Синхронний переклад",
+        "ar": "ترجمة فورية"
       },
       "desktopModeField": "simultaneous"
     },
@@ -575,7 +595,8 @@
         "tr": "Model Studio Pekin çalışma alanı kimliği",
         "pl": "ID obszaru roboczego Model Studio (Pekin)",
         "nl": "Model Studio-werkruimte-ID (Peking)",
-        "uk": "ID робочої області Model Studio (Пекін)"
+        "uk": "ID робочої області Model Studio (Пекін)",
+        "ar": "معرّف مساحة عمل Model Studio في بكين"
       },
       "desktopModeField": "workspace"
     },
@@ -603,7 +624,8 @@
         "tr": "Çalışma alanı kimliğini kopyalayın; API Host için yalnızca llm-xxx kısmını girin.",
         "pl": "Skopiuj ID obszaru roboczego; w polu API Host wpisz tylko część llm-xxx.",
         "nl": "Kopieer de werkruimte-ID; gebruik voor API Host alleen het gedeelte llm-xxx.",
-        "uk": "Скопіюйте ID робочої області; для API Host укажіть лише частину llm-xxx."
+        "uk": "Скопіюйте ID робочої області; для API Host укажіть лише частину llm-xxx.",
+        "ar": "انسخ معرّف مساحة العمل. من حقل API Host، استخدم الجزء llm-xxx فقط."
       },
       "desktopModeField": "workspaceHelp"
     },
@@ -631,7 +653,8 @@
         "tr": "Farklı bir çeviri hizmeti seçin",
         "pl": "Wybierz inną usługę tłumaczenia",
         "nl": "Kies een andere vertaaldienst",
-        "uk": "Можна обрати інший сервіс перекладу"
+        "uk": "Можна обрати інший сервіс перекладу",
+        "ar": "اختيار خدمة ترجمة أخرى"
       },
       "desktopModeField": "chainDescription"
     },
@@ -659,7 +682,8 @@
         "tr": "Gelen sesi çevirerek özgün metni ve çeviriyi birlikte döndürür.",
         "pl": "Tłumaczy dźwięk na bieżąco, zwracając jednocześnie tekst źródłowy i tłumaczenie.",
         "nl": "Vertaalt inkomende audio en toont originele tekst en vertaling samen.",
-        "uk": "Перекладає вхідний звук і водночас виводить оригінал та переклад."
+        "uk": "Перекладає вхідний звук і водночас виводить оригінал та переклад.",
+        "ar": "يترجم الصوت الوارد ويعرض النص الأصلي والترجمة معًا."
       },
       "desktopModeField": "liveTranslateDescription"
     },
@@ -688,7 +712,8 @@
         "tr": "Eşzamanlı çeviri, siz dinlerken özgün metni ve çeviriyi birlikte döndürür. Pekin çalışma alanı kimliği ve API anahtarı gerektirir, konuşmayı otomatik tanır ve {liveLanguageCount} çeviri dilini destekler.\nASR + MT önce metni tanır, ardından seçtiğiniz hizmetle çevirir. Değiştirmeden önce altyazıları durdurun.",
         "pl": "Tłumaczenie symultaniczne zwraca tekst źródłowy i tłumaczenie na bieżąco. Wymaga ID obszaru roboczego w Pekinie i klucza API, automatycznie rozpoznaje mowę i obsługuje {liveLanguageCount} języków tłumaczenia.\nASR + MT najpierw rozpoznaje tekst, a potem tłumaczy go wybraną usługą. Zatrzymaj napisy przed przełączeniem.",
         "nl": "Simultane vertaling toont originele tekst en vertaling tijdens het luisteren. Hiervoor zijn een werkruimte-ID in Peking en een API-sleutel nodig; spraak wordt automatisch herkend met ondersteuning voor {liveLanguageCount} vertaaltalen.\nASR + MT herkent eerst tekst en vertaalt daarna met de gekozen dienst. Stop ondertitels voordat je wisselt.",
-        "uk": "Синхронний переклад виводить оригінал і переклад під час прослуховування. Потрібні ID робочої області в Пекіні та API-ключ; мовлення розпізнається автоматично, підтримується переклад на {liveLanguageCount} мов.\nASR + MT спочатку розпізнає текст, а потім перекладає його обраним сервісом. Зупиніть субтитри перед перемиканням."
+        "uk": "Синхронний переклад виводить оригінал і переклад під час прослуховування. Потрібні ID робочої області в Пекіні та API-ключ; мовлення розпізнається автоматично, підтримується переклад на {liveLanguageCount} мов.\nASR + MT спочатку розпізнає текст, а потім перекладає його обраним сервісом. Зупиніть субтитри перед перемиканням.",
+        "ar": "تعرض الترجمة الفورية النص الأصلي وترجمته أثناء الاستماع. تتطلّب معرّف مساحة عمل في بكين ومفتاح API، وتتعرّف على الكلام تلقائيًا وتدعم الترجمة إلى {liveLanguageCount} لغة.\nفي وضع ASR + MT يُنسخ الكلام أولًا ثم يُترجم بالخدمة التي تختارها. أوقف الترجمة على الشاشة قبل تبديل الوضع."
       },
       "desktopModeField": "help"
     },
@@ -716,7 +741,8 @@
         "tr": "Çeviri modu",
         "pl": "Tryb tłumaczenia",
         "nl": "Vertaalmodus",
-        "uk": "Режим перекладу"
+        "uk": "Режим перекладу",
+        "ar": "وضع الترجمة"
       },
       "desktopSetting": null
     },
@@ -744,7 +770,8 @@
         "tr": "Eşzamanlı çeviri",
         "pl": "Tłumaczenie symultaniczne",
         "nl": "Simultane vertaling",
-        "uk": "Синхронний переклад"
+        "uk": "Синхронний переклад",
+        "ar": "ترجمة فورية"
       },
       "desktopSetting": null
     },
@@ -772,7 +799,8 @@
         "tr": "ASR + MT",
         "pl": "ASR + MT",
         "nl": "ASR + MT",
-        "uk": "ASR + MT"
+        "uk": "ASR + MT",
+        "ar": "ASR + MT"
       },
       "desktopSetting": null
     },
@@ -800,7 +828,8 @@
         "tr": "Eşzamanlı çeviri özgün metni ve çeviriyi doğrudan döndürür. ASR + MT konuşmayı tanır, ardından seçtiğiniz metin hizmetiyle çevirir. Her iki yapılandırma da saklanır. Değiştirmek için altyazıları durdurun.",
         "pl": "Tłumaczenie symultaniczne bezpośrednio zwraca tekst źródłowy i tłumaczenie. ASR + MT rozpoznaje mowę, a następnie tłumaczy ją wybraną usługą tekstową. Obie konfiguracje są zachowywane. Zatrzymaj napisy, aby przełączyć.",
         "nl": "Simultane vertaling levert originele tekst en vertaling rechtstreeks terug. ASR + MT herkent spraak en vertaalt die daarna met je gekozen tekstdienst. Beide configuraties blijven bewaard. Stop ondertitels om te wisselen.",
-        "uk": "Синхронний переклад напряму виводить оригінал і переклад. ASR + MT спочатку розпізнає мовлення, а потім перекладає його обраним сервісом перекладу тексту. Налаштування обох режимів зберігаються. Зупиніть субтитри, щоб перемкнути режим."
+        "uk": "Синхронний переклад напряму виводить оригінал і переклад. ASR + MT спочатку розпізнає мовлення, а потім перекладає його обраним сервісом перекладу тексту. Налаштування обох режимів зберігаються. Зупиніть субтитри, щоб перемкнути режим.",
+        "ar": "تعرض الترجمة الفورية النص الأصلي وترجمته مباشرةً. في وضع ASR + MT يُنسخ الكلام أولًا ثم يُترجم بالخدمة التي تختارها."
       },
       "desktopSetting": null
     },
@@ -827,7 +856,8 @@
         "tr": "Çeviri modu kaydedilemedi. Tekrar deneyin.",
         "pl": "Nie udało się zapisać trybu tłumaczenia. Spróbuj ponownie.",
         "nl": "Kan de vertaalmodus niet opslaan. Probeer het opnieuw.",
-        "uk": "Не вдалося зберегти режим перекладу. Спробуйте ще раз."
+        "uk": "Не вдалося зберегти режим перекладу. Спробуйте ще раз.",
+        "ar": "تعذّر حفظ وضع الترجمة. حاول مجددًا."
       },
       "desktopSetting": null
     },
@@ -856,7 +886,8 @@
         "tr": "Hızlı kurulum",
         "pl": "Szybka konfiguracja",
         "nl": "Snel instellen",
-        "uk": "Швидке налаштування"
+        "uk": "Швидке налаштування",
+        "ar": "إعداد سريع"
       }
     },
     "compatiblePresetCustom": {
@@ -884,7 +915,8 @@
         "tr": "Özel",
         "pl": "Niestandardowy",
         "nl": "Aangepast",
-        "uk": "Власний"
+        "uk": "Власний",
+        "ar": "مخصّص"
       }
     },
     "compatiblePresetHelp": {
@@ -912,7 +944,8 @@
         "tr": "Düzenlenebilir bir hizmet adresini önceden doldurur; bazı model kimliklerinin elle girilmesi gerekir. Etkinleştirilmiş veya yerel olarak indirilmiş bir model seçin. Adres; hesap bölgesi, ürün ve API anahtarıyla eşleşmelidir. Metin çevirisi ve konuşma tanıma ayrı kimlik bilgileri kullanır.",
         "pl": "Wstępnie wypełnia edytowalny adres usługi; niektóre ID modeli trzeba wpisać ręcznie. Wybierz włączony lub pobrany lokalnie model. Adres musi odpowiadać regionowi konta, produktowi i kluczowi API. Tłumaczenie tekstu i rozpoznawanie mowy korzystają z oddzielnych danych uwierzytelniających.",
         "nl": "Vult een bewerkbaar serviceadres in; sommige model-ID’s moeten handmatig worden ingevuld. Kies een ingeschakeld of lokaal gedownload model. Zorg dat het adres overeenkomt met je accountregio, product en API-sleutel. Tekstvertaling en spraakherkenning gebruiken aparte inloggegevens.",
-        "uk": "Підставляє адресу сервісу, яку можна змінити; ID деяких моделей потрібно ввести вручну. Оберіть активовану або локально завантажену модель. Адреса має відповідати регіону облікового запису, продукту та API-ключу. Для перекладу тексту й розпізнавання мовлення використовуються окремі облікові дані."
+        "uk": "Підставляє адресу сервісу, яку можна змінити; ID деяких моделей потрібно ввести вручну. Оберіть активовану або локально завантажену модель. Адреса має відповідати регіону облікового запису, продукту та API-ключу. Для перекладу тексту й розпізнавання мовлення використовуються окремі облікові дані.",
+        "ar": "يُملأ عنوان الخدمة تلقائيًا ويمكنك تعديله. قد تحتاج إلى إدخال معرّف النموذج. اختر نموذجًا مفعّلًا أو منزّلًا على جهازك. تأكّد من أن العنوان يطابق منطقة حسابك والمنتج ومفتاح API. تُضبط بيانات اعتماد الترجمة النصية والتعرّف على الكلام كلٌّ على حدة."
       }
     },
     "compatibleSetupGetKey": {
@@ -940,7 +973,8 @@
         "tr": "API anahtarı al",
         "pl": "Uzyskaj klucz API",
         "nl": "API-sleutel ophalen",
-        "uk": "Отримати API-ключ"
+        "uk": "Отримати API-ключ",
+        "ar": "الحصول على مفتاح API"
       }
     },
     "compatibleSetupGuide": {
@@ -968,7 +1002,8 @@
         "tr": "Kurulum kılavuzu",
         "pl": "Przewodnik konfiguracji",
         "nl": "Configuratiehandleiding",
-        "uk": "Посібник із налаштування"
+        "uk": "Посібник із налаштування",
+        "ar": "دليل الإعداد"
       }
     },
     "compatibleSetupLocalGuide": {
@@ -996,7 +1031,8 @@
         "tr": "Yükle ve kur",
         "pl": "Zainstaluj i skonfiguruj",
         "nl": "Installeren en instellen",
-        "uk": "Встановлення та налаштування"
+        "uk": "Встановлення та налаштування",
+        "ar": "التثبيت والإعداد"
       }
     },
     "compatibleSetupNoKey": {
@@ -1024,7 +1060,8 @@
         "tr": "API anahtarı gerekmez",
         "pl": "Klucz API nie jest wymagany",
         "nl": "Geen API-sleutel nodig",
-        "uk": "API-ключ не потрібен"
+        "uk": "API-ключ не потрібен",
+        "ar": "لا حاجة إلى مفتاح API"
       }
     },
     "compatibleSetupOpenFailed": {
@@ -1052,7 +1089,8 @@
         "tr": "Resmi kurulum sayfası açılamadı. Tekrar deneyin.",
         "pl": "Nie udało się otworzyć oficjalnej strony konfiguracji. Spróbuj ponownie.",
         "nl": "Kan de officiële configuratiepagina niet openen. Probeer het opnieuw.",
-        "uk": "Не вдалося відкрити офіційну сторінку налаштування. Спробуйте ще раз."
+        "uk": "Не вдалося відкрити офіційну сторінку налаштування. Спробуйте ще раз.",
+        "ar": "تعذّر فتح صفحة الإعداد الرسمية. حاول مجددًا."
       }
     },
     "compatibleSetupOpenAIHelp": {
@@ -1080,7 +1118,8 @@
         "tr": "OpenAI API platformunda bir proje seçin, bir API anahtarı oluşturup buraya yapıştırın. Bu proje için kullanılabilir bir model kimliği girin; ChatGPT aboneliği API anahtarı yerine geçmez.",
         "pl": "Wybierz projekt na platformie OpenAI API, utwórz klucz API i wklej go tutaj. Wpisz ID modelu dostępnego w tym projekcie; subskrypcja ChatGPT nie zastępuje klucza API.",
         "nl": "Kies een project op het OpenAI API-platform, maak een API-sleutel aan en plak deze hier. Vul een model-ID in die voor dat project beschikbaar is; een ChatGPT-abonnement is geen API-sleutel.",
-        "uk": "Оберіть проєкт на платформі OpenAI API, створіть API-ключ і вставте його сюди. Укажіть ID моделі, доступної для цього проєкту; підписка ChatGPT не замінює API-ключ."
+        "uk": "Оберіть проєкт на платформі OpenAI API, створіть API-ключ і вставте його сюди. Укажіть ID моделі, доступної для цього проєкту; підписка ChatGPT не замінює API-ключ.",
+        "ar": "اختر مشروعًا على منصة OpenAI API وأنشئ مفتاح API والصقه هنا. أدخل معرّف نموذج متاح لهذا المشروع. اشتراك ChatGPT لا يغني عن مفتاح API."
       }
     },
     "compatibleSetupDeepSeekHelp": {
@@ -1108,7 +1147,8 @@
         "tr": "DeepSeek platformundaki API keys bölümünde bir anahtar oluşturup buraya yapıştırın. Resmi model listesinden veya API örneğinden kullanılabilir bir model adı kopyalayın, ardından kaydedip çeviriyi kontrol edin.",
         "pl": "Utwórz klucz w sekcji API keys na platformie DeepSeek i wklej go tutaj. Skopiuj dostępną nazwę modelu z oficjalnej listy lub przykładu API, a następnie zapisz i sprawdź tłumaczenie.",
         "nl": "Maak een sleutel aan onder API keys op het DeepSeek-platform en plak deze hier. Kopieer een beschikbare modelnaam uit de officiële modellijst of een API-voorbeeld, sla op en controleer de vertaling.",
-        "uk": "Створіть ключ у розділі API keys платформи DeepSeek і вставте його сюди. Скопіюйте доступну назву моделі з офіційного списку моделей або прикладу API, потім збережіть і перевірте переклад."
+        "uk": "Створіть ключ у розділі API keys платформи DeepSeek і вставте його сюди. Скопіюйте доступну назву моделі з офіційного списку моделей або прикладу API, потім збережіть і перевірте переклад.",
+        "ar": "أنشئ مفتاحًا من قسم مفاتيح API في منصة DeepSeek والصقه هنا. انسخ اسم نموذج متاح من القائمة الرسمية أو من مثال API، ثم احفظ الإعدادات واختبر الترجمة."
       }
     },
     "compatibleSetupQwenHelp": {
@@ -1136,7 +1176,8 @@
         "tr": "Model Studio’da bir bölge ve çalışma alanı seçin, bir API anahtarı oluşturup buraya yapıştırın. Bu çalışma alanında etkin olan bir model kimliği girin. Ön ayar Pekin’i kullanır; anahtarınız başka bir bölgeye aitse adresi değiştirin.",
         "pl": "Wybierz region i obszar roboczy w Model Studio, utwórz klucz API i wklej go tutaj. Wpisz ID modelu włączonego w tym obszarze roboczym. Ustawienie domyślne korzysta z Pekinu; zmień adres, jeśli klucz należy do innego regionu.",
         "nl": "Kies een regio en werkruimte in Model Studio, maak een API-sleutel aan en plak deze hier. Vul een model-ID in die in die werkruimte is ingeschakeld. De voorinstelling gebruikt Peking; wijzig het adres als je sleutel bij een andere regio hoort.",
-        "uk": "Оберіть регіон і робочу область у Model Studio, створіть API-ключ і вставте його сюди. Укажіть ID моделі, активованої в цій робочій області. Стандартне налаштування використовує регіон Пекін; змініть адресу, якщо ключ належить іншому регіону."
+        "uk": "Оберіть регіон і робочу область у Model Studio, створіть API-ключ і вставте його сюди. Укажіть ID моделі, активованої в цій робочій області. Стандартне налаштування використовує регіон Пекін; змініть адресу, якщо ключ належить іншому регіону.",
+        "ar": "اختر المنطقة ومساحة العمل في Model Studio، ثم أنشئ مفتاح API والصقه هنا. أدخل معرّف نموذج مفعّل في مساحة العمل. العنوان الافتراضي لبكين، فغيّره إذا كان مفتاحك لمنطقة أخرى."
       }
     },
     "compatibleSetupGeminiHelp": {
@@ -1164,7 +1205,8 @@
         "tr": "Google AI Studio’da bir proje seçin, bir Gemini API anahtarı oluşturup buraya yapıştırın. Bu anahtarla kullanılabilen bir model kimliği girin; Gemini aboneliği API anahtarı yerine geçmez.",
         "pl": "Wybierz projekt w Google AI Studio, utwórz klucz API Gemini i wklej go tutaj. Wpisz ID modelu dostępnego dla tego klucza; subskrypcja Gemini nie zastępuje klucza API.",
         "nl": "Kies een project in Google AI Studio, maak een Gemini API-sleutel aan en plak deze hier. Vul een model-ID in die voor die sleutel beschikbaar is; een Gemini-abonnement is geen API-sleutel.",
-        "uk": "Оберіть проєкт у Google AI Studio, створіть API-ключ Gemini і вставте його сюди. Укажіть ID моделі, доступної для цього ключа; підписка Gemini не замінює API-ключ."
+        "uk": "Оберіть проєкт у Google AI Studio, створіть API-ключ Gemini і вставте його сюди. Укажіть ID моделі, доступної для цього ключа; підписка Gemini не замінює API-ключ.",
+        "ar": "اختر مشروعًا في Google AI Studio وأنشئ مفتاح Gemini API والصقه هنا. أدخل معرّف نموذج متاح بهذا المفتاح. اشتراك Gemini لا يغني عن مفتاح API."
       }
     },
     "compatibleSetupKimiHelp": {
@@ -1192,7 +1234,8 @@
         "tr": "Kimi API platformundaki API Key management bölümünden bir anahtar oluşturun ve bu hesapta kullanılabilir bir model kimliği girin. Kimi Code anahtarı kullanmayın. Uluslararası hesaplar için ilgili uluslararası adres ve anahtar konsolu gerekir.",
         "pl": "Utwórz klucz w sekcji API Key management na platformie Kimi API i wpisz ID modelu dostępnego dla tego konta. Nie używaj klucza Kimi Code. Konta międzynarodowe wymagają odpowiedniego adresu międzynarodowego i międzynarodowej konsoli kluczy.",
         "nl": "Maak een sleutel aan onder API Key management op het Kimi API-platform en vul een model-ID in die voor dat account beschikbaar is. Gebruik geen Kimi Code-sleutel. Internationale accounts vereisen het bijbehorende internationale adres en de internationale sleutelconsole.",
-        "uk": "Створіть ключ у розділі API Key management платформи Kimi API та вкажіть ID моделі, доступної для цього облікового запису. Не використовуйте ключ Kimi Code. Для міжнародних облікових записів потрібні відповідна міжнародна адреса та консоль ключів."
+        "uk": "Створіть ключ у розділі API Key management платформи Kimi API та вкажіть ID моделі, доступної для цього облікового запису. Не використовуйте ключ Kimi Code. Для міжнародних облікових записів потрібні відповідна міжнародна адреса та консоль ключів.",
+        "ar": "أنشئ مفتاحًا من إدارة مفاتيح API في منصة Kimi API، ثم أدخل معرّف نموذج متاح لحسابك. لا تستخدم مفتاح Kimi Code. للحسابات الدولية، استخدم العنوان ولوحة المفاتيح الدوليين المطابقين للحساب."
       }
     },
     "compatibleSetupSiliconFlowHelp": {
@@ -1220,7 +1263,8 @@
         "tr": "SiliconFlow konsolundaki API keys bölümünde bir anahtar oluşturup buraya yapıştırın. Model kataloğundan sağlayıcı ön eki dahil tam model kimliğini kopyalayın. Adres ve anahtar aynı bölgesel siteden olmalıdır.",
         "pl": "Utwórz klucz w sekcji API keys w konsoli SiliconFlow i wklej go tutaj. Skopiuj pełne ID modelu z katalogu, łącznie z prefiksem dostawcy. Adres i klucz muszą pochodzić z tej samej witryny regionalnej.",
         "nl": "Maak een sleutel aan onder API keys in de SiliconFlow-console en plak deze hier. Kopieer de volledige model-ID uit de modelcatalogus, inclusief het voorvoegsel van de aanbieder. Gebruik een adres en sleutel van dezelfde regionale site.",
-        "uk": "Створіть ключ у розділі API keys консолі SiliconFlow і вставте його сюди. Скопіюйте повний ID моделі з каталогу разом із префіксом постачальника. Адреса та ключ мають належати одному регіональному сайту."
+        "uk": "Створіть ключ у розділі API keys консолі SiliconFlow і вставте його сюди. Скопіюйте повний ID моделі з каталогу разом із префіксом постачальника. Адреса та ключ мають належати одному регіональному сайту.",
+        "ar": "أنشئ مفتاحًا من قسم مفاتيح API في لوحة SiliconFlow والصقه هنا. انسخ معرّف النموذج كاملًا من الدليل بما فيه بادئة المزوّد. استخدم العنوان والمفتاح من الموقع الإقليمي نفسه."
       }
     },
     "compatibleSetupOpenRouterHelp": {
@@ -1248,7 +1292,8 @@
         "tr": "OpenRouter anahtar ayarlarından bir API anahtarı oluşturup buraya yapıştırın. Model sayfasından tam provider/model adını kopyalayın ve hesabınızın bunu çağırabildiğini doğrulayın.",
         "pl": "Utwórz klucz API w ustawieniach kluczy OpenRouter i wklej go tutaj. Skopiuj pełny identyfikator provider/model ze strony modelu i upewnij się, że Twoje konto ma do niego dostęp.",
         "nl": "Maak een API-sleutel aan in de sleutelinstellingen van OpenRouter en plak deze hier. Kopieer de volledige provider/model-naam van de modelpagina en controleer of je account dit model kan aanroepen.",
-        "uk": "Створіть API-ключ у налаштуваннях ключів OpenRouter і вставте його сюди. Скопіюйте зі сторінки моделі повний ідентифікатор у форматі provider/model і переконайтеся, що ваш обліковий запис може її викликати."
+        "uk": "Створіть API-ключ у налаштуваннях ключів OpenRouter і вставте його сюди. Скопіюйте зі сторінки моделі повний ідентифікатор у форматі provider/model і переконайтеся, що ваш обліковий запис може її викликати.",
+        "ar": "أنشئ مفتاح API من إعدادات المفاتيح في OpenRouter والصقه هنا. انسخ المعرّف الكامل بصيغة provider/model من صفحة النموذج وتأكّد من أن حسابك يتيح استخدامه."
       }
     },
     "compatibleSetupIndexHelp": {
@@ -1276,7 +1321,8 @@
         "tr": "Resmi genel uç nokta için API anahtarı gerekmez. Önceden doldurulan adresi ve modeli koruyun; başka bir hizmetin anahtarını girmeyin. Kaydedip çeviriyi kontrol edin. Kullanılabilirlik genel hizmet sağlayıcısına bağlıdır.",
         "pl": "Oficjalny publiczny punkt końcowy nie wymaga klucza API. Zachowaj wstępnie wypełniony adres i model; nie wpisuj klucza z innej usługi. Zapisz i sprawdź tłumaczenie. Dostępność zależy od publicznej usługi źródłowej.",
         "nl": "Het officiële openbare eindpunt heeft geen API-sleutel nodig. Behoud het vooraf ingevulde adres en model en vul geen sleutel van een andere dienst in. Sla op en controleer de vertaling. De beschikbaarheid hangt af van de openbare dienst zelf.",
-        "uk": "Офіційна публічна кінцева точка не потребує API-ключа. Залиште заповнені адресу й модель і не вводьте ключ іншого сервісу. Збережіть і перевірте переклад. Доступність залежить від зовнішнього публічного сервісу."
+        "uk": "Офіційна публічна кінцева точка не потребує API-ключа. Залиште заповнені адресу й модель і не вводьте ключ іншого сервісу. Збережіть і перевірте переклад. Доступність залежить від зовнішнього публічного сервісу.",
+        "ar": "لا تتطلّب الخدمة العامة الرسمية مفتاح API. احتفظ بالعنوان والنموذج المعبّأين مسبقًا ولا تُدخل مفتاح خدمة أخرى. احفظ الإعدادات واختبر الترجمة. يعتمد التوفّر على الخدمة العامة."
       }
     },
     "compatibleSetupTencentHelp": {
@@ -1304,7 +1350,8 @@
         "tr": "Tencent TokenHub API Key sayfasında bir anahtar oluşturun ve model listesinden etkin bir model kimliği kopyalayın. Ön ayar Guangzhou’yu kullanır. Bölge, ürün ve anahtar uyumlu olmalıdır; Tencent konuşma hizmetinin SecretID/SecretKey bilgileri burada kullanılamaz.",
         "pl": "Utwórz klucz na stronie API Key w Tencent TokenHub i skopiuj ID włączonego modelu z listy. Ustawienie domyślne korzysta z Kantonu. Region, produkt i klucz muszą być zgodne; dane SecretID/SecretKey usługi głosowej Tencent nie działają w tym miejscu.",
         "nl": "Maak een sleutel aan op de API Key-pagina van Tencent TokenHub en kopieer een ingeschakelde model-ID uit de lijst. De voorinstelling gebruikt Guangzhou. Regio, product en sleutel moeten overeenkomen; SecretID/SecretKey van Tencent-spraakdiensten werken hier niet.",
-        "uk": "Створіть ключ на сторінці API Key сервісу Tencent TokenHub і скопіюйте ID активованої моделі зі списку. Стандартне налаштування використовує регіон Гуанчжоу. Регіон, продукт і ключ мають збігатися; SecretID/SecretKey голосового сервісу Tencent тут не підходять."
+        "uk": "Створіть ключ на сторінці API Key сервісу Tencent TokenHub і скопіюйте ID активованої моделі зі списку. Стандартне налаштування використовує регіон Гуанчжоу. Регіон, продукт і ключ мають збігатися; SecretID/SecretKey голосового сервісу Tencent тут не підходять.",
+        "ar": "أنشئ مفتاحًا في صفحة API Key في Tencent TokenHub، وانسخ معرّف نموذج مفعّل من القائمة. العنوان الافتراضي لغوانغجو. تأكّد من تطابق المنطقة والمنتج والمفتاح. لا تصلح بيانات SecretID وSecretKey لخدمة الكلام من Tencent هنا."
       }
     },
     "compatibleSetupBaiduHelp": {
@@ -1332,7 +1379,8 @@
         "tr": "Baidu AI Cloud’da Security authentication → API Key bölümünü açıp Qianfan erişimli bir anahtar oluşturun. Buraya yapıştırın ve etkin bir Qianfan model kimliği girin. Baidu konuşma çevirisi AppID/AppKey bilgileri burada kullanılamaz.",
         "pl": "W Baidu AI Cloud otwórz Security authentication → API Key i utwórz klucz z dostępem do Qianfan. Wklej go tutaj i wpisz ID włączonego modelu Qianfan. Dane AppID/AppKey usługi tłumaczenia mowy Baidu nie działają w tym miejscu.",
         "nl": "Open in Baidu AI Cloud Security authentication → API Key en maak een sleutel met toegang tot Qianfan. Plak deze hier en vul een ingeschakelde Qianfan-model-ID in. AppID/AppKey-gegevens van Baidu-spraakvertaling kunnen hier niet worden gebruikt.",
-        "uk": "У Baidu AI Cloud відкрийте Security authentication → API Key і створіть ключ із доступом до Qianfan. Вставте його сюди й укажіть ID активованої моделі Qianfan. Облікові дані AppID/AppKey сервісу перекладу мовлення Baidu тут не підходять."
+        "uk": "У Baidu AI Cloud відкрийте Security authentication → API Key і створіть ключ із доступом до Qianfan. Вставте його сюди й укажіть ID активованої моделі Qianfan. Облікові дані AppID/AppKey сервісу перекладу мовлення Baidu тут не підходять.",
+        "ar": "في Baidu AI Cloud افتح المصادقة الأمنية ثم API Key وأنشئ مفتاحًا له صلاحية Qianfan. الصقه هنا وأدخل معرّف نموذج مفعّل في Qianfan. لا تصلح بيانات AppID وAppKey الخاصة بترجمة الكلام هنا."
       }
     },
     "compatibleSetupVolcanoHelp": {
@@ -1360,7 +1408,8 @@
         "tr": "Volcano Ark’ta bir proje seçin, bir API anahtarı oluşturup buraya yapıştırın. Etkin bir model veya çıkarım uç noktası kimliği girin. Ön ayar standart Pekin API’sini kullanır; Coding paketi veya Doubao Speech anahtarları yerine geçmez.",
         "pl": "Wybierz projekt w Volcano Ark, utwórz klucz API i wklej go tutaj. Wpisz ID włączonego modelu lub punktu końcowego wnioskowania. Ustawienie domyślne korzysta ze standardowego API w Pekinie; klucze planu Coding ani Doubao Speech nie są zamiennikiem.",
         "nl": "Kies een project in Volcano Ark, maak een API-sleutel aan en plak deze hier. Vul een ingeschakelde model-ID of inferentie-eindpunt-ID in. De voorinstelling gebruikt de reguliere API in Peking; sleutels van het Coding-abonnement of Doubao Speech werken hier niet.",
-        "uk": "Оберіть проєкт у Volcano Ark, створіть API-ключ і вставте його сюди. Укажіть ID активованої моделі або кінцевої точки висновування. Стандартне налаштування використовує звичайний API у Пекіні; ключі тарифу Coding або Doubao Speech не підходять."
+        "uk": "Оберіть проєкт у Volcano Ark, створіть API-ключ і вставте його сюди. Укажіть ID активованої моделі або кінцевої точки висновування. Стандартне налаштування використовує звичайний API у Пекіні; ключі тарифу Coding або Doubao Speech не підходять.",
+        "ar": "اختر مشروعًا في Volcano Ark، وأنشئ مفتاح API والصقه هنا. أدخل معرّف نموذج مفعّل أو نقطة استدلال. يستخدم الإعداد الافتراضي واجهة بكين العادية. لا تصلح مفاتيح خطط البرمجة أو Doubao Speech هنا."
       }
     },
     "compatibleSetupOllamaHelp": {
@@ -1388,7 +1437,8 @@
         "tr": "Önce Ollama’yı kurun, yerel bir model indirin ve çalıştırın. Tam yerel model adını buraya girin. Varsayılan yerel sunucu için API anahtarı gerekmez; Ollama bulut anahtarı oluşturmanıza gerek yoktur.",
         "pl": "Najpierw zainstaluj Ollama, pobierz lokalny model i uruchom go. Wpisz tutaj pełną nazwę lokalnego modelu. Domyślny serwer lokalny nie wymaga klucza API; nie trzeba tworzyć klucza chmurowego Ollama.",
         "nl": "Installeer Ollama, download een lokaal model en start het eerst. Vul hier de volledige lokale modelnaam in. De standaard lokale server heeft geen API-sleutel nodig; je hoeft geen Ollama-cloudsleutel aan te maken.",
-        "uk": "Спочатку встановіть Ollama, завантажте локальну модель і запустіть її. Укажіть тут повну назву локальної моделі. Стандартному локальному серверу API-ключ не потрібен; створювати хмарний ключ Ollama не треба."
+        "uk": "Спочатку встановіть Ollama, завантажте локальну модель і запустіть її. Укажіть тут повну назву локальної моделі. Стандартному локальному серверу API-ключ не потрібен; створювати хмарний ключ Ollama не треба.",
+        "ar": "ثبّت Ollama ونزّل نموذجًا محليًا وشغّله أولًا. أدخل اسمه المحلي كاملًا هنا. لا يحتاج الخادم المحلي افتراضيًا إلى مفتاح API، ولا يلزم إنشاء مفتاح سحابي في Ollama."
       }
     },
     "providerGroupCloud": {
@@ -1416,7 +1466,8 @@
         "tr": "Bulut hizmetleri",
         "pl": "Usługi w chmurze",
         "nl": "Clouddiensten",
-        "uk": "Хмарні сервіси"
+        "uk": "Хмарні сервіси",
+        "ar": "خدمات سحابية"
       }
     },
     "providerGroupLocal": {
@@ -1443,7 +1494,8 @@
         "tr": "Cihaz üzerinde",
         "pl": "Na urządzeniu",
         "nl": "Op het apparaat",
-        "uk": "Локально на пристрої"
+        "uk": "Локально на пристрої",
+        "ar": "على الجهاز"
       }
     },
     "providerGroupMoreCloud": {
@@ -1471,7 +1523,8 @@
         "tr": "Diğer bulut hizmetleri",
         "pl": "Więcej usług w chmurze",
         "nl": "Meer clouddiensten",
-        "uk": "Інші хмарні сервіси"
+        "uk": "Інші хмарні сервіси",
+        "ar": "خدمات سحابية أخرى"
       }
     },
     "providerGroupMoreCloudHelp": {
@@ -1499,7 +1552,8 @@
         "tr": "Bu hizmetler Çin anakarası bölgesel uç noktalarına bağlanır ve genellikle gerçek ad doğrulaması yapılmış bir Çin anakarası hesabı gerektirir.",
         "pl": "Te usługi łączą się z regionalnymi punktami końcowymi w Chinach kontynentalnych i zwykle wymagają tamtejszego konta z weryfikacją tożsamości.",
         "nl": "Deze diensten maken verbinding met regionale eindpunten op het Chinese vasteland en vereisen meestal een lokaal account met identiteitsverificatie.",
-        "uk": "Ці сервіси підключаються до регіональних кінцевих точок у материковому Китаї та зазвичай потребують тамтешнього облікового запису з підтвердженням особи."
+        "uk": "Ці сервіси підключаються до регіональних кінцевих точок у материковому Китаї та зазвичай потребують тамтешнього облікового запису з підтвердженням особи.",
+        "ar": "تتصل هذه الخدمات بخوادم في البرّ الرئيسي للصين، وتتطلّب عادةً حسابًا محليًا موثّقًا بالاسم الحقيقي."
       }
     },
     "providerGroupCustom": {
@@ -1527,7 +1581,8 @@
         "tr": "Özel tanıma",
         "pl": "Własne rozpoznawanie",
         "nl": "Aangepaste herkenning",
-        "uk": "Власне розпізнавання"
+        "uk": "Власне розпізнавання",
+        "ar": "تعرّف مخصّص على الكلام"
       }
     },
     "compatibleSetupLMStudioHelp": {
@@ -1555,7 +1610,8 @@
         "tr": "LM Studio’da bir model indirip yükleyin, Developer sayfasında sunucuyu başlatın ve model kimliğini buraya kopyalayın. Varsayılan olarak API anahtarı gerekmez. Sunucu kimlik doğrulaması açıksa o sunucunun token bilgisini girin.",
         "pl": "Pobierz i załaduj model w LM Studio, uruchom serwer na stronie Developer i skopiuj tutaj identyfikator modelu. Domyślnie klucz API nie jest wymagany. Jeśli uwierzytelnianie serwera jest włączone, wpisz token tego serwera.",
         "nl": "Download en laad een model in LM Studio, start de server op de Developer-pagina en kopieer de model-ID hierheen. Standaard is geen API-sleutel nodig. Als serverauthenticatie is ingeschakeld, vul dan het token van die server in.",
-        "uk": "Завантажте модель у LM Studio, запустіть сервер на сторінці Developer і скопіюйте сюди ідентифікатор моделі. За замовчуванням API-ключ не потрібен. Якщо на сервері ввімкнено автентифікацію, введіть його токен."
+        "uk": "Завантажте модель у LM Studio, запустіть сервер на сторінці Developer і скопіюйте сюди ідентифікатор моделі. За замовчуванням API-ключ не потрібен. Якщо на сервері ввімкнено автентифікацію, введіть його токен.",
+        "ar": "نزّل نموذجًا في LM Studio وحمّله، ثم شغّل الخادم من صفحة المطوّر وانسخ معرّف النموذج هنا. لا يلزم مفتاح API افتراضيًا. إذا كانت المصادقة مفعّلة فأدخل رمز الخادم."
       }
     },
     "speechTranslationModelLabel": {
@@ -1583,7 +1639,8 @@
         "tr": "Konuşma çeviri modeli",
         "pl": "Model tłumaczenia mowy",
         "nl": "Spraakvertaalmodel",
-        "uk": "Модель перекладу мовлення"
+        "uk": "Модель перекладу мовлення",
+        "ar": "نموذج الترجمة الصوتية"
       }
     },
     "speechRecognitionModelLabel": {
@@ -1611,7 +1668,8 @@
         "tr": "Konuşma tanıma modeli",
         "pl": "Model rozpoznawania mowy",
         "nl": "Spraakherkenningsmodel",
-        "uk": "Модель розпізнавання мовлення"
+        "uk": "Модель розпізнавання мовлення",
+        "ar": "نموذج التعرّف على الكلام"
       }
     },
     "speechModelPlaceholderPrefix": {
@@ -1639,7 +1697,8 @@
         "tr": "Varsayılan: ",
         "pl": "Domyślny: ",
         "nl": "Standaard: ",
-        "uk": "За замовчуванням: "
+        "uk": "За замовчуванням: ",
+        "ar": "الافتراضي: "
       }
     },
     "speechModelOverrideHelp": {
@@ -1667,7 +1726,8 @@
         "tr": "Yerleşik varsayılan modeli kullanmak için boş bırakın. Uygulama güncellemesi beklemeden yeni sürümleri denemek için aynı protokolle uyumlu bir model kimliği (models/ gibi önekler olmadan) girin; dil listesi ve oturum davranışı yerleşik protokole uyar.",
         "pl": "Pozostaw puste, aby użyć wbudowanego modelu domyślnego. Wpisz identyfikator modelu zgodny z tym samym protokołem (bez prefiksów jak models/), aby wypróbować nowsze wersje bez czekania na aktualizację; języki i sesja działają według wbudowanego protokołu.",
         "nl": "Laat leeg om het ingebouwde standaardmodel te gebruiken. Voer een model-ID in die hetzelfde protocol ondersteunt (zonder voorvoegsels zoals models/) om nieuwere modellen zonder app-update te gebruiken; talen en sessies volgen het ingebouwde protocol.",
-        "uk": "Залиште порожнім для вбудованої моделі за замовчуванням. Введіть ID моделі з тим самим протоколом (без префіксів на кшталт models/), щоб використовувати нові версії без оновлення застосунку; мови й сесія працюють за вбудованим протоколом."
+        "uk": "Залиште порожнім для вбудованої моделі за замовчуванням. Введіть ID моделі з тим самим протоколом (без префіксів на кшталт models/), щоб використовувати нові версії без оновлення застосунку; мови й сесія працюють за вбудованим протоколом.",
+        "ar": "اترك الحقل فارغًا لاستخدام النموذج الافتراضي. لتجربة إصدار أحدث، أدخل معرّف نموذج يعمل بالبروتوكول نفسه من دون بادئة مثل models/. تبقى قائمة اللغات وطريقة إدارة الجلسة وفق البروتوكول المدمج."
       }
     },
     "speechModelOverrideInvalid": {
@@ -1695,7 +1755,8 @@
         "tr": "Yalnızca harf, rakam, '.', '_' veya '-' kullanın (en fazla 128 karakter, öneksiz).",
         "pl": "Użyj wyłącznie liter, cyfr, '.', '_' lub '-' (maks. 128 znaków, bez prefiksów).",
         "nl": "Gebruik alleen letters, cijfers, '.', '_' of '-' (max. 128 tekens, zonder voorvoegsels).",
-        "uk": "Дозволені лише латинські літери, цифри, '.', '_' або '-' (до 128 символів, без префіксів)."
+        "uk": "Дозволені лише латинські літери, цифри, '.', '_' або '-' (до 128 символів, без префіксів).",
+        "ar": "استخدم حروفًا لاتينية أو أرقامًا أو النقطة أو الشرطة السفلية أو الشرطة فقط، بحد أقصى 128 حرفًا ومن دون بادئة مثل models/."
       }
     },
     "speechSourceTranscriptionModelLabel": {
@@ -1723,7 +1784,8 @@
         "tr": "Kaynak döküm modeli",
         "pl": "Model transkrypcji źródłowej",
         "nl": "Brontranscriptiemodel",
-        "uk": "Модель транскрипції оригіналу"
+        "uk": "Модель транскрипції оригіналу",
+        "ar": "نموذج نسخ الكلام الأصلي"
       }
     },
     "qwenMtModelOverrideLabel": {
@@ -1751,7 +1813,8 @@
         "tr": "Özel Qwen-MT model kimliği",
         "pl": "Własny ID modelu Qwen-MT",
         "nl": "Aangepaste Qwen-MT-model-ID",
-        "uk": "Власний ID моделі Qwen-MT"
+        "uk": "Власний ID моделі Qwen-MT",
+        "ar": "معرّف نموذج Qwen-MT مخصّص"
       }
     },
     "speechEndpointOverrideLabel": {
@@ -1779,7 +1842,8 @@
         "tr": "Özel API Uç Noktası (İsteğe Bağlı)",
         "pl": "Własny punkt końcowy API (opcjonalnie)",
         "nl": "Aangepast API-eindpunt (optioneel)",
-        "uk": "Власна адреса API (необов’язково)"
+        "uk": "Власна адреса API (необов’язково)",
+        "ar": "عنوان API مخصّص (اختياري)"
       }
     },
     "speechEndpointOverrideHelp": {
@@ -1807,7 +1871,8 @@
         "tr": "Resmî uç noktaya bağlanmak için boş bırakın. Kendi ters proxy’niz veya uyumlu bir ağ geçidi üzerinden yönlendirmek için temel URL girin (uzaktan HTTPS/WSS zorunludur; localhost’ta HTTP/WS desteklenir). Kayıtlı API anahtarınız bu adrese gönderilir; yalnızca güvendiğiniz hizmetleri kullanın.",
         "pl": "Pozostaw puste, aby połączyć się z oficjalnym adresem. Wpisz bazowy adres URL dla własnego reverse proxy lub zgodnej bramy (zdalnie wymagane HTTPS/WSS; dla localhost dozwolone HTTP/WS). Zapisany klucz API zostanie wysłany pod ten adres — korzystaj wyłącznie z zaufanych usług.",
         "nl": "Laat leeg om het officiële eindpunt te gebruiken. Voer een basis-URL in voor een eigen reverse proxy of compatibele gateway (extern is HTTPS/WSS vereist; lokaal is HTTP/WS toegestaan). Je opgeslagen API-sleutel wordt naar dit adres verzonden; gebruik alleen vertrouwde diensten.",
-        "uk": "Залиште порожнім для підключення до офіційної адреси. Вкажіть базовий URL для власного зворотного проксі чи сумісного шлюзу (віддалено потрібен HTTPS/WSS; на localhost дозволено HTTP/WS). Збережений API-ключ надсилатиметься на цю адресу — використовуйте лише надійні сервіси."
+        "uk": "Залиште порожнім для підключення до офіційної адреси. Вкажіть базовий URL для власного зворотного проксі чи сумісного шлюзу (віддалено потрібен HTTPS/WSS; на localhost дозволено HTTP/WS). Збережений API-ключ надсилатиметься на цю адресу — використовуйте лише надійні сервіси.",
+        "ar": "اتركه فارغًا للاتصال بالعنوان الرسمي. أدخل عنوانًا أساسيًا لاستخدام وكيل عكسي أو بوابة متوافقة. يلزم HTTPS أو WSS للاتصال البعيد، ويُسمح بـ HTTP أو WS على localhost. سيُرسَل مفتاح API المحفوظ إلى هذا العنوان، فاستخدم خدمة تثق بها فقط."
       }
     },
     "speechEndpointOverrideInvalid": {
@@ -1835,7 +1900,8 @@
         "tr": "Geçerli bir HTTPS/WSS URL’si girin (localhost’ta HTTP/WS desteklenir); kimlik bilgileri, sorgu parametreleri veya parçalar içermemelidir.",
         "pl": "Wpisz prawidłowy adres HTTPS/WSS (dla localhost dozwolone HTTP/WS) bez danych logowania, parametrów zapytania ani fragmentów.",
         "nl": "Voer een geldige HTTPS/WSS-URL in (HTTP/WS toegestaan op localhost), zonder inloggegevens, queryparameters of fragmenten.",
-        "uk": "Введіть дійсну адресу HTTPS/WSS (на localhost дозволено HTTP/WS) без облікових даних, параметрів запиту чи фрагментів."
+        "uk": "Введіть дійсну адресу HTTPS/WSS (на localhost дозволено HTTP/WS) без облікових даних, параметрів запиту чи фрагментів.",
+        "ar": "أدخل عنوان HTTPS أو WSS صالحًا بلا بيانات اعتماد أو معاملات استعلام أو أجزاء بعد علامة #. يُسمح بـ HTTP أو WS على localhost."
       }
     },
     "speechOpenRouterName": {
@@ -1863,7 +1929,8 @@
         "tr": "OpenRouter",
         "pl": "OpenRouter",
         "nl": "OpenRouter",
-        "uk": "OpenRouter"
+        "uk": "OpenRouter",
+        "ar": "OpenRouter"
       }
     },
     "speechOpenRouterDescription": {
@@ -1891,7 +1958,8 @@
         "tr": "Kısa bölümler hâlinde özgün altyazı oluşturur. Çeviri için ayrı bir metin çevirisi hizmeti seçin.",
         "pl": "Tworzy oryginalne napisy w krótkich fragmentach. Aby je przetłumaczyć, wybierz osobną usługę tłumaczenia tekstu.",
         "nl": "Maakt originele ondertitels in korte segmenten. Kies voor vertaling een aparte tekstvertaaldienst.",
-        "uk": "Створює оригінальні субтитри короткими фрагментами. Для перекладу виберіть окремий сервіс перекладу тексту."
+        "uk": "Створює оригінальні субтитри короткими фрагментами. Для перекладу виберіть окремий сервіс перекладу тексту.",
+        "ar": "يعرض النص الأصلي في مقاطع قصيرة. للترجمة، اختر خدمة نصوص منفصلة."
       }
     },
     "speechOpenRouterHelp": {
@@ -1919,7 +1987,8 @@
         "tr": "OpenRouter anahtar ayarlarından bir API anahtarı oluşturup buraya yapıştırın. Model sayfasından openai/whisper-1 gibi tam provider/model adını kopyalayın. Mimi kısa WAV parçalarını base64 JSON olarak /audio/transcriptions adresine gönderir. Sohbet veya realtime modeli girmeyin.",
         "pl": "Utwórz klucz API w ustawieniach kluczy OpenRouter i wklej go tutaj. Skopiuj ze strony modelu pełny identyfikator provider/model, na przykład openai/whisper-1. Mimi wysyła krótkie klipy WAV jako JSON w base64 na /audio/transcriptions. Nie wpisuj modelu czatu ani realtime.",
         "nl": "Maak een API-sleutel aan in de sleutelinstellingen van OpenRouter en plak deze hier. Kopieer van de modelpagina de volledige provider/model-naam, bijvoorbeeld openai/whisper-1. Mimi stuurt korte WAV-fragmenten als base64-JSON naar /audio/transcriptions. Voer geen chat- of realtime-model in.",
-        "uk": "Створіть API-ключ у налаштуваннях ключів OpenRouter і вставте його сюди. Скопіюйте зі сторінки моделі повний ідентифікатор provider/model, наприклад openai/whisper-1. Mimi надсилає короткі фрагменти WAV як JSON у base64 на /audio/transcriptions. Не вказуйте чат- або realtime-модель."
+        "uk": "Створіть API-ключ у налаштуваннях ключів OpenRouter і вставте його сюди. Скопіюйте зі сторінки моделі повний ідентифікатор provider/model, наприклад openai/whisper-1. Mimi надсилає короткі фрагменти WAV як JSON у base64 на /audio/transcriptions. Не вказуйте чат- або realtime-модель.",
+        "ar": "أنشئ مفتاح API من إعدادات المفاتيح في OpenRouter والصقه هنا. انسخ معرّف نموذج تحويل الكلام إلى نص مع بادئة المزوّد، مثل openai/whisper-1. يرسل Mimi مقاطع WAV قصيرة بترميز base64 داخل JSON إلى ‎/audio/transcriptions. لا تستخدم نموذج محادثة أو نموذجًا لحظيًا."
       }
     },
     "speechCustomHttpName": {
@@ -1946,7 +2015,8 @@
         "tr": "Özel tanıma (OpenAI uyumlu HTTP)",
         "pl": "Niestandardowe rozpoznawanie (HTTP zgodne z OpenAI)",
         "nl": "Aangepaste herkenning (OpenAI-compatibel HTTP)",
-        "uk": "Власне розпізнавання (HTTP, сумісний з OpenAI)"
+        "uk": "Власне розпізнавання (HTTP, сумісний з OpenAI)",
+        "ar": "تعرّف مخصّص (HTTP متوافق مع OpenAI)"
       }
     },
     "speechCustomHttpDescription": {
@@ -1973,7 +2043,8 @@
         "tr": "Groq, SiliconFlow, OpenRouter ve yerel bir Faster-Whisper sunucusu dahil OpenAI uyumlu bir HTTP deşifre uç noktasıyla konuşmayı tanır.\nÇeviri gerekiyorsa ayrı bir metin hizmeti seçin.",
         "pl": "Rozpoznaje mowę przez punkt końcowy transkrypcji HTTP zgodny z OpenAI, w tym Groq, SiliconFlow, OpenRouter i lokalny serwer Faster-Whisper.\nJeśli potrzebujesz tłumaczenia, wybierz osobną usługę tekstową.",
         "nl": "Herkent spraak via een OpenAI-compatibel HTTP-transcriptie-eindpunt, waaronder Groq, SiliconFlow, OpenRouter en een lokale Faster-Whisper-server.\nKies een aparte tekstdienst als je vertaling nodig hebt.",
-        "uk": "Розпізнає мовлення через HTTP-кінцеву точку транскрипції, сумісну з OpenAI, включно з Groq, SiliconFlow, OpenRouter і локальним сервером Faster-Whisper.\nЯкщо потрібен переклад, оберіть окремий текстовий сервіс."
+        "uk": "Розпізнає мовлення через HTTP-кінцеву точку транскрипції, сумісну з OpenAI, включно з Groq, SiliconFlow, OpenRouter і локальним сервером Faster-Whisper.\nЯкщо потрібен переклад, оберіть окремий текстовий сервіс.",
+        "ar": "يتعرّف على الكلام عبر واجهة HTTP للنسخ متوافقة مع OpenAI، مثل Groq وSiliconFlow وOpenRouter وخادم Faster-Whisper المحلي.\nاختر خدمة نصوص منفصلة إذا أردت الترجمة."
       }
     },
     "speechCustomHttpHelp": {
@@ -2000,7 +2071,8 @@
         "tr": "https://api.groq.com/openai/v1 gibi bir temel adres veya tam /audio/transcriptions adresini ve tanıma modelini girin. Uzaktan HTTPS zorunludur; localhost’ta HTTP kullanılabilir. Hizmet gerektiriyorsa bir API anahtarı girin; kimlik doğrulaması olmayan yerel sunucular için boş bırakın. OpenRouter adresleri multipart yerine base64 JSON gönderir. Hızlı doldurma OpenRouter, Groq, SiliconFlow, OpenAI veya yerel bir sunucuyu doldurabilir.",
         "pl": "Wpisz bazowy adres, na przykład https://api.groq.com/openai/v1, albo pełny adres /audio/transcriptions oraz model rozpoznawania. Zdalnie wymagane jest HTTPS, na localhost dozwolone jest HTTP. Wpisz klucz API, jeśli wymaga tego usługa, albo zostaw pole puste dla lokalnego serwera bez uwierzytelniania. Adresy OpenRouter wysyłają JSON w base64 zamiast multipart. Szybkie wypełnianie może uzupełnić OpenRouter, Groq, SiliconFlow, OpenAI lub serwer lokalny.",
         "nl": "Voer een basis-URL in zoals https://api.groq.com/openai/v1, of het volledige /audio/transcriptions-adres, plus het herkenningsmodel. Extern is HTTPS vereist; lokaal is HTTP toegestaan. Vul een API-sleutel in als de dienst die vereist, of laat het veld leeg voor een lokale server zonder authenticatie. OpenRouter-adressen sturen base64-JSON in plaats van multipart. Snel invullen kan OpenRouter, Groq, SiliconFlow, OpenAI of een lokale server invullen.",
-        "uk": "Вкажіть базову адресу, наприклад https://api.groq.com/openai/v1, або повну адресу /audio/transcriptions, а також модель розпізнавання. Віддалено потрібен HTTPS, на localhost дозволено HTTP. Введіть API-ключ, якщо його вимагає сервіс, або залиште поле порожнім для локального сервера без автентифікації. Адреси OpenRouter надсилають JSON у base64, а не multipart. Швидке заповнення може підставити OpenRouter, Groq, SiliconFlow, OpenAI або локальний сервер."
+        "uk": "Вкажіть базову адресу, наприклад https://api.groq.com/openai/v1, або повну адресу /audio/transcriptions, а також модель розпізнавання. Віддалено потрібен HTTPS, на localhost дозволено HTTP. Введіть API-ключ, якщо його вимагає сервіс, або залиште поле порожнім для локального сервера без автентифікації. Адреси OpenRouter надсилають JSON у base64, а не multipart. Швидке заповнення може підставити OpenRouter, Groq, SiliconFlow, OpenAI або локальний сервер.",
+        "ar": "أدخل العنوان الأساسي مثل https://api.groq.com/openai/v1 أو عنوان ‎/audio/transcriptions الكامل، واسم نموذج التعرّف. يلزم HTTPS عن بُعد ويُسمح بـ HTTP على localhost. أدخل مفتاح API عند الحاجة أو اتركه فارغًا لخادم محلي بلا مصادقة. يستخدم OpenRouter صيغة JSON بترميز base64 بدل multipart. يتيح الإعداد السريع اختيار OpenRouter أو Groq أو SiliconFlow أو OpenAI أو خادم محلي."
       }
     },
     "speechHttpEndpoint": {
@@ -2027,7 +2099,8 @@
         "tr": "Deşifre adresi",
         "pl": "Adres transkrypcji",
         "nl": "Transcriptieadres",
-        "uk": "Адреса розпізнавання"
+        "uk": "Адреса розпізнавання",
+        "ar": "عنوان خدمة النسخ"
       }
     },
     "speechQuotaExhausted": {
@@ -2054,7 +2127,8 @@
         "tr": "Hizmet kotası veya bakiyesi tükendi. Bu hizmetin faturalandırma ve kullanım bilgilerini kontrol edin.",
         "pl": "Limit lub saldo usługi zostały wyczerpane. Sprawdź rozliczenia i użycie tej usługi.",
         "nl": "Het quotum of tegoed van de dienst is opgebruikt. Controleer facturering en verbruik voor deze dienst.",
-        "uk": "Квоту або баланс служби вичерпано. Перевірте білінг і використання цієї служби."
+        "uk": "Квоту або баланс служби вичерпано. Перевірте білінг і використання цієї служби.",
+        "ar": "نفدت حصة الخدمة أو الرصيد. راجع الفوترة والاستخدام لدى المزوّد."
       }
     },
     "speechRateLimited": {
@@ -2081,7 +2155,8 @@
         "tr": "Hizmet istek hızını sınırlandırıyor. Daha sonra tekrar deneyin veya eşzamanlı istek sayısını azaltın.",
         "pl": "Usługa ogranicza częstotliwość żądań. Spróbuj ponownie później lub zmniejsz liczbę równoczesnych żądań.",
         "nl": "De dienst beperkt het aantal verzoeken. Probeer het later opnieuw of verminder gelijktijdige verzoeken.",
-        "uk": "Служба обмежує частоту запитів. Спробуйте пізніше або зменште кількість одночасних запитів."
+        "uk": "Служба обмежує частоту запитів. Спробуйте пізніше або зменште кількість одночасних запитів.",
+        "ar": "بلغت حدّ الطلبات. أعد المحاولة لاحقًا أو قلّل عدد الطلبات المتزامنة."
       }
     },
     "speechFetchModels": {
@@ -2109,7 +2184,8 @@
         "tr": "Modelleri getir",
         "pl": "Pobierz modele",
         "nl": "Modellen ophalen",
-        "uk": "Завантажити моделі"
+        "uk": "Завантажити моделі",
+        "ar": "جلب النماذج"
       }
     },
     "speechFetchingModels": {
@@ -2137,7 +2213,8 @@
         "tr": "Modeller getiriliyor…",
         "pl": "Pobieranie modeli…",
         "nl": "Modellen ophalen…",
-        "uk": "Завантаження моделей…"
+        "uk": "Завантаження моделей…",
+        "ar": "جارٍ جلب النماذج…"
       }
     },
     "speechModelsUnavailable": {
@@ -2165,7 +2242,8 @@
         "tr": "Modeller getirilemedi. Adresi ve API anahtarını kontrol edip yeniden deneyin.",
         "pl": "Nie udało się pobrać modeli. Sprawdź adres i klucz API, a następnie spróbuj ponownie.",
         "nl": "Kan modellen niet ophalen. Controleer het adres en de API-sleutel en probeer het opnieuw.",
-        "uk": "Не вдалося завантажити моделі. Перевірте адресу й API-ключ і спробуйте ще раз."
+        "uk": "Не вдалося завантажити моделі. Перевірте адресу й API-ключ і спробуйте ще раз.",
+        "ar": "تعذّر جلب النماذج. تحقّق من العنوان ومفتاح API ثم أعد المحاولة."
       }
     },
     "speechModelsEmpty": {
@@ -2193,7 +2271,8 @@
         "tr": "Uyumlu model bulunamadı. Model kimliğini elle girin.",
         "pl": "Nie znaleziono zgodnych modeli. Wpisz identyfikator modelu ręcznie.",
         "nl": "Geen compatibele modellen gevonden. Voer de model-ID handmatig in.",
-        "uk": "Сумісних моделей не знайдено. Введіть ідентифікатор моделі вручну."
+        "uk": "Сумісних моделей не знайдено. Введіть ідентифікатор моделі вручну.",
+        "ar": "لم يُعثر على نماذج متوافقة. أدخل معرّف النموذج يدويًا."
       }
     },
     "speechModelsChoose": {
@@ -2221,7 +2300,8 @@
         "tr": "Bir model seçin",
         "pl": "Wybierz model",
         "nl": "Kies een model",
-        "uk": "Виберіть модель"
+        "uk": "Виберіть модель",
+        "ar": "اختر نموذجًا"
       }
     },
     "speechCustomModel": {
@@ -2249,7 +2329,8 @@
         "tr": "Özel model…",
         "pl": "Model niestandardowy…",
         "nl": "Aangepast model…",
-        "uk": "Власна модель…"
+        "uk": "Власна модель…",
+        "ar": "نموذج مخصّص…"
       }
     },
     "speechSearchModels": {
@@ -2277,7 +2358,8 @@
         "tr": "Modellerde ara",
         "pl": "Szukaj modeli",
         "nl": "Modellen zoeken",
-        "uk": "Пошук моделей"
+        "uk": "Пошук моделей",
+        "ar": "البحث في النماذج"
       }
     },
     "recognitionOpenRouterLanguage": {
@@ -2303,7 +2385,8 @@
         "tr": "Dil parametresi: `language` (en, zh veya ja gibi iki harfli ISO-639-1 kodu). Hizmet varsayılanı bunu atlar; model dili otomatik algılar.",
         "pl": "Parametr języka: `language` (dwuliterowy kod ISO-639-1, np. en, zh lub ja). Domyślne ustawienie usługi pomija go, aby model wykrywał język automatycznie.",
         "nl": "Taalparameter: `language` (ISO-639-1-code van twee letters, zoals en, zh of ja). De servicestandaard laat deze weg zodat het model automatisch detecteert.",
-        "uk": "Параметр мови: `language` (дволітерний код ISO-639-1, наприклад en, zh або ja). Значення за замовчуванням сервісу не передає його, щоб модель визначала мову автоматично."
+        "uk": "Параметр мови: `language` (дволітерний код ISO-639-1, наприклад en, zh або ja). Значення за замовчуванням сервісу не передає його, щоб модель визначала мову автоматично.",
+        "ar": "معامل اللغة language هو رمز من حرفين وفق ISO-639-1 مثل en أو zh أو ja. عند اختيار الإعداد الافتراضي للخدمة يُحذف المعامل ليكتشف النموذج اللغة تلقائيًا."
       },
       "androidResource": null
     },
@@ -2332,7 +2415,8 @@
         "tr": "Ses modeli anında çeviri yapar. Ayrı bir metin çevirisi hizmeti gerekmez.",
         "pl": "Model głosowy tłumaczy na żywo bez osobnej usługi tłumaczenia tekstu.",
         "nl": "Het spraakmodel vertaalt rechtstreeks in realtime. Er is geen aparte tekstvertaaldienst nodig.",
-        "uk": "Голосова модель перекладає наживо без окремого сервісу перекладу тексту."
+        "uk": "Голосова модель перекладає наживо без окремого сервісу перекладу тексту.",
+        "ar": "يترجم نموذج الصوت اللحظي مباشرةً دون الحاجة إلى خدمة نصوص منفصلة."
       }
     },
     "speechOpenRouterRealtimeName": {
@@ -2359,7 +2443,8 @@
         "tr": "OpenRouter Realtime",
         "pl": "OpenRouter Realtime",
         "nl": "OpenRouter Realtime",
-        "uk": "OpenRouter Realtime"
+        "uk": "OpenRouter Realtime",
+        "ar": "OpenRouter Realtime"
       }
     },
     "speechOpenRouterRealtimeHelp": {
@@ -2386,7 +2471,8 @@
         "tr": "OpenRouter anahtar ayarlarından bir API anahtarı oluşturun. Gerçek zamanlı eşzamanlı çeviri wss://openrouter.ai/api/alpha/realtime adresine bağlanır; varsayılan model x-ai/grok-voice'dir ve bu gerçek zamanlı model için erişim ve bakiye gerekir. Realtime Alfa aşamasındadır ve değişebilir.",
         "pl": "Utwórz klucz API w ustawieniach kluczy OpenRouter. Tłumaczenie symultaniczne w czasie rzeczywistym łączy się z wss://openrouter.ai/api/alpha/realtime; domyślny model to x-ai/grok-voice i wymaga dostępu oraz salda dla tego modelu czasu rzeczywistego. Realtime jest w fazie Alpha i może się zmienić.",
         "nl": "Maak een API-sleutel aan in de sleutelinstellingen van OpenRouter. Realtime gelijktijdig vertalen verbindt met wss://openrouter.ai/api/alpha/realtime; het standaardmodel is x-ai/grok-voice en vereist toegang en saldo voor dat realtime model. Realtime is Alpha en kan veranderen.",
-        "uk": "Створіть API-ключ у налаштуваннях ключів OpenRouter. Синхронний переклад у реальному часі підключається до wss://openrouter.ai/api/alpha/realtime; модель за замовчуванням — x-ai/grok-voice, потрібні доступ і баланс для цієї realtime-моделі. Realtime перебуває в Alpha і може змінитися."
+        "uk": "Створіть API-ключ у налаштуваннях ключів OpenRouter. Синхронний переклад у реальному часі підключається до wss://openrouter.ai/api/alpha/realtime; модель за замовчуванням — x-ai/grok-voice, потрібні доступ і баланс для цієї realtime-моделі. Realtime перебуває в Alpha і може змінитися.",
+        "ar": "أنشئ مفتاح API في إعدادات OpenRouter. تتصل الترجمة الفورية عبر wss://openrouter.ai/api/alpha/realtime وتستخدم افتراضيًا x-ai/grok-voice. تأكّد من إتاحة النموذج لحسابك ومن كفاية الرصيد. هذه الميزة في مرحلة ألفا وقد تتغيّر."
       }
     },
     "speechRecognitionLabel": {
@@ -2413,7 +2499,8 @@
         "tr": "Konuşma tanıma",
         "pl": "Rozpoznawanie mowy",
         "nl": "Spraakherkenning",
-        "uk": "Розпізнавання мовлення"
+        "uk": "Розпізнавання мовлення",
+        "ar": "التعرّف على الكلام"
       }
     },
     "openRouterRealtimeModelHelp": {
@@ -2441,7 +2528,8 @@
         "tr": "Varsayılan model için boş bırakın veya anlık çeviri modelinin tam kimliğini girin (sağlayıcı/model, en fazla 128 karakter).",
         "pl": "Pozostaw puste, aby użyć modelu domyślnego, lub wpisz pełny identyfikator modelu tłumaczenia na żywo (dostawca/model, do 128 znaków).",
         "nl": "Laat leeg voor het standaardmodel of voer de volledige ID van het livevertaalmodel in (aanbieder/model, maximaal 128 tekens).",
-        "uk": "Залиште поле порожнім для типової моделі або введіть повний ID моделі синхронного перекладу (постачальник/модель, до 128 символів)."
+        "uk": "Залиште поле порожнім для типової моделі або введіть повний ID моделі синхронного перекладу (постачальник/модель, до 128 символів).",
+        "ar": "اترك الحقل فارغًا لاستخدام النموذج الافتراضي أو أدخل معرّف نموذج الترجمة الفورية كاملًا بصيغة provider/model بحد أقصى 128 حرفًا."
       }
     },
     "speechRecognitionRealtimeLabel": {
@@ -2469,7 +2557,8 @@
         "tr": "Gerçek zamanlı konuşma tanıma (Alfa)",
         "pl": "Rozpoznawanie mowy w czasie rzeczywistym (Alpha)",
         "nl": "Realtime spraakherkenning (Alpha)",
-        "uk": "Розпізнавання мовлення в реальному часі (Alpha)"
+        "uk": "Розпізнавання мовлення в реальному часі (Alpha)",
+        "ar": "تعرّف لحظي على الكلام (ألفا)"
       }
     },
     "providerOpenRouterRealtimeAsrDescription": {
@@ -2497,7 +2586,8 @@
         "tr": "Konuşurken özgün altyazıları gösterir. Çeviri için ayrı bir metin hizmeti seçin.",
         "pl": "Pokazuje oryginalne napisy podczas mówienia. Aby je przetłumaczyć, wybierz osobną usługę tekstową.",
         "nl": "Toont originele ondertitels terwijl u spreekt. Kies voor vertaling een aparte tekstdienst.",
-        "uk": "Показує оригінальні субтитри під час мовлення. Для перекладу виберіть окремий текстовий сервіс."
+        "uk": "Показує оригінальні субтитри під час мовлення. Для перекладу виберіть окремий текстовий сервіс.",
+        "ar": "يعرض النص الأصلي أثناء الكلام. للترجمة، اختر خدمة نصوص منفصلة."
       }
     },
     "speechOpenRouterRealtimeAsrHelp": {
@@ -2525,7 +2615,8 @@
         "tr": "OpenRouter anahtar ayarlarından bir API anahtarı oluşturun. Gerçek zamanlı konuşma tanıma wss://openrouter.ai/api/alpha/realtime adresine bağlanır ve her zaman elevenlabs/scribe-v3-live kullanır. Hesabınızın bu Alfa modele erişimi olmalıdır. Ücretlendirme sessizlik dahil bağlantı süresine göredir. Uzun oturumlar otomatik yeniden bağlanır ve kısa süre iki bağlantı ücretlendirilebilir.",
         "pl": "Utwórz klucz API w ustawieniach kluczy OpenRouter. Rozpoznawanie mowy w czasie rzeczywistym łączy się z wss://openrouter.ai/api/alpha/realtime i zawsze używa elevenlabs/scribe-v3-live. Konto musi mieć dostęp do tego modelu Alpha. Opłata zależy od czasu połączenia, także podczas ciszy. Długie sesje łączą się ponownie automatycznie i przez chwilę mogą naliczać dwa połączenia.",
         "nl": "Maak een API-sleutel aan in de sleutelinstellingen van OpenRouter. Realtime spraakherkenning verbindt met wss://openrouter.ai/api/alpha/realtime en gebruikt altijd elevenlabs/scribe-v3-live. Uw account heeft toegang tot dit Alpha-model nodig. De kosten volgen de verbindingsduur, inclusief stilte. Lange sessies maken automatisch opnieuw verbinding en kunnen kort twee verbindingen in rekening brengen.",
-        "uk": "Створіть API-ключ у налаштуваннях ключів OpenRouter. Розпізнавання мовлення в реальному часі підключається до wss://openrouter.ai/api/alpha/realtime і завжди використовує elevenlabs/scribe-v3-live. Обліковий запис потребує доступу до цієї моделі Alpha. Оплата залежить від тривалості з’єднання, включно з тишею. Довгі сеанси автоматично перепідключаються і можуть ненадовго тарифікувати два з’єднання."
+        "uk": "Створіть API-ключ у налаштуваннях ключів OpenRouter. Розпізнавання мовлення в реальному часі підключається до wss://openrouter.ai/api/alpha/realtime і завжди використовує elevenlabs/scribe-v3-live. Обліковий запис потребує доступу до цієї моделі Alpha. Оплата залежить від тривалості з’єднання, включно з тишею. Довгі сеанси автоматично перепідключаються і можуть ненадовго тарифікувати два з’єднання.",
+        "ar": "أنشئ مفتاح API في إعدادات OpenRouter. يتصل التعرّف اللحظي عبر wss://openrouter.ai/api/alpha/realtime ويستخدم دائمًا elevenlabs/scribe-v3-live. يحتاج حسابك إلى صلاحية استخدام هذا النموذج التجريبي. تُحسب التكلفة على أساس مدة الاتصال بما فيها فترات الصمت. تتجدّد الاتصالات تلقائيًا في الجلسات الطويلة، وقد تُحسب تكلفة اتصالين معًا للحظات."
       }
     },
     "speechOpenRouterRealtimeAsrName": {
@@ -2552,7 +2643,8 @@
         "tr": "OpenRouter · Gerçek zamanlı konuşma tanıma",
         "pl": "OpenRouter · Rozpoznawanie mowy w czasie rzeczywistym",
         "nl": "OpenRouter · Realtime spraakherkenning",
-        "uk": "OpenRouter · Розпізнавання мовлення в реальному часі"
+        "uk": "OpenRouter · Розпізнавання мовлення в реальному часі",
+        "ar": "OpenRouter · التعرّف اللحظي على الكلام"
       }
     },
     "openRouterRealtimeAsrModelHelp": {
@@ -2580,7 +2672,8 @@
         "tr": "Her zaman elevenlabs/scribe-v3-live kullanır. Başka model girilemez.",
         "pl": "Zawsze używa elevenlabs/scribe-v3-live. Nie można podać innego modelu.",
         "nl": "Gebruikt altijd elevenlabs/scribe-v3-live. Andere modellen kunnen niet worden ingevoerd.",
-        "uk": "Завжди використовує elevenlabs/scribe-v3-live. Інші моделі вказати не можна."
+        "uk": "Завжди використовує elevenlabs/scribe-v3-live. Інші моделі вказати не можна.",
+        "ar": "يستخدم دائمًا elevenlabs/scribe-v3-live ولا يمكن إدخال نموذج آخر."
       }
     },
     "openRouterScribePermissionDenied": {
@@ -2608,7 +2701,8 @@
         "tr": "OpenRouter erişimi reddetti. Gerçek zamanlı model izinlerini, koşulları ve çalışma alanı kısıtlamalarını kontrol edin.",
         "pl": "OpenRouter odmówił dostępu. Sprawdź uprawnienia modelu czasu rzeczywistego, warunki i ograniczenia obszaru roboczego.",
         "nl": "OpenRouter heeft toegang geweigerd. Controleer de rechten voor het realtimemodel, de voorwaarden en de beperkingen van de werkruimte.",
-        "uk": "OpenRouter відхилив доступ. Перевірте дозволи моделі реального часу, умови й обмеження робочого простору."
+        "uk": "OpenRouter відхилив доступ. Перевірте дозволи моделі реального часу, умови й обмеження робочого простору.",
+        "ar": "رفض OpenRouter الوصول. راجع صلاحيات النموذج اللحظي والشروط وقيود مساحة العمل."
       }
     },
     "openRouterScribeQuotaExhausted": {
@@ -2636,7 +2730,8 @@
         "tr": "OpenRouter bakiyesi veya kotası tükendi. Faturalandırmayı ve kullanımı kontrol edin.",
         "pl": "Wyczerpano środki lub limit OpenRouter. Sprawdź rozliczenia i użycie.",
         "nl": "OpenRouter-tegoed of quotum is op. Controleer de facturering en het gebruik.",
-        "uk": "Кошти або квоту OpenRouter вичерпано. Перевірте оплату й використання."
+        "uk": "Кошти або квоту OpenRouter вичерпано. Перевірте оплату й використання.",
+        "ar": "نفد رصيد OpenRouter أو حصتك. راجع الفوترة والاستخدام."
       }
     },
     "openRouterScribeRateLimited": {
@@ -2664,7 +2759,8 @@
         "tr": "OpenRouter istek sınırına ulaşıldı. Eş zamanlı bağlantıları azaltıp daha sonra tekrar deneyin.",
         "pl": "Osiągnięto limit żądań OpenRouter. Zmniejsz liczbę jednoczesnych połączeń i spróbuj później.",
         "nl": "Aanvraaglimiet van OpenRouter bereikt. Beperk het aantal gelijktijdige verbindingen en probeer het later opnieuw.",
-        "uk": "Досягнуто обмеження запитів OpenRouter. Зменште кількість одночасних підключень і спробуйте пізніше."
+        "uk": "Досягнуто обмеження запитів OpenRouter. Зменште кількість одночасних підключень і спробуйте пізніше.",
+        "ar": "بلغت حدّ الطلبات في OpenRouter. قلّل الاتصالات المتزامنة وحاول لاحقًا."
       }
     },
     "openRouterScribeWrongMode": {
@@ -2692,7 +2788,153 @@
         "tr": "Scribe v3 Live için OpenRouter’da gerçek zamanlı konuşma tanımayı (Alfa) seçin.",
         "pl": "Aby użyć Scribe v3 Live, wybierz rozpoznawanie mowy w czasie rzeczywistym (Alpha) w OpenRouter.",
         "nl": "Kies voor Scribe v3 Live de realtime spraakherkenning (Alpha) in OpenRouter.",
-        "uk": "Для Scribe v3 Live виберіть розпізнавання мовлення в реальному часі (Alpha) в OpenRouter."
+        "uk": "Для Scribe v3 Live виберіть розпізнавання мовлення в реальному часі (Alpha) в OpenRouter.",
+        "ar": "لاستخدام Scribe v3 Live، اختر التعرّف اللحظي على الكلام (ألفا) في OpenRouter."
+      }
+    },
+    "providerPermissionDenied": {
+      "scope": [
+        "desktop",
+        "android"
+      ],
+      "androidResource": "provider_permission_denied",
+      "desktopSetting": null,
+      "translations": {
+        "zh": "服务拒绝访问。请检查项目权限和模型授权。",
+        "zh-TW": "服務拒絕存取。請檢查專案權限和模型授權。",
+        "en": "Access denied. Check project permissions and model access.",
+        "ja": "アクセスが拒否されました。プロジェクトとモデルの利用権限を確認してください。",
+        "de": "Zugriff verweigert. Prüfe die Berechtigungen für Projekt und Modell.",
+        "ko": "접근이 거부되었습니다. 프로젝트 및 모델 사용 권한을 확인하세요.",
+        "fr": "Accès refusé. Vérifiez les autorisations du projet et l’accès au modèle.",
+        "th": "เข้าถึงไม่ได้ โปรดตรวจสอบสิทธิ์ของโปรเจกต์และสิทธิ์ใช้โมเดล",
+        "ru": "Доступ запрещён. Проверьте права в проекте и доступ к модели.",
+        "es": "Acceso denegado. Revisa los permisos del proyecto y el acceso al modelo.",
+        "pt-BR": "Acesso negado. Confira as permissões do projeto e o acesso ao modelo.",
+        "it": "Accesso negato. Controlla le autorizzazioni del progetto e l’accesso al modello.",
+        "vi": "Truy cập bị từ chối. Hãy kiểm tra quyền của dự án và quyền dùng mô hình.",
+        "id": "Akses ditolak. Periksa izin proyek dan akses ke model.",
+        "tr": "Erişim reddedildi. Proje izinlerini ve model erişimini kontrol edin.",
+        "pl": "Odmowa dostępu. Sprawdź uprawnienia projektu i dostęp do modelu.",
+        "nl": "Toegang geweigerd. Controleer de projectrechten en de toegang tot het model.",
+        "uk": "Доступ заборонено. Перевірте дозволи проєкту й доступ до моделі.",
+        "ar": "رُفض الوصول. تحقّق من أذونات المشروع وصلاحية استخدام النموذج."
+      }
+    },
+    "providerRegionUnsupported": {
+      "scope": [
+        "desktop",
+        "android"
+      ],
+      "androidResource": "provider_region_unsupported",
+      "desktopSetting": null,
+      "translations": {
+        "zh": "当前地区不支持这项服务。请核对服务地址和可用地区。",
+        "zh-TW": "目前地區不支援這項服務。請確認服務位址和可用地區。",
+        "en": "This service is unavailable in your region. Check the endpoint and supported regions.",
+        "ja": "この地域ではサービスを利用できません。接続先と対応地域を確認してください。",
+        "de": "Der Dienst ist in deiner Region nicht verfügbar. Prüfe den Endpunkt und die unterstützten Regionen.",
+        "ko": "현재 지역에서는 이 서비스를 이용할 수 없습니다. 서비스 주소와 지원 지역을 확인하세요.",
+        "fr": "Ce service est indisponible dans votre région. Vérifiez son adresse et les régions prises en charge.",
+        "th": "บริการนี้ไม่พร้อมใช้งานในภูมิภาคของคุณ โปรดตรวจสอบที่อยู่บริการและภูมิภาคที่รองรับ",
+        "ru": "Сервис недоступен в вашем регионе. Проверьте адрес сервиса и список поддерживаемых регионов.",
+        "es": "Este servicio no está disponible en tu región. Revisa su dirección y las regiones admitidas.",
+        "pt-BR": "O serviço não está disponível na sua região. Confira o endereço e as regiões atendidas.",
+        "it": "Il servizio non è disponibile nella tua area. Controlla l’indirizzo e le aree supportate.",
+        "vi": "Dịch vụ này không có ở khu vực của bạn. Hãy kiểm tra địa chỉ dịch vụ và khu vực được hỗ trợ.",
+        "id": "Layanan tidak tersedia di wilayah Anda. Periksa alamat layanan dan wilayah yang didukung.",
+        "tr": "Hizmet bölgenizde kullanılamıyor. Hizmet adresini ve desteklenen bölgeleri kontrol edin.",
+        "pl": "Usługa jest niedostępna w Twoim regionie. Sprawdź adres usługi i listę obsługiwanych regionów.",
+        "nl": "Deze dienst is niet beschikbaar in je regio. Controleer het adres en de ondersteunde regio’s.",
+        "uk": "Сервіс недоступний у вашому регіоні. Перевірте адресу сервісу й підтримувані регіони.",
+        "ar": "هذه الخدمة غير متاحة في منطقتك. تحقّق من عنوان الخدمة والمناطق المدعومة."
+      }
+    },
+    "providerModelUnavailable": {
+      "scope": [
+        "desktop",
+        "android"
+      ],
+      "androidResource": "provider_model_unavailable",
+      "desktopSetting": null,
+      "translations": {
+        "zh": "模型不可用。请核对模型 ID 和账号权限。",
+        "zh-TW": "模型無法使用。請確認模型 ID 和帳號權限。",
+        "en": "Model unavailable. Check the model ID and account permissions.",
+        "ja": "モデルを利用できません。モデル ID とアカウントの権限を確認してください。",
+        "de": "Modell nicht verfügbar. Prüfe die Modell-ID und deine Zugriffsrechte.",
+        "ko": "모델을 사용할 수 없습니다. 모델 ID와 계정 권한을 확인하세요.",
+        "fr": "Modèle indisponible. Vérifiez son identifiant et les autorisations du compte.",
+        "th": "ใช้โมเดลนี้ไม่ได้ โปรดตรวจสอบรหัสโมเดลและสิทธิ์ของบัญชี",
+        "ru": "Модель недоступна. Проверьте её идентификатор и права учётной записи.",
+        "es": "Modelo no disponible. Revisa su ID y los permisos de tu cuenta.",
+        "pt-BR": "Modelo indisponível. Confira o ID do modelo e as permissões da conta.",
+        "it": "Modello non disponibile. Controlla l’ID del modello e le autorizzazioni dell’account.",
+        "vi": "Không thể dùng mô hình. Hãy kiểm tra ID mô hình và quyền của tài khoản.",
+        "id": "Model tidak tersedia. Periksa ID model dan izin akun.",
+        "tr": "Model kullanılamıyor. Model kimliğini ve hesap izinlerini kontrol edin.",
+        "pl": "Model jest niedostępny. Sprawdź identyfikator modelu i uprawnienia konta.",
+        "nl": "Model niet beschikbaar. Controleer de model-ID en je accountrechten.",
+        "uk": "Модель недоступна. Перевірте її ідентифікатор і дозволи облікового запису.",
+        "ar": "النموذج غير متاح. تحقّق من معرّف النموذج وأذونات الحساب."
+      }
+    },
+    "providerTimeout": {
+      "scope": [
+        "desktop",
+        "android"
+      ],
+      "androidResource": "provider_timeout",
+      "desktopSetting": null,
+      "translations": {
+        "zh": "服务响应超时。请检查网络后重试。",
+        "zh-TW": "服務回應逾時。請檢查網路後再試。",
+        "en": "The service timed out. Check your connection and try again.",
+        "ja": "応答がタイムアウトしました。ネットワークを確認して再試行してください。",
+        "de": "Zeitüberschreitung. Prüfe deine Verbindung und versuche es erneut.",
+        "ko": "응답 시간이 초과되었습니다. 네트워크를 확인한 후 다시 시도하세요.",
+        "fr": "Délai de réponse dépassé. Vérifiez votre connexion et réessayez.",
+        "th": "หมดเวลารอการตอบกลับ โปรดตรวจสอบเครือข่ายแล้วลองอีกครั้ง",
+        "ru": "Время ожидания истекло. Проверьте подключение и повторите попытку.",
+        "es": "Se agotó el tiempo de espera. Revisa la conexión y vuelve a intentarlo.",
+        "pt-BR": "O tempo de espera se esgotou. Confira a conexão e tente novamente.",
+        "it": "Tempo di attesa scaduto. Controlla la connessione e riprova.",
+        "vi": "Đã hết thời gian chờ phản hồi. Hãy kiểm tra kết nối rồi thử lại.",
+        "id": "Waktu tunggu habis. Periksa koneksi dan coba lagi.",
+        "tr": "Yanıt süresi doldu. Bağlantınızı kontrol edip tekrar deneyin.",
+        "pl": "Upłynął limit czasu oczekiwania. Sprawdź połączenie i spróbuj ponownie.",
+        "nl": "De wachttijd is verstreken. Controleer je verbinding en probeer het opnieuw.",
+        "uk": "Час очікування вичерпано. Перевірте з’єднання та спробуйте ще раз.",
+        "ar": "انتهت مهلة الاستجابة. تحقّق من الاتصال وأعد المحاولة."
+      }
+    },
+    "providerUnreachable": {
+      "scope": [
+        "desktop",
+        "android"
+      ],
+      "androidResource": "provider_unreachable",
+      "desktopSetting": null,
+      "translations": {
+        "zh": "无法连接服务。请检查网络和服务地址。",
+        "zh-TW": "無法連線至服務。請檢查網路和服務位址。",
+        "en": "Could not reach the service. Check your connection and the endpoint.",
+        "ja": "サービスに接続できません。ネットワークと接続先を確認してください。",
+        "de": "Dienst nicht erreichbar. Prüfe deine Verbindung und den Endpunkt.",
+        "ko": "서비스에 연결할 수 없습니다. 네트워크와 서비스 주소를 확인하세요.",
+        "fr": "Service inaccessible. Vérifiez votre connexion et l’adresse du service.",
+        "th": "เชื่อมต่อบริการไม่ได้ โปรดตรวจสอบเครือข่ายและที่อยู่บริการ",
+        "ru": "Не удалось подключиться к сервису. Проверьте сеть и адрес сервиса.",
+        "es": "No se pudo conectar al servicio. Revisa la conexión y la dirección del servicio.",
+        "pt-BR": "Não foi possível acessar o serviço. Confira a conexão e o endereço do serviço.",
+        "it": "Impossibile raggiungere il servizio. Controlla la connessione e l’indirizzo del servizio.",
+        "vi": "Không thể kết nối đến dịch vụ. Hãy kiểm tra mạng và địa chỉ dịch vụ.",
+        "id": "Tidak dapat terhubung ke layanan. Periksa koneksi dan alamat layanan.",
+        "tr": "Hizmete bağlanılamadı. Bağlantınızı ve hizmet adresini kontrol edin.",
+        "pl": "Nie można połączyć się z usługą. Sprawdź połączenie i adres usługi.",
+        "nl": "De dienst is niet bereikbaar. Controleer je verbinding en het adres van de dienst.",
+        "uk": "Не вдалося підключитися до сервісу. Перевірте мережу й адресу сервісу.",
+        "ar": "تعذّر الاتصال بالخدمة. تحقّق من اتصال الشبكة وعنوان الخدمة."
       }
     }
   },

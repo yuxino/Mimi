@@ -15,6 +15,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModelProvider
 import app.yuxino.mimi.android.R
 import app.yuxino.mimi.android.capture.MimiService
+import app.yuxino.mimi.android.capture.knownProviderErrorResource
 import app.yuxino.mimi.android.provider.*
 import app.yuxino.mimi.android.services.presentation.serviceProviderIcon
 import app.yuxino.mimi.android.services.setup.ServiceSetups
@@ -667,12 +668,11 @@ class ServiceSettingsActivity : AppCompatActivity() {
 
     private fun showCatalogError(result: List<String>?, error: String, elapsed: Long) {
         val message = when {
-            result != null -> getString(R.string.speech_models_empty)
             error == "custom_speech_authentication_failed" -> getString(R.string.translation_check_auth, elapsed)
-            error == "custom_speech_rate_limited" -> getString(R.string.speech_rate_limited)
-            error == "custom_speech_quota_exhausted" -> getString(R.string.speech_quota_exhausted)
             error == "custom_speech_setup_timeout" -> getString(R.string.translation_check_timeout, elapsed)
-            else -> getString(R.string.speech_models_unavailable)
+            else -> knownProviderErrorResource(error)?.let { getString(it) }
+                ?: getString(if (result != null && (error.isEmpty() || error == "null"))
+                    R.string.speech_models_empty else R.string.speech_models_unavailable)
         }
         Toast.makeText(this, message, Toast.LENGTH_LONG).show()
     }

@@ -283,3 +283,12 @@ it("keeps the dedicated OpenRouter speech provider on its official endpoint and 
   });
   expect(buildCustomSpeechCredentials({ ...profile, speechCredentialState: "present" }, { endpoint: "", model: "", apiKey: "" })).toBeNull();
 });
+
+it("uses the file model for the OpenAI HTTP preset without migrating saved models", () => {
+  const preset = CUSTOM_HTTP_ASR_PRESETS.find(item => item.id === "openai")!;
+  expect(preset).toMatchObject({ endpoint: "https://api.openai.com/v1", model: "gpt-transcribe" });
+  const profile = { id: "http", name: "HTTP", provider: "customOpenAIHttpASR", credentialState: "present", speechCredentialState: "present" } as const;
+  const draft = { endpoint: preset.endpoint, model: "gpt-4o-mini-transcribe", apiKey: "" };
+  expect(buildCustomSpeechCredentials(profile, draft)).toMatchObject({ kind: "customSpeech", model: draft.model });
+  expect(CUSTOM_HTTP_ASR_PRESETS.find(item => item.local)?.model).toBe("whisper-1");
+});

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="navigation_captions">النص الفوري</string>
+    <string name="navigation_services">الخدمات</string>
+    <string name="navigation_more">المزيد</string>
+    <string name="overlay_listening_empty">جارٍ الاستماع… ستظهر الترجمة هنا</string>
+    <string name="caption_style_controls">نمط النص</string>
+</resources>

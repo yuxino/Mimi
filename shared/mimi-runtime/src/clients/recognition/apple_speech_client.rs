@@ -455,6 +455,9 @@ fn start_error(error: AppleSpeechError) -> RecognitionClientError {
         AppleSpeechError::AssetsDownloading => "apple_speech_preparing",
         AppleSpeechError::StatusUnavailable => "apple_speech_status_failed",
         AppleSpeechError::ServiceUnavailable => "apple_speech_service_unavailable",
+        AppleSpeechError::Timeout => "apple_speech_setup_timeout",
+        AppleSpeechError::ReservationLimit => "apple_speech_reservation_limit",
+        AppleSpeechError::ResourcesUnavailable => "apple_speech_resources_unavailable",
         _ => "apple_speech_start_failed",
     })
 }

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Mimi</string>
+    <string name="start_capture">بدء عرض النص</string>
+    <string name="stop_capture">إيقاف عرض النص</string>
+    <string name="need_overlay_permission">اسمح بالظهور فوق التطبيقات الأخرى في إعدادات النظام.</string>
+    <string name="need_audio_permission">يتطلب نظام Android إذن تسجيل الصوت لالتقاط ما تشغّله التطبيقات.</string>
+    <string name="capture_failed">توقّف عرض النص. تحقّق من الأذونات وإعدادات الخدمة واتصال الشبكة، ثم أعد المحاولة.</string>
+    <string name="service_authentication_failed">فشل التحقق من بيانات الدخول إلى الخدمة. راجع بيانات الدخول وأذونات الوصول للخدمة الحالية في «الإعدادات»، ثم ابدأ عرض النص من جديد.</string>
+    <string name="openai_realtime_session_expired">انتهت صلاحية جلسة OpenAI Realtime.</string>
+    <string name="openai_realtime_permission_denied">رفضت OpenAI الوصول. تحقّق من أذونات المشروع وتوفّر الخدمة في منطقتك.</string>
+    <string name="openai_realtime_quota_exhausted">نفدت حصة الاستخدام أو الرصيد لدى OpenAI. راجع الفوترة والاستخدام.</string>
+    <string name="openai_realtime_rate_limited">قيّدت OpenAI عدد الطلبات. انتظر قليلًا وراجع حدود الاستخدام.</string>
+    <string name="openai_realtime_model_unavailable">يتعذّر الوصول إلى نموذج OpenAI المطلوب أو نقطة النهاية المطلوبة.</string>
+    <string name="openai_realtime_invalid_request">رفضت OpenAI معلمات الجلسة.</string>
+    <string name="openai_realtime_service_error">أبلغت OpenAI عن خطأ في الخدمة. أعد المحاولة بعد قليل.</string>
+    <string name="need_api_key">أضف مفتاح API أولًا في «الإعدادات».</string>
+    <string name="notification_channel">خدمة النص الفوري</string>
+    <string name="notification_title">عرض النص مفعّل</string>
+    <string name="notification_text">جارٍ التقاط الصوت من التطبيقات الأخرى</string>
+    <string name="start_action">بدء</string>
+    <string name="stop_action">إيقاف</string>
+    <string name="overlay_exit_immersive">الخروج من وضع النص فقط</string>
+    <string name="overlay_adjust">ضبط عرض النص</string>
+    <string name="lang_auto">اكتشاف تلقائي</string>
+    <string name="lang_zh">中文</string>
+    <string name="lang_en">English</string>
+    <string name="lang_ja">日本語</string>
+    <string name="lang_ko">한국어</string>
+    <string name="tencent_configuration_rejected">رفضت Tencent Cloud إعدادات الجلسة. تحقّق من معرّف التطبيق AppID واللغات المختارة.</string>
+    <string name="tencent_service_activation_required">فعّل الترجمة الفورية للكلام في لوحة تحكم Tencent Cloud ASR.</string>
+    <string name="tencent_quota_exhausted">نفدت حصة الاستخدام لدى Tencent Cloud أو تأخر السداد. راجع الباقات والرصيد وحالة الفوترة في لوحة التحكم.</string>
+    <string name="tencent_capacity_exceeded">بلغت الحد الأقصى للجلسات المتزامنة لدى Tencent Cloud. أغلق جلسات أخرى وأعد المحاولة، أو عدّل الحد في لوحة التحكم.</string>
+    <string name="tencent_provider_rejected">رفضت Tencent Cloud الجلسة. تحقّق من حالة الخدمة في لوحة التحكم وأعد المحاولة.</string>
+    <string name="lang_shanghainese">لهجة شنغهاي</string>
+    <string name="lang_chinese_english">الصينية والإنجليزية معًا</string>
+    <string name="help_description">مساعدة بشأن %1$s</string>
+    <string name="settings_height">ارتفاع النافذة</string>
+    <string name="settings_alignment">محاذاة النص</string>
+    <string name="settings_align_left">يسار</string>
+    <string name="settings_align_center">وسط</string>
+    <string name="settings_align_right">يمين</string>
+    <string name="settings_dividers">فواصل بين الجمل</string>
+    <string name="settings_dividers_help">خطوط باهتة تفصل بين الجمل وتختفي في وضع النص فقط.</string>
+    <string name="settings_timestamps">إظهار الوقت</string>
+    <string name="settings_timestamps_help">يعرض وقت تأكيد النص بالتوقيت المحلي (HH:mm:ss) بجوار كل مقطع مؤكّد. قد يختلف هذا الوقت عن لحظة بدء الكلام. يسري هذا الخيار أيضًا في وضع النص فقط.</string>
+</resources>

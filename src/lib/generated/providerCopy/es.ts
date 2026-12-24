@@ -78,5 +78,10 @@ export const PROVIDER_COPY = {
   "openRouterScribePermissionDenied": "OpenRouter denegó el acceso. Revisa los permisos del modelo en tiempo real, las condiciones y las restricciones del espacio de trabajo.",
   "openRouterScribeQuotaExhausted": "Se agotó el saldo o la cuota de OpenRouter. Revisa la facturación y el uso.",
   "openRouterScribeRateLimited": "Se alcanzó el límite de solicitudes de OpenRouter. Reduce las conexiones simultáneas e inténtalo más tarde.",
-  "openRouterScribeWrongMode": "Para usar Scribe v3 Live, elige el reconocimiento de voz en tiempo real (Alpha) en OpenRouter."
+  "openRouterScribeWrongMode": "Para usar Scribe v3 Live, elige el reconocimiento de voz en tiempo real (Alpha) en OpenRouter.",
+  "providerPermissionDenied": "Acceso denegado. Revisa los permisos del proyecto y el acceso al modelo.",
+  "providerRegionUnsupported": "Este servicio no está disponible en tu región. Revisa su dirección y las regiones admitidas.",
+  "providerModelUnavailable": "Modelo no disponible. Revisa su ID y los permisos de tu cuenta.",
+  "providerTimeout": "Se agotó el tiempo de espera. Revisa la conexión y vuelve a intentarlo.",
+  "providerUnreachable": "No se pudo conectar al servicio. Revisa la conexión y la dirección del servicio."
 } as const;

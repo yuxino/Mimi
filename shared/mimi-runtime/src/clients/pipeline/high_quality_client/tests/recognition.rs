@@ -981,8 +981,22 @@ fn recognition_bridge_preserves_nonretryable_authentication_and_configuration_ca
             CustomSpeechClientError::InvalidModel,
             "invalid_configuration",
         ),
-        (CustomSpeechClientError::Unreachable, "transport_error"),
-        (CustomSpeechClientError::SetupTimeout, "transport_error"),
+        (CustomSpeechClientError::Unreachable, "provider_unreachable"),
+        (CustomSpeechClientError::SetupTimeout, "provider_timeout"),
+        (
+            CustomSpeechClientError::QuotaExhausted,
+            "custom_speech_quota_exhausted",
+        ),
+        (
+            CustomSpeechClientError::RateLimited,
+            "custom_speech_rate_limited",
+        ),
+        (
+            CustomSpeechClientError::Access(
+                crate::core::protocols::openai_error::AccessFailure::Region,
+            ),
+            "provider_region_unsupported",
+        ),
     ] {
         let error = super::recognition_error(super::RecognitionClientError::Custom(error));
         assert_eq!(ConnectError::MT(error).safe_code(), code);

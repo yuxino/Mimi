@@ -679,8 +679,6 @@ internal class CaptureOverlayWindow(
         val compact = compactView
         val panel = expandedView
         if (compact != null && panel != null) applyOverlaySurface(compact, panel)
-        translationView?.setTextColor(SettingsStore.translationColor(service))
-        expandedTranslationView?.setTextColor(SettingsStore.translationColor(service))
         overlayPlacement.setPreferredOffsetDp(SettingsStore.overlayYOffset(service))
         overlayPlacement.setExpandedOffsetDp(SettingsStore.expandedYOffset(service))
         updateOverlayGeometry()
@@ -863,7 +861,7 @@ internal class CaptureOverlayWindow(
         }
         expandedView?.let {
             it.showContent(content, mode, expanded)
-            it.applySourceTextColor(mode, SettingsStore.translationColor(service))
+            it.applySourceTextColor(mode)
         }
         updateOverlayGeometry()
         val hasCaption = listOf(sourceView, translationView).any {

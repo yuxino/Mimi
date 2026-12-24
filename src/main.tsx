@@ -15,6 +15,7 @@ if (/\bLinux\b/i.test(userAgent) && !/\b(Android|CrOS)\b/i.test(userAgent)) {
 }
 const uiLanguage = effectiveUiLanguage();
 document.documentElement.lang = uiLanguage === "zh" ? "zh-CN" : uiLanguage;
+document.documentElement.dir = uiLanguage === "ar" ? "rtl" : "ltr";
 
 function mount(settingsView?: ComponentType) {
   ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(

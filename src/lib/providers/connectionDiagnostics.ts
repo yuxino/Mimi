@@ -113,6 +113,11 @@ export function diagnosticCopy(platform: DiagnosticPlatform = diagnosticPlatform
     storage: labels.storage,
     reasons: { ...labels.reasons, credentialsAccessDenied: recovery,
       openRouterPermissionDenied: I18N.provider.openRouterScribePermissionDenied,
+      permissionDenied: I18N.provider.providerPermissionDenied,
+      regionUnsupported: I18N.provider.providerRegionUnsupported,
+      modelUnavailable: I18N.provider.providerModelUnavailable,
+      timeout: I18N.provider.providerTimeout,
+      unreachable: I18N.provider.providerUnreachable,
       protocolInvalid: I18N.settings.customSpeechProtocolInvalid,
       appleSpeechAssetsMissing: I18N.settings.appleSpeechAssetsMissing,
       appleSpeechPreparing: I18N.settings.appleSpeechPreparationInProgress,
@@ -138,7 +143,7 @@ export function connectionDiagnosticMessage(result: ConnectionDiagnostic, platfo
     serviceUnavailable: "credentialsServiceUnavailable", accessDenied: "credentialsAccessDenied", invalid: "invalidConfiguration",
   } as const;
   const reasonCode = result.reason ?? (result.credential === "present" ? null : credentialReason[result.credential]);
-  const reason = reasonCode ? labels.reasons[reasonCode] : null;
+  const reason = reasonCode && Object.hasOwn(labels.reasons, reasonCode) ? labels.reasons[reasonCode] : null;
   if (reason) return `${labels.unavailable}: ${reason}`;
   if (result.service === "notTested") return labels.checkSkipped;
   return result.service === "unavailable" ? labels.unavailable : labels.checkFailed;
@@ -385,7 +390,12 @@ export function credentialErrorMessage(error: unknown, platform?: DiagnosticPlat
   if (error === "Enter a valid xAI text model name (up to 256 bytes).") return I18N.settings.openAICompatibleModelInvalid;
   if (error === "Invalid xAI speech mode or text model." || error === "xAI speech options require an xAI configuration.") return diagnosticCopy().reasons.invalidConfiguration;
   if (error === "custom_speech_rate_limited") return diagnosticCopy().reasons.concurrencyLimited;
-  if (error === "custom_speech_quota_exhausted") return diagnosticCopy().reasons.quotaExhausted;
+  if (error === "custom_speech_quota_exhausted" || error === "translation_quota_exhausted") return diagnosticCopy().reasons.quotaExhausted;
+  if (error === "provider_permission_denied") return I18N.provider.providerPermissionDenied;
+  if (error === "provider_region_unsupported") return I18N.provider.providerRegionUnsupported;
+  if (error === "provider_model_unavailable") return I18N.provider.providerModelUnavailable;
+  if (error === "provider_timeout") return I18N.provider.providerTimeout;
+  if (error === "provider_unreachable") return I18N.provider.providerUnreachable;
   if (error === "custom_speech_endpoint_invalid") return I18N.settings.customSpeechEndpointInvalid;
   if (error === "custom_speech_model_invalid") return I18N.settings.customSpeechModelInvalid;
   if (error === "custom_speech_session_rejected") return I18N.settings.customSpeechRejected;
@@ -474,6 +484,10 @@ export function sessionErrorSettingsTarget(error: unknown): SettingsNavigationTa
     "custom_speech_authentication_failed",
     "custom_speech_credentials_missing",
     "custom_speech_quota_exhausted",
+    "translation_quota_exhausted",
+    "provider_permission_denied",
+    "provider_region_unsupported",
+    "provider_model_unavailable",
     "custom_speech_endpoint_invalid",
     "custom_speech_model_invalid",
     "text_translation_credentials_missing",

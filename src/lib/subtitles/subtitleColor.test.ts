@@ -51,4 +51,22 @@ describe("custom subtitle colors", () => {
     expect(subtitleTextStyle({ ...base, color: "white", lowOpacityBackground: true }).textShadow).toBe(LOW_OPACITY_DARK_TEXT_SHADOW);
     expect(subtitleTextStyle({ ...base, color: "#141414", lowOpacityBackground: true }).textShadow).toBe(LOW_OPACITY_LIGHT_TEXT_SHADOW);
   });
+
+  it.each([14, 16, 24, 48])("keeps custom ink visible over matching cards and video at %ipx", fontSize => {
+    const base = { fontSize, fontFamily: "sans-serif", displayMode: "translation" as const, kind: "translation" as const };
+    for (const [color, light, edge] of [
+      ["#0B172F", false, "rgba(255,255,255,"],
+      ["white", true, "rgba(0,0,0,"],
+    ] as const) {
+      const plain = subtitleTextStyle({ ...base, color, lightBackground: !light });
+      expect(plain.textShadow).toBeUndefined();
+      for (const mode of [{ lightBackground: light }, { blendsWithBackground: true }]) {
+        const protectedInk = subtitleTextStyle({ ...base, color, ...mode });
+        expect(protectedInk.textShadow).toContain(edge);
+        expect(protectedInk.textShadow).not.toContain("12px");
+        expect(protectedInk.color).toBe(plain.color);
+        expect(protectedInk.lineHeight).toBe(plain.lineHeight);
+      }
+    }
+  });
 });

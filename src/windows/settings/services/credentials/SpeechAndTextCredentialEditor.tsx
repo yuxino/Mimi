@@ -43,6 +43,7 @@ const XAI_TRANSLATION_HELP = {
   tr: "Tanınan metni bir xAI Grok metin modeliyle çevirin. Bu API anahtarı, konuşma tanımadan bağımsız olarak metin çevirisi için ayrı kaydedilir.",
   pl: "Tłumacz rozpoznany tekst za pomocą modelu tekstowego xAI Grok. Ten klucz API jest zapisywany osobno dla tłumaczenia tekstu, niezależnie od rozpoznawania mowy.",
   nl: "Vertaal herkende tekst met een xAI Grok-tekstmodel. Deze API-sleutel wordt afzonderlijk opgeslagen voor tekstvertaling, los van spraakherkenning.",
+  ar: "ترجم النصّ الذي تم التعرّف عليه بنموذج نصي من xAI Grok. يُحفظ مفتاح API للترجمة النصية بشكل مستقل عن مفتاح التعرّف على الكلام.",
   uk: "Перекладайте розпізнаний текст за допомогою текстової моделі xAI Grok. Цей ключ API зберігається окремо для перекладу тексту, незалежно від розпізнавання мовлення.",
 };
 

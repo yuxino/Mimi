@@ -247,6 +247,10 @@ fn upgrade_distinguishes_account_quota_from_request_limiting() {
             ),
             OpenAIRealtimeFailure::RateLimited,
         ),
+        (
+            Some(r#"{"error":{"type":"insufficient_quota","code":null,"message":"SYNTHETIC"}} "#),
+            OpenAIRealtimeFailure::Quota,
+        ),
         (None, OpenAIRealtimeFailure::RateLimited),
     ] {
         let response = Response::builder()
@@ -377,6 +381,18 @@ async fn active_terminal_errors_keep_their_safe_recovery_reason() {
             "session_expired",
             "openai_realtime_session_expired",
             true,
+        ),
+        (
+            "insufficient_quota",
+            "unknown",
+            "openai_realtime_quota_exhausted",
+            false,
+        ),
+        (
+            "invalid_request_error",
+            "unsupported_country_region_territory",
+            "provider_region_unsupported",
+            false,
         ),
         (
             "rate_limit_error",

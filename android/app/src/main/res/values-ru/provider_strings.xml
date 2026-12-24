@@ -91,4 +91,9 @@
     <string name="openrouter_scribe_quota_exhausted">Средства или квота OpenRouter исчерпаны. Проверьте оплату и расход.</string>
     <string name="openrouter_scribe_rate_limited">Достигнут лимит запросов OpenRouter. Сократите число одновременных подключений и повторите позже.</string>
     <string name="openrouter_scribe_wrong_mode">Для Scribe v3 Live выберите распознавание речи в реальном времени (Alpha) в OpenRouter.</string>
+    <string name="provider_permission_denied">Доступ запрещён. Проверьте права в проекте и доступ к модели.</string>
+    <string name="provider_region_unsupported">Сервис недоступен в вашем регионе. Проверьте адрес сервиса и список поддерживаемых регионов.</string>
+    <string name="provider_model_unavailable">Модель недоступна. Проверьте её идентификатор и права учётной записи.</string>
+    <string name="provider_timeout">Время ожидания истекло. Проверьте подключение и повторите попытку.</string>
+    <string name="provider_unreachable">Не удалось подключиться к сервису. Проверьте сеть и адрес сервиса.</string>
 </resources>

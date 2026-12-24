@@ -239,13 +239,13 @@ export function SessionTranscriptReader({
                   {reading !== "translation" && (
                     <div>
                       <span>{I18N.settings.transcriptSource}</span>
-                      <p>{entry.source || "—"}</p>
+                      <p dir="auto">{entry.source || "—"}</p>
                     </div>
                   )}
                   {reading !== "source" && (
                     <div>
                       <span>{I18N.settings.transcriptTranslation}</span>
-                      <p>{entry.translation || "—"}</p>
+                      <p dir="auto">{entry.translation || "—"}</p>
                     </div>
                   )}
                 </div>

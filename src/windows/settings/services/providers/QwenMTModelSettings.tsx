@@ -26,6 +26,7 @@ const copy = {
   tr: { lite: "hızlı · akışlı", flash: "dengeli · akışlı", plus: "kalite · tam metin", label: "Çeviri modeli", help: "Lite ve Flash metni akışlı olarak gösterir; Plus tam çeviriyi döndürür. Modeli değiştirmek için altyazıları durdurun.", failed: "Çeviri modeli kaydedilemedi. Tekrar deneyin." },
   pl: { lite: "szybki · strumieniowy", flash: "zrównoważony · strumieniowy", plus: "jakość · pełny tekst", label: "Model tłumaczenia", help: "Lite i Flash przesyłają tekst strumieniowo; Plus zwraca pełne tłumaczenie. Zatrzymaj napisy, aby zmienić model.", failed: "Nie udało się zapisać modelu tłumaczenia. Spróbuj ponownie." },
   nl: { lite: "snel · streaming", flash: "gebalanceerd · streaming", plus: "kwaliteit · volledige tekst", label: "Vertaalmodel", help: "Lite en Flash tonen tekst stap voor stap; Plus geeft een volledige vertaling terug. Stop ondertitels om van model te wisselen.", failed: "Kan vertaalmodel niet opslaan. Probeer het opnieuw." },
+  ar: { lite: "سريع · تدريجي", flash: "متوازن · تدريجي", plus: "جودة عالية · نص كامل", label: "نموذج الترجمة", help: "يعرض Lite وFlash الترجمة تدريجيًا، ويعيد Plus النص كاملًا. أوقف الترجمة قبل تبديل النموذج.", failed: "تعذّر حفظ نموذج الترجمة. حاول مجددًا." },
   uk: { lite: "швидка · потокова", flash: "збалансована · потокова", plus: "якість · повний текст", label: "Модель перекладу", help: "Lite і Flash виводять текст потоково; Plus повертає повний переклад. Зупиніть субтитри, щоб змінити модель.", failed: "Не вдалося зберегти модель перекладу. Спробуйте ще раз." },
 };
 

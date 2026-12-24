@@ -166,7 +166,24 @@ impl OpenAICompatibleClient {
                 }
             })?;
             if !response.status().is_success() {
-                return Err(OpenAICompatibleError::Rejected(response.status().as_u16()));
+                let status = response.status().as_u16();
+                let rejection =
+                    crate::clients::transport::openai_error::http_rejection(response).await;
+                return Err(rejection
+                    .filter(|rejection| {
+                        !matches!(
+                            (status, rejection),
+                            (
+                                401,
+                                crate::core::protocols::openai_error::Rejection::Authentication
+                            ) | (
+                                429,
+                                crate::core::protocols::openai_error::Rejection::RateLimited
+                            )
+                        )
+                    })
+                    .map(OpenAICompatibleError::Classified)
+                    .unwrap_or(OpenAICompatibleError::Rejected(status)));
             }
             if response
                 .content_length()
@@ -335,6 +352,24 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn quota_fixture_stops_retries_and_never_forwards_the_response() {
+        let (client, server) = fixture(
+            429,
+            r#"{"error":{"code":"insufficient_quota","message":"SYNTHETIC"}}"#,
+            true,
+            "",
+        )
+        .await;
+        let error = client
+            .translate("Synthetic source", None)
+            .await
+            .unwrap_err();
+        assert!(!error.retryable(), "{error:?}");
+        assert!(!format!("{error:?} {error}").contains("SYNTHETIC"));
+        server.await.unwrap();
+    }
+
+    #[tokio::test]
     async fn rejects_http_and_malformed_responses_without_disclosing_body() {
         for (status, body, expected) in [
             (
@@ -345,7 +380,11 @@ mod tests {
             (
                 403,
                 "private provider data",
-                OpenAICompatibleError::Rejected(403),
+                OpenAICompatibleError::Classified(
+                    crate::core::protocols::openai_error::Rejection::Access(
+                        crate::core::protocols::openai_error::AccessFailure::Permission,
+                    ),
+                ),
             ),
             (
                 429,

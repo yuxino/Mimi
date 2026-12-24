@@ -2,6 +2,8 @@ package app.yuxino.mimi.android.capture
 
 import android.content.Context
 import android.annotation.SuppressLint
+import android.graphics.Canvas
+import android.graphics.Paint
 import android.view.ViewTreeObserver
 import android.widget.TextView
 
@@ -9,7 +11,50 @@ import android.widget.TextView
 // Shared by the preview and system overlay, which has no AppCompat Activity/theme.
 @SuppressLint("AppCompatCustomView")
 internal class LatestCaptionTextView(context: Context) : TextView(context) {
+    init {
+        // Reserve both bearings before wrapping so an outline at either edge
+        // stays inside the row. Dragging opacity must never change line breaks.
+        val bearing = (resources.displayMetrics.density + .5f).toInt().coerceAtLeast(1)
+        setPaddingRelative(bearing, 0, bearing, 0)
+        // Avoid a single punctuation mark on the last visible line. Android
+        // balances whole words and script-specific break opportunities.
+        breakStrategy = android.graphics.text.LineBreaker.BREAK_STRATEGY_BALANCED
+    }
+
     var followsLatest = true
+    var outlineColor: Int = 0
+        set(value) {
+            if (field != value) { field = value; invalidate() }
+        }
+
+    override fun onDraw(canvas: Canvas) {
+        // Outline the existing shaped glyphs at their exact baseline. Re-layout or
+        // a second TextView would desynchronize the two layers during streaming.
+        val lines = layout
+        if (outlineColor != 0 && lines != null && lines.lineCount > 0 && text.isNotEmpty()) {
+            val ink = lines.paint
+            val previousColor = ink.color
+            val previousStyle = ink.style
+            val previousJoin = ink.strokeJoin
+            val previousWidth = ink.strokeWidth
+            val checkpoint = canvas.save()
+            try {
+                canvas.translate(compoundPaddingLeft.toFloat(), (baseline - lines.getLineBaseline(0)).toFloat())
+                ink.style = Paint.Style.STROKE
+                ink.strokeJoin = Paint.Join.ROUND
+                ink.strokeWidth = (textSize * .085f).coerceIn(1f, 2f * resources.displayMetrics.density)
+                ink.color = outlineColor
+                lines.draw(canvas)
+            } finally {
+                ink.color = previousColor
+                ink.style = previousStyle
+                ink.strokeJoin = previousJoin
+                ink.strokeWidth = previousWidth
+                canvas.restoreToCount(checkpoint)
+            }
+        }
+        super.onDraw(canvas)
+    }
     private val followLatest = ViewTreeObserver.OnPreDrawListener {
         // Reconcile in this frame. Cancelling the whole window draw here can
         // starve painting while streaming text keeps requesting new layouts.

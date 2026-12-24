@@ -413,6 +413,13 @@ impl HighQualityTranslationClient {
     }
 
     pub(super) fn handle_translation_failure(&self, error: &QwenMTClientError) {
+        if let Some(code) = error.provider_label() {
+            self.emit(LiveTranslateServerEvent::Error {
+                code: code.into(),
+                message: code.into(),
+            });
+            return;
+        }
         let code = if error.is_authentication_failure() {
             "translation_authentication_failed"
         } else if let Some(reason) = error.recovery_reason() {

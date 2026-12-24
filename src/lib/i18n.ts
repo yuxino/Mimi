@@ -21,13 +21,14 @@ import * as ID from "./locales/id";
 import * as TR from "./locales/tr";
 import * as PL from "./locales/pl";
 import * as NL from "./locales/nl";
+import * as AR from "./locales/ar";
 import * as UK from "./locales/uk";
 
 import type { ServiceProvider, UiLanguage } from "./types";
 
 export type { UiLanguage } from "./types";
 export type ResolvedUiLanguage = Exclude<UiLanguage, "system">;
-export const UI_LANGUAGES = ["zh", "zh-TW", "en", "ja", "de", "ko", "fr", "th", "ru", "es", "pt-BR", "it", "vi", "id", "tr", "pl", "nl", "uk"] as const;
+export const UI_LANGUAGES = ["zh", "zh-TW", "en", "ja", "de", "ko", "fr", "th", "ru", "es", "pt-BR", "it", "vi", "id", "tr", "pl", "nl", "uk", "ar"] as const;
 export const UI_LANGUAGE_OPTIONS = [
   { value: "zh", label: "简体中文" }, { value: "zh-TW", label: "繁體中文" },
   { value: "en", label: "English" },
@@ -38,7 +39,7 @@ export const UI_LANGUAGE_OPTIONS = [
   { value: "it", label: "Italiano" }, { value: "vi", label: "Tiếng Việt" },
   { value: "id", label: "Bahasa Indonesia" }, { value: "tr", label: "Türkçe" },
   { value: "pl", label: "Polski" }, { value: "nl", label: "Nederlands" },
-  { value: "uk", label: "Українська" },
+  { value: "uk", label: "Українська" }, { value: "ar", label: "العربية" },
 ] as const;
 
 function isUiLanguage(value: string | null | undefined): value is ResolvedUiLanguage {
@@ -142,6 +143,7 @@ const COPY = {
   tr: { overlay: TR.OVERLAY, tray: TR.TRAY, settings: TR.SETTINGS, modes: TR.MODES, provider: TR.PROVIDER_COPY },
   pl: { overlay: PL.OVERLAY, tray: PL.TRAY, settings: PL.SETTINGS, modes: PL.MODES, provider: PL.PROVIDER_COPY },
   nl: { overlay: NL.OVERLAY, tray: NL.TRAY, settings: NL.SETTINGS, modes: NL.MODES, provider: NL.PROVIDER_COPY },
+  ar: { overlay: AR.OVERLAY, tray: AR.TRAY, settings: AR.SETTINGS, modes: AR.MODES, provider: AR.PROVIDER_COPY },
   uk: { overlay: UK.OVERLAY, tray: UK.TRAY, settings: UK.SETTINGS, modes: UK.MODES, provider: UK.PROVIDER_COPY },
 } satisfies Record<ResolvedUiLanguage, {
   overlay: typeof EN.OVERLAY; tray: typeof EN.TRAY; settings: SettingsCopy; modes: typeof EN.MODES;

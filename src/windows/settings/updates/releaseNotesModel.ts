@@ -53,6 +53,7 @@ function headingLanguage(heading: string): ReleaseNotesLanguage | undefined {
     case "türkçe": case "turkish": case "tr": return "tr";
     case "polski": case "polish": case "pl": return "pl";
     case "nederlands": case "dutch": case "nl": return "nl";
+    case "العربية": case "arabic": case "ar": return "ar";
     case "українська": case "ukrainian": case "uk": return "uk";
     default: return undefined;
   }

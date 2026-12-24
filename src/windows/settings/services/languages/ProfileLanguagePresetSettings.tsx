@@ -42,7 +42,7 @@ export function ProfileLanguagePresetSettings({ profile, settings, disabled, onS
     <SettingsRow label={I18N.settings.profileLanguagesTitle} description={active ? I18N.settings.profileLanguagesHelp : I18N.settings.profileLanguagesInactiveHelp}
       feedback={failed && <InlineFeedback tone="error">{I18N.settings.profileLanguagesSaveFailed}<button type="button" className="settings-link" disabled={locked} onClick={() => void save(failed.preset)}>{I18N.settings.retryLoadingSettings}</button></InlineFeedback>}>
       <span className="profile-language-preset__controls">
-        {saved && <span>{SOURCE_LANGUAGE_DISPLAY_NAMES[saved.sourceLanguage]} → {TARGET_LANGUAGE_DISPLAY_NAMES[saved.targetLanguage]}</span>}
+        {saved && <span><bdi>{SOURCE_LANGUAGE_DISPLAY_NAMES[saved.sourceLanguage]}</bdi> <span className="language-pair-arrow">→</span> <bdi>{TARGET_LANGUAGE_DISPLAY_NAMES[saved.targetLanguage]}</bdi></span>}
         {active && <button type="button" className="settings-button settings-button--quiet settings-button--compact" disabled={locked || matches} onClick={() => void save(current)}>
           {saved ? matches ? I18N.settings.profileLanguagesRemembered : I18N.settings.profileLanguagesUpdate : I18N.settings.profileLanguagesRemember}
         </button>}

@@ -338,7 +338,7 @@ async function runSingleSuite(suite, externalBaseUrl) {
   assert.ok(pointer.hover && pointer.fine, "Run the desktop hover checks with a mouse-capable display (xvfb-run on Linux)");
   const script = await readFile(path.join(root, "scripts/frontend/verify-overlay-service-layout.js"), "utf8");
   const verify = new Function(`return (${script}\n);`)();
-  const allLocales = ["zh", "zh-TW", "en", "ja", "de", "fr", "ko", "th", "ru", "es", "pt-BR", "it", "vi", "id", "tr", "pl", "nl", "uk"];
+  const allLocales = ["zh", "zh-TW", "en", "ja", "de", "fr", "ko", "th", "ru", "es", "pt-BR", "it", "vi", "id", "tr", "pl", "nl", "uk", "ar"];
   const output = { browser: version.product, suite };
 
   if (suite === "all" || suite === "motion") {

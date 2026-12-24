@@ -91,4 +91,9 @@
     <string name="openrouter_scribe_quota_exhausted">Đã hết số dư hoặc hạn mức OpenRouter. Hãy kiểm tra thanh toán và mức sử dụng.</string>
     <string name="openrouter_scribe_rate_limited">Đã đạt giới hạn yêu cầu của OpenRouter. Hãy giảm số kết nối đồng thời và thử lại sau.</string>
     <string name="openrouter_scribe_wrong_mode">Để dùng Scribe v3 Live, chọn nhận dạng giọng nói theo thời gian thực (Alpha) trong OpenRouter.</string>
+    <string name="provider_permission_denied">Truy cập bị từ chối. Hãy kiểm tra quyền của dự án và quyền dùng mô hình.</string>
+    <string name="provider_region_unsupported">Dịch vụ này không có ở khu vực của bạn. Hãy kiểm tra địa chỉ dịch vụ và khu vực được hỗ trợ.</string>
+    <string name="provider_model_unavailable">Không thể dùng mô hình. Hãy kiểm tra ID mô hình và quyền của tài khoản.</string>
+    <string name="provider_timeout">Đã hết thời gian chờ phản hồi. Hãy kiểm tra kết nối rồi thử lại.</string>
+    <string name="provider_unreachable">Không thể kết nối đến dịch vụ. Hãy kiểm tra mạng và địa chỉ dịch vụ.</string>
 </resources>
