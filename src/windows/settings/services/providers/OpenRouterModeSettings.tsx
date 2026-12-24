@@ -192,7 +192,7 @@ export function OpenRouterModeSettings({
   const [busy, setBusy] = useState(false);
   const inFlight = useRef(false);
   const current = profile.provider;
-  if(!isOpenRouterModeProvider(current)) return null;
+  if (!isOpenRouterModeProvider(current)) return null;
   const options = OPENROUTER_MODE_PROVIDERS.map(provider => ({
     value: provider,
     label: openRouterModeLabel(provider),
@@ -205,7 +205,7 @@ export function OpenRouterModeSettings({
     const notify = beginToast();
     try {
       const snapshot = await onSwitch(target);
-      if(snapshot.profiles.find(candidate => candidate.id === profile.id)?.provider !== target) {
+      if (snapshot.profiles.find(candidate => candidate.id === profile.id)?.provider !== target) {
         throw new Error("openrouter_mode_not_saved");
       }
       notify(strings.success);
@@ -231,7 +231,7 @@ export function OpenRouterModeSettings({
           disabled={disabled || busy}
           options={options}
           onChange={value => {
-            if(value === current || disabled || busy) return;
+            if (value === current || disabled || busy) return;
             setPending(value as OpenRouterModeProvider);
           }}
         />
@@ -242,8 +242,8 @@ export function OpenRouterModeSettings({
           confirmLabel={strings.confirmAction}
           confirmIcon="checkmark"
           variant="default"
-          disabled={busy}
-          onCancel={() => { if(!busy) setPending(null); }}
+          disabled={busy || disabled}
+          onCancel={() => { if (!busy) setPending(null); }}
           onConfirm={() => void switchMode(pending)}
         >
           <p>{strings.confirmBody}</p>

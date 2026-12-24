@@ -171,6 +171,7 @@ export function ServiceProfileEditor({
   const speechModelOverrideControl = speechModelConfig ? (
     <SpeechModelOverrideSettings
       key={profile.id}
+      credentialBusy={credentialBusy}
       profile={profile}
       disabled={mutationsDisabled}
       onSave={(options) => onSaveSpeechOptions(profile.id, options)}
@@ -314,11 +315,12 @@ export function ServiceProfileEditor({
             {speechEndpointOverrideControl}
             {!usesAlibabaRealtime(profile) && textTranslationForProfile(profile) === "followService" && (
               <QwenMTModelSettings
+                credentialBusy={credentialBusy}
                 profile={profile}
                 disabled={mutationsDisabled}
                 onSave={(model) => onSaveQwenMtModel(profile.id, model)}
-                onSaveOverride={(qwenMtModelOverride) =>
-                  onSaveSpeechOptions(profile.id, { qwenMtModelOverride })}
+                onSaveOverride={(qwenMtModelOverride, tier) =>
+                  onSaveSpeechOptions(profile.id, tier ? { qwenMtModel: tier, qwenMtModelOverride } : { qwenMtModelOverride })}
               />
             )}
           </ServiceEditorModule>
@@ -362,7 +364,7 @@ export function ServiceProfileEditor({
                 sourceLanguage,
               )}
             textConnectionCheck={(draft) => renderConnectionCheck(profile, "text", draft)}
-            key={profile.id}
+            key={`${profile.id}:${profile.provider}`}
             profile={profile}
             inputId={`profile-api-key-${profile.id}`}
             disabled={mutationsDisabled}

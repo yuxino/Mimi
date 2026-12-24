@@ -114,7 +114,7 @@ export function ServiceProfiles({
   const mutationInFlight = useRef(false);
   const [pendingConfirmation, setPendingConfirmation] = useState<PendingConfirmation>(null);
   const mounted = useRef(false);
-  const [renderedProfileId, setRenderedProfileId] = useState(activeProfile?.id);
+  const [renderedProfile, setRenderedProfile] = useState(activeProfile);
 
   const selectedProfile = useMemo(
     () => settings.profiles.find((profile) => profile.id === selectedProfileId) ?? activeProfile,
@@ -140,8 +140,8 @@ export function ServiceProfiles({
   const pageKey = pickerVisible ? "picker" : showsEditor && selectedProfile ? `editor:${selectedProfile.id}` : "list";
   const rememberPagePosition = useServicePageNavigation(navigationRoot, pageKey, visible, openedProfileEditorRequest);
 
-  if (selectedProfile && selectedProfile.id !== renderedProfileId) {
-    setRenderedProfileId(selectedProfile.id);
+  if (selectedProfile && (selectedProfile.id !== renderedProfile?.id || selectedProfile.provider !== renderedProfile.provider)) {
+    setRenderedProfile(selectedProfile);
     setFeedback(null);
     setPendingConfirmation(null);
   }

@@ -16,10 +16,12 @@ export function useProviderModelCatalog({
   profileId,
   slot,
   enabled,
+  scope,
 }: {
   profileId: string;
   slot: SpeechModelSlot;
   enabled: boolean;
+  scope: string;
 }) {
   const [state, setState] = useState(initial);
   const pending = useRef<symbol | null>(null);
@@ -28,7 +30,7 @@ export function useProviderModelCatalog({
     return () => {
       pending.current = null;
     };
-  }, [profileId, slot, enabled]);
+  }, [profileId, slot, enabled, scope]);
 
   async function fetchModels(force: boolean) {
     if (!enabled || pending.current || (!force && Date.now() < state.retryAt)) return;
@@ -59,7 +61,6 @@ export function useProviderModelCatalog({
 
   return {
     ...state,
-    canFetch: enabled,
     open: () => void fetchModels(false),
     refresh: () => void fetchModels(true),
   };

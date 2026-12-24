@@ -272,7 +272,7 @@ export function switchPreviewOpenRouterMode(
     throw new Error("provider-mismatch");
   }
   if(profile.provider === provider) return current;
-  const translation = profile.speechModelOverrides?.translation;
+  const speech = profile.speechCredentialState ?? profile.credentialState;
   let next = {
     ...profile,
     provider,
@@ -281,11 +281,12 @@ export function switchPreviewOpenRouterMode(
     qwenMtModelOverride: undefined,
     customSpeechSourceLanguages: undefined,
     speechRecognitionName: undefined,
-    speechModelOverrides: provider === "openRouterRealtime" && translation
-      ? { translation }
-      : undefined,
-    textTranslation: provider === "openRouterRealtime" ? undefined : profile.textTranslation,
-    textTranslationNames: provider === "openRouterRealtime" ? {} : profile.textTranslationNames,
+    speechModelOverrides: undefined,
+    speechCredentialState: speech,
+    credentialState: provider === "openRouterRealtime" || !profile.textTranslation
+      || profile.textTranslation === "followService" || profile.textTranslation === "apple"
+      || profile.textCredentialState === "present" ? speech
+      : speech === "unavailable" ? "unavailable" as const : "missing" as const,
   };
   if(next.languagePreset) {
     const capabilities = capabilitiesForProfile({ ...next, provider });
@@ -296,10 +297,18 @@ export function switchPreviewOpenRouterMode(
       next = { ...next, languagePreset: undefined };
     }
   }
-  return {
+  const snapshot = {
     ...current,
     profiles: current.profiles.map(candidate => candidate.id === profileId ? next : candidate),
   };
+  if (current.activeProfileId === profileId) {
+    snapshot.languageCapabilities = undefined;
+    const targets = targetLanguagesForSettings(snapshot);
+    if (!targets.includes(snapshot.targetLanguage)) snapshot.targetLanguage = targets[0]!;
+    const sources = sourceLanguagesForSettings(snapshot);
+    if (!sources.includes(snapshot.sourceLanguage)) snapshot.sourceLanguage = sources[0]!;
+  }
+  return snapshot;
 }
 
 export function selectPreviewProfile(

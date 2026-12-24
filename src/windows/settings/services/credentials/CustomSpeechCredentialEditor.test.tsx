@@ -345,6 +345,7 @@ it("redirects an exact Scribe model in HTTP OpenRouter to the realtime ASR mode"
   await act(async () => picker.click());
   const custom = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find(node => node.querySelector(".mimi-select__label")?.textContent === I18N.settings.speechCustomModel)!;
   await act(async () => custom.click());
+  expect(host.querySelector('.model-catalog-picker [role="combobox"]')).toBeNull();
   await change("#test-speech-model", "elevenlabs/scribe-v3-live");
   await change("#test-speech-key", "synthetic-openrouter-key");
   expect(host.textContent).toContain(I18N.provider.openRouterScribeWrongMode);

@@ -198,10 +198,37 @@ export function CustomSpeechCredentialEditor(props: ComponentProps<typeof Speech
           {httpAsr && <div className="settings-field model-catalog-field">
             <span className="service-stage__field-label">{I18N.settings.customSpeechModel}<SettingsHelp text={I18N.settings.customSpeechModelHelp} label={I18N.settings.helpLabel} /></span>
             <div className="model-catalog-picker">
-              <SettingsSelect
+              {customModelMode ? (
+                <>
+                  <ConfigInput
+                    copyable expandable autoFocus ref={modelRef} id={`${speechId}-model`}
+                    aria-label={I18N.settings.customSpeechModel}
+                    type="text" autoComplete="off" spellCheck={false} disabled={disabled} required value={model}
+                    placeholder={isOpenRouter || (matchedHttpPreset?.id === "openrouter" && !customPresetSelected) ? OPENROUTER_SPEECH_MODEL : "whisper-large-v3-turbo"}
+                    aria-describedby={invalid === "model" ? `${speechId}-model-error ${helpId}` : helpId}
+                    aria-invalid={invalid === "model" || undefined}
+                    onValueChange={value => {
+                      setChangedFields(current => ({ ...current, model: true }));
+                      setDraft(current => ({ ...current, model: value }));
+                      if (invalid === "model" && openAICompatibleModelIsValid(value)) setInvalid(null);
+                    }}
+                    onKeyDown={event => {
+                      if (event.key === "Escape" && !event.nativeEvent.isComposing && event.keyCode !== 229) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        setCustomModelMode(false);
+                      }
+                    }}
+                  />
+                  <button type="button" disabled={disabled} className="settings-button settings-button--quiet settings-button--compact"
+                    aria-label={I18N.settings.speechModelsChoose} title={I18N.settings.speechModelsChoose} onClick={() => setCustomModelMode(false)}>
+                    <Icon name="chevron-down" />
+                  </button>
+                </>
+              ) : <SettingsSelect
                 label={I18N.settings.customSpeechModel}
                 disabled={disabled || editorState.loading}
-                value={customModelMode ? CUSTOM_MODEL_OPTION : model}
+                value={model}
                 options={[
                   ...Array.from(new Set([...(model ? [model] : []), ...catalog.models])).map((id) => ({ value: id, label: id })),
                   { value: CUSTOM_MODEL_OPTION, label: I18N.settings.speechCustomModel },
@@ -218,14 +245,11 @@ export function CustomSpeechCredentialEditor(props: ComponentProps<typeof Speech
                   setDraft((current) => ({ ...current, model: value }));
                   if (invalid === "model" && openAICompatibleModelIsValid(value)) setInvalid(null);
                 }}
-              />
+              />}
               <button type="button" className="settings-button settings-button--quiet settings-button--compact" aria-label={fetchLabel} title={fetchLabel} aria-busy={catalog.loading || undefined} disabled={!catalog.canFetch || catalog.loading} onClick={catalog.refresh}>
                 {catalog.loading ? <span className="settings-spinner" aria-hidden="true" /> : <Icon name="download" />}
               </button>
             </div>
-            {customModelMode && <div className="model-catalog-custom">
-              <ConfigInput copyable expandable ref={modelRef} id={`${speechId}-model`} type="text" autoComplete="off" spellCheck={false} disabled={disabled} required value={model} placeholder={isOpenRouter ? OPENROUTER_SPEECH_MODEL : openAIHttp ? (matchedHttpPreset?.id === "openrouter" && !customPresetSelected ? OPENROUTER_SPEECH_MODEL : "whisper-large-v3-turbo") : openAI ? "gpt-4o-mini-transcribe" : "qwen-audio-3.0-asr-flash-streaming"} aria-describedby={invalid === "model" ? `${speechId}-model-error ${helpId}` : helpId} aria-invalid={invalid === "model" || undefined} onValueChange={model => { setChangedFields(current => ({ ...current, model: true })); setDraft(current => ({ ...current, model })); if (invalid === "model" && openAICompatibleModelIsValid(model)) setInvalid(null); }} />
-            </div>}
             {invalid === "model" && <span id={`${speechId}-model-error`} role="alert" className="credential-unavailable">{I18N.settings.customSpeechModelInvalid}</span>}
             {wrongMode && <span role="alert" className="credential-unavailable">{I18N.provider.openRouterScribeWrongMode}</span>}
             {catalog.empty && <span className="credential-unavailable" role="status">{I18N.settings.speechModelsEmpty}</span>}
