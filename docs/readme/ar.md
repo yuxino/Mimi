@@ -23,11 +23,11 @@
 
 <div dir="rtl">
 
-<p align="center" dir="rtl"><strong>Android</strong> &nbsp;·&nbsp; <a href="https://mimi.yuxino.cn/ar/?lang=ar#android">شاهد تسجيل إعداد أندرويد</a></p>
+<p align="center" dir="rtl"><strong>Android</strong> · <a href="https://mimi.yuxino.cn/ar/?lang=ar#android">شاهد خطوات الإعداد</a></p>
 
 <p align="center" dir="ltr">
-  <img width="77%" src="../assets/android/ar-overlay.webp" alt="ترجمة عائمة بلغتين في الوضع الأفقي">
-  <img width="19.5%" src="../assets/android/ar-style.webp" alt="إعدادات مظهر الترجمة">
+  <img width="648" src="../assets/android/ar-overlay.webp" alt="ترجمة عائمة بلغتين في الوضع الأفقي">
+  <img width="164" src="../assets/android/ar-style.webp" alt="إعدادات مظهر الترجمة">
 </p>
 
 <p align="center" dir="rtl"><em>التُقطت شاشات أندرويد على محاكي Android 15. يستخدم العرضان حوارًا توضيحيًا.</em></p>

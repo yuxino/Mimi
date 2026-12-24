@@ -21,11 +21,11 @@
 ![Mimi — 外语对白，中文字幕](docs/assets/readme-preview-zh-CN.webp)
 <!-- mimi-preview:end -->
 
-<p align="center"><strong>Android</strong> &nbsp;·&nbsp; <a href="https://mimi.yuxino.cn/?lang=zh#android">观看 Android 设置实录</a></p>
+<p align="center"><strong>Android</strong> · <a href="https://mimi.yuxino.cn/?lang=zh#android">看设置实录</a></p>
 
 <p align="center" dir="ltr">
-  <img width="77%" src="docs/assets/android/zh-CN-overlay.webp" alt="横屏时的双语悬浮字幕">
-  <img width="19.5%" src="docs/assets/android/zh-CN-style.webp" alt="字幕样式设置">
+  <img width="648" src="docs/assets/android/zh-CN-overlay.webp" alt="横屏时的双语悬浮字幕">
+  <img width="164" src="docs/assets/android/zh-CN-style.webp" alt="字幕样式设置">
 </p>
 
 <p align="center"><em>Android 15 模拟器截图。两端均使用示例对白。</em></p>

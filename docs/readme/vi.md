@@ -21,11 +21,11 @@
 ![Mimi — hội thoại tiếng Anh kèm phụ đề tiếng Việt](../assets/readme-preview-vi.webp)
 <!-- mimi-preview:end -->
 
-<p align="center"><strong>Android</strong> &nbsp;·&nbsp; <a href="https://mimi.yuxino.cn/vi/?lang=vi#android">Xem video thiết lập trên Android</a></p>
+<p align="center"><strong>Android</strong> · <a href="https://mimi.yuxino.cn/vi/?lang=vi#android">Xem cách thiết lập</a></p>
 
 <p align="center" dir="ltr">
-  <img width="77%" src="../assets/android/vi-overlay.webp" alt="Phụ đề song ngữ nổi khi xoay ngang màn hình">
-  <img width="19.5%" src="../assets/android/vi-style.webp" alt="Cài đặt kiểu phụ đề">
+  <img width="648" src="../assets/android/vi-overlay.webp" alt="Phụ đề song ngữ nổi khi xoay ngang màn hình">
+  <img width="164" src="../assets/android/vi-style.webp" alt="Cài đặt kiểu phụ đề">
 </p>
 
 <p align="center"><em>Ảnh chụp màn hình Android được lấy từ trình giả lập Android 15. Cả hai bản xem trước đều dùng hội thoại mẫu.</em></p>

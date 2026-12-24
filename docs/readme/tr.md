@@ -21,11 +21,11 @@
 ![Mimi — Türkçe altyazılı İngilizce diyalog](../assets/readme-preview-tr.webp)
 <!-- mimi-preview:end -->
 
-<p align="center"><strong>Android</strong> &nbsp;·&nbsp; <a href="https://mimi.yuxino.cn/tr/?lang=tr#android">Android kurulum videosunu izle</a></p>
+<p align="center"><strong>Android</strong> · <a href="https://mimi.yuxino.cn/tr/?lang=tr#android">Kurulumu izle</a></p>
 
 <p align="center" dir="ltr">
-  <img width="77%" src="../assets/android/tr-overlay.webp" alt="Yatay ekranda iki dilde kayan altyazılar">
-  <img width="19.5%" src="../assets/android/tr-style.webp" alt="Altyazı stili ayarları">
+  <img width="648" src="../assets/android/tr-overlay.webp" alt="Yatay ekranda iki dilde kayan altyazılar">
+  <img width="164" src="../assets/android/tr-style.webp" alt="Altyazı stili ayarları">
 </p>
 
 <p align="center"><em>Android görüntüleri Android 15 emülatöründe alındı. Her iki önizlemede de örnek diyalog kullanılıyor.</em></p>

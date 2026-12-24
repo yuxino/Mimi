@@ -21,11 +21,11 @@
 ![Mimi — englische Dialoge mit deutschen Untertiteln](../assets/readme-preview-de.webp)
 <!-- mimi-preview:end -->
 
-<p align="center"><strong>Android</strong> &nbsp;·&nbsp; <a href="https://mimi.yuxino.cn/de/?lang=de#android">Einrichtung auf Android im Video ansehen</a></p>
+<p align="center"><strong>Android</strong> · <a href="https://mimi.yuxino.cn/de/?lang=de#android">Einrichtung ansehen</a></p>
 
 <p align="center" dir="ltr">
-  <img width="77%" src="../assets/android/de-overlay.webp" alt="Schwebende zweisprachige Untertitel im Querformat">
-  <img width="19.5%" src="../assets/android/de-style.webp" alt="Einstellungen für den Untertitelstil">
+  <img width="648" src="../assets/android/de-overlay.webp" alt="Schwebende zweisprachige Untertitel im Querformat">
+  <img width="164" src="../assets/android/de-style.webp" alt="Einstellungen für den Untertitelstil">
 </p>
 
 <p align="center"><em>Die Android-Bilder stammen aus einem Android-15-Emulator. Beide Ansichten zeigen einen Beispieldialog.</em></p>

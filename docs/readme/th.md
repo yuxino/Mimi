@@ -21,11 +21,11 @@
 ![Mimi — บทสนทนาภาษาอังกฤษพร้อมคำบรรยายภาษาไทย](../assets/readme-preview-th.webp)
 <!-- mimi-preview:end -->
 
-<p align="center"><strong>Android</strong> &nbsp;·&nbsp; <a href="https://mimi.yuxino.cn/th/?lang=th#android">ดูวิดีโอการตั้งค่าบน Android</a></p>
+<p align="center"><strong>Android</strong> · <a href="https://mimi.yuxino.cn/th/?lang=th#android">ดูวิธีตั้งค่า</a></p>
 
 <p align="center" dir="ltr">
-  <img width="77%" src="../assets/android/th-overlay.webp" alt="คำบรรยายลอยสองภาษาในแนวนอน">
-  <img width="19.5%" src="../assets/android/th-style.webp" alt="การตั้งค่ารูปแบบคำบรรยาย">
+  <img width="648" src="../assets/android/th-overlay.webp" alt="คำบรรยายลอยสองภาษาในแนวนอน">
+  <img width="164" src="../assets/android/th-style.webp" alt="การตั้งค่ารูปแบบคำบรรยาย">
 </p>
 
 <p align="center"><em>ภาพจาก Android ถ่ายในโปรแกรมจำลอง Android 15 ทั้งสองแพลตฟอร์มใช้บทสนทนาตัวอย่าง</em></p>

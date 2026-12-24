@@ -21,11 +21,11 @@
 ![Mimi — dialogue anglais avec sous-titres français](../assets/readme-preview-fr.webp)
 <!-- mimi-preview:end -->
 
-<p align="center"><strong>Android</strong> &nbsp;·&nbsp; <a href="https://mimi.yuxino.cn/fr/?lang=fr#android">Voir la configuration sur Android en vidéo</a></p>
+<p align="center"><strong>Android</strong> · <a href="https://mimi.yuxino.cn/fr/?lang=fr#android">Voir le réglage en vidéo</a></p>
 
 <p align="center" dir="ltr">
-  <img width="77%" src="../assets/android/fr-overlay.webp" alt="Sous-titres flottants bilingues en mode paysage">
-  <img width="19.5%" src="../assets/android/fr-style.webp" alt="Réglages des sous-titres">
+  <img width="648" src="../assets/android/fr-overlay.webp" alt="Sous-titres flottants bilingues en mode paysage">
+  <img width="164" src="../assets/android/fr-style.webp" alt="Réglages des sous-titres">
 </p>
 
 <p align="center"><em>Captures réalisées sur un émulateur Android 15. Les deux aperçus utilisent un dialogue d’exemple.</em></p>

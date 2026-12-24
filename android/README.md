@@ -6,8 +6,8 @@ follow a class, or translate a conversation with the original text and translati
 [English](README.md) · [简体中文](README.zh-CN.md) · [Project home](../README_EN.md)
 
 <p align="center" dir="ltr">
-  <img width="77%" src="../docs/assets/android/en-overlay.webp" alt="Floating bilingual captions in landscape">
-  <img width="19.5%" src="../docs/assets/android/en-style.webp" alt="Caption style settings">
+  <img width="648" src="../docs/assets/android/en-overlay.webp" alt="Floating bilingual captions in landscape">
+  <img width="164" src="../docs/assets/android/en-style.webp" alt="Caption style settings">
 </p>
 
 <p align="center"><a href="https://mimi.yuxino.cn/en/?lang=en#android">Watch the Android setup recording</a> · <em>Recorded on an Android 15 emulator with sample captions.</em></p>
