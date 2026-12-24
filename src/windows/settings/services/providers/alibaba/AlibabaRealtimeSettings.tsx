@@ -66,13 +66,13 @@ export function AlibabaRealtimeSettings({ profile, disabled, onSave }: {
   };
   return <section className="service-stage alibaba-realtime-settings">
     <div className="settings-field service-stage__selector">
-      <span className="service-stage__field-label alibaba-setup-field-label">{strings.label}<SettingsHelp text={strings.help} label={I18N.settings.helpLabel} /></span>
+      <span className="service-stage__field-label">{strings.label}<SettingsHelp text={strings.help} label={I18N.settings.helpLabel} /></span>
       <SettingsSelect label={strings.label} value={mode} disabled={disabled || busy}
         options={[{ value: "liveTranslate", label: strings.simultaneous, description: strings.liveTranslateDescription }, { value: "disabled", label: strings.chain, description: strings.chainDescription }]}
         onChange={value => { setMode(value as AlibabaRealtimeMode); if (value === "disabled") setWorkspace(savedWorkspace); setError(false); }} />
     </div>
     {mode !== "disabled" && <div className="settings-field">
-      <span className="service-stage__field-label alibaba-setup-field-label"><label htmlFor={`profile-workspace-${profile.id}`}>{strings.workspace}</label><SettingsHelp text={strings.workspaceHelp} label={I18N.settings.helpLabel} /></span>
+      <span className="service-stage__field-label"><label htmlFor={`profile-workspace-${profile.id}`}>{strings.workspace}</label><SettingsHelp text={strings.workspaceHelp} label={I18N.settings.helpLabel} /></span>
       <div className="alibaba-setup-control"><ConfigInput id={`profile-workspace-${profile.id}`} type="text" autoComplete="off" spellCheck={false} required
         disabled={disabled || busy} value={workspace} onValueChange={value => { setWorkspace(value); setError(false); }} />
         <AlibabaSetupLink page="workspace" disabled={disabled || busy} />

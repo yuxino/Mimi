@@ -1468,6 +1468,12 @@
   outline-offset: 2px;
 }
 
+/* An outward ring gets clipped by the sidebar scrollport and touches the next row. */
+.settings-console .settings-category-nav__item:focus-visible {
+  outline-color: currentColor;
+  outline-offset: -4px;
+}
+
 .settings-console input:focus-visible,
 .settings-console select:focus-visible {
   border-color: rgba(var(--settings-ink), 0.56);
@@ -3646,10 +3652,6 @@
     grid-column: 1 / -1;
   }
 }
-.alibaba-setup-field-label {
-  flex-wrap: wrap;
-  gap: 4px;
-}
 .alibaba-setup-link,
 .translation-setup-link {
   display: inline-flex;
@@ -3709,7 +3711,12 @@
 .service-editor-module--languages .settings-row { padding: 0; }
 .service-editor-module--languages .profile-language-settings { display: grid; gap: 16px; }
 .service-editor-module--management .service-detail__actions { margin: 0; }
-.service-editor-module .service-stage__field-label { gap: 6px; }
+.service-editor-module :is(.service-stage__field-label, .service-stage__name-help) {
+  gap: 4px;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
 .service-editor-module .alibaba-setup-link,
 .service-editor-module .translation-setup-link { font-size: inherit; min-height: 24px; }
 .service-editor-module .alibaba-setup-control,
@@ -3801,18 +3808,6 @@
   .voice-settings .settings-row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
 }
 
-.service-editor-module--models > .settings-field {
-  display: grid;
-  grid-template-columns: 160px minmax(0, 1fr);
-  align-items: center;
-  gap: 12px;
-}
-.service-editor-module--models > .settings-field > .settings-select-wrap { grid-column: 2; }
-@media (max-width: 700px) {
-  .service-editor-module--models > .settings-field { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  .service-editor-module--models > .settings-field > .settings-select-wrap { grid-column: 1 / -1; }
-}
-
 .service-credential-toolbar__actions { display: contents; }
 
 .service-stage .settings-field > .model-catalog-picker {
@@ -3822,6 +3817,7 @@
   gap: 8px;
   min-width: 0;
 }
+.model-catalog-picker > .config-input-group,
 .model-catalog-picker .settings-select-wrap {
   flex: 1 1 auto;
   min-width: 0;

@@ -40,7 +40,7 @@ export function QwenMTModelSettings({ profile, disabled, credentialBusy, onSave,
   const strings = copy[effectiveUiLanguage()];
   const { runWithToast } = useSettingsToast();
   const savedOverride = profile.qwenMtModelOverride?.trim() ?? "";
-  return <>
+  return <div className="service-stage">
     <div className="settings-field service-stage__selector">
       <span className="service-stage__name-help">{strings.label}<SettingsHelp text={strings.help} label={I18N.settings.helpLabel} /></span>
       <SettingsSelect label={strings.label} value={profile.qwenMtModel ?? "lite"} disabled={disabled || !!savedOverride}
@@ -70,5 +70,5 @@ export function QwenMTModelSettings({ profile, disabled, credentialBusy, onSave,
         }}
       />
     )}
-  </>;
+  </div>;
 }
