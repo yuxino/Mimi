@@ -37,7 +37,7 @@ The Android images are separate from the desktop generator. The development buil
 
 - For `android/<locale>-overlay.webp`, use landscape (1440 × 810, 360 dpi) and the first pair of fictional lines from the matching [desktop fixture](../../scripts/frontend/readme-images/locales.json). The native preview service displays them over Mimi’s game illustration in a test activity. Use immersive captions at 23 sp and encode the screenshot as WebP at quality 81.
 - For `android/<locale>-style.webp`, use portrait (720 × 1600, 320 dpi). Open **Caption style** in the selected interface language, keeping the app’s own sample, 16 sp type and 92% width. Use lossless WebP. Tap either image in the README for the full resolution.
-- Check both title directions and the fit of both lines in each language. Update the two relative paths and localized alternative text together. The [silent Android setup recording](https://mimi.yuxino.cn/en/?lang=en#android) uses the English development build and its built-in samples. These previews demonstrate layout and controls only. No speech service was involved.
+- Check both title directions and the fit of both lines in each language. Update the two relative paths and localized alternative text together. The [silent Android setup recording](https://mimi.yuxino.cn/en/?lang=en#android-setup) uses the English development build and its built-in samples. These previews demonstrate layout and controls only. No speech service was involved.
 
 ## Illustration prompt
 

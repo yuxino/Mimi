@@ -21,7 +21,7 @@
 ![Mimi — 外语对白，中文字幕](docs/assets/readme-preview-zh-CN.webp)
 <!-- mimi-preview:end -->
 
-<p align="center"><strong>Android</strong> · <a href="https://mimi.yuxino.cn/?lang=zh#android">看设置实录</a></p>
+<p align="center"><strong>Android</strong> · <a href="https://mimi.yuxino.cn/?lang=zh#android-setup">看设置实录</a></p>
 
 <p align="center" dir="ltr">
   <img width="648" src="docs/assets/android/zh-CN-overlay.webp" alt="横屏时的双语悬浮字幕">

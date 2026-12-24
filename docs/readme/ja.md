@@ -21,7 +21,7 @@
 ![Mimi — 英語の会話に日本語字幕を表示](../assets/readme-preview-ja.webp)
 <!-- mimi-preview:end -->
 
-<p align="center"><strong>Android</strong> · <a href="https://mimi.yuxino.cn/ja/?lang=ja#android">設定動画を見る</a></p>
+<p align="center"><strong>Android</strong> · <a href="https://mimi.yuxino.cn/ja/?lang=ja#android-setup">設定動画を見る</a></p>
 
 <p align="center" dir="ltr">
   <img width="648" src="../assets/android/ja-overlay.webp" alt="横画面に重ねた二言語字幕">

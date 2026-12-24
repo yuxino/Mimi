@@ -21,7 +21,7 @@
 ![Mimi — hội thoại tiếng Anh kèm phụ đề tiếng Việt](../assets/readme-preview-vi.webp)
 <!-- mimi-preview:end -->
 
-<p align="center"><strong>Android</strong> · <a href="https://mimi.yuxino.cn/vi/?lang=vi#android">Xem cách thiết lập</a></p>
+<p align="center"><strong>Android</strong> · <a href="https://mimi.yuxino.cn/vi/?lang=vi#android-setup">Xem cách thiết lập</a></p>
 
 <p align="center" dir="ltr">
   <img width="648" src="../assets/android/vi-overlay.webp" alt="Phụ đề song ngữ nổi khi xoay ngang màn hình">

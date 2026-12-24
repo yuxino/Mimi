@@ -21,7 +21,7 @@
 ![Mimi — 영어 대화에 한국어 자막 표시](../assets/readme-preview-ko.webp)
 <!-- mimi-preview:end -->
 
-<p align="center"><strong>Android</strong> · <a href="https://mimi.yuxino.cn/ko/?lang=ko#android">설정 영상 보기</a></p>
+<p align="center"><strong>Android</strong> · <a href="https://mimi.yuxino.cn/ko/?lang=ko#android-setup">설정 영상 보기</a></p>
 
 <p align="center" dir="ltr">
   <img width="648" src="../assets/android/ko-overlay.webp" alt="가로 화면 위에 표시되는 이중 언어 자막">

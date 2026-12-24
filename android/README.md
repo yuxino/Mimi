@@ -10,7 +10,7 @@ follow a class, or translate a conversation with the original text and translati
   <img width="164" src="../docs/assets/android/en-style.webp" alt="Caption style settings">
 </p>
 
-<p align="center"><a href="https://mimi.yuxino.cn/en/?lang=en#android">Watch the Android setup recording</a> · <em>Recorded on an Android 15 emulator with sample captions.</em></p>
+<p align="center"><a href="https://mimi.yuxino.cn/en/?lang=en#android-setup">Watch the Android setup recording</a> · <em>Recorded on an Android 15 emulator with sample captions.</em></p>
 
 <a id="start"></a>
 

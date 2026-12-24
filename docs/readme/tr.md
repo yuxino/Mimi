@@ -21,7 +21,7 @@
 ![Mimi — Türkçe altyazılı İngilizce diyalog](../assets/readme-preview-tr.webp)
 <!-- mimi-preview:end -->
 
-<p align="center"><strong>Android</strong> · <a href="https://mimi.yuxino.cn/tr/?lang=tr#android">Kurulumu izle</a></p>
+<p align="center"><strong>Android</strong> · <a href="https://mimi.yuxino.cn/tr/?lang=tr#android-setup">Kurulumu izle</a></p>
 
 <p align="center" dir="ltr">
   <img width="648" src="../assets/android/tr-overlay.webp" alt="Yatay ekranda iki dilde kayan altyazılar">

@@ -21,7 +21,7 @@
 ![Mimi — บทสนทนาภาษาอังกฤษพร้อมคำบรรยายภาษาไทย](../assets/readme-preview-th.webp)
 <!-- mimi-preview:end -->
 
-<p align="center"><strong>Android</strong> · <a href="https://mimi.yuxino.cn/th/?lang=th#android">ดูวิธีตั้งค่า</a></p>
+<p align="center"><strong>Android</strong> · <a href="https://mimi.yuxino.cn/th/?lang=th#android-setup">ดูวิธีตั้งค่า</a></p>
 
 <p align="center" dir="ltr">
   <img width="648" src="../assets/android/th-overlay.webp" alt="คำบรรยายลอยสองภาษาในแนวนอน">

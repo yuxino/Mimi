@@ -21,7 +21,7 @@
 ![Mimi — dialogue anglais avec sous-titres français](../assets/readme-preview-fr.webp)
 <!-- mimi-preview:end -->
 
-<p align="center"><strong>Android</strong> · <a href="https://mimi.yuxino.cn/fr/?lang=fr#android">Voir le réglage en vidéo</a></p>
+<p align="center"><strong>Android</strong> · <a href="https://mimi.yuxino.cn/fr/?lang=fr#android-setup">Voir le réglage en vidéo</a></p>
 
 <p align="center" dir="ltr">
   <img width="648" src="../assets/android/fr-overlay.webp" alt="Sous-titres flottants bilingues en mode paysage">
