@@ -59,13 +59,17 @@ pub async fn profile_list_provider_models(
     let (provider, endpoint_override, api_key) = state
         .settings
         .speech_override_model_catalog_request(profile, &slot)?;
-    let proxy = profile
-        .speech_network_proxy
-        .clone()
-        .unwrap_or_else(|| state.settings.preferences().network_proxy);
-    let network =
-        mimi_runtime::clients::transport::provider_network::ProviderNetwork::resolve(&proxy)
-            .map_err(|_| "custom_speech_unreachable")?;
+    let proxy = if slot == "qwenMt" {
+        &profile.text_network_proxy
+    } else {
+        &profile.speech_network_proxy
+    };
+    let network = mimi_runtime::clients::transport::provider_network::ProviderNetwork::resolve(
+        proxy
+            .as_ref()
+            .unwrap_or(&state.settings.preferences().network_proxy),
+    )
+    .map_err(|_| "custom_speech_unreachable")?;
     mimi_runtime::clients::recognition::model_catalog::fetch_override_models(
         provider,
         endpoint_override.as_deref(),

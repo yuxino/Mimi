@@ -1585,8 +1585,16 @@ fn openrouter_mode_switch_migrates_the_key_and_independent_text_destination() {
     let translation = store
         .switch_openrouter_mode(&profile.id, ProviderKind::OpenRouterRealtime)
         .unwrap();
-    assert_eq!(translation.text_translation, None);
-    assert_eq!(store.destination_value(&translation).unwrap(), None);
+    assert_eq!(
+        translation.text_translation(),
+        TextTranslation::FollowService
+    );
+    assert_eq!(store.destination_value(&translation).unwrap(), destination);
+    assert_eq!(store.destination_value(&realtime_asr).unwrap(), None);
+    assert!(store
+        .text_credentials_for_profile(&translation)
+        .unwrap()
+        .is_none());
     assert_eq!(
         store
             .load_api_key_for_profile(&translation)
@@ -1615,6 +1623,71 @@ fn openrouter_mode_switch_migrates_the_key_and_independent_text_destination() {
         mimi_runtime::core::protocols::recognition::openai_http_asr::OPENROUTER_DEFAULT_MODEL
     );
     assert_eq!(api_key, "synthetic-openrouter");
+    assert_eq!(store.destination_value(&http).unwrap(), destination);
+    assert_eq!(http.text_translation(), TextTranslation::DeepL);
+    assert_eq!(store.destination_value(&translation).unwrap(), None);
+}
+
+#[test]
+fn openrouter_mode_switch_never_reactivates_orphaned_credentials() {
+    let fake = FakeSecretStore::default();
+    let store = settings(&fake);
+    let profile = store
+        .create_profile(ProviderKind::OpenRouterRealtime, "OpenRouter")
+        .unwrap();
+    let target = profile
+        .switched_openrouter_mode(ProviderKind::OpenRouterRealtimeAsr)
+        .unwrap();
+    store
+        .save_api_key_for_profile(&target, "stale-key", true)
+        .unwrap();
+    store
+        .write_destination_value(&target, Some("stale-text"), true)
+        .unwrap();
+    store
+        .switch_openrouter_mode(&profile.id, target.provider)
+        .unwrap();
+    assert_eq!(store.load_api_key_for_profile(&target).unwrap(), None);
+    assert_eq!(store.destination_value(&target).unwrap(), None);
+}
+
+#[test]
+fn openrouter_mode_switch_restores_target_slots_on_catalog_failure() {
+    let fake = FakeSecretStore::default();
+    let mut store = settings(&fake);
+    let profile = store
+        .create_profile(ProviderKind::OpenRouterRealtimeAsr, "OpenRouter")
+        .unwrap();
+    let target = profile
+        .switched_openrouter_mode(ProviderKind::OpenRouterRealtime)
+        .unwrap();
+    store
+        .save_api_key_for_profile(&profile, "source-key", true)
+        .unwrap();
+    store
+        .save_api_key_for_profile(&target, "previous-key", true)
+        .unwrap();
+    store
+        .write_destination_value(&target, Some("previous-text"), true)
+        .unwrap();
+    let directory = tempfile::tempdir().unwrap();
+    store.catalog_path = directory.path().to_owned();
+    assert!(store
+        .switch_openrouter_mode(&profile.id, target.provider)
+        .is_err());
+    assert_eq!(store.profile(&profile.id).unwrap(), profile);
+    assert_eq!(
+        store.load_api_key_for_profile(&profile).unwrap().as_deref(),
+        Some("source-key")
+    );
+    assert_eq!(
+        store.load_api_key_for_profile(&target).unwrap().as_deref(),
+        Some("previous-key")
+    );
+    assert_eq!(
+        store.destination_value(&target).unwrap().as_deref(),
+        Some("previous-text")
+    );
 }
 
 #[test]

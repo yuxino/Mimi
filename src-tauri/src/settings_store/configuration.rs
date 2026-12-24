@@ -681,28 +681,20 @@ impl SettingsStore {
         profile: &ServiceProfile,
         slot: &str,
     ) -> Result<(ProviderKind, Option<String>, String), String> {
-        use mimi_runtime::core::services::provider::ProviderKind;
-        if !matches!(
-            slot,
-            "translation" | "recognition" | "sourceTranscription" | "qwenMt"
-        ) || (slot == "qwenMt" && profile.provider != ProviderKind::AlibabaCloud)
-        {
-            return Err("speech_model_catalog_unsupported".into());
-        }
-        if !matches!(
+        mimi_runtime::clients::recognition::model_catalog::override_catalog_url(
             profile.provider,
-            ProviderKind::OpenAIRealtime
-                | ProviderKind::GoogleGeminiLive
-                | ProviderKind::XAIRealtime
-                | ProviderKind::AlibabaCloud
-                | ProviderKind::DeepLX
-                | ProviderKind::OpenRouterRealtime
-        ) {
-            return Err("speech_model_catalog_unsupported".into());
-        }
-        let credentials = self
-            .credentials_for_profile(profile)?
-            .ok_or_else(|| "custom_speech_authentication_failed".to_string())?;
+            profile.speech_endpoint_override.as_deref(),
+            slot,
+        )
+        .map_err(|error| error.to_string())?;
+        // A missing independent translation key must not block ASR discovery.
+        self.retry_profile_credential_errors(profile, true, false);
+        let value = self
+            .load_api_key_for_profile(profile)
+            .map_err(SecretStoreError::public_error)?
+            .ok_or_else(|| "custom_speech_credentials_missing".to_string())?;
+        let credentials = Self::decode_speech_editor_credentials(profile, &value)
+            .map_err(|error| error.to_string())?;
         let api_key = credentials
             .direct_api_key()
             .or_else(|| credentials.alibaba_key())

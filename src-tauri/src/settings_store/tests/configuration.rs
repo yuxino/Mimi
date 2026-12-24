@@ -1487,3 +1487,31 @@ fn model_catalog_only_reuses_saved_speech_credentials_for_the_normalized_destina
     }
     assert_eq!(fake.load_count(PROFILE_KEYCHAIN_SERVICE, &account), before);
 }
+
+#[test]
+fn model_catalog_uses_only_the_speech_credential_and_validates_the_slot_first() {
+    let fake = FakeSecretStore::default();
+    let store = settings(&fake);
+    let mut profile = store.active_profile().unwrap();
+    profile.text_translation = Some(TextTranslation::DeepL);
+    store.save_api_key(&profile.id, "synthetic-asr").unwrap();
+    let account = SettingsStore::destination_account(&profile);
+    fake.make_unavailable(PROFILE_KEYCHAIN_SERVICE, &account);
+    assert_eq!(
+        store
+            .speech_override_model_catalog_request(&profile, "recognition")
+            .unwrap(),
+        (
+            ProviderKind::AlibabaCloud,
+            None,
+            "synthetic-asr".to_string()
+        )
+    );
+    assert_eq!(fake.load_count(PROFILE_KEYCHAIN_SERVICE, &account), 0);
+    assert_eq!(
+        store
+            .speech_override_model_catalog_request(&profile, "sourceTranscription")
+            .unwrap_err(),
+        "speech_model_catalog_unsupported"
+    );
+}

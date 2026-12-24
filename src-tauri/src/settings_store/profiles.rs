@@ -378,51 +378,53 @@ impl SettingsStore {
             .as_deref()
             .map(|value| Self::openrouter_switched_speech_credentials(&current, target, value))
             .transpose()?;
-        // The independent text-translation destination uses the same
-        // provider-scoped account layout; carry it between speech-only modes.
         let previous_destination = self.destination_value(&current)?;
-        let next_destination = previous_destination
-            .as_deref()
-            .filter(|_| target.supports_text_translation());
-
-        let write_result = (|| -> Result<(), String> {
-            if let Some(value) = &next_speech {
-                self.save_api_key_for_profile(&updated, value, true)?;
+        // A failed cleanup (or an interrupted earlier switch) can leave old
+        // accounts behind. Never activate those when the current profile has
+        // no corresponding credential. Snapshot both before changing either.
+        self.retry_profile_credential_errors(&updated, true, true);
+        let old_speech = self
+            .load_api_key_for_profile(&updated)
+            .map_err(SecretStoreError::public_error)?;
+        let old_text = self.destination_value(&updated)?;
+        let change_speech = next_speech != old_speech;
+        let change_text = previous_destination != old_text;
+        let write_speech = |value: Option<&str>| match value {
+            Some(value) => self.save_api_key_for_profile(&updated, value, true),
+            None => self.delete_api_key_for_profile(&updated),
+        };
+        let mut touched_text = false;
+        let result = (|| -> Result<(), String> {
+            if change_speech {
+                write_speech(next_speech.as_deref())?;
             }
-            if let Some(value) = next_destination {
-                self.write_destination_value(&updated, Some(value), true)?;
+            if change_text {
+                touched_text = true;
+                self.write_destination_value(&updated, previous_destination.as_deref(), true)?;
             }
-            Ok(())
+            self.mutate_catalog_with_normalization(Some(profile_id), |catalog| {
+                let slot = catalog
+                    .profiles
+                    .iter_mut()
+                    .find(|profile| profile.id == profile_id)
+                    .ok_or_else(|| PROFILE_NOT_FOUND.to_string())?;
+                if *slot != current {
+                    return Err(PROFILE_CATALOG_UNAVAILABLE.to_string());
+                }
+                *slot = updated.clone();
+                Ok(())
+            })
         })();
-        if let Err(error) = write_result {
-            if next_speech.is_some() {
-                let _ = self.delete_api_key_for_profile(&updated);
-            }
-            if next_destination.is_some()
-                && self.write_destination_value(&updated, None, false).is_err()
-            {
-                tracing::warn!("openrouter mode switch rollback failed label=new_text_destination");
-            }
-            return Err(error);
-        }
-
-        let result = self.mutate_catalog_with_normalization(Some(profile_id), |catalog| {
-            let slot = catalog
-                .profiles
-                .iter_mut()
-                .find(|profile| profile.id == profile_id)
-                .ok_or_else(|| PROFILE_NOT_FOUND.to_string())?;
-            *slot = updated.clone();
-            Ok(())
-        });
         if let Err(error) = result {
-            if next_speech.is_some() {
-                let _ = self.delete_api_key_for_profile(&updated);
-            }
-            if next_destination.is_some()
-                && self.write_destination_value(&updated, None, false).is_err()
+            if touched_text
+                && self
+                    .write_destination_value(&updated, old_text.as_deref(), false)
+                    .is_err()
             {
-                tracing::warn!("openrouter mode switch rollback failed label=new_text_destination");
+                tracing::warn!("openrouter mode switch rollback failed label=text_destination");
+            }
+            if change_speech && write_speech(old_speech.as_deref()).is_err() {
+                tracing::warn!("openrouter mode switch rollback failed label=speech");
             }
             return Err(error);
         }

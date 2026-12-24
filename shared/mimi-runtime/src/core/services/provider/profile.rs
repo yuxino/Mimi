@@ -306,29 +306,14 @@ impl ServiceProfile {
         }
         let mut next = self.clone();
         next.provider = target;
-        // None of the OpenRouter modes use these fields. Keep only the
-        // translation override because OpenRouter Realtime uses that slot.
         next.speech_translation_mode = SpeechTranslationMode::Simultaneous;
         next.speech_endpoint_override = None;
         next.qwen_mt_model_override = None;
         next.custom_speech_source_languages = None;
         next.speech_recognition_name = None;
-        next.speech_model_overrides = if target == ProviderKind::OpenRouterRealtime {
-            SpeechModelOverrides {
-                translation: self.speech_model_overrides.translation.clone(),
-                recognition: None,
-                source_transcription: None,
-            }
-        } else {
-            SpeechModelOverrides::default()
-        };
-        // OpenRouter Realtime is a translation route; every other mode only
-        // recognizes speech and may keep the independent text translation
-        // route (including its key slot, untouched in the credential store).
-        if !target.supports_text_translation() {
-            next.text_translation = None;
-            next.text_translation_names.clear();
-        }
+        next.speech_model_overrides = SpeechModelOverrides::default();
+        // Keep the independent translator dormant during simultaneous translation,
+        // just like the other integrated modes. Only ASR may use it.
         let keep_preset = next
             .language_preset
             .is_some_and(|preset| next.validate_language_preset(preset).is_ok());
@@ -515,6 +500,9 @@ impl ServiceProfile {
     }
 
     pub fn text_translation(&self) -> TextTranslation {
+        if self.provider == ProviderKind::OpenRouterRealtime {
+            return TextTranslation::FollowService;
+        }
         if self.provider.supports_speech_translation_mode() && !self.uses_realtime_asr() {
             return TextTranslation::FollowService;
         }
@@ -646,6 +634,7 @@ impl ServiceProfile {
     /// turn Grok Voice into a recognizer with an independent text phase.
     pub fn supports_text_translation_configuration(&self) -> bool {
         self.provider.supports_text_translation()
+            || self.provider == ProviderKind::OpenRouterRealtime
             || self.provider == ProviderKind::XAIRealtime
             || self.provider.supports_speech_translation_mode()
     }

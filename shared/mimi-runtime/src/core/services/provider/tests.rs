@@ -1403,7 +1403,11 @@ fn openrouter_modes_switch_in_place_and_clear_incompatible_metadata() {
         .switched_openrouter_mode(ProviderKind::OpenRouterRealtime)
         .unwrap();
     assert_eq!(translation.provider, ProviderKind::OpenRouterRealtime);
-    assert_eq!(translation.text_translation, None);
+    assert_eq!(translation.text_translation, Some(TextTranslation::DeepL));
+    assert_eq!(
+        translation.text_translation(),
+        TextTranslation::FollowService
+    );
     assert!(translation.text_translation_names.is_empty());
     assert_eq!(translation.language_preset, None);
 
