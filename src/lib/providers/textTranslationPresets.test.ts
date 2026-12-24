@@ -12,3 +12,11 @@ it("keeps unknown and credential-bearing URLs custom", () => {
     expect(compatiblePresetForEndpoint(endpoint)).toBeUndefined();
   }
 });
+
+it("recognizes AI/ML API only at its exact HTTPS API host", () => {
+  expect(compatiblePresetForEndpoint("https://api.aimlapi.com/v1")?.id).toBe("aimlapi");
+  expect(compatiblePresetForEndpoint("https://api.aimlapi.com/v1/chat/completions")?.id).toBe("aimlapi");
+  for (const endpoint of ["https://api.aimlapi.com.evil.example/v1", "https://evil.example/api.aimlapi.com/v1", "https://aimlapi.com/v1", "http://api.aimlapi.com/v1", "https://api.aimlapi.com/v1?key=secret"]) {
+    expect(compatiblePresetForEndpoint(endpoint)?.id).toBeUndefined();
+  }
+});

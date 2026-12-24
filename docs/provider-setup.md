@@ -403,6 +403,7 @@ After choosing a preset, **Get API key** opens its official key console and **Se
 | [DeepSeek](https://api-docs.deepseek.com/) | An example model is filled in; confirm it is enabled for your key. |
 | [Ollama](https://docs.ollama.com/api/openai-compatibility) | Enter a downloaded model ID and start the local server. |
 | [LM Studio](https://lmstudio.ai/docs/developer/openai-compat) | Enter the loaded server model ID and start the local server. |
+| [AI/ML API](https://docs.aimlapi.com/quickstart/simple-model) | `openai/gpt-4o-mini` is filled in as an example; any complete provider/model ID from the [model catalog](https://aimlapi.com/models) can replace it. |
 | [Qwen](https://help.aliyun.com/zh/model-studio/compatibility-of-openai-with-dashscope) | An example model is filled in; confirm its region and access. |
 | [Kimi](https://www.kimi.com/help/kimi-api/api-troubleshooting) | Enter a model ID from the matching regional API account. |
 | [SiliconFlow](https://docs.siliconflow.cn/docs/api/chat-completions-post) | Enter an available model ID. |

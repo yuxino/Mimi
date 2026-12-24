@@ -37,6 +37,7 @@ export const PROVIDER_COPY = {
   "compatibleSetupKimiHelp": "在 Kimi 开放平台的「API Key 管理」中新建密钥并粘贴到此处，模型填写该账号可用的模型 ID。不要使用 Kimi Code 的 Key；国际站账号需要修改地址，并在对应国际站获取 Key。",
   "compatibleSetupSiliconFlowHelp": "在硅基流动控制台的「API 密钥」中新建密钥并粘贴到此处。在模型广场复制完整模型 ID，包括提供商前缀；地址和 Key 需属于同一站点。",
   "compatibleSetupOpenRouterHelp": "在 OpenRouter 的密钥设置页创建 API Key 并粘贴到此处。从模型页复制完整的「提供商/模型」名称，确认该账号可以调用。",
+  "compatibleSetupAimlapiHelp": "在 AI/ML API 的密钥页面创建 API Key 并粘贴到此处。已预填示例模型，也可以从模型目录复制完整的「提供商/模型」ID 替换。",
   "compatibleSetupIndexHelp": "官方公共接口无需 API Key，保留预填的服务地址和模型名称即可，不要填入其他服务的 Key。保存后检查翻译；公共服务的可用性以上游为准。",
   "compatibleSetupTencentHelp": "在腾讯 TokenHub 的 API Key 页面创建密钥并粘贴到此处，从模型列表复制已开通的模型 ID。默认地址使用广州地域；地域、产品和 Key 需一致，不能使用腾讯语音的 SecretID/SecretKey。",
   "compatibleSetupBaiduHelp": "在百度智能云「安全认证 → API Key」中创建可调用千帆的 Key，粘贴到此处。模型填写千帆已开通的模型 ID；不能使用百度语音翻译的 AppID/AppKey。",

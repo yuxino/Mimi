@@ -41,6 +41,7 @@
     <string name="translation_setup_kimi_help">Kimi API 플랫폼의 API 키 관리에서 키를 만들고 해당 계정의 모델 ID를 입력하세요. Kimi Code 키는 사용하지 마세요. 국제 계정은 국제 서비스 주소와 키 관리 페이지를 사용해야 합니다.</string>
     <string name="translation_setup_siliconflow_help">SiliconFlow 콘솔의 API 키에서 키를 만들어 여기에 붙여넣으세요. 모델 목록에서 제공업체 접두사가 포함된 전체 모델 ID를 복사하세요. 주소와 키는 같은 지역 사이트의 것이어야 합니다.</string>
     <string name="translation_setup_openrouter_help">OpenRouter 키 설정에서 API 키를 만들어 여기에 붙여넣으세요. 모델 페이지에서 제공업체/모델 형식의 전체 이름을 복사하고 계정에서 호출할 수 있는지 확인하세요.</string>
+    <string name="translation_setup_aimlapi_help">AI/ML API 키 페이지에서 API 키를 만들어 여기에 붙여넣으세요. 예시 모델이 입력되어 있으며, 모델 목록에서 제공업체/모델 형식의 전체 ID를 복사해 바꿀 수 있습니다.</string>
     <string name="translation_setup_index_help">공식 공개 API는 API 키가 필요하지 않습니다. 미리 채운 주소와 모델을 유지하고 다른 서비스의 키를 입력하지 마세요. 저장 후 번역을 확인하세요. 공개 서비스의 가용성은 운영 측에 따릅니다.</string>
     <string name="translation_setup_tencent_help">Tencent TokenHub의 API Key 페이지에서 키를 만들고 모델 목록에서 활성화한 모델 ID를 복사하세요. 기본 주소는 광저우입니다. 리전, 제품, 키를 맞춰야 하며 Tencent 음성 서비스의 SecretID/SecretKey는 사용할 수 없습니다.</string>
     <string name="translation_setup_baidu_help">Baidu AI Cloud의 보안 인증 → API Key에서 Qianfan을 호출할 수 있는 키를 만들어 여기에 붙여넣으세요. 활성화한 Qianfan 모델 ID를 입력하세요. Baidu 음성 번역의 AppID/AppKey는 사용할 수 없습니다.</string>

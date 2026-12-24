@@ -37,6 +37,8 @@ marks where appropriate and bundles first-party artwork documented in
 Index-Translate uses the official Bilibili publisher avatar, and Qianfan uses the
 icon linked by its official cloud product page. Supplied Kimi, SiliconFlow,
 OpenRouter and LM Studio variants keep their original colors and proportions.
+AI/ML API publishes only a white mark; its light-theme file reuses that path
+with a black fill.
 Static blue/color marks are not inverted. Black Ollama and blue Qwen artwork
 use a white surface in dark settings to preserve their original appearance.
 These are UI assets only: preset selection, credential ownership, model IDs and

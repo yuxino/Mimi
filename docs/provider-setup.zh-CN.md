@@ -396,6 +396,7 @@ OpenRouter 的 `/audio/transcriptions` 使用 JSON 里的 base64 WAV（`input_au
 | [火山方舟 / 豆包](https://docs.volcengine.com/docs/ark/base-url-and-authentication?lang=zh) | 填写方舟 Key 可用的模型或推理接入点 ID。 |
 | [Ollama](https://docs.ollama.com/api/openai-compatibility) | 填写已下载的模型 ID，并启动本机服务。 |
 | [LM Studio](https://lmstudio.ai/docs/developer/openai-compat) | 填写服务器已加载的模型 ID，并启动本机服务。 |
+| [AI/ML API](https://docs.aimlapi.com/quickstart/simple-model) | 已预填示例模型 `openai/gpt-4o-mini`；也可以换成[模型目录](https://aimlapi.com/models)中任一完整的「提供商/模型」ID。 |
 
 千问和火山方舟默认使用北京地址，腾讯 TokenHub 默认使用广州地址。Kimi 默认连接中国站，国际站账号可改填 `https://api.moonshot.ai/v1`；TokenHub 新加坡账号可改填 `https://tokenhub-intl.tencentmaas.com/v1`。地址须与账号的地域、API 产品和 Key 匹配。这些预设调用普通文字模型 API，不能拿腾讯语音的 AppID/SecretID/SecretKey、百度语音翻译的 AppID/AppKey 或豆包语音 Key 代替；方舟套餐订阅与普通 API 也使用不同端点。
 
