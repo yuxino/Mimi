@@ -45,6 +45,11 @@ class NativeRuntimeJniTest {
         assertEquals("https://generativelanguage.googleapis.com/v1beta/models", endpoint("googleGeminiLive", "translation"))
         assertEquals("https://dashscope.aliyuncs.com/api/v1/models", endpoint("alibabaCloud", "recognition"))
         assertEquals("https://openrouter.ai/api/alpha/realtime/models", endpoint("openRouterRealtime", "translation"))
+        assertEquals("https://dashscope.aliyuncs.com/api/v1/models", endpoint("alibabaCloud", "qwenMt"))
+        val invalid = NativeRuntimeConfiguration.exchange(JSONObject()
+            .put("operation", "provider_model_catalog_endpoint")
+            .put("provider", "openRouterRealtime").put("slot", "recognition"))
+        assertEquals("speech_model_catalog_unsupported", invalid.getString("error"))
     }
 
     @Test fun speechCatalogUsesItsOwnRouteAndOnlyReturnsModelIdsOrSafeErrorsAcrossJni() {

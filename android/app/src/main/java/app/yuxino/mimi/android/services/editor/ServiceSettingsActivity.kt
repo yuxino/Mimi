@@ -48,7 +48,12 @@ class ServiceSettingsActivity : AppCompatActivity() {
     private var sourceTranscriptionInput: Pair<TextInputLayout, TextInputEditText>? = null
     private var sourceTranscriptionHeading: View? = null
     private var sourceTranscriptionFetchButton: MaterialButton? = null
-    private var providerModelFetching = false
+    private val providerModels = HttpModelCatalog()
+    private val providerButtons = mutableMapOf<String, MaterialButton>()
+    private var fetchingSlot: String? = null
+    private var openRouterModeButton: MaterialButton? = null
+    private var requestedMode: ServiceProvider? = null
+    private var modeDialog: androidx.appcompat.app.AlertDialog? = null
     private var activeSpeechModelSlot: String? = null
     private var translationModelDraft: String = ""
     private var recognitionModelDraft: String = ""
@@ -100,6 +105,11 @@ class ServiceSettingsActivity : AppCompatActivity() {
                 ?: ServiceConfiguration(provider, emptyMap(), alibabaRealtimeMode = "liveTranslate",
                     xaiSpeechMode = if (provider == ServiceProvider.XAI) "asrMt" else "voice")
         }.getOrElse { storageUnavailable = true; ServiceConfiguration(provider, emptyMap()) }
+        val restoredMode = draftHolder.providerFor(profileId)
+        if (restoredMode != null && provider.canSwitchOpenRouterModeTo(restoredMode)) {
+            saved = saved.forOpenRouterMode(restoredMode)
+            provider = restoredMode
+        }
         val editorDraft = draftHolder.restore(profileId, provider)
         httpCustomPreset = editorDraft?.httpCustomPreset ?: false
         forgetSpeechKey = editorDraft?.forgetSpeechKey ?: false
@@ -168,6 +178,20 @@ class ServiceSettingsActivity : AppCompatActivity() {
         nameInput = field(content, "profile-name", getString(R.string.profiles_name), false).second.apply {
             tag = "profile-name"; setText(editorDraft?.name ?: profile?.name ?: speechProviderName(this@ServiceSettingsActivity, provider))
             filters = arrayOf(android.text.InputFilter.LengthFilter(80))
+        }
+        if (provider.pickerEntry == ServiceProvider.OPENROUTER) {
+            openRouterModeButton = MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+                tag = "openrouter-edit-mode"
+                isAllCaps = false
+                isSingleLine = false
+                setText(when (provider) {
+                    ServiceProvider.OPENROUTER -> R.string.speech_recognition_label
+                    ServiceProvider.OPENROUTER_REALTIME_ASR -> R.string.speech_recognition_realtime_label
+                    else -> R.string.speech_translation_simultaneous
+                })
+                setOnClickListener { chooseOpenRouterMode() }
+            }
+            content.addView(openRouterModeButton, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(16) })
         }
         if (provider == ServiceProvider.DASHSCOPE) {
             content.addView(HelpUi.heading(this, getString(R.string.profiles_alibaba_mode), getString(R.string.profiles_alibaba_help), 18f, "alibaba-mode-help"))
@@ -348,6 +372,25 @@ class ServiceSettingsActivity : AppCompatActivity() {
             }
             translationSettings?.let { content.addView(it.view, LinearLayout.LayoutParams(-1,-2).apply { topMargin=dp(12) }) }
         }
+        if (provider == ServiceProvider.DASHSCOPE) translationSettings?.let { translation ->
+            lateinit var field: Pair<TextInputLayout, TextInputEditText>
+            val button = providerModelFetchButton("qwen-mt-model-catalog") {
+                fetchProviderModelList("qwenMt", field)
+            }
+            field = translation.addQwenCatalogButton(button) { providerModels.invalidate() }
+            providerButtons["qwenMt"] = button
+            field.second.doAfterTextChanged { providerModels.invalidate() }
+        }
+        if (provider.supportsProviderModelCatalog) {
+            inputs["apiKey"]?.second?.doAfterTextChanged {
+                inputs["apiKey"]?.first?.error = null
+                providerModels.invalidate()
+            }
+            speechModelInput?.second?.doAfterTextChanged { providerModels.invalidate() }
+            sourceTranscriptionInput?.second?.doAfterTextChanged { providerModels.invalidate() }
+            speechModelFetchButton?.let { providerButtons["primary"] = it }
+            sourceTranscriptionFetchButton?.let { providerButtons["sourceTranscription"] = it }
+        }
         alibabaMode?.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) { updateSpeechMode() }
             override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
@@ -362,6 +405,25 @@ class ServiceSettingsActivity : AppCompatActivity() {
         root.addView(footer); setContentView(root); applySystemBarInsets()
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
     }
+    private fun chooseOpenRouterMode() {
+        if (MimiService.isSessionBusy || storageUnavailable) return
+        var selected = provider
+        val modes = ServiceSettingsUi.openRouterModes(this, selected) { selected = it }
+        modes.setPadding(dp(20), 0, dp(20), 0)
+        modeDialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.speech_openrouter_name)
+            .setView(ControlScrollView(this).apply { addView(modes) })
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                if (selected != provider && !MimiService.isSessionBusy && !storageUnavailable) {
+                    // Rebuild just this editor. onStop transfers its RAM-only draft;
+                    // Back still discards it and only Save may update the repository.
+                    requestedMode = selected
+                    recreate()
+                }
+            }.show()
+    }
+
     private fun addHttpPreset(content: LinearLayout, index: Int, savedEndpoint: String) {
         val block = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; tag = "http-asr-preset" }
         block.addView(ServiceSettingsUi.label(this, getString(R.string.translation_preset), 16f),
@@ -492,43 +554,23 @@ class ServiceSettingsActivity : AppCompatActivity() {
             setOnClickListener { if (isEnabled) onFetch() }
         }
 
-    private fun showSpeechModelDialog(
-        models: List<String>,
-        field: Pair<TextInputLayout, TextInputEditText>,
-        slot: String,
-    ) {
-        val current = field.second.text?.toString()?.trim().orEmpty()
-        modelDialog = androidx.appcompat.app.AlertDialog.Builder(this)
-            .setTitle(R.string.speech_models_choose)
-            .setSingleChoiceItems(models.toTypedArray(), models.indexOf(current)) { dialog, which ->
-                if (MimiService.isSessionBusy || storageUnavailable) return@setSingleChoiceItems
-                val choice = models.getOrNull(which) ?: return@setSingleChoiceItems
-                field.second.setText(choice)
-                field.first.error = null
-                dialog.dismiss()
-            }
-            .setNeutralButton(R.string.session_history_refresh) { _, _ -> fetchProviderModelList(slot, field) }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
-    }
-
     private fun fetchProviderModelList(
         slot: String,
         field: Pair<TextInputLayout, TextInputEditText>,
     ) {
-        if (providerModelFetching || storageUnavailable || MimiService.isSessionBusy) return
+        if (providerModels.loading || storageUnavailable || MimiService.isSessionBusy || !field.second.isShown) return
         val key = inputs["apiKey"]?.second?.text?.toString()?.trim().orEmpty()
             .ifBlank { saved.value("apiKey") }
         if (key.isBlank()) {
-            Toast.makeText(this, R.string.speech_models_unavailable, Toast.LENGTH_LONG).show()
+            inputs["apiKey"]?.let { (layout, edit) ->
+                layout.error = getString(R.string.service_required)
+                edit.requestFocus()
+            }
             return
         }
-        val button = if (slot == "sourceTranscription") sourceTranscriptionFetchButton else speechModelFetchButton
-        providerModelFetching = true
-        button?.apply {
-            isEnabled = false
-            text = getString(R.string.speech_fetching_models)
-        }
+        val request = providerModels.begin() ?: return
+        fetchingSlot = if (slot in providerButtons) slot else "primary"
+        refreshSessionUi()
         val started = SystemClock.elapsedRealtime()
         httpModelExecutor.execute {
             var error = ""
@@ -547,25 +589,29 @@ class ServiceSettingsActivity : AppCompatActivity() {
             }.getOrNull()
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
-                providerModelFetching = false
-                button?.apply {
-                    isEnabled = true
-                    text = getString(R.string.speech_fetch_models)
-                }
-                if (result != null && result.isNotEmpty()) {
-                    showSpeechModelDialog(result, field, slot)
+                val now = SystemClock.elapsedRealtime()
+                val current = providerModels.finish(request, null, now)
+                fetchingSlot = null
+                if (!lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) return@runOnUiThread
+                refreshSessionUi()
+                if (!current || storageUnavailable || MimiService.isSessionBusy || !field.second.isShown) return@runOnUiThread
+                if (result.isNullOrEmpty()) {
+                    showCatalogError(result, error, now - started)
                     return@runOnUiThread
                 }
-                val now = SystemClock.elapsedRealtime()
-                val message = when {
-                    result != null -> getString(R.string.speech_models_empty)
-                    error == "custom_speech_authentication_failed" -> getString(R.string.translation_check_auth, now - started)
-                    error == "custom_speech_rate_limited" -> getString(R.string.speech_rate_limited)
-                    error == "custom_speech_quota_exhausted" -> getString(R.string.speech_quota_exhausted)
-                    error == "custom_speech_setup_timeout" -> getString(R.string.translation_check_timeout, now - started)
-                    else -> getString(R.string.speech_models_unavailable)
-                }
-                Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+                val selected = field.second.text?.toString()?.trim().orEmpty()
+                modelDialog = androidx.appcompat.app.AlertDialog.Builder(this)
+                    .setTitle(R.string.speech_models_choose)
+                    .setSingleChoiceItems(result.toTypedArray(), result.indexOf(selected)) { dialog, which ->
+                        if (!MimiService.isSessionBusy && !storageUnavailable && field.second.isShown) {
+                            if (slot == "qwenMt") translationSettings?.selectQwenModel(result[which])
+                            else field.second.setText(result[which])
+                        }
+                        dialog.dismiss()
+                    }
+                    .setNeutralButton(R.string.session_history_refresh) { _, _ -> fetchProviderModelList(slot, field) }
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show()
             }
         }
     }
@@ -614,17 +660,21 @@ class ServiceSettingsActivity : AppCompatActivity() {
                 refreshSessionUi()
                 if (!current || MimiService.isSessionBusy || storageUnavailable) return@runOnUiThread
                 if (!result.isNullOrEmpty()) return@runOnUiThread showHttpModelDialog(result)
-                val message = when {
-                    result != null -> getString(R.string.speech_models_empty)
-                    error == "custom_speech_authentication_failed" -> getString(R.string.translation_check_auth, now - started)
-                    error == "custom_speech_rate_limited" -> getString(R.string.speech_rate_limited)
-                    error == "custom_speech_quota_exhausted" -> getString(R.string.speech_quota_exhausted)
-                    error == "custom_speech_setup_timeout" -> getString(R.string.translation_check_timeout, now - started)
-                    else -> getString(R.string.speech_models_unavailable)
-                }
-                Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+                showCatalogError(result, error, now - started)
             }
         }
+    }
+
+    private fun showCatalogError(result: List<String>?, error: String, elapsed: Long) {
+        val message = when {
+            result != null -> getString(R.string.speech_models_empty)
+            error == "custom_speech_authentication_failed" -> getString(R.string.translation_check_auth, elapsed)
+            error == "custom_speech_rate_limited" -> getString(R.string.speech_rate_limited)
+            error == "custom_speech_quota_exhausted" -> getString(R.string.speech_quota_exhausted)
+            error == "custom_speech_setup_timeout" -> getString(R.string.translation_check_timeout, elapsed)
+            else -> getString(R.string.speech_models_unavailable)
+        }
+        Toast.makeText(this, message, Toast.LENGTH_LONG).show()
     }
 
     private fun sameCustomHttpEndpoint(savedEndpoint: String, draftEndpoint: String): Boolean {
@@ -685,24 +735,31 @@ class ServiceSettingsActivity : AppCompatActivity() {
         translationSettings?.dispose(); speechSettings?.dispose(); httpModelExecutor.shutdownNow(); super.onDestroy()
     }
     override fun onStart() { super.onStart(); MimiService.addStateListener(sessionListener); refreshSessionUi() }
-    private fun dismissHttpModels() {
+    private fun dismissModelDialogs() {
         httpModels.invalidate()
+        providerModels.invalidate()
+        modeDialog?.dismiss()
+        modeDialog = null
         modelDialog?.dismiss()
         modelDialog = null
     }
     override fun onStop() {
-        dismissHttpModels()
+        dismissModelDialogs()
         MimiService.removeStateListener(sessionListener)
         if (::draftHolder.isInitialized && ::nameInput.isInitialized) {
             if (isFinishing) draftHolder.clearDraft()
             else {
                 applyPendingHttpPreset()
-                draftHolder.remember(profileId, provider, ServiceEditorDraft(
-                    nameInput.text.toString(), inputs.mapValues { (_, field) -> field.second.text.toString() },
+                val previous = draftHolder.restore(profileId, provider)
+                val fields = inputs.mapValues { (_, field) -> field.second.text.toString() }
+                val drafts = if (provider.pickerEntry == ServiceProvider.OPENROUTER)
+                    previous?.speechValues.orEmpty() + fields else fields
+                draftHolder.remember(profileId, requestedMode ?: provider, ServiceEditorDraft(
+                    nameInput.text.toString(), drafts,
                     workspaceInput?.second?.text?.toString(), alibabaMode?.selectedItemPosition,
                     // An unavailable credential store must not erase the previous
                     // route drafts; all storage/session guards still disable saves.
-                    translationSettings?.editorDraft() ?: draftHolder.restore(profileId, provider)?.translation,
+                    translationSettings?.editorDraft() ?: previous?.translation,
                     speechSettings?.selectedPosition?.takeIf { provider == ServiceProvider.XAI },
                     speechSettings?.selectedPosition?.takeIf { provider.supportsSpeechTranslationMode },
                     translationModelDraft,
@@ -731,13 +788,16 @@ class ServiceSettingsActivity : AppCompatActivity() {
         inputs.values.forEach { (_, edit) -> edit.isEnabled = !running && !storageUnavailable }
         httpPreset?.isEnabled = !running && !storageUnavailable
         val presetEditing = !running && !storageUnavailable
-        if (!presetEditing) dismissHttpModels()
+        if (!presetEditing) dismissModelDialogs()
         httpPresetKeyButton?.isEnabled = presetEditing
         httpPresetGuideButton?.isEnabled = presetEditing
         httpModelFetchButton?.isEnabled = presetEditing && !httpModels.loading
         httpModelFetchButton?.setText(if (httpModels.loading) R.string.speech_fetching_models else R.string.speech_fetch_models)
-        speechModelFetchButton?.isEnabled = presetEditing && !providerModelFetching
-        sourceTranscriptionFetchButton?.isEnabled = presetEditing && !providerModelFetching
+        openRouterModeButton?.isEnabled = presetEditing
+        providerButtons.forEach { (slot, button) ->
+            button.isEnabled = presetEditing && !providerModels.loading
+            button.setText(if (slot == fetchingSlot) R.string.speech_fetching_models else R.string.speech_fetch_models)
+        }
         removeSpeechKey?.isEnabled = presetEditing
         setupKey?.isEnabled = !running && !storageUnavailable
         translationSettings?.setEditingEnabled(!running && !storageUnavailable)
@@ -752,7 +812,9 @@ class ServiceSettingsActivity : AppCompatActivity() {
         catch (_: android.content.ActivityNotFoundException) { Toast.makeText(this, R.string.guide_no_browser, Toast.LENGTH_SHORT).show() }
     }
     private fun currentSpeechModelOverrides(): SpeechModelOverrides =
-        SpeechModelOverrides(translationModelDraft, recognitionModelDraft, sourceTranscriptionDraft).normalized()
+        if (provider.supportsSpeechModelOverride) {
+            SpeechModelOverrides(translationModelDraft, recognitionModelDraft, sourceTranscriptionDraft).normalized()
+        } else SpeechModelOverrides()
 
     private fun updateSpeechMode() {
         val live = alibabaMode?.selectedItemPosition == 1
@@ -784,6 +846,7 @@ class ServiceSettingsActivity : AppCompatActivity() {
                 ServiceSettingsUi.fieldLabel(layout, title)
                 layout.placeholderText = "${getString(R.string.speech_model_placeholder_prefix)}$defaultModel"
                 if (activeSpeechModelSlot != nextSlot) {
+                    providerModels.invalidate()
                     activeSpeechModelSlot = nextSlot
                     val value = if (usesRecognition) recognitionModelDraft else translationModelDraft
                     updatingSpeechModelField = true
@@ -853,7 +916,7 @@ class ServiceSettingsActivity : AppCompatActivity() {
         if (storageUnavailable || MimiService.isSessionBusy || speechSettings == null) return null
         val modelOverrides = currentSpeechModelOverrides()
         val activeModelText = if (activeSpeechModelSlot == "recognition") recognitionModelDraft else translationModelDraft
-        val activeModelValid = isValidSpeechModelOverrideForProvider(activeModelText)
+        val activeModelValid = !provider.supportsSpeechModelOverride || isValidSpeechModelOverrideForProvider(activeModelText)
         val sourceModelVisible = activeSpeechModelSlot != "recognition" && sourceTranscriptionInput != null
         val sourceModelValid = isValidSpeechModelOverrideForProvider(sourceTranscriptionDraft)
         val allModelsValid = isValidSpeechModelOverrideForProvider(modelOverrides.translation) &&

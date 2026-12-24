@@ -1,6 +1,9 @@
 package app.yuxino.mimi.android.services.profiles
 
 import app.yuxino.mimi.android.provider.ServiceConfiguration
+import app.yuxino.mimi.android.provider.forOpenRouterMode
+import app.yuxino.mimi.android.provider.resolveSpeechCredentialDraft
+import app.yuxino.mimi.android.provider.OPENROUTER_SPEECH_MODEL
 import app.yuxino.mimi.android.provider.ServiceProvider
 import app.yuxino.mimi.android.provider.SpeechModelOverrides
 import app.yuxino.mimi.android.provider.TextTranslationProvider
@@ -41,6 +44,33 @@ class ServiceProfileRepositoryTest {
     private fun contents(key: String, model: String = "lite", mode: String = "asrMt") = ProfileContents(
         ServiceConfiguration(ServiceProvider.DASHSCOPE, mapOf("apiKey" to key), "", "speech-$key", mode, "workspace-$key"),
         TextTranslationProvider.DEEPL, mapOf(TextTranslationProvider.DEEPL to TranslationConfiguration(apiKey = "mt-$key", provider = TextTranslationProvider.DEEPL)), model)
+
+    @Test fun onlyOpenRouterCanSwitchProtocolsAndOnlyOnDurableSave() {
+        val disk = MemoryDisk()
+        val repo = ServiceProfileRepository(disk)
+        val http = ServiceConfiguration(ServiceProvider.OPENROUTER, mapOf("apiKey" to "synthetic", "model" to "openai/whisper-1"))
+        val id = repo.save(null, "My profile", ProfileContents(http))!!
+        val realtime = http.forOpenRouterMode(ServiceProvider.OPENROUTER_REALTIME)
+        assertEquals(mapOf("apiKey" to "synthetic"), realtime.credentials)
+        assertEquals(ServiceProvider.OPENROUTER, repo.contents(id).speech.provider)
+        disk.failCatalog = true
+        assertNull(repo.save(id, "My profile", ProfileContents(realtime)))
+        assertEquals("openai/whisper-1", repo.contents(id).speech.value("model"))
+        disk.failCatalog = false
+        val asr = realtime.forOpenRouterMode(ServiceProvider.OPENROUTER_REALTIME_ASR)
+        for (config in listOf(realtime, asr, asr.forOpenRouterMode(ServiceProvider.OPENROUTER))) {
+            val draft = config.credentials + ("apiKey" to "")
+            assertEquals("synthetic", resolveSpeechCredentialDraft(config, draft, "simultaneous")["apiKey"])
+            assertEquals(id, repo.save(id, "My profile", ProfileContents(config)))
+            assertEquals(id, repo.activeId())
+            assertEquals(config.provider, repo.contents(id).speech.provider)
+            assertEquals("synthetic", repo.contents(id).speech.value("apiKey"))
+            assertFalse(disk.catalog!!.contains("synthetic"))
+        }
+        assertEquals(OPENROUTER_SPEECH_MODEL, repo.contents(id).speech.value("model"))
+        assertNull(repo.save(id, "Wrong", contents("unrelated")))
+        assertTrue(runCatching { http.forOpenRouterMode(ServiceProvider.GEMINI) }.isFailure)
+    }
 
     @Test fun viewingAndCancelledDraftLeaveFreshStoreEmpty() {
         val disk = MemoryDisk(); val repository = ServiceProfileRepository(disk)

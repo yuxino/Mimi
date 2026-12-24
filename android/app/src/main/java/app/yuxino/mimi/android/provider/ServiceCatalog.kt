@@ -151,7 +151,20 @@ enum class ServiceProvider(
     }
 }
 
-/** The two OpenRouter profiles share a picker entry, never a saved identity. */
+/** Only these three protocols may share the same OpenRouter API key. */
+internal fun ServiceProvider.canSwitchOpenRouterModeTo(target: ServiceProvider): Boolean =
+    pickerEntry == ServiceProvider.OPENROUTER && target.pickerEntry == ServiceProvider.OPENROUTER
+
+/** Rebind only the saved key. Never reinterpret a model or an endpoint as another protocol. */
+internal fun ServiceConfiguration.forOpenRouterMode(target: ServiceProvider): ServiceConfiguration {
+    require(provider.canSwitchOpenRouterModeTo(target))
+    if (target == provider) return this
+    val values = mutableMapOf("apiKey" to value("apiKey"))
+    if (target == ServiceProvider.OPENROUTER) values["model"] = OPENROUTER_SPEECH_MODEL
+    return ServiceConfiguration(target, values)
+}
+
+
 internal val ServiceProvider.pickerEntry: ServiceProvider
     get() = if (this == ServiceProvider.OPENROUTER_REALTIME || this == ServiceProvider.OPENROUTER_REALTIME_ASR) ServiceProvider.OPENROUTER else this
 
