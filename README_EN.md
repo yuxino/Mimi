@@ -15,11 +15,20 @@
   </p>
 </div>
 
+<p align="center"><strong>Desktop</strong></p>
+
 <!-- mimi-preview:start -->
 ![Mimi — Japanese dialogue with English subtitles](docs/assets/readme-preview-en.webp)
 <!-- mimi-preview:end -->
 
-*Interface preview with sample dialogue and translations.*
+<p align="center"><strong>Android</strong> · <a href="https://mimi.yuxino.cn/en/?lang=en#android-setup">Watch setup</a></p>
+
+<p align="center" dir="ltr">
+  <img width="648" src="docs/assets/android/en-overlay.webp" alt="Floating bilingual captions in landscape">
+  <img width="164" src="docs/assets/android/en-style.webp" alt="Caption style settings">
+</p>
+
+<p align="center"><em>Android screenshots are from an Android 15 emulator. Both previews use sample dialogue.</em></p>
 
 ## Download
 

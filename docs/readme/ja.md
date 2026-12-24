@@ -15,11 +15,20 @@
   </p>
 </div>
 
+<p align="center"><strong>デスクトップ版</strong></p>
+
 <!-- mimi-preview:start -->
 ![Mimi — 英語の会話に日本語字幕を表示](../assets/readme-preview-ja.webp)
 <!-- mimi-preview:end -->
 
-*画面プレビューにはサンプルの会話と訳文を使用しています。*
+<p align="center"><strong>Android</strong> · <a href="https://mimi.yuxino.cn/ja/?lang=ja#android-setup">設定動画を見る</a></p>
+
+<p align="center" dir="ltr">
+  <img width="648" src="../assets/android/ja-overlay.webp" alt="横画面に重ねた二言語字幕">
+  <img width="164" src="../assets/android/ja-style.webp" alt="字幕スタイルの設定">
+</p>
+
+<p align="center"><em>Android 版は Android 15 エミュレーターで撮影しました。どちらの画面にも会話例を使用しています。</em></p>
 
 ## ダウンロード
 

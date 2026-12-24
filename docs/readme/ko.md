@@ -15,11 +15,20 @@
   </p>
 </div>
 
+<p align="center"><strong>데스크톱</strong></p>
+
 <!-- mimi-preview:start -->
 ![Mimi — 영어 대화에 한국어 자막 표시](../assets/readme-preview-ko.webp)
 <!-- mimi-preview:end -->
 
-*예시 대화와 번역으로 구성한 화면입니다.*
+<p align="center"><strong>Android</strong> · <a href="https://mimi.yuxino.cn/ko/?lang=ko#android-setup">설정 영상 보기</a></p>
+
+<p align="center" dir="ltr">
+  <img width="648" src="../assets/android/ko-overlay.webp" alt="가로 화면 위에 표시되는 이중 언어 자막">
+  <img width="164" src="../assets/android/ko-style.webp" alt="자막 스타일 설정">
+</p>
+
+<p align="center"><em>Android 화면은 Android 15 에뮬레이터에서 캡처했습니다. 두 화면 모두 예시 대화를 사용합니다.</em></p>
 
 ## 다운로드
 
