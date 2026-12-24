@@ -15,11 +15,20 @@
   </p>
 </div>
 
+<p align="center"><strong>電腦版</strong></p>
+
 <!-- mimi-preview:start -->
 ![Mimi — 外語對白，中文字幕](../assets/readme-preview-zh-TW.webp)
 <!-- mimi-preview:end -->
 
-*介面預覽中的對話和譯文為預設範例。*
+<p align="center"><strong>Android</strong> · <a href="https://mimi.yuxino.cn/zh-tw/?lang=zh-TW#android-setup">觀看設定實錄</a></p>
+
+<p align="center" dir="ltr">
+  <img width="648" src="../assets/android/zh-TW-overlay.webp" alt="橫向畫面中的雙語浮動字幕">
+  <img width="164" src="../assets/android/zh-TW-style.webp" alt="字幕樣式設定">
+</p>
+
+<p align="center"><em>Android 15 模擬器截圖。兩個版本皆使用範例對白。</em></p>
 
 ## 下載
 

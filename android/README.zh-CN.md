@@ -4,6 +4,13 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [项目首页](../README.md)
 
+<p align="center" dir="ltr">
+  <img width="648" src="../docs/assets/android/zh-CN-overlay.webp" alt="横屏时的双语悬浮字幕">
+  <img width="164" src="../docs/assets/android/zh-CN-style.webp" alt="字幕样式设置">
+</p>
+
+<p align="center"><a href="https://mimi.yuxino.cn/?lang=zh#android-setup">观看 Android 设置实录</a> · <em>Android 15 模拟器实录与截图，使用示例对白。</em></p>
+
 <a id="start"></a>
 
 ## 安装与使用

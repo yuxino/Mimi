@@ -15,11 +15,20 @@
   </p>
 </div>
 
+<p align="center"><strong>Ordinateur</strong></p>
+
 <!-- mimi-preview:start -->
 ![Mimi — dialogue anglais avec sous-titres français](../assets/readme-preview-fr.webp)
 <!-- mimi-preview:end -->
 
-*Aperçu de l’interface avec un exemple de dialogue et sa traduction.*
+<p align="center"><strong>Android</strong> · <a href="https://mimi.yuxino.cn/fr/?lang=fr#android-setup">Voir le réglage en vidéo</a></p>
+
+<p align="center" dir="ltr">
+  <img width="648" src="../assets/android/fr-overlay.webp" alt="Sous-titres flottants bilingues en mode paysage">
+  <img width="164" src="../assets/android/fr-style.webp" alt="Réglages des sous-titres">
+</p>
+
+<p align="center"><em>Captures réalisées sur un émulateur Android 15. Les deux aperçus utilisent un dialogue d’exemple.</em></p>
 
 ## Téléchargement
 

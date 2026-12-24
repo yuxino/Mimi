@@ -15,13 +15,22 @@
   </p>
 </div>
 
+<p align="center" dir="rtl"><strong>سطح المكتب</strong></p>
+
 <!-- mimi-preview:start -->
 ![معاينة واجهة Mimi بحوار إنجليزي نموذجي وترجمته العربية](../assets/readme-preview-ar.webp)
 <!-- mimi-preview:end -->
 
 <div dir="rtl">
 
-*تعرض المعاينة حوارًا أُعدّ مسبقًا لتوضيح شكل النص وترجمته في الواجهة.*
+<p align="center" dir="rtl"><strong>Android</strong> · <a href="https://mimi.yuxino.cn/ar/?lang=ar#android-setup">شاهد خطوات الإعداد</a></p>
+
+<p align="center" dir="ltr">
+  <img width="648" src="../assets/android/ar-overlay.webp" alt="ترجمة عائمة بلغتين في الوضع الأفقي">
+  <img width="164" src="../assets/android/ar-style.webp" alt="إعدادات مظهر الترجمة">
+</p>
+
+<p align="center" dir="rtl"><em>التُقطت شاشات أندرويد على محاكي Android 15. يستخدم العرضان حوارًا توضيحيًا.</em></p>
 
 ## التنزيل
 

@@ -1,6 +1,6 @@
 # Localized README images
 
-The public README uses a matching image for each language: UI labels and translated subtitles follow the reader’s language. English shows Japanese speech translated into English; other locales show English speech translated into that locale. Do not reuse the Chinese image in English posts.
+Each desktop or landscape preview in the public README uses a matching image for each language: UI labels and translated subtitles follow the reader’s language. English shows Japanese speech translated into English; other locales show English speech translated into that locale. Do not reuse the Chinese image in English posts.
 
 ## Regenerate
 
@@ -30,6 +30,14 @@ The check rejects missing artwork configurations for new UI languages or new loc
 - [overlay.html](../../scripts/frontend/readme-images/overlay.html) imports Mimi’s actual `OverlayWindow`, embedded controls, styles and localization. Native calls are stubbed and allowlisted; external requests are blocked. No product component or internal style is modified.
 - Captions are fictional dialogue, not a live recognition run. The image does not measure native capture, provider connectivity or latency. No personal audio, transcripts, API credentials or recording session is used. History and audio saving remain off; latency is unavailable rather than invented.
 - The retired video, poster and obsolete tour documentation have been removed. Do not re-add the old demo links or their explanatory paragraph to READMEs. A future video should be recorded anew from the current app, with matching UI/caption language and documented recording boundaries.
+
+## Android screenshots and recording
+
+The Android images are separate from the desktop generator. The development build comes from `681b55ee3`. Capture the app on an Android 15 emulator at 1× font scale, without audio permission, accounts or network access. Keep the full frame and the real controls.
+
+- For `android/<locale>-overlay.webp`, use landscape (1440 × 810, 360 dpi) and the first pair of fictional lines from the matching [desktop fixture](../../scripts/frontend/readme-images/locales.json). The native preview service displays them over Mimi’s game illustration in a test activity. Use immersive captions at 23 sp and encode the screenshot as WebP at quality 81.
+- For `android/<locale>-style.webp`, use portrait (720 × 1600, 320 dpi). Open **Caption style** in the selected interface language, keeping the app’s own sample, 16 sp type and 92% width. Use lossless WebP. Tap either image in the README for the full resolution.
+- Check both title directions and the fit of both lines in each language. Update the two relative paths and localized alternative text together. The [silent Android setup recording](https://mimi.yuxino.cn/en/?lang=en#android-setup) uses the English development build and its built-in samples. These previews demonstrate layout and controls only. No speech service was involved.
 
 ## Illustration prompt
 
