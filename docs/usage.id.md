@@ -80,7 +80,11 @@ Hentikan subtitel langsung sebelum memutar rekaman. Tekan Putar di tampilan baca
 
 Memulai sesi desktop lain mempertahankan subtitel terkonfirmasi yang sudah dibatasi di layar. Hapus akan menyingkirkannya. Ini tidak mengaktifkan penyimpanan transkrip, tidak menyalin baris lama ke transkrip tersimpan sesi baru, dan tidak memulihkan subtitel yang belum disimpan setelah keluar dari aplikasi.
 
-Penyimpanan transkrip dibatasi 10.000 pasangan terkonfirmasi / 2 MiB teks dan audio 64 MiB. Mencapai batas menghentikan penyimpanan dan menampilkan pemberitahuan. Stempel waktu transkrip menandai waktu konfirmasi; WAV menghilangkan jeda dan celah penyambungan ulang, jadi keduanya tidak sinkron.
+Setiap sesi menyimpan hingga 10.000 pasang subtitel yang telah dikonfirmasi atau 2 MiB teks, mana yang tercapai lebih dahulu. Audio sistem dan mikrofon direkam terpisah dengan batas gabungan 1 GiB. Hanya penyimpanan konten yang mencapai batas yang berhenti. Subtitel langsung tetap tampil.
+
+Jika kedua sumber direkam bersamaan tanpa jeda, durasinya sekitar 3 jam 6 menit pada 24 kHz atau 4 jam 39 menit pada 16 kHz. Dengan satu sumber, durasinya sekitar dua kali lipat. Saat sesi berakhir, konversi ke WAV mungkin memerlukan ruang kosong tambahan sementara sebesar ukuran rekaman. Jika ruang penyimpanan tidak cukup, perekaman dapat berhenti lebih awal atau rekaman gagal disimpan.
+
+Stempel waktu menunjukkan kapan setiap subtitel dikonfirmasi. Berkas WAV tidak menyertakan jeda dan waktu penyambungan ulang, sehingga waktu pemutaran tidak persis sesuai dengan stempel waktu subtitel.
 
 <a id="subtitles"></a>
 

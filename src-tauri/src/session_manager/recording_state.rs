@@ -66,6 +66,10 @@ impl RecordingEvidence {
         }
     }
 
+    pub(super) fn failed_for(&self, source: AudioSource) -> bool {
+        self.failed & source_bit(source) != 0
+    }
+
     pub(super) fn write_status(&self, limited: bool) -> AudioRecordingStatus {
         if self.failed != 0 {
             AudioRecordingStatus::Error

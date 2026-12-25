@@ -6,7 +6,10 @@ use std::io::{self, Write};
 
 pub const TRANSCRIPT_BYTE_LIMIT: usize = 2 * 1024 * 1024;
 pub const TRANSCRIPT_COUNT_LIMIT: usize = 10_000;
-pub const AUDIO_BYTE_LIMIT: usize = 64 * 1024 * 1024;
+/// On-disk PCM quota shared by both selected audio sources per session.
+pub const AUDIO_BYTE_LIMIT: usize = 1024 * 1024 * 1024;
+/// Synthetic UI fixture and legacy whole-buffer APIs must stay small.
+pub(crate) const IN_MEMORY_AUDIO_BYTE_LIMIT: usize = 64 * 1024 * 1024;
 pub const TRANSCRIPT_PAGE_SIZE: usize = 30;
 
 #[derive(Clone, Copy, Debug, Default, Deserialize, Serialize, PartialEq, Eq)]
@@ -368,10 +371,10 @@ impl AudioRecording {
             return;
         }
         self.sample_rate = sample_rate;
-        let available = AUDIO_BYTE_LIMIT.saturating_sub(self.pcm.len());
+        let available = IN_MEMORY_AUDIO_BYTE_LIMIT.saturating_sub(self.pcm.len());
         let count = data.len().min(available);
         self.pcm.extend_from_slice(&data[..count]);
-        self.limited = self.pcm.len() == AUDIO_BYTE_LIMIT;
+        self.limited = self.pcm.len() == IN_MEMORY_AUDIO_BYTE_LIMIT;
     }
 
     pub fn export(&self) -> Option<Vec<u8>> {
@@ -618,12 +621,12 @@ Timestamps mark final confirmation, not media playback positions.\n\n\
         assert_eq!(recording.len(), 2);
         assert!(recording.limited);
         recording.clear();
-        recording.pcm.resize(AUDIO_BYTE_LIMIT - 2, 0);
+        recording.pcm.resize(IN_MEMORY_AUDIO_BYTE_LIMIT - 2, 0);
         recording.append(16000, &[1, 0, 2, 0]);
-        assert_eq!(recording.len(), AUDIO_BYTE_LIMIT);
-        assert_eq!(&recording.pcm[AUDIO_BYTE_LIMIT - 2..], &[1, 0]);
+        assert_eq!(recording.len(), IN_MEMORY_AUDIO_BYTE_LIMIT);
+        assert_eq!(&recording.pcm[IN_MEMORY_AUDIO_BYTE_LIMIT - 2..], &[1, 0]);
         assert!(recording.limited);
         recording.append(16000, &[3, 0]);
-        assert_eq!(recording.len(), AUDIO_BYTE_LIMIT);
+        assert_eq!(recording.len(), IN_MEMORY_AUDIO_BYTE_LIMIT);
     }
 }

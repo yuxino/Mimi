@@ -1,7 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { sessionArchiveAudio, sessionHistoryAudio } from "../../../lib/ipc";
 import { useStore } from "../../../lib/store";
 import type { AudioSource } from "../../../lib/types";
+import { readAudioSegment, type SessionAudioSegment } from "./sessionAudioSegment";
+
+type AudioPacket = ReturnType<typeof readAudioSegment>;
 
 interface SessionAudioPreviewContext {
   active: boolean;
@@ -12,79 +15,107 @@ interface SessionAudioPreviewContext {
   recordAudio: boolean;
 }
 
-/** Owns the reader's native file transfer and Blob URL. Selection, source and
- * reader-navigation actions clear the preview synchronously before changing owner. */
 export function useSessionAudioPreview({
-  active,
-  pageVisible,
-  readerOpen,
-  selectedId,
-  audioSource,
-  recordAudio,
+  active, pageVisible, readerOpen, selectedId, audioSource, recordAudio,
 }: SessionAudioPreviewContext) {
+  const [segment, setSegment] = useState<SessionAudioSegment | null>(null);
   const [url, setUrl] = useState<string | null>(null);
   const [readError, setReadError] = useState(false);
   const [loading, setLoading] = useState(false);
   const requestGeneration = useRef(0);
   const inFlight = useRef(false);
-  const lifetime = useRef(0);
-  const [renderedContext, setRenderedContext] = useState({ active, pageVisible, selectedId, recordAudio });
-
-  if (renderedContext.active !== active || renderedContext.pageVisible !== pageVisible
-    || renderedContext.selectedId !== selectedId || renderedContext.recordAudio !== recordAudio) {
-    setRenderedContext({ active, pageVisible, selectedId, recordAudio });
-    if (active || !pageVisible || (!selectedId && !recordAudio)) {
-      setUrl(null);
-      setReadError(false);
-    }
-  }
-
-  useEffect(() => {
-    lifetime.current += 1;
-    return () => {
-      lifetime.current += 1;
-      requestGeneration.current += 1;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (active || !pageVisible || (!selectedId && !recordAudio)) {
-      requestGeneration.current += 1;
-    }
-  }, [active, pageVisible, selectedId, recordAudio]);
-
-  useEffect(() => {
-    return () => { if (url) URL.revokeObjectURL(url); };
-  }, [url]);
-
-  function clear() {
-    requestGeneration.current += 1;
+  const queued = useRef<(() => void) | null>(null);
+  const objectUrl = useRef<string | null>(null);
+  const prepared = useRef<{ offset: number; packet?: AudioPacket } | null>(null);
+  const available = !active && pageVisible && readerOpen;
+  const currentRecording = !selectedId && recordAudio;
+  const [owner, setOwner] = useState({ available, selectedId, audioSource, currentRecording });
+  if (owner.available !== available || owner.selectedId !== selectedId || owner.audioSource !== audioSource
+    || owner.currentRecording !== currentRecording) {
+    setOwner({ available, selectedId, audioSource, currentRecording });
+    setSegment(null);
     setUrl(null);
     setReadError(false);
   }
 
-  function load() {
-    // One WAV may be 64 MiB. Retiring its result must not start another
-    // full-file transfer while the native read is still in flight.
-    if (inFlight.current || !pageVisible || !readerOpen || useStore.getState().session.isActive) return;
-    inFlight.current = true;
-    const currentLifetime = lifetime.current;
-    const request = ++requestGeneration.current;
-    setLoading(true);
-    setReadError(false);
-    const read = selectedId ? sessionHistoryAudio(selectedId, audioSource) : sessionArchiveAudio(audioSource);
-    void read.then(
-      (bytes) => {
-        if (request !== requestGeneration.current || useStore.getState().session.isActive) return;
-        setUrl(URL.createObjectURL(new Blob([bytes], { type: "audio/wav" })));
-        setReadError(false);
-      },
-      () => { if (request === requestGeneration.current) setReadError(true); },
-    ).finally(() => {
-      inFlight.current = false;
-      if (lifetime.current === currentLifetime) setLoading(false);
-    });
+  function retire(keepRead = false) {
+    if (!keepRead) requestGeneration.current += 1;
+    prepared.current = null;
+    queued.current = null;
+    if (objectUrl.current) URL.revokeObjectURL(objectUrl.current);
+    objectUrl.current = null;
   }
 
-  return { url, readError, loading, load, clear };
+  useLayoutEffect(() => retire, [available, selectedId, audioSource, currentRecording]);
+
+  function clear() {
+    retire();
+    setSegment(null);
+    setUrl(null);
+    setReadError(false);
+  }
+
+  function present(packet: AudioPacket) {
+    try {
+      objectUrl.current = URL.createObjectURL(packet.blob);
+      setSegment(packet.segment);
+      setUrl(objectUrl.current);
+    } catch { setReadError(true); }
+  }
+
+  function load(offset = 0, mode?: "prefetch") {
+    if (!available || useStore.getState().session.isActive) return;
+    if (mode === "prefetch") {
+      // Keep one bounded Blob without a URL. A failed attempt stays marked
+      // until the boundary so repeated timeupdate events cannot retry it.
+      if (inFlight.current || prepared.current || !segment || !url
+        || offset !== segment.offset + segment.length || offset >= segment.total) return;
+      prepared.current = { offset };
+    } else {
+      const match = prepared.current?.offset === offset ? prepared.current : null;
+      const reuse = !!match && inFlight.current;
+      retire(reuse);
+      setUrl(null);
+      setReadError(false);
+      if (segment) {
+        // Retain the real duration and seek target through a read or retry.
+        setSegment({ ...segment, offset, length: 0 });
+        if (offset === segment.total) return; // End position has no PCM to read.
+      }
+      if (match?.packet) return present(match.packet);
+      setLoading(true);
+      if (reuse) return; // The same in-flight read now feeds the player.
+    }
+    const request = requestGeneration.current;
+    const current = () => request === requestGeneration.current && !useStore.getState().session.isActive;
+    async function read() {
+      inFlight.current = true;
+      try {
+        // A saved track can start at a chosen position before its first read.
+        const continuation = segment || (selectedId && offset > 0)
+          ? [{ offset, revision: segment?.revision ?? 0 }] as const : [] as const;
+        const bytes = selectedId
+          ? await sessionHistoryAudio(selectedId, audioSource, ...continuation)
+          : await sessionArchiveAudio(audioSource, ...continuation);
+        if (!current()) return;
+        const packet = readAudioSegment(bytes, offset, segment, !!selectedId);
+        if (prepared.current) prepared.current.packet = packet;
+        else present(packet);
+      } catch {
+        if (current() && !prepared.current) setReadError(true);
+      } finally {
+        inFlight.current = false;
+        const next = queued.current;
+        queued.current = null;
+        if (next && !useStore.getState().session.isActive) next();
+        else setLoading(false);
+      }
+    }
+    // IPC cannot be cancelled. Coalesce scrubbing to one outstanding transfer
+    // and the latest target only, even if a previous owner is still draining.
+    if (inFlight.current) queued.current = read;
+    else void read();
+  }
+
+  return { url, segment, readError, loading, load, clear };
 }

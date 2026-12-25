@@ -81,7 +81,11 @@ Arrêtez les sous-titres en direct avant d’écouter un enregistrement. Appuyez
 
 Une nouvelle session conserve les sous-titres confirmés déjà à l’écran, dans la limite d’affichage. Effacer les retire. Cela n’active pas la sauvegarde, ne copie pas les anciennes lignes dans la nouvelle session et ne restaure pas les sous-titres non enregistrés après avoir quitté Mimi.
 
-Les limites sont 10 000 paires confirmées / 2 MiB de texte et 64 MiB d’audio. La sauvegarde s’arrête avec une notification à la limite. Les horodatages des sous-titres indiquent la confirmation ; le WAV omet les pauses et les interruptions de connexion. Leurs chronologies ne sont donc pas directement synchronisées.
+Chaque session conserve jusqu’à 10 000 paires de sous-titres confirmées ou 2 MiB de texte, selon la première limite atteinte. Le son du système et celui du micro sont enregistrés séparément et se partagent 1 GiB. Seule la sauvegarde du contenu concerné s’arrête. Les sous-titres en direct continuent de s’afficher.
+
+En enregistrant les deux sources en continu, comptez environ 3 h 06 à 24 kHz ou 4 h 39 à 16 kHz. Avec une seule source, la durée est à peu près doublée. À la fin de la session, la conversion en WAV peut nécessiter temporairement autant d’espace libre sur le disque que l’enregistrement lui-même. Si l’espace manque, l’enregistrement peut s’interrompre prématurément ou la sauvegarde échouer.
+
+Les horodatages indiquent quand les sous-titres ont été confirmés. Les pauses et les interruptions dues aux reconnexions sont absentes du fichier WAV. Le temps de lecture ne correspond donc pas directement aux horodatages.
 
 <a id="subtitles"></a>
 

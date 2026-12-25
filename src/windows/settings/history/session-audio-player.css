@@ -39,6 +39,9 @@
 }
 .session-audio-player__timeline input:disabled { cursor: default; opacity: .4; }
 .session-audio-player__time {
+  direction: ltr;
+  unicode-bidi: isolate;
+  justify-self: start;
   color: var(--settings-text-muted);
   font-family: var(--mimi-ui-font);
   font-size: 12px;

@@ -80,7 +80,11 @@ Bir kaydı oynatmadan önce canlı altyazıları durdurun. Sesi yükleyip oynatm
 
 Başka bir masaüstü oturumu başlatmak, ekranda zaten bulunan sınırlı onaylı altyazıları korur. Temizle onları kaldırır. Bu, döküm kaydını açmaz, eski satırları yeni oturumun kayıtlı dökümüne kopyalamaz ve uygulamadan çıktıktan sonra kaydedilmemiş altyazıları geri yüklemez.
 
-Döküm saklama 10.000 onaylı çift / 2 MiB metin ve ses 64 MiB ile sınırlıdır. Bir sınıra ulaşmak saklamayı durdurur ve bir uyarı gösterir. Döküm zaman damgaları onay anını işaretler; WAV duraklamaları ve yeniden bağlanma boşluklarını atlar, bu yüzden ikisi eşzamanlı değildir.
+Her oturumda 10.000 onaylı altyazı çifti veya 2 MiB metin sınırından hangisine önce ulaşılırsa altyazı kaydı o noktada durur. Sistem sesi ve mikrofon ayrı kaydedilir ve toplam 1 GiB sınırını paylaşır. Yalnızca sınırına ulaşan içeriğin kaydı durur. Canlı altyazılar devam eder.
+
+İki kaynağı aynı anda kesintisiz kaydettiğinizde 24 kHz’de yaklaşık 3 saat 6 dakika, 16 kHz’de ise 4 saat 39 dakika kayıt yapabilirsiniz. Tek kaynakta süre yaklaşık iki katına çıkar. Oturum sonunda WAV’a dönüştürme işlemi geçici olarak kayıt boyutu kadar ek boş disk alanı gerektirebilir. Disk alanı yetersizse kayıt erken durabilir veya dosya kaydedilemeyebilir.
+
+Altyazıların zaman damgaları onay anını gösterir. WAV dosyası duraklamaları ve yeniden bağlanma aralıklarını içermez. Bu nedenle oynatma süresi zaman damgalarıyla bire bir örtüşmez.
 
 <a id="subtitles"></a>
 

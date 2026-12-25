@@ -792,7 +792,15 @@ export interface TranscriptPage {
   entries: TranscriptPageEntry[];
 }
 
+export interface SessionAudioTrack {
+  source: AudioSource;
+  pcmBytes: number;
+  sampleRate: number;
+}
+
 export interface SessionHistoryItem {
+  audioTracks?: SessionAudioTrack[];
+  audioIncomplete?: "limit" | "writeError";
   title?: string;
   audioSources?: AudioSource[];
   id: string;

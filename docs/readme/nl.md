@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="../../src-tauri/icons/128x128@2x.png" width="96" alt="mimi">
+  <img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/src-tauri/icons/128x128@2x.png" width="96" alt="mimi">
   <h1>Mimi</h1>
   <p>Live vertaalde ondertitels voor video’s, streams en online lessen.</p>
   <p>
@@ -11,42 +11,42 @@
   </p>
   <p><a href="https://github.com/yuxino/mimi/releases/latest"><strong>Mimi downloaden</strong></a> · <a href="https://mimi.yuxino.cn/nl/">Website</a> · <a href="../usage.nl.md">Gebruikershandleiding</a> · <a href="../provider-setup.md#choose">Diensten instellen</a></p>
   <p>
-    <a href="../../README_EN.md">English</a> · <a href="../../README.md">简体中文</a> · <a href="zh-TW.md">繁體中文</a> · <a href="ja.md">日本語</a> · <a href="th.md">ภาษาไทย</a> · <a href="ko.md">한국어</a> · <a href="fr.md">Français</a> · <a href="de.md">Deutsch</a> · <a href="ru.md">Русский</a> · <a href="es.md">Español</a> · <a href="pt-BR.md">Português (Brasil)</a> · <a href="it.md">Italiano</a> · <a href="vi.md">Tiếng Việt</a> · <a href="id.md">Bahasa Indonesia</a> · <a href="tr.md">Türkçe</a> · <a href="pl.md">Polski</a> · <a href="nl.md"><strong>Nederlands</strong></a> · <a href="uk.md">Українська</a> · <a href="ar.md" dir="rtl">العربية</a>
+    <a href="../../README_EN.md">English</a> · <a href="../../README.md">简体中文</a> · <a href="zh-TW.md">繁體中文</a> · <a href="ja.md">日本語</a> · <a href="th.md">ภาษาไทย</a> · <a href="ko.md">한국어</a> · <a href="fr.md">Français</a> · <a href="de.md">Deutsch</a> · <a href="ru.md">Русский</a> · <a href="es.md">Español</a> · <a href="pt-BR.md">Português (Brasil)</a> · <a href="it.md">Italiano</a> · <a href="vi.md">Tiếng Việt</a> · <a href="id.md">Bahasa Indonesia</a> · <a href="tr.md">Türkçe</a> · <a href="pl.md">Polski</a> · <strong>Nederlands</strong> · <a href="uk.md">Українська</a> · <a href="ar.md" dir="rtl">العربية</a>
   </p>
 </div>
 
 <p align="center"><strong>Desktop</strong></p>
 
 <!-- mimi-preview:start -->
-![Mimi — Engelse dialoog met Nederlandse ondertitels](../assets/readme-preview-nl.webp)
+[![Mimi — Engelse dialoog met Nederlandse ondertitels](https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/readme-preview-nl.webp)](../assets/readme-preview-nl.webp)
 <!-- mimi-preview:end -->
 
 <p align="center"><strong>Android</strong> · <a href="https://mimi.yuxino.cn/nl/?lang=nl#android-setup">Startscherm van Mimi bekijken</a></p>
 
 <p align="center" dir="ltr">
-  <img width="648" src="../assets/android/nl-overlay.webp" alt="Zwevende tweetalige ondertiteling in liggende stand">
-  <img width="164" src="../assets/android/nl-style.webp" alt="Instellingen voor de ondertitelstijl">
+  <a href="../assets/android/nl-overlay.webp"><img width="648" src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/android/nl-overlay.webp" alt="Zwevende tweetalige ondertiteling in liggende stand"></a>
+  <a href="../assets/android/nl-style.webp"><img width="164" src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/android/nl-style.webp" alt="Instellingen voor de ondertitelstijl"></a>
 </p>
 
 <p align="center"><em>De Android-schermafbeeldingen komen uit een Android 15-emulator. Beide voorbeelden tonen een voorbeelddialoog.</em></p>
 
 ## Downloaden
 
-<p>
-  <a href="https://github.com/yuxino/mimi/releases/latest"><img src="../assets/platforms/macos.svg" height="90" alt="macOS 13+ (DMG)"></a>
-  <a href="https://github.com/yuxino/mimi/releases/latest"><img src="../assets/platforms/windows.svg" height="90" alt="Windows x64 (EXE / MSI / ZIP)"></a>
-  <a href="https://github.com/yuxino/mimi/releases/latest"><img src="../assets/platforms/linux.svg" height="90" alt="Linux x86_64 (AppImage / DEB)"></a>
-  <a href="../../android/README.md#start"><img src="../assets/platforms/android.svg" height="90" alt="Android 10+ (APK)"></a>
+<p align="center" dir="ltr">
+  <a href="https://github.com/yuxino/mimi/releases/latest"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/platforms/macos.svg" width="144" alt="macOS 13+ (DMG)"></a>
+  <a href="https://github.com/yuxino/mimi/releases/latest"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/platforms/windows.svg" width="144" alt="Windows x64 (EXE / MSI / ZIP)"></a>
+  <a href="https://github.com/yuxino/mimi/releases/latest"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/platforms/linux.svg" width="144" alt="Linux x86_64 (AppImage / DEB)"></a>
+  <a href="../../android/README.md#start"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/platforms/android.svg" width="144" alt="Android 10+ (APK)"></a>
 </p>
 
-[Diensten instellen](../provider-setup.md#choose) · [Handleiding](../usage.nl.md) · [Bijdragen](../../.github/CONTRIBUTING.md) · [Beveiliging](../../.github/SECURITY.md)
+[Bijdragen](../../.github/CONTRIBUTING.md) · [Beveiliging](../../.github/SECURITY.md)
 
 ## Functies
 
 - **Tweetalige live ondertitels**: schakel direct tussen tweetalig, vertaling of origineel, vergrendelen & doorklikken
 - **Audio per app**: één app (macOS / Win 11), één stream (Linux), microfoon of beide tegelijk
 - **Gratis en opensource.** Voor clouddiensten gebruik je je eigen inloggegevens. De aanbieder kan kosten in rekening brengen. Op een Mac met Apple silicon en macOS 26 of hoger werken spraakherkenning en vertaling lokaal met de juiste taalpakketten.
-- **Ondertitels opslaan staat standaard uit.** Op de desktop en op Android kun je ondertitels opslaan en exporteren als TXT of Markdown. Op de desktop kun je ook geluid opnemen en exporteren als WAV.
+- **Ondertitels opslaan staat standaard uit.** Op de desktop en op Android kun je ondertitels opslaan en exporteren als TXT of Markdown. Op de desktop staat ook geluidsopname standaard uit. Systeemgeluid en microfoon delen een limiet van 1 GiB per sessie. Je kunt beide sporen als afzonderlijke WAV-bestanden exporteren.
 
 ## Aanbieders
 
@@ -59,36 +59,36 @@ Twee eenvoudige manieren om Mimi te gebruiken:
 
 Kies een logo voor de installatie-instructies. De beschikbare modi en talen verschillen per dienst.
 
-<p>
-  <a href="../provider-setup.md#openai-realtime"><img src="../assets/providers/openai.svg" height="48" alt="OpenAI"></a>
-  <a href="../provider-setup.md#google-gemini"><img src="../assets/providers/gemini.svg" height="48" alt="Google Gemini"></a>
-  <a href="../provider-setup.md#xai-grok"><img src="../assets/providers/xai.svg" height="48" alt="xAI Grok"></a>
-  <a href="../provider-setup.md#openrouter"><img src="../assets/providers/openrouter.svg" height="48" alt="OpenRouter"></a>
-  <a href="../provider-setup.md#azure-openai"><img src="../assets/providers/azure.svg" height="48" alt="Azure OpenAI"></a>
-  <a href="../provider-setup.md#alibaba-cloud"><img src="../assets/providers/alibaba-cloud.svg" height="48" alt="Alibaba Cloud"></a>
-  <a href="../provider-setup.md#volcano-engine"><img src="../assets/providers/volcano-engine.svg" height="48" alt="Volcano Engine"></a>
-  <a href="../provider-setup.md#tencent-cloud"><img src="../assets/providers/tencent-cloud.svg" height="48" alt="Tencent Cloud"></a>
-  <a href="../provider-setup.md#baidu-translate"><img src="../assets/providers/baidu-translate.svg" height="48" alt="Baidu Translate"></a>
-  <a href="../provider-setup.md#apple-speech"><img src="../assets/providers/apple-speech.svg" height="48" alt="Apple Speech"></a>
+<p align="center" dir="ltr">
+  <a href="../provider-setup.md#openai-realtime"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/providers/openai.svg" height="46" alt="OpenAI"></a>
+  <a href="../provider-setup.md#google-gemini"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/providers/gemini.svg" height="46" alt="Google Gemini"></a>
+  <a href="../provider-setup.md#xai-grok"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/providers/xai.svg" height="46" alt="xAI Grok"></a>
+  <a href="../provider-setup.md#openrouter"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/providers/openrouter.svg" height="46" alt="OpenRouter"></a>
+  <a href="../provider-setup.md#azure-openai"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/providers/azure.svg" height="46" alt="Azure OpenAI"></a>
+  <a href="../provider-setup.md#alibaba-cloud"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/providers/alibaba-cloud.svg" height="46" alt="Alibaba Cloud"></a>
+  <a href="../provider-setup.md#volcano-engine"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/providers/volcano-engine.svg" height="46" alt="Volcano Engine"></a>
+  <a href="../provider-setup.md#tencent-cloud"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/providers/tencent-cloud.svg" height="46" alt="Tencent Cloud"></a>
+  <a href="../provider-setup.md#baidu-translate"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/providers/baidu-translate.svg" height="46" alt="Baidu Translate"></a>
+  <a href="../provider-setup.md#apple-speech"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/providers/apple-speech.svg" height="46" alt="Apple Speech"></a>
 </p>
 
 Ondersteunt ook [aangepaste spraakherkenning](../provider-setup.md#custom-recognition) (OpenAI-compatibele HTTP: OpenAI / OpenRouter / Groq / SiliconFlow / lokale Faster-Whisper, plus Realtime / DashScope WS) en [aangepaste endpoints](../provider-setup.md#custom-endpoint).
 
 **Tekstvertaling** (combineer vrij met Herkennen + Vertalen)
 
-<p>
-  <a href="../provider-setup.md#deepl"><img src="../assets/providers/deepl.svg" height="48" alt="DeepL"></a>
-  <a href="../provider-setup.md#openai-compatible"><img src="../assets/providers/deepseek.svg" height="48" alt="DeepSeek"></a>
-  <a href="../provider-setup.md#openai-compatible"><img src="../assets/providers/qwen.svg" height="48" alt="Qwen"></a>
-  <a href="../provider-setup.md#openai-compatible"><img src="../assets/providers/kimi.svg" height="48" alt="Kimi"></a>
-  <a href="../provider-setup.md#openai-compatible"><img src="../assets/providers/siliconflow.svg" height="48" alt="SiliconFlow"></a>
-  <a href="../provider-setup.md#openai-compatible"><img src="../assets/providers/index-translate.svg" height="48" alt="Index-Translate"></a>
-  <a href="../provider-setup.md#apple-translation"><img src="../assets/providers/apple-translate.svg" height="48" alt="Apple Translate"></a>
-  <a href="../provider-setup.md#openai-compatible"><img src="../assets/providers/ollama.svg" height="48" alt="Ollama"></a>
-  <a href="../provider-setup.md#openai-compatible"><img src="../assets/providers/lm-studio.svg" height="48" alt="LM Studio"></a>
-  <a href="../provider-setup.md#openai-compatible"><img src="../assets/providers/tokenhub.svg" height="48" alt="TokenHub"></a>
-  <a href="../provider-setup.md#openai-compatible"><img src="../assets/providers/qianfan.svg" height="48" alt="Qianfan"></a>
-  <a href="../provider-setup.md#openai-compatible"><img src="../assets/providers/volcano-ark.svg" height="48" alt="Volcano Ark"></a>
+<p align="center" dir="ltr">
+  <a href="../provider-setup.md#deepl"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/providers/deepl.svg" height="46" alt="DeepL"></a>
+  <a href="../provider-setup.md#openai-compatible"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/providers/deepseek.svg" height="46" alt="DeepSeek"></a>
+  <a href="../provider-setup.md#openai-compatible"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/providers/qwen.svg" height="46" alt="Qwen"></a>
+  <a href="../provider-setup.md#openai-compatible"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/providers/kimi.svg" height="46" alt="Kimi"></a>
+  <a href="../provider-setup.md#openai-compatible"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/providers/siliconflow.svg" height="46" alt="SiliconFlow"></a>
+  <a href="../provider-setup.md#openai-compatible"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/providers/index-translate.svg" height="46" alt="Index-Translate"></a>
+  <a href="../provider-setup.md#apple-translation"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/providers/apple-translate.svg" height="46" alt="Apple Translate"></a>
+  <a href="../provider-setup.md#openai-compatible"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/providers/ollama.svg" height="46" alt="Ollama"></a>
+  <a href="../provider-setup.md#openai-compatible"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/providers/lm-studio.svg" height="46" alt="LM Studio"></a>
+  <a href="../provider-setup.md#openai-compatible"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/providers/tokenhub.svg" height="46" alt="TokenHub"></a>
+  <a href="../provider-setup.md#openai-compatible"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/providers/qianfan.svg" height="46" alt="Qianfan"></a>
+  <a href="../provider-setup.md#openai-compatible"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/providers/volcano-ark.svg" height="46" alt="Volcano Ark"></a>
 </p>
 
 Ondersteunt ook OpenAI / Gemini / xAI Grok / OpenRouter, [DeepLX](../provider-setup.md#deeplx), [ChatMock](../provider-setup.md#chatmock) en elke [OpenAI-compatibele API](../provider-setup.md#openai-compatible).

@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="../../src-tauri/icons/128x128@2x.png" width="96" alt="mimi">
+  <img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/src-tauri/icons/128x128@2x.png" width="96" alt="mimi">
   <h1>Mimi</h1>
   <p>给正在播放的视频，加上实时翻译字幕。</p>
   <p>
@@ -11,42 +11,42 @@
   </p>
   <p><a href="https://github.com/yuxino/mimi/releases/latest"><strong>下载 Mimi</strong></a> · <a href="https://mimi.yuxino.cn/">官网</a> · <a href="../usage.zh-CN.md">使用指南</a> · <a href="../provider-setup.zh-CN.md#choose">服务配置</a></p>
   <p>
-    <a href="../../README_EN.md">English</a> · <a href="zh-CN.md"><strong>简体中文</strong></a> · <a href="zh-TW.md">繁體中文</a> · <a href="ja.md">日本語</a> · <a href="th.md">ภาษาไทย</a> · <a href="ko.md">한국어</a> · <a href="fr.md">Français</a> · <a href="de.md">Deutsch</a> · <a href="ru.md">Русский</a> · <a href="es.md">Español</a> · <a href="pt-BR.md">Português (Brasil)</a> · <a href="it.md">Italiano</a> · <a href="vi.md">Tiếng Việt</a> · <a href="id.md">Bahasa Indonesia</a> · <a href="tr.md">Türkçe</a> · <a href="pl.md">Polski</a> · <a href="nl.md">Nederlands</a> · <a href="uk.md">Українська</a> · <a href="ar.md" dir="rtl">العربية</a>
+    <a href="../../README_EN.md">English</a> · <strong>简体中文</strong> · <a href="zh-TW.md">繁體中文</a> · <a href="ja.md">日本語</a> · <a href="th.md">ภาษาไทย</a> · <a href="ko.md">한국어</a> · <a href="fr.md">Français</a> · <a href="de.md">Deutsch</a> · <a href="ru.md">Русский</a> · <a href="es.md">Español</a> · <a href="pt-BR.md">Português (Brasil)</a> · <a href="it.md">Italiano</a> · <a href="vi.md">Tiếng Việt</a> · <a href="id.md">Bahasa Indonesia</a> · <a href="tr.md">Türkçe</a> · <a href="pl.md">Polski</a> · <a href="nl.md">Nederlands</a> · <a href="uk.md">Українська</a> · <a href="ar.md" dir="rtl">العربية</a>
   </p>
 </div>
 
 <p align="center"><strong>桌面端</strong></p>
 
 <!-- mimi-preview:start -->
-![Mimi — 外语对白，中文字幕](../assets/readme-preview-zh-CN.webp)
+[![Mimi — 外语对白，中文字幕](https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/readme-preview-zh-CN.webp)](../assets/readme-preview-zh-CN.webp)
 <!-- mimi-preview:end -->
 
 <p align="center"><strong>Android</strong> · <a href="https://mimi.yuxino.cn/?lang=zh#android-setup">查看首页截图</a></p>
 
 <p align="center" dir="ltr">
-  <img width="648" src="../assets/android/zh-CN-overlay.webp" alt="横屏时的双语悬浮字幕">
-  <img width="164" src="../assets/android/zh-CN-style.webp" alt="字幕样式设置">
+  <a href="../assets/android/zh-CN-overlay.webp"><img width="648" src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/android/zh-CN-overlay.webp" alt="横屏时的双语悬浮字幕"></a>
+  <a href="../assets/android/zh-CN-style.webp"><img width="164" src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/android/zh-CN-style.webp" alt="字幕样式设置"></a>
 </p>
 
 <p align="center"><em>Android 15 模拟器截图。两端均使用示例对白。</em></p>
 
 ## 下载
 
-<p>
-  <a href="https://github.com/yuxino/mimi/releases/latest"><img src="../assets/platforms/macos.svg" height="90" alt="macOS 13+ (DMG)"></a>
-  <a href="https://github.com/yuxino/mimi/releases/latest"><img src="../assets/platforms/windows.svg" height="90" alt="Windows x64 (EXE / MSI / ZIP)"></a>
-  <a href="https://github.com/yuxino/mimi/releases/latest"><img src="../assets/platforms/linux.svg" height="90" alt="Linux x86_64 (AppImage / DEB)"></a>
-  <a href="../../android/README.zh-CN.md#start"><img src="../assets/platforms/android.svg" height="90" alt="Android 10+ (APK)"></a>
+<p align="center" dir="ltr">
+  <a href="https://github.com/yuxino/mimi/releases/latest"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/platforms/macos.svg" width="144" alt="macOS 13+ (DMG)"></a>
+  <a href="https://github.com/yuxino/mimi/releases/latest"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/platforms/windows.svg" width="144" alt="Windows x64 (EXE / MSI / ZIP)"></a>
+  <a href="https://github.com/yuxino/mimi/releases/latest"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/platforms/linux.svg" width="144" alt="Linux x86_64 (AppImage / DEB)"></a>
+  <a href="../../android/README.zh-CN.md#start"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/platforms/android.svg" width="144" alt="Android 10+ (APK)"></a>
 </p>
 
-[服务配置](../provider-setup.zh-CN.md#choose) · [使用与排错](../usage.zh-CN.md) · [参与贡献](../../.github/CONTRIBUTING.md) · [安全与隐私](../../.github/SECURITY.md)
+[参与贡献](../../.github/CONTRIBUTING.md) · [安全与隐私](../../.github/SECURITY.md)
 
 ## 特性
 
 - **实时双语字幕**。可切换双语、仅译文或仅原文。在支持的系统上，还可以让字幕窗口置顶或开启点击穿透。
 - **独立音源**。可在 macOS 和 Windows 11 选择单个应用，在 Linux 选择单条播放流。也可单独使用麦克风，或同时采集系统声音和麦克风并分别处理。
 - **免费开源**。使用云服务时需提供自己的 API 凭证，服务商可能按用量收费。配备 Apple 芯片的 Mac 在 macOS 26 及以上版本安装相应语言包后，可使用 Apple 本地识别和翻译。
-- **字幕保存默认关闭**。桌面端和 Android 均可选择保存并导出 TXT 或 Markdown。桌面端另可开启录音并导出 WAV。
+- **字幕保存默认关闭**。桌面端和 Android 均可选择保存并导出 TXT 或 Markdown。桌面端录音也默认关闭。系统声音和麦克风分轨录制，每次会话合计最多 1 GiB，可分别导出为 WAV。
 
 ## 支持的服务商
 
@@ -59,36 +59,36 @@
 
 点击图标查看配置方法。可用模式和语种因服务而异。
 
-<p>
-  <a href="../provider-setup.zh-CN.md#openai-realtime"><img src="../assets/providers/openai.svg" height="48" alt="OpenAI"></a>
-  <a href="../provider-setup.zh-CN.md#google-gemini"><img src="../assets/providers/gemini.svg" height="48" alt="Google Gemini"></a>
-  <a href="../provider-setup.zh-CN.md#xai-grok"><img src="../assets/providers/xai.svg" height="48" alt="xAI Grok"></a>
-  <a href="../provider-setup.zh-CN.md#openrouter"><img src="../assets/providers/openrouter.svg" height="48" alt="OpenRouter"></a>
-  <a href="../provider-setup.zh-CN.md#azure-openai"><img src="../assets/providers/azure.svg" height="48" alt="Azure OpenAI"></a>
-  <a href="../provider-setup.zh-CN.md#alibaba-cloud"><img src="../assets/providers/alibaba-cloud.svg" height="48" alt="Alibaba Cloud"></a>
-  <a href="../provider-setup.zh-CN.md#volcano-engine"><img src="../assets/providers/volcano-engine.svg" height="48" alt="Volcano Engine"></a>
-  <a href="../provider-setup.zh-CN.md#tencent-cloud"><img src="../assets/providers/tencent-cloud.svg" height="48" alt="Tencent Cloud"></a>
-  <a href="../provider-setup.zh-CN.md#baidu-translate"><img src="../assets/providers/baidu-translate.svg" height="48" alt="Baidu Translate"></a>
-  <a href="../provider-setup.zh-CN.md#apple-speech"><img src="../assets/providers/apple-speech.svg" height="48" alt="Apple Speech"></a>
+<p align="center" dir="ltr">
+  <a href="../provider-setup.zh-CN.md#openai-realtime"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/providers/openai.svg" height="46" alt="OpenAI"></a>
+  <a href="../provider-setup.zh-CN.md#google-gemini"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/providers/gemini.svg" height="46" alt="Google Gemini"></a>
+  <a href="../provider-setup.zh-CN.md#xai-grok"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/providers/xai.svg" height="46" alt="xAI Grok"></a>
+  <a href="../provider-setup.zh-CN.md#openrouter"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/providers/openrouter.svg" height="46" alt="OpenRouter"></a>
+  <a href="../provider-setup.zh-CN.md#azure-openai"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/providers/azure.svg" height="46" alt="Azure OpenAI"></a>
+  <a href="../provider-setup.zh-CN.md#alibaba-cloud"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/providers/alibaba-cloud.svg" height="46" alt="Alibaba Cloud"></a>
+  <a href="../provider-setup.zh-CN.md#volcano-engine"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/providers/volcano-engine.svg" height="46" alt="Volcano Engine"></a>
+  <a href="../provider-setup.zh-CN.md#tencent-cloud"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/providers/tencent-cloud.svg" height="46" alt="Tencent Cloud"></a>
+  <a href="../provider-setup.zh-CN.md#baidu-translate"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/providers/baidu-translate.svg" height="46" alt="Baidu Translate"></a>
+  <a href="../provider-setup.zh-CN.md#apple-speech"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/providers/apple-speech.svg" height="46" alt="Apple Speech"></a>
 </p>
 
 [自定义语音识别](../provider-setup.zh-CN.md#custom-recognition) 支持 HTTP 转写（含 Groq、硅基流动等预设）、OpenAI Realtime 和 DashScope WebSocket。新选 OpenAI HTTP 预设时会填入 `gpt-transcribe`。已保存的配置、本地 Faster-Whisper 和 OpenRouter 都保留原有模型。也可[自定义接口地址](../provider-setup.zh-CN.md#custom-endpoint)。
 
 **文字翻译**
 
-<p>
-  <a href="../provider-setup.zh-CN.md#deepl"><img src="../assets/providers/deepl.svg" height="48" alt="DeepL"></a>
-  <a href="../provider-setup.zh-CN.md#openai-compatible"><img src="../assets/providers/deepseek.svg" height="48" alt="DeepSeek"></a>
-  <a href="../provider-setup.zh-CN.md#openai-compatible"><img src="../assets/providers/qwen.svg" height="48" alt="Qwen"></a>
-  <a href="../provider-setup.zh-CN.md#openai-compatible"><img src="../assets/providers/kimi.svg" height="48" alt="Kimi"></a>
-  <a href="../provider-setup.zh-CN.md#openai-compatible"><img src="../assets/providers/siliconflow.svg" height="48" alt="SiliconFlow"></a>
-  <a href="../provider-setup.zh-CN.md#openai-compatible"><img src="../assets/providers/index-translate.svg" height="48" alt="Index-Translate"></a>
-  <a href="../provider-setup.zh-CN.md#apple-translation"><img src="../assets/providers/apple-translate.svg" height="48" alt="Apple Translate"></a>
-  <a href="../provider-setup.zh-CN.md#openai-compatible"><img src="../assets/providers/ollama.svg" height="48" alt="Ollama"></a>
-  <a href="../provider-setup.zh-CN.md#openai-compatible"><img src="../assets/providers/lm-studio.svg" height="48" alt="LM Studio"></a>
-  <a href="../provider-setup.zh-CN.md#openai-compatible"><img src="../assets/providers/tokenhub.svg" height="48" alt="TokenHub"></a>
-  <a href="../provider-setup.zh-CN.md#openai-compatible"><img src="../assets/providers/qianfan.svg" height="48" alt="Qianfan"></a>
-  <a href="../provider-setup.zh-CN.md#openai-compatible"><img src="../assets/providers/volcano-ark.svg" height="48" alt="Volcano Ark"></a>
+<p align="center" dir="ltr">
+  <a href="../provider-setup.zh-CN.md#deepl"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/providers/deepl.svg" height="46" alt="DeepL"></a>
+  <a href="../provider-setup.zh-CN.md#openai-compatible"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/providers/deepseek.svg" height="46" alt="DeepSeek"></a>
+  <a href="../provider-setup.zh-CN.md#openai-compatible"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/providers/qwen.svg" height="46" alt="Qwen"></a>
+  <a href="../provider-setup.zh-CN.md#openai-compatible"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/providers/kimi.svg" height="46" alt="Kimi"></a>
+  <a href="../provider-setup.zh-CN.md#openai-compatible"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/providers/siliconflow.svg" height="46" alt="SiliconFlow"></a>
+  <a href="../provider-setup.zh-CN.md#openai-compatible"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/providers/index-translate.svg" height="46" alt="Index-Translate"></a>
+  <a href="../provider-setup.zh-CN.md#apple-translation"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/providers/apple-translate.svg" height="46" alt="Apple Translate"></a>
+  <a href="../provider-setup.zh-CN.md#openai-compatible"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/providers/ollama.svg" height="46" alt="Ollama"></a>
+  <a href="../provider-setup.zh-CN.md#openai-compatible"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/providers/lm-studio.svg" height="46" alt="LM Studio"></a>
+  <a href="../provider-setup.zh-CN.md#openai-compatible"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/providers/tokenhub.svg" height="46" alt="TokenHub"></a>
+  <a href="../provider-setup.zh-CN.md#openai-compatible"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/providers/qianfan.svg" height="46" alt="Qianfan"></a>
+  <a href="../provider-setup.zh-CN.md#openai-compatible"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/providers/volcano-ark.svg" height="46" alt="Volcano Ark"></a>
 </p>
 
 也支持 OpenAI / Gemini / xAI Grok / OpenRouter、[DeepLX](../provider-setup.zh-CN.md#deeplx)、[ChatMock](../provider-setup.zh-CN.md#chatmock) 及其他 [OpenAI 兼容接口](../provider-setup.zh-CN.md#openai-compatible)。

@@ -7,6 +7,7 @@ use crate::core::lifecycle::session_archive::{
 use crate::session_history::{
     classify_delete_error, HistoryDeleteFailureReason, HistoryDeleteReport, HistoryItem,
 };
+use crate::session_manager::Recording;
 use serde::Deserialize;
 use std::io::Write;
 use std::path::Path;
@@ -67,8 +68,13 @@ pub enum ExportKind {
 }
 
 #[tauri::command]
-pub fn session_archive_state(state: State<'_, AppState>) -> ArchiveState {
-    state.session.archive_state()
+pub async fn session_archive_state(state: State<'_, AppState>) -> Result<ArchiveState, String> {
+    // The owner lock can span WAV finalization. Polling must never wait
+    // for disk I/O on the desktop event loop.
+    let session = std::sync::Arc::clone(&state.session);
+    tauri::async_runtime::spawn_blocking(move || session.archive_state())
+        .await
+        .map_err(|_| "Could not read current session.".into())
 }
 
 #[tauri::command]
@@ -131,18 +137,39 @@ pub async fn session_history_page(
         .map_err(|_| "Could not read session history.".into())
 }
 
+// The first request establishes the revision. A late seek must never play
+// audio from a different session after a new start, clear or opt-out.
+fn playback_offset(
+    offset: Option<u32>,
+    revision: Option<u32>,
+    current: u32,
+) -> std::io::Result<u32> {
+    let offset = offset.unwrap_or_default();
+    if !offset.is_multiple_of(2) || (offset != 0 || revision.is_some()) && revision != Some(current)
+    {
+        return Err(std::io::ErrorKind::InvalidInput.into());
+    }
+    Ok(offset)
+}
+
 #[tauri::command]
 pub async fn session_history_audio(
     state: State<'_, AppState>,
     id: String,
     audio_source: Option<AudioSource>,
+    offset: Option<u32>,
+    revision: Option<u32>,
 ) -> Result<tauri::ipc::Response, String> {
-    let history = state.session.history();
-    let audio =
-        tauri::async_runtime::spawn_blocking(move || history.audio_selected(&id, audio_source))
-            .await
-            .map_err(|_| "Could not read session audio.")?
-            .map_err(|_| "Could not read session audio.")?;
+    let session = std::sync::Arc::clone(&state.session);
+    let audio = read_stopped_audio(state.session.settings_mutation_guard(true), move || {
+        if session.current_history_id().as_ref() == Some(&id) {
+            return Ok(None);
+        }
+        let offset = playback_offset(offset, revision, 0)?;
+        let track = session.history().open_audio_selected(&id, audio_source)?;
+        Recording::Track(track).playback_chunk(offset, 0).map(Some)
+    })
+    .await?;
     Ok(tauri::ipc::Response::new(audio))
 }
 
@@ -150,10 +177,17 @@ pub async fn session_history_audio(
 pub async fn session_archive_audio(
     state: State<'_, AppState>,
     audio_source: Option<AudioSource>,
+    offset: Option<u32>,
+    revision: Option<u32>,
 ) -> Result<tauri::ipc::Response, String> {
     let session = std::sync::Arc::clone(&state.session);
     let audio = read_stopped_audio(state.session.settings_mutation_guard(true), move || {
-        session.export_audio_from(audio_source)
+        let current = u32::try_from(session.archive_revision()).map_err(std::io::Error::other)?;
+        let offset = playback_offset(offset, revision, current)?;
+        session
+            .open_recording(audio_source)?
+            .map(|mut recording| recording.playback_chunk(offset, current))
+            .transpose()
     })
     .await?;
     Ok(tauri::ipc::Response::new(audio))
@@ -285,6 +319,30 @@ pub async fn session_archive_clear(state: State<'_, AppState>) -> Result<(), Str
     Ok(())
 }
 
+enum ExportPayload {
+    Transcript(Vec<u8>),
+    CurrentAudio(Recording),
+    SavedAudio(
+        std::sync::Arc<crate::session_history::SessionHistory>,
+        String,
+        Option<AudioSource>,
+    ),
+}
+
+impl ExportPayload {
+    fn write_to(self, output: &mut std::fs::File) -> std::io::Result<()> {
+        match self {
+            Self::Transcript(bytes) => output.write_all(&bytes),
+            Self::CurrentAudio(mut recording) => recording.write_to(output),
+            // Resolve the file only once the user accepts the picker. Deletion
+            // while choosing a destination must invalidate a saved recording.
+            Self::SavedAudio(history, id, source) => {
+                history.open_audio_selected(&id, source)?.write_to(output)
+            }
+        }
+    }
+}
+
 #[tauri::command]
 pub async fn session_export(
     app: AppHandle,
@@ -296,31 +354,41 @@ pub async fn session_export(
 ) -> Result<bool, String> {
     let busy = ExportGuard::acquire(&EXPORT_BUSY)?;
     let options = options.unwrap_or_default();
-    let (busy, revision, bytes) = if let Some(id) = id {
+    let (busy, revision, payload) = if let Some(id) = id {
+        if state.session.current_history_id().as_ref() == Some(&id) {
+            return Err("Could not read saved session.".into());
+        }
         let history = state.session.history();
-        let (busy, bytes) = run_export_worker(busy, None, move || match kind {
-            ExportKind::Transcript => history.export_transcript_with_options(&id, options),
-            ExportKind::Audio => history.audio_selected(&id, audio_source),
+        let (busy, payload) = run_export_worker(busy, None, move || match kind {
+            ExportKind::Transcript => history
+                .export_transcript_with_options(&id, options)
+                .map(ExportPayload::Transcript),
+            ExportKind::Audio => Ok(ExportPayload::SavedAudio(history, id, audio_source)),
         })
         .await
         .map_err(|_| "Could not read saved session.")?;
-        let bytes = bytes.map_err(|_| "Could not read saved session.")?;
-        (busy, None, bytes)
+        let payload = payload.map_err(|_| "Could not read saved session.")?;
+        (busy, None, payload)
     } else {
         let lifecycle = state.session.settings_mutation_guard(true).await?;
         let session = std::sync::Arc::clone(&state.session);
         let (busy, snapshot) = run_export_worker(busy, Some(lifecycle), move || {
-            let bytes = match kind {
-                ExportKind::Transcript => session.export_transcript(options),
-                ExportKind::Audio => session.export_audio_from(audio_source),
-            }?;
-            Ok::<_, std::io::Error>((session.archive_revision(), bytes))
+            let payload = match kind {
+                ExportKind::Transcript => session
+                    .export_transcript(options)?
+                    .map(ExportPayload::Transcript),
+                ExportKind::Audio => session
+                    .open_recording(audio_source)?
+                    .map(ExportPayload::CurrentAudio),
+            };
+            Ok::<_, std::io::Error>((session.archive_revision(), payload))
         })
         .await
         .map_err(|_| "Could not read current session content.")?;
-        let (revision, bytes) = snapshot.map_err(|_| "Could not read current session content.")?;
-        let bytes = bytes.ok_or("No session content is available to export.")?;
-        (busy, Some(revision), bytes)
+        let (revision, payload) =
+            snapshot.map_err(|_| "Could not read current session content.")?;
+        let payload = payload.ok_or("No session content is available to export.")?;
+        (busy, Some(revision), payload)
     };
     let (extension, description) = export_file_type(kind, options);
     let (tx, rx) = tokio::sync::oneshot::channel();
@@ -358,9 +426,11 @@ pub async fn session_export(
             return Err("The session changed. Please export again.".into());
         }
     }
-    let (_busy, written) = run_export_worker(busy, lifecycle, move || write_export(&path, &bytes))
-        .await
-        .map_err(|_| "The export could not be completed.")?;
+    let (_busy, written) = run_export_worker(busy, lifecycle, move || {
+        write_export(&path, |output| payload.write_to(output))
+    })
+    .await
+    .map_err(|_| "The export could not be completed.")?;
     written.map_err(|_| "The export could not be saved.")?;
     Ok(true)
 }
@@ -376,14 +446,17 @@ fn export_file_type(
     }
 }
 
-fn write_export(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+fn write_export(
+    path: &Path,
+    write: impl FnOnce(&mut std::fs::File) -> std::io::Result<()>,
+) -> std::io::Result<()> {
     let parent = path
         .parent()
         .ok_or_else(|| std::io::Error::other("missing parent"))?;
     // Private temporary file in the destination directory; failure removes the
     // temporary file and preserves any previous destination. No app cache copy.
     let mut temporary = tempfile::NamedTempFile::new_in(parent)?;
-    temporary.write_all(bytes)?;
+    write(temporary.as_file_mut())?;
     temporary.as_file().sync_all()?;
     temporary.persist(path).map_err(|error| error.error)?;
     Ok(())
@@ -444,7 +517,10 @@ mod tests {
             move || {
                 started.send(()).unwrap();
                 released.recv().unwrap();
-                write_export(&worker_destination, b"Synthetic export").unwrap();
+                write_export(&worker_destination, |file| {
+                    file.write_all(b"Synthetic export")
+                })
+                .unwrap();
                 finished.send(()).unwrap();
             },
         ));
@@ -705,7 +781,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("export.txt");
         std::fs::write(&path, b"previous").unwrap();
-        write_export(&path, b"synthetic test content").unwrap();
+        write_export(&path, |file| file.write_all(b"synthetic test content")).unwrap();
         assert_eq!(std::fs::read(&path).unwrap(), b"synthetic test content");
         assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 1);
     }
@@ -715,7 +791,9 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let destination = dir.path().join("existing-directory");
         std::fs::create_dir(&destination).unwrap();
-        assert!(write_export(&destination, b"synthetic test content").is_err());
+        assert!(write_export(&destination, |file| file
+            .write_all(b"synthetic test content"))
+        .is_err());
         assert!(destination.is_dir());
         assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 1);
     }
@@ -776,5 +854,48 @@ mod tests {
             .await
             .unwrap_err();
         assert_eq!(error, HistoryDeleteFailureReason::HistoryDisabled.code());
+    }
+
+    #[test]
+    fn playback_seek_requires_aligned_offset_and_same_archive() {
+        assert_eq!(playback_offset(None, None, 19).unwrap(), 0);
+        assert_eq!(playback_offset(Some(12), Some(19), 19).unwrap(), 12);
+        assert!(playback_offset(Some(13), Some(19), 19).is_err());
+        assert!(playback_offset(Some(12), None, 19).is_err());
+        assert!(playback_offset(None, Some(19), 20).is_err());
+        assert!(playback_offset(Some(12), Some(19), 20).is_err());
+    }
+
+    #[test]
+    fn failed_stream_and_deleted_recording_leave_existing_destination_untouched() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("existing.wav");
+        std::fs::write(&path, b"original").unwrap();
+        let result = write_export(&path, |file| {
+            file.write_all(&[0; 8192])?;
+            Err(std::io::ErrorKind::StorageFull.into())
+        });
+        assert_eq!(result.unwrap_err().kind(), std::io::ErrorKind::StorageFull);
+        assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 1);
+        let history = Arc::new(SessionHistory::new(dir.path().join("history"), false));
+        let id = uuid::Uuid::new_v4().to_string();
+        history.begin(&id, 10).unwrap();
+        history
+            .append_pcm_from(&id, AudioSource::System, 16_000, &[0; 24])
+            .unwrap();
+        history.finalize(&id, 20, false).unwrap();
+        let saved = || {
+            ExportPayload::SavedAudio(Arc::clone(&history), id.clone(), Some(AudioSource::System))
+        };
+        let target = dir.path().join("saved.wav");
+        write_export(&target, |output| saved().write_to(output)).unwrap();
+        assert_eq!(
+            std::fs::read(&target).unwrap(),
+            history.audio_from(&id, AudioSource::System).unwrap()
+        );
+        let pending = saved();
+        history.delete(&id).unwrap();
+        assert!(write_export(&path, |output| pending.write_to(output)).is_err());
+        assert_eq!(std::fs::read(&path).unwrap(), b"original");
     }
 }

@@ -80,7 +80,11 @@ Dừng phụ đề trực tiếp trước khi phát bản ghi. Bấm Phát trong
 
 Bắt đầu phiên máy tính khác sẽ giữ trên màn hình các phụ đề đã xác nhận trong giới hạn. Xóa sẽ gỡ chúng. Việc này không bật lưu bản chép, không chép dòng cũ vào bản chép đã lưu của phiên mới, và không khôi phục phụ đề chưa lưu sau khi thoát ứng dụng.
 
-Việc giữ bản chép giới hạn 10.000 cặp đã xác nhận / 2 MiB chữ và âm thanh 64 MiB. Đạt giới hạn thì ngừng giữ và hiện thông báo. Mốc thời gian của bản chép là lúc xác nhận; WAV bỏ qua khoảng dừng và khoảng kết nối lại, nên hai bên không đồng bộ.
+Mỗi phiên lưu tối đa 10.000 cặp phụ đề đã xác nhận hoặc 2 MiB văn bản, tùy giới hạn nào đạt trước. Âm thanh hệ thống và micrô được ghi riêng, dùng chung giới hạn 1 GiB. Chỉ nội dung đã đạt giới hạn mới ngừng được lưu. Phụ đề trực tiếp vẫn hiển thị.
+
+Khi ghi liên tục cả hai nguồn cùng lúc, bạn có thể ghi khoảng 3 giờ 6 phút ở 24 kHz hoặc 4 giờ 39 phút ở 16 kHz. Nếu chỉ ghi một nguồn, thời lượng tăng gần gấp đôi. Khi kết thúc phiên, việc chuyển sang WAV có thể tạm thời cần thêm dung lượng trống tương đương kích thước bản ghi. Nếu ổ đĩa thiếu chỗ trống, quá trình ghi âm có thể dừng sớm hoặc không lưu được bản ghi.
+
+Dấu thời gian của phụ đề cho biết thời điểm xác nhận từng câu. Tệp WAV bỏ qua các khoảng tạm dừng và kết nối lại nên thời gian phát không khớp trực tiếp với dấu thời gian của phụ đề.
 
 <a id="subtitles"></a>
 

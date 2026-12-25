@@ -3,11 +3,11 @@
 Floating translated subtitles for app playback, your microphone, or both. Watch a video,
 follow a class, or translate a conversation with the original text and translation on screen.
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [Project home](../README_EN.md)
+**English** · [简体中文](README.zh-CN.md) · [Project home](../README_EN.md)
 
 <p align="center" dir="ltr">
-  <img width="648" src="../docs/assets/android/en-overlay.webp" alt="Floating bilingual captions in landscape">
-  <img width="164" src="../docs/assets/android/en-style.webp" alt="Caption style settings">
+  <a href="../docs/assets/android/en-overlay.webp"><img width="648" src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/android/en-overlay.webp" alt="Floating bilingual captions in landscape"></a>
+  <a href="../docs/assets/android/en-style.webp"><img width="164" src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/android/en-style.webp" alt="Caption style settings"></a>
 </p>
 
 <p align="center"><a href="https://mimi.yuxino.cn/en/?lang=en#android-setup">View Mimi’s home screen on Android</a> · <em>Screenshots from an Android 15 emulator with sample captions.</em></p>
