@@ -80,7 +80,11 @@ Zatrzymaj napisy na żywo przed odtworzeniem nagrania. Naciśnij Odtwórz w wido
 
 Rozpoczęcie kolejnej sesji pulpitu zostawia na ekranie już ograniczone potwierdzone napisy. Wyczyść je usuwa. To nie włącza zapisu transkrypcji, nie kopiuje starych wierszy do zapisanej transkrypcji nowej sesji i nie przywraca niezapisanych napisów po wyjściu z aplikacji.
 
-Przechowywanie transkrypcji jest ograniczone do 10 000 potwierdzonych par / 2 MiB tekstu i dźwięku do 64 MiB. Osiągnięcie limitu zatrzymuje przechowywanie i pokazuje powiadomienie. Znaczniki czasu transkrypcji oznaczają czas potwierdzenia; WAV pomija pauzy i przerwy ponownego połączenia, więc nie są zsynchronizowane.
+W jednej sesji można zapisać do 10 000 zatwierdzonych par napisów lub 2 MiB tekstu, zależnie od tego, który limit zostanie osiągnięty wcześniej. Dźwięk systemowy i mikrofon nagrywane są osobno i mają wspólny limit 1 GiB. Zatrzymuje się tylko zapis treści objętej limitem. Napisy na żywo nadal się wyświetlają.
+
+Przy ciągłym nagrywaniu obu źródeł jednocześnie limit wystarcza na około 3 godziny i 6 minut przy 24 kHz lub 4 godziny i 39 minut przy 16 kHz. Przy jednym źródle nagranie może być około dwa razy dłuższe. Po zakończeniu sesji konwersja do WAV może tymczasowo wymagać tyle wolnego miejsca na dysku, ile zajmuje samo nagranie. Brak miejsca może spowodować wcześniejsze zakończenie nagrywania lub błąd zapisu.
+
+Znaczniki czasu wskazują moment zatwierdzenia napisów. Plik WAV pomija pauzy i przerwy podczas ponownego łączenia, więc czas odtwarzania nie odpowiada bezpośrednio tym znacznikom.
 
 <a id="subtitles"></a>
 

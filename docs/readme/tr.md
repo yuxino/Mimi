@@ -46,7 +46,7 @@
 - **Canlı çift dilli altyazılar**: çift dil / çeviri / orijinal anında geçiş, üstte sabitleme ve tıklama geçişi
 - **Uygulama bazlı ses yakalama**: tek uygulama (macOS / Win 11), tek akış (Linux), mikrofon veya ikisi birden
 - **Ücretsiz ve açık kaynaklıdır.** Bulut hizmetleri için kendi erişim bilgilerinizi kullanırsınız. Kullanıma göre ücret alınabilir. Apple çipli ve macOS 26 veya üzeri bir Mac’te uygun dil paketleriyle konuşmayı cihazda tanıyıp çevirebilirsiniz.
-- **Altyazı kaydı varsayılan olarak kapalıdır.** Masaüstünde ve Android’de altyazıları kaydedip TXT veya Markdown biçiminde dışa aktarabilirsiniz. Masaüstünde ayrıca sesi kaydedip WAV biçiminde dışa aktarabilirsiniz.
+- **Altyazı kaydı varsayılan olarak kapalıdır.** Masaüstünde ve Android’de altyazıları kaydedip TXT veya Markdown biçiminde dışa aktarabilirsiniz. Masaüstünde ses kaydı da varsayılan olarak kapalıdır. Sistem sesi ve mikrofon kayıtları için oturum başına toplam sınır 1 GiB’dir. Her iki kaydı ayrı WAV dosyaları olarak dışa aktarabilirsiniz.
 
 ## Sağlayıcılar
 

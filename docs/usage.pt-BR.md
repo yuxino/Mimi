@@ -80,7 +80,11 @@ Pare as legendas ao vivo antes de reproduzir uma gravação. Pressione Reproduzi
 
 Iniciar outra sessão da área de trabalho mantém na tela as legendas confirmadas já limitadas. Limpar as remove. Isso não ativa o salvamento da transcrição, não copia linhas antigas para a transcrição salva da sessão nova, nem restaura legendas não salvas depois de sair do app.
 
-A retenção da transcrição é limitada a 10.000 pares confirmados / 2 MiB de texto e o áudio a 64 MiB. Ao atingir um limite, a retenção para e aparece um aviso. Os horários da transcrição marcam o momento da confirmação; o WAV omite pausas e intervalos de reconexão, então os dois não ficam sincronizados.
+Cada sessão salva até 10.000 pares de legendas confirmados ou 2 MiB de texto, o que ocorrer primeiro. O áudio do sistema e o do microfone são gravados separadamente e compartilham o limite de 1 GiB. Só o conteúdo que atingiu o limite deixa de ser salvo. As legendas ao vivo continuam.
+
+Ao gravar as duas fontes ao mesmo tempo sem interrupções, a duração é de cerca de 3 horas e 6 minutos a 24 kHz ou 4 horas e 39 minutos a 16 kHz. Com uma só fonte, a duração é aproximadamente o dobro. Ao fim da sessão, a conversão para WAV pode exigir temporariamente tanto espaço livre em disco quanto o ocupado pela gravação. A falta de espaço pode interromper a gravação antes do previsto ou impedir que ela seja salva.
+
+Os horários das legendas indicam o momento da confirmação. O arquivo WAV omite pausas e intervalos de reconexão, por isso o tempo de reprodução não corresponde diretamente a esses horários.
 
 <a id="subtitles"></a>
 

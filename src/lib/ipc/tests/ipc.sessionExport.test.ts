@@ -1,6 +1,6 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { invoke } from "@tauri-apps/api/core";
-import { sessionExport, sessionHistoryDeleteMany, sessionHistoryRename, sessionArchiveAudio } from "../../ipc";
+import { sessionExport, sessionHistoryDeleteMany, sessionHistoryRename, sessionArchiveAudio, sessionHistoryAudio } from "../../ipc";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn().mockResolvedValue(undefined) }));
 beforeEach(() => vi.mocked(invoke).mockClear());
@@ -40,4 +40,15 @@ it.each([undefined, "system", "microphone"] as const)("reads current audio with 
 it("sends the exact session ids for batch deletion", async () => {
   await sessionHistoryDeleteMany(["saved-A", "saved-B"]);
   expect(invoke).toHaveBeenCalledExactlyOnceWith("session_history_delete_many", { ids: ["saved-A", "saved-B"] });
+});
+
+it("only sends PCM offset and revision on explicit continuation and replay reads", async () => {
+  await sessionHistoryAudio("a", "microphone");
+  await sessionHistoryAudio("a", "microphone", { offset: 8_388_608, revision: 0 });
+  await sessionArchiveAudio("system", { offset: 0, revision: 4_294_967_295 });
+  expect(vi.mocked(invoke).mock.calls).toEqual([
+    ["session_history_audio", { id: "a", audioSource: "microphone" }],
+    ["session_history_audio", { id: "a", audioSource: "microphone", offset: 8_388_608, revision: 0 }],
+    ["session_archive_audio", { audioSource: "system", offset: 0, revision: 4_294_967_295 }],
+  ]);
 });

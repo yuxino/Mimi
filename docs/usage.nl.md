@@ -80,7 +80,11 @@ Stop live ondertitels voordat je een opname afspeelt. Druk op Afspelen in de lee
 
 Een andere desktopsessie starten houdt de al begrensde bevestigde ondertitels op het scherm. Wissen verwijdert ze. Dit zet het opslaan van transcripten niet aan, kopieert oude regels niet naar het opgeslagen transcript van de nieuwe sessie en herstelt niet-opgeslagen ondertitels niet nadat je de app afsluit.
 
-Transcriptbewaring is beperkt tot 10.000 bevestigde paren / 2 MiB tekst en audio tot 64 MiB. Een limiet bereiken stopt de bewaring en toont een melding. Transcripttijden markeren het bevestigingsmoment; WAV laat pauzes en hiaten bij opnieuw verbinden weg, dus de twee zijn niet gesynchroniseerd.
+Per sessie worden maximaal 10.000 bevestigde ondertitelparen of 2 MiB tekst opgeslagen, afhankelijk van welke grens het eerst wordt bereikt. Systeemgeluid en microfoon worden apart opgenomen en delen een limiet van 1 GiB. Alleen het opslaan van de betreffende inhoud stopt. De live ondertiteling gaat door.
+
+Als je beide bronnen tegelijk en zonder onderbreking opneemt, kun je ongeveer 3 uur en 6 minuten opnemen bij 24 kHz of 4 uur en 39 minuten bij 16 kHz. Met één bron is dat ongeveer twee keer zo lang. Aan het einde van de sessie kan de omzetting naar WAV tijdelijk evenveel vrije schijfruimte vragen als de opname zelf inneemt. Bij ruimtegebrek kan de opname voortijdig stoppen of het opslaan mislukken.
+
+De tijdstempels geven aan wanneer de ondertitels zijn bevestigd. Pauzes en onderbrekingen bij het opnieuw verbinden ontbreken in het WAV-bestand. De afspeeltijd komt daardoor niet rechtstreeks overeen met de tijdstempels.
 
 <a id="subtitles"></a>
 

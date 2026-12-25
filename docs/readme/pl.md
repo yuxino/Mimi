@@ -46,7 +46,7 @@
 - **Dwujęzyczne napisy na żywo**: dwujęzyczne / tłumaczenie / oryginał w każdej chwili, przypinanie i klikanie przez okno
 - **Dźwięk z wybranej aplikacji**: jedna aplikacja (macOS / Win 11), jeden strumień (Linux), mikrofon lub oba
 - **Bezpłatna aplikacja z otwartym kodem źródłowym.** Usługi w chmurze wymagają własnych danych dostępowych i mogą naliczać opłaty za użycie. Na Macu z układem Apple i systemem macOS 26 lub nowszym odpowiednie pakiety językowe umożliwiają lokalne rozpoznawanie mowy i tłumaczenie.
-- **Zapisywanie napisów jest domyślnie wyłączone.** Na komputerze i w systemie Android można zapisywać napisy i eksportować je do formatu TXT lub Markdown. Na komputerze można też nagrywać dźwięk i eksportować go w formacie WAV.
+- **Zapisywanie napisów jest domyślnie wyłączone.** Na komputerze i w systemie Android można zapisywać napisy i eksportować je do formatu TXT lub Markdown. Na komputerze nagrywanie dźwięku jest również domyślnie wyłączone. Dźwięk systemowy i dźwięk z mikrofonu mają wspólny limit 1 GiB na sesję. Obie ścieżki można wyeksportować jako osobne pliki WAV.
 
 ## Dostawcy
 

@@ -80,7 +80,11 @@ Ferma i sottotitoli in diretta prima di riprodurre una registrazione. Premi Ripr
 
 Avviare un’altra sessione desktop mantiene sullo schermo i sottotitoli confermati già limitati. Cancella li rimuove. Questo non attiva il salvataggio della trascrizione, non copia le righe vecchie nella trascrizione salvata della nuova sessione e non ripristina sottotitoli non salvati dopo aver chiuso l’app.
 
-La conservazione della trascrizione è limitata a 10.000 coppie confermate / 2 MiB di testo e l’audio a 64 MiB. Raggiunto un limite, la conservazione si ferma e compare un avviso. Gli orari della trascrizione segnano il momento della conferma; il WAV omette pause e intervalli di riconnessione, quindi i due non sono sincronizzati.
+Per sessione si salvano fino a 10.000 coppie di sottotitoli confermate o 2 MiB di testo, a seconda di quale limite si raggiunge prima. L’audio di sistema e quello del microfono vengono registrati separatamente e condividono il limite di 1 GiB. Si interrompe solo il salvataggio del contenuto interessato. I sottotitoli in diretta continuano.
+
+Registrando entrambe le sorgenti senza interruzioni, la durata è di circa 3 ore e 6 minuti a 24 kHz o 4 ore e 39 minuti a 16 kHz. Con una sola sorgente la durata è circa doppia. Al termine della sessione, la conversione in WAV può richiedere temporaneamente uno spazio libero su disco pari alle dimensioni della registrazione. Se lo spazio è insufficiente, la registrazione può interrompersi prima del previsto o il salvataggio può fallire.
+
+Gli orari dei sottotitoli indicano il momento della conferma. Il file WAV omette le pause e le interruzioni durante la riconnessione, perciò il tempo di riproduzione non coincide direttamente con questi orari.
 
 <a id="subtitles"></a>
 

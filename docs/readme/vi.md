@@ -46,7 +46,7 @@
 - **Phụ đề song ngữ trực tiếp**: chuyển song ngữ / bản dịch / nguyên bản tức thì, ghim nổi & nhấn xuyên
 - **Thu âm theo từng ứng dụng**: một app (macOS / Win 11), một luồng (Linux), micrô hoặc cả hai
 - **Miễn phí và mã nguồn mở.** Dịch vụ đám mây yêu cầu thông tin xác thực của riêng bạn và có thể tính phí theo mức sử dụng. Trên máy Mac dùng chip Apple chạy macOS 26 trở lên, bạn có thể nhận dạng giọng nói và dịch ngay trên máy khi đã cài gói ngôn ngữ phù hợp.
-- **Mặc định, tính năng lưu phụ đề được tắt.** Trên máy tính và Android, bạn có thể lưu và xuất phụ đề dưới dạng TXT hoặc Markdown. Trên máy tính, bạn còn có thể ghi âm và xuất tệp WAV.
+- **Mặc định, tính năng lưu phụ đề được tắt.** Trên máy tính và Android, bạn có thể lưu và xuất phụ đề dưới dạng TXT hoặc Markdown. Trên máy tính, tính năng ghi âm cũng mặc định tắt. Âm thanh hệ thống và micrô được ghi riêng với tổng giới hạn 1 GiB mỗi phiên và có thể xuất thành các tệp WAV riêng.
 
 ## Nhà cung cấp
 

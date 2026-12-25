@@ -46,7 +46,7 @@
 - **Subtitel dwibahasa langsung**: ganti dwibahasa / terjemahan / asli kapan saja, selalu di atas & click-through
 - **Tangkap audio per aplikasi**: satu app (macOS / Win 11), satu aliran (Linux), mikrofon, atau keduanya
 - **Gratis dan bersumber terbuka.** Layanan cloud memerlukan kredensial Anda sendiri dan dapat mengenakan biaya sesuai pemakaian. Mac dengan chip Apple dan macOS 26 atau lebih baru mendukung pengenalan ucapan dan terjemahan lokal jika paket bahasa yang sesuai terpasang.
-- **Penyimpanan takarir nonaktif secara default.** Di desktop dan Android, Anda dapat menyimpan dan mengekspor takarir sebagai TXT atau Markdown. Di desktop, Anda juga dapat merekam audio dan mengekspornya sebagai WAV.
+- **Penyimpanan takarir nonaktif secara default.** Di desktop dan Android, Anda dapat menyimpan dan mengekspor takarir sebagai TXT atau Markdown. Di desktop, perekaman audio juga nonaktif secara default. Audio sistem dan mikrofon direkam dengan batas gabungan 1 GiB per sesi dan dapat diekspor sebagai berkas WAV terpisah.
 
 ## Penyedia
 

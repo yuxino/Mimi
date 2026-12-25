@@ -51,6 +51,15 @@ function resetWorkspace(next) {
     { id: "33333333-3333-4333-8333-333333333333", startedAtMs: workspaceEpoch - 172_800_000,
       endedAtMs: workspaceEpoch - 172_788_000, count: 3, limited: false, hasAudio: false, audioSources: [] },
   ] : [];
+  if (next.audioPcmBytes) {
+    for (const item of history.filter(item => item.hasAudio)) {
+      item.audioTracks = item.audioSources.map(source => ({
+        source, sampleRate: 16_000,
+        pcmBytes: source === "microphone" ? next.microphonePcmBytes ?? next.audioPcmBytes : next.audioPcmBytes,
+      }));
+    }
+    if (history.length) history[0].audioIncomplete = next.audioIncomplete;
+  }
   workspace = {
     scenario, history, current: hasCurrent ? entries.slice(0, 4) : [],
     transcripts: Object.fromEntries(history.map(item => [item.id, item.count ? entries.slice(0, item.count) : []])),
@@ -109,14 +118,18 @@ function transcriptPage(entries, query = "", page = 0) {
   return { total: matches.length, page: index, entries: structuredClone(matches.slice(index * 30, index * 30 + 30)) };
 }
 
-function syntheticWav() {
+function syntheticWav(offset = 0, source) {
   // Local silence exercises real decoding, seeking and playback without media.
-  const buffer = new ArrayBuffer(44 + 256_000), view = new DataView(buffer);
+  const total = (source === "microphone" ? fixture.microphonePcmBytes : undefined) ?? fixture.audioPcmBytes ?? 256_000;
+  if (offset < 0 || offset >= total || offset % 2 !== 0) throw new Error("fixture_audio_offset");
+  const length = Math.min(8 * 1024 * 1024, total - offset);
+  const buffer = new ArrayBuffer(8 + 44 + length), view = new DataView(buffer, 8);
+  new DataView(buffer).setUint32(0, total, true);
   const write = (offset, text) => [...text].forEach((letter, index) => view.setUint8(offset + index, letter.charCodeAt(0)));
-  write(0, "RIFF"); view.setUint32(4, buffer.byteLength - 8, true); write(8, "WAVE"); write(12, "fmt ");
+  write(0, "RIFF"); view.setUint32(4, view.byteLength - 8, true); write(8, "WAVE"); write(12, "fmt ");
   view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
   view.setUint32(24, 16_000, true); view.setUint32(28, 32_000, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
-  write(36, "data"); view.setUint32(40, 256_000, true);
+  write(36, "data"); view.setUint32(40, length, true);
   return buffer;
 }
 
@@ -162,11 +175,11 @@ async function invokeWorkspace(command, args = {}) {
     if (fixture.failAudioRead) throw new Error("fixture_audio_unavailable");
     const item = owner.history.find(item => item.id === args.id);
     if (!item?.hasAudio || (args.audioSource && !item.audioSources.includes(args.audioSource))) throw new Error("fixture_audio_unavailable");
-    return syntheticWav();
+    return syntheticWav(args.offset, args.audioSource);
   }
   if (command === "session_archive_audio") {
     if (fixture.failAudioRead || useStore.getState().session.isActive || !owner.archive.audioBytes) throw new Error("fixture_audio_unavailable");
-    return syntheticWav();
+    return syntheticWav(args.offset, args.audioSource);
   }
   if (command === "session_history_delete") {
     if (owner.scenario === "delete-fail" || fixture.failDelete) throw new Error("fixture_delete_failed");

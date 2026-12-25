@@ -47,11 +47,26 @@ fn recording_write_failure_does_not_count_samples_or_claim_a_complete_dual_recor
     );
     assert!(failed.status_changed && failed.write_failed);
     assert_eq!(stats.audio_bytes, 0);
-    for source in [AudioSource::Microphone, AudioSource::System] {
-        let recovered =
-            append_recorded_audio(&mut stats, (7, 11), source, 16_000, &[1, 0], |_| Ok(()));
-        assert!(!recovered.status_changed);
-    }
+    let other = append_recorded_audio(
+        &mut stats,
+        (7, 11),
+        AudioSource::Microphone,
+        16_000,
+        &[0, 0],
+        |_| Ok(()),
+    );
+    assert!(!other.status_changed);
+    let blocked = append_recorded_audio(
+        &mut stats,
+        (7, 11),
+        AudioSource::System,
+        16_000,
+        &[0, 0],
+        |_| panic!("failed track must not resume or spam logs"),
+    );
+    assert!(!blocked.status_changed && !blocked.write_failed);
+    assert_eq!(stats.audio_bytes, 2);
+    assert!(!stats.audio_limited);
     assert_eq!(
         stats.audio_evidence.write_status(false),
         AudioRecordingStatus::Error
@@ -112,7 +127,8 @@ fn recording_rejects_stale_attempts_and_empty_or_invalid_pcm_without_success_evi
         &[1],
         |_| panic!("unaligned audio must not be appended"),
     );
-    assert!(invalid.status_changed);
+    assert!(invalid.status_changed && invalid.write_failed);
+    assert!(!stats.audio_limited);
     assert_eq!(stats.audio_bytes, 0);
     assert_eq!(
         stats.audio_evidence.write_status(stats.audio_limited),
@@ -166,5 +182,38 @@ fn profile_selection_preserves_recordings_by_rejecting_sample_rate_changes() {
                 }
             );
         }
+    }
+}
+
+#[test]
+fn both_inputs_can_record_a_full_meeting_without_early_cutoff() {
+    for rate in [16_000_u32, 24_000] {
+        let directory = tempfile::tempdir().unwrap();
+        let history = SessionHistory::new(directory.path().to_path_buf(), false);
+        let id = uuid::Uuid::new_v4().to_string();
+        history.begin(&id, 100).unwrap();
+        let mut stats = recording_stats(AudioInput::Both);
+        let second = vec![0_u8; rate as usize * 2];
+        for elapsed in 0..1_200 {
+            for source in [AudioSource::System, AudioSource::Microphone] {
+                let result =
+                    append_recorded_audio(&mut stats, (7, 11), source, rate, &second, |data| {
+                        history.append_pcm_from(&id, source, rate, data)
+                    });
+                assert!(!result.write_failed);
+                assert!(
+                    !stats.audio_limited,
+                    "rate={rate} elapsed={elapsed} total={}",
+                    stats.audio_bytes
+                );
+            }
+        }
+        assert_eq!(stats.audio_bytes, 1_200 * 2 * second.len());
+        assert_eq!(
+            stats.audio_evidence.write_status(false),
+            AudioRecordingStatus::Recording
+        );
+        assert!(history.finalize(&id, 1_200_100, false).unwrap());
+        assert_eq!(history.list().unwrap()[0].audio_sources.len(), 2);
     }
 }

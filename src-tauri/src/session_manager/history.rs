@@ -1,11 +1,13 @@
 //! Opt-in local history, selected-input audio recording, bounded metadata and export finalization.
 
 use super::fixtures::finish_ui_test_archive;
-use super::recording_state::RecordingEvidence;
+use super::recording_space::RecordingSpace;
+use super::recording_state::{AudioRecordingStatus, RecordingEvidence};
 use super::SessionManager;
 use crate::core::audio::audio_input::AudioSource;
 use crate::pipeline_log;
-use crate::session_history::SessionHistory;
+use crate::session_history::{AudioIncomplete, SessionHistory};
+use crate::session_manager::Recording;
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
@@ -17,6 +19,7 @@ pub(super) struct LocalCaptureStats {
     pub(super) transcript_limited: bool,
     pub(super) audio_bytes: usize,
     pub(super) audio_limited: bool,
+    pub(super) space: RecordingSpace,
     pub(super) sample_rate: u32,
     pub(super) audio_evidence: RecordingEvidence,
 }
@@ -37,6 +40,9 @@ pub(super) fn append_recorded_audio(
     append: impl FnOnce(&[u8]) -> std::io::Result<()>,
 ) -> AudioWriteOutcome {
     if !stats.audio_evidence.owns(owner.0, owner.1, source)
+        // Resuming a failed file would silently splice out missing samples.
+        // A healthy second source can still retain its own audio.
+        || stats.audio_evidence.failed_for(source)
         || stats.audio_limited
         || data.is_empty()
     {
@@ -48,9 +54,7 @@ pub(super) fn append_recorded_audio(
         || !data.len().is_multiple_of(2)
         || (stats.sample_rate != 0 && stats.sample_rate != sample_rate)
     {
-        stats.audio_limited = true;
-        // Invalid PCM stops retention too, but must not look like a full disk
-        // quota to the indicator.
+        write_failed = true;
         stats.audio_evidence.record(owner.0, owner.1, source, false);
     } else {
         let available = crate::core::lifecycle::session_archive::AUDIO_BYTE_LIMIT
@@ -80,6 +84,7 @@ pub(super) fn finalize_pending_history(
     id: &str,
     ended_at_ms: u64,
     limited: bool,
+    audio_incomplete: Option<AudioIncomplete>,
     retain_text: bool,
     retain_audio: bool,
 ) -> std::io::Result<bool> {
@@ -95,7 +100,12 @@ pub(super) fn finalize_pending_history(
     if !retain_audio {
         history.clear_audio(id)?;
     }
-    history.finalize(id, ended_at_ms, limited)
+    history.finalize_with_audio_status(
+        id,
+        ended_at_ms,
+        limited,
+        audio_incomplete.filter(|_| retain_audio),
+    )
 }
 
 impl SessionManager {
@@ -120,6 +130,8 @@ impl SessionManager {
             }
             let Some(id) = pending.as_deref() else { return };
             let mut stats = self.history_stats.lock().unwrap();
+            let written = stats.audio_bytes;
+            let mut space = stats.space;
             let outcome = append_recorded_audio(
                 &mut stats,
                 (generation, attempt),
@@ -127,10 +139,12 @@ impl SessionManager {
                 sample_rate,
                 data,
                 |accepted| {
+                    space.check(self.history.directory(), written, accepted.len())?;
                     self.history
                         .append_pcm_from(id, source, sample_rate, accepted)
                 },
             );
+            stats.space = space;
             if outcome.write_failed {
                 // Commit failure to this archive before releasing its owner;
                 // a later start may reset the shared error flag.
@@ -181,6 +195,7 @@ impl SessionManager {
             let mut stats = self.history_stats.lock().unwrap();
             stats.audio_bytes = 0;
             stats.audio_limited = false;
+            stats.space = RecordingSpace::default();
             stats.sample_rate = 0;
             stats.audio_evidence = RecordingEvidence::default();
             drop(stats);
@@ -259,19 +274,31 @@ impl SessionManager {
             self.history_pending_audio.store(false, Ordering::SeqCst);
             return Ok(());
         }
-        let limited = self.history_stats.lock().unwrap().transcript_limited;
-        if let Err(error) = finalize_pending_history(
+        let (limited, audio_incomplete) = {
+            let stats = self.history_stats.lock().unwrap();
+            let status = match stats.audio_evidence.write_status(stats.audio_limited) {
+                AudioRecordingStatus::Error => Some(AudioIncomplete::WriteError),
+                AudioRecordingStatus::Limited => Some(AudioIncomplete::Limit),
+                _ => None,
+            };
+            (stats.transcript_limited, status)
+        };
+        let saved = finalize_pending_history(
             &self.history,
             id,
             crate::core::subtitles::subtitle_reducer::now_epoch_ms(),
             limited,
+            audio_incomplete,
             self.history_pending_text.load(Ordering::SeqCst),
             self.history_pending_audio.load(Ordering::SeqCst),
-        ) {
-            self.history_save_error.store(true, Ordering::SeqCst);
-            return Err(error);
-        }
-        self.history_save_error.store(false, Ordering::SeqCst);
+        )
+        .inspect_err(|_| self.history_save_error.store(true, Ordering::SeqCst))?;
+        // When even the first frame failed there is no saved item on which
+        // to show the warning. Keep it visible until clear or the next start.
+        self.history_save_error.store(
+            !saved && audio_incomplete == Some(AudioIncomplete::WriteError),
+            Ordering::SeqCst,
+        );
         *self.history_stats.lock().unwrap() = LocalCaptureStats::default();
         *pending = None;
         self.history_pending_text.store(false, Ordering::SeqCst);
@@ -327,10 +354,10 @@ impl SessionManager {
         }
     }
 
-    pub fn export_audio_from(
+    pub(crate) fn open_recording(
         &self,
         source: Option<AudioSource>,
-    ) -> std::io::Result<Option<Vec<u8>>> {
+    ) -> std::io::Result<Option<Recording>> {
         if self.is_ui_test() {
             let recordings = self.recording.lock().unwrap();
             let index = match source {
@@ -351,14 +378,20 @@ impl SessionManager {
                     first
                 }
             };
-            return Ok(index.and_then(|index| recordings[index].export()));
+            return Ok(index
+                .and_then(|index| recordings[index].export())
+                .map(Recording::Fixture));
         }
         let pending = self.history_pending_id.lock().unwrap();
         match pending
             .as_deref()
             .filter(|_| self.history_pending_audio.load(Ordering::SeqCst))
         {
-            Some(id) => self.history.audio_selected(id, source).map(Some),
+            Some(id) => self
+                .history
+                .open_audio_selected(id, source)
+                .map(Recording::Track)
+                .map(Some),
             None => Ok(None),
         }
     }

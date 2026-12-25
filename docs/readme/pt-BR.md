@@ -46,7 +46,7 @@
 - **Legendas bilíngues ao vivo**: bilíngue, só tradução ou original, janela fixa e clique atravessável
 - **Áudio por aplicativo**: um app (macOS / Win 11), um fluxo (Linux), microfone ou ambos juntos
 - **Gratuito e de código aberto.** Use suas próprias credenciais nos serviços em nuvem, que podem cobrar pelo uso. Em Macs com chip da Apple e macOS 26 ou posterior, os pacotes de idiomas compatíveis permitem reconhecer e traduzir a fala no próprio dispositivo.
-- **O salvamento de legendas vem desativado.** No computador e no Android, você pode salvar e exportar as legendas em TXT ou Markdown. No computador, também pode gravar o áudio e exportá-lo em WAV.
+- **O salvamento de legendas vem desativado.** No computador e no Android, você pode salvar e exportar as legendas em TXT ou Markdown. No computador, a gravação de áudio também vem desativada. O áudio do sistema e o do microfone compartilham o limite de 1 GiB por sessão e podem ser exportados em arquivos WAV separados.
 
 ## Provedores
 

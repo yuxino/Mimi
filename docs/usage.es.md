@@ -80,7 +80,11 @@ Detén los subtítulos en directo antes de reproducir una grabación. Pulsa Repr
 
 Empezar otra sesión de escritorio conserva en pantalla los subtítulos confirmados ya acotados. Borrar los quita. Esto no activa el guardado de la transcripción, no copia líneas antiguas en la transcripción guardada de la sesión nueva, ni restaura subtítulos no guardados después de salir de la app.
 
-La retención de la transcripción se limita a 10.000 pares confirmados / 2 MiB de texto y el audio a 64 MiB. Al llegar a un límite se detiene la retención y aparece un aviso. Las marcas de tiempo de la transcripción indican el momento de confirmación; el WAV omite pausas y huecos de reconexión, así que no están sincronizados.
+Por sesión se guardan hasta 10.000 pares de subtítulos confirmados o 2 MiB de texto, lo que ocurra primero. El audio del sistema y el del micrófono se graban por separado y comparten un límite de 1 GiB. Al alcanzar un límite, solo se deja de guardar ese contenido. Los subtítulos en directo continúan.
+
+Al grabar ambas fuentes a la vez sin interrupciones, caben unas 3 horas y 6 minutos a 24 kHz o 4 horas y 39 minutos a 16 kHz. Con una sola fuente, la duración se duplica aproximadamente. Al finalizar la sesión, la conversión a WAV puede necesitar temporalmente tanto espacio libre en disco como ocupa la grabación. Si falta espacio, la grabación puede terminar antes de tiempo o fallar al guardarse.
+
+Las marcas de tiempo indican cuándo se confirmó cada subtítulo. El archivo WAV omite las pausas y los intervalos de reconexión, por lo que el tiempo de reproducción no coincide directamente con esas marcas.
 
 <a id="subtitles"></a>
 
