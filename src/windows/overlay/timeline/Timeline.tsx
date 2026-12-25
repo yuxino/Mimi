@@ -218,6 +218,28 @@ export const Timeline = memo(function Timeline({
     scroll.contentChanged(element, newBlock && motionEnabled ? "smooth" : "instant", motionEnabled);
   }, [blocks.length, lastTextLength, fontSize, fontFamily, alignment, blendsWithBackground, motionEnabled, displayMode, scroll]);
 
+  const clippedMetadata = useRef<HTMLElement | null>(null);
+  const updateClippedMetadata = useCallback((element: HTMLElement) => {
+    // Following a wrapping preview can leave just the bottom of a clock or
+    // source icon above the text. Only one header can straddle the top edge.
+    let clipped: HTMLElement | null = null;
+    if (!readingHistory && (showTimestamps || microphoneEnabled) && element.scrollTop > 0) {
+      const edge = element.getBoundingClientRect().top;
+      const headers = element.querySelectorAll<HTMLElement>(".subtitle-metadata");
+      for (let i = headers.length - 1; i >= 0; i--) {
+        const rect = headers[i].getBoundingClientRect();
+        if (rect.top >= edge) continue;
+        if (rect.bottom > edge) clipped = headers[i];
+        break;
+      }
+    }
+    // Preserve geometry and accessibility. The clock's own fade-in cannot
+    // override opacity on its parent, even during a smooth scroll.
+    if (clipped === clippedMetadata.current) return;
+    if (clippedMetadata.current) clippedMetadata.current.style.opacity = "";
+    if (clipped) clipped.style.opacity = "0";
+    clippedMetadata.current = clipped;
+  }, [readingHistory, showTimestamps, microphoneEnabled]);
   useLayoutEffect(() => {
     const element = containerRef.current;
     if (!element) return;
@@ -225,10 +247,11 @@ export const Timeline = memo(function Timeline({
       const height = Math.round(element.clientHeight);
       if (height > 0) setViewportHeight(height);
       scroll.reflow(element);
+      updateClippedMetadata(element);
     };
     resized();
     return observeTimelineResize(element, resized);
-  }, [scroll, blockLayoutKey]);
+  }, [scroll, blockLayoutKey, updateClippedMetadata]);
 
   return (
     <div
@@ -294,6 +317,7 @@ export const Timeline = memo(function Timeline({
       }}
       onScroll={(event) => {
         scroll.scrolled(event.currentTarget);
+        updateClippedMetadata(event.currentTarget);
         // Hiding the reading footer lengthens the track under the held thumb.
         // Publish the return to live after release, when the track can resize.
         const following = scroll.isFollowing();

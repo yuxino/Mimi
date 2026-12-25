@@ -48,6 +48,60 @@ async function mount(list = blocks) {
   scrollTop = 120;
 }
 
+it.each([
+  { immersive: true, timestamps: true, input: "system" },
+  { immersive: false, timestamps: true, input: "microphone" },
+  { immersive: true, timestamps: false, input: "microphone" },
+] as const)("shows only whole metadata while following ($input, immersive=$immersive, timestamps=$timestamps)", async ({ immersive, timestamps, input }) => {
+  const history = { ...blocks[0], audioSource: input };
+  const live = { ...blocks[1], audioSource: input, createdAt: null, presentation: "live" as const };
+  await act(async () => root.render(<Timeline blocks={[history, live]} displayMode="bilingual" fontSize={16}
+    alignment="left" color="white" audioInput={input} showTimestamps={timestamps} blendsWithBackground={immersive} />));
+  timeline = host.firstElementChild as HTMLDivElement;
+  const [header, liveHeader] = timeline.querySelectorAll<HTMLElement>(".subtitle-metadata");
+  // Reuse the 561 × 188 immersive geometry for each kind of metadata.
+  // Wrapping scrolls the timeline by 18 px, leaving 6 px of the old header.
+  let height = 127;
+  Object.defineProperties(timeline, {
+    clientHeight: { value: 131 }, scrollHeight: { get: () => height },
+  });
+  timeline.scrollTo = ((options: ScrollToOptions) => { timeline.scrollTop = options.top ?? 0; }) as HTMLElement["scrollTo"];
+  timeline.getBoundingClientRect = () => ({ top: 51, bottom: 182 } as DOMRect);
+  header.getBoundingClientRect = () => ({ top: 57 - timeline.scrollTop, bottom: 75 - timeline.scrollTop } as DOMRect);
+  if (liveHeader) liveHeader.getBoundingClientRect = () => ({ top: 131 - timeline.scrollTop, bottom: 149 - timeline.scrollTop } as DOMRect);
+  const reflow = async () => act(async () => resizeRow(timeline.lastElementChild!));
+  const keyDown = async (key: string) => act(async () => timeline.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true })));
+  await reflow();
+  expect(header.style.opacity).toBe("");
+  height = 149;
+  await reflow();
+  expect(timeline.scrollTop).toBe(18);
+  expect(header.style.opacity).toBe("0");
+  if (timestamps) expect(header.querySelector("time")?.dateTime).toBe(new Date(history.createdAt!).toISOString());
+  if (input === "microphone") {
+    expect(header.querySelector(".subtitle-audio-source")?.getAttribute("role")).toBe("img");
+    expect(liveHeader.style.opacity).toBe("");
+  }
+  expect(timeline.lastElementChild!.querySelector("time")).toBeNull();
+  await keyDown("ArrowUp");
+  expect(timeline.scrollTop).toBe(18); // Reading intent precedes the native scroll.
+  expect(header.style.opacity).toBe("");
+  await keyDown("Home");
+  expect(timeline.scrollTop).toBe(0);
+  expect(header.style.opacity).toBe("");
+  await keyDown("End");
+  expect(header.style.opacity).toBe("0");
+  timeline.scrollTop = 6; // The full clock now fits exactly at the edge.
+  await act(async () => timeline.dispatchEvent(new Event("scroll")));
+  expect(header.style.opacity).toBe("");
+  timeline.scrollTop = 18;
+  await act(async () => timeline.dispatchEvent(new Event("scroll")));
+  expect(header.style.opacity).toBe("0");
+  height = 127;
+  await reflow();
+  expect(header.style.opacity).toBe("");
+});
+
 it("starts a new sentence glide before measuring rows and preserves it through delayed layout", async () => {
   await mount();
   const movements: Array<{ before: number; after: number; behavior?: ScrollBehavior }> = [];
