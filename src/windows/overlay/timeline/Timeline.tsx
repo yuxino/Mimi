@@ -218,6 +218,26 @@ export const Timeline = memo(function Timeline({
     scroll.contentChanged(element, newBlock && motionEnabled ? "smooth" : "instant", motionEnabled);
   }, [blocks.length, lastTextLength, fontSize, fontFamily, alignment, blendsWithBackground, motionEnabled, displayMode, scroll]);
 
+  const clippedEdge = useRef<HTMLElement | null>(null);
+  const updateClippedEdge = useCallback((element: HTMLElement) => {
+    const next = readingHistory ? null : partialLiveEdge(element);
+    const previous = clippedEdge.current;
+    if (previous && previous !== next?.node) {
+      previous.style.clipPath = "";
+      previous.style.opacity = "";
+      previous.style.pointerEvents = "";
+    }
+    if (next?.inset) {
+      // The same wrapped lane can scroll through several line boundaries.
+      const clip = `inset(${next.inset}px -${LANE_INK_BLEED}px 0px)`;
+      if (next.node.style.clipPath !== clip) next.node.style.clipPath = clip;
+    } else if (next && previous !== next.node) {
+      // Hide the whole label, including its hover target and animated clock.
+      next.node.style.opacity = "0";
+      next.node.style.pointerEvents = "none";
+    }
+    clippedEdge.current = next?.node ?? null;
+  }, [readingHistory]);
   useLayoutEffect(() => {
     const element = containerRef.current;
     if (!element) return;
@@ -225,10 +245,11 @@ export const Timeline = memo(function Timeline({
       const height = Math.round(element.clientHeight);
       if (height > 0) setViewportHeight(height);
       scroll.reflow(element);
+      updateClippedEdge(element);
     };
     resized();
     return observeTimelineResize(element, resized);
-  }, [scroll, blockLayoutKey]);
+  }, [scroll, blockLayoutKey, updateClippedEdge, audioInput, showTimestamps, displayMode, liveBlockCount]);
 
   return (
     <div
@@ -294,6 +315,7 @@ export const Timeline = memo(function Timeline({
       }}
       onScroll={(event) => {
         scroll.scrolled(event.currentTarget);
+        updateClippedEdge(event.currentTarget);
         // Hiding the reading footer lengthens the track under the held thumb.
         // Publish the return to live after release, when the track can resize.
         const following = scroll.isFollowing();
@@ -396,7 +418,8 @@ export const Timeline = memo(function Timeline({
                 {formatTimestamp(timestamp)}
               </time>}
             </div>}
-            <div style={{ display: "flex", alignItems: "flex-start", gap: inlineSource ? 6 : 0 }}>
+            <div data-past-caption={!isLast && block.presentation === "history" ? "" : undefined}
+              style={{ display: "flex", alignItems: "flex-start", gap: inlineSource ? 6 : 0 }}>
             {inlineSource && <span style={{ paddingTop: 4, display: "inline-flex" }}>{sourceIndicator}</span>}
             <div style={{ display: "flex", flexDirection: "column", gap: laneGap, minWidth: 0, flex: 1 }}>
               {block.source !== null && displayMode !== "translation" ? (
@@ -462,6 +485,31 @@ export const Timeline = memo(function Timeline({
     </div>
   );
 });
+
+// Keep layout and accessible text intact. Only the topmost intersecting
+// label or past lane can straddle the viewport edge. Never trim a live draft.
+function partialLiveEdge(element: HTMLElement) {
+  if (element.scrollTop <= 0) return null;
+  const edge = element.getBoundingClientRect().top;
+  const parts = element.querySelectorAll<HTMLElement>(".subtitle-metadata, [data-past-caption] [data-line-height]");
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const node = parts[i];
+    const { top, bottom } = node.getBoundingClientRect();
+    if (top >= edge || bottom <= top) continue;
+    if (bottom <= edge) break;
+    const line = Number(node.dataset.lineHeight);
+    if (!line) return { node, inset: 0 };
+    // Compact lanes are bottom-aligned. Leave complete lines untouched,
+    // allowing half a CSS pixel for fractional device scaling.
+    const visible = bottom - edge;
+    const whole = Math.floor((visible + 0.5) / line) * line;
+    if (visible - whole <= 0.5) break;
+    // Include the inline microphone, if any, in the same cut as its text.
+    const body = node.closest<HTMLElement>("[data-past-caption]")!;
+    return { node: body, inset: bottom - body.getBoundingClientRect().top - whole };
+  }
+  return null;
+}
 
 interface LaneProps {
   text: string;
@@ -584,6 +632,7 @@ function CompactLane({
   return (
     <div
       ref={viewportRef}
+      data-line-height={lineHeightPx}
       {...(__MIMI_DEVELOPMENT_BUILD__ ? { "data-debug-lane": kind } : {})}
       aria-label={text}
       aria-hidden={hidden || undefined}
