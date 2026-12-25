@@ -9,12 +9,12 @@
       "file": "readme-preview-en.webp",
       "width": 1920,
       "height": 1080,
-      "browser": "Chrome/158.0.8127.91",
+      "browser": "Chrome/158.0.8127.89",
       "platform": "darwin",
-      "revision": "13e48ba322ade5f92197cf3406e32f943cd3ff41",
-      "dirtyUi": true,
+      "revision": "d3f056b9406a119425d64d02eb84d57c3d851ce7",
+      "dirtyUi": false,
       "localeSha256": "44c1bc4d134694ed706138513f8eb919148b39f809ab77625b9417ae0574180e",
-      "sha256": "079b345e972ee6aac9268529ded8544a1e74d94ccba23109c3ea3825dd663c1e"
+      "sha256": "a74b726afc6584513a1b7309b501a7a54a44220227f1b59980e0a5fbc10d6c17"
     },
     "zh-CN": {
       "locale": "zh-CN",
@@ -25,12 +25,12 @@
       "file": "readme-preview-zh-CN.webp",
       "width": 1920,
       "height": 1080,
-      "browser": "Chrome/158.0.8127.91",
+      "browser": "Chrome/158.0.8127.89",
       "platform": "darwin",
-      "revision": "13e48ba322ade5f92197cf3406e32f943cd3ff41",
-      "dirtyUi": true,
+      "revision": "d3f056b9406a119425d64d02eb84d57c3d851ce7",
+      "dirtyUi": false,
       "localeSha256": "afa2851c1fd2a2215a3932d6f9d3a52952f2ee403e8b3acebdf3a510ffe56da9",
-      "sha256": "cb025fa031275eab3e18b809b154802298a9833f556e2e5f012b9de5da2c3b07"
+      "sha256": "71467f7a4cddaf982b43eb955fdfd32c1bf83b1d2873486ee83ac41833eb1156"
     },
     "zh-TW": {
       "locale": "zh-TW",
@@ -41,12 +41,12 @@
       "file": "readme-preview-zh-TW.webp",
       "width": 1920,
       "height": 1080,
-      "browser": "Chrome/158.0.8127.91",
+      "browser": "Chrome/158.0.8127.89",
       "platform": "darwin",
-      "revision": "13e48ba322ade5f92197cf3406e32f943cd3ff41",
-      "dirtyUi": true,
+      "revision": "d3f056b9406a119425d64d02eb84d57c3d851ce7",
+      "dirtyUi": false,
       "localeSha256": "1acc45e229a3336ac05f4ce7b1421215afdaef420c362f42873bf23e702b2c46",
-      "sha256": "5b82609ae8490156711337614ed6b7c90fd9b8f3b17f49fb92720ce902cbdf3d"
+      "sha256": "129562e47edf4b9f45ffa75707a12d4c39ba22c27d9210b8ad8799c12937df4c"
     },
     "ja": {
       "locale": "ja",
@@ -57,12 +57,12 @@
       "file": "readme-preview-ja.webp",
       "width": 1920,
       "height": 1080,
-      "browser": "Chrome/158.0.8127.91",
+      "browser": "Chrome/158.0.8127.89",
       "platform": "darwin",
-      "revision": "13e48ba322ade5f92197cf3406e32f943cd3ff41",
-      "dirtyUi": true,
+      "revision": "d3f056b9406a119425d64d02eb84d57c3d851ce7",
+      "dirtyUi": false,
       "localeSha256": "6d019adde99499b5cef9ded91599ba176806d9b66f3d6a1af0dffbae71bbc059",
-      "sha256": "dc709e0382ee29d2c31ed8e6f0673187a1774c8b17f355a5e8d11decb6cdd83c"
+      "sha256": "8f974504594b8b2e5e6c744f2b7dd00832c8e086da0d0f94cdf8f35d7f9aab10"
     },
     "th": {
       "locale": "th",
@@ -73,12 +73,12 @@
       "file": "readme-preview-th.webp",
       "width": 1920,
       "height": 1080,
-      "browser": "Chrome/158.0.8127.91",
+      "browser": "Chrome/158.0.8127.89",
       "platform": "darwin",
-      "revision": "13e48ba322ade5f92197cf3406e32f943cd3ff41",
-      "dirtyUi": true,
+      "revision": "d3f056b9406a119425d64d02eb84d57c3d851ce7",
+      "dirtyUi": false,
       "localeSha256": "b4c33a43456ce7b279546d4c33c2b4aa3613bb8383601c02aa89f3b84de304ea",
-      "sha256": "03dec222170b1594bbbe23d6d0d4ff634a2b492ebdccce2689cf2debe8f39023"
+      "sha256": "0c884022e51d834f77dff3425fc07efb9af89bd1520d77434f5ff07aa3bd94a7"
     },
     "ko": {
       "locale": "ko",
@@ -89,12 +89,12 @@
       "file": "readme-preview-ko.webp",
       "width": 1920,
       "height": 1080,
-      "browser": "Chrome/158.0.8127.91",
+      "browser": "Chrome/158.0.8127.89",
       "platform": "darwin",
-      "revision": "13e48ba322ade5f92197cf3406e32f943cd3ff41",
-      "dirtyUi": true,
+      "revision": "d3f056b9406a119425d64d02eb84d57c3d851ce7",
+      "dirtyUi": false,
       "localeSha256": "3c92629c7600a100bccf897c0892c84d132d40727188a931827f548936f4fefb",
-      "sha256": "53087d4efc5e97804f67096ad2972b57129b368b671024b3f7f85710dcfb0380"
+      "sha256": "833caadafaa8c16bb6a7aeb62a78c546f13f279de1b5224d6f1dc1c1492ffa2c"
     },
     "fr": {
       "locale": "fr",
@@ -105,12 +105,12 @@
       "file": "readme-preview-fr.webp",
       "width": 1920,
       "height": 1080,
-      "browser": "Chrome/158.0.8127.91",
+      "browser": "Chrome/158.0.8127.89",
       "platform": "darwin",
-      "revision": "13e48ba322ade5f92197cf3406e32f943cd3ff41",
-      "dirtyUi": true,
+      "revision": "d3f056b9406a119425d64d02eb84d57c3d851ce7",
+      "dirtyUi": false,
       "localeSha256": "706ccca84a46bfcc5062f3fc8362658442a465574c1d4050a46e15f5db87ab1d",
-      "sha256": "d24224b4b44c956844f1624ebc470ef7cd09e7b6d14cd9fe1108877282862e8f"
+      "sha256": "acabf2e62b6e18886ce37b00bd7d38ec9683ae292662d94704fa65ff0cb11516"
     },
     "de": {
       "locale": "de",
@@ -121,12 +121,12 @@
       "file": "readme-preview-de.webp",
       "width": 1920,
       "height": 1080,
-      "browser": "Chrome/158.0.8127.91",
+      "browser": "Chrome/158.0.8127.89",
       "platform": "darwin",
-      "revision": "13e48ba322ade5f92197cf3406e32f943cd3ff41",
-      "dirtyUi": true,
+      "revision": "d3f056b9406a119425d64d02eb84d57c3d851ce7",
+      "dirtyUi": false,
       "localeSha256": "d824481aea8282ccbfcf5b42b9e80cd7b996fb7f6e6cbbc00f4306abd14f7e94",
-      "sha256": "b91291752a678a9fdee20c39eb6790b3c4bbee6d028dcca8a59efb939dd87494"
+      "sha256": "72fd9aed8a66575f7e13a278b3e5f26368e2d038faa7eb991cf90fb46648560c"
     },
     "ru": {
       "locale": "ru",
@@ -137,12 +137,12 @@
       "file": "readme-preview-ru.webp",
       "width": 1920,
       "height": 1080,
-      "browser": "Chrome/158.0.8127.91",
+      "browser": "Chrome/158.0.8127.89",
       "platform": "darwin",
-      "revision": "13e48ba322ade5f92197cf3406e32f943cd3ff41",
-      "dirtyUi": true,
+      "revision": "d3f056b9406a119425d64d02eb84d57c3d851ce7",
+      "dirtyUi": false,
       "localeSha256": "35bdded20aa74133d00df3f94e51f9cc731d56eaffd63c77178b81102c3f54d3",
-      "sha256": "3735a8bef6620ad0faf1a5a844cb89509cfaa71204fd6ad63f0eb66b39bdbd87"
+      "sha256": "f1e5ee8f3f827b085c11fbfa5f7dec99e8f11200c5276c6471fde1b42d262947"
     },
     "es": {
       "locale": "es",
@@ -153,12 +153,12 @@
       "file": "readme-preview-es.webp",
       "width": 1920,
       "height": 1080,
-      "browser": "Chrome/158.0.8127.91",
+      "browser": "Chrome/158.0.8127.89",
       "platform": "darwin",
-      "revision": "13e48ba322ade5f92197cf3406e32f943cd3ff41",
-      "dirtyUi": true,
+      "revision": "d3f056b9406a119425d64d02eb84d57c3d851ce7",
+      "dirtyUi": false,
       "localeSha256": "0dd6786f959e52e5406fd4f08d469b8f82ec151309eed23fd1b09f409f634cf7",
-      "sha256": "7f63ba843d94a46ec23d7ef8becec2b0b303015f187942a2fb558032e6a6adf5"
+      "sha256": "db9d6f62fd198912a4486b2af1dac44027aef23654d7cacdf5009c6c112af06a"
     },
     "pt-BR": {
       "locale": "pt-BR",
@@ -169,12 +169,12 @@
       "file": "readme-preview-pt-BR.webp",
       "width": 1920,
       "height": 1080,
-      "browser": "Chrome/158.0.8127.91",
+      "browser": "Chrome/158.0.8127.89",
       "platform": "darwin",
-      "revision": "13e48ba322ade5f92197cf3406e32f943cd3ff41",
-      "dirtyUi": true,
+      "revision": "d3f056b9406a119425d64d02eb84d57c3d851ce7",
+      "dirtyUi": false,
       "localeSha256": "2c4f4cd7f5cf641c39254b6540b04450bcb20bfe257c484ea51c26e4b63febbe",
-      "sha256": "374a8ee6b445c03efe7f84aa2042d12ddd9650057dcc73c447196a94c9e7a382"
+      "sha256": "3d272eae5baeb657fa9340a397f1bf16cadb88d01ebd296ac4205687351b47fb"
     },
     "it": {
       "locale": "it",
@@ -185,12 +185,12 @@
       "file": "readme-preview-it.webp",
       "width": 1920,
       "height": 1080,
-      "browser": "Chrome/158.0.8127.91",
+      "browser": "Chrome/158.0.8127.89",
       "platform": "darwin",
-      "revision": "13e48ba322ade5f92197cf3406e32f943cd3ff41",
-      "dirtyUi": true,
+      "revision": "d3f056b9406a119425d64d02eb84d57c3d851ce7",
+      "dirtyUi": false,
       "localeSha256": "e3ce973b83e423c72895fa94d57f90051a1c3a4b6a4991ea6538ae29ed4556f2",
-      "sha256": "b6d8590e889046fbfd7f8fbfcac39d77b2cc0f7876bb1f6a8109fdb3edb52dbd"
+      "sha256": "285cb63979f73042dc502b16d7ca789287eee3aa988632d2d4cd85ad5281ddc1"
     },
     "vi": {
       "locale": "vi",
@@ -201,12 +201,12 @@
       "file": "readme-preview-vi.webp",
       "width": 1920,
       "height": 1080,
-      "browser": "Chrome/158.0.8127.91",
+      "browser": "Chrome/158.0.8127.89",
       "platform": "darwin",
-      "revision": "13e48ba322ade5f92197cf3406e32f943cd3ff41",
-      "dirtyUi": true,
+      "revision": "d3f056b9406a119425d64d02eb84d57c3d851ce7",
+      "dirtyUi": false,
       "localeSha256": "bfb3d2cafba65db97a978cd5ba7a8a934d95b1ea1282a4cd763937733396ef61",
-      "sha256": "bd9d9f830db23f33d677297f0c156fabdd25784dcc64c1c053d8f82133d6dd32"
+      "sha256": "9f579cbfc3ade27848f312748ceaeea14a65d93a9a65fe4458390532dbca8a61"
     },
     "id": {
       "locale": "id",
@@ -217,12 +217,12 @@
       "file": "readme-preview-id.webp",
       "width": 1920,
       "height": 1080,
-      "browser": "Chrome/158.0.8127.91",
+      "browser": "Chrome/158.0.8127.89",
       "platform": "darwin",
-      "revision": "13e48ba322ade5f92197cf3406e32f943cd3ff41",
-      "dirtyUi": true,
+      "revision": "d3f056b9406a119425d64d02eb84d57c3d851ce7",
+      "dirtyUi": false,
       "localeSha256": "6fa233661ec613445038b53311f4e3a6df5b9f268014ea7403b1d2e6e9f8810a",
-      "sha256": "1b761cf8a204ec4258025a322186eda9c6acaffdabd661da9eb759261d8527eb"
+      "sha256": "cc98d45e5905cfc907dfc95e266e0bd21072c54544c815c992ccc04a7dce4f2c"
     },
     "tr": {
       "locale": "tr",
@@ -233,12 +233,12 @@
       "file": "readme-preview-tr.webp",
       "width": 1920,
       "height": 1080,
-      "browser": "Chrome/158.0.8127.91",
+      "browser": "Chrome/158.0.8127.89",
       "platform": "darwin",
-      "revision": "13e48ba322ade5f92197cf3406e32f943cd3ff41",
-      "dirtyUi": true,
+      "revision": "d3f056b9406a119425d64d02eb84d57c3d851ce7",
+      "dirtyUi": false,
       "localeSha256": "dd42ed408b93f69c6b72f2b35a0299e8f61493c685a0b9ec9aeffa01053c9933",
-      "sha256": "768ae90fb478c02c4eb920c8962750faf41b9802f06c49feaa27d7b978a3288b"
+      "sha256": "985d08c13f07d935a5c553d4cd446d9375ef47baf7a566e620619b7630a1e7ee"
     },
     "pl": {
       "locale": "pl",
@@ -249,12 +249,12 @@
       "file": "readme-preview-pl.webp",
       "width": 1920,
       "height": 1080,
-      "browser": "Chrome/158.0.8127.91",
+      "browser": "Chrome/158.0.8127.89",
       "platform": "darwin",
-      "revision": "13e48ba322ade5f92197cf3406e32f943cd3ff41",
-      "dirtyUi": true,
+      "revision": "d3f056b9406a119425d64d02eb84d57c3d851ce7",
+      "dirtyUi": false,
       "localeSha256": "6e05ebb4a7fd3dd0b7b70477ecc3853ae18610c60d11375c6985672cfa0ecd76",
-      "sha256": "ae6da863d97525c1564521c6622eefd8c31a1979ad92abb4e7d19b2d25aede01"
+      "sha256": "5417a8b37f7948616b9c0fe14295d48173ac6f58d6d2062ccec379b7b417146d"
     },
     "nl": {
       "locale": "nl",
@@ -265,12 +265,12 @@
       "file": "readme-preview-nl.webp",
       "width": 1920,
       "height": 1080,
-      "browser": "Chrome/158.0.8127.91",
+      "browser": "Chrome/158.0.8127.89",
       "platform": "darwin",
-      "revision": "13e48ba322ade5f92197cf3406e32f943cd3ff41",
-      "dirtyUi": true,
+      "revision": "d3f056b9406a119425d64d02eb84d57c3d851ce7",
+      "dirtyUi": false,
       "localeSha256": "11153f9da83cfbae397b0498e9929d674e19ca7a8777e917f83804aa0d7ea364",
-      "sha256": "9750476309047aef265c9bebab4b3738ca312137f081ad9e836990cb36d59d89"
+      "sha256": "1b21a2fcd9668d2baf635c64bd3d522598cb03f56540a998beb55f2ddd4a0c17"
     },
     "uk": {
       "locale": "uk",
@@ -281,12 +281,12 @@
       "file": "readme-preview-uk.webp",
       "width": 1920,
       "height": 1080,
-      "browser": "Chrome/158.0.8127.91",
+      "browser": "Chrome/158.0.8127.89",
       "platform": "darwin",
-      "revision": "13e48ba322ade5f92197cf3406e32f943cd3ff41",
-      "dirtyUi": true,
+      "revision": "d3f056b9406a119425d64d02eb84d57c3d851ce7",
+      "dirtyUi": false,
       "localeSha256": "f81627c109cd98cb33593ed91b75b908d77d0489091fa711a74523ccd184c1b1",
-      "sha256": "54080ce143bbebea71eb90c9a79de32f480a10ba8e448be92b3543888bc7c7bd"
+      "sha256": "4a0b7ab4bbae77b046c968e3719dc2921b785779122108a8722b978a8b9aceeb"
     },
     "ar": {
       "locale": "ar",
@@ -297,12 +297,12 @@
       "file": "readme-preview-ar.webp",
       "width": 1920,
       "height": 1080,
-      "browser": "Ego Lite (Chrome/158.0.0.0)",
+      "browser": "Chrome/158.0.8127.89",
       "platform": "darwin",
-      "revision": "64a8b101d89750ead6e389d2893e751c0f59b7ae",
-      "dirtyUi": true,
+      "revision": "d3f056b9406a119425d64d02eb84d57c3d851ce7",
+      "dirtyUi": false,
       "localeSha256": "4226092266276578aedbec39787bb123b60b4095642a47219a6b159b8c785c3f",
-      "sha256": "3494f486126c7aeb620f1588ef811249b1000f77dccaf78935070313082a7e59"
+      "sha256": "5617a88a8ba7e7f97fbdee796477aa22f3703df07d9e86299332c8195c3b3721"
     }
   }
 }
