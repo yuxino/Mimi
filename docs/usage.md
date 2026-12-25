@@ -83,7 +83,11 @@ Stop live subtitles before playing a recording. Press Play in the reading view t
 
 Starting another desktop session keeps the bounded confirmed subtitles already on screen. Clear removes them. This does not enable transcript saving, copy old lines into the new session's saved transcript, or restore unsaved subtitles after quitting the app.
 
-Transcript retention is limited to 10,000 confirmed pairs / 2 MiB of text and audio to 64 MiB. Reaching a limit stops retention and shows a notice. Transcript timestamps mark confirmation time; WAV omits pauses and reconnect gaps, so the two are not synchronized.
+Each session saves up to 10,000 confirmed subtitle pairs or 2 MiB of text, whichever comes first. System audio and microphone audio are recorded separately and share a 1 GiB limit. If text or audio reaches its limit, Mimi stops saving just that content. Live subtitles continue.
+
+With both inputs recording continuously, the limit allows about 3 hours 6 minutes at 24 kHz or 4 hours 39 minutes at 16 kHz. A single input lasts about twice as long. Leave extra disk space for WAV conversion at the end of the session. Temporary files can take up about as much space as the recording itself. Low disk space can cut a recording short or prevent it from being saved.
+
+Subtitle timestamps mark when each line was confirmed. WAV files omit pauses and reconnection gaps, so playback time does not line up directly with subtitle timestamps.
 
 <a id="subtitles"></a>
 

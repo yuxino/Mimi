@@ -2,7 +2,7 @@
 use crate::core::audio::audio_input::AudioSource;
 use crate::core::lifecycle::session_archive::{
     SavedTranscript, TranscriptExportOptions, TranscriptPage, TranscriptPageEntry,
-    TranscriptWriter, AUDIO_BYTE_LIMIT, TRANSCRIPT_PAGE_SIZE,
+    TranscriptWriter, AUDIO_BYTE_LIMIT, IN_MEMORY_AUDIO_BYTE_LIMIT, TRANSCRIPT_PAGE_SIZE,
 };
 use crate::core::models::SubtitlePair;
 use serde::{de, Deserialize, Serialize};
@@ -11,7 +11,10 @@ use std::io::{self, BufRead, Read, Seek, Write};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
+mod audio;
 mod reader;
+
+pub use audio::AudioTrack;
 
 const MAX_TRANSCRIPT_FILE_BYTES: u64 = 16 * 1024 * 1024;
 const MAX_TITLE_CHARACTERS: usize = 120;
@@ -24,10 +27,28 @@ pub struct SessionHistory {
     io: Arc<Mutex<()>>,
 }
 
+/// Audio retention can end early independently of transcript limits.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum AudioIncomplete {
+    Limit,
+    WriteError,
+}
+
+/// Derived from the current track header and file size, never persisted.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AudioTrackInfo {
+    pub source: AudioSource,
+    pub pcm_bytes: u32,
+    pub sample_rate: u32,
+}
+
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct HistoryItem {
     pub audio_sources: Vec<AudioSource>,
+    pub audio_tracks: Vec<AudioTrackInfo>,
     pub id: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub title: Option<String>,
@@ -36,6 +57,8 @@ pub struct HistoryItem {
     pub count: usize,
     pub limited: bool,
     pub has_audio: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub audio_incomplete: Option<AudioIncomplete>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -98,6 +121,7 @@ struct HistoryMetadata {
     // Journal timestamps can mask a changed header timestamp during a rescan.
     header_ended_at_ms: u64,
     limited: bool,
+    audio_incomplete: Option<AudioIncomplete>,
     entries: usize,
 }
 
@@ -144,6 +168,11 @@ impl SessionHistory {
         }
     }
 
+    /// App-owned directory for free-space checks before enabling recording.
+    pub fn directory(&self) -> &Path {
+        &self.directory
+    }
+
     pub fn available(&self) -> bool {
         !self.disabled
     }
@@ -171,12 +200,12 @@ impl SessionHistory {
         for source in [AudioSource::System, AudioSource::Microphone] {
             if self
                 .audio_path(id, source, "wav")?
-                .metadata()
-                .is_ok_and(|meta| meta.len() > 44)
+                .symlink_metadata()
+                .is_ok_and(|meta| meta.is_file() && meta.len() > 44)
                 || self
                     .audio_path(id, source, "pcm")?
-                    .metadata()
-                    .is_ok_and(|meta| meta.len() > 4)
+                    .symlink_metadata()
+                    .is_ok_and(|meta| meta.is_file() && meta.len() > 4)
             {
                 sources.push(source);
             }
@@ -342,9 +371,19 @@ impl SessionHistory {
         let path = self.audio_path(id, source, "pcm")?;
         let mut total_bytes = 0_u64;
         for track in [AudioSource::System, AudioSource::Microphone] {
-            if let Ok(meta) = self.audio_path(id, track, "pcm")?.metadata() {
-                total_bytes = total_bytes.saturating_add(meta.len().saturating_sub(4));
+            let existing = self.audio_path(id, track, "pcm")?;
+            let meta = match fs::symlink_metadata(existing) {
+                Ok(meta) => meta,
+                Err(error) if error.kind() == io::ErrorKind::NotFound => continue,
+                Err(error) => return Err(error),
+            };
+            if !meta.is_file() || meta.len() <= 4 || !meta.len().is_multiple_of(2) {
+                return Err(io::Error::new(
+                    io::ErrorKind::InvalidData,
+                    "invalid PCM journal",
+                ));
             }
+            total_bytes = total_bytes.saturating_add(meta.len() - 4);
         }
         if data.len() as u64 > (AUDIO_BYTE_LIMIT as u64).saturating_sub(total_bytes) {
             return Err(io::Error::new(
@@ -352,7 +391,7 @@ impl SessionHistory {
                 "audio limit reached",
             ));
         }
-        if !path.exists() {
+        let Some((mut file, _)) = open_regular_nofollow(&path, true)? else {
             let mut temporary = tempfile::NamedTempFile::new_in(&self.directory)?;
             temporary.write_all(&sample_rate.to_le_bytes())?;
             temporary.write_all(data)?;
@@ -361,8 +400,7 @@ impl SessionHistory {
                 .persist_noclobber(path)
                 .map_err(|error| error.error)?;
             return Ok(());
-        }
-        let mut file = fs::OpenOptions::new().read(true).append(true).open(path)?;
+        };
         let mut rate = [0_u8; 4];
         file.read_exact(&mut rate)?;
         if u32::from_le_bytes(rate) != sample_rate {
@@ -422,14 +460,25 @@ impl SessionHistory {
     /// Commits the on-disk journals without keeping a second session-sized
     /// transcript or PCM recording alive in the session manager.
     pub fn finalize(&self, id: &str, ended_at_ms: u64, limited: bool) -> io::Result<bool> {
+        self.finalize_with_audio_status(id, ended_at_ms, limited, None)
+    }
+
+    /// Store any recording warning alongside the transcript in the same atomic commit.
+    pub fn finalize_with_audio_status(
+        &self,
+        id: &str,
+        ended_at_ms: u64,
+        limited: bool,
+        audio_incomplete: Option<AudioIncomplete>,
+    ) -> io::Result<bool> {
         if self.disabled {
             return Ok(false);
         }
         let io_guard = self.io.lock().unwrap();
         let mut input = io::BufReader::new(self.open_transcript(id)?);
         let saved = reader::scan(&mut input, id, None)?;
-        let audio_sources = self.audio_sources(id)?;
-        if saved.entries == 0 && audio_sources.is_empty() {
+        let tracks = self.audio_tracks(id)?;
+        if saved.entries == 0 && tracks.is_empty() {
             drop(io_guard);
             self.discard(id)?;
             return Ok(false);
@@ -437,41 +486,22 @@ impl SessionHistory {
         input.rewind()?;
         let mut created_audio = Vec::new();
         let result: io::Result<()> = (|| {
-            for source in audio_sources {
-                let pcm_path = self.audio_path(id, source, "pcm")?;
+            for (source, mut track) in tracks {
+                if !track.is_journal() {
+                    // A previous attempt already converted and removed the PCM.
+                    continue;
+                }
                 let audio_path = self.audio_path(id, source, "wav")?;
-                let mut input = match fs::File::open(pcm_path) {
-                    Ok(file) => file,
-                    Err(error) if error.kind() == io::ErrorKind::NotFound => {
-                        if verified_existing_standalone_wav(&audio_path)? {
-                            continue;
-                        }
-                        return Err(error);
-                    }
-                    Err(error) => return Err(error),
-                };
-                let length = input.metadata()?.len().saturating_sub(4);
-                if length > AUDIO_BYTE_LIMIT as u64 || !length.is_multiple_of(2) {
-                    return Err(io::Error::new(
-                        io::ErrorKind::InvalidData,
-                        "invalid audio size",
-                    ));
-                }
-                let mut rate = [0_u8; 4];
-                input.read_exact(&mut rate)?;
-                let rate = u32::from_le_bytes(rate);
-                if !matches!(rate, 16_000 | 24_000) {
-                    return Err(io::Error::new(
-                        io::ErrorKind::InvalidData,
-                        "invalid audio rate",
-                    ));
-                }
-                if verified_existing_wav(&audio_path, rate, length, &mut input)? {
+                if verified_existing_wav(
+                    &audio_path,
+                    track.rate,
+                    u64::from(track.length),
+                    &mut track.file,
+                )? {
                     continue;
                 }
                 let mut temporary = tempfile::NamedTempFile::new_in(&self.directory)?;
-                temporary.write_all(&wav_header(rate, length as u32))?;
-                io::copy(&mut input, &mut temporary)?;
+                track.write_to(&mut temporary)?;
                 temporary.as_file().sync_all()?;
                 temporary
                     .persist_noclobber(&audio_path)
@@ -485,6 +515,7 @@ impl SessionHistory {
                 &mut input,
                 ended_at_ms,
                 limited,
+                audio_incomplete,
             )
         })();
         if result.is_err() {
@@ -528,13 +559,34 @@ impl SessionHistory {
             let Ok(saved) = self.read_metadata(&id) else {
                 continue;
             };
-            let audio_sources = self.audio_sources(&id)?;
+            // Keep legacy source availability independent of format errors.
+            // Each valid track contributes its actual retained PCM duration,
+            // unaffected by pauses, reconnects or a truncated sibling track.
+            let (audio_sources, audio_tracks) = {
+                let _io = self.io.lock().unwrap();
+                let sources = self.audio_sources(&id)?;
+                let tracks = if sources.is_empty() {
+                    Vec::new()
+                } else {
+                    self.readable_tracks(&id)
+                        .unwrap_or_default()
+                        .into_iter()
+                        .map(|(source, track)| AudioTrackInfo {
+                            source,
+                            pcm_bytes: track.length,
+                            sample_rate: track.rate,
+                        })
+                        .collect()
+                };
+                (sources, tracks)
+            };
             let has_audio = !audio_sources.is_empty();
             if saved.entries == 0 && !has_audio {
                 continue;
             }
             items.push(HistoryItem {
                 audio_sources,
+                audio_tracks,
                 has_audio,
                 count: saved.entries,
                 // An optional, damaged annotation must not hide the saved
@@ -544,6 +596,7 @@ impl SessionHistory {
                 started_at_ms: saved.started_at_ms,
                 ended_at_ms: saved.ended_at_ms,
                 limited: saved.limited,
+                audio_incomplete: saved.audio_incomplete,
             });
         }
         items.sort_by_key(|item| std::cmp::Reverse(item.started_at_ms));
@@ -599,54 +652,26 @@ impl SessionHistory {
         self.audio_selected(id, None)
     }
 
-    /// Never guess which speaker the user intended when two tracks exist.
+    /// Legacy bounded snapshot. Long recordings require open_audio_selected.
     pub fn audio_selected(&self, id: &str, source: Option<AudioSource>) -> io::Result<Vec<u8>> {
-        let sources = self.audio_sources(id)?;
-        let source = match (source, sources.as_slice()) {
-            (Some(source), _) if sources.contains(&source) => source,
-            (None, [source]) => *source,
-            (None, [_, _, ..]) => {
-                return Err(io::Error::new(
-                    io::ErrorKind::InvalidInput,
-                    "select audio source",
-                ))
-            }
-            _ => {
-                return Err(io::Error::new(
-                    io::ErrorKind::NotFound,
-                    "no audio for source",
-                ))
-            }
-        };
-        self.audio_from(id, source)
+        let mut track = self.open_audio_selected(id, source)?;
+        if track.length as usize > IN_MEMORY_AUDIO_BYTE_LIMIT {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "use streaming audio",
+            ));
+        }
+        if track.is_journal() {
+            track.file.rewind()?;
+            return read_pcm_wav(&mut track.file, u64::from(track.length) + 4);
+        }
+        let mut audio = Vec::with_capacity(track.length as usize + 44);
+        track.write_to(&mut audio)?;
+        Ok(audio)
     }
 
     pub fn audio_from(&self, id: &str, source: AudioSource) -> io::Result<Vec<u8>> {
-        let _io = self.io.lock().unwrap();
-        reader::scan(&mut io::BufReader::new(self.open_transcript(id)?), id, None)?;
-        // Until finalization consumes the journal, it is the authoritative
-        // track. A failed conversion may leave an invalid or stale WAV beside
-        // it; only an absent journal permits reading the finalized output.
-        let pcm = match fs::File::open(self.audio_path(id, source, "pcm")?) {
-            Ok(file) => Some(file),
-            Err(error) if error.kind() == io::ErrorKind::NotFound => None,
-            Err(error) => return Err(error),
-        };
-        if let Some(mut file) = pcm {
-            let length = file.metadata()?.len();
-            return read_pcm_wav(&mut file, length);
-        }
-        let mut file = fs::File::open(self.audio_path(id, source, "wav")?)?;
-        let length = file.metadata()?.len();
-        if length > AUDIO_BYTE_LIMIT as u64 + 44 {
-            return Err(io::Error::new(
-                io::ErrorKind::InvalidData,
-                "audio file too large",
-            ));
-        }
-        let mut audio = vec![0; length as usize];
-        file.read_exact(&mut audio)?;
-        Ok(audio)
+        self.audio_selected(id, Some(source))
     }
 
     pub fn delete(&self, id: &str) -> io::Result<()> {
@@ -733,7 +758,7 @@ impl SessionHistory {
 // External growth must not extend this snapshot; truncation must fail instead
 // of returning a WAV whose header describes bytes that were not read.
 fn read_pcm_wav(input: &mut impl Read, total_length: u64) -> io::Result<Vec<u8>> {
-    if total_length > AUDIO_BYTE_LIMIT as u64 + 4 {
+    if total_length > IN_MEMORY_AUDIO_BYTE_LIMIT as u64 + 4 {
         return Err(io::Error::new(
             io::ErrorKind::InvalidData,
             "audio file too large",
@@ -931,9 +956,17 @@ fn persist_final_transcript(
     input: &mut impl BufRead,
     ended_at_ms: u64,
     limited: bool,
+    audio_incomplete: Option<AudioIncomplete>,
 ) -> io::Result<()> {
     let mut temporary = tempfile::NamedTempFile::new_in(directory)?;
-    write_final_transcript(&mut temporary, original, input, ended_at_ms, limited)?;
+    write_final_transcript(
+        &mut temporary,
+        original,
+        input,
+        ended_at_ms,
+        limited,
+        audio_incomplete,
+    )?;
     temporary.as_file().sync_all()?;
     temporary
         .persist_noclobber(path)
@@ -947,6 +980,7 @@ fn write_final_transcript(
     input: &mut impl BufRead,
     ended_at_ms: u64,
     limited: bool,
+    audio_incomplete: Option<AudioIncomplete>,
 ) -> io::Result<()> {
     // Emit the same compact JSON schema while retaining only one parsed pair.
     // Flush errors must reach the caller before it syncs or publishes.
@@ -955,9 +989,14 @@ fn write_final_transcript(
     serde_json::to_writer(&mut writer, &original.id).map_err(io::Error::other)?;
     write!(
         writer,
-        ",\"startedAtMs\":{},\"endedAtMs\":{},\"limited\":{},\"entries\":[",
+        ",\"startedAtMs\":{},\"endedAtMs\":{},\"limited\":{}",
         original.started_at_ms, ended_at_ms, limited
     )?;
+    if let Some(status) = audio_incomplete {
+        writer.write_all(b",\"audioIncomplete\":")?;
+        serde_json::to_writer(&mut writer, &status).map_err(io::Error::other)?;
+    }
+    writer.write_all(b",\"entries\":[")?;
     reader::scan_verified(
         input,
         original,
@@ -972,7 +1011,10 @@ fn write_final_transcript(
     writer.flush()
 }
 
-fn open_regular_nofollow(path: &Path) -> io::Result<Option<(fs::File, fs::Metadata)>> {
+fn open_regular_nofollow(
+    path: &Path,
+    append: bool,
+) -> io::Result<Option<(fs::File, fs::Metadata)>> {
     let invalid = || io::Error::new(io::ErrorKind::InvalidData, "invalid existing audio");
     let metadata = match fs::symlink_metadata(path) {
         Ok(metadata) => metadata,
@@ -983,7 +1025,7 @@ fn open_regular_nofollow(path: &Path) -> io::Result<Option<(fs::File, fs::Metada
         return Err(invalid());
     }
     let mut options = fs::OpenOptions::new();
-    options.read(true);
+    options.read(true).append(append);
     #[cfg(unix)]
     {
         use std::os::unix::fs::OpenOptionsExt;
@@ -1009,30 +1051,6 @@ fn open_regular_nofollow(path: &Path) -> io::Result<Option<(fs::File, fs::Metada
     Ok(Some((file, opened)))
 }
 
-/// Reuse a previously finalized WAV when the PCM journal is already absent
-/// (for example after a crash between deleting `.pcm` and finishing finalization).
-fn verified_existing_standalone_wav(path: &Path) -> io::Result<bool> {
-    let invalid = || io::Error::new(io::ErrorKind::InvalidData, "invalid existing audio");
-    let Some((mut file, opened)) = open_regular_nofollow(path)? else {
-        return Ok(false);
-    };
-    let total_len = opened.len();
-    if total_len <= 44 || total_len > AUDIO_BYTE_LIMIT as u64 + 44 {
-        return Err(invalid());
-    }
-    let pcm_length = total_len - 44;
-    if !pcm_length.is_multiple_of(2) {
-        return Err(invalid());
-    }
-    let mut header = [0_u8; 44];
-    file.read_exact(&mut header)?;
-    let rate = u32::from_le_bytes(header[24..28].try_into().unwrap());
-    if !matches!(rate, 16_000 | 24_000) || header != wav_header(rate, pcm_length as u32) {
-        return Err(invalid());
-    }
-    Ok(true)
-}
-
 /// Reuse only a completed conversion of this pending PCM track. Existing
 /// outputs are compared with bounded buffers before the journal is consumed.
 fn verified_existing_wav(
@@ -1042,7 +1060,7 @@ fn verified_existing_wav(
     pcm: &mut fs::File,
 ) -> io::Result<bool> {
     let invalid = || io::Error::new(io::ErrorKind::InvalidData, "invalid existing audio");
-    let Some((mut file, opened)) = open_regular_nofollow(path)? else {
+    let Some((mut file, opened)) = open_regular_nofollow(path, false)? else {
         return Ok(false);
     };
     if opened.len() != pcm_length + 44 {

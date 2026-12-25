@@ -13,7 +13,7 @@ const ipc = vi.hoisted(() => ({
   sessionHistoryAudio: vi.fn(), sessionArchiveAudio: vi.fn(), sessionHistoryDelete: vi.fn(), sessionHistoryDeleteMany: vi.fn(), sessionHistoryRename: vi.fn(),
 }));
 const clipboard = vi.hoisted(() => ({ write: vi.fn() }));
-const store = vi.hoisted(() => ({ session: { isActive: false }, settings: { retainSessionHistory: true, recordSessionAudio: false }, saveSettings: vi.fn() }));
+const store = vi.hoisted(() => ({ session: { isActive: false }, settings: { retainSessionHistory: true, recordSessionAudio: false, audioInput: "system" }, saveSettings: vi.fn() }));
 vi.mock("../../../lib/ipc", () => ({ isTauri: true, setOverlayPointerCursor: vi.fn(), ...ipc }));
 vi.mock("../../../lib/clipboard/diagnosticClipboard", () => ({ writeDiagnosticClipboard: clipboard.write }));
 vi.mock("../../../lib/store", () => {
@@ -25,6 +25,28 @@ const page = (id = "current", index = 0) => ({ total: 61, page: index, entries: 
 const catalog = (hasAudio = false) => ["A", "B"].map((id, n) => ({ id, count: 61, hasAudio, startedAtMs: 1_700_000_000_000 + n * 3600000 }));
 function deletedCatalog(hasAudio = false) { ipc.sessionHistoryList.mockResolvedValue(catalog(hasAudio).filter(item => item.id !== "A")); }
 function renamedCatalog(title: string) { ipc.sessionHistoryList.mockResolvedValue(catalog().map(item => item.id === "A" ? { ...item, title } : item)); }
+// Only allocate the requested silent segment, never the virtual track length.
+function silentPacket(rate = 16_000, seconds = 1, total = seconds, revision = 0) {
+  const size = seconds * rate * 2;
+  const buffer = new ArrayBuffer(8 + 44 + size);
+  const view = new DataView(buffer);
+  view.setUint32(0, total * rate * 2, true);
+  view.setUint32(4, revision, true);
+  const wav = new DataView(buffer, 8);
+  for (const [offset, text] of [[0, "RIFF"], [8, "WAVEfmt "], [36, "data"]] as const) {
+    new Uint8Array(buffer, 8 + offset, text.length).set(new TextEncoder().encode(text));
+  }
+  wav.setUint32(4, size + 36, true);
+  wav.setUint32(16, 16, true);
+  wav.setUint16(20, 1, true);
+  wav.setUint16(22, 1, true);
+  wav.setUint32(24, rate, true);
+  wav.setUint32(28, rate * 2, true);
+  wav.setUint16(32, 2, true);
+  wav.setUint16(34, 16, true);
+  wav.setUint32(40, size, true);
+  return buffer;
+}
 function deferred() {
   let resolve!: (value?: unknown) => void;
   let reject!: (reason?: unknown) => void;
@@ -102,6 +124,7 @@ beforeEach(async () => {
   store.session.isActive = false;
   store.settings.retainSessionHistory = true;
   store.settings.recordSessionAudio = false;
+  store.settings.audioInput = "system";
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
   ipc.sessionArchiveState.mockResolvedValue({ transcriptCount: 61, audioBytes: 0 });
   ipc.sessionArchiveClear.mockReset().mockResolvedValue(undefined);
@@ -112,7 +135,7 @@ beforeEach(async () => {
   ipc.sessionHistoryDelete.mockReset().mockImplementation(async () => deletedCatalog());
   ipc.sessionHistoryDeleteMany.mockReset().mockImplementation(async (ids: string[]) => ({ deleted: ids, failed: [] }));
   ipc.sessionHistoryRename.mockReset().mockImplementation(async (_id: string, title: string) => renamedCatalog(title));
-  ipc.sessionArchiveAudio.mockReset().mockResolvedValue(new ArrayBuffer(4));
+  ipc.sessionArchiveAudio.mockReset().mockResolvedValue(silentPacket());
   clipboard.write.mockReset().mockResolvedValue(undefined);
   Element.prototype.scrollIntoView = vi.fn();
   vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
@@ -329,7 +352,7 @@ it("bounds playback reads across repeated clicks and permits retry after failure
     await act(async () => pending.reject(new Error("synthetic failure")));
     expect(play.disabled).toBe(false);
     expect(host.textContent).toContain(copy().playFailed);
-    ipc.sessionHistoryAudio.mockResolvedValueOnce(new ArrayBuffer(4));
+    ipc.sessionHistoryAudio.mockResolvedValueOnce(silentPacket());
     await click(play);
     expect(ipc.sessionHistoryAudio).toHaveBeenCalledTimes(2);
     expect(host.querySelector("audio")?.src).toBe("blob:synthetic-A");
@@ -353,10 +376,10 @@ it("finishes a stale playback read before allowing another selection to load", a
     expect(play.disabled).toBe(true);
     await click(play);
     expect(ipc.sessionHistoryAudio).toHaveBeenCalledTimes(1);
-    await act(async () => old.resolve(new ArrayBuffer(4)));
+    await act(async () => old.resolve(silentPacket()));
     expect(objectUrl).not.toHaveBeenCalled();
     expect(play.disabled).toBe(false);
-    ipc.sessionHistoryAudio.mockResolvedValueOnce(new ArrayBuffer(4));
+    ipc.sessionHistoryAudio.mockResolvedValueOnce(silentPacket());
     await click(play);
     expect(ipc.sessionHistoryAudio).toHaveBeenLastCalledWith("B", "system");
     expect(host.querySelector("audio")?.src).toBe("blob:synthetic-B");
@@ -482,7 +505,7 @@ describe("history operation state", () => {
       await act(async () => {
         deletion.resolve();
         transcript.resolve(page("A"));
-        playback.resolve(new ArrayBuffer(4));
+        playback.resolve(silentPacket());
       });
       await flush();
       expect(host.textContent).not.toContain("Synthetic A");
@@ -505,11 +528,11 @@ describe("history operation state", () => {
       const deletion = deferred(); const playback = deferred();
       await select(1); await confirm(); ipc.sessionHistoryDelete.mockReturnValueOnce(deletion.promise);
       await click(button(I18N.settings.historyDelete)); await click(button(I18N.settings.cancel)); await select(2);
-      ipc.sessionHistoryAudio.mockReturnValueOnce(playbackPending ? playback.promise : Promise.resolve(new ArrayBuffer(4)));
+      ipc.sessionHistoryAudio.mockReturnValueOnce(playbackPending ? playback.promise : Promise.resolve(silentPacket()));
       await click(button(I18N.settings.historyPlayAudio));
       deletedCatalog(true);
       await act(async () => deletion.resolve()); await flush();
-      if (playbackPending) await act(async () => playback.resolve(new ArrayBuffer(4)));
+      if (playbackPending) await act(async () => playback.resolve(silentPacket()));
       expect(host.textContent).toContain("Synthetic B");
       expect(host.querySelector("audio")?.src).toBe("blob:synthetic-B");
       expect(revokeObjectUrl).not.toHaveBeenCalled();
@@ -735,9 +758,9 @@ it("selects a separate recording for playback and export, and discards stale pla
   await click(button(I18N.settings.historyPlayAudio));
   expect(ipc.sessionHistoryAudio).toHaveBeenCalledWith("dual", "system");
   await choose(I18N.settings.recordingSource, I18N.settings.audioInputMicrophone);
-  await act(async () => pending.resolve(new ArrayBuffer(4)));
+  await act(async () => pending.resolve(silentPacket()));
   expect(objectUrl).not.toHaveBeenCalled();
-  ipc.sessionHistoryAudio.mockResolvedValueOnce(new ArrayBuffer(4));
+  ipc.sessionHistoryAudio.mockResolvedValueOnce(silentPacket());
   await click(button(I18N.settings.historyPlayAudio));
   expect(ipc.sessionHistoryAudio).toHaveBeenLastCalledWith("dual", "microphone");
   expect(host.querySelector("audio")?.src).toBe("blob:synthetic-microphone");
@@ -832,7 +855,7 @@ describe("session workspace actions", () => {
       await more(I18N.settings.clearSessionArchive);
       expect(ipc.sessionArchiveClear).toHaveBeenCalledOnce();
       if (state === "pending") {
-        await act(() => read.resolve(new ArrayBuffer(4)));
+        await act(() => read.resolve(silentPacket()));
         expect(createUrl).not.toHaveBeenCalled();
       } else {
         expect(revoke).toHaveBeenCalledExactlyOnceWith("blob:cleared-current");
@@ -878,7 +901,7 @@ describe("session workspace actions", () => {
       await more(I18N.settings.clearSessionArchive);
       if (destination === "saved") {
         await select(1);
-        ipc.sessionHistoryAudio.mockResolvedValueOnce(new ArrayBuffer(4));
+        ipc.sessionHistoryAudio.mockResolvedValueOnce(silentPacket());
       } else {
         store.session.isActive = true; await render();
         store.session.isActive = false; await render();
@@ -907,7 +930,7 @@ describe("session workspace actions", () => {
       await click(button(I18N.settings.historyPlayAudio));
       if (destination === "library") await library();
       else await render(false);
-      await act(() => pending.resolve(new ArrayBuffer(4)));
+      await act(() => pending.resolve(silentPacket()));
       expect(createUrl).not.toHaveBeenCalled();
       expect(host.querySelector("audio")).toBeNull();
     } finally { await act(() => root.render(null)); vi.unstubAllGlobals(); }
@@ -946,7 +969,7 @@ describe("session workspace actions", () => {
       store.session.isActive = true;
       await render();
       await act(async () => {
-        if (outcome === "resolve") pending.resolve(new ArrayBuffer(4));
+        if (outcome === "resolve") pending.resolve(silentPacket());
         else pending.reject(new Error("old playback failure"));
       });
       expect(createUrl).not.toHaveBeenCalled();
@@ -955,7 +978,7 @@ describe("session workspace actions", () => {
       expect(button(I18N.settings.historyPlayAudio).disabled).toBe(true);
       store.session.isActive = false;
       await render();
-      ipc.sessionHistoryAudio.mockResolvedValueOnce(new ArrayBuffer(4));
+      ipc.sessionHistoryAudio.mockResolvedValueOnce(silentPacket());
       await click(button(I18N.settings.historyPlayAudio));
       expect(ipc.sessionHistoryAudio).toHaveBeenCalledTimes(2);
       expect(host.querySelector("audio")?.src).toBe("blob:synthetic-stopped");
@@ -969,7 +992,7 @@ describe("session workspace actions", () => {
         id, count: 61, hasAudio: true, audioSources: ["system", "microphone"], startedAtMs: 1_700_000_000_000,
       })));
       await render(false); await render(); await select(1);
-      ipc.sessionHistoryAudio.mockResolvedValueOnce(new ArrayBuffer(4));
+      ipc.sessionHistoryAudio.mockResolvedValueOnce(silentPacket());
       await click(button(I18N.settings.historyPlayAudio));
       const audio = host.querySelector("audio")!;
       expect(audio.src).toBe("blob:synthetic-playing");
@@ -1385,4 +1408,412 @@ describe("batch delete saved sessions", () => {
       copy().deletePartialFailedWithReason(1, 1, copy().deleteFailureReasons.notFound),
     );
   });
+});
+
+describe("saved recording notices", () => {
+  it.each(["limit", "writeError"] as const)("scopes the %s notice to the selected incomplete recording", async reason => {
+    const [partial, complete] = catalog(true);
+    ipc.sessionHistoryList.mockResolvedValue([{ ...partial, audioIncomplete: reason }, complete]);
+    await render(false); await render(); await select(1);
+    const limit = I18N.settings.sessionAudioLimit;
+    const failure = I18N.settings.historySaveFailed;
+    expect(host.textContent).toContain(reason === "limit" ? limit : failure);
+    expect(host.textContent).not.toContain(reason === "limit" ? failure : limit);
+    expect(button(I18N.settings.historyPlayAudio).disabled).toBe(false);
+    await library();
+    expect(host.textContent).not.toContain(limit);
+    expect(host.textContent).not.toContain(failure);
+    await select(2);
+    expect(host.textContent).not.toContain(limit);
+    expect(host.textContent).not.toContain(failure);
+    expect(ipc.sessionHistoryAudio).not.toHaveBeenCalled();
+  });
+
+  it("restores current notices in the library without attributing them to a complete saved recording", async () => {
+    ipc.sessionArchiveState.mockResolvedValue({ transcriptCount: 1, audioBytes: 32_000, audioLimited: true, historySaveError: true });
+    ipc.sessionHistoryList.mockResolvedValue(catalog(true));
+    await render(false); await render(); await select(1);
+    expect(host.textContent).not.toContain(I18N.settings.sessionAudioLimit);
+    expect(host.textContent).not.toContain(I18N.settings.historySaveFailed);
+    await library();
+    expect(host.textContent).toContain(I18N.settings.sessionAudioLimit);
+    expect(host.textContent).toContain(I18N.settings.historySaveFailed);
+  });
+});
+
+describe("bounded recording playback", () => {
+  const createUrl = vi.fn<(blob: Blob) => string>((): string => "blob:chunk-" + createUrl.mock.calls.length);
+  const revoke = vi.fn();
+  const media = () => host.querySelector("audio")!;
+  async function fire(name: string, audio = media()) {
+    await act(async () => audio.dispatchEvent(new Event(name)));
+  }
+  async function openCurrent() {
+    store.settings.recordSessionAudio = true;
+    ipc.sessionArchiveState.mockResolvedValue({ transcriptCount: 61, audioBytes: 3601 * 48000 });
+    await render(false); await render(); await select(0);
+    await click(button(I18N.settings.historyPlayAudio));
+  }
+  beforeEach(() => {
+    vi.stubGlobal("URL", Object.assign(class extends URL {}, { createObjectURL: createUrl, revokeObjectURL: revoke }));
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("keeps the IPC prefix out of the WAV, advances on natural pause/ended and replays from the real start", async () => {
+    ipc.sessionArchiveAudio.mockResolvedValueOnce(silentPacket(24_000, 1, 2, 37))
+      .mockResolvedValueOnce(silentPacket(24_000, 1, 2, 37))
+      .mockResolvedValueOnce(silentPacket(24_000, 1, 2, 37));
+    await openCurrent();
+    expect(createUrl.mock.calls[0][0].size).toBe(48_000 + 44);
+    expect(await createUrl.mock.calls[0][0].slice(0, 4).text()).toBe("RIFF");
+    expect(ipc.sessionArchiveAudio).toHaveBeenCalledExactlyOnceWith("system");
+    expect(input(copy().seek).max).toBe("2");
+    await fire("playing");
+    const first = media();
+    Object.defineProperty(first, "ended", { value: true });
+    await fire("pause");
+    await fire("ended");
+    expect(ipc.sessionArchiveAudio).toHaveBeenLastCalledWith("system", { offset: 48_000, revision: 37 });
+    expect(revoke).toHaveBeenCalledExactlyOnceWith("blob:chunk-1");
+    expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(2);
+    expect(input(copy().seek).getAttribute("aria-valuetext")).toBe("00:01 / 00:02");
+    await fire("playing");
+    await fire("ended", first);
+    expect(ipc.sessionArchiveAudio).toHaveBeenCalledTimes(2);
+    await fire("ended");
+    expect(input(copy().seek).value).toBe("2");
+    await click(button(I18N.settings.historyPlayAudio));
+    expect(ipc.sessionArchiveAudio).toHaveBeenLastCalledWith("system", { offset: 0, revision: 37 });
+    expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(3);
+  });
+
+  it("seeks across hours, coalesces pending reads and retries the last target without playing a stale clip", async () => {
+    const slow = deferred();
+    ipc.sessionArchiveAudio.mockResolvedValueOnce(silentPacket(24_000, 1, 3601, 12))
+      .mockReturnValueOnce(slow.promise)
+      .mockRejectedValueOnce(new Error("read failed"))
+      .mockResolvedValueOnce(silentPacket(24_000, 1, 3601, 12));
+    await openCurrent();
+    await fire("playing");
+    await click(button(copy().pause));
+    await fire("pause");
+    const seek = input(copy().seek);
+    expect(seek.getAttribute("aria-valuetext")).toBe("00:00:00 / 01:00:01");
+    await type(seek, "30");
+    await type(seek, "600");
+    await type(seek, "3600");
+    expect(seek.value).toBe("3600");
+    expect(ipc.sessionArchiveAudio).toHaveBeenCalledTimes(2);
+    await act(async () => slow.resolve(silentPacket(24_000, 1, 3601, 12)));
+    expect(createUrl).toHaveBeenCalledOnce();
+    expect(ipc.sessionArchiveAudio).toHaveBeenCalledTimes(3);
+    expect(ipc.sessionArchiveAudio).toHaveBeenLastCalledWith("system", { offset: 3600 * 48000, revision: 12 });
+    expect(HTMLMediaElement.prototype.play).toHaveBeenCalledOnce();
+    await click(button(copy().retryAudio));
+    expect(ipc.sessionArchiveAudio).toHaveBeenCalledTimes(4);
+    expect(ipc.sessionArchiveAudio).toHaveBeenLastCalledWith("system", { offset: 3600 * 48000, revision: 12 });
+    expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(2);
+    expect(seek.getAttribute("aria-valuetext")).toBe("01:00:00 / 01:00:01");
+  });
+
+  it("continues on the microphone sample boundary, allows pause while reading and seeks relative to its new WAV", async () => {
+    const pending = deferred();
+    const bytes = 8 * 1024 * 1024;
+    ipc.sessionHistoryList.mockResolvedValue([{ id: "mic", count: 1, hasAudio: true, audioSources: ["microphone"],
+      startedAtMs: 1_700_000_000_000 }]);
+    ipc.sessionHistoryAudio.mockResolvedValueOnce(silentPacket(16_000, bytes / 32_000, 7200))
+      .mockReturnValueOnce(pending.promise);
+    await render(false); await render(); await select(1);
+    await click(button(I18N.settings.historyPlayAudio));
+    expect(ipc.sessionHistoryAudio).toHaveBeenCalledExactlyOnceWith("mic", "microphone");
+    expect(createUrl.mock.calls[0][0].size).toBe(bytes + 44);
+    await fire("playing");
+    await fire("ended");
+    expect(ipc.sessionHistoryAudio).toHaveBeenLastCalledWith("mic", "microphone", { offset: bytes, revision: 0 });
+    await click(button(copy().pause));
+    await act(async () => pending.resolve(silentPacket(16_000, 2, 7200)));
+    expect(HTMLMediaElement.prototype.play).toHaveBeenCalledOnce();
+    const seek = input(copy().seek);
+    await type(seek, "263.2");
+    expect(media().currentTime).toBeCloseTo(263.2 - bytes / 32_000, 5);
+    expect(ipc.sessionHistoryAudio).toHaveBeenCalledTimes(2);
+    expect(seek.getAttribute("aria-valuetext")).toBe("00:04:23 / 02:00:00");
+    await click(button(I18N.settings.historyPlayAudio));
+    await fire("playing");
+    media().currentTime = 1.9;
+    await fire("timeupdate");
+    expect(seek.getAttribute("aria-valuetext")).toBe("00:04:24 / 02:00:00");
+  });
+
+  it("honors a pause clicked at the exact segment edge and continues from that edge on the next play", async () => {
+    ipc.sessionArchiveAudio.mockResolvedValue(silentPacket(16_000, 1, 3, 27));
+    await openCurrent();
+    await fire("playing");
+    Object.defineProperty(media(), "ended", { value: true });
+    await click(button(copy().pause));
+    await fire("pause");
+    await fire("ended");
+    expect(ipc.sessionArchiveAudio).toHaveBeenCalledOnce();
+    await click(button(I18N.settings.historyPlayAudio));
+    expect(ipc.sessionArchiveAudio).toHaveBeenLastCalledWith("system", { offset: 32_000, revision: 27 });
+  });
+
+  it("seeks during playback, stops at the exact end without a past-end IPC and explicitly restarts", async () => {
+    ipc.sessionArchiveAudio.mockResolvedValue(silentPacket(16_000, 1, 4000, 5));
+    await openCurrent();
+    await fire("playing");
+    const seek = input(copy().seek);
+    await type(seek, "3961.2");
+    expect(ipc.sessionArchiveAudio).toHaveBeenLastCalledWith("system", { offset: 126_758_400, revision: 5 });
+    expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(2);
+    await fire("playing");
+    await type(seek, "4000");
+    expect(seek.value).toBe("4000");
+    expect(ipc.sessionArchiveAudio).toHaveBeenCalledTimes(2);
+    expect(revoke).toHaveBeenCalledTimes(2);
+    expect(media().getAttribute("src")).toBeNull();
+    await click(button(I18N.settings.historyPlayAudio));
+    expect(ipc.sessionArchiveAudio).toHaveBeenLastCalledWith("system", { offset: 0, revision: 5 });
+    expect(seek.value).toBe("0");
+  });
+
+  it.each(["source", "selection", "restart", "hidden"])("discards the active and queued continuation on %s", async change => {
+    const pending = deferred();
+    ipc.sessionHistoryList.mockResolvedValue(catalog(true).map(item => ({ ...item, audioSources: ["system", "microphone"] })));
+    ipc.sessionHistoryAudio.mockResolvedValueOnce(silentPacket(16_000, 1, 4000)).mockReturnValueOnce(pending.promise);
+    await render(false); await render(); await select(1);
+    await click(button(I18N.settings.historyPlayAudio));
+    await fire("playing");
+    await fire("ended");
+    await type(input(copy().seek), "3800");
+    if (change === "source") await choose(I18N.settings.recordingSource, I18N.settings.audioInputMicrophone);
+    else if (change === "selection") await select(2);
+    else if (change === "restart") {
+      store.session.isActive = true; await render();
+      store.session.isActive = false; await render();
+    } else { await render(false); await render(); }
+    await act(async () => pending.resolve(silentPacket(16_000, 1, 4000)));
+    expect(ipc.sessionHistoryAudio).toHaveBeenCalledTimes(2);
+    expect(HTMLMediaElement.prototype.play).toHaveBeenCalledOnce();
+    expect(createUrl).toHaveBeenCalledOnce();
+    expect(revoke).toHaveBeenCalledExactlyOnceWith("blob:chunk-1");
+    expect(media()?.getAttribute("src") ?? null).toBeNull();
+    expect(host.textContent).not.toContain(copy().playFailed);
+  });
+
+  it.each(["version", "total", "rate", "truncated", "oversized", "odd", "wav"])("rejects %s mismatches before decoding", async error => {
+    const bad = silentPacket(error === "rate" ? 24_000 : 16_000, error === "oversized" ? 263 : 1,
+      error === "total" ? 401 : 400, error === "version" ? 43 : 42);
+    if (error === "wav") new DataView(bad).setUint16(8 + 22, 2, true);
+    ipc.sessionArchiveAudio.mockResolvedValueOnce(silentPacket(16_000, 1, 400, 42))
+      .mockResolvedValueOnce(error === "truncated" ? new ArrayBuffer(4) : error === "odd" ? bad.slice(0, -1) : bad);
+    await openCurrent();
+    await fire("playing");
+    await fire("ended");
+    expect(createUrl).toHaveBeenCalledOnce();
+    expect(HTMLMediaElement.prototype.play).toHaveBeenCalledOnce();
+    expect(button(copy().retryAudio).disabled).toBe(false);
+    expect(input(copy().seek).value).toBe("1");
+    expect(media().getAttribute("src")).toBeNull();
+  });
+
+  it.each(["ready", "pending", "failure"])("prepares a single next segment near the end and handles a %s read", async status => {
+    const next = deferred();
+    ipc.sessionArchiveAudio.mockResolvedValueOnce(silentPacket(16_000, 10, 20, 37))
+      .mockReturnValueOnce(next.promise).mockResolvedValueOnce(silentPacket(16_000, 10, 20, 37));
+    await openCurrent();
+    const first = media();
+    first.currentTime = 9;
+    await fire("timeupdate");
+    await fire("playing");
+    first.currentTime = 7;
+    await fire("timeupdate");
+    expect(ipc.sessionArchiveAudio).toHaveBeenCalledOnce();
+    first.currentTime = 9;
+    await fire("timeupdate");
+    expect(ipc.sessionArchiveAudio).toHaveBeenLastCalledWith("system", { offset: 320_000, revision: 37 });
+    if (status === "ready") await act(async () => next.resolve(silentPacket(16_000, 10, 20, 37)));
+    if (status === "failure") await act(async () => next.reject(new Error("interrupted")));
+    await fire("timeupdate");
+    expect(ipc.sessionArchiveAudio).toHaveBeenCalledTimes(2);
+    expect(createUrl).toHaveBeenCalledOnce();
+    expect(revoke).not.toHaveBeenCalled();
+    expect(HTMLMediaElement.prototype.play).toHaveBeenCalledOnce();
+    expect(button(copy().pause).getAttribute("aria-busy")).toBe("false");
+    expect(host.textContent).not.toContain(copy().playFailed);
+    await fire("ended");
+    if (status === "pending") await act(async () => next.resolve(silentPacket(16_000, 10, 20, 37)));
+    expect(media()).not.toBe(first);
+    expect(input(copy().seek).value).toBe("10");
+    expect(revoke).toHaveBeenCalledExactlyOnceWith("blob:chunk-1");
+    expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(2);
+    await fire("playing");
+    media().currentTime = 9;
+    await fire("timeupdate");
+    expect(ipc.sessionArchiveAudio).toHaveBeenCalledTimes(status === "failure" ? 3 : 2);
+  });
+
+  it("uses the selected saved track for initial duration and waits for explicit play after seeking", async () => {
+    ipc.sessionHistoryList.mockResolvedValue([{ id: "dual", count: 1, hasAudio: true,
+      audioSources: ["system", "microphone"], startedAtMs: 1_700_000_000_000,
+      audioTracks: [{ source: "microphone", sampleRate: 24_000, pcmBytes: 3605 * 48_000 },
+        { source: "system", sampleRate: 16_000, pcmBytes: 7201 * 32_000 }] }]);
+    ipc.sessionHistoryAudio.mockResolvedValueOnce(silentPacket(24_000, 1, 3605));
+    await render(false); await render(); await select(1);
+    expect(input(copy().seek).getAttribute("aria-valuetext")).toBe("00:00:00 / 02:00:01");
+    await choose(I18N.settings.recordingSource, I18N.settings.audioInputMicrophone);
+    const seek = input(copy().seek);
+    await type(seek, "3603.5");
+    expect(seek.getAttribute("aria-valuetext")).toBe("01:00:03 / 01:00:05");
+    expect(ipc.sessionHistoryAudio).not.toHaveBeenCalled();
+    expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
+    await click(button(I18N.settings.historyPlayAudio));
+    expect(ipc.sessionHistoryAudio).toHaveBeenCalledExactlyOnceWith("dual", "microphone", { offset: 3603.5 * 48000, revision: 0 });
+    expect(seek.value).toBe("3603.5");
+    expect(HTMLMediaElement.prototype.play).toHaveBeenCalledOnce();
+  });
+
+  it("commits only the last pointer target, skips cancelled drags and respects keyboard seek boundaries", async () => {
+    ipc.sessionArchiveAudio.mockResolvedValue(silentPacket(16_000, 10, 7200.025, 23));
+    await openCurrent();
+    await fire("playing");
+    const seek = input(copy().seek);
+    async function pointer(name: string) {
+      await act(async () => seek.dispatchEvent(new PointerEvent(name, { bubbles: true, pointerId: 1, button: 0 })));
+    }
+    async function key(key: string) {
+      await act(async () => seek.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key })));
+    }
+    await pointer("pointerdown");
+    await type(seek, "300");
+    await type(seek, "1200");
+    expect(seek.value).toBe("1200");
+    expect(ipc.sessionArchiveAudio).toHaveBeenCalledOnce();
+    await pointer("pointercancel");
+    expect(seek.value).toBe("0");
+    await pointer("pointerdown");
+    await type(seek, "2300");
+    await type(seek, "3600");
+    await pointer("pointerup");
+    expect(ipc.sessionArchiveAudio).toHaveBeenCalledTimes(2);
+    expect(ipc.sessionArchiveAudio).toHaveBeenLastCalledWith("system", { offset: 3600 * 32_000, revision: 23 });
+    await key("ArrowRight");
+    expect(seek.value).toBe("3605");
+    expect(media().currentTime).toBe(5);
+    await key("End");
+    expect(seek.value).toBe("7200.025");
+    expect(ipc.sessionArchiveAudio).toHaveBeenCalledTimes(2);
+    await key("Home");
+    expect(seek.value).toBe("0");
+    expect(ipc.sessionArchiveAudio).toHaveBeenLastCalledWith("system", { offset: 0, revision: 23 });
+    expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(2);
+  });
+
+  it("finishes a drag released outside the slider only for the original pointer", async () => {
+    ipc.sessionArchiveAudio.mockResolvedValue(silentPacket(16_000, 10, 300, 23));
+    await openCurrent();
+    const seek = input(copy().seek);
+    await act(async () => seek.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 4, button: 0 })));
+    await type(seek, "102");
+    await act(async () => window.dispatchEvent(new PointerEvent("pointerup", { pointerId: 7 })));
+    expect(ipc.sessionArchiveAudio).toHaveBeenCalledOnce();
+    await act(async () => window.dispatchEvent(new PointerEvent("pointerup", { pointerId: 4 })));
+    expect(ipc.sessionArchiveAudio).toHaveBeenCalledTimes(2);
+    expect(ipc.sessionArchiveAudio).toHaveBeenLastCalledWith("system", { offset: 102 * 32_000, revision: 23 });
+  });
+
+  it.each(["seek", "restart"])("drops a late prefetch on %s without letting it start or block the requested pause", async change => {
+    const pending = deferred();
+    ipc.sessionArchiveAudio.mockResolvedValueOnce(silentPacket(16_000, 10, 500, 7))
+      .mockReturnValueOnce(pending.promise).mockResolvedValueOnce(silentPacket(16_000, 5, 500, 7));
+    await openCurrent();
+    await fire("playing");
+    media().currentTime = 9;
+    await fire("timeupdate");
+    expect(ipc.sessionArchiveAudio).toHaveBeenCalledTimes(2);
+    if (change === "seek") {
+      await type(input(copy().seek), "420");
+      expect(button(copy().pause).getAttribute("aria-busy")).toBe("true");
+      await click(button(copy().pause));
+    } else {
+      store.session.isActive = true; await render();
+      store.session.isActive = false; await render();
+    }
+    await act(async () => pending.resolve(silentPacket(16_000, 10, 500, 7)));
+    expect(HTMLMediaElement.prototype.play).toHaveBeenCalledOnce();
+    if (change === "seek") {
+      expect(input(copy().seek).value).toBe("420");
+      expect(ipc.sessionArchiveAudio).toHaveBeenLastCalledWith("system", { offset: 420 * 32_000, revision: 7 });
+      expect(createUrl).toHaveBeenCalledTimes(2);
+    } else {
+      expect(createUrl).toHaveBeenCalledOnce();
+      expect(media().getAttribute("src")).toBeNull();
+      expect(ipc.sessionArchiveAudio).toHaveBeenCalledTimes(2);
+    }
+  });
+});
+
+describe("saved recording metadata", () => {
+  const system = { source: "system", sampleRate: 16_000, pcmBytes: 345_600_000 };
+  const mic = { source: "microphone", sampleRate: 24_000, pcmBytes: 12_582_912 };
+  const item = { id: "dual", count: 1, hasAudio: true, audioSources: ["system", "microphone"], startedAtMs: 1_700_000_000_000 };
+  it("shows per-track time and WAV size before the first audio read", async () => {
+    ipc.sessionHistoryList.mockResolvedValue([{ ...item, audioTracks: [system, mic] }]);
+    await act(() => root.render(null)); await render();
+    expect(host.querySelector('[data-history-id="dual"]')?.textContent).toContain("03:00:00");
+    expect(host.querySelector('[data-history-id="dual"]')?.textContent).toContain("04:22");
+    await select(1);
+    await click(button(copy().export)); await choose(copy().format, copy().wav);
+    const info = () => document.querySelector(".session-workspace__wav-info")?.textContent;
+    expect(info()).toContain("03:00:00");
+    await choose(I18N.settings.recordingSource, I18N.settings.audioInputMicrophone);
+    expect(info()).toContain("04:22");
+    expect(info()).toContain("12 MiB");
+    expect(document.querySelector(".session-workspace__export-scope")?.textContent).toBe(I18N.settings.sessionAudioTiming);
+    expect(ipc.sessionHistoryAudio).not.toHaveBeenCalled();
+    await click(button(I18N.settings.cancel));
+    expect(ipc.sessionExport).not.toHaveBeenCalled();
+  });
+
+  it("names a damaged track, keeps the good one and shows safe WAV error guidance", async () => {
+    ipc.sessionHistoryList.mockResolvedValue([{ ...item, audioTracks: [mic] }]);
+    await render(false); await render(); await select(1);
+    expect(host.textContent).toContain(I18N.settings.audioTrackUnreadable);
+    expect(host.textContent).toContain(I18N.settings.audioInputSystem);
+    expect(host.querySelector(".session-workspace__audio-source")?.textContent).toBe(I18N.settings.audioInputMicrophone);
+    ipc.sessionExport.mockRejectedValueOnce(new Error("private path must never appear"));
+    await exportRecording();
+    expect(ipc.sessionExport).toHaveBeenCalledExactlyOnceWith("audio", "dual", "microphone", undefined);
+    expect(document.body.textContent).toContain(I18N.settings.audioExportFailed);
+    expect(document.body.textContent).not.toContain("private path");
+  });
+
+  it("keeps the transcript accessible when no track passes validation", async () => {
+    ipc.sessionHistoryList.mockResolvedValue([{ ...item, audioTracks: [] }]);
+    await render(false); await render(); await select(1);
+    expect(host.querySelector("audio")).toBeNull();
+    expect(host.textContent).toContain(I18N.settings.audioTrackUnreadable);
+    await click(button(copy().export)); await click(button(copy().chooseFile));
+    expect(ipc.sessionExport).toHaveBeenCalledExactlyOnceWith("transcript", "dual", undefined, defaultExportOptions);
+  });
+});
+
+it("identifies both sources before opt-in and never reports recording enabled after cutoff", async () => {
+  store.settings.audioInput = "both";
+  await act(() => root.render(null)); await render();
+  const toggle = host.querySelector('button[role="switch"][aria-label="' + I18N.settings.recordSessionAudio + '"]')!;
+  expect(toggle.getAttribute("aria-checked")).toBe("false");
+  const summary = document.getElementById(toggle.getAttribute("aria-describedby")!)!;
+  expect(summary.textContent).toContain(I18N.settings.audioInputSystem);
+  expect(summary.textContent).toContain(I18N.settings.audioInputMicrophone);
+  expect(summary.textContent).toContain("1 GiB");
+  expect(ipc.sessionArchiveAudio).not.toHaveBeenCalled();
+  store.settings.recordSessionAudio = true;
+  store.session.isActive = true;
+  await render();
+  expect(host.textContent).toContain(I18N.settings.sessionBothAudioEnabled);
+  ipc.sessionArchiveState.mockResolvedValue({ transcriptCount: 2, audioBytes: 1024 ** 3, audioLimited: true });
+  await flush(1_000);
+  expect(host.textContent).not.toContain(I18N.settings.sessionBothAudioEnabled);
+  expect(host.textContent).toContain(I18N.settings.sessionAudioLimit);
 });

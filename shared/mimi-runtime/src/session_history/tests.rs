@@ -303,6 +303,7 @@ fn second_pass_read_failures_do_not_publish_or_return_shortened_history() {
             &mut input,
             900,
             true,
+            None,
         )
         .unwrap_err();
         assert_eq!(error.kind(), io::ErrorKind::InvalidData);
@@ -488,6 +489,7 @@ fn write_fixture_final_transcript(
         &mut input,
         saved.ended_at_ms,
         saved.limited,
+        None,
     )
 }
 
@@ -1436,4 +1438,460 @@ fn finalization_rejects_corrupt_standalone_wav_when_pcm_is_missing() {
         history.audio_from(&id, AudioSource::System).unwrap(),
         synthetic_wav(16_000)
     );
+}
+
+#[test]
+fn long_audio_can_cross_64_mib_and_rejects_the_next_sample_at_one_gib_combined() {
+    let directory = tempfile::tempdir().unwrap();
+    let history = SessionHistory::new(directory.path().join("history"), false);
+    let id = pending_audio(&history, AudioSource::System, 16_000);
+    let pcm = fs::OpenOptions::new()
+        .write(true)
+        .open(history.audio_path(&id, AudioSource::System, "pcm").unwrap())
+        .unwrap();
+    pcm.set_len(64 * 1024 * 1024 + 4).unwrap();
+    history.append_pcm(&id, 16_000, &[0; 2]).unwrap();
+    // Both input files have separate four-byte rate headers, outside the quota.
+    pcm.set_len(1024 * 1024 * 1024 + 4 - 2).unwrap();
+    history
+        .append_pcm_from(&id, AudioSource::Microphone, 16_000, &[0; 2])
+        .unwrap();
+    assert!(history.append_pcm(&id, 16_000, &[0; 2]).is_err());
+    assert!(history
+        .append_pcm_from(&id, AudioSource::Microphone, 16_000, &[0; 2])
+        .is_err());
+}
+
+#[test]
+fn long_audio_explicit_selection_isolates_a_damaged_sibling() {
+    let directory = tempfile::tempdir().unwrap();
+    let history = SessionHistory::new(directory.path().join("history"), false);
+    for (good, bad) in [
+        (AudioSource::System, AudioSource::Microphone),
+        (AudioSource::Microphone, AudioSource::System),
+    ] {
+        for saved in [true, false] {
+            let id = pending_audio(&history, good, 16_000);
+            history.append_pcm_from(&id, bad, 16_000, &[0; 2]).unwrap();
+            if saved {
+                history.finalize(&id, 200, false).unwrap();
+                let mut wav = synthetic_wav(16_000);
+                wav[40] = 2; // The declared data length is wrong.
+                fs::write(history.audio_path(&id, bad, "wav").unwrap(), wav).unwrap();
+            } else {
+                fs::write(history.audio_path(&id, bad, "pcm").unwrap(), [0; 5]).unwrap();
+                assert!(history.finalize(&id, 200, false).is_err());
+            }
+            assert!(history.open_audio_selected(&id, None).is_err());
+            assert!(history.open_audio_selected(&id, Some(bad)).is_err());
+            let list = history.list().unwrap();
+            let item = list.iter().find(|item| item.id == id).unwrap();
+            assert_eq!(
+                serde_json::to_value(item).unwrap()["audioTracks"],
+                serde_json::json!([{"source": good, "pcmBytes": 4, "sampleRate": 16_000}])
+            );
+            let mut selected = history.open_audio_selected(&id, Some(good)).unwrap();
+            let expected = synthetic_wav(16_000);
+            assert_eq!(&selected.read_chunk(0).unwrap()[8..], expected);
+            let mut export = Vec::new();
+            selected.write_to(&mut export).unwrap();
+            assert_eq!(export, expected);
+        }
+    }
+}
+
+#[test]
+fn long_audio_sparse_markers_survive_reopen_seeking_and_separate_exports() {
+    const LEGACY: u32 = 64 * 1024 * 1024;
+    const CHUNK: u32 = 8 * 1024 * 1024;
+    const LEN: u32 = LEGACY + CHUNK + 4_096;
+    const RATE: u32 = 24_000;
+    const TRACKS: [(AudioSource, u8); 2] =
+        [(AudioSource::System, 0x12), (AudioSource::Microphone, 0x34)];
+    // Raw binary markers only. Equal-sized tracks make a source swap
+    // detectable by content alone, including well beyond the old limit.
+    fn markers(tag: u8) -> [(u32, [u8; 2]); 5] {
+        [
+            (0, [tag, 1]),
+            (LEGACY - 2, [tag, 2]),
+            (LEGACY, [tag, 3]),
+            (LEGACY + 2, [tag, 4]),
+            (LEN - 2, [tag, 5]),
+        ]
+    }
+    fn check_samples(block: &[u8], offset: u32, tag: u8) {
+        let mut cursor = 0;
+        for (at, mark) in markers(tag) {
+            if (offset..offset + block.len() as u32).contains(&at) {
+                let index = (at - offset) as usize;
+                assert!(block[cursor..index].iter().all(|&byte| byte == 0));
+                assert_eq!(&block[index..index + 2], &mark);
+                cursor = index + 2;
+            }
+        }
+        assert!(block[cursor..].iter().all(|&byte| byte == 0));
+    }
+
+    let directory = tempfile::tempdir().unwrap();
+    let id = uuid::Uuid::new_v4().to_string();
+    {
+        let history = SessionHistory::new(directory.path().join("history"), false);
+        history.begin(&id, 100).unwrap();
+        for (source, tag) in TRACKS {
+            history.append_pcm_from(&id, source, RATE, &[0; 2]).unwrap();
+            let mut pcm = fs::OpenOptions::new()
+                .write(true)
+                .open(history.audio_path(&id, source, "pcm").unwrap())
+                .unwrap();
+            for (at, mark) in markers(tag) {
+                pcm.seek(io::SeekFrom::Start(4 + u64::from(at))).unwrap();
+                pcm.write_all(&mark).unwrap();
+            }
+        }
+        assert!(history.finalize(&id, 200, false).unwrap());
+    }
+    let history = SessionHistory::new(directory.path().join("history"), false);
+    let list = history.list().unwrap();
+    assert_eq!(list.len(), 1);
+    assert_eq!(
+        list[0].audio_tracks,
+        TRACKS.map(|(source, _)| AudioTrackInfo {
+            source,
+            pcm_bytes: LEN,
+            sample_rate: RATE,
+        })
+    );
+    assert_eq!(
+        serde_json::to_value(&list[0]).unwrap()["audioTracks"],
+        serde_json::json!([
+            { "source": "system", "pcmBytes": LEN, "sampleRate": RATE },
+            { "source": "microphone", "pcmBytes": LEN, "sampleRate": RATE }
+        ])
+    );
+    assert_eq!(
+        history.open_audio_selected(&id, None).unwrap_err().kind(),
+        io::ErrorKind::InvalidInput
+    );
+    for (source, tag) in TRACKS {
+        let mut track = history.open_audio_selected(&id, Some(source)).unwrap();
+        for offset in [LEGACY + CHUNK, LEGACY - CHUNK, LEGACY, 0, LEGACY - 2] {
+            let packet = track.read_chunk(offset).unwrap();
+            let size = CHUNK.min(LEN - offset);
+            assert_eq!(&packet[..4], &LEN.to_le_bytes());
+            assert_eq!(&packet[8..52], &wav_header(RATE, size));
+            assert_eq!(packet.len(), size as usize + 52);
+            check_samples(&packet[52..], offset, tag);
+        }
+        let mut export = tempfile::tempfile_in(directory.path()).unwrap();
+        track.write_to(&mut export).unwrap();
+        assert_eq!(export.metadata().unwrap().len(), 44 + u64::from(LEN));
+        export.rewind().unwrap();
+        let mut header = [0; 44];
+        export.read_exact(&mut header).unwrap();
+        assert_eq!(header, wav_header(RATE, LEN));
+        let mut buffer = [0_u8; 64 * 1024];
+        for offset in (0..LEN).step_by(buffer.len()) {
+            let size = buffer.len().min((LEN - offset) as usize);
+            export.read_exact(&mut buffer[..size]).unwrap();
+            check_samples(&buffer[..size], offset, tag);
+        }
+        assert_eq!(export.read(&mut buffer).unwrap(), 0);
+    }
+}
+
+#[test]
+fn long_audio_rejects_damaged_wav_even_after_finalization() {
+    let directory = tempfile::tempdir().unwrap();
+    let history = SessionHistory::new(directory.path().join("history"), false);
+    let id = pending_audio(&history, AudioSource::System, 16_000);
+    history.finalize(&id, 200, false).unwrap();
+    let path = history.audio_path(&id, AudioSource::System, "wav").unwrap();
+    let mut wav = synthetic_wav(16_000);
+    wav[40] = 2; // data length disagrees with file length.
+    fs::write(&path, wav).unwrap();
+    assert!(history.audio_from(&id, AudioSource::System).is_err());
+}
+
+#[test]
+fn long_audio_empty_pcm_does_not_disappear_during_finalization() {
+    let directory = tempfile::tempdir().unwrap();
+    let history = SessionHistory::new(directory.path().join("history"), false);
+    let id = pending_audio(&history, AudioSource::System, 24_000);
+    let path = history.audio_path(&id, AudioSource::System, "pcm").unwrap();
+    fs::write(&path, 24_000u32.to_le_bytes()).unwrap();
+    assert!(history.finalize(&id, 200, false).is_err());
+    assert!(path.is_file());
+    assert!(history.path(&id, "jsonl").unwrap().is_file());
+}
+
+#[test]
+fn long_audio_chunk_offsets_and_reassembly_match_streamed_journal_and_wav() {
+    let directory = tempfile::tempdir().unwrap();
+    let history = SessionHistory::new(directory.path().join("history"), false);
+    const CHUNK: u32 = 8 * 1024 * 1024;
+    for (source, rate) in [
+        (AudioSource::System, 16_000),
+        (AudioSource::Microphone, 24_000),
+    ] {
+        let id = pending_audio(&history, source, rate);
+        let mut file = fs::OpenOptions::new()
+            .write(true)
+            .open(history.audio_path(&id, source, "pcm").unwrap())
+            .unwrap();
+        file.seek(io::SeekFrom::Start(4 + u64::from(CHUNK) - 2))
+            .unwrap();
+        file.write_all(&[3, 0, 4, 0]).unwrap();
+        drop(file);
+        for finalized in [false, true] {
+            if finalized {
+                history.finalize(&id, 200, false).unwrap();
+            }
+            let mut track = history.open_audio_selected(&id, None).unwrap();
+            for bad in [1, CHUNK - 1, CHUNK + 2, CHUNK + 4, u32::MAX] {
+                assert_eq!(
+                    track.read_chunk(bad).unwrap_err().kind(),
+                    io::ErrorKind::InvalidInput
+                );
+            }
+            let end = track.read_chunk(CHUNK).unwrap();
+            assert_eq!(&end[..4], &(CHUNK + 2).to_le_bytes());
+            assert_eq!(&end[4..8], &[0; 4]);
+            assert_eq!(&end[8..52], &wav_header(rate, 2));
+            assert_eq!(&end[52..], &[4, 0]);
+            let start = track.read_chunk(0).unwrap();
+            assert_eq!(start.len(), CHUNK as usize + 52);
+            assert_eq!(&start[..8], &end[..8]);
+            assert_eq!(&start[8..52], &wav_header(rate, CHUNK));
+            assert_eq!(&start[52..56], &[1, 0, 2, 0]);
+            assert_eq!(&start[start.len() - 2..], &[3, 0]);
+
+            let mut streamed = Vec::new();
+            track.write_to(&mut streamed).unwrap();
+            assert_eq!(&streamed[..44], &wav_header(rate, CHUNK + 2));
+            assert_eq!(&streamed[44..44 + CHUNK as usize], &start[52..]);
+            assert_eq!(&streamed[44 + CHUNK as usize..], &end[52..]);
+        }
+    }
+}
+
+#[test]
+fn long_audio_streaming_beyond_the_legacy_snapshot_bound_stays_bounded() {
+    #[derive(Default)]
+    struct Counter(usize);
+    impl Write for Counter {
+        fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+            assert!(bytes.len() <= 1024 * 1024);
+            self.0 += bytes.len();
+            Ok(bytes.len())
+        }
+        fn flush(&mut self) -> io::Result<()> {
+            Ok(())
+        }
+    }
+    let directory = tempfile::tempdir().unwrap();
+    let history = SessionHistory::new(directory.path().join("history"), false);
+    let id = pending_audio(&history, AudioSource::Microphone, 24_000);
+    let len = 64 * 1024 * 1024 + 2;
+    let pcm = history
+        .audio_path(&id, AudioSource::Microphone, "pcm")
+        .unwrap();
+    fs::OpenOptions::new()
+        .write(true)
+        .open(pcm)
+        .unwrap()
+        .set_len(u64::from(len) + 4)
+        .unwrap();
+    assert!(history.audio_selected(&id, None).is_err());
+    let mut track = history.open_audio_selected(&id, None).unwrap();
+    assert_eq!(&track.read_chunk(len - 2).unwrap()[52..], &[0, 0]);
+    let mut counter = Counter::default();
+    track.write_to(&mut counter).unwrap();
+    assert_eq!(counter.0, len as usize + 44);
+}
+
+#[test]
+fn long_audio_requires_an_explicit_source_and_checks_combined_files_before_conversion() {
+    let directory = tempfile::tempdir().unwrap();
+    let history = SessionHistory::new(directory.path().join("history"), false);
+    let id = pending_audio(&history, AudioSource::System, 16_000);
+    history
+        .append_pcm_from(&id, AudioSource::Microphone, 16_000, &[0; 2])
+        .unwrap();
+    assert_eq!(
+        history.open_audio_selected(&id, None).unwrap_err().kind(),
+        io::ErrorKind::InvalidInput
+    );
+    let mut mic = history
+        .open_audio_selected(&id, Some(AudioSource::Microphone))
+        .unwrap();
+    assert_eq!(&mic.read_chunk(0).unwrap()[52..], &[0, 0]);
+    let path = history.audio_path(&id, AudioSource::System, "pcm").unwrap();
+    let mut file = fs::OpenOptions::new().write(true).open(&path).unwrap();
+    let cap = AUDIO_BYTE_LIMIT as u64;
+    file.set_len(cap + 4 - 2).unwrap();
+    file.seek(io::SeekFrom::End(-2)).unwrap();
+    file.write_all(&[7, 0]).unwrap();
+    let mut system = history
+        .open_audio_selected(&id, Some(AudioSource::System))
+        .unwrap();
+    let tail = system.read_chunk(cap as u32 - 4).unwrap();
+    assert_eq!(&tail[..4], &(cap as u32 - 2).to_le_bytes());
+    assert_eq!(&tail[52..], &[7, 0]);
+    file.set_len(cap + 4).unwrap();
+    assert!(history
+        .open_audio_selected(&id, Some(AudioSource::System))
+        .is_err());
+    assert!(history
+        .open_audio_selected(&id, Some(AudioSource::Microphone))
+        .is_err());
+    assert!(history.list().unwrap()[0].audio_tracks.is_empty());
+    assert!(history.finalize(&id, 200, false).is_err());
+    assert!(path.is_file());
+    assert!(!history
+        .audio_path(&id, AudioSource::System, "wav")
+        .unwrap()
+        .exists());
+}
+
+#[test]
+fn long_audio_handles_truncation_growth_and_write_failure_without_consuming_the_journal() {
+    struct ChangedWhileWriting<'a>(&'a fs::File, u64);
+    impl Write for ChangedWhileWriting<'_> {
+        fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+            self.0.set_len(self.1)?;
+            Ok(bytes.len())
+        }
+        fn flush(&mut self) -> io::Result<()> {
+            Ok(())
+        }
+    }
+    let directory = tempfile::tempdir().unwrap();
+    let history = SessionHistory::new(directory.path().join("history"), false);
+    let id = pending_audio(&history, AudioSource::System, 24_000);
+    let pcm = history.audio_path(&id, AudioSource::System, "pcm").unwrap();
+    let file = fs::OpenOptions::new().write(true).open(&pcm).unwrap();
+    let mut track = history.open_audio_selected(&id, None).unwrap();
+    assert!(track.write_to(&mut &mut [0; 45][..]).is_err());
+    assert_pending_audio(&history, &id, AudioSource::System, 24_000);
+    // Finalization uses this same writer. Change the source after the WAV
+    // header is written, including a change too late to see at open time.
+    for size in [10, 6] {
+        file.set_len(8).unwrap();
+        assert!(track
+            .write_to(&mut ChangedWhileWriting(&file, size))
+            .is_err());
+        assert!(track.read_chunk(0).is_err());
+        assert!(pcm.is_file());
+        assert!(history.path(&id, "jsonl").unwrap().is_file());
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn long_audio_refuses_symlinked_samples_even_beside_an_older_valid_wav() {
+    use std::os::unix::fs::symlink;
+    let directory = tempfile::tempdir().unwrap();
+    let history = SessionHistory::new(directory.path().join("history"), false);
+    for finalized in [false, true] {
+        let id = pending_audio(&history, AudioSource::System, 16_000);
+        history
+            .append_pcm_from(&id, AudioSource::Microphone, 16_000, &[0; 2])
+            .unwrap();
+        let wav = history.audio_path(&id, AudioSource::System, "wav").unwrap();
+        let path = if finalized {
+            history.finalize(&id, 200, false).unwrap();
+            wav
+        } else {
+            fs::write(wav, synthetic_wav(16_000)).unwrap();
+            history.audio_path(&id, AudioSource::System, "pcm").unwrap()
+        };
+        let original = path.with_extension("backup");
+        fs::rename(&path, &original).unwrap();
+        let bytes = fs::read(&original).unwrap();
+        symlink(&original, &path).unwrap();
+        assert!(history.open_audio_selected(&id, None).is_err());
+        assert!(history
+            .open_audio_selected(&id, Some(AudioSource::Microphone))
+            .is_err());
+        if !finalized {
+            assert!(history.append_pcm(&id, 16_000, &[0; 2]).is_err());
+            assert!(history.finalize(&id, 200, false).is_err());
+        }
+        assert_eq!(fs::read(&original).unwrap(), bytes);
+    }
+}
+
+#[test]
+fn long_audio_append_rejects_truncated_existing_sample_without_changing_either_track() {
+    let directory = tempfile::tempdir().unwrap();
+    let history = SessionHistory::new(directory.path().join("history"), false);
+    let id = pending_audio(&history, AudioSource::System, 16_000);
+    let path = history.audio_path(&id, AudioSource::System, "pcm").unwrap();
+    let bytes = [0x80, 0x3e, 0, 0, 0];
+    fs::write(&path, bytes).unwrap();
+    assert!(history.append_pcm(&id, 16_000, &[0; 2]).is_err());
+    assert_eq!(fs::read(path).unwrap(), bytes);
+}
+
+#[test]
+fn persisted_audio_incomplete_survives_rename_without_marking_the_transcript_limited() {
+    let (_directory, history, id) = history_with_saved_pair();
+    let path = history.path(&id, "json").unwrap();
+    let mut before: serde_json::Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    assert!(before.get("audioIncomplete").is_none());
+    for status in ["limit", "writeError"] {
+        before["audioIncomplete"] = serde_json::json!(status);
+        fs::write(&path, serde_json::to_vec(&before).unwrap()).unwrap();
+        history.rename(&id, "Renamed").unwrap();
+        let listed = serde_json::to_value(history.list().unwrap()).unwrap();
+        assert_eq!(listed[0]["title"], "Renamed");
+        assert_eq!(listed[0]["audioIncomplete"], status);
+        assert_eq!(listed[0]["limited"], false);
+        assert!(history.page(&id, "", 0).is_ok());
+    }
+}
+
+#[test]
+fn finalized_audio_warnings_are_optional_and_round_trip_through_the_history_reader() {
+    for (status, label) in [
+        (None, None),
+        (Some(AudioIncomplete::Limit), Some("limit")),
+        (Some(AudioIncomplete::WriteError), Some("writeError")),
+    ] {
+        let directory = tempfile::tempdir().unwrap();
+        let history = SessionHistory::new(directory.path().join("history"), false);
+        let id = pending_audio(&history, AudioSource::Microphone, 24_000);
+        let exported = history.export_transcript(&id).unwrap();
+        history
+            .finalize_with_audio_status(&id, 200, false, status)
+            .unwrap();
+        let bytes = fs::read(history.path(&id, "json").unwrap()).unwrap();
+        let saved: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+        let restored = SessionHistory::new(history.directory().to_owned(), false);
+        let listed = serde_json::to_value(restored.list().unwrap()).unwrap();
+        for item in [&saved, &listed[0]] {
+            assert_eq!(
+                item.get("audioIncomplete"),
+                label.map(serde_json::Value::from).as_ref()
+            );
+            assert_eq!(item["limited"], false);
+        }
+        assert_eq!(
+            restored.read_metadata(&id).unwrap().audio_incomplete,
+            status
+        );
+        assert_eq!(restored.export_transcript(&id).unwrap(), exported);
+        assert_eq!(
+            restored.audio_selected(&id, None).unwrap(),
+            synthetic_wav(24_000)
+        );
+        // Existing transcript-only consumers must still accept the saved record.
+        assert_eq!(
+            serde_json::from_slice::<SavedTranscript>(&bytes)
+                .unwrap()
+                .entries
+                .len(),
+            1
+        );
+    }
 }

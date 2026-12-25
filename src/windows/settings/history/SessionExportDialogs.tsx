@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
 import { Switch } from "../../../components/inputs/Switch";
 import { I18N } from "../../../lib/i18n";
-import type { SessionHistoryItem, TranscriptExportOptions } from "../../../lib/types";
+import type { SessionAudioTrack, SessionHistoryItem, TranscriptExportOptions } from "../../../lib/types";
 import { SettingsConfirmation } from "../controls/SettingsConfirmation";
 import { InlineFeedback, SettingsRow, SettingsSelect } from "../controls/SettingsPrimitives";
 import { SettingsHelp } from "../feedback/SettingsHelp";
+import { recordingSize, timeLabel, trackDuration } from "./audioTrackInfo";
 import type { SessionWorkspaceStrings } from "./SessionHistoryLibrary";
 
 export type PendingBatchDelete = { mode: "selected" | "all"; ids: string[] } | null;
@@ -33,6 +34,8 @@ interface SessionExportDialogsProps {
   canExportAudio: boolean;
   canExportTranscript: boolean;
   audioSourceCount: number;
+  exportTrack?: SessionAudioTrack;
+  language: string;
   sourceControl: ReactNode;
   exportOptions: TranscriptExportOptions;
   contentOptions: { value: string; label: string }[];
@@ -68,6 +71,8 @@ export function SessionExportDialogs({
   canExportAudio,
   canExportTranscript,
   audioSourceCount,
+  exportTrack,
+  language,
   sourceControl,
   exportOptions,
   contentOptions,
@@ -78,6 +83,7 @@ export function SessionExportDialogs({
   manualCopy,
   onCloseManualCopy,
 }: SessionExportDialogsProps) {
+  const duration = trackDuration(exportTrack);
   if (!visible) return null;
 
   return (
@@ -142,7 +148,7 @@ export function SessionExportDialogs({
           onCancel={onCancelExport}
           onConfirm={onConfirmExport}
         >
-          <p className="session-workspace__export-scope">{copy.whole}</p>
+          <p className="session-workspace__export-scope">{exportAudio ? I18N.settings.sessionAudioTiming : copy.whole}</p>
           <div className="session-workspace__export-options">
             <SettingsRow label={copy.format}>
               <SettingsSelect
@@ -166,7 +172,15 @@ export function SessionExportDialogs({
               />
             </SettingsRow>
             {exportAudio ? (
-              audioSourceCount > 1 && <SettingsRow label={I18N.settings.recordingSource}>{sourceControl}</SettingsRow>
+              <>
+                {audioSourceCount > 0 && <SettingsRow label={I18N.settings.recordingSource}>{sourceControl}</SettingsRow>}
+                {exportTrack && duration !== null && (
+                  <output className="session-workspace__wav-info" aria-live="polite">
+                    <bdi>{timeLabel(duration, duration >= 3600)}</bdi>
+                    <bdi>{recordingSize(exportTrack.pcmBytes + 44, language)}</bdi>
+                  </output>
+                )}
+              </>
             ) : (
               <>
                 <SettingsRow label={copy.content}>

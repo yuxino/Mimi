@@ -46,7 +46,7 @@
 - **Live subtitles.** Show the original and translation together, or choose either one. Keep the window on top and pass clicks through where supported.
 - **Separate audio inputs.** Select one app on macOS or Windows 11, or one playback stream on Linux. Use your microphone on its own or alongside playback, with separate captions for each input.
 - **Free and open source.** Use your own credentials for cloud services, which may charge for usage. Apple silicon Macs running macOS 26 or later can use Apple’s on-device recognition and translation with supported language packs.
-- **Saving captions is off by default.** On desktop and Android, you can save and export captions as TXT or Markdown. Desktop also offers optional audio recording and WAV export.
+- **Saving captions is off by default.** On desktop and Android, you can save and export captions as TXT or Markdown. Desktop recording is also off by default. System audio and microphone recordings share a 1 GiB limit per session and can be exported as separate WAV files.
 
 ## Providers
 

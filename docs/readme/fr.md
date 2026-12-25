@@ -46,7 +46,7 @@
 - **Sous-titres bilingues en direct** : bilingue, traduction ou original au choix, fenêtre épinglée et clic traversant
 - **Capture par application** : une seule app (macOS / Win 11), un flux (Linux), micro ou les deux à la fois
 - **Logiciel libre et gratuit.** Les services cloud nécessitent vos propres identifiants et peuvent facturer l’utilisation. Sur un Mac avec puce Apple sous macOS 26 ou version ultérieure, les packs de langues compatibles permettent la reconnaissance vocale et la traduction en local.
-- **La sauvegarde des sous-titres est désactivée par défaut.** Sur ordinateur et sur Android, vous pouvez les sauvegarder et les exporter en TXT ou Markdown. Sur ordinateur, vous pouvez aussi enregistrer le son et l’exporter en WAV.
+- **La sauvegarde des sous-titres est désactivée par défaut.** Sur ordinateur et sur Android, vous pouvez les sauvegarder et les exporter en TXT ou Markdown. Sur ordinateur, l’enregistrement audio est également désactivé par défaut. Le son du système et celui du micro se partagent une limite de 1 GiB par session. Vous pouvez exporter chaque piste dans un fichier WAV distinct.
 
 ## Fournisseurs
 

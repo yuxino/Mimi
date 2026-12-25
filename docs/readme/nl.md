@@ -46,7 +46,7 @@
 - **Tweetalige live ondertitels**: schakel direct tussen tweetalig, vertaling of origineel, vergrendelen & doorklikken
 - **Audio per app**: één app (macOS / Win 11), één stream (Linux), microfoon of beide tegelijk
 - **Gratis en opensource.** Voor clouddiensten gebruik je je eigen inloggegevens. De aanbieder kan kosten in rekening brengen. Op een Mac met Apple silicon en macOS 26 of hoger werken spraakherkenning en vertaling lokaal met de juiste taalpakketten.
-- **Ondertitels opslaan staat standaard uit.** Op de desktop en op Android kun je ondertitels opslaan en exporteren als TXT of Markdown. Op de desktop kun je ook geluid opnemen en exporteren als WAV.
+- **Ondertitels opslaan staat standaard uit.** Op de desktop en op Android kun je ondertitels opslaan en exporteren als TXT of Markdown. Op de desktop staat ook geluidsopname standaard uit. Systeemgeluid en microfoon delen een limiet van 1 GiB per sessie. Je kunt beide sporen als afzonderlijke WAV-bestanden exporteren.
 
 ## Aanbieders
 

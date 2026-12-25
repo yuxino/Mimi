@@ -46,7 +46,7 @@
 - **Sottotitoli bilingue dal vivo**: bilingue, solo traduzione o originale, finestra fissa e click-through
 - **Audio per singola app**: singola app (macOS / Win 11), singolo flusso (Linux), microfono o entrambi
 - **Gratuito e open source.** Per i servizi cloud servono le tue credenziali e possono essere applicati costi in base all’uso. Sui Mac con chip Apple e macOS 26 o successivo, i pacchetti di lingua compatibili consentono il riconoscimento vocale e la traduzione in locale.
-- **Il salvataggio dei sottotitoli è disattivato per impostazione predefinita.** Su desktop e Android puoi salvarli ed esportarli in TXT o Markdown. Su desktop puoi anche registrare l’audio ed esportarlo in WAV.
+- **Il salvataggio dei sottotitoli è disattivato per impostazione predefinita.** Su desktop e Android puoi salvarli ed esportarli in TXT o Markdown. Su desktop anche la registrazione audio è disattivata per impostazione predefinita. L’audio di sistema e quello del microfono condividono un limite di 1 GiB per sessione e si possono esportare in file WAV separati.
 
 ## Provider
 

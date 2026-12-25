@@ -13,12 +13,15 @@ mod lifecycle_tests;
 mod ownership;
 mod profile_repair;
 mod publication;
+mod recording;
+mod recording_space;
 mod recording_state;
 mod recovery;
 mod recovery_cleanup;
 mod selection;
 
 pub use publication::SessionStateEvent;
+pub(crate) use recording::Recording;
 // Preserve the established event-type API even when only serde consumes its variants.
 #[allow(unused_imports)]
 pub use publication::StatusPayload;

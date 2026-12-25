@@ -130,7 +130,7 @@
 #session-export .session-history__group h4 { font-size: 11px; }
 #session-export .session-transcript__heading { align-items: flex-start; gap: 16px; padding: 8px 0 20px; }
 #session-export .session-transcript__heading > div { min-width: 0; overflow-wrap: anywhere; }
-#session-export .session-transcript__heading h3 { font-size: 18px; line-height: 1.5; font-weight: 600; }
+#session-export .session-transcript__heading h3 { font-size: 18px; line-height: 1.5; font-weight: 600; text-wrap: balance; }
 #session-export .session-export__details--reader { margin-top: 0; padding-top: 0; border-top: 0; }
 #session-export .session-export__details--reader .session-transcript { margin-top: 0; }
 .session-workspace__back {
@@ -194,3 +194,28 @@
   #session-export .session-transcript__heading > div:first-child { flex-basis: 100%; }
   .session-workspace__reader-actions { margin-inline-start: auto; }
 }
+
+.session-history__content,
+.session-workspace__wav-info {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px 12px;
+  flex-wrap: wrap;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.session-history__track, .session-history__warning { display: inline-flex; align-items: center; gap: 5px; }
+.session-history__content svg { width: 14px; height: 14px; flex: none; }
+.session-history__warning { color: var(--settings-text); }
+.session-workspace__wav-info { color: var(--settings-text-muted); font-size: 13px; }
+
+.session-workspace__input-summary {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 12px;
+}
+.session-workspace__input-summary > span,
+.session-workspace__input-summary bdi:last-child { color: var(--settings-text-faint); }

@@ -67,6 +67,7 @@ mod events;
 mod fixtures;
 mod history;
 mod lanes;
+mod long_recording;
 mod ownership;
 mod publication;
 mod recovery;
@@ -130,18 +131,30 @@ fn verify_failed_opt_out_cleanup_is_retried(retain_text: bool, retain_audio: boo
         history.clear_text(&pending_id)
     };
     assert!(cleanup.is_err());
-    assert!(
-        finalize_pending_history(&history, &pending_id, 200, false, retain_text, retain_audio,)
-            .is_err()
-    );
+    assert!(finalize_pending_history(
+        &history,
+        &pending_id,
+        200,
+        false,
+        None,
+        retain_text,
+        retain_audio,
+    )
+    .is_err());
     assert!(!directory.path().join(format!("{pending_id}.json")).exists());
 
     std::fs::remove_dir(&blocked_path).unwrap();
     std::fs::rename(&backup_path, &blocked_path).unwrap();
-    assert!(
-        finalize_pending_history(&history, &pending_id, 200, false, retain_text, retain_audio,)
-            .unwrap()
-    );
+    assert!(finalize_pending_history(
+        &history,
+        &pending_id,
+        200,
+        false,
+        None,
+        retain_text,
+        retain_audio,
+    )
+    .unwrap());
     let page = history.page(&pending_id, "", 0).unwrap();
     assert_eq!(page.total, if retain_text { 2 } else { 0 });
     if retain_text {

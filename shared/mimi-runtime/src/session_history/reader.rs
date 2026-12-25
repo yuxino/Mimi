@@ -144,6 +144,7 @@ enum Field {
     StartedAtMs,
     EndedAtMs,
     Limited,
+    AudioIncomplete,
     Entries,
     #[serde(other)]
     Other,
@@ -161,6 +162,7 @@ impl<'de> DeserializeSeed<'de> for Header<'_, '_> {
                 "endedAtMs",
                 "limited",
                 "entries",
+                "audioIncomplete",
             ],
             self,
         )
@@ -198,12 +200,14 @@ impl<'de> Visitor<'de> for Header<'_, '_> {
             ended_at_ms,
             header_ended_at_ms: ended_at_ms,
             limited,
+            audio_incomplete: None,
             entries: self.0.count,
         })
     }
     fn visit_map<A: MapAccess<'de>>(self, mut values: A) -> Result<Self::Value, A::Error> {
         let (mut version, mut id, mut started, mut ended, mut limited) =
             (None, None, None, None, None);
+        let mut audio_incomplete = None;
         let mut entries_seen = false;
         while let Some(field) = values.next_key()? {
             match field {
@@ -237,6 +241,12 @@ impl<'de> Visitor<'de> for Header<'_, '_> {
                     }
                     limited = Some(values.next_value()?);
                 }
+                Field::AudioIncomplete => {
+                    if audio_incomplete.is_some() {
+                        return Err(de::Error::duplicate_field("audioIncomplete"));
+                    }
+                    audio_incomplete = Some(values.next_value()?);
+                }
                 Field::Entries => {
                     if entries_seen {
                         return Err(de::Error::duplicate_field("entries"));
@@ -260,6 +270,7 @@ impl<'de> Visitor<'de> for Header<'_, '_> {
             ended_at_ms: ended.ok_or_else(|| de::Error::missing_field("endedAtMs"))?,
             header_ended_at_ms,
             limited: limited.ok_or_else(|| de::Error::missing_field("limited"))?,
+            audio_incomplete: audio_incomplete.flatten(),
             entries: self.0.count,
         })
     }

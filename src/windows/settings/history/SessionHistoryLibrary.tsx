@@ -4,6 +4,7 @@ import { I18N, type ResolvedUiLanguage } from "../../../lib/i18n";
 import type { SessionArchiveState, SessionHistoryItem } from "../../../lib/types";
 import { InlineFeedback, SettingsSelect } from "../controls/SettingsPrimitives";
 import { SettingsHelp } from "../feedback/SettingsHelp";
+import { recordingSize, timeLabel, trackDuration, unreadableSources } from "./audioTrackInfo";
 import type { sessionWorkspaceCopy } from "./sessionWorkspaceCopy";
 
 export type SessionWorkspaceStrings = (typeof sessionWorkspaceCopy)[ResolvedUiLanguage];
@@ -229,7 +230,7 @@ export function SessionHistoryLibrary({
               <small>
                 {hasTranscript ? I18N.settings.transcriptCount(archive?.transcriptCount ?? 0) : ""}
                 {hasTranscript && hasAudio ? " · " : ""}
-                {hasAudio ? I18N.settings.historyAudio : ""}
+                {hasAudio && <>{I18N.settings.historyAudio} · <bdi>{recordingSize(archive?.audioBytes ?? 0, language)} / 1 GiB</bdi></>}
               </small>
             )}
           </button>
@@ -258,11 +259,7 @@ export function SessionHistoryLibrary({
                       {item.title && <time>{formatSessionTime(item.startedAtMs)}</time>}
                     </span>
                   </span>
-                  <small>
-                    {item.count > 0 ? I18N.settings.transcriptCount(item.count) : ""}
-                    {item.count > 0 && item.hasAudio ? " · " : ""}
-                    {item.hasAudio ? I18N.settings.historyAudio : ""}
-                  </small>
+                  <SavedContent item={item} />
                 </button>
               ) : (
                 <button
@@ -277,11 +274,7 @@ export function SessionHistoryLibrary({
                     {item.title || formatSessionTime(item.startedAtMs)}
                     {item.title && <time>{formatSessionTime(item.startedAtMs)}</time>}
                   </span>
-                  <small>
-                    {item.count > 0 ? I18N.settings.transcriptCount(item.count) : ""}
-                    {item.count > 0 && item.hasAudio ? " · " : ""}
-                    {item.hasAudio ? I18N.settings.historyAudio : ""}
-                  </small>
+                  <SavedContent item={item} />
                 </button>
               ),
             )}
@@ -333,4 +326,28 @@ function groupHistory(items: SessionHistoryItem[], language: string) {
     groups.get(day)!.items.push(item);
   }
   return [...groups.values()];
+}
+
+function SavedContent({ item }: { item: SessionHistoryItem }) {
+  const warning = item.audioIncomplete === "limit" ? I18N.settings.sessionAudioLimit
+    : item.audioIncomplete === "writeError" ? I18N.settings.historySaveFailed
+    : unreadableSources(item).length ? I18N.settings.audioTrackUnreadable : null;
+  return (
+    <small className="session-history__content">
+      {warning && <span className="session-history__warning" role="img" aria-label={warning} title={warning}>
+        <Icon name="exclamation-triangle" />
+      </span>}
+      {item.count > 0 && <span>{I18N.settings.transcriptCount(item.count)}</span>}
+      {item.hasAudio && (item.audioTracks?.length ? item.audioTracks.map(track => {
+        const duration = trackDuration(track);
+        const microphone = track.source === "microphone";
+        const label = microphone ? I18N.settings.audioInputMicrophone : I18N.settings.audioInputSystem;
+        return <span className="session-history__track" key={track.source} title={label}>
+          <Icon name={microphone ? "microphone" : "waves"} />
+          <span className="settings-sr-only">{label} </span>
+          <bdi>{duration === null ? I18N.settings.historyAudio : timeLabel(duration, duration >= 3600)}</bdi>
+        </span>;
+      }) : <span>{I18N.settings.historyAudio}</span>)}
+    </small>
+  );
 }

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "../../../components/Icon";
 import { Switch } from "../../../components/inputs/Switch";
 import { writeDiagnosticClipboard } from "../../../lib/clipboard/diagnosticClipboard";
@@ -39,6 +39,7 @@ import { SessionExportDialogs, type PendingBatchDelete } from "./SessionExportDi
 import { SessionHistoryLibrary } from "./SessionHistoryLibrary";
 import { SessionTranscriptReader } from "./SessionTranscriptReader";
 import { sessionWorkspaceCopy } from "./sessionWorkspaceCopy";
+import { unreadableSources } from "./audioTrackInfo";
 import { useSessionAudioPreview } from "./useSessionAudioPreview";
 import "./session-workspace.css";
 
@@ -101,6 +102,7 @@ export function SessionExport({ visible, onReaderChange }: { visible: boolean; o
   const pageVisible = visible && documentVisible;
   const active = useStore((state) => state.session.isActive);
   const retainHistory = useStore((state) => state.settings.retainSessionHistory);
+  const inputSummaryId = useId();
   const recordAudio = useStore((state) => state.settings.recordSessionAudio);
   const audioInput = useStore((state) => state.settings.audioInput);
   const saveSettings = useStore((state) => state.saveSettings);
@@ -150,7 +152,9 @@ export function SessionExport({ visible, onReaderChange }: { visible: boolean; o
   const interaction = useRef(0);
   const selectedHistoryId = useRef<string | null>(null);
   const selected = history.find((item) => item.id === selectedId);
-  const audioSources = selected ? selected.audioSources ?? ["system" as const] : archive?.audioSources ?? ["system" as const];
+  const audioSources = selected
+    ? selected.audioTracks?.map(track => track.source) ?? selected.audioSources ?? ["system" as const]
+    : archive?.audioSources ?? ["system" as const];
   const selectedAudioSource = audioSources.includes(recordingSource) ? recordingSource : audioSources[0];
   const audioPreview = useSessionAudioPreview({
     active,
@@ -508,7 +512,7 @@ export function SessionExport({ visible, onReaderChange }: { visible: boolean; o
   const hasTranscript = (archive?.transcriptCount ?? 0) > 0;
   const hasAudio = (archive?.audioBytes ?? 0) > 0;
   const canExportTranscript = selected ? selected.count > 0 : hasTranscript;
-  const canExportAudio = selected ? selected.hasAudio : hasAudio;
+  const canExportAudio = selected ? selected.hasAudio && audioSources.length > 0 : hasAudio;
   const showCurrent = active || hasTranscript || hasAudio;
   const language = effectiveUiLanguage();
   const copy = sessionWorkspaceCopy[language];
@@ -518,7 +522,12 @@ export function SessionExport({ visible, onReaderChange }: { visible: boolean; o
     { value: "translation", label: copy.translation },
   ];
   const exportDisabled = !isTauri || busy || (!selected && (active || readError));
+  const savedRecording = readerOpen ? selected : undefined;
   const sessionName = selected ? selected.title || I18N.settings.historySelectedTitle : I18N.settings.historyCurrent;
+  const inputs = audioInput === "both"
+    ? [I18N.settings.audioInputSystem, I18N.settings.audioInputMicrophone]
+    : [audioInput === "microphone" ? I18N.settings.audioInputMicrophone : I18N.settings.audioInputSystem];
+  const recordingEnabled = active && recordAudio && !archive?.audioLimited && !archive?.historySaveError;
   const sourceOptions = audioSources.map(source => ({
     value: source,
     label: source === "system" ? I18N.settings.audioInputSystem : I18N.settings.audioInputMicrophone,
@@ -560,11 +569,26 @@ export function SessionExport({ visible, onReaderChange }: { visible: boolean; o
               label={I18N.settings.recordSessionAudio}
               description={I18N.settings.recordSessionAudioHelp}
               align="start"
+              feedback={(!active || recordingEnabled) && (
+                <span id={inputSummaryId} className="session-workspace__input-summary">
+                  {recordingEnabled ? (
+                    audioInput === "both" ? I18N.settings.sessionBothAudioEnabled
+                      : audioInput === "microphone" ? I18N.settings.sessionMicrophoneEnabled : I18N.settings.sessionAudioEnabled
+                  ) : (
+                    <>
+                      <span>{I18N.settings.recordingSource}</span>
+                      <bdi>{inputs.join(" + ")}</bdi>
+                      <bdi>WAV · 1 GiB</bdi>
+                    </>
+                  )}
+                </span>
+              )}
             >
               <Switch
                 checked={recordAudio}
                 disabled={disabled}
                 aria-label={I18N.settings.recordSessionAudio}
+                aria-describedby={!active || recordingEnabled ? inputSummaryId : undefined}
                 onChange={(recordSessionAudio) => changeSetting({ recordSessionAudio })}
               />
             </SettingsRow>
@@ -574,18 +598,19 @@ export function SessionExport({ visible, onReaderChange }: { visible: boolean; o
           {active && (!readerOpen || !selected) && (
             <InlineFeedback tone="info">{copy.active}</InlineFeedback>
           )}
-          {active && recordAudio && !readerOpen && (
-            <InlineFeedback tone="info">
-              {audioInput === "both" ? I18N.settings.sessionBothAudioEnabled : audioInput === "microphone" ? I18N.settings.sessionMicrophoneEnabled : I18N.settings.sessionAudioEnabled}
+          {savedRecording && unreadableSources(savedRecording).map(source => (
+            <InlineFeedback key={source} tone="error">
+              {source === "system" ? I18N.settings.audioInputSystem : I18N.settings.audioInputMicrophone}
+              {" · "}{I18N.settings.audioTrackUnreadable}
             </InlineFeedback>
-          )}
+          ))}
           {archive?.transcriptLimited && (
             <InlineFeedback tone="info">{I18N.settings.sessionTranscriptLimit}</InlineFeedback>
           )}
-          {archive?.audioLimited && (
+          {(savedRecording ? savedRecording.audioIncomplete === "limit" : archive?.audioLimited) && (
             <InlineFeedback tone="info">{I18N.settings.sessionAudioLimit}</InlineFeedback>
           )}
-          {archive?.historySaveError && (
+          {(savedRecording ? savedRecording.audioIncomplete === "writeError" : archive?.historySaveError) && (
             <InlineFeedback tone="error">{I18N.settings.historySaveFailed}</InlineFeedback>
           )}
           {!readerOpen ? (
@@ -699,6 +724,8 @@ export function SessionExport({ visible, onReaderChange }: { visible: boolean; o
             canExportAudio={canExportAudio}
             canExportTranscript={canExportTranscript}
             audioSourceCount={audioSources.length}
+            exportTrack={selected?.audioTracks?.find(track => track.source === selectedAudioSource)}
+            language={language}
             sourceControl={sourceControl}
             exportOptions={exportOptions}
             contentOptions={contentOptions}
@@ -717,7 +744,7 @@ export function SessionExport({ visible, onReaderChange }: { visible: boolean; o
                   ))
                     ? "saved"
                     : null,
-                I18N.settings.sessionExportFailed,
+                exportAudio ? I18N.settings.audioExportFailed : I18N.settings.sessionExportFailed,
                 !selected,
               );
             }}

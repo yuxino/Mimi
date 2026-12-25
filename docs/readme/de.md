@@ -46,7 +46,7 @@
 - **Zweisprachige Live-Untertitel**: zweisprachig, nur Übersetzung oder Original, Overlay-Sperre & Klick-Durchlass
 - **Audio pro App**: einzelne App (macOS / Win 11), einzelner Stream (Linux), Mikrofon oder beides zugleich
 - **Kostenlos und quelloffen.** Für Cloud-Dienste brauchst du eigene Zugangsdaten. Je nach Nutzung können Kosten anfallen. Auf Macs mit Apple-Chip und macOS 26 oder neuer sind lokale Spracherkennung und Übersetzung mit den passenden Sprachpaketen möglich.
-- **Untertitel werden standardmäßig nicht gespeichert.** Auf dem Desktop und unter Android kannst du sie als TXT oder Markdown exportieren. Auf dem Desktop kannst du zusätzlich Ton aufnehmen und als WAV exportieren.
+- **Untertitel werden standardmäßig nicht gespeichert.** Auf dem Desktop und unter Android kannst du sie als TXT oder Markdown exportieren. Auf dem Desktop ist auch die Tonaufnahme standardmäßig ausgeschaltet. Systemton und Mikrofon teilen sich ein Limit von 1 GiB pro Sitzung. Du kannst beide Spuren getrennt als WAV exportieren.
 
 ## Anbieter
 

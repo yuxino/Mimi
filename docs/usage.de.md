@@ -81,7 +81,11 @@ Stoppe die Live-Untertitel vor der Wiedergabe. Mit Wiedergabe in der Leseansicht
 
 Eine neue Desktop-Sitzung behält die begrenzten bestätigten Untertitel auf dem Bildschirm. Leeren entfernt sie. Das aktiviert keine Speicherung, kopiert keine alten Zeilen in die neue Aufzeichnung und stellt ungespeicherte Untertitel nach dem Beenden nicht wieder her.
 
-Die Grenzen sind 10.000 bestätigte Untertitelpaare / 2 MiB Text und 64 MiB Audio. Beim Erreichen stoppt die Speicherung mit einem Hinweis. Untertitelzeiten markieren die Bestätigung; WAV lässt Pausen und Verbindungslücken aus. Beide Zeitachsen sind daher nicht direkt synchronisiert.
+Pro Sitzung werden bis zu 10.000 bestätigte Untertitelpaare oder 2 MiB Text gespeichert, je nachdem, welche Grenze zuerst erreicht ist. Systemton und Mikrofon werden getrennt aufgenommen und teilen sich 1 GiB. Nur die Speicherung der betroffenen Inhalte endet. Live-Untertitel laufen weiter.
+
+Bei durchgehender Aufnahme beider Quellen reicht der Platz für etwa 3 Stunden und 6 Minuten bei 24 kHz oder 4 Stunden und 39 Minuten bei 16 kHz. Mit nur einer Quelle ist es etwa doppelt so lange. Für die Umwandlung in WAV am Sitzungsende kann vorübergehend noch einmal ungefähr so viel Speicherplatz nötig sein wie für die Aufnahme selbst. Bei Platzmangel kann die Aufnahme vorzeitig enden oder das Speichern fehlschlagen.
+
+Die Zeitstempel geben an, wann die Untertitel bestätigt wurden. Da in der WAV-Datei Pausen und Unterbrechungen beim Wiederverbinden fehlen, stimmen Wiedergabezeit und Zeitstempel nicht direkt überein.
 
 <a id="subtitles"></a>
 

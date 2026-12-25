@@ -46,7 +46,7 @@
 - **Subtítulos bilingües en directo**: bilingüe, solo traducción u original, ventana fija y clic transparente
 - **Audio por aplicación**: una app (macOS / Win 11), un flujo (Linux), micrófono o ambos a la vez
 - **Gratis y de código abierto.** Usa tus propias credenciales para los servicios en la nube, que pueden cobrar por uso. En un Mac con chip de Apple y macOS 26 o posterior, los paquetes de idiomas compatibles permiten reconocer y traducir la voz en el dispositivo.
-- **El guardado de subtítulos está desactivado por defecto.** En el ordenador y en Android puedes guardarlos y exportarlos en TXT o Markdown. En el ordenador también puedes grabar el audio y exportarlo en WAV.
+- **El guardado de subtítulos está desactivado por defecto.** En el ordenador y en Android puedes guardarlos y exportarlos en TXT o Markdown. En el ordenador, la grabación también está desactivada por defecto. El audio del sistema y el del micrófono comparten un límite de 1 GiB por sesión y se pueden exportar en archivos WAV separados.
 
 ## Proveedores
 

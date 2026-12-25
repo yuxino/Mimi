@@ -155,6 +155,8 @@ export function SessionTranscriptReader({
         <SessionAudioPlayer
           key={`${selectedId ?? "current"}:${selectedAudioSource}:${active}`}
           src={active ? null : audioPreview.url}
+          segment={audioPreview.segment}
+          track={selected?.audioTracks?.find(track => track.source === selectedAudioSource)}
           loading={audioPreview.loading}
           readError={audioPreview.readError}
           disabled={active || !isTauri || (!selected && readError)}

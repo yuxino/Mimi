@@ -415,12 +415,17 @@ export function sessionHistoryPage(id: string, query: string, page: number): Pro
   return invoke("session_history_page", { id, query, page });
 }
 
-export function sessionArchiveAudio(audioSource?: AudioSource): Promise<ArrayBuffer> {
-  return invoke<ArrayBuffer>("session_archive_audio", { audioSource: audioSource ?? null });
+interface AudioContinuation {
+  offset: number;
+  revision: number;
 }
 
-export function sessionHistoryAudio(id: string, audioSource?: AudioSource): Promise<ArrayBuffer> {
-  return invoke("session_history_audio", { id, audioSource: audioSource ?? null });
+export function sessionArchiveAudio(audioSource?: AudioSource, continuation?: AudioContinuation): Promise<ArrayBuffer> {
+  return invoke<ArrayBuffer>("session_archive_audio", { audioSource: audioSource ?? null, ...continuation });
+}
+
+export function sessionHistoryAudio(id: string, audioSource?: AudioSource, continuation?: AudioContinuation): Promise<ArrayBuffer> {
+  return invoke("session_history_audio", { id, audioSource: audioSource ?? null, ...continuation });
 }
 
 export function sessionHistoryDelete(id: string): Promise<void> {
