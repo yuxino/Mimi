@@ -2,6 +2,12 @@
 
 Each desktop or landscape preview in the public README uses a matching image for each language: UI labels and translated subtitles follow the reader’s language. English shows Japanese speech translated into English; other locales show English speech translated into that locale. Do not reuse the Chinese image in English posts.
 
+## GitHub delivery
+
+Inline images use the public repository’s `main` files via jsDelivr. GitHub proxies those URLs through Camo. This avoids a burst of redirects to `raw.githubusercontent.com`, where intermittent 503 responses broke individual previews and badges. Keep the original files here. Each screenshot links to its branch-relative source so readers can still open it if the proxy fails or shows a cached version. Provider and platform badges keep their setup and download links.
+
+When replacing artwork, check the repository file in the PR. The inline copy follows `main` after merge and cache refresh. Check the rendered README on GitHub again after publishing.
+
 ## Regenerate
 
 ```sh
@@ -12,7 +18,7 @@ npm run readme:images -- --check
 
 Requires the repository’s supported Node version, installed npm dependencies, and Chrome or Chromium. Set `MIMI_DOCS_BROWSER` to the executable if it is not in a standard location. Generation bundles only the documentation fixture, uses an isolated headless browser over a pipe, and removes its temporary files and browser profile on exit. It starts no server, reads no `.env`, and downloads no browser or dependencies. Font rendering depends on the host; macOS has the fonts used for the committed images. On Linux, install fonts covering CJK, Thai and Cyrillic before rendering.
 
-The command writes `readme-preview-<locale>.webp`, updates only the marked image blocks in the registered READMEs, and records image hashes, UI source revision and whether the UI had local changes in `readme-images.json`. `--check` checks locale coverage, image hashes and Markdown references; it does not prove images still match later UI edits. Rerender after changing the overlay.
+The command writes `readme-preview-<locale>.webp`, updates only the marked image blocks in the registered READMEs, and records image hashes, UI source revision and whether the UI had local changes in `readme-images.json`. `--check` checks locale coverage, desktop hashes, inline image paths and screenshot links; it does not prove images still match later UI edits. Rerender after changing the overlay.
 
 ## Add a language
 

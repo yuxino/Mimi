@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Render documentation images from the real UI, using Node + Vite + an
 // installed Chromium browser. No extra npm dependency or browser download.
+import { deepStrictEqual } from "node:assert";
 import { createHash } from "node:crypto";
 import { spawn, execFileSync } from "node:child_process";
 import { access, copyFile, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
@@ -23,12 +24,14 @@ if (args.some(arg => !knownArgs.has(arg)) || selected.some(locale => !locales[lo
   throw new Error(`Unknown option or locale. Usage: ${usage}`);
 }
 
+const imageBase = "https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/";
 const begin = "<!-- mimi-preview:start -->";
 const end = "<!-- mimi-preview:end -->";
 function imageName(locale) { return `readme-preview-${locale}.webp`; }
 function imageBlock(locale, file) {
   const relative = path.relative(path.dirname(path.join(root, file)), path.join(assets, imageName(locale))).split(path.sep).join("/");
-  return `${begin}\n![${locales[locale].alt}](${relative})\n${end}`;
+  const preview = `${imageBase}docs/assets/${imageName(locale)}`;
+  return `${begin}\n[![${locales[locale].alt}](${preview})](${relative})\n${end}`;
 }
 async function updateReadme(locale, file, verify) {
   const filename = path.join(root, file);
@@ -70,11 +73,37 @@ let manifest = { images: {} };
 try { manifest = JSON.parse(await readFile(manifestPath, "utf8")); }
 catch (error) { if (error.code !== "ENOENT") throw error; }
 if (check) {
+  const icon = "src-tauri/icons/128x128@2x.png";
+  await access(path.join(root, icon));
+  const badges = [];
+  for (const group of ["platforms", "providers"]) {
+    for (const name of await readdir(path.join(assets, group))) {
+      if (name.endsWith(".svg")) badges.push(`docs/assets/${group}/${name}`);
+    }
+  }
+  const androidReadmes = { en: "android/README.md", "zh-CN": "android/README.zh-CN.md" };
   for (const locale of selected) {
     const image = await readFile(path.join(assets, imageName(locale)));
     if (manifest.images[locale]?.sha256 !== sha256(image)) throw new Error(`Missing or changed image: ${locale}`);
     if (manifest.images[locale]?.localeSha256 !== sha256(JSON.stringify(locales[locale]))) throw new Error(`Regenerate updated locale: ${locale}`);
-    for (const file of locales[locale].readmes) await updateReadme(locale, file, true);
+    const screenshots = ["overlay", "style"].map(view => `docs/assets/android/${locale}-${view}.webp`);
+    for (const screenshot of screenshots) await access(path.join(root, screenshot));
+    const files = [...locales[locale].readmes];
+    if (androidReadmes[locale]) files.push(androidReadmes[locale]);
+    for (const file of files) {
+      const android = file === androidReadmes[locale];
+      if (!android) await updateReadme(locale, file, true);
+      const content = await readFile(path.join(root, file), "utf8");
+      const expected = android ? screenshots : [...screenshots, ...badges, icon];
+      const inline = Array.from(content.matchAll(/<img\b[^>]*\bsrc="([^"]+)"/g), match => match[1]);
+      const sources = inline.filter(url => url.startsWith(imageBase));
+      deepStrictEqual(sources.sort(), expected.map(asset => imageBase + asset).sort(), `${file}: check inline artwork`);
+      for (const screenshot of screenshots) {
+        const relative = path.posix.relative(path.posix.dirname(file), screenshot);
+        const link = content.split(`<a href="${relative}">`)[1]?.split("</a>")[0];
+        if (!link?.includes(`src="${imageBase}${screenshot}"`)) throw new Error(`${file}: check original link for ${screenshot}`);
+      }
+    }
   }
   console.log(`Verified ${selected.length} localized images and their README references.`);
   process.exit(0);
