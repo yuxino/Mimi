@@ -2,11 +2,11 @@
 
 把手机播放声音、麦克风或两路声音转成悬浮字幕，支持双语、仅译文或仅原文。
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [项目首页](../README.md)
+[English](README.md) · **简体中文** · [项目首页](../README.md)
 
 <p align="center" dir="ltr">
-  <img width="648" src="../docs/assets/android/zh-CN-overlay.webp" alt="横屏时的双语悬浮字幕">
-  <img width="164" src="../docs/assets/android/zh-CN-style.webp" alt="字幕样式设置">
+  <a href="../docs/assets/android/zh-CN-overlay.webp"><img width="648" src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/android/zh-CN-overlay.webp" alt="横屏时的双语悬浮字幕"></a>
+  <a href="../docs/assets/android/zh-CN-style.webp"><img width="164" src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/android/zh-CN-style.webp" alt="字幕样式设置"></a>
 </p>
 
 <p align="center"><a href="https://mimi.yuxino.cn/?lang=zh#android-setup">查看 Android 版首页截图</a> · <em>Android 15 模拟器截图，使用示例对白。</em></p>
