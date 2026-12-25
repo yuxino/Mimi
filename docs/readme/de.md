@@ -21,7 +21,7 @@
 ![Mimi — englische Dialoge mit deutschen Untertiteln](../assets/readme-preview-de.webp)
 <!-- mimi-preview:end -->
 
-<p align="center"><strong>Android</strong> · <a href="https://mimi.yuxino.cn/de/?lang=de#android-setup">Einrichtung ansehen</a></p>
+<p align="center"><strong>Android</strong> · <a href="https://mimi.yuxino.cn/de/?lang=de#android-setup">Mimi-Startbildschirm anzeigen</a></p>
 
 <p align="center" dir="ltr">
   <img width="648" src="../assets/android/de-overlay.webp" alt="Schwebende zweisprachige Untertitel im Querformat">

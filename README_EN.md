@@ -21,7 +21,7 @@
 ![Mimi — Japanese dialogue with English subtitles](docs/assets/readme-preview-en.webp)
 <!-- mimi-preview:end -->
 
-<p align="center"><strong>Android</strong> · <a href="https://mimi.yuxino.cn/en/?lang=en#android-setup">Watch setup</a></p>
+<p align="center"><strong>Android</strong> · <a href="https://mimi.yuxino.cn/en/?lang=en#android-setup">View Mimi’s home screen</a></p>
 
 <p align="center" dir="ltr">
   <img width="648" src="docs/assets/android/en-overlay.webp" alt="Floating bilingual captions in landscape">

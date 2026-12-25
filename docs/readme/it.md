@@ -21,7 +21,7 @@
 ![Mimi — dialogo in inglese con sottotitoli in italiano](../assets/readme-preview-it.webp)
 <!-- mimi-preview:end -->
 
-<p align="center"><strong>Android</strong> · <a href="https://mimi.yuxino.cn/it/?lang=it#android-setup">Guarda la configurazione</a></p>
+<p align="center"><strong>Android</strong> · <a href="https://mimi.yuxino.cn/it/?lang=it#android-setup">Visualizza la schermata iniziale di Mimi</a></p>
 
 <p align="center" dir="ltr">
   <img width="648" src="../assets/android/it-overlay.webp" alt="Sottotitoli bilingui in sovrimpressione in orizzontale">

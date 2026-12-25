@@ -21,7 +21,7 @@
 ![Mimi — английские диалоги с русскими субтитрами](../assets/readme-preview-ru.webp)
 <!-- mimi-preview:end -->
 
-<p align="center"><strong>Android</strong> · <a href="https://mimi.yuxino.cn/ru/?lang=ru#android-setup">Как настроить</a></p>
+<p align="center"><strong>Android</strong> · <a href="https://mimi.yuxino.cn/ru/?lang=ru#android-setup">Открыть снимок главного экрана</a></p>
 
 <p align="center" dir="ltr">
   <img width="648" src="../assets/android/ru-overlay.webp" alt="Двуязычные субтитры поверх видео в альбомной ориентации">

@@ -31,13 +31,13 @@ The check rejects missing artwork configurations for new UI languages or new loc
 - Captions are fictional dialogue, not a live recognition run. The image does not measure native capture, provider connectivity or latency. No personal audio, transcripts, API credentials or recording session is used. History and audio saving remain off; latency is unavailable rather than invented.
 - The retired video, poster and obsolete tour documentation have been removed. Do not re-add the old demo links or their explanatory paragraph to READMEs. A future video should be recorded anew from the current app, with matching UI/caption language and documented recording boundaries.
 
-## Android screenshots and recording
+## Android screenshots
 
 The Android images are separate from the desktop generator. The development build comes from `681b55ee3`. Capture the app on an Android 15 emulator at 1× font scale, without audio permission, accounts or network access. Keep the full frame and the real controls.
 
 - For `android/<locale>-overlay.webp`, use landscape (1440 × 810, 360 dpi) and the first pair of fictional lines from the matching [desktop fixture](../../scripts/frontend/readme-images/locales.json). The native preview service displays them over Mimi’s game illustration in a test activity. Use immersive captions at 23 sp and encode the screenshot as WebP at quality 81.
 - For `android/<locale>-style.webp`, use portrait (720 × 1600, 320 dpi). Open **Caption style** in the selected interface language, keeping the app’s own sample, 16 sp type and 92% width. Use lossless WebP. Tap either image in the README for the full resolution.
-- Check both title directions and the fit of both lines in each language. Update the two relative paths and localized alternative text together. The [silent Android setup recording](https://mimi.yuxino.cn/en/?lang=en#android-setup) uses the English development build and its built-in samples. These previews demonstrate layout and controls only. No speech service was involved.
+- Check both title directions and the fit of both lines in each language. Update the two relative paths and localized alternative text together. The website’s [Android home screen](https://mimi.yuxino.cn/en/?lang=en#android-setup) shows a separate screenshot for each of the 19 interface languages, taken on an Android 15 emulator using the Mimi 1.8.8 release and its built-in sample captions. These previews demonstrate layout and controls only. No speech service was involved.
 
 ## Illustration prompt
 
