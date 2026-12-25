@@ -21,7 +21,7 @@
 ![Mimi — dialog po angielsku z polskimi napisami](../assets/readme-preview-pl.webp)
 <!-- mimi-preview:end -->
 
-<p align="center"><strong>Android</strong> · <a href="https://mimi.yuxino.cn/pl/?lang=pl#android-setup">Zobacz konfigurację</a></p>
+<p align="center"><strong>Android</strong> · <a href="https://mimi.yuxino.cn/pl/?lang=pl#android-setup">Zobacz ekran główny Mimi</a></p>
 
 <p align="center" dir="ltr">
   <img width="648" src="../assets/android/pl-overlay.webp" alt="Dwujęzyczne napisy w nakładce w orientacji poziomej">

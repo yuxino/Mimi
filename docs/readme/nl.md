@@ -21,7 +21,7 @@
 ![Mimi — Engelse dialoog met Nederlandse ondertitels](../assets/readme-preview-nl.webp)
 <!-- mimi-preview:end -->
 
-<p align="center"><strong>Android</strong> · <a href="https://mimi.yuxino.cn/nl/?lang=nl#android-setup">Bekijk de installatie</a></p>
+<p align="center"><strong>Android</strong> · <a href="https://mimi.yuxino.cn/nl/?lang=nl#android-setup">Startscherm van Mimi bekijken</a></p>
 
 <p align="center" dir="ltr">
   <img width="648" src="../assets/android/nl-overlay.webp" alt="Zwevende tweetalige ondertiteling in liggende stand">

@@ -21,7 +21,7 @@
 ![Mimi — diálogo em inglês com legendas em português](../assets/readme-preview-pt-BR.webp)
 <!-- mimi-preview:end -->
 
-<p align="center"><strong>Android</strong> · <a href="https://mimi.yuxino.cn/pt-br/?lang=pt-BR#android-setup">Ver configuração</a></p>
+<p align="center"><strong>Android</strong> · <a href="https://mimi.yuxino.cn/pt-br/?lang=pt-BR#android-setup">Ver a tela inicial do Mimi</a></p>
 
 <p align="center" dir="ltr">
   <img width="648" src="../assets/android/pt-BR-overlay.webp" alt="Legendas flutuantes em dois idiomas no modo paisagem">
