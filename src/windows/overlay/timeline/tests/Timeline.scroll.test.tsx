@@ -77,6 +77,7 @@ it.each([
   await reflow();
   expect(timeline.scrollTop).toBe(18);
   expect(header.style.opacity).toBe("0");
+  expect(header.style.pointerEvents).toBe("none");
   if (timestamps) expect(header.querySelector("time")?.dateTime).toBe(new Date(history.createdAt!).toISOString());
   if (input === "microphone") {
     expect(header.querySelector(".subtitle-audio-source")?.getAttribute("role")).toBe("img");
@@ -86,6 +87,7 @@ it.each([
   await keyDown("ArrowUp");
   expect(timeline.scrollTop).toBe(18); // Reading intent precedes the native scroll.
   expect(header.style.opacity).toBe("");
+  expect(header.style.pointerEvents).toBe("");
   await keyDown("Home");
   expect(timeline.scrollTop).toBe(0);
   expect(header.style.opacity).toBe("");
@@ -100,6 +102,57 @@ it.each([
   height = 127;
   await reflow();
   expect(header.style.opacity).toBe("");
+});
+
+it("clips only the incomplete visual line of an older wrapped caption at the live edge", async () => {
+  await mount();
+  const [older, latest] = Array.from(timeline.children, row => row.querySelector<HTMLElement>("[aria-label]")!);
+  const body = older.closest<HTMLElement>("[data-past-caption]")!;
+  const line = parseFloat((older.firstElementChild as HTMLElement).style.lineHeight);
+  expect(line).toBeGreaterThan(0);
+  const resize = async (visible: number) => {
+    body.getBoundingClientRect = older.getBoundingClientRect =
+      () => ({ top: visible - 3 * line, bottom: visible } as DOMRect);
+    await act(async () => resizeRow(timeline.firstElementChild!));
+  };
+  await resize(2 * line);
+  expect(body.style.clipPath).toBe("");
+  await resize(2 * line - 7);
+  expect(body.style.clipPath).toBe(`inset(${2 * line}px -3px 0px)`);
+  expect(older.getAttribute("aria-label")).toBe(blocks[0].translation);
+  expect(timeline.scrollTop).toBe(120);
+  await resize(3 * line - 4);
+  expect(body.style.clipPath).toBe(`inset(${line}px -3px 0px)`);
+  await resize(3 * line);
+  expect(body.style.clipPath).toBe("");
+  latest.getBoundingClientRect = () => ({ top: -7, bottom: line - 7 } as DOMRect);
+  await resize(-7);
+  expect(latest.closest("[data-past-caption]")).toBeNull();
+  expect(latest.style.clipPath).toBe("");
+  await resize(2 * line - 7);
+  await act(async () => timeline.dispatchEvent(new KeyboardEvent("keydown", { key: "Home", bubbles: true })));
+  expect(body.style.clipPath).toBe("");
+  expect(timeline.textContent).toContain(blocks[0].translation);
+});
+
+it("keeps the inline microphone with its first line after switching to system audio", async () => {
+  const history = { ...blocks[0], audioSource: "microphone" as const };
+  await act(async () => root.render(<Timeline blocks={[history, blocks[1]]} displayMode="bilingual"
+    fontSize={16} alignment="left" color="white" audioInput="system" />));
+  timeline = host.firstElementChild as HTMLDivElement;
+  const row = timeline.firstElementChild!;
+  const icon = row.querySelector<HTMLElement>(".subtitle-audio-source")!;
+  const body = icon.parentElement!.parentElement!;
+  const first = row.querySelector<HTMLElement>("[aria-label]:not([role])")!;
+  expect(body.contains(first)).toBe(true);
+  body.getBoundingClientRect = () => ({ top: -10, bottom: 36 } as DOMRect);
+  first.getBoundingClientRect = () => ({ top: -10, bottom: 10 } as DOMRect);
+  timeline.scrollTop = 10;
+  await act(async () => timeline.dispatchEvent(new Event("scroll")));
+  expect(body.style.clipPath).toBe("inset(20px -3px 0px)");
+  timeline.scrollTop = 0;
+  await act(async () => timeline.dispatchEvent(new Event("scroll")));
+  expect(body.style.clipPath).toBe("");
 });
 
 it("starts a new sentence glide before measuring rows and preserves it through delayed layout", async () => {
