@@ -233,6 +233,13 @@ describe("provider capabilities", () => {
     expect(ids.slice(0, 6)).toEqual(["openai", "gemini", "openrouter", "deepseek", "ollama", "lmStudio"]);
   });
 
+  it("offers AI/ML API as the first cloud preset after the pinned international group", () => {
+    const ids = OPENAI_COMPATIBLE_PRESETS.map(preset => preset.id);
+    expect(ids.indexOf("aimlapi")).toBe(6);
+    const preset = OPENAI_COMPATIBLE_PRESETS.find(item => item.id === "aimlapi");
+    expect(preset).toMatchObject({ label: "AI/ML API", endpoint: "https://api.aimlapi.com/v1", model: "openai/gpt-4o-mini", setupKind: "cloud", setupHelpKey: "compatibleSetupAimlapiHelp" });
+  });
+
   it("uses automatic recognition only where the official protocol supports it", () => {
     const automatic = {
       ...BASE_SETTINGS,

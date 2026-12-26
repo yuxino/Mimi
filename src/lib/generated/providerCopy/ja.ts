@@ -37,6 +37,7 @@ export const PROVIDER_COPY = {
   "compatibleSetupKimiHelp": "Kimi API プラットフォームの「API Key 管理」でキーを作成し、そのアカウントで利用できるモデル ID を入力します。Kimi Code のキーは使用しないでください。国際版のアカウントでは、URL とキーの管理画面も国際版に合わせます。",
   "compatibleSetupSiliconFlowHelp": "SiliconFlow コンソールの「API keys」でキーを作成し、ここに貼り付けます。モデル一覧から提供元の接頭辞を含む完全なモデル ID をコピーしてください。URL とキーは同じ地域のサイトに合わせます。",
   "compatibleSetupOpenRouterHelp": "OpenRouter のキー設定画面で API キーを作成し、ここに貼り付けます。モデルのページから「提供元/モデル」の完全な名前をコピーし、アカウントで利用できることを確認してください。",
+  "compatibleSetupAimlapiHelp": "AI/ML API のキー画面で API キーを作成し、ここに貼り付けます。例のモデルが入力済みです。モデル一覧から「提供元/モデル」の完全な ID をコピーして置き換えることもできます。",
   "compatibleSetupIndexHelp": "公式の公開 API に API キーは不要です。入力済みの URL とモデル名を使い、他のサービスのキーは入力しないでください。保存後に翻訳を確認します。公開サービスの提供状況は運営元によります。",
   "compatibleSetupTencentHelp": "Tencent TokenHub の API Key 画面でキーを作成し、モデル一覧から利用可能なモデル ID をコピーします。初期 URL は広州用です。リージョン・製品・キーを揃えてください。Tencent 音声サービスの SecretID/SecretKey は使えません。",
   "compatibleSetupBaiduHelp": "Baidu AI Cloud の「セキュリティ認証 → API Key」で Qianfan を利用できるキーを作成し、ここに貼り付けます。利用可能な Qianfan モデル ID を入力してください。音声翻訳の AppID/AppKey は使えません。",

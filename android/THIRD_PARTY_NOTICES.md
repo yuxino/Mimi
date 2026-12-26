@@ -19,7 +19,8 @@ preserve path geometry, colors and proportions, including the supplied Kimi,
 SiliconFlow, OpenRouter and LM Studio theme variants and LM Studio's original
 gradient. SiliconFlow shares the source SVG's visible-artwork viewBox without
 changing its paths. Qwen, Baidu AI Cloud and bilibili PNGs are copied unchanged;
-no upscaled source files are generated. Qianfan uses its cloud provider's mark,
+no upscaled source files are generated. AI/ML API reuses its official white mark
+in night mode and the same path filled black in day mode. Qianfan uses its cloud provider's mark,
 and Index-Translate uses the official bilibili parent-brand avatar, rather than
 inventing product-specific logos. Qwen and Ollama keep their original artwork on
 a neutral white backing in dark mode; their colors are not inverted. All service

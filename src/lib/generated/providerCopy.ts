@@ -61,6 +61,16 @@ export const OPENAI_COMPATIBLE_PRESETS = [
     "setupHelpKey": "compatibleSetupLMStudioHelp"
   },
   {
+    "id": "aimlapi",
+    "label": "AI/ML API",
+    "endpoint": "https://api.aimlapi.com/v1",
+    "model": "openai/gpt-4o-mini",
+    "apiKeyUrl": "https://aimlapi.com/app/keys",
+    "guideUrl": "https://docs.aimlapi.com/quickstart/simple-model",
+    "setupKind": "cloud",
+    "setupHelpKey": "compatibleSetupAimlapiHelp"
+  },
+  {
     "id": "qwen",
     "label": "Qwen (Alibaba Cloud)",
     "endpoint": "https://dashscope.aliyuncs.com/compatible-mode/v1",
