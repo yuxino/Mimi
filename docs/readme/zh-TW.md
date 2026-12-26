@@ -2,7 +2,7 @@
   <img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/brand/product-icon.png" width="96" height="96" alt="mimi">
   <h1>Mimi</h1>
   <p>為正在播放的影片加上即時翻譯字幕。</p>
-  <p><a href="https://mimi.yuxino.cn/zh-tw/">官網</a> · <a href="https://github.com/yuxino/mimi/releases/latest"><strong>下載 Mimi</strong></a> · <a href="../usage.zh-TW.md">使用指南</a> · <a href="../provider-setup.zh-CN.md#choose">服務設定</a></p>
+  <p><a href="https://mimi.yuxino.cn/zh-tw/">官網</a> · <a href="https://github.com/yuxino/mimi/releases/latest"><strong>下載 Mimi</strong></a> · <a href="../usage.zh-TW.md">使用指南</a> · <a href="../provider-setup.zh-CN.md#choose">服務設定（簡體中文）</a></p>
   <p>
     <a href="../../README.md">English</a> · <a href="zh-CN.md">简体中文</a> · <strong>繁體中文</strong> · <a href="ja.md">日本語</a> · <a href="th.md">ภาษาไทย</a> · <a href="ko.md">한국어</a> · <a href="fr.md">Français</a> · <a href="de.md">Deutsch</a> · <a href="ru.md">Русский</a> · <a href="es.md">Español</a> · <a href="pt-BR.md">Português (Brasil)</a> · <a href="it.md">Italiano</a> · <a href="vi.md">Tiếng Việt</a> · <a href="id.md">Bahasa Indonesia</a> · <a href="tr.md">Türkçe</a> · <a href="pl.md">Polski</a> · <a href="nl.md">Nederlands</a> · <a href="uk.md">Українська</a> · <a href="ar.md" dir="rtl">العربية</a>
   </p>

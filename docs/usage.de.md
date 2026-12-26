@@ -2,9 +2,9 @@
 
 [Zurück zur README](readme/de.md)
 
-[English](usage.md) · [简体中文](usage.zh-CN.md) · [繁體中文](usage.zh-TW.md) · [日本語](usage.ja.md) · [ภาษาไทย](usage.th.md) · [한국어](usage.ko.md) · [Français](usage.fr.md) · [Deutsch](usage.de.md) · [Русский](usage.ru.md)
+[English](usage.md) · [简体中文](usage.zh-CN.md) · [繁體中文](usage.zh-TW.md) · [日本語](usage.ja.md) · [ภาษาไทย](usage.th.md) · [한국어](usage.ko.md) · [Français](usage.fr.md) · [Deutsch](usage.de.md) · [Русский](usage.ru.md) · [Español](usage.es.md) · [Português (Brasil)](usage.pt-BR.md) · [Italiano](usage.it.md) · [Tiếng Việt](usage.vi.md) · [Bahasa Indonesia](usage.id.md) · [Türkçe](usage.tr.md) · [Polski](usage.pl.md) · [Nederlands](usage.nl.md) · [Українська](usage.uk.md)
 
-Links zur Freischaltung, Zugangsdaten und aktuelle Modelle findest du in der [Anleitung zur Anbietereinrichtung (Englisch)](provider-setup.md).
+Links zur Freischaltung, Zugangsdaten und aktuelle Modelle findest du in der [Anleitung zur Anbietereinrichtung (Englisch)](provider-setup.md#services).
 
 Direkt zum Thema:
 
@@ -18,6 +18,10 @@ In älteren Versionen heißt Modelle & Dienste „Sprache & Übersetzung“.
 <a id="start"></a>
 
 ## Installation und Updates
+
+**Android 10+** · Wähle unter **Dienste** einen Sprachdienst aus und speichere die Einstellungen. Wähle dann unter **Untertitel** die Audioquelle und die Sprachen. [Android-Anleitung (Englisch)](../android/README.md#start)
+
+**macOS · Windows · Linux**
 
 1. Lade die macOS-DMG für Apple-Chip oder Intel, Windows x64 EXE / MSI / portable ZIP oder Linux x86_64 .deb / AppImage von der [neuesten Veröffentlichung](https://github.com/yuxino/mimi/releases/latest). Du kannst Mimi auch aus dem Quellcode bauen.
 2. Öffne Einstellungen → Modelle & Dienste, füge eine Konfiguration hinzu, gib die angeforderten Zugangsdaten ein und speichere. Wähle Erkennungs- und Übersetzungssprache.

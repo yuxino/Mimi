@@ -17,7 +17,7 @@ follow a class, or translate a conversation with the original text and translati
 ## Start here
 
 1. **Install Mimi.** [Download the APK](https://github.com/yuxino/mimi/releases/latest) for Android 10 or later.
-2. **Add a service.** Open **Services → Add**, choose a service, enter its credentials, and save. The first configuration is selected automatically. The [setup guide](../docs/provider-setup.md#choose) explains which service to choose and where to get a key.
+2. **Add a service.** Open **Services** and choose a speech service. If you already have a configuration, tap **Add** first. Enter the [required details](../docs/provider-setup.md#services). If you choose a separate text translator, fill in its settings too or select **No translation (original only)**. Tap **Save**. Mimi selects the first configuration automatically. Tap a later configuration to use it.
 3. **Start captions.** In **Captions**, choose the audio input and languages, then start. Allow display over other apps and audio recording. If you selected system audio or both inputs, also accept Android's playback-capture prompt.
 4. **Play something.** Switch to a video, stream, or other app and play speech. Subtitles appear over it. Turn the small top-right **Adjust captions** switch ON to move/resize, or OFF to pass touches to the app below without changing the panel's size, position or style.
 
@@ -36,9 +36,10 @@ Set up your credentials on the phone; they do not sync from the desktop app.
 - **Recent captions:** new installs keep the three most recent confirmed captions in memory; existing installations keep their previous setting. You can change that limit. Stopping leaves these captions readable; the next session clears them.
 - **Saved sessions:** **Save captions** is off by default. Turn it on before starting to write a private local transcript. Open **Saved sessions** to read it, export TXT/Markdown, or delete it. Turning saving off deletes the current session's saved content; older sessions need to be deleted separately. Android does not export recorded audio.
 
-Need to change the text translator? See [independent text translation](#independent-text-translation).
-Android has no Apple Speech or custom recognition setup. See [known limits](#known-limits)
-for other differences, or [report an issue](https://github.com/yuxino/mimi/issues).
+For help choosing a [speech service](../docs/provider-setup.md#choose) or a [separate text translator](#independent-text-translation), see the setup guides.
+Android supports [OpenRouter](../docs/provider-setup.md#openrouter) and
+[custom OpenAI-compatible HTTP transcription](../docs/provider-setup.md#custom-recognition).
+See [known limits](#known-limits) or [report an issue](https://github.com/yuxino/mimi/issues).
 
 <details>
 <summary>Feature details and implementation</summary>
@@ -65,13 +66,15 @@ code does not prove availability on every device; see [verification status](#ver
   resample to the provider's target rate (16 kHz / 24 kHz mono PCM16).
 - **Microphone and Both** — explicit microphone capture uses a separate mono AudioRecord. Both keeps independent capture buffers, recognition sessions and source-labeled captions; audio is never mixed and a failed input never silently falls back. In Both mode, the microphone lane enables Android's `AcousticEchoCanceler` when the device supports it without switching away from `AudioSource.MIC`. Stop before changing the input. Microphone-only does not request screen capture permission.
 - **Services** — Alibaba Cloud, OpenAI, Google Gemini, Azure OpenAI, Volcano Engine,
-  Tencent Cloud, Baidu and xAI. Alibaba, OpenAI, Gemini and Azure offer **ASR + MT**
-  with a separate text translator; xAI offers streaming recognition or Grok Voice.
+  Tencent Cloud, Baidu, xAI, OpenRouter and custom HTTP recognition.
+  OpenRouter offers short-segment transcription, realtime recognition (Alpha)
+  and simultaneous translation (Alpha). Custom HTTP transcribes short segments.
   See the [service setup guide](../docs/provider-setup.md#choose) for modes and credentials.
   Production clients are shared with desktop. Each configuration keeps its own encrypted credentials.
 - **Configuration** — save multiple named configurations, including more than one for the same service. Each keeps its own credentials and text translator. Tap a configuration to select it; Settings edits it without switching. Duplicate and Delete are in the editor’s More menu. Stop captions before changing configurations. Azure requires a
   resource endpoint and transcription deployment; simultaneous translation also needs a translation deployment. Tencent requires AppID, SecretID and
-  SecretKey; Baidu requires AppID and AppKey. Other services use an API key. Built-in service models,
+  SecretKey; Baidu requires AppID and AppKey. Custom HTTP requires an endpoint
+  and a model. Supply a key if the server requires one. Other services use an API key. Built-in service models,
   endpoints and language capabilities follow the shared factory. Stored secrets are not filled back into the editor;
   leaving a secret field empty preserves its saved value. Changes are written only with Save; backing out of a new editor adds nothing. Existing service settings migrate automatically.
 - **Subtitle overlay** — one `TYPE_APPLICATION_OVERLAY` reading panel with
@@ -342,14 +345,17 @@ it demonstrates the labeled sample, not live translation.
 
 Use this when you want one service to recognize speech and another to translate it.
 
-1. Stop captions and open a configuration in **Services**.
-2. For Alibaba Cloud, OpenAI, Gemini or Azure OpenAI, choose **ASR + MT**. For xAI, choose **Streaming speech recognition (ASR)**.
-3. Under **Text translation**, choose Grok, DeepL, DeepLX, ChatMock or an OpenAI-compatible service. Fill in that service's settings and save. Recognition and translation have separate credentials; Mimi does not reuse a missing translation key from recognition.
-4. Check recognition and text translation separately, then start captions. Choose **No translation (original only)** if you only need the recognized text. Changing the subtitle display to Original only does not stop translation requests.
+1. Stop captions. In **Services**, tap **Settings** beside the configuration.
+2. For Alibaba Cloud, OpenAI, Gemini or Azure OpenAI, choose **ASR + MT**. For xAI, choose **Streaming recognition + text translation**. Both OpenRouter recognition modes and custom HTTP recognition also support a separate translator. OpenRouter simultaneous translation needs no separate translator.
+3. Under **Text translation**, choose Grok, DeepL, DeepLX, ChatMock or an OpenAI-compatible service. Enter the details for that service. Recognition and translation have separate credentials; Mimi does not reuse a missing translation key from recognition.
+4. **Check recognition** is available for OpenAI, Gemini and Azure OpenAI in **ASR + MT** mode and for xAI streaming recognition. **Test translation** checks the separate text service.
+5. Tap **Save**, select the configuration, start captions and play a short clip with speech.
+
+Choose **No translation (original only)** if you only need the recognized text. Changing the subtitle display to Original only does not stop translation requests.
 
 Follow the shared [text translation guide](../docs/provider-setup.md#text-translation)
 for keys, addresses and models. Recognition still uses your selected speech service
-and may incur charges. Android does not offer Apple local services or custom speech recognition.
+and may incur charges.
 
 <details>
 <summary>Local services and translation implementation</summary>
@@ -448,6 +454,7 @@ can miss Firefox controls; verify the player after a native short press.
 
 ## Known limits
 
+- Apple services require a supported Mac. Custom WebSocket recognition and endpoint overrides for built-in cloud speech services are available only in the desktop app.
 - Every new system-audio session requires Android’s MediaProjection consent, including after unlock. Mimi uses the same prompt on devices with Shizuku.
 - DRM-protected output and apps that disallow playback capture cannot be captured.
 - Provider VAD can hold sentences open when background music is continuous;

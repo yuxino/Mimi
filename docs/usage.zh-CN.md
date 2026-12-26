@@ -2,9 +2,9 @@
 
 [返回 README](readme/zh-CN.md)
 
-[English](usage.md) · [简体中文](usage.zh-CN.md) · [繁體中文](usage.zh-TW.md) · [日本語](usage.ja.md) · [ภาษาไทย](usage.th.md) · [한국어](usage.ko.md) · [Français](usage.fr.md) · [Deutsch](usage.de.md) · [Русский](usage.ru.md)
+[English](usage.md) · [简体中文](usage.zh-CN.md) · [繁體中文](usage.zh-TW.md) · [日本語](usage.ja.md) · [ภาษาไทย](usage.th.md) · [한국어](usage.ko.md) · [Français](usage.fr.md) · [Deutsch](usage.de.md) · [Русский](usage.ru.md) · [Español](usage.es.md) · [Português (Brasil)](usage.pt-BR.md) · [Italiano](usage.it.md) · [Tiếng Việt](usage.vi.md) · [Bahasa Indonesia](usage.id.md) · [Türkçe](usage.tr.md) · [Polski](usage.pl.md) · [Nederlands](usage.nl.md) · [Українська](usage.uk.md)
 
-各家服务的开通入口、凭证字段和当前模型，见[服务开通指南](provider-setup.zh-CN.md)。
+各家服务的开通入口、凭证字段和当前模型，见[服务开通指南](provider-setup.zh-CN.md#services)。
 
 按需要查阅：
 
@@ -18,6 +18,10 @@
 <a id="start"></a>
 
 ## 安装与更新
+
+**Android 10+** · 在「服务」中选好语音服务并保存，再到「字幕」选择音源和语言。 [安卓设置指南](../android/README.zh-CN.md#start)
+
+**macOS · Windows · Linux**
 
 1. 从 [Latest Release](https://github.com/yuxino/mimi/releases/latest) 下载 macOS Apple Silicon 或 Intel DMG，Windows x64 EXE、MSI、绿色版 ZIP，或 Linux x86_64 .deb / AppImage；也可以从源码构建。
 2. 打开「设置 → 模型与服务」，添加配置，按提示填入服务商凭证并保存，再选择识别和翻译语言。

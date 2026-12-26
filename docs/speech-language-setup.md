@@ -10,6 +10,8 @@ A third-party service can use a language selected in Mimi **only if its endpoint
 
 ### Configure a custom recognition service
 
+The steps below are for desktop. On Android, open **Services** and follow the [custom HTTP transcription guide](provider-setup.md#custom-recognition). Custom WebSocket recognition is desktop-only.
+
 1. Open **Settings → Models & Services**, add **Custom Recognition (OpenAI-Compatible HTTP)**, **Custom Recognition (OpenAI Realtime Compatible)**, or **Custom Recognition (DashScope Protocol)** according to the service's documented protocol.
 2. Enter its **service URL** (`https://` or loopback `http://` for OpenAI-compatible HTTP; `wss://` or loopback `ws://` for realtime WebSocket), deployed **recognition model ID**, and API key (optional for HTTP transcription and loopback WebSocket servers). A webpage URL or Chat Completions endpoint cannot be used as speech recognition.
 3. Save recognition settings and select the profile. Optionally declare the recognition languages documented by that deployment; leave the range undeclared if unknown. The declaration is saved with this profile and filters the language picker, but does not query or change the model. An empty declaration leaves only Service default. Select **Translate to → Original only** in **Audio & Languages** to test recognition alone. Choose its current recognition and translation languages in **Audio & Languages**.
@@ -51,7 +53,7 @@ These are documentation and request-contract checks, not live acceptance tests f
 
 The checked automatic modes were already exposed. No universal Auto option is invented for an explicit-input API. Catalogs use the integrated model’s documented scope rather than another model from the same company. Unsupported language pairs fail before connection; changing a source keeps the target when legal and otherwise chooses a supported fallback.
 
-Shared wire fixtures are consumed by desktop Rust and Android tests. The encodable registry and provider catalogs are checked separately so adding one service’s language cannot silently broaden another. Custom recognition editors and declarations remain desktop features; Android’s differing Alibaba models remain explicit platform differences. No paid cloud audio request was made for this audit.
+Shared wire fixtures are consumed by desktop Rust and Android tests. The encodable registry and provider catalogs are checked separately so adding one service’s language cannot silently broaden another. At the time of this audit, custom recognition editors and declarations were desktop-only and Android used different Alibaba models. No paid cloud audio request was made for this audit.
 
 ### Recheck — 2026-10-13
 
@@ -93,6 +95,8 @@ No real/paid provider requests or audio capture were made for this recheck.
 **三方服务可以配置语言，前提是该地址、协议和识别模型支持 Mimi 发出的参数。** 选语言不能给模型增加语种；识别语言与翻译目标是两回事。
 
 ### 怎么接入
+
+以下步骤适用于桌面端。安卓请打开「服务」，按[自定义 HTTP 识别指南](provider-setup.zh-CN.md#custom-recognition)配置。自定义 WebSocket 识别仅限桌面端。
 
 1. 打开「设置 → 模型与服务」，按服务文档选择「自定义识别（OpenAI 兼容 HTTP）」、「自定义识别（OpenAI 实时兼容）」或「自定义识别（DashScope 协议）」。
 2. 填入服务地址（HTTP 识别支持 `https://` 及本机 `http://`；实时 WebSocket 支持 `wss://` 及本机 `ws://`）、实际部署的识别模型 ID 和按需提供的密钥（HTTP 识别与本机回环 WebSocket 支持留空），点击「保存识别配置」。不能填网页地址或 Chat Completions 地址；不要把文字翻译模型填进识别模型。

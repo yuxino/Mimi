@@ -2,7 +2,7 @@
   <img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/brand/product-icon.png" width="96" height="96" alt="mimi">
   <h1>Mimi</h1>
   <p>Tłumaczone napisy na żywo do filmów, transmisji i zajęć online.</p>
-  <p><a href="https://mimi.yuxino.cn/pl/">Strona internetowa</a> · <a href="https://github.com/yuxino/mimi/releases/latest"><strong>Pobierz Mimi</strong></a> · <a href="../usage.pl.md">Podręcznik użytkownika</a> · <a href="../provider-setup.md#choose">Konfiguracja usług</a></p>
+  <p><a href="https://mimi.yuxino.cn/pl/">Strona internetowa</a> · <a href="https://github.com/yuxino/mimi/releases/latest"><strong>Pobierz Mimi</strong></a> · <a href="../usage.pl.md">Podręcznik użytkownika</a> · <a href="../provider-setup.md#choose">Konfiguracja usług (angielski)</a></p>
   <p>
     <a href="../../README.md">English</a> · <a href="zh-CN.md">简体中文</a> · <a href="zh-TW.md">繁體中文</a> · <a href="ja.md">日本語</a> · <a href="th.md">ภาษาไทย</a> · <a href="ko.md">한국어</a> · <a href="fr.md">Français</a> · <a href="de.md">Deutsch</a> · <a href="ru.md">Русский</a> · <a href="es.md">Español</a> · <a href="pt-BR.md">Português (Brasil)</a> · <a href="it.md">Italiano</a> · <a href="vi.md">Tiếng Việt</a> · <a href="id.md">Bahasa Indonesia</a> · <a href="tr.md">Türkçe</a> · <strong>Polski</strong> · <a href="nl.md">Nederlands</a> · <a href="uk.md">Українська</a> · <a href="ar.md" dir="rtl">العربية</a>
   </p>

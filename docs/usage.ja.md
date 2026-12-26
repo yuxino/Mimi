@@ -2,9 +2,9 @@
 
 [README に戻る](readme/ja.md)
 
-[English](usage.md) · [简体中文](usage.zh-CN.md) · [繁體中文](usage.zh-TW.md) · [日本語](usage.ja.md) · [ภาษาไทย](usage.th.md) · [한국어](usage.ko.md) · [Français](usage.fr.md) · [Deutsch](usage.de.md) · [Русский](usage.ru.md)
+[English](usage.md) · [简体中文](usage.zh-CN.md) · [繁體中文](usage.zh-TW.md) · [日本語](usage.ja.md) · [ภาษาไทย](usage.th.md) · [한국어](usage.ko.md) · [Français](usage.fr.md) · [Deutsch](usage.de.md) · [Русский](usage.ru.md) · [Español](usage.es.md) · [Português (Brasil)](usage.pt-BR.md) · [Italiano](usage.it.md) · [Tiếng Việt](usage.vi.md) · [Bahasa Indonesia](usage.id.md) · [Türkçe](usage.tr.md) · [Polski](usage.pl.md) · [Nederlands](usage.nl.md) · [Українська](usage.uk.md)
 
-サービスの有効化、認証情報の入力項目、使用中のモデルは[サービス設定ガイド（英語）](provider-setup.md)をご覧ください。
+サービスの有効化、認証情報の入力項目、使用中のモデルは[サービス設定ガイド（英語）](provider-setup.md#services)をご覧ください。
 
 目的から探す：
 
@@ -18,6 +18,10 @@
 <a id="start"></a>
 
 ## インストールと更新
+
+**Android 10+** · 「サービス」で音声サービスを選んで設定を保存し、「字幕」で「音声入力」と言語を選びます。 [動画に字幕を付ける手順](https://mimi.yuxino.cn/ja/android-video-subtitles/#steps)
+
+**macOS · Windows · Linux**
 
 1. [最新リリース](https://github.com/yuxino/mimi/releases/latest)から macOS の Apple シリコン／Intel 用 DMG、Windows x64 の EXE／MSI／ポータブル ZIP、または Linux x86_64 の .deb／AppImage をダウンロードします。ソースからのビルドも可能です。
 2. 「設定 → モデルとサービス」で設定を追加し、サービスの認証情報を入力して保存します。認識言語と翻訳先の言語を選びます。

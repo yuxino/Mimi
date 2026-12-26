@@ -2,9 +2,9 @@
 
 [Назад до README](readme/uk.md)
 
-[English](usage.md) · [简体中文](usage.zh-CN.md) · [繁體中文](usage.zh-TW.md) · [日本語](usage.ja.md) · [ภาษาไทย](usage.th.md) · [한국어](usage.ko.md) · [Français](usage.fr.md) · [Deutsch](usage.de.md) · [Русский](usage.ru.md) · [Українська](usage.uk.md)
+[English](usage.md) · [简体中文](usage.zh-CN.md) · [繁體中文](usage.zh-TW.md) · [日本語](usage.ja.md) · [ภาษาไทย](usage.th.md) · [한국어](usage.ko.md) · [Français](usage.fr.md) · [Deutsch](usage.de.md) · [Русский](usage.ru.md) · [Español](usage.es.md) · [Português (Brasil)](usage.pt-BR.md) · [Italiano](usage.it.md) · [Tiếng Việt](usage.vi.md) · [Bahasa Indonesia](usage.id.md) · [Türkçe](usage.tr.md) · [Polski](usage.pl.md) · [Nederlands](usage.nl.md) · [Українська](usage.uk.md)
 
-Посилання для активації, поля облікових даних і поточні моделі є в [посібнику з налаштування служб (англійською)](provider-setup.md).
+Посилання для активації, поля облікових даних і поточні моделі є в [посібнику з налаштування служб (англійською)](provider-setup.md#services).
 
 Що вам потрібно:
 
@@ -18,6 +18,10 @@
 <a id="start"></a>
 
 ## Встановлення й оновлення
+
+**Android 10+** · У розділі «Служби» виберіть службу розпізнавання мовлення та збережіть налаштування. У розділі «Субтитри» виберіть аудіовхід і мови. [Інструкція для Android (англійською)](../android/README.md#start)
+
+**macOS · Windows · Linux**
 
 1. Завантажте DMG Apple silicon або Intel для macOS, EXE, MSI чи портативний ZIP для Windows x64, або .deb / AppImage для Linux x86_64 з [останнього випуску](https://github.com/yuxino/mimi/releases/latest), або зберіть із джерельного коду.
 2. Відкрийте Налаштування → Моделі та сервіси, додайте конфігурацію, введіть облікові дані, яких вимагає служба, і збережіть. Виберіть мови розпізнавання та перекладу.

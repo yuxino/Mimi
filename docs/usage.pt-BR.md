@@ -2,9 +2,9 @@
 
 [Voltar ao README](readme/pt-BR.md)
 
-[English](usage.md) · [简体中文](usage.zh-CN.md) · [繁體中文](usage.zh-TW.md) · [日本語](usage.ja.md) · [ภาษาไทย](usage.th.md) · [한국어](usage.ko.md) · [Français](usage.fr.md) · [Deutsch](usage.de.md) · [Русский](usage.ru.md) · [Português (Brasil)](usage.pt-BR.md)
+[English](usage.md) · [简体中文](usage.zh-CN.md) · [繁體中文](usage.zh-TW.md) · [日本語](usage.ja.md) · [ภาษาไทย](usage.th.md) · [한국어](usage.ko.md) · [Français](usage.fr.md) · [Deutsch](usage.de.md) · [Русский](usage.ru.md) · [Español](usage.es.md) · [Português (Brasil)](usage.pt-BR.md) · [Italiano](usage.it.md) · [Tiếng Việt](usage.vi.md) · [Bahasa Indonesia](usage.id.md) · [Türkçe](usage.tr.md) · [Polski](usage.pl.md) · [Nederlands](usage.nl.md) · [Українська](usage.uk.md)
 
-Links de ativação, campos de credenciais e modelos atuais estão no [guia de configuração de serviços (inglês)](provider-setup.md).
+Links de ativação, campos de credenciais e modelos atuais estão no [guia de configuração de serviços (inglês)](provider-setup.md#services).
 
 O que você precisa:
 
@@ -18,6 +18,10 @@ Versões antigas chamam Modelos e serviços de «Fala e tradução».
 <a id="start"></a>
 
 ## Instalar e atualizar
+
+**Android 10+** · Em **Serviços**, escolha um serviço de voz e salve a configuração. Em **Legendas**, escolha a entrada de áudio e os idiomas. [Guia do Android (inglês)](../android/README.md#start)
+
+**macOS · Windows · Linux**
 
 1. Baixe o DMG Apple silicon ou Intel para macOS, um EXE, MSI ou ZIP portátil do Windows x64, ou um .deb / AppImage do Linux x86_64 na [versão mais recente](https://github.com/yuxino/mimi/releases/latest), ou compile a partir do código.
 2. Abra Configurações → Modelos e serviços, adicione uma configuração, informe as credenciais pedidas pelo serviço e salve. Escolha os idiomas de reconhecimento e de tradução.

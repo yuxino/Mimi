@@ -2,9 +2,9 @@
 
 [กลับไปที่ README](readme/th.md)
 
-[English](usage.md) · [简体中文](usage.zh-CN.md) · [繁體中文](usage.zh-TW.md) · [日本語](usage.ja.md) · [ภาษาไทย](usage.th.md) · [한국어](usage.ko.md) · [Français](usage.fr.md) · [Deutsch](usage.de.md) · [Русский](usage.ru.md)
+[English](usage.md) · [简体中文](usage.zh-CN.md) · [繁體中文](usage.zh-TW.md) · [日本語](usage.ja.md) · [ภาษาไทย](usage.th.md) · [한국어](usage.ko.md) · [Français](usage.fr.md) · [Deutsch](usage.de.md) · [Русский](usage.ru.md) · [Español](usage.es.md) · [Português (Brasil)](usage.pt-BR.md) · [Italiano](usage.it.md) · [Tiếng Việt](usage.vi.md) · [Bahasa Indonesia](usage.id.md) · [Türkçe](usage.tr.md) · [Polski](usage.pl.md) · [Nederlands](usage.nl.md) · [Українська](usage.uk.md)
 
-ลิงก์เปิดใช้บริการ ช่องข้อมูลรับรอง และโมเดลปัจจุบัน ดูได้ใน [คู่มือตั้งค่าผู้ให้บริการ (ภาษาอังกฤษ)](provider-setup.md)
+ลิงก์เปิดใช้บริการ ช่องข้อมูลรับรอง และโมเดลปัจจุบัน ดูได้ใน [คู่มือตั้งค่าผู้ให้บริการ (ภาษาอังกฤษ)](provider-setup.md#services)
 
 เลือกหัวข้อที่ต้องการ:
 
@@ -18,6 +18,10 @@
 <a id="start"></a>
 
 ## ติดตั้งและอัปเดต
+
+**Android 10+** · เลือกบริการเสียงในเมนู **บริการ** แล้วบันทึกการตั้งค่า จากนั้นเลือกแหล่งเสียงและภาษาในเมนู **คำบรรยาย** [วิธีตั้งค่า Android (ภาษาอังกฤษ)](../android/README.md#start)
+
+**macOS · Windows · Linux**
 
 1. ดาวน์โหลด DMG สำหรับ macOS ชิป Apple หรือ Intel, EXE / MSI / ZIP แบบพกพาสำหรับ Windows x64 หรือ .deb / AppImage สำหรับ Linux x86_64 จาก [รุ่นล่าสุด](https://github.com/yuxino/mimi/releases/latest) หรือบิลด์จากซอร์ส
 2. เปิด การตั้งค่า → โมเดลและบริการ เพิ่มการตั้งค่า ใส่ข้อมูลรับรองตามที่บริการต้องการ แล้วบันทึก เลือกภาษารู้จำเสียงและภาษาแปล

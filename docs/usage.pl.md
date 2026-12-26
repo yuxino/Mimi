@@ -2,9 +2,9 @@
 
 [Wróć do README](readme/pl.md)
 
-[English](usage.md) · [简体中文](usage.zh-CN.md) · [繁體中文](usage.zh-TW.md) · [日本語](usage.ja.md) · [ภาษาไทย](usage.th.md) · [한국어](usage.ko.md) · [Français](usage.fr.md) · [Deutsch](usage.de.md) · [Русский](usage.ru.md) · [Polski](usage.pl.md)
+[English](usage.md) · [简体中文](usage.zh-CN.md) · [繁體中文](usage.zh-TW.md) · [日本語](usage.ja.md) · [ภาษาไทย](usage.th.md) · [한국어](usage.ko.md) · [Français](usage.fr.md) · [Deutsch](usage.de.md) · [Русский](usage.ru.md) · [Español](usage.es.md) · [Português (Brasil)](usage.pt-BR.md) · [Italiano](usage.it.md) · [Tiếng Việt](usage.vi.md) · [Bahasa Indonesia](usage.id.md) · [Türkçe](usage.tr.md) · [Polski](usage.pl.md) · [Nederlands](usage.nl.md) · [Українська](usage.uk.md)
 
-Linki aktywacji, pola poświadczeń i aktualne modele są w [przewodniku konfiguracji usług (angielski)](provider-setup.md).
+Linki aktywacji, pola poświadczeń i aktualne modele są w [przewodniku konfiguracji usług (angielski)](provider-setup.md#services).
 
 Czego potrzebujesz:
 
@@ -18,6 +18,10 @@ Starsze wersje nazywają Modele i usługi „Mową i tłumaczeniem”.
 <a id="start"></a>
 
 ## Instalacja i aktualizacja
+
+**Android 10+** · W sekcji **Usługi** wybierz usługę rozpoznawania mowy i zapisz ustawienia. Następnie w sekcji **Napisy** wybierz wejście audio i języki. [Instrukcja dla Androida (angielski)](../android/README.md#start)
+
+**macOS · Windows · Linux**
 
 1. Pobierz DMG Apple silicon lub Intel dla macOS, EXE, MSI albo przenośny ZIP dla Windows x64, albo .deb / AppImage dla Linux x86_64 z [najnowszego wydania](https://github.com/yuxino/mimi/releases/latest) albo zbuduj ze źródeł.
 2. Otwórz Ustawienia → Modele i usługi, dodaj konfigurację, wpisz poświadczenia wymagane przez usługę i zapisz. Wybierz języki rozpoznawania i tłumaczenia.
