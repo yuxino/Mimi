@@ -2,7 +2,7 @@
   <img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/brand/product-icon.png" width="96" height="96" alt="mimi">
   <h1>Mimi</h1>
   <p>再生中の動画に、リアルタイムの翻訳字幕を。</p>
-  <p><a href="https://mimi.yuxino.cn/ja/">公式サイト</a> · <a href="https://github.com/yuxino/mimi/releases/latest"><strong>Mimi をダウンロード</strong></a> · <a href="../usage.ja.md">使い方</a> · <a href="../provider-setup.md#choose">サービス設定</a></p>
+  <p><a href="https://mimi.yuxino.cn/ja/">公式サイト</a> · <a href="https://github.com/yuxino/mimi/releases/latest"><strong>Mimi をダウンロード</strong></a> · <a href="../usage.ja.md">使い方</a> · <a href="../provider-setup.md#choose">サービス設定（英語）</a></p>
   <p>
     <a href="../../README.md">English</a> · <a href="zh-CN.md">简体中文</a> · <a href="zh-TW.md">繁體中文</a> · <strong>日本語</strong> · <a href="th.md">ภาษาไทย</a> · <a href="ko.md">한국어</a> · <a href="fr.md">Français</a> · <a href="de.md">Deutsch</a> · <a href="ru.md">Русский</a> · <a href="es.md">Español</a> · <a href="pt-BR.md">Português (Brasil)</a> · <a href="it.md">Italiano</a> · <a href="vi.md">Tiếng Việt</a> · <a href="id.md">Bahasa Indonesia</a> · <a href="tr.md">Türkçe</a> · <a href="pl.md">Polski</a> · <a href="nl.md">Nederlands</a> · <a href="uk.md">Українська</a> · <a href="ar.md" dir="rtl">العربية</a>
   </p>
@@ -36,7 +36,7 @@
   <a href="https://github.com/yuxino/mimi/releases/latest"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/platforms/macos.svg" width="144" alt="macOS 13+ (DMG)"></a>
   <a href="https://github.com/yuxino/mimi/releases/latest"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/platforms/windows.svg" width="144" alt="Windows x64 (EXE / MSI / ZIP)"></a>
   <a href="https://github.com/yuxino/mimi/releases/latest"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/platforms/linux.svg" width="144" alt="Linux x86_64 (AppImage / DEB)"></a>
-  <a href="../../android/README.md#start"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/platforms/android.svg" width="144" alt="Android 10+ (APK)"></a>
+  <a href="https://mimi.yuxino.cn/ja/android-video-subtitles/"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/platforms/android.svg" width="144" alt="Android 10+ (APK)"></a>
 </p>
 
 [コントリビュート](../../.github/CONTRIBUTING.md) · [セキュリティ](../../.github/SECURITY.md)

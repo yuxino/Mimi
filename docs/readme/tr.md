@@ -2,7 +2,7 @@
   <img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/brand/product-icon.png" width="96" height="96" alt="mimi">
   <h1>Mimi</h1>
   <p>Videolar, canlı yayınlar ve çevrimiçi dersler için gerçek zamanlı çevrilmiş altyazılar.</p>
-  <p><a href="https://mimi.yuxino.cn/tr/">Web sitesi</a> · <a href="https://github.com/yuxino/mimi/releases/latest"><strong>Mimi’yi İndir</strong></a> · <a href="../usage.tr.md">Kullanım kılavuzu</a> · <a href="../provider-setup.md#choose">Hizmet kurulumu</a></p>
+  <p><a href="https://mimi.yuxino.cn/tr/">Web sitesi</a> · <a href="https://github.com/yuxino/mimi/releases/latest"><strong>Mimi’yi İndir</strong></a> · <a href="../usage.tr.md">Kullanım kılavuzu</a> · <a href="../provider-setup.md#choose">Hizmet kurulumu (İngilizce)</a></p>
   <p>
     <a href="../../README.md">English</a> · <a href="zh-CN.md">简体中文</a> · <a href="zh-TW.md">繁體中文</a> · <a href="ja.md">日本語</a> · <a href="th.md">ภาษาไทย</a> · <a href="ko.md">한국어</a> · <a href="fr.md">Français</a> · <a href="de.md">Deutsch</a> · <a href="ru.md">Русский</a> · <a href="es.md">Español</a> · <a href="pt-BR.md">Português (Brasil)</a> · <a href="it.md">Italiano</a> · <a href="vi.md">Tiếng Việt</a> · <a href="id.md">Bahasa Indonesia</a> · <strong>Türkçe</strong> · <a href="pl.md">Polski</a> · <a href="nl.md">Nederlands</a> · <a href="uk.md">Українська</a> · <a href="ar.md" dir="rtl">العربية</a>
   </p>

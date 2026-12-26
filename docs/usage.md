@@ -2,9 +2,9 @@
 
 [Back to README](../README.md)
 
-[English](usage.md) · [简体中文](usage.zh-CN.md) · [繁體中文](usage.zh-TW.md) · [日本語](usage.ja.md) · [ภาษาไทย](usage.th.md) · [한국어](usage.ko.md) · [Français](usage.fr.md) · [Deutsch](usage.de.md) · [Русский](usage.ru.md)
+[English](usage.md) · [简体中文](usage.zh-CN.md) · [繁體中文](usage.zh-TW.md) · [日本語](usage.ja.md) · [ภาษาไทย](usage.th.md) · [한국어](usage.ko.md) · [Français](usage.fr.md) · [Deutsch](usage.de.md) · [Русский](usage.ru.md) · [Español](usage.es.md) · [Português (Brasil)](usage.pt-BR.md) · [Italiano](usage.it.md) · [Tiếng Việt](usage.vi.md) · [Bahasa Indonesia](usage.id.md) · [Türkçe](usage.tr.md) · [Polski](usage.pl.md) · [Nederlands](usage.nl.md) · [Українська](usage.uk.md)
 
-Provider activation links, credential fields, and current models are in the [provider setup guide](provider-setup.md).
+Provider activation links, credential fields, and current models are in the [provider setup guide](provider-setup.md#services).
 
 Find what you need:
 
@@ -18,6 +18,10 @@ Older versions call Models & Services “Speech & Translation”.
 <a id="start"></a>
 
 ## Install and update
+
+**Android 10+** · Save a speech service in **Services**, then choose the audio input and languages in **Captions**. [Android setup](../android/README.md#start)
+
+**macOS · Windows · Linux**
 
 1. Download the macOS Apple silicon or Intel DMG, a Windows x64 EXE, MSI, or portable ZIP, or a Linux x86_64 .deb / AppImage from the [latest release](https://github.com/yuxino/mimi/releases/latest), or build from source.
 2. Open Settings → Models & Services, add a configuration, enter the requested provider credentials, and save. Choose the recognition and translation languages.

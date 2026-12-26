@@ -2,9 +2,9 @@
 
 [README’ye dön](readme/tr.md)
 
-[English](usage.md) · [简体中文](usage.zh-CN.md) · [繁體中文](usage.zh-TW.md) · [日本語](usage.ja.md) · [ภาษาไทย](usage.th.md) · [한국어](usage.ko.md) · [Français](usage.fr.md) · [Deutsch](usage.de.md) · [Русский](usage.ru.md) · [Türkçe](usage.tr.md)
+[English](usage.md) · [简体中文](usage.zh-CN.md) · [繁體中文](usage.zh-TW.md) · [日本語](usage.ja.md) · [ภาษาไทย](usage.th.md) · [한국어](usage.ko.md) · [Français](usage.fr.md) · [Deutsch](usage.de.md) · [Русский](usage.ru.md) · [Español](usage.es.md) · [Português (Brasil)](usage.pt-BR.md) · [Italiano](usage.it.md) · [Tiếng Việt](usage.vi.md) · [Bahasa Indonesia](usage.id.md) · [Türkçe](usage.tr.md) · [Polski](usage.pl.md) · [Nederlands](usage.nl.md) · [Українська](usage.uk.md)
 
-Etkinleştirme bağlantıları, kimlik bilgisi alanları ve güncel modeller [hizmet kurulum kılavuzunda (İngilizce)](provider-setup.md) bulunur.
+Etkinleştirme bağlantıları, kimlik bilgisi alanları ve güncel modeller [hizmet kurulum kılavuzunda (İngilizce)](provider-setup.md#services) bulunur.
 
 İhtiyacınız olanlar:
 
@@ -18,6 +18,10 @@ Eski sürümler Modeller ve hizmetler’e «Konuşma ve çeviri» der.
 <a id="start"></a>
 
 ## Kurma ve güncelleme
+
+**Android 10+** · **Hizmetler** bölümünde bir ses hizmeti seçip ayarları kaydedin. Ardından **Altyazılar** bölümünde ses girişini ve dilleri seçin. [Android kılavuzu (İngilizce)](../android/README.md#start)
+
+**macOS · Windows · Linux**
 
 1. [En son sürümden](https://github.com/yuxino/mimi/releases/latest) macOS için Apple silicon veya Intel DMG, Windows x64 için EXE, MSI veya taşınabilir ZIP, ya da Linux x86_64 için .deb / AppImage indirin veya kaynaktan derleyin.
 2. Ayarlar → Modeller ve hizmetler’i açın, bir yapılandırma ekleyin, hizmetin istediği kimlik bilgilerini girin ve kaydedin. Tanıma ve çeviri dillerini seçin.

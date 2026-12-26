@@ -2,9 +2,9 @@
 
 [Về README](readme/vi.md)
 
-[English](usage.md) · [简体中文](usage.zh-CN.md) · [繁體中文](usage.zh-TW.md) · [日本語](usage.ja.md) · [ภาษาไทย](usage.th.md) · [한국어](usage.ko.md) · [Français](usage.fr.md) · [Deutsch](usage.de.md) · [Русский](usage.ru.md) · [Tiếng Việt](usage.vi.md)
+[English](usage.md) · [简体中文](usage.zh-CN.md) · [繁體中文](usage.zh-TW.md) · [日本語](usage.ja.md) · [ภาษาไทย](usage.th.md) · [한국어](usage.ko.md) · [Français](usage.fr.md) · [Deutsch](usage.de.md) · [Русский](usage.ru.md) · [Español](usage.es.md) · [Português (Brasil)](usage.pt-BR.md) · [Italiano](usage.it.md) · [Tiếng Việt](usage.vi.md) · [Bahasa Indonesia](usage.id.md) · [Türkçe](usage.tr.md) · [Polski](usage.pl.md) · [Nederlands](usage.nl.md) · [Українська](usage.uk.md)
 
-Liên kết kích hoạt, trường thông tin xác thực và mẫu hiện tại nằm trong [hướng dẫn cấu hình dịch vụ (tiếng Anh)](provider-setup.md).
+Liên kết kích hoạt, trường thông tin xác thực và mẫu hiện tại nằm trong [hướng dẫn cấu hình dịch vụ (tiếng Anh)](provider-setup.md#services).
 
 Bạn cần:
 
@@ -18,6 +18,10 @@ Các phiên bản cũ gọi Mô hình & dịch vụ là «Giọng nói và dịc
 <a id="start"></a>
 
 ## Cài đặt và cập nhật
+
+**Android 10+** · Trong **Dịch vụ**, chọn dịch vụ nhận dạng giọng nói rồi lưu cấu hình. Trong **Phụ đề**, chọn nguồn vào âm thanh và ngôn ngữ. [Hướng dẫn cho Android (tiếng Anh)](../android/README.md#start)
+
+**macOS · Windows · Linux**
 
 1. Tải DMG Apple silicon hoặc Intel cho macOS, EXE, MSI hoặc ZIP di động cho Windows x64, hoặc .deb / AppImage cho Linux x86_64 từ [bản phát hành mới nhất](https://github.com/yuxino/mimi/releases/latest), hoặc biên dịch từ mã nguồn.
 2. Mở Cài đặt → Mô hình & dịch vụ, thêm một cấu hình, nhập thông tin xác thực mà dịch vụ yêu cầu rồi lưu. Chọn ngôn ngữ nhận dạng và ngôn ngữ dịch.

@@ -2,9 +2,9 @@
 
 [Terug naar de README](readme/nl.md)
 
-[English](usage.md) · [简体中文](usage.zh-CN.md) · [繁體中文](usage.zh-TW.md) · [日本語](usage.ja.md) · [ภาษาไทย](usage.th.md) · [한국어](usage.ko.md) · [Français](usage.fr.md) · [Deutsch](usage.de.md) · [Русский](usage.ru.md) · [Nederlands](usage.nl.md)
+[English](usage.md) · [简体中文](usage.zh-CN.md) · [繁體中文](usage.zh-TW.md) · [日本語](usage.ja.md) · [ภาษาไทย](usage.th.md) · [한국어](usage.ko.md) · [Français](usage.fr.md) · [Deutsch](usage.de.md) · [Русский](usage.ru.md) · [Español](usage.es.md) · [Português (Brasil)](usage.pt-BR.md) · [Italiano](usage.it.md) · [Tiếng Việt](usage.vi.md) · [Bahasa Indonesia](usage.id.md) · [Türkçe](usage.tr.md) · [Polski](usage.pl.md) · [Nederlands](usage.nl.md) · [Українська](usage.uk.md)
 
-Activeringslinks, credentialvelden en de huidige modellen staan in de [handleiding voor dienstconfiguratie (Engels)](provider-setup.md).
+Activeringslinks, credentialvelden en de huidige modellen staan in de [handleiding voor dienstconfiguratie (Engels)](provider-setup.md#services).
 
 Wat je nodig hebt:
 
@@ -18,6 +18,10 @@ Oudere versies noemen Modellen en diensten «Spraak en vertaling».
 <a id="start"></a>
 
 ## Installeren en bijwerken
+
+**Android 10+** · Kies onder **Services** een spraakdienst en sla de instellingen op. Kies daarna onder **Ondertiteling** de audio-invoer en de talen. [Android-handleiding (Engels)](../android/README.md#start)
+
+**macOS · Windows · Linux**
 
 1. Download de Apple silicon- of Intel-DMG voor macOS, een EXE, MSI of draagbare ZIP voor Windows x64, of een .deb / AppImage voor Linux x86_64 van de [nieuwste release](https://github.com/yuxino/mimi/releases/latest), of bouw vanuit de bron.
 2. Open Instellingen → Modellen en diensten, voeg een configuratie toe, vul de gevraagde dienstcredentials in en sla op. Kies de herkennings- en vertaaltaal.

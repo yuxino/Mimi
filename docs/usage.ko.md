@@ -2,9 +2,9 @@
 
 [README로 돌아가기](readme/ko.md)
 
-[English](usage.md) · [简体中文](usage.zh-CN.md) · [繁體中文](usage.zh-TW.md) · [日本語](usage.ja.md) · [ภาษาไทย](usage.th.md) · [한국어](usage.ko.md) · [Français](usage.fr.md) · [Deutsch](usage.de.md) · [Русский](usage.ru.md)
+[English](usage.md) · [简体中文](usage.zh-CN.md) · [繁體中文](usage.zh-TW.md) · [日本語](usage.ja.md) · [ภาษาไทย](usage.th.md) · [한국어](usage.ko.md) · [Français](usage.fr.md) · [Deutsch](usage.de.md) · [Русский](usage.ru.md) · [Español](usage.es.md) · [Português (Brasil)](usage.pt-BR.md) · [Italiano](usage.it.md) · [Tiếng Việt](usage.vi.md) · [Bahasa Indonesia](usage.id.md) · [Türkçe](usage.tr.md) · [Polski](usage.pl.md) · [Nederlands](usage.nl.md) · [Українська](usage.uk.md)
 
-서비스 활성화 링크, 인증 정보 입력 항목, 현재 모델은 [서비스 설정 안내(영어)](provider-setup.md)를 참고하세요.
+서비스 활성화 링크, 인증 정보 입력 항목, 현재 모델은 [서비스 설정 안내(영어)](provider-setup.md#services)를 참고하세요.
 
 필요한 항목 찾기:
 
@@ -18,6 +18,10 @@
 <a id="start"></a>
 
 ## 설치 및 업데이트
+
+**Android 10+** · **서비스**에서 음성 서비스를 선택하고 설정을 저장한 다음 **자막**에서 오디오 입력과 언어를 선택하세요. [Android 설정 방법(영어)](../android/README.md#start)
+
+**macOS · Windows · Linux**
 
 1. [최신 릴리스](https://github.com/yuxino/mimi/releases/latest)에서 macOS Apple silicon 또는 Intel DMG, Windows x64 EXE / MSI / 포터블 ZIP, Linux x86_64 .deb / AppImage를 다운로드하세요. 소스에서 빌드할 수도 있습니다.
 2. 설정 → 모델 및 서비스에서 설정을 추가하고 요청된 서비스 인증 정보를 입력한 뒤 저장하세요. 인식 언어와 번역 언어를 선택하세요.

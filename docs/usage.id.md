@@ -2,9 +2,9 @@
 
 [Kembali ke README](readme/id.md)
 
-[English](usage.md) · [简体中文](usage.zh-CN.md) · [繁體中文](usage.zh-TW.md) · [日本語](usage.ja.md) · [ภาษาไทย](usage.th.md) · [한국어](usage.ko.md) · [Français](usage.fr.md) · [Deutsch](usage.de.md) · [Русский](usage.ru.md) · [Bahasa Indonesia](usage.id.md)
+[English](usage.md) · [简体中文](usage.zh-CN.md) · [繁體中文](usage.zh-TW.md) · [日本語](usage.ja.md) · [ภาษาไทย](usage.th.md) · [한국어](usage.ko.md) · [Français](usage.fr.md) · [Deutsch](usage.de.md) · [Русский](usage.ru.md) · [Español](usage.es.md) · [Português (Brasil)](usage.pt-BR.md) · [Italiano](usage.it.md) · [Tiếng Việt](usage.vi.md) · [Bahasa Indonesia](usage.id.md) · [Türkçe](usage.tr.md) · [Polski](usage.pl.md) · [Nederlands](usage.nl.md) · [Українська](usage.uk.md)
 
-Tautan aktivasi, bidang kredensial, dan model saat ini ada di [panduan penyiapan layanan (bahasa Inggris)](provider-setup.md).
+Tautan aktivasi, bidang kredensial, dan model saat ini ada di [panduan penyiapan layanan (bahasa Inggris)](provider-setup.md#services).
 
 Yang Anda butuhkan:
 
@@ -18,6 +18,10 @@ Versi lama menyebut Model & Layanan sebagai «Ucapan & Terjemahan».
 <a id="start"></a>
 
 ## Memasang dan memperbarui
+
+**Android 10+** · Pilih layanan suara di **Layanan** dan simpan pengaturannya. Lalu pilih input audio dan bahasa di **Subtitle**. [Panduan Android (bahasa Inggris)](../android/README.md#start)
+
+**macOS · Windows · Linux**
 
 1. Unduh DMG Apple silicon atau Intel untuk macOS, EXE, MSI, atau ZIP portabel untuk Windows x64, atau .deb / AppImage untuk Linux x86_64 dari [rilis terbaru](https://github.com/yuxino/mimi/releases/latest), atau bangun dari kode sumber.
 2. Buka Pengaturan → Model & Layanan, tambahkan konfigurasi, masukkan kredensial yang diminta layanan, lalu simpan. Pilih bahasa pengenalan dan bahasa terjemahan.

@@ -2,9 +2,9 @@
 
 [返回 README](readme/zh-TW.md)
 
-[English](usage.md) · [简体中文](usage.zh-CN.md) · [繁體中文](usage.zh-TW.md) · [日本語](usage.ja.md) · [ภาษาไทย](usage.th.md) · [한국어](usage.ko.md) · [Français](usage.fr.md) · [Deutsch](usage.de.md) · [Русский](usage.ru.md)
+[English](usage.md) · [简体中文](usage.zh-CN.md) · [繁體中文](usage.zh-TW.md) · [日本語](usage.ja.md) · [ภาษาไทย](usage.th.md) · [한국어](usage.ko.md) · [Français](usage.fr.md) · [Deutsch](usage.de.md) · [Русский](usage.ru.md) · [Español](usage.es.md) · [Português (Brasil)](usage.pt-BR.md) · [Italiano](usage.it.md) · [Tiếng Việt](usage.vi.md) · [Bahasa Indonesia](usage.id.md) · [Türkçe](usage.tr.md) · [Polski](usage.pl.md) · [Nederlands](usage.nl.md) · [Українська](usage.uk.md)
 
-各家服務的啟用入口、認證欄位與目前使用的模型，見[服務開通指南（簡體中文）](provider-setup.zh-CN.md)。
+各家服務的啟用入口、認證欄位與目前使用的模型，見[服務開通指南（簡體中文）](provider-setup.zh-CN.md#services)。
 
 依需要查閱：
 
@@ -18,6 +18,10 @@
 <a id="start"></a>
 
 ## 安裝與更新
+
+**Android 10+** · 在「服務」中選擇語音服務並儲存，再到「字幕」選擇音源和語言。 [Android 設定指南（簡體中文）](../android/README.zh-CN.md#start)
+
+**macOS · Windows · Linux**
 
 1. 從[最新版本](https://github.com/yuxino/mimi/releases/latest)下載 macOS Apple 晶片或 Intel DMG、Windows x64 EXE／MSI／可攜版 ZIP，或 Linux x86_64 .deb／AppImage；也可以從原始碼建置。
 2. 開啟「設定 → 模型與服務」，新增設定，依提示輸入服務商認證資訊並儲存，再選擇辨識與翻譯語言。

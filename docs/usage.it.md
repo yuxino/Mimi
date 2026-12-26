@@ -2,9 +2,9 @@
 
 [Torna al README](readme/it.md)
 
-[English](usage.md) · [简体中文](usage.zh-CN.md) · [繁體中文](usage.zh-TW.md) · [日本語](usage.ja.md) · [ภาษาไทย](usage.th.md) · [한국어](usage.ko.md) · [Français](usage.fr.md) · [Deutsch](usage.de.md) · [Русский](usage.ru.md) · [Italiano](usage.it.md)
+[English](usage.md) · [简体中文](usage.zh-CN.md) · [繁體中文](usage.zh-TW.md) · [日本語](usage.ja.md) · [ภาษาไทย](usage.th.md) · [한국어](usage.ko.md) · [Français](usage.fr.md) · [Deutsch](usage.de.md) · [Русский](usage.ru.md) · [Español](usage.es.md) · [Português (Brasil)](usage.pt-BR.md) · [Italiano](usage.it.md) · [Tiếng Việt](usage.vi.md) · [Bahasa Indonesia](usage.id.md) · [Türkçe](usage.tr.md) · [Polski](usage.pl.md) · [Nederlands](usage.nl.md) · [Українська](usage.uk.md)
 
-I link di attivazione, i campi delle credenziali e i modelli attuali sono nella [guida alla configurazione dei servizi (inglese)](provider-setup.md).
+I link di attivazione, i campi delle credenziali e i modelli attuali sono nella [guida alla configurazione dei servizi (inglese)](provider-setup.md#services).
 
 Cosa ti serve:
 
@@ -18,6 +18,10 @@ Le versioni precedenti chiamano Modelli e servizi «Voce e traduzione».
 <a id="start"></a>
 
 ## Installare e aggiornare
+
+**Android 10+** · In **Servizi**, scegli un servizio vocale e salva la configurazione. In **Sottotitoli**, scegli l’ingresso audio e le lingue. [Guida per Android (inglese)](../android/README.md#start)
+
+**macOS · Windows · Linux**
 
 1. Scarica il DMG Apple silicon o Intel per macOS, un EXE, MSI o ZIP portatile per Windows x64, oppure un .deb / AppImage per Linux x86_64 dall’[ultima versione](https://github.com/yuxino/mimi/releases/latest), oppure compila dal codice.
 2. Apri Impostazioni → Modelli e servizi, aggiungi una configurazione, inserisci le credenziali richieste dal servizio e salva. Scegli le lingue di riconoscimento e di traduzione.

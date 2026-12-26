@@ -14,8 +14,8 @@
 | 已有 xAI API Key | [xAI 流式识别](#xai-grok)，再配置 [Grok 文字翻译](#grok-text-translation)或其他文字服务 |
 | 在 Mac 本地处理 | [Apple Speech](#apple-speech)识别人声，[Apple 翻译](#apple-translation)翻译文字；需 Apple 芯片、macOS 26+ 和对应语言包 |
 | 用其他服务同时完成识别和翻译 | [阿里云同声传译](#alibaba-livetranslate)、[火山引擎](#volcano-engine)、[腾讯云](#tencent-cloud)或[百度](#baidu-translate)；已有 Azure 部署可用 [Azure OpenAI](#azure-openai) |
-| 需要搭配 DeepL、Grok 等文字翻译服务 | 在[阿里云](#alibaba-cloud)、[OpenAI](#openai-realtime)、[Gemini](#google-gemini) 或 [Azure](#azure-openai) 选择 ASR + MT，或使用 [xAI 流式识别](#xai-grok)，再[配置文字翻译](#text-translation) |
-| 已有自己的识别接口、Groq / 硅基流动 / 本地 Whisper 或兼容网关 | [自定义识别](#custom-recognition)（支持 OpenAI 兼容 HTTP 转写与实时 WebSocket），文字翻译另选；内置云端服务也可[自定义接口地址](#custom-endpoint) |
+| 需要搭配 DeepL、Grok 等文字翻译服务 | 选择[阿里云](#alibaba-cloud)、[OpenAI](#openai-realtime)、[Gemini](#google-gemini) 或 [Azure](#azure-openai) 的 ASR + MT，也可用 [xAI 流式识别](#xai-grok)、[OpenRouter 语音识别](#openrouter) 或[自定义 HTTP 识别](#custom-recognition)，再[配置文字翻译](#text-translation) |
+| 已有自己的识别接口、Groq / 硅基流动 / 本地 Whisper 或兼容网关 | [自定义识别](#custom-recognition)在桌面和安卓均支持 OpenAI 兼容 HTTP 转写。桌面端还支持自定义 WebSocket 识别，部分内置云服务可[自定义接口地址](#custom-endpoint) |
 
 语言范围和费用各不相同，按需要的语言、已有账号和预算选择。DeepL、Index-Translate 等[文字翻译服务](#text-translation)只处理文字，不能单独听声音。
 
@@ -25,10 +25,10 @@
 
 ## 在 Mimi 中完成配置
 
-1. 停止字幕，在桌面的「**设置 → 模型与服务**」或安卓的「**服务**」中添加配置。首次使用直接选择服务；已有配置时点击「添加配置」。
-2. 按下文获取凭证，在对应字段分别填写并保存。凭证不需要拼成 JSON，也不要把整段示例代码粘进去。
-3. 选择识别语言和翻译语言，运行配置旁的连接检查。使用独立文字翻译时，分别检查识别与翻译。
-4. 播放一小段包含人声的内容，再开启「实时字幕」确认实际出字。连接检查通过只说明该次检查成功，不代表所有语言或长时间使用都已验证。
+1. 停止字幕，在桌面的「**设置 → 模型与服务**」或安卓的「**服务**」中添加配置。首次使用直接选择服务。已有配置时，桌面端点「添加配置」，安卓点「添加」。
+2. 按下文获取凭证，分别填入对应字段。无需拼成 JSON，也不要粘贴整段示例代码。安卓若另选文字翻译服务，保存前需一并填好翻译设置，或选「不翻译（仅原文）」。
+3. 桌面端保存后可检查连接。安卓可在保存前使用界面提供的检查选项。安卓会自动选中首个配置，之后新增的配置需在「服务」列表中点选才能使用。
+4. 选好识别和翻译语言后，桌面端开启「实时字幕」，安卓在「字幕」页点「开始字幕」。播放一小段有人声的内容，确认实际出字。连接检查通过只说明该次检查成功，不代表所有语言或长时间使用都已验证。
 
 云端识别会接收所选音源的音频，远程文字翻译会接收识别文字。两路音源同时运行会分别产生服务用量。**Mimi 免费不等于服务 API 免费**：开始前查看服务是否开通、可用额度和付费方式；连接检查也可能产生少量 API 用量。不要在 Issue、日志或截图中公开真实凭证。
 
@@ -48,7 +48,7 @@
 | [Azure OpenAI](#azure-openai) | [Azure Portal](https://portal.azure.com/) / [Microsoft Foundry](https://ai.azure.com/) | 资源端点、转写部署名和 API Key；同声传译另需翻译部署 |
 | [xAI Grok](#xai-grok) | [xAI Console](https://console.x.ai/) | 所选团队的 xAI API Key |
 | [Apple Speech](#apple-speech) | 在 Mimi 内选择语言并下载 | 符合条件的 Mac；识别无需 Key |
-| [自定义识别（OpenAI 兼容 HTTP）](#custom-recognition) | Groq / 硅基流动 / 本地 Faster-Whisper / 兼容 HTTP 网关 | HTTP 转写地址、识别模型；API Key 选填（桌面端提供快速填写预设） |
+| [自定义识别（OpenAI 兼容 HTTP）](#custom-recognition) | Groq / 硅基流动 / 本地 Faster-Whisper / 兼容 HTTP 网关 | HTTP 转写地址、识别模型；API Key 选填（桌面和安卓均提供快速填写预设） |
 | [自定义识别（OpenAI 实时兼容）](#custom-recognition) | 你使用的 Realtime 兼容服务 | WebSocket URL、识别模型；远程需 API Key，本机回环可选 |
 | [自定义识别（DashScope 协议）](#custom-recognition) | 你使用的 DashScope 兼容服务 | WebSocket URL、识别模型；远程需 API Key，本机回环可选 |
 
@@ -116,7 +116,7 @@ Mimi 当前只需要**一个新版豆包语音 API Key**，使用同声传译 2.
 
 1. 登录 Google AI Studio，按提示接受条款，并创建或选择关联的 Google Cloud 项目。
 2. 在 API Keys 中为该项目创建 Key，确认可以使用所选模式需要的模型。
-3. 在 Mimi 添加 **Google Gemini**，选择「**同声传译**」或「**ASR + MT**」，填入 **API Key** 并保存。ASR + MT 还需单独[配置文字翻译](#text-translation)。
+3. 在 Mimi 添加 **Google Gemini**，选择「**同声传译**」或「**ASR + MT**」，填入 **API Key**。ASR + MT 还需单独[配置文字翻译](#text-translation)，安卓请在保存前完成。
 
 同声传译默认使用 `gemini-4-live-translate`；ASR + MT 默认使用 `gemini-3.5-transcribe-live` 识别，再交给所选文字服务。两种模式均支持按需填写同协议模型 ID 覆盖，桌面端亦支持通过[自定义接口地址（选填）](#custom-endpoint)经由自有反向代理或兼容网关连接（留空则使用官方默认）。需要 Gemini Developer API 的 Key，不能填 Gemini 网页登录信息或 Vertex AI 凭据。模型权限、额度和网络可达性以你所用项目为准。
 
@@ -164,7 +164,7 @@ Mimi 的 `AppKey` 对应实时接口里的 `app_key`，官方定义为应用的 
 
 1. 登录 OpenAI 开发者平台，选择要使用的项目。
 2. 为项目配置 API 计费，确认可以使用所选模式需要的模型。
-3. 在 API Keys 创建项目 Key。在 Mimi 的 **OpenAI** 配置中选择「**同声传译**」或「**ASR + MT**」，填入 Key 并保存。ASR + MT 还需单独[配置文字翻译](#text-translation)。
+3. 在 API Keys 创建项目 Key。在 Mimi 的 **OpenAI** 配置中选择「**同声传译**」或「**ASR + MT**」，填入 Key。ASR + MT 还需单独[配置文字翻译](#text-translation)，安卓请在保存前完成。
 
 同声传译调用 `gpt-realtime-translate`，同时使用 `gpt-realtime-whisper` 获取原文；ASR + MT 使用 `gpt-live-transcribe` 识别，再交给所选文字服务。桌面端支持按需填写同协议模型覆盖以及[自定义接口地址（选填）](#custom-endpoint)（留空使用官方默认）。需要 OpenAI API Key，不是 ChatGPT 密码或登录令牌。**ChatGPT 订阅与 API 计费分开**；详见[官方说明](https://help.openai.com/en/articles/9039756-managing-billing-for-chatgpt-and-the-api-platform)。
 
@@ -179,7 +179,7 @@ Mimi 的 `AppKey` 对应实时接口里的 `app_key`，官方定义为应用的 
 1. 在可用的 Azure 订阅和支持相应模型的地域中，创建或选择 **Azure OpenAI 资源**。
 2. 先在 Mimi 选择模式。「**同声传译**」需要 `gpt-realtime-translate` 翻译部署，以及兼容的原文转写部署，如 `gpt-realtime-whisper`。「**ASR + MT**」只需要实时转写部署，[文字翻译](#text-translation)另行配置。请对照[官方转写说明](https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/gpt-realtime-whisper)确认地域和模型权限，普通聊天部署不能代替实时模型。
 3. 复制所需的实际部署名称，并在该资源的「Keys and Endpoint」中复制资源端点和 Key。
-4. 在 Mimi 的 **Azure OpenAI** 配置中按下表填写并保存。ASR + MT 无需填写「翻译部署名称」。
+4. 在 Mimi 的 **Azure OpenAI** 配置中按下表填写。ASR + MT 无需填写「翻译部署名称」，安卓请在保存前完成文字翻译设置。
 
 | Mimi 字段 | 填写内容 |
 | --- | --- |
@@ -199,8 +199,8 @@ Mimi 这项服务接的是 **Azure OpenAI**，不是 Azure Speech 资源。普�
 入口：[xAI Console](https://console.x.ai/) · [官方快速开始](https://docs.x.ai/developers/quickstart) · [Streaming STT](https://docs.x.ai/developers/model-capabilities/audio/speech-to-text) · [Grok Voice](https://docs.x.ai/developers/model-capabilities/audio/speech-to-speech)
 
 1. 登录 xAI Console，选择或创建团队，确认所用 xAI 模型的 API 权限和额度，再获取 API Key。
-2. 在 Mimi 添加 **xAI Grok**。新配置默认选择「**流式语音识别（ASR）**」和 **xAI Grok** 文字翻译；先在「语音识别」填写识别 Key 并保存。
-3. 在「文字翻译」保留 **xAI Grok**，或选择其他支持的文字服务。使用 Grok 时，填入其 API Key、选择文字模型（默认 `grok-4.3`），再点击「**保存翻译配置**」。模型修改与其他文字服务一样，保存后才生效。
+2. 在 Mimi 添加 **xAI Grok**。桌面端选择「**流式语音识别（ASR）**」，安卓选择「**流式识别 + 文字翻译**」。填写识别 Key，桌面端先保存识别配置。
+3. 在「文字翻译」保留 **xAI Grok**，或选择其他支持的文字服务。使用 Grok 时，填入其 API Key、选择文字模型（默认 `grok-4.3`）。桌面端点「**保存翻译配置**」，安卓点「**保存**」同时保存识别和翻译设置。
 4. 识别与翻译分别保存凭据。两处可以填写同一个已有 xAI Key，也可以使用不同 Key；Mimi 不会拿识别 Key 补上缺失的翻译 Key。分别运行两项检查。
 5. 不需要译文时，选择「**不翻译（仅原文）**」或开启「**跳过翻译**」；识别继续运行，不会请求文字翻译。
 
@@ -229,13 +229,13 @@ Apple Speech 只在**Apple 芯片、macOS 26 或更新版本、系统识别引�
 
 **需要 Mimi 1.8.1 或更高版本。** 如果只在「文字翻译」中看到 OpenRouter，请先[更新 Mimi](https://github.com/yuxino/Mimi/releases/latest)，再添加语音配置。已有的文字翻译配置可以继续使用。
 
-在桌面端或 Android 的「模型与服务 → 添加配置 → 云服务」选择 **OpenRouter**。三种模式都需要 OpenRouter API Key。添加时选定模式，三种配置可以同时保留。**「实时语音识别（Alpha）」需要 Mimi 1.8.2 或更高版本。** 1.8.1 支持「语音识别」和「同声传译（Alpha）」。
+桌面端打开「设置 → 模型与服务」，Android 打开「服务」，在「云服务」中选择 **OpenRouter**。三种模式都需要 OpenRouter API Key。添加时选定模式，Android 点「添加」确认。三种配置可以同时保留。**「实时语音识别（Alpha）」需要 Mimi 1.8.2 或更高版本。** 1.8.1 支持「语音识别」和「同声传译（Alpha）」。
 
 - **语音识别**（默认）分段生成原文字幕，默认模型为 `openai/whisper-1`。需要译文时另选[文字翻译服务](#text-translation)。桌面端打开模型下拉框可搜索模型，Android 点「获取模型」后选择，也可以直接输入模型 ID。
 - **实时语音识别（Alpha）** 将 16 kHz 音频流式发送到固定模型 `elevenlabs/scribe-v3-live`，边说边显示原文字幕。需要译文时另选[文字翻译服务](#text-translation)。按连接时长计费，静音期间也会计费。长时间使用时会自动续接，短时间内可能同时计费两个连接。
 - **同声传译（Alpha）** 用实时语音模型直接翻译，无需另配文字服务。默认模型为 `x-ai/grok-voice`，连接地址为 `wss://openrouter.ai/api/alpha/realtime`。更换模型时，填写账号可用且支持实时翻译的完整 `提供商/模型` ID。Alpha 接口和可用模型可能变化。
 
-停止字幕后，可以在已有配置里切换模式。桌面端在「服务类型」中选择并确认，Android 点配置名称下方的当前模式，选择后点「保存」。OpenRouter API Key 会保留。切换会重置不兼容的模型，同传期间暂停使用独立文字翻译，切回识别后可继续使用原来的翻译配置。要保留每个模式的专用模型，可以先复制配置。
+停止字幕后，可以在已有配置里切换模式。桌面端在「服务类型」中选择并确认，Android 点配置名称下方的当前模式，选好并确认后点「保存」。OpenRouter API Key 会保留。切换会重置不兼容的模型，同传期间暂停使用独立文字翻译，切回识别后可继续使用原来的翻译配置。要保留每个模式的专用模型，可以先复制配置。
 
 同传模式下，桌面端先保存 API Key 和接口设置，再点模型旁的下载按钮。Android 可填写 API Key 后点「获取模型」。选择模型后记得保存。如果列表为空，也可以手动填写兼容的模型 ID。
 
@@ -243,13 +243,13 @@ Apple Speech 只在**Apple 芯片、macOS 26 或更新版本、系统识别引�
 
 ## 自定义语音识别与自定义接口地址
 
-自定义识别用于接入兼容协议的第三方语音转写服务、API 网关或本机离线语音服务。桌面端还提供 OpenAI 兼容 HTTP、OpenAI 实时和 DashScope 三种识别。Android 提供带相同快速填写预设的 OpenAI 兼容 HTTP 识别。Apple Speech、两种自定义 WebSocket 识别，以及内置云服务的可选自定义接口地址仍只在桌面端提供。
+自定义识别用于接入兼容协议的第三方语音转写服务、API 网关或本机离线语音服务。桌面端和 Android 均支持 OpenAI 兼容 HTTP 转写，提供相同的快速填写预设。Apple Speech、两种自定义 WebSocket 识别，以及内置云服务的可选自定义接口地址仍只在桌面端提供。
 
 ### 1. 自定义识别（OpenAI 兼容 HTTP）
 
 适用于提供标准 HTTP `POST /v1/audio/transcriptions` 接口的服务（无需服务支持实时 WebSocket 转发）。Mimi 在本地按有界 RMS 语音活动检测分段（16 kHz 单声道 PCM16、500 ms 预卷、600 ms 停顿提交、单段最长 8 秒），实时打包内存 WAV 发送识别，并直接衔接下方独立的[文字翻译服务](#text-translation)。
 
-1. 打开「**设置 → 模型与服务 → 添加配置**」，在「云服务」分组中选择 **OpenRouter → 语音识别**，或在自定义识别中选择「**自定义识别（OpenAI 兼容 HTTP）**」。OpenRouter 会固定官方接口地址，只需要填写模型名称和 API Key；自定义 HTTP 仍可填写地址、模型和可选 API Key。
+1. 桌面端打开「**设置 → 模型与服务**」，Android 打开「**服务**」。在「云服务」分组中选择 **OpenRouter → 语音识别**，或在自定义识别中选择「**自定义识别（OpenAI 兼容 HTTP）**」。OpenRouter 会固定官方接口地址，只需要填写模型名称和 API Key；自定义 HTTP 仍可填写地址、模型和可选 API Key。
 2. 自定义 HTTP 配置可使用「**快速填写**」预设，或保持「自定义」手动填写服务地址、模型 ID 与可选 API Key。点击「**获取模型**」会从服务拉取可用的语音转文字模型并显示为下拉列表，选择即可填入；OpenRouter 使用专用的语音转文字模型目录（`GET /api/v1/audio/transcriptions/models`），其他服务使用 OpenAI 兼容的 `/models` 接口。获取失败或列表不全时仍可手动填写模型。OpenRouter 快速预设仍保留给已有的自定义 HTTP 配置，新配置建议直接选择独立的 OpenRouter 提供商。
 
 编辑器会在内存中保留模型列表，最长 5 分钟。要立即更新，桌面端点击下拉框右侧的「获取模型」，Android 在模型选择框里点「刷新」。更换地址或密钥后会清空列表。OpenRouter 官方目录是公开的，能获取列表不代表密钥可用。桌面端可用「检查识别」确认访问权限。
@@ -308,11 +308,13 @@ OpenRouter 的 `/audio/transcriptions` 使用 JSON 里的 base64 WAV（`input_au
 
 ## 独立文字翻译
 
-桌面和安卓均可用**阿里云、OpenAI、Gemini、Azure OpenAI 的 ASR + MT**，或 **xAI 流式识别**，再单独选择文字翻译。桌面端还支持 **Apple Speech 和三种自定义识别（含 OpenAI 兼容 HTTP 识别）**。同声传译和 Grok Voice 使用服务自身的翻译。
+桌面和安卓均可为**阿里云、OpenAI、Gemini、Azure OpenAI 的 ASR + MT**、**xAI 流式识别**、[OpenRouter 的两种识别模式](#openrouter)和[自定义 HTTP 识别](#custom-recognition)单独选择文字翻译。桌面端还支持自定义 WebSocket 识别，符合条件的 Mac 可用 Apple Speech。同声传译和 Grok Voice 使用服务自身的翻译。
 
-切换模式前先停止字幕。OpenAI、Gemini 和 Azure 在配置中选择「**翻译模式 → ASR + MT**」；阿里云选择「**ASR + MT**」，xAI 选择「**流式语音识别（ASR）**」。
+切换模式前先停止字幕。OpenAI、Gemini 和 Azure 在配置中选择「**翻译模式 → ASR + MT**」。阿里云选择「**ASR + MT**」，[xAI](#xai-grok) 选择流式识别模式。
 
-先在「语音识别」部分完成配置，再在「文字翻译」选择服务。选择 Grok、DeepL、DeepLX、ChatMock 或 OpenAI 兼容接口时，分别保存对应的翻译凭据；Mimi 不会拿识别 Key 代替缺失的翻译 Key。默认阿里云翻译已在[阿里云章节](#alibaba-cloud)说明。
+安卓点「保存」后会退出编辑器。可以先点「测试翻译」，也可以保存后回到「服务」，点配置旁的「设置」再测试。
+
+先在「语音识别」部分完成配置，再在「文字翻译」选择服务。选择 Grok、DeepL、DeepLX、ChatMock 或 OpenAI 兼容接口时，填写对应的翻译凭据。Mimi 不会拿识别 Key 代替缺失的翻译 Key。默认阿里云翻译已在[阿里云章节](#alibaba-cloud)说明。
 
 <a id="grok-text-translation"></a>
 
@@ -320,7 +322,7 @@ OpenRouter 的 `/audio/transcriptions` 使用 JSON 里的 base64 WAV（`input_au
 
 1. 在支持独立文字翻译的配置中，在「文字翻译」选择 **xAI Grok**。可以搭配 xAI ASR，也可以搭配其他支持的识别服务。
 2. 填入 xAI API Key，以及该 Key 实际可用的 Chat Completions 模型 ID；模型字段初值为 `grok-4.3`。Mimi 使用固定的 xAI 文字端点，无需填写服务地址。
-3. 点击「**保存翻译配置**」，再检查文字翻译。模型和 Key 属于这个文字服务，与识别分别保存；可以使用已有 xAI Key，无需为每个模型另建 Key。
+3. 桌面端点击「**保存翻译配置**」，再检查文字翻译。安卓可先点「**测试翻译**」，再点「**保存**」。模型和 Key 属于这个文字服务，与识别分别保存；可以使用已有 xAI Key，无需为每个模型另建 Key。
 
 <a id="apple-translation"></a>
 
@@ -419,7 +421,7 @@ OpenRouter 的 `/audio/transcriptions` 使用 JSON 里的 base64 WAV（`input_au
 
 ### 仅显示原文
 
-在支持独立文字翻译的配置中，开启「**跳过翻译**」或选择「**不翻译（仅原文）**」，即可停止文字翻译请求。安卓可在 ASR + MT 或 xAI 流式识别配置的文字翻译选项中选择「**不翻译（仅原文）**」。
+在支持独立文字翻译的配置中，开启「**跳过翻译**」或选择「**不翻译（仅原文）**」，即可停止文字翻译请求。安卓的这项设置在「文字翻译」中。
 
 「字幕显示 → 仅原文」只改变显示方式，不等于关闭翻译请求。需要减少翻译调用时，请使用前面的跳过 / 不翻译设置。云端语音识别的用量仍会继续计算。
 
@@ -441,7 +443,7 @@ Apple Speech、自定义 OpenAI 实时和 DashScope WebSocket 识别，以及内
 | 有 Key，仍提示未开通或额度不足 | 开通的是不是上述具体产品；试用是否到期，资源包是否适用，后付费是否启用 |
 | 找不到模型 / 部署 | 账号和地域是否开放该模型；Azure 填的是实际部署名，自定义服务填的是实际模型 ID |
 | 识别有原文，没有译文 | 单独检查文字翻译；确认未开启跳过翻译、未选不翻译，并核对目标语言 |
-| 保存了但没有字幕 | 运行连接检查，再播放人声并开始字幕；保存配置本身不会开始采音 |
+| 保存了但没有字幕 | 选中已保存的配置，按界面提供的选项检查连接，再开启字幕、播放人声 |
 | 某一种语言失败 | 对照[语音与语言设置](speech-language-setup.md#中文)确认具体模型与 API 的支持范围；界面可选不等于账号已获权限 |
 
 仍有问题时，请提供 Mimi 版本、系统、服务名称、语言组合和脱敏错误信息，到 [Issues](https://github.com/yuxino/mimi/issues) 反馈。音频权限与安装问题见[使用指南](usage.zh-CN.md)。

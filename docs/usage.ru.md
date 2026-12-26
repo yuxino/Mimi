@@ -2,9 +2,9 @@
 
 [Вернуться к README](readme/ru.md)
 
-[English](usage.md) · [简体中文](usage.zh-CN.md) · [繁體中文](usage.zh-TW.md) · [日本語](usage.ja.md) · [ภาษาไทย](usage.th.md) · [한국어](usage.ko.md) · [Français](usage.fr.md) · [Deutsch](usage.de.md) · [Русский](usage.ru.md)
+[English](usage.md) · [简体中文](usage.zh-CN.md) · [繁體中文](usage.zh-TW.md) · [日本語](usage.ja.md) · [ภาษาไทย](usage.th.md) · [한국어](usage.ko.md) · [Français](usage.fr.md) · [Deutsch](usage.de.md) · [Русский](usage.ru.md) · [Español](usage.es.md) · [Português (Brasil)](usage.pt-BR.md) · [Italiano](usage.it.md) · [Tiếng Việt](usage.vi.md) · [Bahasa Indonesia](usage.id.md) · [Türkçe](usage.tr.md) · [Polski](usage.pl.md) · [Nederlands](usage.nl.md) · [Українська](usage.uk.md)
 
-Ссылки для активации сервисов, поля учётных данных и актуальные модели приведены в [руководстве по настройке сервисов (на английском)](provider-setup.md).
+Ссылки для активации сервисов, поля учётных данных и актуальные модели приведены в [руководстве по настройке сервисов (на английском)](provider-setup.md#services).
 
 Выберите нужный раздел:
 
@@ -18,6 +18,10 @@
 <a id="start"></a>
 
 ## Установка и обновление
+
+**Android 10+** · В разделе «Службы» выберите сервис распознавания речи и сохраните настройки. Затем в разделе «Субтитры» выберите источник аудио и языки. [Инструкция для Android (на английском)](../android/README.md#start)
+
+**macOS · Windows · Linux**
 
 1. Скачайте из [последнего релиза](https://github.com/yuxino/mimi/releases/latest) DMG для macOS на Apple silicon или Intel, EXE, MSI или переносимый ZIP для Windows x64 либо .deb / AppImage для Linux x86_64. Вы также можете собрать приложение из исходного кода.
 2. Откройте «Настройки → Модели и сервисы», добавьте конфигурацию, введите запрошенные учётные данные поставщика и сохраните. Выберите языки распознавания и перевода.
