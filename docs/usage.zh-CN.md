@@ -1,6 +1,6 @@
 # Mimi 使用说明
 
-[返回 README](../README.md)
+[返回 README](readme/zh-CN.md)
 
 [English](usage.md) · [简体中文](usage.zh-CN.md) · [繁體中文](usage.zh-TW.md) · [日本語](usage.ja.md) · [ภาษาไทย](usage.th.md) · [한국어](usage.ko.md) · [Français](usage.fr.md) · [Deutsch](usage.de.md) · [Русский](usage.ru.md)
 

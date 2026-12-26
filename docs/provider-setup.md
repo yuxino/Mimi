@@ -1,6 +1,6 @@
 # Service setup guide
 
-[Back to README](../README_EN.md) · [简体中文](provider-setup.zh-CN.md) · [Usage & FAQ](usage.md)
+[Back to README](../README.md) · [简体中文](provider-setup.zh-CN.md) · [Usage & FAQ](usage.md)
 
 Choose a service, get its credentials, and set it up in Mimi. You only need to enable the service you want to use.
 
@@ -519,4 +519,4 @@ Request references: [DeepL](../src-tauri/src/core/protocols/translation/deepl.rs
 
 Once configured, [start subtitles](#setup). For audio permissions, subtitle display, and saved sessions, see the [usage guide](usage.md).
 
-[Back to services](#services) · [Back to home](../README_EN.md)
+[Back to services](#services) · [Back to home](../README.md)

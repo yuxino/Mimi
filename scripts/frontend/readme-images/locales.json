@@ -3,7 +3,7 @@
     "uiLanguage": "en",
     "sourceLanguage": "ja",
     "targetLanguage": "en",
-    "readmes": ["README_EN.md"],
+    "readmes": ["README.md", "README_EN.md"],
     "alt": "Mimi — Japanese dialogue with English subtitles",
     "source": ["あのチケット、まだ持ってたの？", "もちろん。一緒に行こうって言ったでしょ。", "忘れちゃったかと思ってた。"],
     "translation": ["You kept the ticket?", "Of course. You said we’d go together.", "I thought you’d forgotten."]
@@ -12,7 +12,7 @@
     "uiLanguage": "zh",
     "sourceLanguage": "en",
     "targetLanguage": "zh",
-    "readmes": ["README.md", "docs/readme/zh-CN.md"],
+    "readmes": ["docs/readme/zh-CN.md"],
     "alt": "Mimi — 外语对白，中文字幕",
     "source": ["You kept the ticket?", "Of course. You said we’d go together.", "I thought you’d forgotten."],
     "translation": ["这张票你还留着？", "当然。你说过，我们要一起去。", "我还以为你忘了。"]

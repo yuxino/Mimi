@@ -3,7 +3,7 @@
 Floating translated subtitles for app playback, your microphone, or both. Watch a video,
 follow a class, or translate a conversation with the original text and translation on screen.
 
-**English** · [简体中文](README.zh-CN.md) · [Project home](../README_EN.md)
+**English** · [简体中文](README.zh-CN.md) · [Project home](../README.md)
 
 <p align="center" dir="ltr">
   <a href="../docs/assets/android/en-overlay.webp"><img width="648" src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/android/en-overlay.webp" alt="Floating bilingual captions in landscape"></a>

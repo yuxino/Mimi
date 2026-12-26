@@ -1,6 +1,6 @@
 # 服务开通指南
 
-[返回 README](../README.md) · [English](provider-setup.md) · [使用与常见问题](usage.zh-CN.md)
+[返回 README](readme/zh-CN.md) · [English](provider-setup.md) · [使用与常见问题](usage.zh-CN.md)
 
 这份指南帮你选服务、拿到凭证并完成配置。只需开通你要用的一家。
 
@@ -505,4 +505,4 @@ Android 正式会话与桌面使用同一个共享 Rust 服务工厂。旧 Kotli
 
 配置完成后，按[启动步骤](#setup)开启字幕。录音权限、字幕样式和保存记录见[使用指南](usage.zh-CN.md)。
 
-[返回服务列表](#services) · [返回首页](../README.md)
+[返回服务列表](#services) · [返回首页](readme/zh-CN.md)

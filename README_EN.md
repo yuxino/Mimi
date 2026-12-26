@@ -30,6 +30,8 @@
 
 <p align="center"><em>Android screenshots are from an Android 15 emulator. Both previews use sample dialogue.</em></p>
 
+<a name="下载"></a>
+
 ## Download
 
 <p align="center" dir="ltr">
@@ -41,12 +43,16 @@
 
 [Contributing](.github/CONTRIBUTING.md) · [Security](.github/SECURITY.md)
 
+<a name="特性"></a>
+
 ## Features
 
 - **Live subtitles.** Show the original and translation together, or choose either one. Keep the window on top and pass clicks through where supported.
 - **Separate audio inputs.** Select one app on macOS or Windows 11, or one playback stream on Linux. Use your microphone on its own or alongside playback, with separate captions for each input.
 - **Free and open source.** Use your own credentials for cloud services, which may charge for usage. Apple silicon Macs running macOS 26 or later can use Apple’s on-device recognition and translation with supported language packs.
 - **Saving captions is off by default.** On desktop and Android, you can save and export captions as TXT or Markdown. Desktop recording is also off by default. System audio and microphone recordings share a 1 GiB limit per session and can be exported as separate WAV files.
+
+<a name="支持的服务商"></a>
 
 ## Providers
 

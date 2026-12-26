@@ -73,6 +73,13 @@ let manifest = { images: {} };
 try { manifest = JSON.parse(await readFile(manifestPath, "utf8")); }
 catch (error) { if (error.code !== "ENOENT") throw error; }
 if (check) {
+  // The website and older bookmarks still link to README_EN.md.
+  if (selected.includes("en")) {
+    const home = await readFile(path.join(root, "README.md"), "utf8");
+    if (home !== await readFile(path.join(root, "README_EN.md"), "utf8")) {
+      throw new Error("Keep the English README in sync: cp README.md README_EN.md");
+    }
+  }
   const icon = "src-tauri/icons/128x128@2x.png";
   await access(path.join(root, icon));
   const badges = [];

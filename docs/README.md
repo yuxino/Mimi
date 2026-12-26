@@ -1,6 +1,6 @@
 # Mimi 文档 / Documentation
 
-[返回首页](../README.md) · [English home](../README_EN.md)
+[返回首页](readme/zh-CN.md) · [English home](../README.md)
 
 ## 你想做什么？ / What do you need?
 

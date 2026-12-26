@@ -1,6 +1,6 @@
 # Speech services and language setup
 
-[English README](../README_EN.md) · [中文 README](../README.md) · [English](#english) · [中文](#中文)
+[English README](../README.md) · [中文 README](readme/zh-CN.md) · [English](#english) · [中文](#中文)
 
 ## English
 

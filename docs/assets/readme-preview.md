@@ -4,6 +4,8 @@ Each desktop or landscape preview in the public README uses a matching image for
 
 ## GitHub delivery
 
+Edit the English [README](../../README.md) at the repository root. Run `cp README.md README_EN.md` from the root to keep existing website links and bookmarks up to date. The image check also verifies that these files match. The [Simplified Chinese README](../readme/zh-CN.md) has its own screenshots.
+
 Inline images use the public repository’s `main` files via jsDelivr. GitHub proxies those URLs through Camo. This avoids a burst of redirects to `raw.githubusercontent.com`, where intermittent 503 responses broke individual previews and badges. Keep the original files here. Each screenshot links to its branch-relative source so readers can still open it if the proxy fails or shows a cached version. Provider and platform badges keep their setup and download links.
 
 When replacing artwork, check the repository file in the PR. The inline copy follows `main` after merge and cache refresh. Check the rendered README on GitHub again after publishing.

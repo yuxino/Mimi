@@ -2,7 +2,7 @@
 
 把手机播放声音、麦克风或两路声音转成悬浮字幕，支持双语、仅译文或仅原文。
 
-[English](README.md) · **简体中文** · [项目首页](../README.md)
+[English](README.md) · **简体中文** · [项目首页](../docs/readme/zh-CN.md)
 
 <p align="center" dir="ltr">
   <a href="../docs/assets/android/zh-CN-overlay.webp"><img width="648" src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/assets/android/zh-CN-overlay.webp" alt="横屏时的双语悬浮字幕"></a>
