@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "../../../components/Icon";
 import { Switch } from "../../../components/inputs/Switch";
 import { writeDiagnosticClipboard } from "../../../lib/clipboard/diagnosticClipboard";
@@ -121,7 +121,6 @@ export function SessionExport({ visible, onReaderChange }: { visible: boolean; o
   const [settledHistoryRead, setSettledHistoryRead] = useState<object | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [readerOpen, setReaderOpen] = useState(false);
-  const [exportAudio, setExportAudio] = useState(false);
   const workspace = useRef<HTMLDivElement>(null);
   const readerHeading = useRef<HTMLHeadingElement>(null);
   const catalogScroll = useRef({ page: 0, list: 0 });
@@ -136,7 +135,7 @@ export function SessionExport({ visible, onReaderChange }: { visible: boolean; o
   const [historyQuery, setHistoryQuery] = useState("");
   const [historyFilter, setHistoryFilter] = useState("all");
   const [reading, setReading] = useState<TranscriptExportOptions["content"]>("bilingual");
-  const [exportOpen, setExportOpen] = useState(false);
+  const [exportTarget, setExportTarget] = useState<"transcript" | AudioSource | null>(null);
   const [exportOptions, setExportOptions] = useState<TranscriptExportOptions>({ format: "txt", content: "bilingual", includeTimestamps: false });
   const [renameOpen, setRenameOpen] = useState(false);
   const [nameDraft, setNameDraft] = useState("");
@@ -155,7 +154,12 @@ export function SessionExport({ visible, onReaderChange }: { visible: boolean; o
   const audioSources = selected
     ? selected.audioTracks?.map(track => track.source) ?? selected.audioSources ?? ["system" as const]
     : archive?.audioSources ?? ["system" as const];
-  const selectedAudioSource = audioSources.includes(recordingSource) ? recordingSource : audioSources[0];
+  // Track availability can change while the WAV dialog is open. Keep the
+  // chosen source even when another track recovers, or cancel if it is lost.
+  const exportAudio = exportTarget !== null && exportTarget !== "transcript";
+  if (exportAudio && !audioSources.includes(exportTarget)) setExportTarget(null);
+  const selectedAudioSource = exportAudio ? exportTarget
+    : audioSources.includes(recordingSource) ? recordingSource : audioSources[0];
   const audioPreview = useSessionAudioPreview({
     active,
     pageVisible,
@@ -225,7 +229,7 @@ export function SessionExport({ visible, onReaderChange }: { visible: boolean; o
     setTranscriptError(false);
     setConfirmDelete(false);
     setRenameOpen(false);
-    setExportOpen(false);
+    setExportTarget(null);
     setManualCopy(null);
     setSelectedId(null);
     setQuery("");
@@ -251,7 +255,7 @@ export function SessionExport({ visible, onReaderChange }: { visible: boolean; o
     setTranscriptError(false);
     setConfirmDelete(false);
     setRenameOpen(false);
-    setExportOpen(false);
+    setExportTarget(null);
     setManualCopy(null);
     setSelectedId(id);
     setQuery("");
@@ -307,15 +311,30 @@ export function SessionExport({ visible, onReaderChange }: { visible: boolean; o
     monitor.current?.refresh();
   }, [active, retainHistory, recordAudio]);
 
+  const acceptHistory = useEffectEvent((items: SessionHistoryItem[]) => {
+    // Missing or unreadable files can disappear on refresh. Never let an
+    // open reader or export dialog silently switch to the current archive.
+    const id = selectedHistoryId.current;
+    if (id !== null && !items.some(item => item.id === id)) {
+      interaction.current += 1;
+      clearSelectedSessionState();
+    }
+    if (selectedHistoryIds.length || pendingBatchDelete) {
+      const available = new Set(items.map(item => item.id));
+      const retained = selectedHistoryIds.filter(id => available.has(id));
+      if (retained.length !== selectedHistoryIds.length) setSelectedHistoryIds(retained);
+      // A confirmation applies only to the set that was originally shown.
+      if (pendingBatchDelete?.ids.some(id => !available.has(id))) setPendingBatchDelete(null);
+    }
+    setHistory(items);
+    setHistoryError(false);
+  });
+
   useEffect(() => {
     if (!pageVisible || !isTauri) return;
     const request = ++historyRequest.current;
     void sessionHistoryList().then(
-      (items) => {
-        if (request !== historyRequest.current) return;
-        setHistory(items);
-        setHistoryError(false);
-      },
+      (items) => { if (request === historyRequest.current) acceptHistory(items); },
       () => { if (request === historyRequest.current) setHistoryError(true); },
     ).finally(() => { if (request === historyRequest.current) setSettledHistoryRead(historyRead); });
     return () => { historyRequest.current += 1; };
@@ -541,6 +560,7 @@ export function SessionExport({ visible, onReaderChange }: { visible: boolean; o
       onChange={(value) => {
         audioPreview.clear();
         setRecordingSource(value as AudioSource);
+        if (exportAudio) setExportTarget(value as AudioSource);
       }}
     />
   ) : (
@@ -670,9 +690,8 @@ export function SessionExport({ visible, onReaderChange }: { visible: boolean; o
               copy={copy}
               onBack={returnToLibrary}
               onOpenExport={() => {
-                setExportAudio(!canExportTranscript);
+                setExportTarget(canExportTranscript ? "transcript" : selectedAudioSource ?? null);
                 setExportOptions(options => ({ ...options, content: reading }));
-                setExportOpen(true);
               }}
               onOpenRename={() => {
                 if (!selected) return;
@@ -718,7 +737,7 @@ export function SessionExport({ visible, onReaderChange }: { visible: boolean; o
             }}
             onCancelRename={() => setRenameOpen(false)}
             onConfirmRename={(id) => { void renameHistory(id); }}
-            exportOpen={exportOpen}
+            exportOpen={exportTarget !== null}
             exportDisabled={exportDisabled}
             exportAudio={exportAudio}
             canExportAudio={canExportAudio}
@@ -729,17 +748,17 @@ export function SessionExport({ visible, onReaderChange }: { visible: boolean; o
             sourceControl={sourceControl}
             exportOptions={exportOptions}
             contentOptions={contentOptions}
-            onExportAudioChange={setExportAudio}
+            onExportAudioChange={(wav) => setExportTarget(wav ? selectedAudioSource ?? null : "transcript")}
             onExportOptionsChange={setExportOptions}
-            onCancelExport={() => setExportOpen(false)}
+            onCancelExport={() => setExportTarget(null)}
             onConfirmExport={() => {
-              setExportOpen(false);
+              setExportTarget(null);
               void perform(
                 async () =>
                   (await sessionExport(
                     exportAudio ? "audio" : "transcript",
                     selected?.id,
-                    exportAudio ? selectedAudioSource : undefined,
+                    exportAudio ? exportTarget : undefined,
                     exportAudio ? undefined : exportOptions,
                   ))
                     ? "saved"

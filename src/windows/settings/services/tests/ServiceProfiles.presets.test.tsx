@@ -92,6 +92,28 @@ it("prefills a compatible service without saving or probing and only submits its
   expect(actions.saveProfileCredentials).toHaveBeenCalledExactlyOnceWith(profile.id, { kind: "alibabaTranslation", apiKey: "", textTranslation: "openAICompatible", endpoint: "https://api.deepseek.com", model: "deepseek-flash", token: "synthetic-new-token" });
 });
 
+it.each(OPENAI_COMPATIBLE_PRESETS.filter(preset => preset.setupKind === "cloud"))(
+  "keeps the previous destination's draft key out of $label and submits the selected model",
+  async preset => {
+    await renderPresetEditor("https://previous.example/v1");
+    const field = (name: string) => `.service-stage--translation input[id$="-${name}"]`;
+    await change(field("token"), "synthetic-previous-key");
+    await chooseTranslationPreset(preset.id);
+    expect(harness.host.querySelector<HTMLInputElement>(field("token"))!.value).toBe("");
+    expect(harness.host.querySelector<HTMLInputElement>(field("model"))!.value).toBe(preset.model);
+    expect(actions.saveProfileCredentials).not.toHaveBeenCalled();
+    expect(testProfileConnection).not.toHaveBeenCalled();
+    expect(profileRevealCredential).not.toHaveBeenCalled();
+    if (!preset.model) await change(field("model"), "synthetic-model");
+    await change(field("token"), "synthetic-new-key");
+    await act(async () => harness.host.querySelector<HTMLButtonElement>('.service-stages button[type="submit"]')!.click());
+    expect(actions.saveProfileCredentials).toHaveBeenCalledExactlyOnceWith(profile.id, {
+      kind: "alibabaTranslation", apiKey: "", textTranslation: "openAICompatible",
+      endpoint: preset.endpoint, model: preset.model || "synthetic-model", token: "synthetic-new-key",
+    });
+  },
+);
+
 it("does not resurrect a saved key after switching presets and returning to its old address", async () => {
   await renderPresetEditor();
   await chooseTranslationPreset("deepseek");
@@ -116,6 +138,34 @@ it("keeps a typed key for an equivalent destination and leaves fields editable i
   await chooseTranslationPreset("custom");
   expect(harness.host.querySelector('.translation-preset-field [role="combobox"]')!.textContent).toBe(EN_PROVIDER_COPY.compatiblePresetCustom);
   expect(harness.host.querySelector<HTMLInputElement>('.service-stage--translation input[id$="-endpoint"]')!.value).toBe("https://api.openai.com/v1/chat/completions/");
+});
+
+it("keeps the saved local model when returning from Custom to the same Ollama server", async () => {
+  await renderPresetEditor("http://127.0.0.1:11434/v1");
+  await chooseTranslationPreset("custom");
+  await chooseTranslationPreset("ollama");
+  expect(harness.host.querySelector<HTMLInputElement>('.service-stage--translation input[id$="-model"]')!.value).toBe("saved-model");
+  expect(harness.host.querySelector('.service-stages button[type="submit"]')).toBeNull();
+  expect(actions.saveProfileCredentials).not.toHaveBeenCalled();
+});
+
+it("keeps an edited model instead of restoring an example when the destination is unchanged", async () => {
+  await renderPresetEditor("https://api.openai.com/v1/chat/completions/");
+  await chooseTranslationPreset("custom");
+  await change('.service-stage--translation input[id$="-model"]', "synthetic-edited-model");
+  await chooseTranslationPreset("openai");
+  expect(harness.host.querySelector<HTMLInputElement>('.service-stage--translation input[id$="-model"]')!.value).toBe("synthetic-edited-model");
+  await act(async () => harness.host.querySelector<HTMLButtonElement>('.service-stages button[type="submit"]')!.click());
+  expect(actions.saveProfileCredentials.mock.calls[0]?.[1]).toMatchObject({ endpoint: "", model: "synthetic-edited-model" });
+});
+
+it("still fills the example at the same destination when the model field is empty", async () => {
+  await renderPresetEditor();
+  await chooseTranslationPreset("custom");
+  await change('.service-stage--translation input[id$="-model"]', "");
+  await chooseTranslationPreset("openai");
+  const preset = OPENAI_COMPATIBLE_PRESETS.find(item => item.id === "openai")!;
+  expect(harness.host.querySelector<HTMLInputElement>('.service-stage--translation input[id$="-model"]')!.value).toBe(preset.model);
 });
 
 it("requires a local model ID after choosing Ollama and can save it without a key", async () => {

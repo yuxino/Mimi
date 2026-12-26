@@ -173,6 +173,9 @@ export function SpeechAndTextCredentialEditor({ profile, inputId, disabled, busy
     if (!next) { setCustomPreset(true); return; }
     setCustomPreset(false);
     const changedDestination = compatiblePresetForEndpoint(endpointValue)?.id !== next.id;
+    // Restoring setup help at the same address must not replace a valid
+    // model with an example or erase it for presets without a default.
+    if (!changedDestination && openAICompatibleModelIsValid(modelValue)) return;
     setDraft(current => ({ ...current, endpoint: changedDestination ? next.endpoint : endpointValue, model: next.model, token: changedDestination ? "" : current.token }));
     setEditedFields({ endpoint: true, model: true });
     if (changedDestination) { setClearTranslationToken(false); setPresetDiscardedToken(true); }
