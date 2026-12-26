@@ -1,17 +1,17 @@
 <div align="center" dir="rtl">
-  <img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/src-tauri/icons/128x128@2x.png" width="96" alt="Mimi">
+  <img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/brand/product-icon.png" width="96" height="96" alt="Mimi">
   <h1>Mimi</h1>
   <p>تابع الفيديو والبث المباشر والدروس مع ترجمة فورية تظهر فوق ما تشاهده.</p>
+  <p><a href="https://mimi.yuxino.cn/ar/">الموقع الرسمي</a> · <a href="https://github.com/yuxino/mimi/releases/latest"><strong>تنزيل Mimi</strong></a> · <a href="../usage.md">دليل الاستخدام بالإنجليزية</a> · <a href="../provider-setup.md#choose">إعداد الخدمات بالإنجليزية</a></p>
+  <p dir="ltr">
+    <a href="../../README.md">English</a> · <a href="zh-CN.md">简体中文</a> · <a href="zh-TW.md">繁體中文</a> · <a href="ja.md">日本語</a> · <a href="th.md">ภาษาไทย</a> · <a href="ko.md">한국어</a> · <a href="fr.md">Français</a> · <a href="de.md">Deutsch</a> · <a href="ru.md">Русский</a> · <a href="es.md">Español</a> · <a href="pt-BR.md">Português (Brasil)</a> · <a href="it.md">Italiano</a> · <a href="vi.md">Tiếng Việt</a> · <a href="id.md">Bahasa Indonesia</a> · <a href="tr.md">Türkçe</a> · <a href="pl.md">Polski</a> · <a href="nl.md">Nederlands</a> · <a href="uk.md">Українська</a> · <strong dir="rtl">العربية</strong>
+  </p>
   <p>
     <a href="https://github.com/yuxino/mimi/releases/latest"><img src="https://img.shields.io/github/v/release/yuxino/mimi?style=flat&amp;logo=github&amp;logoColor=white" alt="أحدث إصدار"></a>
     <a href="https://github.com/yuxino/mimi"><img src="https://img.shields.io/github/stars/yuxino/mimi?style=flat&amp;logo=github&amp;color=e889b5" alt="نجوم GitHub"></a>
     <a href="https://github.com/yuxino/mimi/releases"><img src="https://img.shields.io/github/downloads/yuxino/mimi/total?style=flat&amp;labelColor=555&amp;color=e889b5" alt="إجمالي التنزيلات"></a>
     <a href="https://github.com/yuxino/mimi/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/yuxino/mimi/ci.yml?style=flat&amp;logo=githubactions&amp;logoColor=white&amp;branch=main&amp;event=push&amp;label=CI" alt="حالة الاختبارات على الفرع الرئيسي"></a>
     <a href="../../LICENSE"><img src="https://img.shields.io/github/license/yuxino/mimi?style=flat&amp;logo=opensourceinitiative&amp;logoColor=white" alt="ترخيص MIT"></a>
-  </p>
-  <p><a href="https://github.com/yuxino/mimi/releases/latest"><strong>تنزيل Mimi</strong></a> · <a href="https://mimi.yuxino.cn/ar/">الموقع الرسمي</a> · <a href="../usage.md">دليل الاستخدام بالإنجليزية</a> · <a href="../provider-setup.md#choose">إعداد الخدمات بالإنجليزية</a></p>
-  <p dir="ltr">
-    <a href="../../README.md">English</a> · <a href="zh-CN.md">简体中文</a> · <a href="zh-TW.md">繁體中文</a> · <a href="ja.md">日本語</a> · <a href="th.md">ภาษาไทย</a> · <a href="ko.md">한국어</a> · <a href="fr.md">Français</a> · <a href="de.md">Deutsch</a> · <a href="ru.md">Русский</a> · <a href="es.md">Español</a> · <a href="pt-BR.md">Português (Brasil)</a> · <a href="it.md">Italiano</a> · <a href="vi.md">Tiếng Việt</a> · <a href="id.md">Bahasa Indonesia</a> · <a href="tr.md">Türkçe</a> · <a href="pl.md">Polski</a> · <a href="nl.md">Nederlands</a> · <a href="uk.md">Українська</a> · <strong dir="rtl">العربية</strong>
   </p>
 </div>
 

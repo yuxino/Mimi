@@ -80,7 +80,7 @@ if (check) {
       throw new Error("Keep the English README in sync: cp README.md README_EN.md");
     }
   }
-  const icon = "src-tauri/icons/128x128@2x.png";
+  const icon = "docs/brand/product-icon.png";
   await access(path.join(root, icon));
   const badges = [];
   for (const group of ["platforms", "providers"]) {
