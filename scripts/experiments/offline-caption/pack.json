@@ -1,0 +1,70 @@
+{
+  "id": "offline-en-zh",
+  "version": "v1",
+  "source_language": "en",
+  "target_language": "zh-Hans",
+  "platform": "macos-aarch64",
+  "distribution": "local-evaluation-only",
+  "files": [
+    {
+      "name": "ggml-base-q5_1.bin",
+      "wire_name": "ggml-base-q5_1.bin",
+      "wire_bytes": 59707625,
+      "disk_bytes": 59707625,
+      "wire_sha256": "422f1ae452ade6f30a004d7e5c6a43195e4433bc370bf23fac9cc591f01a8898",
+      "sha256": "422f1ae452ade6f30a004d7e5c6a43195e4433bc370bf23fac9cc591f01a8898",
+      "source": "https://huggingface.co/ggerganov/whisper.cpp/resolve/f281eb45af861ab5e5297d23694b7d46e090c02c/ggml-base-q5_1.bin",
+      "license": "MIT"
+    },
+    {
+      "name": "model.enzh.intgemm.alphas.bin",
+      "wire_name": "model.enzh.intgemm.alphas.bin.gz",
+      "wire_bytes": 33375922,
+      "disk_bytes": 43849787,
+      "wire_sha256": "7f255403b3bb2502f08ac4d5ca397a8a5a13f899d2f2e987a4934e089d241d16",
+      "sha256": "4e5accc141373565ddc8fa1565bceaa8d0c3482a82cab8131c719ebcc6c2157c",
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-zh/llmaat_finetune10M_qe8_f2_ByQcSxGXQRqGi-UTxYE43g/exported/model.enzh.intgemm.alphas.bin.gz",
+      "license": "MPL-2.0"
+    },
+    {
+      "name": "lex.50.50.enzh.s2t.bin",
+      "wire_name": "lex.50.50.enzh.s2t.bin.gz",
+      "wire_bytes": 2536039,
+      "disk_bytes": 4485184,
+      "wire_sha256": "806f75821c0b838f4a8f4afe5bab3db8289cb7e5187753ba04c3bceadd75687a",
+      "sha256": "8575d8daa10e2dbff316dcdf8e1ce475357bcc2c92bdc63b736a2d5add22f681",
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-zh/llmaat_finetune10M_qe8_f2_ByQcSxGXQRqGi-UTxYE43g/exported/lex.50.50.enzh.s2t.bin.gz",
+      "license": "MPL-2.0"
+    },
+    {
+      "name": "srcvocab.enzh.spm",
+      "wire_name": "srcvocab.enzh.spm.gz",
+      "wire_bytes": 407784,
+      "disk_bytes": 806952,
+      "wire_sha256": "7846e3c236388390f4e5d321f8413d67f34c1bab5f066165eeb673bfd07607cc",
+      "sha256": "bd9b65504acc6d9726dd281f7defc2adb7c2c22d0688fe2f84697de25197c8c5",
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-zh/llmaat_finetune10M_qe8_f2_ByQcSxGXQRqGi-UTxYE43g/exported/srcvocab.enzh.spm.gz",
+      "license": "MPL-2.0"
+    },
+    {
+      "name": "trgvocab.enzh.spm",
+      "wire_name": "trgvocab.enzh.spm.gz",
+      "wire_bytes": 425748,
+      "disk_bytes": 772004,
+      "wire_sha256": "4d641ce165b1f8478ee2ffb5149d2d46fab3779dc8fa1e9b97f9af1d2206c091",
+      "sha256": "aded6993c36e440284d11cec3f6b8aef9c0e43188a772d80be342a713adf223d",
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-zh/llmaat_finetune10M_qe8_f2_ByQcSxGXQRqGi-UTxYE43g/exported/trgvocab.enzh.spm.gz",
+      "license": "MPL-2.0"
+    },
+    {
+      "name": "ggml-silero-v6.2.0.bin",
+      "wire_name": "ggml-silero-v6.2.0.bin",
+      "wire_bytes": 885098,
+      "disk_bytes": 885098,
+      "wire_sha256": "2aa269b785eeb53a82983a20501ddf7c1d9c48e33ab63a41391ac6c9f7fb6987",
+      "sha256": "2aa269b785eeb53a82983a20501ddf7c1d9c48e33ab63a41391ac6c9f7fb6987",
+      "source": "https://huggingface.co/ggml-org/whisper-vad/resolve/9ffd54a1e1ee413ddf265af9913beaf518d1639b/ggml-silero-v6.2.0.bin",
+      "license": "MIT"
+    }
+  ]
+}
