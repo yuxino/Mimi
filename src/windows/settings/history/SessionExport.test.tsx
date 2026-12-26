@@ -1238,6 +1238,34 @@ describe("session workspace actions", () => {
     expect(host.textContent).toContain("Synthetic B");
   });
 
+  it("never redirects a saved export to the current session when its entry disappears on refresh", async () => {
+    await select(1);
+    await click(button(copy().export));
+    expect(button(copy().chooseFile).disabled).toBe(false);
+    deletedCatalog();
+    await render(false);
+    await render();
+    expect(document.querySelector(".session-workspace__export-scope")).toBeNull();
+    expect(host.querySelector(".session-workspace__back")).toBeNull();
+    expect(ipc.sessionExport).not.toHaveBeenCalled();
+    await select(1);
+    await exportTranscript();
+    expect(ipc.sessionExport).toHaveBeenCalledExactlyOnceWith("transcript", "B", undefined, defaultExportOptions);
+  });
+
+  it("checks the selection at refresh completion so an unrelated removal keeps the new reader open", async () => {
+    await select(1);
+    const pending = deferred();
+    ipc.sessionHistoryList.mockReturnValueOnce(pending.promise);
+    await render(false);
+    await render();
+    await select(2);
+    await act(async () => pending.resolve(catalog().filter(item => item.id === "B")));
+    expect(host.textContent).toContain("Synthetic B");
+    await exportTranscript();
+    expect(ipc.sessionExport).toHaveBeenCalledExactlyOnceWith("transcript", "B", undefined, defaultExportOptions);
+  });
+
   it("blocks a current-session export if capture starts while its options dialog is open", async () => {
     await click(button(copy().export));
     store.session.isActive = true;
@@ -1253,6 +1281,45 @@ describe("session workspace actions", () => {
 });
 
 describe("batch delete saved sessions", () => {
+  it("withdraws a delete confirmation when a selected session disappears and never reselects it", async () => {
+    await library();
+    await click(button(copy().select));
+    await click(button(copy().selectAll));
+    await click(button(copy().deleteSelected(2)));
+    expect(document.querySelector('[role="alertdialog"]')).not.toBeNull();
+    deletedCatalog();
+    await render(false); await render();
+    expect(document.querySelector('[role="alertdialog"]')).toBeNull();
+    expect(host.textContent).toContain(copy().selectedCount(1));
+    ipc.sessionHistoryList.mockResolvedValue(catalog());
+    await render(false); await render();
+    expect(host.querySelector('[data-history-id="A"]')?.getAttribute("aria-checked")).toBe("false");
+    expect(host.querySelector('[data-history-id="B"]')?.getAttribute("aria-checked")).toBe("true");
+    expect(ipc.sessionHistoryDeleteMany).not.toHaveBeenCalled();
+  });
+
+  it("dismisses clear all when the list becomes empty, even if the same number of sessions returns", async () => {
+    await library();
+    await click(button(copy().clearAll));
+    ipc.sessionHistoryList.mockResolvedValue([]);
+    await render(false); await render();
+    expect(document.querySelector('[role="alertdialog"]')).toBeNull();
+    ipc.sessionHistoryList.mockResolvedValue(catalog().map(item => ({ ...item, id: item.id + "-new" })));
+    await render(false); await render();
+    expect(document.querySelector('[role="alertdialog"]')).toBeNull();
+    expect(ipc.sessionHistoryDeleteMany).not.toHaveBeenCalled();
+  });
+
+  it("keeps an unchanged batch snapshot when unrelated sessions arrive during confirmation", async () => {
+    await library();
+    await click(button(copy().clearAll));
+    ipc.sessionHistoryList.mockResolvedValue([...catalog(), { ...catalog()[0], id: "C" }]);
+    await render(false); await render();
+    expect(document.querySelector('[role="alertdialog"]')?.textContent).toContain(copy().clearAllConfirm(2));
+    await click(button(copy().clearAll));
+    expect(ipc.sessionHistoryDeleteMany).toHaveBeenCalledExactlyOnceWith(["A", "B"]);
+  });
+
   it("supports multi-select toggle, cancellation, and confirmed deletion without exposing the current session", async () => {
     await library();
     await click(button(copy().select));
@@ -1772,6 +1839,44 @@ describe("saved recording metadata", () => {
     expect(document.querySelector(".session-workspace__export-scope")?.textContent).toBe(I18N.settings.sessionAudioTiming);
     expect(ipc.sessionHistoryAudio).not.toHaveBeenCalled();
     await click(button(I18N.settings.cancel));
+    expect(ipc.sessionExport).not.toHaveBeenCalled();
+  });
+
+  it.each([system, mic])("cancels a pending $source WAV export if only the other track stays readable", async track => {
+    const remaining = track === system ? mic : system;
+    ipc.sessionHistoryList.mockResolvedValue([{ ...item, audioTracks: [system, mic] }]);
+    await render(false); await render(); await select(1);
+    await click(button(copy().export)); await choose(copy().format, copy().wav);
+    if (track === mic) await choose(I18N.settings.recordingSource, I18N.settings.audioInputMicrophone);
+    ipc.sessionHistoryList.mockResolvedValue([{ ...item, audioTracks: [remaining] }]);
+    await render(false); await render();
+    expect(document.querySelector(".session-workspace__export-scope")).toBeNull();
+    expect(ipc.sessionExport).not.toHaveBeenCalled();
+    expect(host.textContent).toContain(I18N.settings.audioTrackUnreadable);
+    await exportRecording();
+    expect(ipc.sessionExport).toHaveBeenCalledExactlyOnceWith("audio", "dual", remaining.source, undefined);
+  });
+
+  it.each([0, 1])("keeps a pending microphone WAV when the system track returns (text rows: %i)", async count => {
+    ipc.sessionHistoryList.mockResolvedValue([{ ...item, count, audioTracks: [mic] }]);
+    await render(false); await render(); await select(1);
+    await click(button(copy().export));
+    if (count) await choose(copy().format, copy().wav);
+    ipc.sessionHistoryList.mockResolvedValue([{ ...item, count, audioTracks: [system, mic] }]);
+    await render(false); await render();
+    expect(document.querySelector(".session-workspace__wav-info")?.textContent).toContain("04:22");
+    await click(button(copy().chooseFile));
+    expect(ipc.sessionExport).toHaveBeenCalledExactlyOnceWith("audio", "dual", "microphone", undefined);
+  });
+
+  it("cancels a live archive WAV if its audio source changes during polling", async () => {
+    const current = { transcriptCount: 1, audioBytes: 32_000 };
+    ipc.sessionArchiveState.mockResolvedValue({ ...current, audioSources: ["system"] });
+    await flush(1000);
+    await click(button(copy().export)); await choose(copy().format, copy().wav);
+    ipc.sessionArchiveState.mockResolvedValue({ ...current, audioSources: ["microphone"] });
+    await flush(1000);
+    expect(document.querySelector(".session-workspace__export-scope")).toBeNull();
     expect(ipc.sessionExport).not.toHaveBeenCalled();
   });
 
