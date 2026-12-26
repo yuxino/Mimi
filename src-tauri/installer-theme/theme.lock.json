@@ -1,10 +1,10 @@
 {
   "format": "yuxino-installer-lock-v2",
   "source": "yuxino/desktop-installer",
-  "version": "2.1.2",
+  "version": "2.3.0",
   "product": "mimi",
   "repository": "https://github.com/yuxino/mimi",
-  "size": 978845,
-  "unpackedSize": 3328032,
-  "sha256": "af6b7ffb1bb37a5d12f7486b04f13f760f9f8d660c9acc6908ea588c76ab022e"
+  "size": 960196,
+  "unpackedSize": 3420143,
+  "sha256": "1d06770b0f29aaadcfb3bd49e4d514c5551b4d62d630de186461ef4bc90ab469"
 }
