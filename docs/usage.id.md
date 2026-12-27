@@ -24,7 +24,7 @@ Versi lama menyebut Model & Layanan sebagai «Ucapan & Terjemahan».
 **macOS · Windows · Linux**
 
 1. Unduh DMG Apple silicon atau Intel untuk macOS, EXE, MSI, atau ZIP portabel untuk Windows x64, atau .deb / AppImage untuk Linux x86_64 dari [rilis terbaru](https://github.com/yuxino/mimi/releases/latest), atau bangun dari kode sumber.
-2. Buka Pengaturan → Model & Layanan, tambahkan konfigurasi, masukkan kredensial yang diminta layanan, lalu simpan. Pilih bahasa pengenalan dan bahasa terjemahan.
+2. <a id="desktop-service"></a>Buka Pengaturan → Model & Layanan, tambahkan konfigurasi, masukkan kredensial yang diminta layanan, lalu simpan. Pilih bahasa pengenalan dan bahasa terjemahan.
 3. Putar sesuatu dan aktifkan Subtitel Langsung di Subtitel. Anda juga bisa memulai dari menu asli ikon mimi di bilah menu atau baki. Di macOS 14.2+, menangkap Semua aplikasi atau satu aplikasi mendukung Hanya rekaman audio sistem. Izin layar yang sudah diberikan dipakai kembali tanpa permintaan terpisah hanya untuk audio. macOS 13–14.1 memerlukan Rekaman Layar dan Audio Sistem.
 
 Ikon baki memakai menu sistem untuk mulai atau berhenti subtitel, mode tampilan, Pengaturan, dan Keluar; di macOS juga ada Tampilkan di Dock. Atur layanan, bahasa, kunci, dan Mode Imersif di Pengaturan. Mac yang didukung dapat memakai pengenalan ucapan lokal Apple yang gratis tanpa kunci API; siapkan sumber daya bahasanya dan pilih terjemahan teks secara terpisah.
@@ -72,7 +72,7 @@ Beralih ke atau menerapkan ulang konfigurasi memulihkan pasangan tersimpannya. P
 
 Desktop memakai audio sistem secara bawaan. Di Pengaturan atau kontrol mengambang, pilih audio sistem, mikrofon, atau keduanya. Mikrofon memakai mikrofon bawaan sistem dan meminta izin saat tangkapan dimulai, jika perlu. Jika keduanya dipilih, tiap masukan punya koneksi pengenalan, subtitel, dan pemakaian layanan sendiri. Mengubah masukan mematikan rekaman audio; aktifkan lagi di Simpan & ekspor jika diperlukan.
 
-Di macOS dan Windows build 20348+, gunakan pemilih aplikasi untuk menerjemahkan audio satu aplikasi. Di Linux, pemilih yang sama memilih satu aliran pemutaran, ditampilkan sebagai nama aplikasi · nama aliran. Mulai pemutaran dan segarkan jika belum ada; aliran dari aplikasi yang sama adalah pilihan terpisah.
+<a id="desktop-audio"></a>Di macOS dan Windows build 20348+, gunakan pemilih aplikasi untuk menerjemahkan audio satu aplikasi. Di Linux, pemilih yang sama memilih satu aliran pemutaran, ditampilkan sebagai nama aplikasi · nama aliran. Mulai pemutaran dan segarkan jika belum ada; aliran dari aplikasi yang sama adalah pilihan terpisah.
 
 Di Pengaturan → Simpan & ekspor, pilih apakah menyimpan subtitel atau merekam masukan audio yang dipilih. Kedua sakelar mati secara bawaan. Saat diaktifkan, konten ditulis secara bertahap ke berkas sesi lokal pribadi; audio sistem dan mikrofon tetap terpisah. Mematikan satu opsi menghapus konten sesi saat ini; sesi yang sudah disimpan harus dihapus secara eksplisit.
 

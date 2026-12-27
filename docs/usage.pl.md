@@ -24,7 +24,7 @@ Starsze wersje nazywają Modele i usługi „Mową i tłumaczeniem”.
 **macOS · Windows · Linux**
 
 1. Pobierz DMG Apple silicon lub Intel dla macOS, EXE, MSI albo przenośny ZIP dla Windows x64, albo .deb / AppImage dla Linux x86_64 z [najnowszego wydania](https://github.com/yuxino/mimi/releases/latest) albo zbuduj ze źródeł.
-2. Otwórz Ustawienia → Modele i usługi, dodaj konfigurację, wpisz poświadczenia wymagane przez usługę i zapisz. Wybierz języki rozpoznawania i tłumaczenia.
+2. <a id="desktop-service"></a>Otwórz Ustawienia → Modele i usługi, dodaj konfigurację, wpisz poświadczenia wymagane przez usługę i zapisz. Wybierz języki rozpoznawania i tłumaczenia.
 3. Odtwórz coś i włącz Napisy na żywo w Napisach. Możesz też zacząć z natywnego menu ikony mimi na pasku menu lub w zasobniku. W macOS 14.2+ przechwytywanie Wszystkich aplikacji albo wybranej aplikacji obsługuje Tylko nagrywanie dźwięku systemowego. Istniejące uprawnienia ekranu są używane ponownie bez osobnej prośby tylko o dźwięk. macOS 13–14.1 wymaga Nagrywania ekranu i dźwięku systemowego.
 
 Ikona zasobnika używa menu systemowego do uruchamiania i zatrzymywania napisów, trybu wyświetlania, Ustawień i Zakończenia; macOS oferuje też Pokaż w Docku. Usługi, języki, blokadę i tryb immersyjny konfigurujesz w Ustawieniach. Obsługiwane Maki mogą używać bezpłatnego lokalnego rozpoznawania mowy Apple bez klucza API; przygotuj zasoby językowe i osobno wybierz tłumaczenie tekstu.
@@ -72,7 +72,7 @@ Przełączenie na konfigurację albo ponowne jej zastosowanie przywraca zapisan�
 
 Pulpit domyślnie używa dźwięku systemowego. W Ustawieniach albo w pływających kontrolkach wybierz dźwięk systemowy, mikrofon albo oba. Mikrofon używa domyślnego mikrofonu systemu i prosi o uprawnienie przy starcie przechwytywania, jeśli jest potrzebne. Przy obu każde wejście ma własne połączenie rozpoznawania, napisy i użycie usługi. Zmiana wejść wyłącza nagrywanie dźwięku; włącz je ponownie w Zapis i eksport, jeśli jest potrzebne.
 
-W macOS i Windows build 20348+ użyj wyboru aplikacji, aby tłumaczyć dźwięk wybranej aplikacji. W Linuksie ten sam wybór wskazuje jeden strumień odtwarzania, pokazany jako nazwa aplikacji · nazwa strumienia. Zacznij odtwarzanie i odśwież, jeśli go brakuje; strumienie tej samej aplikacji to osobne wybory.
+<a id="desktop-audio"></a>W macOS i Windows build 20348+ użyj wyboru aplikacji, aby tłumaczyć dźwięk wybranej aplikacji. W Linuksie ten sam wybór wskazuje jeden strumień odtwarzania, pokazany jako nazwa aplikacji · nazwa strumienia. Zacznij odtwarzanie i odśwież, jeśli go brakuje; strumienie tej samej aplikacji to osobne wybory.
 
 W Ustawienia → Zapis i eksport wybierz, czy zapisywać napisy albo nagrywać wybrane wejścia dźwięku. Oba przełączniki są domyślnie wyłączone. Po włączeniu treść jest zapisywana przyrostowo do prywatnych lokalnych plików sesji; dźwięk systemowy i mikrofon pozostają osobno. Wyłączenie opcji czyści treść bieżącej sesji; zapisane sesje wymagają jawnego usunięcia.
 

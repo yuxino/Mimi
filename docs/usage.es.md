@@ -24,7 +24,7 @@ Las versiones anteriores llaman a Modelos y servicios «Voz y traducción».
 **macOS · Windows · Linux**
 
 1. Descarga el DMG de Apple silicon o Intel para macOS, un EXE, MSI o ZIP portable de Windows x64, o un .deb / AppImage de Linux x86_64 desde la [última versión](https://github.com/yuxino/mimi/releases/latest), o compila desde el código.
-2. Abre Ajustes → Modelos y servicios, añade una configuración, introduce las credenciales que pide el servicio y guarda. Elige los idiomas de reconocimiento y de traducción.
+2. <a id="desktop-service"></a>Abre Ajustes → Modelos y servicios, añade una configuración, introduce las credenciales que pide el servicio y guarda. Elige los idiomas de reconocimiento y de traducción.
 3. Reproduce algo y activa Subtítulos en directo en Subtítulos. También puedes empezar desde el menú nativo del icono de mimi en la barra de menús o la bandeja. En macOS 14.2+, capturar Todas las aplicaciones o una aplicación concreta admite Solo grabación de audio del sistema. Los permisos de pantalla ya concedidos se reutilizan sin pedir un permiso aparte solo de audio. macOS 13–14.1 requiere Grabación de pantalla y audio del sistema.
 
 El icono de la bandeja usa el menú del sistema para iniciar o detener subtítulos, el modo de visualización, Ajustes y Salir; en macOS también ofrece Mostrar en el Dock. Configura servicios, idiomas, bloqueo y modo inmersivo en Ajustes. Los Mac compatibles pueden usar el reconocimiento de voz local y gratuito de Apple sin clave de API; prepara sus recursos de idioma y elige la traducción de texto por separado.
@@ -72,7 +72,7 @@ Cambiar a una configuración o volver a aplicarla restaura su par guardado. Los 
 
 El escritorio usa el audio del sistema de forma predeterminada. En Ajustes o en los controles flotantes, elige audio del sistema, micrófono o ambos. El micrófono usa el micrófono predeterminado del sistema y pide permiso al empezar la captura, si hace falta. Con ambos, cada entrada tiene su propia conexión de reconocimiento, sus subtítulos y su uso del servicio. Cambiar las entradas desactiva la grabación de audio; vuelve a activarla en Guardar y exportar si la necesitas.
 
-En macOS y en Windows build 20348+, usa el selector de aplicaciones para traducir el audio de una app. En Linux, el mismo selector elige un flujo de reproducción, mostrado como nombre de la aplicación · nombre del flujo. Empieza la reproducción y actualiza si no aparece; los flujos de la misma app son opciones distintas.
+<a id="desktop-audio"></a>En macOS y en Windows build 20348+, usa el selector de aplicaciones para traducir el audio de una app. En Linux, el mismo selector elige un flujo de reproducción, mostrado como nombre de la aplicación · nombre del flujo. Empieza la reproducción y actualiza si no aparece; los flujos de la misma app son opciones distintas.
 
 En Ajustes → Guardar y exportar, elige si guardar subtítulos o grabar las entradas de audio seleccionadas. Los dos interruptores están apagados de forma predeterminada. Si se activan, el contenido se escribe de forma incremental en archivos de sesión locales y privados; el audio del sistema y el del micrófono siguen separados. Apagar una opción borra el contenido de la sesión actual; las sesiones ya guardadas hay que borrarlas de forma explícita.
 

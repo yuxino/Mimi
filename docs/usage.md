@@ -75,7 +75,7 @@ Switching to or reapplying a configuration restores its saved pair. Temporary la
 
 Desktop uses system audio by default. In Settings or the floating controls, select system audio, microphone, or both. Microphone capture uses the system's default microphone and requests permission when capture starts, if needed. With both selected, each input has its own recognition connection, subtitles and service usage. Changing inputs turns audio recording off; enable it again in Save & export if needed.
 
-On macOS and Windows build 20348+, use the application picker to translate a selected app's audio. On Linux, the same picker selects one playback stream, listed as application name · stream name. Start playback and refresh if it is missing; streams from the same app are separate choices.
+<a id="desktop-audio"></a>On macOS and Windows build 20348+, use the application picker to translate a selected app's audio. On Linux, the same picker selects one playback stream, listed as application name · stream name. Start playback and refresh if it is missing; streams from the same app are separate choices.
 
 Under Settings → Save & export, choose whether to save subtitles or record the selected audio inputs. Both switches are off by default. When enabled, content is written incrementally to private local session files; system and microphone audio stay separate. Turning an option off clears its current-session content; saved sessions require explicit deletion.
 
