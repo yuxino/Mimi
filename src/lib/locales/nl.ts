@@ -238,6 +238,7 @@ export const SETTINGS = {
   recognitionDeclaredNotice: "De herkenningskeuzes volgen jouw opgave. Dienststandaard blijft beschikbaar.",
   languageConfigurationHelp: (speech: string, translation: string) => `Herkenningsdienst: ${speech}. Vertaaldienst: ${translation}. Keuzes volgen uit de geïmplementeerde parameters van Mimi en deze configuratie, niet uit een op afstand opgehaalde talenlijst.`,
   translationConfiguredHelp: "Dit kiest de uitvoertaal van de vertaling; het verandert de ondersteunde talen van het herkenningsmodel niet. Bij aangepaste diensten bepaalt het model of een gekozen taal wordt geaccepteerd.",
+  translationPanelHelp: "Taal van de vertaalde ondertitels. De keuzemogelijkheden hangen af van de dienst en de herkenningstaal.",
   recognitionServiceDefault: "Dienststandaard",
   recognitionCustomHelp: "Dienststandaard laat de taalparameter weg; automatische herkenning hangt af van je dienst en model. Een taal kiezen stuurt alleen een parameter en garandeert geen ondersteuning. De server kan deze negeren of weigeren. Tekstvertaling kan de keuzes verder beperken.",
   recognitionDashScopeParameter: "Taalparameter: payload.parameters.language_hints = [taalcode].",

@@ -238,6 +238,7 @@ export const SETTINGS = {
   recognitionDeclaredNotice: "Recognition choices follow your declaration. Service default remains available.",
   languageConfigurationHelp: (speech: string, translation: string) => `Recognition service: ${speech}. Translation service: ${translation}. Choices come from Mimi's implemented parameters and this configuration, not a remotely discovered language list.`,
   translationConfiguredHelp: "This chooses the translation output language; it does not change the recognition model's supported languages. For custom services, the model determines whether a selected language is accepted.",
+  translationPanelHelp: "The language translated subtitles appear in. Options depend on the service and recognition language.",
   recognitionServiceDefault: "Service default",
   recognitionCustomHelp: "Service default omits the language parameter; automatic detection depends on your service and model. Selecting a language only sends a parameter, not a guarantee of support. The server may ignore or reject it. Text translation can further limit the choices.",
   recognitionDashScopeParameter: "Language parameter: payload.parameters.language_hints = [language code].",

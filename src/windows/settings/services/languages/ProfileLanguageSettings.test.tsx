@@ -90,6 +90,22 @@ it("saves an explicit Chinese source without replacing the translation target", 
   expect(host.textContent).toContain(I18N.settings.languageSaved);
 });
 
+it("keeps the detailed recognition-model and custom-service explanation on settings Translate To", async () => {
+  await render();
+  const row = host.querySelector(`button[aria-label="${I18N.settings.translateTo}"]`)!.closest(".settings-row")!;
+  const help = row.querySelector<HTMLButtonElement>(".settings-help-control__button")!;
+  const description = document.getElementById(help.getAttribute("aria-describedby")!)?.textContent;
+  expect(description).toBe(I18N.settings.translationConfiguredHelp);
+  expect(description).not.toBe(I18N.settings.translationPanelHelp);
+
+  const matches = help.matches.bind(help);
+  vi.spyOn(help, "matches").mockImplementation(selector => selector === ":focus-visible" || matches(selector));
+  await act(async () => help.focus());
+  expect(document.querySelector('[role="tooltip"]')?.textContent).toBe(I18N.settings.translationConfiguredHelp);
+  await act(async () => help.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
+  expect(document.querySelector('[role="tooltip"]')).toBeNull();
+});
+
 it.each(["en"] as const)("keeps Apple source choices and explicit-language help consistent in %s settings", async locale => {
   setStoredUiLanguage(locale);
   settings = { ...settings, sourceLanguage: "en", targetLanguage: "original", activeProfileId: "apple",

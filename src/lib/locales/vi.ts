@@ -238,6 +238,7 @@ export const SETTINGS = {
   recognitionDeclaredNotice: "Các lựa chọn nhận dạng theo khai báo của bạn. Mặc định của dịch vụ vẫn khả dụng.",
   languageConfigurationHelp: (speech: string, translation: string) => `Dịch vụ nhận dạng: ${speech}. Dịch vụ dịch: ${translation}. Các lựa chọn dựa trên tham số Mimi đã triển khai và cấu hình này, không phải danh sách ngôn ngữ được truy vấn từ xa.`,
   translationConfiguredHelp: "Lựa chọn này đặt ngôn ngữ đầu ra của bản dịch; không thay đổi các ngôn ngữ mô hình nhận dạng hỗ trợ. Với dịch vụ tùy chỉnh, mô hình quyết định có chấp nhận ngôn ngữ đã chọn hay không.",
+  translationPanelHelp: "Ngôn ngữ của phụ đề đã dịch. Lựa chọn phụ thuộc vào dịch vụ và ngôn ngữ nhận dạng.",
   recognitionServiceDefault: "Mặc định của dịch vụ",
   recognitionCustomHelp: "Mặc định của dịch vụ bỏ qua tham số ngôn ngữ; việc tự động phát hiện tùy thuộc vào dịch vụ và mô hình. Chọn ngôn ngữ chỉ gửi một tham số, không đảm bảo được hỗ trợ. Máy chủ có thể bỏ qua hoặc từ chối tham số đó. Dịch văn bản có thể giới hạn thêm các lựa chọn.",
   recognitionDashScopeParameter: "Tham số ngôn ngữ: payload.parameters.language_hints = [mã ngôn ngữ].",

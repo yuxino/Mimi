@@ -237,6 +237,7 @@ export const SETTINGS = {
   recognitionDeclaredNotice: "지정한 범위에 따라 인식 언어를 표시합니다. 서비스 기본값은 계속 사용할 수 있습니다.",
   languageConfigurationHelp: (speech: string, translation: string) => `인식 서비스: ${speech}. 번역 서비스: ${translation}. 선택 항목은 원격에서 가져온 언어 목록이 아니라 Mimi에 구현된 매개변수와 현재 구성을 따릅니다.`,
   translationConfiguredHelp: "번역 출력 언어를 선택합니다. 인식 모델의 지원 언어는 바뀌지 않습니다. 사용자 지정 서비스에서 선택한 언어를 받아들일지는 모델에 따라 다릅니다.",
+  translationPanelHelp: "번역 자막에 표시할 언어입니다. 선택할 수 있는 언어는 서비스와 인식 언어에 따라 달라집니다.",
   recognitionServiceDefault: "서비스 기본값",
   recognitionCustomHelp: "서비스 기본값은 언어 매개변수를 생략합니다. 자동 감지 여부는 서비스와 모델에 따라 다릅니다. 언어를 선택해도 매개변수만 보내며 지원을 보장하지 않습니다. 서버가 무시하거나 거부할 수 있습니다. 텍스트 번역에 따라 선택 범위가 더 좁아질 수 있습니다.",
   recognitionDashScopeParameter: "언어 매개변수: payload.parameters.language_hints = [언어 코드].",

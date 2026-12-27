@@ -238,6 +238,7 @@ export const SETTINGS = {
   recognitionDeclaredNotice: "指定した範囲で認識言語を絞り込みます。サービス既定は常に選択できます。",
   languageConfigurationHelp: (speech: string, translation: string) => `認識サービス：${speech}。翻訳サービス：${translation}。選択肢は Mimi の実装済みパラメータと現在の設定によるもので、接続先から自動取得した言語一覧ではありません。`,
   translationConfiguredHelp: "翻訳先の言語を選びます。認識モデルの対応言語は変わりません。カスタムサービスが選択した言語に対応するかはモデルによります。",
+  translationPanelHelp: "翻訳字幕に使う言語です。選べる言語は現在のサービスと認識言語によって変わります。",
   recognitionServiceDefault: "サービス既定",
   recognitionCustomHelp: "サービス既定では言語パラメータを送りません。自動検出の有無はサービスとモデル次第です。言語を選んでも対応は保証されず、相手側が無視・拒否する場合があります。文字翻訳の接続によって選択肢が制限される場合もあります。",
   recognitionDashScopeParameter: "言語パラメータ：payload.parameters.language_hints = [言語コード]。",
