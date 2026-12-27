@@ -201,3 +201,12 @@ it("blocks overlapping output changes, reports a safe save failure and permits r
   expect(fixture.saveSettings).toHaveBeenCalledTimes(2);
   expect(host.querySelector(".settings-toast")).toBeNull();
 });
+
+it("keeps the original output and explains how to export audio after failed finalization", async () => {
+  fixture.saveSettings.mockRejectedValueOnce("audio_input_recording_save_failed");
+  await render(); await act(async () => trigger().click());
+  await act(async () => document.querySelectorAll<HTMLElement>('[role="option"]')[1].click());
+  expect(trigger().textContent).toBe(audioSourceCopy().system);
+  expect(host.querySelector('.settings-toast[role="alert"]')?.textContent).toBe(I18N.settings.recordingSwitchSaveFailed);
+  expect(trigger().disabled).toBe(false);
+});

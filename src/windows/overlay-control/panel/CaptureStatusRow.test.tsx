@@ -2,7 +2,7 @@
 import { act, Profiler } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { setStoredUiLanguage } from "../../../lib/i18n";
+import { I18N, setStoredUiLanguage } from "../../../lib/i18n";
 import { useStore } from "../../../lib/store";
 import { captureSwitchCopy, type CaptureStatus } from "../../../lib/audio/captureStatus";
 import { applicationAudioCopy } from "../../../lib/audio/applicationAudio";
@@ -551,4 +551,18 @@ it("rejects a different app's observation without dropping the independent micro
   expect(status("system")).not.toBe("Receiving sound");
   expect(description("system")).not.toContain("Different player");
   expect(status("microphone")).toBe("Receiving sound");
+});
+
+it.each([false, true])("keeps recording on a blocked switch and clears the advice after stop (paused=%s)", async isPaused => {
+  useStore.setState(state => ({ settings: { ...state.settings, recordSessionAudio: true } }));
+  await session({ isPaused });
+  mocks.switchAudioInput.mockRejectedValueOnce("audio_input_recording_requires_stop");
+  await mount();
+  await act(async () => toggle("microphone").click());
+  expect(host.querySelector('[role="alert"]')?.textContent).toBe(I18N.settings.recordingSwitchStop);
+  expect(toggle("microphone").getAttribute("aria-checked")).toBe("false");
+  expect(useStore.getState().settings.recordSessionAudio).toBe(true);
+  expect(useStore.getState().session.isPaused).toBe(isPaused);
+  await session({ status: { kind: "idle" }, isPaused: false, isActive: false });
+  expect(host.querySelector('[role="alert"]')).toBeNull();
 });

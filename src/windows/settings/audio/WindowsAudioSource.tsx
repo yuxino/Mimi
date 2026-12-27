@@ -10,6 +10,7 @@ import {
   sameAudioSourceSnapshot,
   type AudioSourceSnapshot,
 } from "../../../lib/audio/windowsAudioSource";
+import { audioInputErrorMessage } from "../../../lib/audio/audioInput";
 import { isTauri } from "../../../lib/ipc";
 import { useStore } from "../../../lib/store";
 import { useDocumentVisibility } from "../../../lib/useDocumentVisibility";
@@ -26,7 +27,7 @@ export function WindowsAudioSource() {
   const inFlight = useRef(false);
   const receivedSnapshot = useRef<AudioSourceSnapshot | null>(null);
   const readFailed = useRef(false);
-  const { runWithToast } = useSettingsToast();
+  const { beginToast } = useSettingsToast();
   const selected = useStore((state) => state.settings.windowsAudioSource) ?? "";
   const active = useStore((state) => state.session.isActive);
   const paused = useStore((state) => state.session.isPaused);
@@ -83,7 +84,12 @@ export function WindowsAudioSource() {
             if (inFlight.current) return;
             inFlight.current = true;
             setSaving(true);
-            void runWithToast(() => save({ windowsAudioSource: value }), I18N.settings.settingSaveFailed(text.title))
+            const notify = beginToast();
+            void save({ windowsAudioSource: value })
+              .catch((error: unknown) => {
+                const code = error instanceof Error ? error.message : typeof error === "string" ? error : "";
+                notify(audioInputErrorMessage(code) ?? I18N.settings.settingSaveFailed(text.title), true);
+              })
               .finally(() => { inFlight.current = false; setSaving(false); });
           }}
           options={[

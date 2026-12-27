@@ -108,6 +108,26 @@ pub(super) fn finalize_pending_history(
     )
 }
 
+/// A source change revokes future recording consent. It is never consent to
+/// delete either track of the current session. Even zero bytes can race the
+/// first write, so check ownership rather than the last published byte count.
+pub(super) fn guard_recording_switch(
+    pending_audio: bool,
+    active: bool,
+    paused: bool,
+    finalize: impl FnOnce() -> std::io::Result<()>,
+) -> Result<(), String> {
+    if !pending_audio {
+        return Ok(());
+    }
+    if active || paused {
+        return Err("audio_input_recording_requires_stop".into());
+    }
+    // A provider error or a failed stop can leave an opted-in journal behind.
+    // Use the same commit as the next manual start, before changing preferences.
+    finalize().map_err(|_| "audio_input_recording_save_failed".into())
+}
+
 impl SessionManager {
     pub(super) fn record_audio(
         self: &Arc<Self>,
@@ -163,6 +183,24 @@ impl SessionManager {
 
     pub fn archive_revision(&self) -> u64 {
         self.archive_revision.load(Ordering::SeqCst)
+    }
+
+    pub(crate) fn has_pending_recording(&self) -> bool {
+        self.history_pending_audio.load(Ordering::SeqCst)
+    }
+
+    /// Both switch commands and the settings draft hold the lifecycle lock.
+    pub(crate) fn protect_recording_before_source_change(self: &Arc<Self>) -> Result<(), String> {
+        guard_recording_switch(
+            self.has_pending_recording(),
+            self.has_active_session(),
+            self.is_paused(),
+            || {
+                let result = self.persist_current_history();
+                self.publish_state();
+                result
+            },
+        )
     }
 
     pub fn apply_archive_opt_out(self: &Arc<Self>, history: Option<bool>, audio: Option<bool>) {

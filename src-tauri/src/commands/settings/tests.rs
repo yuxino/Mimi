@@ -844,3 +844,35 @@ fn one_unavailable_credential_does_not_fail_the_snapshot() {
         CredentialState::Missing
     );
 }
+
+#[test]
+fn audio_drafts_only_protect_real_source_changes_and_never_bundle_a_pending_opt_out() {
+    use crate::settings_store::Preferences;
+    let previous = Preferences {
+        record_session_audio: true,
+        retain_session_history: true,
+        audio_input: AudioInput::Both,
+        ..Default::default()
+    };
+    let same = SettingsDraft {
+        audio_input: Some(previous.audio_input),
+        system_audio_target: Some(previous.system_audio_target.clone()),
+        windows_audio_source: Some(previous.windows_audio_source.clone()),
+        ..Default::default()
+    };
+    assert!(!source_change_requires_archive(&same, &previous, true).unwrap());
+    for value in [
+        serde_json::json!({"audioInput":"system"}),
+        serde_json::json!({"systemAudioTarget":{"kind":"application","id":"test.player","name":"Player"}}),
+        serde_json::json!({"windowsAudioSource":"test.output"}),
+    ] {
+        let mut draft: SettingsDraft = serde_json::from_value(value).unwrap();
+        assert!(source_change_requires_archive(&draft, &previous, true).unwrap());
+        draft.retain_session_history = Some(false);
+        assert!(source_change_requires_archive(&draft, &previous, true).is_err());
+        draft.retain_session_history = None;
+        draft.record_session_audio = Some(false);
+        assert!(source_change_requires_archive(&draft, &previous, true).is_err());
+        assert!(!source_change_requires_archive(&draft, &previous, false).unwrap());
+    }
+}

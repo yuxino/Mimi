@@ -9,7 +9,7 @@ import { useStore } from "../../../lib/store";
 import { mergeSettingsSnapshot } from "../../../lib/settings/settingsState";
 import { applicationIconCache } from "../../../lib/audio/applicationAudioIcons";
 import { applicationAudioCopy } from "../../../lib/audio/applicationAudio";
-import { setStoredUiLanguage } from "../../../lib/i18n";
+import { I18N, setStoredUiLanguage } from "../../../lib/i18n";
 import type { SessionStateEvent, SystemAudioTarget } from "../../../lib/types";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
@@ -54,6 +54,38 @@ async function choose(option: string) {
   expect(node).toBeDefined();
   await act(async () => node.click());
 }
+
+it("leaves the recording and selected app alone on cancel, refresh and a blocked change", async () => {
+  const target = { kind: "application" as const, ...applications[0] };
+  useStore.setState(state => ({
+    settings: { ...state.settings, systemAudioTarget: target },
+    session: { ...state.session, status: { kind: "listening" }, isActive: true, isPaused: true },
+  }));
+  await render();
+  await open();
+  await act(async () => document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
+  expect(trigger().getAttribute("aria-expanded")).toBe("false");
+  await act(async () => refresh().click());
+  await choose("Player");
+  expect(switchTarget).not.toHaveBeenCalled();
+
+  switchTarget.mockRejectedValueOnce("audio_input_recording_requires_stop");
+  await choose("Chat");
+  expect(host.querySelector('[role="alert"]')?.textContent).toBe(I18N.settings.recordingSwitchStop);
+  expect(useStore.getState().session.isPaused).toBe(true);
+  await act(async () => useStore.setState({ session: initial.session }));
+  switchTarget.mockRejectedValueOnce("audio_input_recording_save_failed");
+  await choose("Chat");
+  expect(host.querySelector('[role="alert"]')?.textContent).toBe(I18N.settings.recordingSwitchSaveFailed);
+  expect(trigger().textContent).toContain("Player");
+  expect(useStore.getState().settings.recordSessionAudio).toBe(true);
+  expect(save).not.toHaveBeenCalled();
+
+  await choose("Chat");
+  expect(trigger().textContent).toContain("Chat");
+  expect(useStore.getState().settings.recordSessionAudio).toBe(false);
+  expect(host.querySelector('[role="alert"]')).toBeNull();
+});
 
 it.each(["en", "zh"] as const)("offers one picker and lists only after user intent in %s", async language => {
   setStoredUiLanguage(language); await render();

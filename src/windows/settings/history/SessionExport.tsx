@@ -108,6 +108,7 @@ export function SessionExport({ visible, onReaderChange }: { visible: boolean; o
   const saveSettings = useStore((state) => state.saveSettings);
   const [archive, setArchive] = useState<SessionArchiveState>();
   const receivedArchive = useRef<SessionArchiveState>(undefined);
+  const stoppedRecording = useRef(false);
   const archiveReadFailed = useRef(false);
   const [transcript, setTranscript] = useState<{ owner: symbol | string; page: TranscriptPage }>();
   const [query, setQuery] = useState("");
@@ -277,6 +278,13 @@ export function SessionExport({ visible, onReaderChange }: { visible: boolean; o
     const current = monitorSessionArchive(
       sessionArchiveState,
       (state) => {
+        // A source switch in the panel can finish an interrupted recording
+        // without an active → idle transition. Refresh once when it moves.
+        const stopped = !useStore.getState().session.isActive;
+        if (stopped && stoppedRecording.current && state.audioBytes === 0) {
+          setHistoryRefresh(value => value + 1);
+        }
+        stoppedRecording.current = stopped && state.audioBytes > 0;
         const key = archivePresentationKey(archivePresentation.current.hasDates);
         const presentationChanged = key !== archivePresentation.current.key;
         archivePresentation.current.key = key;

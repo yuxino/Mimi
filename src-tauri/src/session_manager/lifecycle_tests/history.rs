@@ -217,3 +217,60 @@ fn both_inputs_can_record_a_full_meeting_without_early_cutoff() {
         assert_eq!(history.list().unwrap()[0].audio_sources.len(), 2);
     }
 }
+
+#[test]
+fn source_change_does_not_finalize_an_open_recording_or_an_unrelated_transcript() {
+    use super::super::history::guard_recording_switch;
+    for (active, paused) in [(true, false), (true, true), (false, true)] {
+        // This also covers a first PCM write racing the settings request.
+        let result = guard_recording_switch(true, active, paused, || panic!("still open"));
+        assert_eq!(result.unwrap_err(), "audio_input_recording_requires_stop");
+    }
+    for active in [true, false] {
+        guard_recording_switch(false, active, false, || panic!("no recording")).unwrap();
+    }
+}
+
+#[test]
+fn source_change_retries_a_failed_stop_without_losing_or_combining_tracks() {
+    use super::super::history::guard_recording_switch;
+    let directory = tempfile::tempdir().unwrap();
+    let history = SessionHistory::new(directory.path().to_owned(), false);
+    let previous = uuid::Uuid::new_v4().to_string();
+    let pending = uuid::Uuid::new_v4().to_string();
+    let sources = [AudioSource::System, AudioSource::Microphone];
+    for (id, sample) in [(&previous, 1), (&pending, 7)] {
+        history.begin(id, 100).unwrap();
+        for (source, byte) in sources.into_iter().zip([sample, sample + 1]) {
+            history
+                .append_pcm_from(id, source, 16_000, &[byte, 0])
+                .unwrap();
+        }
+    }
+    assert!(history.finalize(&previous, 150, false).unwrap());
+    let read = |id: &str| sources.map(|source| history.audio_from(id, source).unwrap());
+    let saved = read(&previous);
+    let original = read(&pending);
+    assert_ne!(original[0], original[1]);
+    assert_ne!(saved, original);
+
+    // Fail the atomic commit after WAV conversion, without changing permissions.
+    let obstacle = directory.path().join(format!("{pending}.json"));
+    std::fs::create_dir(&obstacle).unwrap();
+    let save =
+        || finalize_pending_history(&history, &pending, 200, false, None, false, true).map(|_| ());
+    assert!(save().is_err());
+    assert_eq!(
+        guard_recording_switch(true, false, false, save).unwrap_err(),
+        "audio_input_recording_save_failed"
+    );
+    assert_eq!(read(&pending), original);
+    assert_eq!(read(&previous), saved);
+
+    std::fs::remove_dir(obstacle).unwrap();
+    guard_recording_switch(true, false, false, save).unwrap();
+    assert_eq!(read(&pending), original);
+    assert_eq!(read(&previous), saved);
+    assert_eq!(history.list().unwrap().len(), 2);
+    assert!(directory.path().join(format!("{pending}.json")).is_file());
+}

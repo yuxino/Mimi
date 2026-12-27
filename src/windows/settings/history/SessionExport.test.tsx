@@ -1922,3 +1922,23 @@ it("identifies both sources before opt-in and never reports recording enabled af
   expect(host.textContent).not.toContain(I18N.settings.sessionBothAudioEnabled);
   expect(host.textContent).toContain(I18N.settings.sessionAudioLimit);
 });
+
+it("shows a recording archived by the panel while the session remains stopped", async () => {
+  await library();
+  store.settings.recordSessionAudio = true;
+  ipc.sessionArchiveState.mockResolvedValue({ transcriptCount: 61, audioBytes: 8, historySaveError: true });
+  await render();
+  expect(host.querySelector('[data-history-id="current"]')).not.toBeNull();
+  expect(host.textContent).toContain(I18N.settings.historySaveFailed);
+
+  // Changing source in another window retries the previous failed stop.
+  store.settings.recordSessionAudio = false;
+  ipc.sessionHistoryList.mockResolvedValue([{ ...catalog(true)[0], id: "recovered" }, ...catalog()]);
+  ipc.sessionArchiveState.mockResolvedValue({ transcriptCount: 0, audioBytes: 0 });
+  const reads = ipc.sessionHistoryList.mock.calls.length;
+  await render();
+  await flush(2_000);
+  expect(host.querySelector('[data-history-id="current"]')).toBeNull();
+  expect(host.querySelector('[data-history-id="recovered"]')).not.toBeNull();
+  expect(ipc.sessionHistoryList).toHaveBeenCalledTimes(reads + 1);
+});
