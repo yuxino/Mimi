@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/brand/product-icon.png" width="96" height="96" alt="mimi">
+  <img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/brand/product-icon.png" width="96" alt="mimi">
   <h1>Mimi</h1>
   <p>為正在播放的影片加上即時翻譯字幕。</p>
   <p><a href="https://mimi.yuxino.cn/zh-tw/">官網</a> · <a href="https://github.com/yuxino/mimi/releases/latest"><strong>下載 Mimi</strong></a> · <a href="../usage.zh-TW.md">使用指南</a> · <a href="../provider-setup.zh-CN.md#choose">服務設定（簡體中文）</a></p>
