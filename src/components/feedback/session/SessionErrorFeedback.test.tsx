@@ -7,7 +7,7 @@ import { audio3ErrorMessage, audio3ErrorSummary } from "../../../lib/providers/a
 import type { OverlayControlMode } from "../../../lib/ipc";
 import { localizedSessionErrorSummary } from "../../../lib/session/sessionErrorPresentation";
 import { diagnosticCopy } from "../../../lib/providers/connectionDiagnostics";
-import { I18N, setStoredUiLanguage } from "../../../lib/i18n";
+import { I18N, setStoredUiLanguage, UI_LANGUAGES } from "../../../lib/i18n";
 import { useStore } from "../../../lib/store";
 import { OverlayWindow } from "../../../windows/overlay/OverlayWindow";
 import { OverlayControlWindow } from "../../../windows/overlay-control/OverlayControlWindow";
@@ -461,6 +461,28 @@ it.each(["overlay", "control", "settings"] as const)(
     }
   },
 );
+
+it.each(UI_LANGUAGES)("retries the current app only on explicit action in %s", async language => {
+  setStoredUiLanguage(language);
+  vi.stubGlobal("navigator", { userAgent: "Macintosh" });
+  const target = { kind: "application" as const, id: "example.player", name: "Player" };
+  const switchSystemAudioTarget = vi.fn();
+  useStore.setState(state => ({ switchSystemAudioTarget,
+    settings: { ...state.settings, audioInput: "both", systemAudioTarget: target },
+    session: { ...state.session, status: { kind: "error", message: "application_audio_unavailable" } },
+  }));
+  await mount("control");
+  expect(feedback().textContent).toContain(applicationAudioCopy(language).unavailable);
+  expect(configure().textContent).toBe(I18N.settings.audioInputTitle);
+  expect(start).not.toHaveBeenCalled();
+  const retry = retryButton()!;
+  expect(retry.disabled).toBe(false);
+  await act(async () => { retry.click(); retry.click(); });
+  expect(start).toHaveBeenCalledOnce();
+  expect(showSettings).not.toHaveBeenCalled();
+  expect(switchSystemAudioTarget).not.toHaveBeenCalled();
+  expect(useStore.getState().settings.systemAudioTarget).toEqual(target);
+});
 
 it.each(surfaces)("retains source recovery on %s without starting a paused session", async surface => {
   useStore.setState(state => ({ session: { ...state.session, isActive: true, isPaused: true,

@@ -252,7 +252,7 @@ impl SessionManager {
             self.publish_settings();
             return Ok(());
         }
-        let previous_input = *self.active_audio_input.lock().unwrap();
+        let previous_input = self.active_capture.lock().unwrap().input;
         let _operation = self.begin_lifecycle_operation();
         let (generation, old_generation) = {
             let _content = self.subtitle_content_lock.lock().await;
@@ -272,7 +272,10 @@ impl SessionManager {
                     .store(false, Ordering::SeqCst);
             }
             self.recovery_continuity.lock().unwrap().clear();
-            *self.active_audio_input.lock().unwrap() = input;
+            self.active_capture
+                .lock()
+                .unwrap()
+                .switch(input, target.clone());
             self.lifecycle_notify.notify_waiters();
             boundary
         };

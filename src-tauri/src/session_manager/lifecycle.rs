@@ -18,7 +18,7 @@ use super::recovery_cleanup::{
 use super::SessionManager;
 use crate::audio::echo_pipeline::EchoPipeline;
 use crate::audio::send_pipeline::{AudioPipelineFailure, AudioSendPipeline};
-use crate::audio::AudioCaptureFormat;
+use crate::audio::{AudioCaptureFormat, CaptureFailureSender, CaptureSelection};
 use crate::clients::translation::translation_client::{ConnectError, TranslationClient};
 use crate::clients::transport::provider_events::provider_event_channel;
 use crate::core::audio::audio_input::{AudioInput, AudioSource};
@@ -205,7 +205,8 @@ impl SessionManager {
         self.persist_current_history()
             .map_err(|_| "Could not save the previous session history.".to_string())?;
         let preferences = self.settings.preferences();
-        *self.active_audio_input.lock().unwrap() = preferences.audio_input;
+        *self.active_capture.lock().unwrap() =
+            CaptureSelection::new(preferences.audio_input, preferences.system_audio_target);
         self.controller
             .lock()
             .unwrap()
@@ -420,11 +421,12 @@ impl SessionManager {
                     .audio_evidence
                     .begin_attempt(generation, attempt);
             }
-            if *self.active_audio_input.lock().unwrap() == AudioInput::Both {
+            let failures = self.capture_failure_channel(generation, attempt);
+            if self.active_capture.lock().unwrap().input == AudioInput::Both {
                 let echo = Arc::new(
                     EchoPipeline::spawn(
                         configuration.capabilities().input_sample_rate_hz,
-                        self.capture_failure_channel(generation, attempt),
+                        failures.clone(),
                     )
                     .map_err(|error| error.to_string())?,
                 );
@@ -444,6 +446,7 @@ impl SessionManager {
                         generation,
                         attempt,
                         source,
+                        failures.independent_source(),
                     )
                 },
                 |pumps| self.cleanup_generation_resources(generation, pumps),
@@ -461,6 +464,7 @@ impl SessionManager {
         generation: u64,
         attempt: u64,
         source: AudioSource,
+        audio_failure_tx: CaptureFailureSender,
     ) -> std::pin::Pin<Box<dyn std::future::Future<Output = Result<(), String>> + Send>> {
         Box::pin(async move {
             // Create the client and consume its events through this manager.
@@ -611,7 +615,7 @@ impl SessionManager {
             self.install_pipeline(source, generation, Arc::clone(&pipeline))?;
             client.set_audio_pending_gate(pipeline.pending_pcm_gate());
 
-            let audio_failure_tx = self.capture_failure_channel(generation, attempt);
+            let selection = self.active_capture.lock().unwrap().clone();
             self.ensure_generation_current(generation)?;
             self.lane(source)
                 .capture_generation
@@ -633,7 +637,7 @@ impl SessionManager {
                         audio_failure_tx,
                         audio_format,
                         source,
-                        self.settings.preferences().system_audio_target,
+                        selection,
                     ),
                 )
                 .await
@@ -680,6 +684,9 @@ impl SessionManager {
         }
         let _lifecycle = Arc::clone(&self.lifecycle_lock).lock_owned().await;
         self.retire_audio_attempt(stopping_generation);
+        // Release retained application instances while preserving the final lane layout.
+        #[cfg(target_os = "macos")]
+        self.active_capture.lock().unwrap().release_instances();
         if !self.controller.lock().unwrap().state.status.is_active()
             && self.lanes.iter().all(|lane| {
                 lane.client.lock().unwrap().is_none()
@@ -888,6 +895,9 @@ impl SessionManager {
             action: LifecycleAction::ResumeRequested,
         });
         let paused_configuration = self.active_settings.lock().unwrap().clone();
+        // Resume is explicit and may follow a failed resume and an app relaunch.
+        #[cfg(target_os = "macos")]
+        self.active_capture.lock().unwrap().release_instances();
         self.is_paused.store(false, Ordering::SeqCst);
         self.active_generation
             .store(resume_generation, Ordering::SeqCst);
