@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/brand/product-icon.png" width="96" alt="mimi">
+  <a href="https://github.com/yuxino/Mimi/blob/3c3f0758e8c0820d653ac9746f2123ced17b2262/docs/brand/product-icon.png"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@3c3f0758e8c0820d653ac9746f2123ced17b2262/docs/brand/product-icon.png" width="96" alt="Mimi"></a>
   <h1>Mimi</h1>
   <p>Sottotitoli tradotti in tempo reale per video, dirette e lezioni online.</p>
   <p><a href="https://mimi.yuxino.cn/it/">Sito web</a> · <a href="https://github.com/yuxino/mimi/releases/latest"><strong>Scarica Mimi</strong></a> · <a href="../usage.it.md">Guida utente</a> · <a href="../provider-setup.md#choose">Configurazione servizi (inglese)</a></p>

@@ -1,5 +1,5 @@
 <div align="center" dir="rtl">
-  <img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/brand/product-icon.png" width="96" alt="Mimi">
+  <a href="https://github.com/yuxino/Mimi/blob/3c3f0758e8c0820d653ac9746f2123ced17b2262/docs/brand/product-icon.png"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@3c3f0758e8c0820d653ac9746f2123ced17b2262/docs/brand/product-icon.png" width="96" alt="Mimi"></a>
   <h1>Mimi</h1>
   <p>تابع الفيديو والبث المباشر والدروس مع ترجمة فورية تظهر فوق ما تشاهده.</p>
   <p><a href="https://mimi.yuxino.cn/ar/">الموقع الرسمي</a> · <a href="https://github.com/yuxino/mimi/releases/latest"><strong>تنزيل Mimi</strong></a> · <a href="../usage.md">دليل الاستخدام بالإنجليزية</a> · <a href="../provider-setup.md#choose">إعداد الخدمات بالإنجليزية</a></p>
