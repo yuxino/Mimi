@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/brand/product-icon.png" width="96" height="96" alt="mimi">
+  <img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/brand/product-icon.png" width="96" alt="mimi">
   <h1>Mimi</h1>
   <p>Phụ đề dịch trực tiếp cho video, livestream và lớp học trực tuyến.</p>
   <p><a href="https://mimi.yuxino.cn/vi/">Trang web</a> · <a href="https://github.com/yuxino/mimi/releases/latest"><strong>Tải xuống Mimi</strong></a> · <a href="../usage.vi.md">Hướng dẫn sử dụng</a> · <a href="../provider-setup.md#choose">Cấu hình dịch vụ (tiếng Anh)</a></p>
