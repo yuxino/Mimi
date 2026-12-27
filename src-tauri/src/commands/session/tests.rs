@@ -52,9 +52,9 @@ fn control_panel_retry_ipc_is_authorized_by_its_native_permission() {
     // IPC command and native ACL together so a visible retry can reach Rust.
     let control_window =
         include_str!("../../../../src/windows/overlay-control/OverlayControlWindow.tsx");
-    assert!(
-        control_window.contains("onRetrySession={errorRequiresConfiguration ? undefined : start}")
-    );
+    assert!(control_window.contains(
+        "onRetrySession={errorRequiresConfiguration || sessionIsPaused ? undefined : start}"
+    ));
     assert!(include_str!("../../../../src/lib/store.ts")
         .split("start: async () => {")
         .nth(1)

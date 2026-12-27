@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { isTauri } from "../../ipc";
 import {
   selectHasRecognizingSourceDraft,
+  selectSessionErrorCode,
   selectSessionErrorMessage,
   selectSessionErrorSummary,
   selectSessionStatusKind,
@@ -573,4 +574,15 @@ it("updates speech readiness after saving or deleting credentials in simultaneou
     await useStore.getState().updateProfile(profile.id, undefined, { speechTranslationMode: "asrMt" });
     expect(useStore.getState().settings.profiles[0]).toMatchObject({ speechCredentialState: "missing", textCredentialState: "missing", credentialState: "missing" });
   } finally { useStore.setState(original, true); }
+});
+
+it("keeps a lost target visible across windows only for the affected pause", () => {
+  const session = { ...useStore.getState().session, status: { kind: "listening" } as const,
+    isActive: true, isPaused: true, pausedTargetUnavailable: true };
+  expect(selectSessionErrorCode({ session })).toBe("application_audio_unavailable");
+  expect(selectSessionErrorMessage({ session })).toBeTruthy();
+  for (const change of [{ isPaused: false }, { pausedTargetUnavailable: false }, { status: { kind: "stopping" } as const }]) {
+    expect(selectSessionErrorMessage({ session: { ...session, ...change } })).toBeNull();
+  }
+  expect(selectSessionErrorCode({ session: { ...session, status: { kind: "error", message: "another_error" } } })).toBe("another_error");
 });

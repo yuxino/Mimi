@@ -69,6 +69,6 @@ const errors: Record<string, keyof typeof copy.en> = {
 /** Match only safe native labels; never reinterpret arbitrary provider messages. */
 export function audioInputErrorMessage(message: string): string | null {
   if (isSystemAudioPermissionDenied(message)) return systemAudioPermissionCopy().denied;
-  const key = errors[message];
+  const key = Object.hasOwn(errors, message) ? errors[message] : undefined;
   return key ? copy[effectiveUiLanguage()][key] : null;
 }

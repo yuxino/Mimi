@@ -17,7 +17,6 @@ mod tests;
 #[cfg(target_os = "windows")]
 mod windows_hover_fixture;
 
-pub use app::SettingsNavigationTarget;
 pub use settings::SettingsSnapshotPayload;
 
 use crate::session_manager::SessionManager;

@@ -14,7 +14,7 @@ import type {
   SettingsSnapshot,
   SubtitleSnapshot,
 } from "../../../lib/types";
-import { I18N } from "../../../lib/i18n";
+import { effectiveUiLanguage, I18N, type ResolvedUiLanguage } from "../../../lib/i18n";
 import {
   SOURCE_LANGUAGE_DISPLAY_NAMES,
   sourceLanguageStatusDisplayName,
@@ -178,6 +178,14 @@ export function computeActivityPhaseFromSignals(
   }
 }
 
+const waitingForSpeech: Record<ResolvedUiLanguage, string> = {
+  zh: "等待说话", "zh-TW": "等待說話", en: "Waiting for speech", ja: "発話を待っています",
+  ko: "음성 대기 중", de: "Warte auf Sprache", fr: "En attente de parole", es: "Esperando voz",
+  "pt-BR": "Aguardando fala", ru: "Ожидание речи", th: "กำลังรอเสียงพูด", it: "In attesa della voce",
+  vi: "Đang chờ lời nói", id: "Menunggu ucapan", tr: "Konuşma bekleniyor", pl: "Oczekiwanie na mowę",
+  nl: "Wachten op spraak", uk: "Очікування мовлення", ar: "بانتظار الكلام",
+};
+
 export function emptyStateText(
   session: SessionStateEvent,
   settings: Pick<SettingsSnapshot, "sourceLanguage" | "targetLanguage">,
@@ -189,9 +197,11 @@ export function emptyStateText(
     case "connecting":
       return I18N.overlay.connecting;
     case "listening":
-      return phase === "translating" && settings.targetLanguage !== "original"
-        ? I18N.overlay.translatingEmpty
-        : I18N.overlay.phaseListening;
+      if (phase === "translating" && settings.targetLanguage !== "original") return I18N.overlay.translatingEmpty;
+      // Clear retains the last detected language. Neither it nor a live
+      // connection confirms that either input is receiving speech now.
+      return phase === "listening" && !session.isTranslationPending
+        ? waitingForSpeech[effectiveUiLanguage()] : I18N.overlay.phaseListening;
     case "stopping":
       return I18N.overlay.stopping;
     case "error":

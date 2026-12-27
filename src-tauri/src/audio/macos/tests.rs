@@ -110,6 +110,25 @@ fn nonmixable_flag_is_not_a_planar_layout_flag() {
 }
 
 #[test]
+fn only_live_matching_instances_enter_the_application_filter() {
+    let id = "test.player";
+    let candidates = [
+        (false, Some(id)),
+        (true, Some(id)),
+        (false, Some("test.player.other")),
+        (false, None),
+    ];
+    let allowed: Vec<_> = candidates
+        .into_iter()
+        .enumerate()
+        .filter_map(|(index, (ended, current))| {
+            matches_capture_instance(id, ended, current).then_some(index)
+        })
+        .collect();
+    assert_eq!(allowed, [0]);
+}
+
+#[test]
 fn application_picker_keeps_regular_apps_without_window_or_capture_metadata() {
     let own = Some("app.yuxino.mimi");
     let app = |terminated, regular, id: Option<&str>, name: Option<&str>| {

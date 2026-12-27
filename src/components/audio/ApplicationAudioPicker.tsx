@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { RotateCw, Volume1 } from "lucide-react";
 import { useApplicationAudioPicker } from "../../lib/audio/useApplicationAudioPicker";
 import { useSettingsToast } from "../../windows/settings/feedback/useSettingsToast";
@@ -14,9 +14,12 @@ function ApplicationIcon({ dataUrl }: { dataUrl?: string | null }) {
 }
 
 /** The same application choice is available in Settings and the floating panel. */
-export function ApplicationAudioPicker({ disabled = false, busy = false, onBusyChange }: {
+export function ApplicationAudioPicker({ disabled = false, busy = false, onBusyChange, onMissingChange, missingMessageShown = false }: {
   disabled?: boolean;
   busy?: boolean;
+  /** The expanded panel already exposes this cause in its recovery alert. */
+  missingMessageShown?: boolean;
+  onMissingChange?: (missing: boolean) => void;
   onBusyChange?: (busy: boolean) => void;
 }) {
   const feedback = useSettingsToast();
@@ -25,8 +28,15 @@ export function ApplicationAudioPicker({ disabled = false, busy = false, onBusyC
     onBusyChange?.(picker.pending);
     return () => onBusyChange?.(false);
   }, [onBusyChange, picker.pending]);
+  useLayoutEffect(() => {
+    if (!picker.missing || !onMissingChange) return;
+    onMissingChange(true);
+    return () => onMissingChange(false);
+  }, [onMissingChange, picker.missing]);
   const options = picker.options.map(option => ({
     ...option,
+    // A missing or still-loading app must not default to system-wide capture.
+    requireNavigation: option.value === "",
     // Volume1's artwork spans x=2..17: center the drawing, not its 24px canvas.
     icon: option.value === "" ? <span className="application-audio-picker__symbol" aria-hidden="true"><Volume1 viewBox="-2.5 0 24 24" /></span> : <ApplicationIcon dataUrl={option.iconDataUrl} />,
   }));
@@ -45,6 +55,6 @@ export function ApplicationAudioPicker({ disabled = false, busy = false, onBusyC
         <RotateCw size={14} aria-hidden="true" />
       </button>
     </span>
-    {picker.missing && <span className="application-audio-picker__feedback" data-tone="error" role="alert">{picker.text.unavailable}</span>}
+    {picker.missing && !missingMessageShown && <span className="application-audio-picker__feedback" data-tone="error" role="alert">{picker.text.unavailable}</span>}
   </span>;
 }

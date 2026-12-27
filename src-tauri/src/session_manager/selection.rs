@@ -265,6 +265,12 @@ impl SessionManager {
                 input,
                 persist,
             )?;
+            if preferences.system_audio_target != target
+                || !input.sources().contains(&AudioSource::System)
+            {
+                self.paused_target_unavailable
+                    .store(false, Ordering::SeqCst);
+            }
             self.recovery_continuity.lock().unwrap().clear();
             *self.active_audio_input.lock().unwrap() = input;
             self.lifecycle_notify.notify_waiters();

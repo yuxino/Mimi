@@ -15,6 +15,8 @@ export interface SelectOption {
   label: string;
   /** Keep unavailable choices visible without allowing them to be selected. */
   disabled?: boolean;
+  /** Never confirm this option by keyboard unless the user navigated to it. */
+  requireNavigation?: boolean;
   /** Optional second line in the menu; the closed control keeps the name compact. */
   description?: string;
   /** Decorative mark; the label remains the option's searchable name. */
@@ -87,7 +89,7 @@ export function Select({ label, value, options, disabled = false, busy = false, 
   const selectedLabel = options[selected]?.label ?? valueLabel ?? value;
   const selectedIcon = selected >= 0 ? options[selected].icon : valueIcon;
   const selectedVisible = visible.findIndex(option => option.value === value);
-  const [cursor, setCursor] = useState<{ selection: string; query: string; option: string | null } | null>(null);
+  const [cursor, setCursor] = useState<{ selection: string; query: string; option: string | null; keyboard?: boolean } | null>(null);
   const resolveCursor = (position: typeof cursor) => {
     let preferred = Math.max(0, selectedVisible);
     if (position?.selection === value && position.query === query) {
@@ -95,7 +97,11 @@ export function Select({ label, value, options, disabled = false, busy = false, 
       // Refresh can remove the app under the cursor. Enter must not choose its replacement.
       if (preferred < 0) return -1;
     }
-    return nextEnabledOption(visible, preferred - 1, 1);
+    const next = nextEnabledOption(visible, preferred - 1, 1);
+    const option = visible[next];
+    if (option?.requireNavigation && option.value !== value &&
+      !(position?.selection === value && position.query === query && position.option === option.value)) return -1;
+    return next;
   };
   const active = resolveCursor(cursor);
 
@@ -114,7 +120,7 @@ export function Select({ label, value, options, disabled = false, busy = false, 
     // scrolling. Repeated pointer movement is filtered at the row instead.
     setCursor(previous => {
       const next = typeof index === "number" ? index : index(resolveCursor(previous));
-      return { selection: value, query, option: visible[next]?.value ?? null };
+      return { selection: value, query, option: visible[next]?.value ?? null, keyboard: reveal };
     });
   }
 
@@ -250,6 +256,7 @@ export function Select({ label, value, options, disabled = false, busy = false, 
     }
     if (["ArrowDown", "ArrowUp", "Home", "End", "Enter"].includes(event.key) || (!editing && event.key === " ")) {
       event.preventDefault();
+      if (event.repeat && (event.key === "Enter" || event.key === " ")) return;
       if (!open && closedArrowSelection && !event.altKey && !event.ctrlKey && !event.metaKey &&
         (event.key === "ArrowDown" || event.key === "ArrowUp")) {
         // Use the complete list, never the previous search results. Track the
@@ -268,8 +275,11 @@ export function Select({ label, value, options, disabled = false, busy = false, 
       }
       if (!open) { show(); return; }
       if (visible.length === 0) return;
-      if (event.key === "Enter" || event.key === " ") choose(active);
-      else if (event.key === "Home") setActive(nextEnabledOption(visible, -1, 1));
+      if (event.key === "Enter" || event.key === " ") {
+        // A pointer moving over a refreshed row is not keyboard consent.
+        if (visible[active]?.requireNavigation && !cursor?.keyboard && visible[active].value !== value) return;
+        choose(active);
+      } else if (event.key === "Home") setActive(nextEnabledOption(visible, -1, 1));
       else if (event.key === "End") setActive(nextEnabledOption(visible, 0, -1));
       else setActive((index) => {
         const direction = event.key === "ArrowDown" ? 1 : -1;

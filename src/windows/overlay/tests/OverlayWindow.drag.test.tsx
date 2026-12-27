@@ -157,7 +157,7 @@ it("moves from the empty listening state without a top-only hit area", async () 
   useStore.setState(state => ({ session: { ...state.session, subtitles: initial.session.subtitles } }));
   await mount();
   const listening = Array.from(host.querySelectorAll("div")).find(element =>
-    element.children.length === 0 && element.textContent === "Listening")!;
+    element.children.length === 0 && element.textContent === "Waiting for speech")!;
   expect(listening).toBeDefined();
   expect((await pointerPress(listening)).defaultPrevented).toBe(true);
   expect(native.move).toHaveBeenCalledOnce();

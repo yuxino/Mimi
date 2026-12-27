@@ -4,7 +4,7 @@
 //! original delegate alive on the main thread, and forward callbacks with the
 //! original receiver so its private state is never read from our wrapper.
 
-use crate::commands::{self, AppState, SettingsNavigationTarget};
+use crate::commands::{self, AppState};
 use objc2::rc::Retained;
 use objc2::runtime::{AnyObject, NSObject, ProtocolObject, Sel};
 use objc2::{define_class, msg_send, DefinedClass, MainThreadMarker, MainThreadOnly};
@@ -71,17 +71,7 @@ define_class!(
             let app = self.ivars().app.clone();
             if let Some(state) = app.try_state::<AppState>() {
                 let session = Arc::clone(&state.session);
-                tauri::async_runtime::spawn(async move {
-                    if commands::app::quit_application(app.clone(), session).await.is_err() {
-                        tracing::warn!("native quit failed label=history_save_failed");
-                        // Keep the app and pending archive alive. The existing
-                        // Export page exposes historySaveError and retry/export.
-                        let _ = commands::app::app_show_settings(
-                            app,
-                            Some(SettingsNavigationTarget::Export),
-                        );
-                    }
-                });
+                commands::app::request_native_quit(app, session);
             } else {
                 tracing::warn!("native quit rejected label=app_state_unavailable");
             }

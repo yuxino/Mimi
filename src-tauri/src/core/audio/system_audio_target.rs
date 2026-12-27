@@ -99,9 +99,14 @@ pub fn application_owns_audio_process(
     if pid <= 0 || pid == own_pid {
         return false;
     }
-    process_bundle_id == Some(application_id)
-        || application_pids.contains(&pid)
-        || executable_path
+    if application_pids.contains(&pid) {
+        return process_bundle_id.is_none_or(|bundle| bundle == application_id);
+    }
+    // An exact bundle ID alone can also describe a newly launched sibling.
+    // Only retained instances own that identity. Nested helpers have their
+    // own bundle ID, or can establish their live host via responsibility.
+    process_bundle_id != Some(application_id)
+        && executable_path
             .is_some_and(|path| application_paths.iter().any(|app| path.starts_with(app)))
 }
 
@@ -116,6 +121,8 @@ pub fn application_owns_responsible_audio_process(
 ) -> bool {
     pid > 0
         && pid != own_pid
+        // A conflicting identity on an owner PID cannot pass as its own helper.
+        && !application_pids.contains(&pid)
         && responsible_pid.is_some_and(|responsible| {
             responsible > 0 && responsible != own_pid && application_pids.contains(&responsible)
         })
@@ -134,7 +141,16 @@ mod process_tests {
             application_owns_audio_process(99, pid, bundle, app, &[10], &paths, path)
         };
         assert!(matches(10, None, None));
-        assert!(matches(11, Some(app), None));
+        assert!(matches(10, Some(app), None));
+        assert!(!matches(10, Some("other.app"), None));
+        assert!(!matches(11, Some(app), None));
+        assert!(!matches(
+            11,
+            Some(app),
+            Some(Path::new(
+                "/Applications/Browser.app/Contents/MacOS/Browser"
+            ))
+        ));
         assert!(matches(
             12,
             Some("example.browser.helper"),
@@ -171,6 +187,8 @@ mod process_tests {
             application_owns_responsible_audio_process(99, pid, responsible, apps)
         };
         assert!(matches(20, Some(10), &[10]));
+        assert!(!matches(10, Some(10), &[10]));
+        assert!(!matches(10, Some(11), &[10, 11]));
         assert!(matches(21, Some(11), &[10, 11]));
         assert!(!matches(20, None, &[10]));
         assert!(!matches(20, Some(-1), &[10]));

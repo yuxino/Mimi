@@ -38,3 +38,11 @@ it.each(UI_LANGUAGES)("offers localized recovery only for the selected route in 
     expect(localizedSessionStatusMessage(code)).not.toBe(I18N.settings.sessionError);
   } finally { setStoredUiLanguage("system"); }
 });
+
+it("routes a lost audio target to sound settings and keeps manual retry available", () => {
+  const settings = { profiles: [{ id: "active", name: "Fixture", provider: "alibabaCloud", credentialState: "present" } as const],
+    activeProfileId: "active", targetLanguage: "en" as const };
+  expect(sessionErrorRecovery("application_audio_unavailable", settings)).toEqual({ target: "voice", requiresConfiguration: false });
+  expect(sessionErrorRecovery("provider_model_unavailable", settings)).toEqual({ target: "activeProfile", requiresConfiguration: true });
+  expect(sessionErrorRecovery("application_audio_unavailable: private", settings).target).toBeNull();
+});

@@ -93,7 +93,8 @@ export function OverlayWindow() {
   // cannot revive an alert whose expiry timer was already cancelled.
   if (opacityFailure !== null && !opacitySaveFailed) setOpacityFailure(null);
   const opacityRequestRef = useRef(0);
-  const actionFailureMessage = sessionAction.failureMessage
+  const pausedFailure = session.isPaused && !hasSessionError ? sessionErrorMessage : null;
+  const actionFailureMessage = pausedFailure ?? sessionAction.failureMessage
     ?? controlAction.failureMessage
     ?? (opacitySaveFailed ? I18N.settings.settingSaveFailed(I18N.overlay.backgroundOpacity) : I18N.overlay.controlActionFailed);
   const { run: runGuardedControl, clearFailure: clearControlFailure } = controlAction;
@@ -240,7 +241,7 @@ export function OverlayWindow() {
         await (hasSessionError ? start() : togglePaused());
       } catch (error) {
         const current = useStore.getState().session;
-        if (!resuming || (current.isActive && current.isPaused)) throw error;
+        if (!resuming || (current.isActive && current.isPaused && !current.pausedTargetUnavailable)) throw error;
       } finally {
         setPauseRequested(false);
       }
@@ -321,7 +322,7 @@ export function OverlayWindow() {
 
   function renderStatusLine() {
     const showTiming = session.isActive && !blendsWithBackground;
-    const actionFailed = sessionAction.failed || controlAction.failed || opacitySaveFailed;
+    const actionFailed = !!pausedFailure || sessionAction.failed || controlAction.failed || opacitySaveFailed;
     if (!showTiming && !pendingSessionLabel && !actionFailed) return null;
     const translationRequired = settings.targetLanguage !== "original";
     const feedback = Boolean(pendingSessionLabel || actionFailed || (translationRequired && session.translationRecovery));
@@ -510,7 +511,7 @@ export function OverlayWindow() {
             message={sessionErrorMessage ?? I18N.settings.sessionError}
             summary={sessionErrorSummary ?? I18N.settings.sessionError}
             actionsHidden={controlMode === "panel"}
-            configureLabel={sessionErrorSettingsLabel(errorSettingsTarget)}
+            configureLabel={sessionErrorSettingsLabel(errorSettingsTarget, !errorRequiresConfiguration)}
             onConfigure={() => runControlAction("settings", () => showSettings(errorSettingsTarget ?? "service"))}
             onRetry={errorRequiresConfiguration ? undefined : runSessionAction}
             disabled={sessionActionDisabled}
@@ -609,11 +610,11 @@ export function OverlayWindow() {
             <RecordingIndicator status={session.audioRecording} language={effectiveUiLanguage()} compact />
             <span
               className="truncate"
-              role={sessionAction.failed || controlAction.failed ? "alert" : undefined}
-              title={sessionAction.failed || controlAction.failed ? actionFailureMessage : phaseLabel}
+              role={pausedFailure || sessionAction.failed || controlAction.failed ? "alert" : undefined}
+              title={pausedFailure || sessionAction.failed || controlAction.failed ? actionFailureMessage : phaseLabel}
               style={{ minWidth: 0, fontSize: 12, fontWeight: 500, color: lightSurface ? "rgba(0,0,0,0.78)" : "rgba(255,255,255,0.76)" }}
             >
-              {sessionAction.failed || controlAction.failed ? actionFailureMessage : phaseLabel}
+              {pausedFailure || sessionAction.failed || controlAction.failed ? actionFailureMessage : phaseLabel}
             </span>
             <div className="overlay-compact-drag-layer"><OverlayDragArea disabled={presentationLocked || controlAction.pending} /></div>
           </div>

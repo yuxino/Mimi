@@ -2,7 +2,7 @@ import { SUPPLEMENTAL_EN } from "../locales/supplemental-schema";
 import { supplemental } from "../locales/supplemental";
 import { applicationAudioCopy } from "./applicationAudio";
 import { effectiveUiLanguage } from "../i18n";
-import type { AudioInput, AudioSource, SessionStateEvent } from "../types";
+import type { AudioInput, AudioSource, SessionStateEvent, SystemAudioTarget } from "../types";
 
 interface CaptureStatusFields {
   kind: "windows_output" | "macos_system_mix" | "linux_output_monitor" | "microphone" | "both" | "unknown" | "application";
@@ -73,11 +73,19 @@ const copy = {
 
 /** Legacy single-source snapshots are safe to reuse; an aggregate is never
  * evidence that each selected input has delivered data or sound. */
-export function captureStatusForSource(value: CaptureStatus | null, input: AudioInput, source: AudioSource): CaptureStatusFields | null {
-  if (value?.sources) return value.sources.find(item => item.audioSource === source) ?? null;
-  if (input === "both" || value?.kind === "both") return null;
-  if (!value || (value.kind === "microphone") !== (source === "microphone")) return null;
-  return value;
+export function captureStatusForSource(value: CaptureStatus | null, input: AudioInput, source: AudioSource,
+  target?: SystemAudioTarget): CaptureStatusFields | null {
+  if (!value || (input !== "both" && input !== source)) return null;
+  const details = value.sources ? value.sources.find(item => item.audioSource === source)
+    : input === "both" ? null : value;
+  if (!details || details.kind === "both" || details.kind === "unknown") return null;
+  if (input === "both" ? value.kind !== "both" : value.kind !== details.kind) return null;
+  if (source === "microphone") return details.kind === "microphone" ? details : null;
+  if (details.kind === "microphone") return null;
+  if (target && (target.kind === "application") !== (details.kind === "application")) return null;
+  if (details.kind === "application" && (details.strategy !== "selected_application"
+    || (target?.kind === "application" && details.actualDeviceName !== target.name))) return null;
+  return details;
 }
 
 export function capturePresentation(value: CaptureStatusFields | null, lifecycle: CaptureLifecycle,

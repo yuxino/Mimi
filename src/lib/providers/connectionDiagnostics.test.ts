@@ -667,3 +667,11 @@ it.each(UI_LANGUAGES)("keeps quota, retry and provider configuration failures di
   expect(messages.size).toBe(6);
   expect(credentialErrorMessage("provider_permission_denied raw provider message")).toBeNull();
 });
+
+it("explains a failed resume without trusting extended native messages", () => {
+  setStoredUiLanguage("en");
+  const error = "application_audio_unavailable";
+  expect(sessionActionErrorMessage(new Error(error), "fallback")).toMatch(/app/i);
+  expect(sessionActionErrorMessage(error + ": private", "fallback")).toBe("fallback");
+  for (const label of ["constructor", "__proto__", "toString"]) expect(sessionActionErrorMessage(label, "fallback")).toBe("fallback");
+});

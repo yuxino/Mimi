@@ -456,3 +456,99 @@ it("selects a Linux playback stream using native capability and retains the inde
   expect(mocks.switchSystemAudioTarget).toHaveBeenCalledExactlyOnceWith({ kind: "application", ...stream });
   expect(mocks.switchAudioInput).not.toHaveBeenCalled();
 });
+
+it("shows separate live observations without opening help and retires them when paused or failed", async () => {
+  useStore.setState({ settings: { ...initial.settings, microphoneInputAvailable: true, audioInput: "both" } });
+  mocks.invoke.mockResolvedValue(dual);
+  await mount();
+  const observed = (source: AudioSource) => row(source).querySelector(".overlay-control-capture__observation")?.textContent ?? null;
+  expect(observed("system")).toBe("Receiving sound");
+  expect(observed("microphone")).toBe("No audio data");
+  await session({ isPaused: true });
+  expect(observed("system")).toBe("Paused");
+  await session({ status: { kind: "error", message: "application_audio_unavailable" }, isActive: false, isPaused: false });
+  expect(observed("system")).toBeNull();
+  expect(observed("microphone")).toBeNull();
+  expect(mocks.switchSystemAudioTarget).not.toHaveBeenCalled();
+});
+
+const player = { kind: "application", id: "org.fixture.player", name: "Player" } as const;
+const application: CaptureStatus = { ...system, kind: "application", strategy: "selected_application", actualDeviceName: player.name, systemOutputDeviceName: null };
+function setTarget(target: SystemAudioTarget) {
+  useStore.setState(state => ({ settings: { ...state.settings, systemAudioTarget: target } }));
+}
+
+it("clears sound immediately when refresh loses the app and requires a fresh read on return", async () => {
+  vi.useFakeTimers();
+  vi.stubGlobal("navigator", { userAgent: "Macintosh" });
+  setTarget(player);
+  let present = true;
+  let reads = 0;
+  let finish!: (value: CaptureStatus) => void;
+  mocks.invoke.mockImplementation(async command => command === "audio_applications"
+    ? { supported: true, applications: present ? [player] : [] }
+    : ++reads === 2 ? new Promise<CaptureStatus>(resolve => { finish = resolve; }) : application);
+  const refresh = async () => act(async () => host.querySelector<HTMLButtonElement>(".application-audio-picker__refresh")!.click());
+  await mount();
+  expect(status("system")).toBe("Receiving sound");
+  await act(async () => vi.advanceTimersByTimeAsync(1000));
+  present = false;
+  await refresh();
+  expect(host.textContent).toContain(applicationAudioCopy().unavailable);
+  expect(status("system")).not.toBe("Receiving sound");
+  expect(host.querySelector(".overlay-control-capture__observation")?.textContent).toBe(status("system"));
+  present = true;
+  await refresh();
+  await act(async () => finish(application));
+  expect(status("system")).not.toBe("Receiving sound");
+  expect(reads).toBe(2);
+  await act(async () => vi.advanceTimersByTimeAsync(1000));
+  expect(status("system")).toBe("Receiving sound");
+  expect(mocks.switchSystemAudioTarget).not.toHaveBeenCalled();
+});
+
+it.each([1, 2])("expires a stalled read at poll %i and recovers without overlapping requests", async delayed => {
+  vi.useFakeTimers();
+  let reads = 0;
+  let finish!: (value: CaptureStatus) => void;
+  mocks.invoke.mockImplementation(async () => ++reads === delayed
+    ? new Promise<CaptureStatus>(resolve => { finish = resolve; }) : system);
+  await mount();
+  if (delayed === 2) expect(status("system")).toBe("Receiving sound");
+  await act(async () => vi.advanceTimersByTimeAsync(2000));
+  expect(status("system")).toBe("Status unconfirmed");
+  await act(async () => vi.advanceTimersByTimeAsync(58_000));
+  expect(reads).toBe(delayed);
+  await act(async () => finish(system));
+  expect(status("system")).toBe("Status unconfirmed");
+  expect(description("system")).not.toContain(system.systemOutputDeviceName);
+  await act(async () => vi.advanceTimersByTimeAsync(1000));
+  expect(reads).toBe(delayed + 1);
+  expect(status("system")).toBe("Receiving sound");
+});
+
+it.each([true, false])("keeps help and activity on the new route when switching to application=%s", async toApp => {
+  const mix = { kind: "system" } as const;
+  setTarget(toApp ? mix : player);
+  mocks.invoke.mockImplementation(async command => command === "audio_applications"
+    ? { supported: true, applications: [player] } : toApp ? system : application);
+  await mount();
+  expect(status("system")).toBe("Receiving sound");
+  await act(async () => setTarget(toApp ? player : mix));
+  expect(status("system")).not.toBe("Receiving sound");
+  expect(description("system").includes(applicationAudioCopy().help)).toBe(toApp);
+});
+
+it("rejects a different app's observation without dropping the independent microphone", async () => {
+  setTarget(player);
+  useStore.setState(state => ({ settings: { ...state.settings, audioInput: "both" } }));
+  mocks.invoke.mockImplementation(async command => command === "audio_applications"
+    ? { supported: true, applications: [player] } : { ...dual, sources: [
+      { ...application, audioSource: "system", actualDeviceName: "Different player" },
+      { ...microphone, audioSource: "microphone", observation: system.observation },
+    ] });
+  await mount();
+  expect(status("system")).not.toBe("Receiving sound");
+  expect(description("system")).not.toContain("Different player");
+  expect(status("microphone")).toBe("Receiving sound");
+});

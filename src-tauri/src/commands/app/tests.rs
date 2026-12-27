@@ -103,3 +103,45 @@ async fn cancelled_quit_future_releases_the_request_gate() {
     assert!(task.await.unwrap_err().is_cancelled());
     assert!(gate.begin().is_some());
 }
+
+#[test]
+fn failed_native_quit_opens_export_and_retry_saves_the_intact_journal_once() {
+    use crate::core::models::SubtitlePair;
+    use crate::session_history::SessionHistory;
+    use std::cell::Cell;
+
+    let directory = tempfile::tempdir().unwrap();
+    let history = SessionHistory::new(directory.path().to_owned(), false);
+    let id = uuid::Uuid::new_v4().to_string();
+    history.begin(&id, 100).unwrap();
+    history
+        .append_pair(
+            &id,
+            &SubtitlePair::new("Synthetic".into(), "Test".into(), 120),
+        )
+        .unwrap();
+    let before = history.export_transcript(&id).unwrap();
+    // Block only the final destination. The journal remains readable.
+    let blocked = directory.path().join(format!("{id}.json"));
+    std::fs::create_dir(&blocked).unwrap();
+    let exited = Cell::new(false);
+    let page = Cell::new(None);
+    let gate = QuitRequestGate(AtomicBool::new(false));
+    let quit = || {
+        let request = gate.begin().expect("can try to save");
+        let result = history.finalize(&id, 200, false).map(|_| ());
+        finish_quit(result, || exited.set(true))?;
+        request.exit_requested();
+        Ok(())
+    };
+    recover_failed_quit(quit(), |target| page.set(Some(target)));
+    assert!(!exited.get());
+    assert_eq!(page.get(), Some(SettingsNavigationTarget::Export));
+    assert_eq!(history.export_transcript(&id).unwrap(), before);
+    std::fs::remove_dir(&blocked).unwrap();
+    recover_failed_quit(quit(), |_| panic!("successful quit needs no recovery"));
+    assert!(exited.get());
+    assert_eq!(history.list().unwrap().len(), 1);
+    assert_eq!(history.export_transcript(&id).unwrap(), before);
+    assert!(gate.begin().is_none());
+}

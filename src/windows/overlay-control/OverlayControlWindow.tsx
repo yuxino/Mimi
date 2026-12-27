@@ -18,7 +18,7 @@ import {
 } from "../../lib/ipc";
 import {
   selectHasRecognizingSourceDraft,
-  selectSessionErrorMessage,
+  selectSessionErrorCode, selectSessionErrorMessage,
   selectSessionStatusKind,
   useStore,
 } from "../../lib/store";
@@ -47,7 +47,7 @@ export const OverlayControlWindow = memo(function OverlayControlWindow({ embedde
   const sessionStatusKind = useStore(selectSessionStatusKind);
   const sessionErrorMessage = useStore(selectSessionErrorMessage);
   const permissionRequired = useStore(state => state.session.status.kind === "error" && isSystemAudioPermissionDenied(state.session.status.message));
-  const sessionError = useStore(state => state.session.status.kind === "error" ? state.session.status.message : null);
+  const sessionError = useStore(selectSessionErrorCode);
   const start = useStore(state => state.start);
   const collapsed = useStore((state) => state.session.isOverlayCollapsed);
   const sessionIsPaused = useStore((state) => state.session.isPaused);
@@ -269,7 +269,7 @@ export const OverlayControlWindow = memo(function OverlayControlWindow({ embedde
           permissionRequired={permissionRequired}
           sessionErrorMessage={sessionErrorMessage}
           errorSettingsTarget={errorSettingsTarget}
-          onRetrySession={errorRequiresConfiguration ? undefined : start}
+          onRetrySession={errorRequiresConfiguration || sessionIsPaused ? undefined : start}
           onDismiss={dismiss}
           onSelectProfile={async (profileId) => { await selectProfile(profileId); }}
           onSwitchSourceLanguage={switchSourceLanguage}

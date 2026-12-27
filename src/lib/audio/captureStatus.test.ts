@@ -92,3 +92,11 @@ it.each(["en", "zh", "zh-TW", "ja", "de", "fr", "ko", "th", "ru", "es", "pt-BR",
   expect(captureStatusForSource(stream, "system", "microphone")).toBeNull();
   vi.unstubAllGlobals();
 });
+
+it("rejects a stale aggregate or a conflicting single-source route even with positive per-source details", () => {
+  const sources = [{ ...system, audioSource: "system" as const, observation: { pcmDataRecent: true, soundRecent: true } }];
+  for (const kind of ["both", "application", "microphone"] as const) {
+    expect(captureStatusForSource({ ...system, kind, sources }, "system", "system", { kind: "system" })).toBeNull();
+  }
+  expect(captureStatusForSource({ ...system, sources }, "both", "system")).toBeNull();
+});

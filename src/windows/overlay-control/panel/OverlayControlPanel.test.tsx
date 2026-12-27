@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import languageCatalogs from "../../../../shared/provider-language-catalogs.json";
 import { languageStatus } from "../../overlay/timeline/overlayModel";
 import { I18N, setStoredUiLanguage } from "../../../lib/i18n";
+import { applicationAudioCopy } from "../../../lib/audio/applicationAudio";
 import { profileErrorMessage } from "../../../lib/providers/connectionDiagnostics";
 import { useStore } from "../../../lib/store";
 import { OverlayControlPanel } from "./OverlayControlPanel";
@@ -14,7 +15,8 @@ import { profileLanguagePresetLabel } from "../../../lib/profiles/profileLanguag
 import { SUBTITLE_DISPLAY_OPTIONS } from "../../../lib/subtitles/subtitleDisplay";
 import { AUDIO3_RECOGNITION_LANGUAGE_CODES, SOURCE_LANGUAGE_DISPLAY_NAMES, TARGET_LANGUAGE_DISPLAY_NAMES, type SettingsSnapshot } from "../../../lib/types";
 
-const native = vi.hoisted(() => ({ active: false, move: vi.fn() }));
+const native = vi.hoisted(() => ({ active: false, move: vi.fn(), invoke: vi.fn() }));
+vi.mock("@tauri-apps/api/core", () => ({ invoke: native.invoke }));
 vi.mock("../../../lib/ipc", async original => ({
   ...await original<typeof import("../../../lib/ipc")>(),
   get isTauri() { return native.active; },
@@ -31,6 +33,7 @@ const scrollIntoView = Object.getOwnPropertyDescriptor(Element.prototype, "scrol
 beforeEach(() => {
   native.active = false;
   native.move.mockReset().mockResolvedValue(undefined);
+  native.invoke.mockReset().mockResolvedValue(null);
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
   vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => { callback(0); return 1; });
@@ -694,4 +697,65 @@ it.each(["en"] as const)("keeps duplicate toolbar actions out of the %s configur
   expect(host.querySelector(`button[aria-label="${I18N.overlay.closeSubtitles}"]`)).toBeNull();
   expect(host.querySelector(`button[aria-label="${I18N.overlay.immersiveMode}"]`)).toBeNull();
   expect(host.querySelector(`button[aria-label="${I18N.overlay.lockPosition}"]`)).toBeNull();
+});
+
+it("puts source selection next to the recovery action and keeps the cause visible after a failed retry", async () => {
+  props.sessionErrorMessage = applicationAudioCopy().unavailable;
+  props.errorSettingsTarget = "voice";
+  props.phase = "error";
+  props.onRetrySession = vi.fn().mockRejectedValue("application_audio_unavailable");
+  await mount();
+  const alert = host.querySelector(".session-error-feedback")!;
+  expect(alert.nextElementSibling?.classList.contains("overlay-control-capture")).toBe(true);
+  await act(() => alert.querySelectorAll<HTMLButtonElement>("button")[1].click());
+  expect(props.onRetrySession).toHaveBeenCalledOnce();
+  expect(host.querySelectorAll('[role=alert]')).toHaveLength(1);
+  expect(alert.textContent).toContain(props.sessionErrorMessage);
+});
+
+it("omits inactive provider help when there is no profile to switch to", async () => {
+  const settings = { ...props.settings, profiles: [], activeProfileId: "" };
+  props = { ...props, settings, model: overlayControlPanelModel(settings) };
+  await mount();
+  const help = host.querySelectorAll(".settings-help-control__button");
+  expect(help).toHaveLength(1);
+  expect(help[0].closest(".overlay-control-capture")).not.toBeNull();
+});
+
+it("retains the lost process on refresh until the user picks a same-name replacement explicitly", async () => {
+  vi.stubGlobal("navigator", { userAgent: "Windows" });
+  const prior = useStore.getState();
+  const old = { kind: "application" as const, name: "Player", id: "windows:42:1234" };
+  const restarted = { ...old, id: "windows:42:5678" };
+  const sibling = { ...old, id: "windows:77:5555" };
+  const switchSystemAudioTarget = vi.fn().mockResolvedValue(undefined);
+  const error = "application_audio_unavailable";
+  const settings = { ...props.settings, systemAudioTarget: old, audioInput: "system" as const };
+  native.active = true;
+  native.invoke.mockImplementation(async (command: string) =>
+    command === "audio_applications" ? { supported: true, applications: [sibling, restarted] } : null);
+  useStore.setState({ settings, initializationStatus: "ready", switchSystemAudioTarget,
+    session: { ...prior.session, status: { kind: "error", message: error } } });
+  const text = applicationAudioCopy();
+  props = { ...props, settings, phase: "error", errorSettingsTarget: "voice",
+    sessionErrorMessage: text.unavailable, onRetrySession: vi.fn() };
+  try {
+    await mount();
+    const refresh = host.querySelector<HTMLButtonElement>(".application-audio-picker__refresh")!;
+    await act(async () => refresh.click());
+    expect(picker(text.title).textContent).toContain(text.missing);
+    expect(switchSystemAudioTarget).not.toHaveBeenCalled();
+    const notices = [...host.querySelectorAll("[role=alert]")].filter(node => node.textContent?.includes(text.unavailable));
+    await act(async () => picker(text.title).click());
+    const options = [...document.querySelectorAll<HTMLElement>('[role="option"]')];
+    expect(options.some(o => o.textContent === "Player · 77")).toBe(true);
+    const replacement = options.find(o => o.textContent === "Player · 42")!;
+    await act(async () => replacement.click());
+    expect(switchSystemAudioTarget).toHaveBeenCalledExactlyOnceWith(restarted);
+    expect(props.onRetrySession).not.toHaveBeenCalled();
+    expect(notices).toHaveLength(1);
+  } finally {
+    await act(async () => root.render(null));
+    useStore.setState(prior, true);
+  }
 });

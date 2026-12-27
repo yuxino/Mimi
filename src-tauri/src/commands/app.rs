@@ -128,9 +128,27 @@ pub async fn app_quit(app: AppHandle, state: State<'_, AppState>) -> Result<(), 
     quit_application(app, Arc::clone(&state.session)).await
 }
 
+/// Native close, menu and Dock actions have no IPC caller to surface a
+/// failure. Keep the pending archive reachable for export or another quit.
+pub fn request_native_quit(app: AppHandle, session: Arc<SessionManager>) {
+    tauri::async_runtime::spawn(async move {
+        let result = quit_application(app.clone(), session).await;
+        recover_failed_quit(result, |target| {
+            let _ = app_show_settings(app, Some(target));
+        });
+    });
+}
+
+fn recover_failed_quit(result: Result<(), String>, show: impl FnOnce(SettingsNavigationTarget)) {
+    if result.is_err() {
+        tracing::warn!("native quit failed label=history_save_failed");
+        show(SettingsNavigationTarget::Export);
+    }
+}
+
 /// Every normal exit uses the same stop/finalize boundary. A failed save keeps
 /// the pending archive and app alive so the user can retry rather than lose it.
-pub async fn quit_application(app: AppHandle, session: Arc<SessionManager>) -> Result<(), String> {
+async fn quit_application(app: AppHandle, session: Arc<SessionManager>) -> Result<(), String> {
     let Some(request) = NORMAL_QUIT_GATE.begin() else {
         return Ok(());
     };
