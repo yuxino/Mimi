@@ -3,7 +3,7 @@ export const SUPPLEMENTAL_EN = {
     title: "Capture sound from", all: "All applications", application: "Application",
     search: "Search applications", refresh: "Refresh applications", refreshed: "Application list refreshed.", loading: "Loading applications…",
     empty: "No applications found. Open the app, then refresh.", noMatch: "No matching applications.", missing: "Unavailable",
-    unavailable: "The selected application is no longer available. Open it and select it again, or choose All applications.",
+    unavailable: "Audio from the selected app is unavailable. Reopen it, select the audio source and retry.",
     unsupported: "Application audio capture is available on macOS and Windows 11 (build 20348 or later).",
     failed: "Could not load applications. Refresh to try again.",
     saveFailed: "Could not switch the captured application. Check subtitle status, then try again.",

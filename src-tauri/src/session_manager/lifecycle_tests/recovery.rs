@@ -351,6 +351,8 @@ async fn manual_start_before_recovery_exhaustion_prevents_stale_error_publish() 
 #[test]
 fn recovery_configuration_and_permission_failures_keep_the_actual_error() {
     for error in [
+        "application_audio_unavailable",
+        "application_audio_unsupported",
         "System audio capture permission was denied.",
         "Microphone capture permission was denied.",
         "System audio capture was stopped by the user.",
@@ -385,6 +387,7 @@ fn recovery_configuration_and_permission_failures_keep_the_actual_error() {
         assert!(!SessionStateEvent::from(&controller.state).is_active);
     }
     for error in [
+        "application_audio_unavailable: private-detail",
         "Audio capture stopped unexpectedly.",
         "System audio capture could not be started.",
         "transport_error",

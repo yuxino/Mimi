@@ -102,3 +102,11 @@ it.each(["zh", "en", "ja"] as const)("uses the same bilingual direction labels f
     expect(languageStatus({ ...settings, profiles: [...settings.profiles] }, null)).toEqual({ source: I18N.settings.recognitionVolcanoBilingual, separator: I18N.overlay.separator, target: I18N.settings.recognitionVolcanoBilingual });
   } finally { setStoredUiLanguage("system"); }
 });
+
+it("describes a fresh, empty session as waiting for speech", () => {
+  setStoredUiLanguage("en");
+  try {
+    const {session, settings} = useStore.getState();
+    expect(emptyStateText({ ...session, status: {kind: "listening"}, isActive: true, detectedLanguage: null }, settings)).toBe("Waiting for speech");
+  } finally { setStoredUiLanguage("system"); }
+});

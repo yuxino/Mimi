@@ -188,10 +188,15 @@ export function selectSessionStatusKind(state: SessionStoreSlice) {
   return state.session.status.kind;
 }
 
+export function selectSessionErrorCode({ session }: SessionStoreSlice) {
+  if (session.status.kind === "error") return session.status.message;
+  return session.status.kind === "listening" && session.isPaused && session.pausedTargetUnavailable
+    ? "application_audio_unavailable" : null;
+}
+
 export function selectSessionErrorMessage(state: SessionStoreSlice) {
-  return state.session.status.kind === "error"
-    ? localizedSessionStatusMessage(state.session.status.message)
-    : null;
+  const code = selectSessionErrorCode(state);
+  return code === null ? null : localizedSessionStatusMessage(code);
 }
 
 export function selectSessionErrorSummary(state: SessionStoreSlice) {

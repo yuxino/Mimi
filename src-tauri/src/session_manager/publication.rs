@@ -35,6 +35,7 @@ pub struct SessionStateEvent {
     pub is_active: bool,
     #[serde(rename = "isPaused")]
     pub is_paused: bool,
+    pub paused_target_unavailable: bool,
     #[serde(rename = "audioRecording", skip_serializing_if = "Option::is_none")]
     pub audio_recording: Option<AudioRecordingStatus>,
     #[serde(rename = "isOverlayCollapsed")]
@@ -110,6 +111,7 @@ impl From<&TranslationSessionState> for SessionStateEvent {
             is_active: state.status.is_active(),
             status,
             is_paused: false,
+            paused_target_unavailable: false,
             audio_recording: None,
             is_overlay_collapsed: false,
             subtitles: state.subtitles.clone(),
@@ -200,6 +202,9 @@ impl SessionManager {
             let mut event = SessionStateEvent::from(&controller.state);
             event.is_active |= self.is_recovering.load(Ordering::SeqCst);
             event.is_paused = self.is_paused();
+            event.paused_target_unavailable = event.is_paused
+                && controller.state.status == SessionStatus::Listening
+                && self.paused_target_unavailable.load(Ordering::SeqCst);
             let active_generation = self.active_generation.load(Ordering::SeqCst);
             let active_owner = self
                 .audio_attempt

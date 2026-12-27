@@ -98,10 +98,14 @@ export function OverlayControlPanel({
   const mounted = useRef(false);
   const [pendingAction, setPendingAction] = useState<PendingAction | null>(null);
   const [operationError, setOperationError] = useState<string | null>(null);
-  const sessionControlsBusy = isChangingSession || pendingAction !== null;
+  const [changingInput, setChangingInput] = useState(false);
+  const sessionControlsBusy = isChangingSession || changingInput || pendingAction !== null;
   const canChangeSessionSettings = !sessionControlsBusy;
   const canDragPanel = isTauri && !model.overlayLocked && !model.immersiveModeEnabled && canChangeSessionSettings;
+  const activeProfile = activeServiceProfile(settings);
   const sourceGuidance = speechLanguageGuidance(settings);
+  const recoverInput = !!sessionErrorMessage && errorSettingsTarget === "voice" && (!!onRetrySession || isPaused);
+  const capture = <CaptureStatusRow busy={pendingAction !== null} onBusyChange={setChangingInput} />;
 
   useEffect(() => {
     mounted.current = true;
@@ -171,8 +175,13 @@ export function OverlayControlPanel({
     };
   }, []);
 
+  useLayoutEffect(() => {
+    if (sessionErrorMessage && panelRef.current) panelRef.current.scrollTop = 0;
+  }, [sessionErrorMessage]);
+
   useEffect(() => {
     const target = [
+      panelRef.current?.querySelector<HTMLButtonElement>(".session-error-feedback__action"),
       sourceControlRef.current?.querySelector<HTMLButtonElement>('[role="combobox"]'),
       targetControlRef.current?.querySelector<HTMLButtonElement>('[role="combobox"]'),
       displayControlRef.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]'),
@@ -202,6 +211,7 @@ export function OverlayControlPanel({
       })
       .catch((error: unknown) => {
         if (!mounted.current) return;
+        if (name === "retry" && sessionErrorMessage && sessionActionErrorMessage(error, "") === sessionErrorMessage) return;
         setOperationError(
           name === "profile" ? profileErrorMessage(error)
             : name === "source" || name === "target" ? languageActionErrorMessage(error, failureMessage)
@@ -222,12 +232,12 @@ export function OverlayControlPanel({
       className="overlay-control-panel"
       role="dialog"
       aria-modal="false"
+      data-recovery={sessionErrorMessage ? "" : undefined}
       aria-label={I18N.overlay.controlPanel}
       aria-busy={pendingAction !== null}
       data-drag-enabled={canDragPanel ? "" : undefined}
       onPointerDownCapture={event => startOverlayContentDrag(event, !canDragPanel)}
     >
-      <SettingsToastRegion />
       <div
         ref={contentRef}
         className="overlay-control-panel__content"
@@ -246,17 +256,18 @@ export function OverlayControlPanel({
 
         {sessionErrorMessage && <SessionErrorFeedback permissionRequired={permissionRequired}
           message={sessionErrorMessage}
-          configureLabel={sessionErrorSettingsLabel(errorSettingsTarget)}
+          configureLabel={sessionErrorSettingsLabel(errorSettingsTarget, recoverInput)}
           onConfigure={() => performAction("settings", () => onShowSettings(errorSettingsTarget ?? "service"))}
           onRetry={onRetrySession ? () => performAction("retry", onRetrySession, false) : undefined}
-          disabled={pendingAction !== null || isChangingSession}
+          disabled={sessionControlsBusy}
         />}
+        {recoverInput && capture}
         <section className="overlay-control-section" aria-label={I18N.settings.voiceTranslation}>
           <div className="overlay-control-language-pair">
             <div ref={sourceControlRef} className="overlay-control-picker">
               <span className="overlay-control-picker__label">
                 <span>{I18N.overlay.sourceLanguage}</span>
-                <SettingsHelp text={sourceGuidance.help} label={I18N.settings.helpLabel} />
+                {activeProfile && <SettingsHelp text={sourceGuidance.help} label={`${I18N.overlay.sourceLanguage} · ${I18N.settings.helpLabel}`} />}
               </span>
               <LanguageSelect
                 label={I18N.overlay.sourceLanguage}
@@ -271,8 +282,7 @@ export function OverlayControlPanel({
 
             <div ref={targetControlRef} className="overlay-control-picker">
               <span className="overlay-control-picker__label">
-                <span>{I18N.settings.translateTo}</span>
-                <SettingsHelp text={I18N.settings.translationConfiguredHelp} label={I18N.settings.helpLabel} />
+                <span title={I18N.settings.translationConfiguredHelp}>{I18N.settings.translateTo}</span>
               </span>
               <LanguageSelect
                 label={I18N.settings.translateTo}
@@ -298,7 +308,7 @@ export function OverlayControlPanel({
                   performAction("profile", () => onSelectProfile(profileId), false);
                 }
               }} />
-            <SettingsHelp text={I18N.settings.profileSwitchHelp} label={`${I18N.settings.currentProfile} · ${I18N.settings.helpLabel}`} />
+            {settings.profiles.length > 1 && <SettingsHelp text={I18N.settings.profileSwitchHelp} label={`${I18N.settings.currentProfile} · ${I18N.settings.helpLabel}`} />}
           </div>
 
           <OverlaySessionDetails
@@ -306,7 +316,7 @@ export function OverlayControlPanel({
             disabled={pendingAction !== null}
           />
 
-          {activeServiceProfile(settings)?.provider === "appleSpeech" && <div className="speech-resources-actions">
+          {activeProfile?.provider === "appleSpeech" && <div className="speech-resources-actions">
             <button type="button" className="speech-resources-link" disabled={pendingAction !== null}
               onClick={() => performAction("settings", () => onShowSettings("appleSpeechResources"))}>
               <Icon name="gear" />{I18N.settings.appleSpeechResources}
@@ -315,7 +325,7 @@ export function OverlayControlPanel({
           {sourceGuidance.notice && <div className="recognition-language-notice">{sourceGuidance.notice}</div>}
         </section>
 
-        <CaptureStatusRow busy={pendingAction !== null} />
+        {!recoverInput && capture}
 
         <section className="overlay-control-section" aria-labelledby={subtitlesHeadingId}>
           <h2 className="overlay-control-section__title" id={subtitlesHeadingId}>{I18N.settings.subtitleTitle}</h2>
@@ -359,6 +369,7 @@ export function OverlayControlPanel({
           </button>
         </div>
 
+        <SettingsToastRegion />
         {operationError && (
           <div className="overlay-control-alert" role="alert">
             <Icon name="exclamation-triangle" />

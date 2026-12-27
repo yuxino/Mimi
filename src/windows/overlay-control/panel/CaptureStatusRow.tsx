@@ -14,12 +14,20 @@ import { SettingsHelp } from "../../settings/feedback/SettingsHelp";
 
 const SOURCES: AudioSource[] = ["system", "microphone"];
 
-/** Mounted only in the expanded panel. Status and device details stay in help. */
-export function CaptureStatusRow({ disabled = false, busy = false }: { disabled?: boolean; busy?: boolean }) {
+/** Only the expanded panel polls for observations. Device details stay in help. */
+export function CaptureStatusRow({ disabled = false, busy = false, onBusyChange }: {
+  disabled?: boolean;
+  busy?: boolean;
+  onBusyChange?: (busy: boolean) => void;
+}) {
   const id = useId();
   const [snapshot, setSnapshot] = useState<{ stamp: object; value: CaptureStatus } | null>(null);
   const [pending, setPending] = useState(false);
   const [targetPending, setTargetPending] = useState(false);
+  useEffect(() => {
+    onBusyChange?.(pending || targetPending);
+    return () => onBusyChange?.(false);
+  }, [pending, targetPending, onBusyChange]);
   const [operationError, setOperationError] = useState<string | null>(null);
   const switching = useRef(false);
   const disposed = useRef(false);
@@ -108,22 +116,25 @@ export function CaptureStatusRow({ disabled = false, busy = false }: { disabled?
       {sources.map(({ source, enabled, text, help }) => {
         const helpId = `${id}-${source}-help`;
         return <div className="overlay-control-capture__source" key={source} data-audio-source={source}>
-          {microphoneAvailable && <button
-            type="button"
-            role="switch"
-            aria-checked={enabled}
-            aria-label={text.source}
-            aria-describedby={helpId}
-            disabled={locked || input === source}
-            data-required={!unavailable && input === source || undefined}
-            data-busy-disabled={!unavailable && changing || undefined}
-            className="overlay-control-capture__toggle"
-            onClick={() => void toggle(source)}
-          >
-            <Icon name={source === "system" ? "speaker" : "microphone"} />
-            <span>{text.source}</span>
-            <span className="overlay-control-capture__track" aria-hidden="true" />
-          </button>}
+          <div className="overlay-control-capture__line">
+            {microphoneAvailable && <button
+              type="button"
+              role="switch"
+              aria-checked={enabled}
+              aria-label={text.source}
+              aria-describedby={helpId}
+              disabled={locked || input === source}
+              data-required={!unavailable && input === source || undefined}
+              data-busy-disabled={!unavailable && changing || undefined}
+              className="overlay-control-capture__toggle"
+              onClick={() => void toggle(source)}
+            >
+              <Icon name={source === "system" ? "speaker" : "microphone"} />
+              <span>{text.source}</span>
+              <span className="overlay-control-capture__track" aria-hidden="true" />
+            </button>}
+            {enabled && kind !== "error" && <span className="overlay-control-capture__observation" aria-hidden={microphoneAvailable}>{text.observation}</span>}
+          </div>
           <span id={helpId} className="settings-help-control__description">{help}</span>
           {source === "system" && enabled && <div className="overlay-control-capture__application">
             <ApplicationAudioPicker disabled={unavailable} busy={changing} onBusyChange={setTargetPending} />

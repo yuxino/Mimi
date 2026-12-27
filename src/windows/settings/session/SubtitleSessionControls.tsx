@@ -5,7 +5,7 @@ import { I18N } from "../../../lib/i18n";
 import { sessionErrorRecovery, sessionErrorSettingsLabel } from "../../../lib/session/sessionErrorPresentation";
 import { credentialStateForTarget } from "../../../lib/providers/providerCapabilities";
 import { useDesktopShortcuts } from "../../../lib/shortcuts/useDesktopShortcuts";
-import { selectSessionErrorMessage, selectSessionStatusKind, useStore } from "../../../lib/store";
+import { selectSessionErrorCode, selectSessionErrorMessage, selectSessionStatusKind, useStore } from "../../../lib/store";
 import { useSessionAction } from "../../overlay/controls/useSessionAction";
 import { SettingsSessionControls } from "./SettingsSessionControls";
 import { useSettingsToast } from "../feedback/useSettingsToast";
@@ -16,7 +16,7 @@ export function SubtitleSessionControls({ visible = true, compact = false, onCon
   const sessionStatusKind = useStore(selectSessionStatusKind);
   const sessionErrorMessage = useStore(selectSessionErrorMessage);
   const permissionRequired = useStore(state => state.session.status.kind === "error" && isSystemAudioPermissionDenied(state.session.status.message));
-  const sessionError = useStore(state => state.session.status.kind === "error" ? state.session.status.message : null);
+  const sessionError = useStore(selectSessionErrorCode);
   const sessionIsActive = useStore(state => state.session.isActive);
   const sessionIsPaused = useStore(state => state.session.isPaused);
   const translationRecoveryReason = useStore(state => state.session.translationRecovery?.reason);
@@ -70,7 +70,7 @@ export function SubtitleSessionControls({ visible = true, compact = false, onCon
       } catch (error) {
         const current = useStore.getState().session;
         // A tray/shortcut resume or stop supersedes a late IPC rejection.
-        if (current.isActive && current.isPaused) throw error;
+        if (current.isActive && current.isPaused && !current.pausedTargetUnavailable) throw error;
       }
     }, I18N.settings.sessionResumeFailed).finally(() => { resumeInFlight.current = false; });
   }, [sessionActionCoordinator, runResume, togglePaused]);
@@ -133,7 +133,7 @@ export function SubtitleSessionControls({ visible = true, compact = false, onCon
               () => setOverlayLocked(checked),
               I18N.settings.settingSaveFailed(I18N.settings.lockPosition),
             )}
-            configureLabel={sessionErrorSettingsLabel(errorSettingsTarget)}
+            configureLabel={sessionErrorSettingsLabel(errorSettingsTarget, !errorRequiresConfiguration)}
             onConfigure={() => onConfigure(errorSettingsTarget ?? "service")}
   /> : null;
 }

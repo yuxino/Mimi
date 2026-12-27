@@ -1,3 +1,6 @@
+import { applicationAudioError } from "../audio/applicationAudio";
+import { audioInputErrorMessage } from "../audio/audioInput";
+import { audioSourceErrorMessage } from "../audio/windowsAudioSource";
 import { SUPPLEMENTAL_EN } from "../locales/supplemental-schema";
 import { supplemental } from "../locales/supplemental";
 import { openAIRealtimeErrorMessage } from "../locales/openaiRealtimeErrors";
@@ -531,5 +534,7 @@ export function languageActionErrorMessage(error: unknown, fallback: string): st
 /** Reuse the same allowlisted provider causes for pause/resume and start actions. */
 export function sessionActionErrorMessage(error: unknown, fallback: string): string {
   const label = error instanceof Error ? error.message : error;
-  return credentialErrorMessage(label) ?? (typeof label === "string" ? audio3ErrorMessage(label) : null) ?? fallback;
+  if (typeof label !== "string") return fallback;
+  return credentialErrorMessage(label) ?? applicationAudioError(label) ?? audioInputErrorMessage(label)
+    ?? audioSourceErrorMessage(label) ?? audio3ErrorMessage(label) ?? fallback;
 }

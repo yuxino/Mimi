@@ -75,8 +75,18 @@ impl WindowsApplicationCapture {
                 let _ = tx.send(Err(SystemAudioCaptureError::StartCancelled));
                 return;
             }
+            // Activation is asynchronous. A numeric PID may already refer
+            // to a replacement, so keep checking the original process handle.
+            if !native.process.running() {
+                let _ = tx.send(Err(SystemAudioCaptureError::ApplicationUnavailable));
+                return;
+            }
             if unsafe { native.client.0.Start() }.is_err() {
                 let _ = tx.send(Err(SystemAudioCaptureError::NativeStartFailed));
+                return;
+            }
+            if !native.process.running() {
+                let _ = tx.send(Err(SystemAudioCaptureError::ApplicationUnavailable));
                 return;
             }
             if tx.send(Ok(())).is_err() {
@@ -87,8 +97,12 @@ impl WindowsApplicationCapture {
                     failure.report(SystemAudioCaptureFailure::ApplicationUnavailable);
                     break;
                 }
-                if read_packets(&native.capture, &control, &ingress, &failure).is_err() {
-                    failure.report(SystemAudioCaptureFailure::NativeStopped);
+                if read_packets(&native, &control, &ingress, &failure).is_err() {
+                    failure.report(if native.process.running() {
+                        SystemAudioCaptureFailure::NativeStopped
+                    } else {
+                        SystemAudioCaptureFailure::ApplicationUnavailable
+                    });
                     break;
                 }
                 std::thread::sleep(POLL);
@@ -244,6 +258,9 @@ fn open(
         if worker.cancelled() {
             return Err(SystemAudioCaptureError::StartCancelled);
         }
+        if !process.running() {
+            return Err(SystemAudioCaptureError::ApplicationUnavailable);
+        }
         if Instant::now() >= deadline {
             return Err(SystemAudioCaptureError::NativeStartFailed);
         }
@@ -292,11 +309,12 @@ fn open(
 }
 
 fn read_packets(
-    capture: &IAudioCaptureClient,
+    native: &OpenCapture,
     worker: &Worker<()>,
     ingress: &AudioIngress,
     failure: &CaptureFailureSender,
 ) -> windows::core::Result<()> {
+    let capture = &native.capture;
     // Limit work per poll as well as allocation; cancellation cannot wait for
     // an unbounded native packet drain when a driver floods the queue.
     for _ in 0..128 {
@@ -321,6 +339,10 @@ fn read_packets(
         if let Some(pcm) = pcm {
             if pcm.is_empty() || worker.cancelled() {
                 continue;
+            }
+            if !native.process.running() {
+                failure.report(SystemAudioCaptureFailure::ApplicationUnavailable);
+                break;
             }
             match ingress.try_send(pcm) {
                 Ok(()) => {}

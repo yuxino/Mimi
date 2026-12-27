@@ -51,22 +51,14 @@ impl ApplicationTapTarget {
         })
     }
 
-    pub(super) fn is_running(&self) -> bool {
-        self.apps.iter().any(|app| !app.isTerminated())
-    }
-
     pub(super) fn processes(&self) -> Result<Vec<AudioObjectID>, SystemAudioCaptureError> {
-        if !self.is_running() {
-            return Err(SystemAudioCaptureError::ApplicationUnavailable);
-        }
         let own_pid = std::process::id() as i32;
         // Use only still-live original app instances, never a stale PID.
-        let pids: Vec<_> = self
-            .apps
-            .iter()
-            .filter(|app| !app.isTerminated())
-            .map(|app| app.processIdentifier())
-            .collect();
+        let live: Vec<_> = self.apps.iter().filter(|app| !app.isTerminated()).collect();
+        if live.is_empty() {
+            return Err(SystemAudioCaptureError::ApplicationUnavailable);
+        }
+        let pids: Vec<_> = live.iter().map(|app| app.processIdentifier()).collect();
         let mut selected = Vec::new();
         for object in process_list()? {
             let Ok(pid) = property::<i32>(
@@ -95,6 +87,11 @@ impl ApplicationTapTarget {
             ) {
                 selected.push(object);
             }
+        }
+        // Enumeration can span an exit and relaunch. A new process with
+        // the same bundle ID cannot keep the original tap alive.
+        if live.iter().any(|app| app.isTerminated()) {
+            return Err(SystemAudioCaptureError::ApplicationUnavailable);
         }
         selected.sort_unstable();
         selected.dedup();

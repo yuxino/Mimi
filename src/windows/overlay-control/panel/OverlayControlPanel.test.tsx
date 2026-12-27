@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import languageCatalogs from "../../../../shared/provider-language-catalogs.json";
 import { languageStatus } from "../../overlay/timeline/overlayModel";
 import { I18N, setStoredUiLanguage } from "../../../lib/i18n";
+import { applicationAudioCopy } from "../../../lib/audio/applicationAudio";
 import { profileErrorMessage } from "../../../lib/providers/connectionDiagnostics";
 import { useStore } from "../../../lib/store";
 import { OverlayControlPanel } from "./OverlayControlPanel";
@@ -694,4 +695,27 @@ it.each(["en"] as const)("keeps duplicate toolbar actions out of the %s configur
   expect(host.querySelector(`button[aria-label="${I18N.overlay.closeSubtitles}"]`)).toBeNull();
   expect(host.querySelector(`button[aria-label="${I18N.overlay.immersiveMode}"]`)).toBeNull();
   expect(host.querySelector(`button[aria-label="${I18N.overlay.lockPosition}"]`)).toBeNull();
+});
+
+it("puts source selection next to the recovery action and keeps the cause visible after a failed retry", async () => {
+  props.sessionErrorMessage = applicationAudioCopy().unavailable;
+  props.errorSettingsTarget = "voice";
+  props.phase = "error";
+  props.onRetrySession = vi.fn().mockRejectedValue("application_audio_unavailable");
+  await mount();
+  const alert = host.querySelector(".session-error-feedback")!;
+  expect(alert.nextElementSibling?.classList.contains("overlay-control-capture")).toBe(true);
+  await act(() => alert.querySelectorAll<HTMLButtonElement>("button")[1].click());
+  expect(props.onRetrySession).toHaveBeenCalledOnce();
+  expect(host.querySelectorAll('[role=alert]')).toHaveLength(1);
+  expect(alert.textContent).toContain(props.sessionErrorMessage);
+});
+
+it("omits inactive provider help when there is no profile to switch to", async () => {
+  const settings = { ...props.settings, profiles: [], activeProfileId: "" };
+  props = { ...props, settings, model: overlayControlPanelModel(settings) };
+  await mount();
+  const help = host.querySelectorAll(".settings-help-control__button");
+  expect(help).toHaveLength(1);
+  expect(help[0].closest(".overlay-control-capture")).not.toBeNull();
 });

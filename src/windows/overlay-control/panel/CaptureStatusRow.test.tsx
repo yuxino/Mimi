@@ -456,3 +456,18 @@ it("selects a Linux playback stream using native capability and retains the inde
   expect(mocks.switchSystemAudioTarget).toHaveBeenCalledExactlyOnceWith({ kind: "application", ...stream });
   expect(mocks.switchAudioInput).not.toHaveBeenCalled();
 });
+
+it("shows separate live observations without opening help and retires them when paused or failed", async () => {
+  useStore.setState({ settings: { ...initial.settings, microphoneInputAvailable: true, audioInput: "both" } });
+  mocks.invoke.mockResolvedValue(dual);
+  await mount();
+  const observed = (source: AudioSource) => row(source).querySelector(".overlay-control-capture__observation")?.textContent ?? null;
+  expect(observed("system")).toBe("Receiving sound");
+  expect(observed("microphone")).toBe("No audio data");
+  await session({ isPaused: true });
+  expect(observed("system")).toBe("Paused");
+  await session({ status: { kind: "error", message: "application_audio_unavailable" }, isActive: false, isPaused: false });
+  expect(observed("system")).toBeNull();
+  expect(observed("microphone")).toBeNull();
+  expect(mocks.switchSystemAudioTarget).not.toHaveBeenCalled();
+});

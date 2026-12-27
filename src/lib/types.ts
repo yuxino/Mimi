@@ -99,6 +99,7 @@ export interface SessionStateEvent {
   status: SessionStatus;
   isActive: boolean;
   isPaused: boolean;
+  pausedTargetUnavailable?: boolean;
   isOverlayCollapsed: boolean;
   subtitles: SubtitleSnapshot;
   /** "zh" | "ja" | "en" | "ko" | ... (normalized language code). */

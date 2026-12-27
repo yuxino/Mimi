@@ -2,6 +2,7 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi, type Mock } from "vitest";
+import { applicationAudioCopy } from "../../../lib/audio/applicationAudio";
 import { audio3ErrorMessage, audio3ErrorSummary } from "../../../lib/providers/audio3Errors";
 import type { OverlayControlMode } from "../../../lib/ipc";
 import { localizedSessionErrorSummary } from "../../../lib/session/sessionErrorPresentation";
@@ -363,22 +364,25 @@ it.each(["en"] as const)("opens service settings for fixed authentication and co
     ["Enter a valid Azure OpenAI resource endpoint in Settings.", labels.reasons.invalidConfiguration],
     ["Baidu realtime translation requires an explicit supported source language.", I18N.settings.languageSwitchUnsupported],
   ]) {
+    const target = error === "custom_speech_model_invalid" ? "activeProfile"
+      : message === I18N.settings.languageSwitchUnsupported ? "voice" : "service";
     for (const surface of surfaces) {
       await act(async () => root.render(null));
       useStore.setState(state => ({ session: { ...state.session, status: { kind: "error", message: error } } }));
       showSettings.mockClear();
       await mount(surface);
       expect(feedback().querySelector("p")?.textContent).toBe(isOverlaySurface(surface) ? localizedSessionErrorSummary(message) : message);
-      expect(configure().textContent).toBe(message === I18N.settings.languageSwitchUnsupported ? I18N.settings.openSpeechSettings : I18N.settings.configureService);
+      expect(configure().textContent).toBe(target === "activeProfile" ? I18N.overlay.openCurrentProfile
+        : target === "voice" ? I18N.settings.openSpeechSettings : I18N.settings.configureService);
       expect(feedback().querySelectorAll("button")).toHaveLength(1);
       expect([...host.querySelectorAll("button")].some(button => button.textContent === I18N.settings.sessionRetry)).toBe(false);
       await act(async () => configure().click());
-      expect(showSettings).toHaveBeenCalledExactlyOnceWith(message === I18N.settings.languageSwitchUnsupported ? "voice" : "service");
+      expect(showSettings).toHaveBeenCalledExactlyOnceWith(target);
       expect(start).not.toHaveBeenCalled();
       if (surface === "settings" || surface === "compact-settings") {
         showSettings.mockClear();
         await act(async () => host.querySelector<HTMLButtonElement>('[role="switch"]')!.click());
-        expect(showSettings).toHaveBeenCalledExactlyOnceWith(message === I18N.settings.languageSwitchUnsupported ? "voice" : "service");
+        expect(showSettings).toHaveBeenCalledExactlyOnceWith(target);
         expect(start).not.toHaveBeenCalled();
       }
     }
@@ -457,3 +461,19 @@ it.each(["overlay", "control", "settings"] as const)(
     }
   },
 );
+
+it.each(surfaces)("retains source recovery on %s without starting a paused session", async surface => {
+  useStore.setState(state => ({ session: { ...state.session, isActive: true, isPaused: true,
+    status: { kind: "listening" }, pausedTargetUnavailable: true } }));
+  await mount(surface);
+  expect(host.textContent).toContain(applicationAudioCopy().unavailable);
+  expect([...host.querySelectorAll("button")].some(button => button.textContent === I18N.settings.sessionRetry)).toBe(false);
+  if (!isOverlaySurface(surface)) {
+    expect(configure().textContent).toBe(I18N.settings.audioInputTitle);
+    await act(async () => configure().click());
+    expect(showSettings).toHaveBeenCalledExactlyOnceWith("voice");
+  }
+  expect(start).not.toHaveBeenCalled();
+  await act(async () => useStore.setState(state => ({ session: { ...state.session, pausedTargetUnavailable: false } })));
+  expect(host.textContent).not.toContain(applicationAudioCopy().unavailable);
+});

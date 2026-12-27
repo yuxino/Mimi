@@ -56,6 +56,8 @@ pub(super) fn session_error_requires_user_action(error: &str) -> bool {
         || matches!(
             error,
             "System audio capture permission was denied."
+                | "application_audio_unavailable"
+                | "application_audio_unsupported"
                 | "Microphone capture permission was denied."
                 | "System audio capture was stopped by the user."
                 | "alibaba_realtime_provider_error"
@@ -854,6 +856,8 @@ impl SessionManager {
             action: LifecycleAction::PauseRequested,
         });
         pipeline_log!("session pause requested");
+        self.paused_target_unavailable
+            .store(false, Ordering::SeqCst);
         self.is_paused.store(true, Ordering::SeqCst);
         self.stop_health_checks().await;
         let recovery = self.take_recovery_for_cancellation();
@@ -910,6 +914,10 @@ impl SessionManager {
             },
             || {
                 self.set_active_settings(NO_GENERATION, paused_configuration);
+                // did_pause restores Listening. Keep the actionable cause for
+                // other windows without exposing the rejected IPC error.
+                self.paused_target_unavailable
+                    .store(error == "application_audio_unavailable", Ordering::SeqCst);
                 self.is_paused.store(true, Ordering::SeqCst);
                 self.controller.lock().unwrap().did_pause();
             },

@@ -2,11 +2,10 @@ import { applicationAudioError } from "../audio/applicationAudio";
 import { audioInputErrorMessage } from "../audio/audioInput";
 import { audioSourceErrorMessage } from "../audio/windowsAudioSource";
 import { I18N } from "../i18n";
-import { credentialErrorMessage, isSessionQuotaError, sessionErrorSettingsTarget } from "../providers/connectionDiagnostics";
+import { isSessionQuotaError, sessionActionErrorMessage, sessionErrorSettingsTarget } from "../providers/connectionDiagnostics";
 import { credentialStateForTarget } from "../providers/providerCapabilities";
 import type { SettingsNavigationTarget } from "../ipc";
 import type { SettingsSnapshot } from "../types";
-import { audio3ErrorMessage } from "../providers/audio3Errors";
 
 /**
  * Map a session status label through the same allowlist the settings and
@@ -14,12 +13,7 @@ import { audio3ErrorMessage } from "../providers/audio3Errors";
  * generic localized subtitle error instead of being shown verbatim.
  */
 export function localizedSessionStatusMessage(message: string): string {
-  return credentialErrorMessage(message)
-    ?? applicationAudioError(message)
-    ?? audioInputErrorMessage(message)
-    ?? audioSourceErrorMessage(message)
-    ?? audio3ErrorMessage(message)
-    ?? I18N.settings.sessionError;
+  return sessionActionErrorMessage(message, I18N.settings.sessionError);
 }
 
 /** Only call with an already-safe localized message from selectSessionErrorMessage.
@@ -36,6 +30,11 @@ export function localizedSessionErrorSummary(localizedMessage: string): string {
 export function sessionErrorRecovery(error: string | null,
   settings: Pick<SettingsSnapshot, "profiles" | "activeProfileId" | "targetLanguage">,
 ): { target: SettingsNavigationTarget | null; requiresConfiguration: boolean } {
+  // A lost input is independent of service credentials. Opening a source
+  // editor or refreshing its list must never implicitly restart capture.
+  if (error && (applicationAudioError(error) || audioInputErrorMessage(error) || audioSourceErrorMessage(error))) {
+    return { target: "voice", requiresConfiguration: false };
+  }
   const target = sessionErrorSettingsTarget(error);
   if (!error || target === "voice" || target === "appleSpeechResources") {
     return { target, requiresConfiguration: target !== null };
@@ -45,10 +44,14 @@ export function sessionErrorRecovery(error: string | null,
   if (isSessionQuotaError(error) || !ready) {
     return { target: profile ? "activeProfile" : "service", requiresConfiguration: !ready };
   }
+  if (profile && target === "service" && (error === "provider_model_unavailable" || error === "custom_speech_model_invalid")) {
+    return { target: "activeProfile", requiresConfiguration: true };
+  }
   return { target, requiresConfiguration: target !== null };
 }
 
-export function sessionErrorSettingsLabel(target: SettingsNavigationTarget | null | undefined) {
+export function sessionErrorSettingsLabel(target: SettingsNavigationTarget | null | undefined, audioInput = false) {
+  if (target === "voice" && audioInput) return I18N.settings.audioInputTitle;
   if (target === "appleSpeechResources") return I18N.settings.appleSpeechOpenResources;
   if (target === "activeProfile") return I18N.overlay.openCurrentProfile;
   if (target === "service") return I18N.settings.configureService;

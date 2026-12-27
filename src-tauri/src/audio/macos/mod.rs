@@ -183,6 +183,10 @@ thread_local! {
     static MAIN_TARGET_APPS: RefCell<Vec<Retained<objc2_app_kit::NSRunningApplication>>> = const { RefCell::new(Vec::new()) };
 }
 
+fn matches_capture_instance(requested: &str, terminated: bool, current: Option<&str>) -> bool {
+    !terminated && current == Some(requested)
+}
+
 const CAPTURE_START_TIMEOUT: Duration = Duration::from_secs(10);
 const CAPTURE_STOP_TIMEOUT: Duration = Duration::from_secs(2);
 type CaptureStartResult = Result<(), SystemAudioCaptureError>;
@@ -581,12 +585,12 @@ impl MacSystemAudioCapture {
                     if !generation.is_current(generation_token) || monitor_failure.has_reported() {
                         break;
                     }
-                    let generation = generation.clone();
+                    let check_generation = generation.clone();
                     let failure = monitor_failure.clone();
                     let (checked_tx, checked_rx) = oneshot::channel();
                     dispatcher(Box::new(move || {
                         if MAIN_GENERATION.get() == Some(generation_token)
-                            && generation.is_current(generation_token)
+                            && check_generation.is_current(generation_token)
                             && MAIN_TARGET_APPS
                                 .with(|apps| apps.borrow().iter().all(|app| app.isTerminated()))
                         {
@@ -594,10 +598,16 @@ impl MacSystemAudioCapture {
                         }
                         let _ = checked_tx.send(());
                     }));
-                    if tokio::time::timeout(Duration::from_secs(2), checked_rx)
-                        .await
-                        .is_err()
-                    {
+                    // Never abandon the monitor while leaving its stream live.
+                    // A dropped dispatcher or a hung main thread cannot confirm ownership.
+                    if !matches!(
+                        tokio::time::timeout(Duration::from_secs(2), checked_rx).await,
+                        Ok(Ok(()))
+                    ) {
+                        if generation.is_current(generation_token) {
+                            monitor_failure
+                                .report(SystemAudioCaptureFailure::ApplicationUnavailable);
+                        }
                         break;
                     }
                 }
@@ -760,38 +770,40 @@ fn start_capture_on_main(
     let own_bundle_id = own_bundle_identifier();
     let applications = content.applications();
     let mut selected = Vec::new();
+    let mut target_apps = Vec::new();
     for app in applications.iter() {
         let bundle = app.bundle_identifier().to_string();
-        let own = own_bundle_id.as_ref().is_some_and(|own| bundle == *own);
-        if match target.application_id() {
-            Some(id) => !own && bundle == id,
-            None => own,
-        } {
+        let own = own_bundle_id.as_ref().is_some_and(|own| own == &bundle);
+        if let Some(id) = target.application_id() {
+            if own || bundle != id {
+                continue;
+            }
+            let Some(instance) =
+                objc2_app_kit::NSRunningApplication::runningApplicationWithProcessIdentifier(
+                    app.process_id(),
+                )
+            else {
+                continue;
+            };
+            // SCShareableContent is a snapshot. Validate every inclusion, not
+            // merely the existence of one surviving sibling with the same ID.
+            if !matches_capture_instance(
+                id,
+                instance.isTerminated(),
+                instance
+                    .bundleIdentifier()
+                    .map(|name| name.to_string())
+                    .as_deref(),
+            ) {
+                continue;
+            }
+            target_apps.push(instance);
+            selected.push(app);
+        } else if own {
             selected.push(app);
         }
     }
     if target.application_id().is_some() && selected.is_empty() {
-        return Err(SystemAudioCaptureError::ApplicationUnavailable);
-    }
-    let target_apps: Vec<_> = if target.application_id().is_some() {
-        selected
-            .iter()
-            .filter_map(|app| {
-                objc2_app_kit::NSRunningApplication::runningApplicationWithProcessIdentifier(
-                    app.process_id(),
-                )
-            })
-            .filter(|app| {
-                !app.isTerminated()
-                    && app.bundleIdentifier().is_some_and(|bundle| {
-                        Some(bundle.to_string().as_str()) == target.application_id()
-                    })
-            })
-            .collect()
-    } else {
-        Vec::new()
-    };
-    if target.application_id().is_some() && target_apps.is_empty() {
         return Err(SystemAudioCaptureError::ApplicationUnavailable);
     }
     let selected = NSArray::from_retained_slice(&selected);
