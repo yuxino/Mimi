@@ -329,10 +329,7 @@ pub fn run() {
                     if cfg!(target_os = "linux") {
                         if let Some(state) = app.try_state::<AppState>() {
                             let session = Arc::clone(&state.session);
-                            let app = app.clone();
-                            tauri::async_runtime::spawn(async move {
-                                let _ = commands::app::quit_application(app, session).await;
-                            });
+                            commands::app::request_native_quit(app.clone(), session);
                         }
                         api.prevent_close();
                         return;

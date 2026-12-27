@@ -552,21 +552,7 @@ pub(crate) fn setup_tray(app: &tauri::AppHandle) -> tauri::Result<()> {
                 }
                 id if is_normal_quit_menu_event(id) => {
                     let session = Arc::clone(&state.session);
-                    let app = app.clone();
-                    tauri::async_runtime::spawn(async move {
-                        if commands::app::quit_application(app.clone(), session)
-                            .await
-                            .is_err()
-                        {
-                            // archive_state exposes the existing, content-free
-                            // historySaveError; the export page explains why
-                            // quitting failed and keeps its retry reachable.
-                            let _ = commands::app::app_show_settings(
-                                app,
-                                Some(commands::SettingsNavigationTarget::Export),
-                            );
-                        }
-                    });
+                    commands::app::request_native_quit(app.clone(), session);
                 }
                 _ => {}
             }
