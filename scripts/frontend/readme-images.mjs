@@ -81,7 +81,15 @@ if (check) {
     }
   }
   const icon = "docs/brand/product-icon.png";
-  await access(path.join(root, icon));
+  // Keep the CDN preview and the independent GitHub file link on the same immutable revision.
+  // Supplying both dimensions makes GitHub put a fallback plate behind transparent artwork.
+  const revision = "3c3f0758e8c0820d653ac9746f2123ced17b2262";
+  const portrait = `https://cdn.jsdelivr.net/gh/yuxino/Mimi@${revision}/${icon}`;
+  const original = `https://github.com/yuxino/Mimi/blob/${revision}/${icon}`;
+  const mark = `<a href="${original}"><img src="${portrait}" width="96" alt="Mimi"></a>`;
+  if (sha256(await readFile(path.join(root, icon))) !== "a9287a10e435d4b4360d6dcb37072bd3afbcdb88b9c10d83070294910079268d") {
+    throw new Error("Update the pinned README portrait and its checksum together.");
+  }
   const badges = [];
   for (const group of ["platforms", "providers"]) {
     for (const name of await readdir(path.join(assets, group))) {
@@ -101,10 +109,14 @@ if (check) {
       const android = file === androidReadmes[locale];
       if (!android) await updateReadme(locale, file, true);
       const content = await readFile(path.join(root, file), "utf8");
-      const expected = android ? screenshots : [...screenshots, ...badges, icon];
+      const expected = (android ? screenshots : [...screenshots, ...badges]).map(asset => imageBase + asset);
+      if (!android) {
+        if (content.split(mark).length !== 2) throw new Error(`${file}: check the linked, width-only README portrait.`);
+        expected.push(portrait);
+      }
       const inline = Array.from(content.matchAll(/<img\b[^>]*\bsrc="([^"]+)"/g), match => match[1]);
-      const sources = inline.filter(url => url.startsWith(imageBase));
-      deepStrictEqual(sources.sort(), expected.map(asset => imageBase + asset).sort(), `${file}: check inline artwork`);
+      const sources = inline.filter(url => url.startsWith("https://cdn.jsdelivr.net/gh/yuxino/Mimi@"));
+      deepStrictEqual(sources.sort(), expected.sort(), `${file}: check inline artwork`);
       for (const screenshot of screenshots) {
         const relative = path.posix.relative(path.posix.dirname(file), screenshot);
         const link = content.split(`<a href="${relative}">`)[1]?.split("</a>")[0];

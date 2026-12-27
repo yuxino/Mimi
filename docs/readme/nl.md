@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@main/docs/brand/product-icon.png" width="96" alt="mimi">
+  <a href="https://github.com/yuxino/Mimi/blob/3c3f0758e8c0820d653ac9746f2123ced17b2262/docs/brand/product-icon.png"><img src="https://cdn.jsdelivr.net/gh/yuxino/Mimi@3c3f0758e8c0820d653ac9746f2123ced17b2262/docs/brand/product-icon.png" width="96" alt="Mimi"></a>
   <h1>Mimi</h1>
   <p>Live vertaalde ondertitels voor video’s, streams en online lessen.</p>
   <p><a href="https://mimi.yuxino.cn/nl/">Website</a> · <a href="https://github.com/yuxino/mimi/releases/latest"><strong>Mimi downloaden</strong></a> · <a href="../usage.nl.md">Gebruikershandleiding</a> · <a href="../provider-setup.md#choose">Diensten instellen (Engels)</a></p>
