@@ -123,17 +123,17 @@ impl SessionManager {
         }
     }
 
-    /// Capacity-one channel through which a native callback reports its first
-    /// fatal failure without blocking the real-time audio thread.
+    /// One failure decision per connection attempt. Independent receiver tasks
+    /// could let a microphone retry retire an already reported application loss.
     pub(super) fn capture_failure_channel(
         self: &Arc<Self>,
         generation: u64,
         attempt: u64,
     ) -> CaptureFailureSender {
-        let (tx, mut rx) = CaptureFailureSender::channel();
+        let (tx, rx) = CaptureFailureSender::channel();
         let self_arc = Arc::clone(self);
         tokio::spawn(async move {
-            if let Some(failure) = rx.recv().await {
+            if let Some(failure) = CaptureFailureSender::take_attempt_failure(rx).await {
                 self_arc
                     .clone()
                     .handle_capture_failure(generation, attempt, failure)

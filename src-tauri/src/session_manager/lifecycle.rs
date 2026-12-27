@@ -18,7 +18,7 @@ use super::recovery_cleanup::{
 use super::SessionManager;
 use crate::audio::echo_pipeline::EchoPipeline;
 use crate::audio::send_pipeline::{AudioPipelineFailure, AudioSendPipeline};
-use crate::audio::{AudioCaptureFormat, CaptureSelection};
+use crate::audio::{AudioCaptureFormat, CaptureFailureSender, CaptureSelection};
 use crate::clients::translation::translation_client::{ConnectError, TranslationClient};
 use crate::clients::transport::provider_events::provider_event_channel;
 use crate::core::audio::audio_input::{AudioInput, AudioSource};
@@ -421,11 +421,12 @@ impl SessionManager {
                     .audio_evidence
                     .begin_attempt(generation, attempt);
             }
+            let failures = self.capture_failure_channel(generation, attempt);
             if self.active_capture.lock().unwrap().input == AudioInput::Both {
                 let echo = Arc::new(
                     EchoPipeline::spawn(
                         configuration.capabilities().input_sample_rate_hz,
-                        self.capture_failure_channel(generation, attempt),
+                        failures.clone(),
                     )
                     .map_err(|error| error.to_string())?,
                 );
@@ -445,6 +446,7 @@ impl SessionManager {
                         generation,
                         attempt,
                         source,
+                        failures.independent_source(),
                     )
                 },
                 |pumps| self.cleanup_generation_resources(generation, pumps),
@@ -462,6 +464,7 @@ impl SessionManager {
         generation: u64,
         attempt: u64,
         source: AudioSource,
+        audio_failure_tx: CaptureFailureSender,
     ) -> std::pin::Pin<Box<dyn std::future::Future<Output = Result<(), String>> + Send>> {
         Box::pin(async move {
             // Create the client and consume its events through this manager.
@@ -612,7 +615,6 @@ impl SessionManager {
             self.install_pipeline(source, generation, Arc::clone(&pipeline))?;
             client.set_audio_pending_gate(pipeline.pending_pcm_gate());
 
-            let audio_failure_tx = self.capture_failure_channel(generation, attempt);
             let selection = self.active_capture.lock().unwrap().clone();
             self.ensure_generation_current(generation)?;
             self.lane(source)

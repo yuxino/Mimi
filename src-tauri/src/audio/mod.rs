@@ -275,9 +275,8 @@ impl SystemAudioCaptureFailure {
     }
 }
 
-/// Cloneable, non-blocking, exactly-once failure reporter for native audio
-/// callbacks. The bounded channel holds one fatal failure because a capture
-/// generation is torn down after the first one.
+/// Each source reports at most once, shared by all its native callbacks.
+/// Only fatal metadata shares an attempt queue. Audio lanes stay separate.
 #[derive(Clone)]
 pub struct CaptureFailureSender {
     tx: mpsc::Sender<SystemAudioCaptureFailure>,
@@ -287,15 +286,38 @@ pub struct CaptureFailureSender {
 
 impl CaptureFailureSender {
     pub fn channel() -> (Self, mpsc::Receiver<SystemAudioCaptureFailure>) {
-        let (tx, rx) = mpsc::channel(1);
-        (
-            Self {
-                tx,
-                reported: Arc::new(AtomicBool::new(false)),
-                application_capture: false,
-            },
-            rx,
-        )
+        // One report each from the system, microphone and echo processor.
+        let (tx, rx) = mpsc::channel(3);
+        (Self::new(tx), rx)
+    }
+
+    fn new(tx: mpsc::Sender<SystemAudioCaptureFailure>) -> Self {
+        Self {
+            tx,
+            reported: Arc::new(AtomicBool::new(false)),
+            application_capture: false,
+        }
+    }
+
+    /// A different source on this attempt gets its own exactly-once flag.
+    pub(crate) fn independent_source(&self) -> Self {
+        Self::new(self.tx.clone())
+    }
+
+    pub(crate) async fn take_attempt_failure(
+        mut rx: mpsc::Receiver<SystemAudioCaptureFailure>,
+    ) -> Option<SystemAudioCaptureFailure> {
+        let mut cause = rx.recv().await?;
+        // Seal the attempt before deciding recovery. Drain only reports already
+        // accepted, including a concurrent try_send with a reserved slot. Never
+        // wait for a healthy lane or allow a late callback into the next attempt.
+        rx.close();
+        while let Some(other) = rx.recv().await {
+            if cause.is_recoverable() && !other.is_recoverable() {
+                cause = other;
+            }
+        }
+        Some(cause)
     }
 
     /// Bind before handing the sender to a backend or its liveness monitor.
@@ -307,7 +329,7 @@ impl CaptureFailureSender {
     }
 
     /// Reports the first fatal failure without ever blocking the native audio
-    /// callback. Returns true only for the caller that claimed the report.
+    /// callback. A duplicate or a report after this attempt closed returns false.
     pub fn report(&self, failure: SystemAudioCaptureFailure) -> bool {
         if self
             .reported
@@ -326,8 +348,7 @@ impl CaptureFailureSender {
             }
             other => other,
         };
-        let _ = self.tx.try_send(failure);
-        true
+        self.tx.try_send(failure).is_ok()
     }
 
     pub fn has_reported(&self) -> bool {
@@ -832,6 +853,56 @@ mod format_tests {
             assert_eq!(received, ApplicationUnavailable);
             assert!(receiver.try_recv().is_err());
         }
+    }
+
+    #[tokio::test]
+    async fn both_inputs_prioritize_reported_application_loss_in_either_order() {
+        use SystemAudioCaptureFailure::{ApplicationUnavailable, NativeStopped};
+        let target = SystemAudioTarget::Application {
+            id: "test.player".into(),
+            name: "Player".into(),
+        };
+        for mic_first in [false, true] {
+            let (attempt, rx) = CaptureFailureSender::channel();
+            let app = attempt
+                .independent_source()
+                .for_capture(AudioSource::System, &target);
+            let mic = attempt
+                .independent_source()
+                .for_capture(AudioSource::Microphone, &target);
+            let (first, last) = if mic_first { (mic, app) } else { (app, mic) };
+            assert!(first.report(NativeStopped));
+            assert!(!first.clone().report(NativeStopped));
+            assert!(attempt.report(SystemAudioCaptureFailure::Backpressure));
+            assert!(last.report(NativeStopped));
+            assert_eq!(
+                CaptureFailureSender::take_attempt_failure(rx).await,
+                Some(ApplicationUnavailable)
+            );
+        }
+    }
+
+    #[tokio::test]
+    async fn mic_only_failure_does_not_wait_for_the_app_or_poison_a_new_attempt() {
+        use SystemAudioCaptureFailure::{ApplicationUnavailable, NativeStopped};
+        let (mic, rx) = CaptureFailureSender::channel();
+        let late_app = mic.independent_source();
+        assert!(mic.report(NativeStopped));
+        let failure = tokio::time::timeout(
+            std::time::Duration::from_secs(1),
+            CaptureFailureSender::take_attempt_failure(rx),
+        )
+        .await
+        .unwrap();
+        assert_eq!(failure, Some(NativeStopped));
+        let (next, mut next_rx) = CaptureFailureSender::channel();
+        assert!(!late_app.report(ApplicationUnavailable));
+        assert!(next_rx.try_recv().is_err());
+        assert!(next.report(NativeStopped));
+        assert_eq!(
+            CaptureFailureSender::take_attempt_failure(next_rx).await,
+            Some(NativeStopped)
+        );
     }
 
     #[test]
