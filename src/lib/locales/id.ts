@@ -315,6 +315,7 @@ export const SETTINGS = {
   historyReadFailed: "Tidak dapat membaca riwayat. Coba lagi.",
   historyDeleteFailed: "Tidak dapat menghapus rekaman. Coba lagi.",
   historySaveFailed: "Tidak dapat menulis riwayat lokal. Sebagian konten mungkin hilang; periksa ruang penyimpanan.",
+  pendingRecordingWarning: "Menonaktifkan opsi ini akan menghapus semua rekaman yang belum disimpan dari sesi ini. Ekspor dahulu setiap trek yang ingin disimpan.",
   recordingSwitchStop: "Hentikan subtitel untuk menyimpan rekaman sebelum mengganti sumber.",
   recordingSwitchSaveFailed: "Rekaman gagal disimpan. Sumber tidak berubah. Periksa ruang penyimpanan atau ekspor WAV dari “Simpan & ekspor”.",
   sessionExportPrivacy: "Kedua opsi nonaktif secara default. Aktifkan untuk menyimpan subtitel atau audio sesi baru di perangkat ini. Menonaktifkan opsi akan menghapus konten terkait yang belum disimpan dari sesi ini. Sesi yang sudah disimpan tetap ada.",

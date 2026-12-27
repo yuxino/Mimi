@@ -315,6 +315,7 @@ export const SETTINGS = {
   historyReadFailed: "Geschiedenis lezen mislukt. Probeer het opnieuw.",
   historyDeleteFailed: "Opname verwijderen mislukt. Probeer het opnieuw.",
   historySaveFailed: "Lokale geschiedenis opslaan mislukt. Mogelijk ontbreekt inhoud; controleer de schijfruimte.",
+  pendingRecordingWarning: "Als je dit uitschakelt, wis je alle niet-opgeslagen audio van deze sessie. Exporteer eerst elk spoor dat je wilt bewaren.",
   recordingSwitchStop: "Stop de ondertiteling om de opname op te slaan voordat je van bron wisselt.",
   recordingSwitchSaveFailed: "Opname niet opgeslagen. De bron is niet gewijzigd. Controleer de schijfruimte of exporteer een WAV via ‘Opslaan en exporteren’.",
   sessionExportPrivacy: "Beide opties staan standaard uit. Schakel ze in om ondertitels of audio van nieuwe sessies op dit apparaat op te slaan. Uitschakelen wist de bijbehorende niet-opgeslagen inhoud van deze sessie. Opgeslagen sessies blijven behouden.",

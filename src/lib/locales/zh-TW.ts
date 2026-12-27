@@ -315,6 +315,7 @@ export const SETTINGS = {
   historyReadFailed: "無法讀取歷史紀錄，請再試一次。",
   historyDeleteFailed: "紀錄未刪除，請再試一次。",
   historySaveFailed: "本機紀錄寫入失敗，部分內容可能未儲存。請檢查磁碟空間。",
+  pendingRecordingWarning: "關閉會刪除本次尚未儲存的所有錄音。請先分別匯出要保留的音軌。",
   recordingSwitchStop: "請先停止字幕，儲存本次錄音後再切換音源。",
   recordingSwitchSaveFailed: "錄音儲存失敗，音源未切換。請檢查磁碟空間，或到「儲存與匯出」匯出 WAV。",
   sessionExportPrivacy: "兩個開關預設關閉。開啟後，新工作階段的字幕或錄音會儲存在本機。關閉開關會清除本次尚未儲存的對應內容，不影響已儲存的紀錄。",

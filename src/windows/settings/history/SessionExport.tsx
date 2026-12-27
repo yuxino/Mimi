@@ -103,6 +103,7 @@ export function SessionExport({ visible, onReaderChange }: { visible: boolean; o
   const active = useStore((state) => state.session.isActive);
   const retainHistory = useStore((state) => state.settings.retainSessionHistory);
   const inputSummaryId = useId();
+  const recordingWarningId = useId();
   const recordAudio = useStore((state) => state.settings.recordSessionAudio);
   const audioInput = useStore((state) => state.settings.audioInput);
   const saveSettings = useStore((state) => state.saveSettings);
@@ -152,13 +153,18 @@ export function SessionExport({ visible, onReaderChange }: { visible: boolean; o
   const interaction = useRef(0);
   const selectedHistoryId = useRef<string | null>(null);
   const selected = history.find((item) => item.id === selectedId);
+  const hasAudio = (archive?.audioBytes ?? 0) > 0;
+  const pendingRecording = !active && recordAudio && hasAudio;
+  const pendingSource = !selectedId && archive?.audioSources?.includes(recordingSource)
+    ? recordingSource : archive?.audioSources?.[0];
   const audioSources = selected
     ? selected.audioTracks?.map(track => track.source) ?? selected.audioSources ?? ["system" as const]
     : archive?.audioSources ?? ["system" as const];
   // Track availability can change while the WAV dialog is open. Keep the
   // chosen source even when another track recovers, or cancel if it is lost.
   const exportAudio = exportTarget !== null && exportTarget !== "transcript";
-  if (exportAudio && !audioSources.includes(exportTarget)) setExportTarget(null);
+  const exportSources = readerOpen ? audioSources : pendingRecording ? archive?.audioSources : [];
+  if (exportAudio && !exportSources?.includes(exportTarget)) setExportTarget(null);
   const selectedAudioSource = exportAudio ? exportTarget
     : audioSources.includes(recordingSource) ? recordingSource : audioSources[0];
   const audioPreview = useSessionAudioPreview({
@@ -537,7 +543,6 @@ export function SessionExport({ visible, onReaderChange }: { visible: boolean; o
 
   const disabled = !isTauri || active || busy;
   const hasTranscript = (archive?.transcriptCount ?? 0) > 0;
-  const hasAudio = (archive?.audioBytes ?? 0) > 0;
   const canExportTranscript = selected ? selected.count > 0 : hasTranscript;
   const canExportAudio = selected ? selected.hasAudio && audioSources.length > 0 : hasAudio;
   const showCurrent = active || hasTranscript || hasAudio;
@@ -598,25 +603,48 @@ export function SessionExport({ visible, onReaderChange }: { visible: boolean; o
               description={I18N.settings.recordSessionAudioHelp}
               align="start"
               feedback={(!active || recordingEnabled) && (
-                <span id={inputSummaryId} className="session-workspace__input-summary">
-                  {recordingEnabled ? (
-                    audioInput === "both" ? I18N.settings.sessionBothAudioEnabled
-                      : audioInput === "microphone" ? I18N.settings.sessionMicrophoneEnabled : I18N.settings.sessionAudioEnabled
-                  ) : (
-                    <>
-                      <span>{I18N.settings.recordingSource}</span>
-                      <bdi>{inputs.join(" + ")}</bdi>
-                      <bdi>WAV · 1 GiB</bdi>
-                    </>
-                  )}
-                </span>
+                <>
+                  <span id={inputSummaryId} className="session-workspace__input-summary">
+                    {recordingEnabled ? (
+                      audioInput === "both" ? I18N.settings.sessionBothAudioEnabled
+                        : audioInput === "microphone" ? I18N.settings.sessionMicrophoneEnabled : I18N.settings.sessionAudioEnabled
+                    ) : (
+                      <>
+                        <span>{I18N.settings.recordingSource}</span>
+                        <bdi>{inputs.join(" + ")}</bdi>
+                        <bdi>WAV · 1 GiB</bdi>
+                      </>
+                    )}
+                  </span>
+                  <div className="session-workspace__recording-warning">
+                    <span id={recordingWarningId} role="status">{pendingRecording && I18N.settings.pendingRecordingWarning}</span>
+                    {pendingRecording && (
+                      <button
+                        type="button"
+                        className="settings-button settings-button--quiet"
+                        disabled={disabled || readError || !pendingSource}
+                        aria-describedby={recordingWarningId}
+                        aria-haspopup="dialog"
+                        onClick={() => {
+                          // Returning to the library can leave a saved recording selected.
+                          // Never open its tracks or send its id for this export.
+                          clearSelectedSessionState();
+                          setExportTarget(pendingSource ?? null);
+                        }}
+                      >
+                        {I18N.settings.exportAudio}
+                      </button>
+                    )}
+                  </div>
+                </>
               )}
             >
               <Switch
                 checked={recordAudio}
                 disabled={disabled}
                 aria-label={I18N.settings.recordSessionAudio}
-                aria-describedby={!active || recordingEnabled ? inputSummaryId : undefined}
+                aria-describedby={pendingRecording ? `${recordingWarningId} ${inputSummaryId}`
+                  : !active || recordingEnabled ? inputSummaryId : undefined}
                 onChange={(recordSessionAudio) => changeSetting({ recordSessionAudio })}
               />
             </SettingsRow>
@@ -749,7 +777,7 @@ export function SessionExport({ visible, onReaderChange }: { visible: boolean; o
             exportDisabled={exportDisabled}
             exportAudio={exportAudio}
             canExportAudio={canExportAudio}
-            canExportTranscript={canExportTranscript}
+            canExportTranscript={readerOpen && canExportTranscript}
             audioSourceCount={audioSources.length}
             exportTrack={selected?.audioTracks?.find(track => track.source === selectedAudioSource)}
             language={language}

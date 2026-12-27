@@ -315,6 +315,7 @@ export const SETTINGS = {
   historyReadFailed: "Geçmiş okunamadı. Tekrar deneyin.",
   historyDeleteFailed: "Kayıt silinemedi. Tekrar deneyin.",
   historySaveFailed: "Yerel geçmişe yazılamadı. Bazı içerikler eksik olabilir; disk alanını kontrol edin.",
+  pendingRecordingWarning: "Bu seçeneği kapatırsanız bu oturumdaki kaydedilmemiş tüm sesler silinir. Önce saklamak istediğiniz her ses kanalını ayrı ayrı dışa aktarın.",
   recordingSwitchStop: "Kaynağı değiştirmeden önce kaydı saklamak için altyazıları durdurun.",
   recordingSwitchSaveFailed: "Kayıt kaydedilemedi. Kaynak değiştirilmedi. Disk alanını kontrol edin veya “Kaydet ve dışa aktar” bölümünden WAV olarak dışa aktarın.",
   sessionExportPrivacy: "Her iki seçenek de varsayılan olarak kapalıdır. Yeni oturumların altyazılarını veya sesini bu cihazda saklamak için ilgili seçeneği açın. Seçeneği kapatmak bu oturumdaki ilgili kaydedilmemiş içeriği siler. Kayıtlı oturumlar korunur.",

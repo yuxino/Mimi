@@ -315,6 +315,7 @@ export const SETTINGS = {
   historyReadFailed: "Could not read history. Try again.",
   historyDeleteFailed: "Could not delete the recording. Try again.",
   historySaveFailed: "Could not write local history. Some content may be missing; check disk space.",
+  pendingRecordingWarning: "Turning this off deletes all unsaved audio from this session. Export each track you want to keep first.",
   recordingSwitchStop: "Stop captions to save this recording before switching sources.",
   recordingSwitchSaveFailed: "Recording couldn’t be saved. The source hasn’t changed. Check disk space or export a WAV from Save & export.",
   sessionExportPrivacy: "Both switches are off by default. Enable either to save captions or audio from new sessions on this device. Turning it off clears the corresponding unsaved content from this session. Saved sessions are unaffected.",

@@ -315,6 +315,7 @@ export const SETTINGS = {
   historyReadFailed: "No se pudo leer el historial. Inténtalo de nuevo.",
   historyDeleteFailed: "No se pudo eliminar la grabación. Inténtalo de nuevo.",
   historySaveFailed: "No se pudo escribir el historial local. Puede faltar contenido; comprueba el espacio en disco.",
+  pendingRecordingWarning: "Al desactivar esta opción se borrará todo el audio sin guardar de esta sesión. Exporta primero cada pista que quieras conservar.",
   recordingSwitchStop: "Detén los subtítulos para guardar la grabación antes de cambiar de fuente.",
   recordingSwitchSaveFailed: "No se pudo guardar la grabación. La fuente no cambió. Comprueba el espacio en disco o exporta un WAV desde «Guardar y exportar».",
   sessionExportPrivacy: "Ambas opciones están desactivadas de forma predeterminada. Actívalas para guardar los subtítulos o el audio de nuevas sesiones en este dispositivo. Al desactivar una opción se borra el contenido correspondiente sin guardar de esta sesión. Las sesiones guardadas se conservan.",

@@ -314,6 +314,7 @@ export const SETTINGS = {
   historyReadFailed: "Impossible de lire l’historique. Réessayez.",
   historyDeleteFailed: "Impossible de supprimer l’enregistrement. Réessayez.",
   historySaveFailed: "Impossible d’écrire l’historique local. Du contenu peut manquer ; vérifiez l’espace disque.",
+  pendingRecordingWarning: "Désactiver cette option efface tout l’audio non enregistré de cette session. Exportez d’abord chaque piste à conserver.",
   recordingSwitchStop: "Arrêtez les sous-titres pour enregistrer l’audio avant de changer de source.",
   recordingSwitchSaveFailed: "Échec de l’enregistrement. La source reste inchangée. Vérifiez l’espace disque ou exportez un WAV depuis « Enregistrer et exporter ».",
   sessionExportPrivacy: "Les deux options sont désactivées par défaut. Activez-les pour enregistrer localement les sous-titres ou l’audio des nouvelles sessions. Désactiver une option efface le contenu correspondant non enregistré de la session en cours. Les sessions enregistrées sont conservées.",

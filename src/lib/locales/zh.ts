@@ -314,6 +314,7 @@ export const SETTINGS = {
   historyReadFailed: "无法读取历史，请重试。",
   historyDeleteFailed: "记录未删除，请重试。",
   historySaveFailed: "本机记录写入失败，部分内容可能未保存。请检查磁盘空间。",
+  pendingRecordingWarning: "关闭会删除本次尚未保存的全部录音。请先分别导出要保留的音轨。",
   recordingSwitchStop: "请先停止字幕，保存本次录音后再切换音源。",
   recordingSwitchSaveFailed: "录音未能保存，音源未切换。请检查磁盘空间，或到「保存与导出」导出 WAV。",
   sessionExportPrivacy: "两个开关默认关闭。开启后，新会话的字幕或录音会保存在本机。关闭开关会清除本次尚未保存的对应内容，已保存的记录不受影响。",

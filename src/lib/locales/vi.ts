@@ -315,6 +315,7 @@ export const SETTINGS = {
   historyReadFailed: "Không thể đọc lịch sử. Hãy thử lại.",
   historyDeleteFailed: "Không thể xóa bản ghi. Hãy thử lại.",
   historySaveFailed: "Không thể ghi lịch sử cục bộ. Một số nội dung có thể bị thiếu; hãy kiểm tra dung lượng ổ đĩa.",
+  pendingRecordingWarning: "Tắt tùy chọn này sẽ xóa tất cả âm thanh chưa lưu của phiên này. Hãy xuất riêng từng bản âm thanh muốn giữ trước khi tắt.",
   recordingSwitchStop: "Hãy dừng phụ đề để lưu bản ghi âm trước khi đổi nguồn.",
   recordingSwitchSaveFailed: "Không lưu được bản ghi âm. Nguồn vẫn giữ nguyên. Hãy kiểm tra dung lượng ổ đĩa hoặc xuất WAV trong “Lưu & xuất”.",
   sessionExportPrivacy: "Cả hai tùy chọn đều tắt theo mặc định. Bật để lưu phụ đề hoặc âm thanh của các phiên mới trên thiết bị này. Khi tắt một tùy chọn, nội dung tương ứng chưa lưu của phiên này sẽ bị xóa. Các phiên đã lưu vẫn được giữ nguyên.",

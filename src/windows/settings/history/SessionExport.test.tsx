@@ -1930,6 +1930,7 @@ it("shows a recording archived by the panel while the session remains stopped", 
   await render();
   expect(host.querySelector('[data-history-id="current"]')).not.toBeNull();
   expect(host.textContent).toContain(I18N.settings.historySaveFailed);
+  expect(host.textContent).toContain(I18N.settings.pendingRecordingWarning);
 
   // Changing source in another window retries the previous failed stop.
   store.settings.recordSessionAudio = false;
@@ -1940,5 +1941,154 @@ it("shows a recording archived by the panel while the session remains stopped", 
   await flush(2_000);
   expect(host.querySelector('[data-history-id="current"]')).toBeNull();
   expect(host.querySelector('[data-history-id="recovered"]')).not.toBeNull();
+  expect(host.textContent).not.toContain(I18N.settings.pendingRecordingWarning);
   expect(ipc.sessionHistoryList).toHaveBeenCalledTimes(reads + 1);
+});
+
+describe("recording opt-out notice", () => {
+  function recordingToggle() {
+    return host.querySelector<HTMLButtonElement>(`button[role="switch"][aria-label="${I18N.settings.recordSessionAudio}"]`)!;
+  }
+  function exportButton() {
+    return [...recordingToggle().closest(".settings-row")!.querySelectorAll("button")]
+      .find(item => item.textContent === I18N.settings.exportAudio);
+  }
+  const pending = { transcriptCount: 0, audioBytes: 8, audioSources: ["system", "microphone"] };
+
+  it.each([false, true])("warns before switching off and keeps both tracks accessible after a save error=%s", async historySaveError => {
+    await select(1); // A saved reader must never become the quick export target.
+    await library();
+    store.settings.recordSessionAudio = true;
+    ipc.sessionArchiveState.mockResolvedValue({ ...pending, historySaveError });
+    await render();
+    const toggle = recordingToggle();
+    const row = toggle.closest(".settings-row")!;
+    const warning = row.querySelector<HTMLElement>('[role="status"]');
+    expect(warning).not.toBeNull();
+    expect(warning!.textContent).toBe(I18N.settings.pendingRecordingWarning);
+    expect(warning!.closest("details, [hidden], [aria-hidden=true]")).toBeNull();
+    const descriptions = toggle.getAttribute("aria-describedby")!.split(/\s+/);
+    expect(descriptions).toContain(warning!.id);
+    expect(descriptions.some(id => document.getElementById(id)?.textContent?.includes("1 GiB"))).toBe(true);
+    expect(toggle.disabled).toBe(false);
+    const action = exportButton()!;
+    expect(action.disabled).toBe(false);
+    action.focus();
+    await click(action);
+    expect(document.activeElement).toBe(button(I18N.settings.cancel));
+    await act(async () => { document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); });
+    expect(document.activeElement).toBe(action);
+    expect(ipc.sessionExport).not.toHaveBeenCalled();
+    expect(store.saveSettings).not.toHaveBeenCalled();
+    expect(ipc.sessionArchiveClear).not.toHaveBeenCalled();
+
+    await click(action);
+    await choose(I18N.settings.recordingSource, I18N.settings.audioInputMicrophone);
+    ipc.sessionExport.mockRejectedValueOnce(new Error("sensitive file path"));
+    await click(button(copy().chooseFile));
+    expect(ipc.sessionExport).toHaveBeenCalledExactlyOnceWith("audio", undefined, "microphone", undefined);
+    expect(host.textContent).toContain(I18N.settings.audioExportFailed);
+    expect(host.textContent).not.toContain("sensitive file path");
+    expect(toggle.getAttribute("aria-checked")).toBe("true");
+    expect(warning!.isConnected).toBe(true);
+    expect(exportButton()!.disabled).toBe(false);
+    expect(store.saveSettings).not.toHaveBeenCalled();
+
+    ipc.sessionExport.mockResolvedValueOnce(true);
+    await click(exportButton()!);
+    const source = document.querySelector(`.settings-confirmation [role="combobox"][aria-label="${I18N.settings.recordingSource}"]`);
+    expect(source?.textContent).toBe(I18N.settings.audioInputMicrophone);
+    await choose(I18N.settings.recordingSource, I18N.settings.audioInputSystem);
+    await click(button(copy().chooseFile));
+    expect(ipc.sessionExport).toHaveBeenLastCalledWith("audio", undefined, "system", undefined);
+    expect(store.saveSettings).not.toHaveBeenCalled();
+    expect(warning!.isConnected).toBe(true);
+    await click(toggle);
+    expect(store.saveSettings).toHaveBeenCalledExactlyOnceWith({ recordSessionAudio: false });
+    expect(ipc.sessionArchiveClear).not.toHaveBeenCalled();
+  });
+
+  it("does not warn for archived audio, an empty session or a failed write with no audio", async () => {
+    await library();
+    store.settings.recordSessionAudio = true;
+    ipc.sessionHistoryList.mockResolvedValue(catalog(true));
+    ipc.sessionArchiveState.mockResolvedValue({ transcriptCount: 0, audioBytes: 0 });
+    await render(false);
+    await render();
+    await select(0);
+    expect(host.querySelector(".session-workspace__audio-source")).not.toBeNull();
+    await library();
+    expect(host.textContent).not.toContain(I18N.settings.pendingRecordingWarning);
+    expect(exportButton()).toBeUndefined();
+
+    ipc.sessionArchiveState.mockResolvedValue({ transcriptCount: 1, audioBytes: 0, historySaveError: true });
+    await flush(1_000);
+    expect(host.textContent).toContain(I18N.settings.historySaveFailed);
+    expect(host.textContent).not.toContain(I18N.settings.pendingRecordingWarning);
+    expect(exportButton()).toBeUndefined();
+  });
+
+  it("follows the pending track and dismisses the shortcut when the session changes", async () => {
+    await library();
+    store.settings.recordSessionAudio = true;
+    store.session.isActive = true;
+    ipc.sessionArchiveState.mockResolvedValue({ ...pending, transcriptCount: 2, audioSources: ["microphone"] });
+    await render();
+    expect(recordingToggle().disabled).toBe(true);
+    expect(exportButton()).toBeUndefined();
+    store.session.isActive = false;
+    await render();
+    const warning = recordingToggle().closest(".settings-row")!.querySelector('[role="status"]')!;
+    await click(exportButton()!);
+    await click(button(copy().chooseFile));
+    expect(ipc.sessionExport).toHaveBeenCalledExactlyOnceWith("audio", undefined, "microphone", undefined);
+    expect(warning.isConnected).toBe(true); // Native file chooser cancelled.
+    await click(exportButton()!);
+    store.session.isActive = true;
+    await render();
+    expect(document.querySelector(".settings-confirmation")).toBeNull();
+    store.session.isActive = false;
+    ipc.sessionArchiveState.mockResolvedValue({ transcriptCount: 0, audioBytes: 0, audioSources: [] });
+    await render();
+    expect(exportButton()).toBeUndefined();
+    expect(recordingToggle().getAttribute("aria-describedby")).not.toContain(warning.id);
+    expect(store.saveSettings).not.toHaveBeenCalled();
+  });
+
+  it("describes late audio to a focused switch and drops the warning after archival", async () => {
+    await library();
+    store.settings.recordSessionAudio = true;
+    await render();
+    const toggle = recordingToggle();
+    toggle.focus();
+    const status = toggle.closest(".settings-row")!.querySelector('[role="status"]')!;
+    expect(status.textContent).toBe("");
+    ipc.sessionArchiveState.mockResolvedValue(pending);
+    await flush(1_000);
+    expect(status.textContent).toBe(I18N.settings.pendingRecordingWarning);
+    expect(toggle.getAttribute("aria-describedby")!.split(" ")[0]).toBe(status.id);
+    expect(document.activeElement).toBe(toggle);
+    ipc.sessionArchiveState.mockResolvedValue({ transcriptCount: 0, audioBytes: 0 });
+    await flush(1_000);
+    expect(status.textContent).toBe("");
+    expect(toggle.getAttribute("aria-describedby")).not.toContain(status.id);
+    expect(exportButton()).toBeUndefined();
+    expect(document.activeElement).toBe(toggle);
+  });
+
+  it("allows immediate opt-out even when the failed recording cannot be exported", async () => {
+    await library();
+    store.settings.recordSessionAudio = true;
+    ipc.sessionArchiveState.mockResolvedValue({ ...pending, historySaveError: true, audioSources: [] });
+    await render();
+    expect(host.textContent).toContain(I18N.settings.pendingRecordingWarning);
+    expect(exportButton()!.disabled).toBe(true);
+    await click(recordingToggle());
+    expect(store.saveSettings).toHaveBeenCalledExactlyOnceWith({ recordSessionAudio: false });
+    expect(ipc.sessionExport).not.toHaveBeenCalled();
+    expect(ipc.sessionArchiveClear).not.toHaveBeenCalled();
+    store.settings.recordSessionAudio = false;
+    await render();
+    expect(host.textContent).not.toContain(I18N.settings.pendingRecordingWarning);
+  });
 });

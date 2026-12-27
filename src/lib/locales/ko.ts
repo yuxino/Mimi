@@ -314,6 +314,7 @@ export const SETTINGS = {
   historyReadFailed: "기록을 읽을 수 없습니다. 다시 시도하세요.",
   historyDeleteFailed: "녹음 기록을 삭제할 수 없습니다. 다시 시도하세요.",
   historySaveFailed: "로컬 기록을 저장할 수 없습니다. 일부 내용이 누락될 수 있습니다. 디스크 공간을 확인하세요.",
+  pendingRecordingWarning: "끄면 이번 세션에서 저장하지 않은 녹음이 모두 삭제됩니다. 보관할 트랙을 먼저 각각 내보내세요.",
   recordingSwitchStop: "음원을 전환하기 전에 자막을 중지하여 녹음을 저장하세요.",
   recordingSwitchSaveFailed: "녹음을 저장하지 못해 음원이 변경되지 않았습니다. 디스크 여유 공간을 확인하거나 ‘저장 및 내보내기’에서 WAV로 내보내세요.",
   sessionExportPrivacy: "두 옵션은 기본적으로 꺼져 있습니다. 켜면 새 세션의 자막이나 녹음이 이 기기에 저장됩니다. 옵션을 끄면 이번 세션에서 아직 저장하지 않은 해당 내용이 삭제됩니다. 저장된 세션은 유지됩니다.",

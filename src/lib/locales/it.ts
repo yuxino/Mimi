@@ -315,6 +315,7 @@ export const SETTINGS = {
   historyReadFailed: "Impossibile leggere la cronologia. Riprova.",
   historyDeleteFailed: "Impossibile eliminare la registrazione. Riprova.",
   historySaveFailed: "Impossibile scrivere la cronologia locale. Alcuni contenuti potrebbero mancare; controlla lo spazio su disco.",
+  pendingRecordingWarning: "Disattivando questa opzione elimini tutto l’audio non salvato di questa sessione. Esporta prima ogni traccia che vuoi conservare.",
   recordingSwitchStop: "Interrompi i sottotitoli per salvare la registrazione prima di cambiare sorgente.",
   recordingSwitchSaveFailed: "Registrazione non salvata. La sorgente è rimasta invariata. Controlla lo spazio su disco o esporta un WAV da «Salva ed esporta».",
   sessionExportPrivacy: "Entrambe le opzioni sono disattivate per impostazione predefinita. Attivale per salvare i sottotitoli o l’audio delle nuove sessioni sul dispositivo. Disattivando un’opzione elimini i relativi contenuti non salvati di questa sessione. Le sessioni salvate restano intatte.",

@@ -314,6 +314,7 @@ export const SETTINGS = {
   historyReadFailed: "Verlauf konnte nicht gelesen werden. Erneut versuchen.",
   historyDeleteFailed: "Aufzeichnung konnte nicht gelöscht werden. Erneut versuchen.",
   historySaveFailed: "Lokaler Verlauf konnte nicht geschrieben werden. Einige Inhalte fehlen möglicherweise; prüfe den Speicherplatz.",
+  pendingRecordingWarning: "Beim Ausschalten werden alle ungespeicherten Aufnahmen dieser Sitzung gelöscht. Exportiere vorher jede Spur, die du behalten möchtest.",
   recordingSwitchStop: "Stoppe die Untertitel, um die Aufnahme vor dem Quellenwechsel zu speichern.",
   recordingSwitchSaveFailed: "Aufnahme nicht gespeichert. Die Quelle bleibt unverändert. Prüfe den Speicherplatz oder exportiere eine WAV-Datei unter „Speichern & Exportieren“.",
   sessionExportPrivacy: "Beide Schalter sind standardmäßig aus. Wenn du sie aktivierst, werden Untertitel oder Aufnahmen neuer Sitzungen lokal gespeichert. Ausschalten löscht die zugehörigen ungespeicherten Daten dieser Sitzung. Gespeicherte Sitzungen bleiben erhalten.",

@@ -315,6 +315,7 @@ export const SETTINGS = {
   historyReadFailed: "Nie udało się odczytać historii. Spróbuj ponownie.",
   historyDeleteFailed: "Nie udało się usunąć nagrania. Spróbuj ponownie.",
   historySaveFailed: "Nie udało się zapisać lokalnej historii. Część treści może być niekompletna; sprawdź miejsce na dysku.",
+  pendingRecordingWarning: "Wyłączenie tej opcji usunie wszystkie niezapisane nagrania z tej sesji. Najpierw wyeksportuj każdą ścieżkę, którą chcesz zachować.",
   recordingSwitchStop: "Przed zmianą źródła zatrzymaj napisy, aby zapisać nagranie.",
   recordingSwitchSaveFailed: "Nie udało się zapisać nagrania. Źródło pozostało bez zmian. Sprawdź miejsce na dysku lub wyeksportuj WAV w sekcji „Zapis i eksport”.",
   sessionExportPrivacy: "Obie opcje są domyślnie wyłączone. Włącz je, aby zapisywać napisy lub dźwięk nowych sesji na tym urządzeniu. Wyłączenie opcji usuwa powiązane niezapisane dane bieżącej sesji. Zapisane sesje pozostają bez zmian.",

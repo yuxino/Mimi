@@ -315,6 +315,7 @@ export const SETTINGS = {
   historyReadFailed: "Não foi possível ler o histórico. Tente novamente.",
   historyDeleteFailed: "Não foi possível excluir a gravação. Tente novamente.",
   historySaveFailed: "Não foi possível gravar o histórico local. Parte do conteúdo pode estar faltando; verifique o espaço em disco.",
+  pendingRecordingWarning: "Desativar esta opção apaga todo o áudio não salvo desta sessão. Exporte antes cada faixa que quiser manter.",
   recordingSwitchStop: "Pare as legendas para salvar a gravação antes de trocar de fonte.",
   recordingSwitchSaveFailed: "Não foi possível salvar a gravação. A fonte não mudou. Verifique o espaço em disco ou exporte um WAV em “Salvar e exportar”.",
   sessionExportPrivacy: "As duas opções vêm desativadas. Ative-as para salvar as legendas ou o áudio das novas sessões neste dispositivo. Desativar uma opção apaga o conteúdo correspondente ainda não salvo desta sessão. As sessões salvas são preservadas.",
