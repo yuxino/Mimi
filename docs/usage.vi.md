@@ -24,7 +24,7 @@ Các phiên bản cũ gọi Mô hình & dịch vụ là «Giọng nói và dịc
 **macOS · Windows · Linux**
 
 1. Tải DMG Apple silicon hoặc Intel cho macOS, EXE, MSI hoặc ZIP di động cho Windows x64, hoặc .deb / AppImage cho Linux x86_64 từ [bản phát hành mới nhất](https://github.com/yuxino/mimi/releases/latest), hoặc biên dịch từ mã nguồn.
-2. Mở Cài đặt → Mô hình & dịch vụ, thêm một cấu hình, nhập thông tin xác thực mà dịch vụ yêu cầu rồi lưu. Chọn ngôn ngữ nhận dạng và ngôn ngữ dịch.
+2. <a id="desktop-service"></a>Mở Cài đặt → Mô hình & dịch vụ, thêm một cấu hình, nhập thông tin xác thực mà dịch vụ yêu cầu rồi lưu. Chọn ngôn ngữ nhận dạng và ngôn ngữ dịch.
 3. Phát nội dung có tiếng nói và bật Phụ đề trực tiếp trong Phụ đề. Bạn cũng có thể bắt đầu từ menu gốc của biểu tượng mimi trên thanh menu hoặc khay hệ thống. Trên macOS 14.2+, thu Tất cả ứng dụng hoặc một ứng dụng cụ thể hỗ trợ Chỉ ghi âm thanh hệ thống. Quyền màn hình đã cấp được dùng lại, không xin thêm quyền chỉ dành cho âm thanh. macOS 13–14.1 cần Ghi màn hình và âm thanh hệ thống.
 
 Biểu tượng khay dùng menu hệ thống để bắt đầu hoặc dừng phụ đề, chế độ hiển thị, Cài đặt và Thoát; trên macOS còn có Hiện trong Dock. Cấu hình dịch vụ, ngôn ngữ, khóa và chế độ đắm chìm trong Cài đặt. Máy Mac được hỗ trợ có thể dùng nhận dạng giọng nói cục bộ miễn phí của Apple mà không cần khóa API; hãy chuẩn bị gói ngôn ngữ và chọn dịch văn bản riêng.
@@ -72,7 +72,7 @@ Chuyển sang hoặc áp dụng lại một cấu hình sẽ khôi phục cặp 
 
 Máy tính mặc định dùng âm thanh hệ thống. Trong Cài đặt hoặc điều khiển nổi, chọn âm thanh hệ thống, micrô hoặc cả hai. Micrô dùng micrô mặc định của hệ thống và xin quyền khi bắt đầu thu, nếu cần. Khi bật cả hai, mỗi nguồn có kết nối nhận dạng, phụ đề và mức dùng dịch vụ riêng. Đổi nguồn sẽ tắt ghi âm; bật lại trong Lưu & xuất nếu cần.
 
-Trên macOS và Windows bản dựng 20348 trở lên, dùng bộ chọn ứng dụng để dịch âm thanh của một ứng dụng. Trên Linux, bộ chọn đó chọn một luồng phát, hiện dạng tên ứng dụng · tên luồng. Bắt đầu phát và làm mới nếu chưa thấy; các luồng của cùng một ứng dụng là các lựa chọn riêng.
+<a id="desktop-audio"></a>Trên macOS và Windows bản dựng 20348 trở lên, dùng bộ chọn ứng dụng để dịch âm thanh của một ứng dụng. Trên Linux, bộ chọn đó chọn một luồng phát, hiện dạng tên ứng dụng · tên luồng. Bắt đầu phát và làm mới nếu chưa thấy; các luồng của cùng một ứng dụng là các lựa chọn riêng.
 
 Trong Cài đặt → Lưu & xuất, chọn có lưu phụ đề hoặc ghi các nguồn âm thanh đã chọn hay không. Cả hai công tắc mặc định tắt. Khi bật, nội dung được ghi dần vào tệp phiên cục bộ riêng; âm thanh hệ thống và micrô vẫn tách biệt. Tắt một tùy chọn sẽ xóa nội dung của phiên hiện tại; phiên đã lưu phải xóa rõ ràng.
 

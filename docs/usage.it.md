@@ -24,7 +24,7 @@ Le versioni precedenti chiamano Modelli e servizi «Voce e traduzione».
 **macOS · Windows · Linux**
 
 1. Scarica il DMG Apple silicon o Intel per macOS, un EXE, MSI o ZIP portatile per Windows x64, oppure un .deb / AppImage per Linux x86_64 dall’[ultima versione](https://github.com/yuxino/mimi/releases/latest), oppure compila dal codice.
-2. Apri Impostazioni → Modelli e servizi, aggiungi una configurazione, inserisci le credenziali richieste dal servizio e salva. Scegli le lingue di riconoscimento e di traduzione.
+2. <a id="desktop-service"></a>Apri Impostazioni → Modelli e servizi, aggiungi una configurazione, inserisci le credenziali richieste dal servizio e salva. Scegli le lingue di riconoscimento e di traduzione.
 3. Riproduci qualcosa e attiva Sottotitoli in diretta in Sottotitoli. Puoi anche avviare dal menu nativo dell’icona mimi nella barra dei menu o nell’area di notifica. Su macOS 14.2+, catturare Tutte le app o un’app specifica supporta Solo registrazione audio di sistema. Le autorizzazioni schermo già concesse vengono riutilizzate senza una richiesta separata solo audio. macOS 13–14.1 richiede Registrazione schermo e audio di sistema.
 
 L’icona nell’area di notifica usa il menu di sistema per avviare o fermare i sottotitoli, la modalità di visualizzazione, Impostazioni e Esci; su macOS offre anche Mostra nel Dock. Configura servizi, lingue, blocco e modalità immersiva in Impostazioni. I Mac supportati possono usare il riconoscimento vocale locale e gratuito di Apple senza chiave API; prepara le risorse linguistiche e scegli a parte la traduzione del testo.
@@ -72,7 +72,7 @@ Passare a una configurazione o riapplicarla ripristina la coppia salvata. Le mod
 
 Il desktop usa l’audio di sistema per impostazione predefinita. In Impostazioni o nei controlli fluttuanti, scegli audio di sistema, microfono o entrambi. Il microfono usa il microfono predefinito del sistema e chiede il permesso all’avvio della cattura, se serve. Con entrambi, ogni ingresso ha la propria connessione di riconoscimento, i propri sottotitoli e il proprio uso del servizio. Cambiare gli ingressi disattiva la registrazione audio; riattivala in Salva ed esporta se ti serve.
 
-Su macOS e su Windows build 20348+, usa il selettore di app per tradurre l’audio di un’app. Su Linux, lo stesso selettore sceglie un flusso di riproduzione, mostrato come nome applicazione · nome flusso. Avvia la riproduzione e aggiorna se manca; i flussi della stessa app sono scelte distinte.
+<a id="desktop-audio"></a>Su macOS e su Windows build 20348+, usa il selettore di app per tradurre l’audio di un’app. Su Linux, lo stesso selettore sceglie un flusso di riproduzione, mostrato come nome applicazione · nome flusso. Avvia la riproduzione e aggiorna se manca; i flussi della stessa app sono scelte distinte.
 
 In Impostazioni → Salva ed esporta, scegli se salvare i sottotitoli o registrare gli ingressi audio selezionati. Entrambi gli interruttori sono spenti per impostazione predefinita. Se attivati, il contenuto viene scritto in modo incrementale in file di sessione locali e privati; audio di sistema e microfono restano separati. Spegnere un’opzione cancella il contenuto della sessione corrente; le sessioni già salvate vanno eliminate in modo esplicito.
 

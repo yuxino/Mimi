@@ -24,7 +24,7 @@ Eski sürümler Modeller ve hizmetler’e «Konuşma ve çeviri» der.
 **macOS · Windows · Linux**
 
 1. [En son sürümden](https://github.com/yuxino/mimi/releases/latest) macOS için Apple silicon veya Intel DMG, Windows x64 için EXE, MSI veya taşınabilir ZIP, ya da Linux x86_64 için .deb / AppImage indirin veya kaynaktan derleyin.
-2. Ayarlar → Modeller ve hizmetler’i açın, bir yapılandırma ekleyin, hizmetin istediği kimlik bilgilerini girin ve kaydedin. Tanıma ve çeviri dillerini seçin.
+2. <a id="desktop-service"></a>Ayarlar → Modeller ve hizmetler’i açın, bir yapılandırma ekleyin, hizmetin istediği kimlik bilgilerini girin ve kaydedin. Tanıma ve çeviri dillerini seçin.
 3. Bir şey oynatın ve Altyazılar’da Canlı altyazılar’ı açın. mimi menü çubuğu veya sistem tepsisi simgesinin yerel menüsünden de başlatabilirsiniz. macOS 14.2+ üzerinde Tüm uygulamalar veya seçili bir uygulama, Yalnızca sistem sesi kaydı’nı destekler. Var olan ekran izinleri, ayrı bir yalnızca ses izni istenmeden yeniden kullanılır. macOS 13–14.1 Ekran ve Sistem Sesi Kaydı ister.
 
 Tepsi simgesi altyazıları başlatmak veya durdurmak, görüntüleme modu, Ayarlar ve Çıkış için sistem menüsünü kullanır; macOS’ta Dock’ta göster de vardır. Hizmetleri, dilleri, kilidi ve Odak modunu Ayarlar’da yapılandırın. Desteklenen Mac’ler API anahtarı olmadan ücretsiz yerel Apple konuşma tanımayı kullanabilir; dil kaynaklarını hazırlayın ve metin çevirisini ayrı seçin.
@@ -72,7 +72,7 @@ Bir yapılandırmaya geçmek veya yeniden uygulamak kayıtlı çiftini geri yük
 
 Masaüstü varsayılan olarak sistem sesini kullanır. Ayarlar’da veya yüzen denetimlerde sistem sesi, mikrofon veya ikisini seçin. Mikrofon, sistemin varsayılan mikrofonunu kullanır ve gerekirse yakalama başlarken izin ister. İkisi de seçiliyken her girişin kendi tanıma bağlantısı, altyazısı ve hizmet kullanımı vardır. Girişleri değiştirmek ses kaydını kapatır; gerekirse Kaydet ve dışa aktar’da yeniden açın.
 
-macOS ve Windows build 20348+ üzerinde bir uygulamanın sesini çevirmek için uygulama seçiciyi kullanın. Linux’ta aynı seçici, uygulama adı · akış adı olarak listelenen bir oynatma akışı seçer. Eksikse oynatmayı başlatıp yenileyin; aynı uygulamanın akışları ayrı seçeneklerdir.
+<a id="desktop-audio"></a>macOS ve Windows build 20348+ üzerinde bir uygulamanın sesini çevirmek için uygulama seçiciyi kullanın. Linux’ta aynı seçici, uygulama adı · akış adı olarak listelenen bir oynatma akışı seçer. Eksikse oynatmayı başlatıp yenileyin; aynı uygulamanın akışları ayrı seçeneklerdir.
 
 Ayarlar → Kaydet ve dışa aktar altında altyazı kaydedilip kaydedilmeyeceğini veya seçili ses girişlerinin kaydedilip kaydedilmeyeceğini seçin. İki anahtar da varsayılan olarak kapalıdır. Açıldığında içerik, özel yerel oturum dosyalarına artımlı yazılır; sistem ve mikrofon sesi ayrı kalır. Bir seçeneği kapatmak geçerli oturumun içeriğini temizler; kayıtlı oturumların açıkça silinmesi gerekir.
 

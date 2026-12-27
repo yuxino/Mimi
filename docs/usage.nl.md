@@ -24,7 +24,7 @@ Oudere versies noemen Modellen en diensten «Spraak en vertaling».
 **macOS · Windows · Linux**
 
 1. Download de Apple silicon- of Intel-DMG voor macOS, een EXE, MSI of draagbare ZIP voor Windows x64, of een .deb / AppImage voor Linux x86_64 van de [nieuwste release](https://github.com/yuxino/mimi/releases/latest), of bouw vanuit de bron.
-2. Open Instellingen → Modellen en diensten, voeg een configuratie toe, vul de gevraagde dienstcredentials in en sla op. Kies de herkennings- en vertaaltaal.
+2. <a id="desktop-service"></a>Open Instellingen → Modellen en diensten, voeg een configuratie toe, vul de gevraagde dienstcredentials in en sla op. Kies de herkennings- en vertaaltaal.
 3. Speel iets af en zet Live ondertitels aan onder Ondertitels. Je kunt ook starten vanuit het systeemeigen menu van het mimi-pictogram in de menubalk of het systeemvak. Op macOS 14.2+ ondersteunt het vastleggen van Alle apps of een gekozen app Alleen systeemgeluidsopname. Bestaande schermrechten worden hergebruikt zonder een aparte alleen-audioaanvraag. macOS 13–14.1 vereist Scherm- en systeemgeluidsopname.
 
 Het systeemvakpictogram gebruikt het systeemmenu voor starten en stoppen van ondertitels, de weergavemodus, Instellingen en Stoppen; macOS biedt ook Toon in Dock. Stel diensten, talen, vergrendeling en de immersieve modus in via Instellingen. Ondersteunde Macs kunnen gratis lokale Apple-spraakherkenning gebruiken zonder API-sleutel; bereid de taalbronnen voor en kies tekstvertaling apart.
@@ -72,7 +72,7 @@ Overschakelen naar of opnieuw toepassen van een configuratie herstelt het opgesl
 
 De desktop gebruikt standaard systeemaudio. Kies in Instellingen of in de zwevende bediening systeemaudio, microfoon of beide. De microfoon gebruikt de standaardmicrofoon van het systeem en vraagt toestemming wanneer het vastleggen start, als dat nodig is. Bij beide heeft elke invoer een eigen herkenningsverbinding, eigen ondertitels en eigen dienstgebruik. Invoer wijzigen zet audio-opname uit; zet die zo nodig weer aan in Opslaan en exporteren.
 
-Gebruik op macOS en Windows build 20348+ de appkiezer om de audio van een gekozen app te vertalen. Op Linux kiest dezelfde kiezer één afspeelstroom, getoond als applicatienaam · stroomnaam. Start het afspelen en vernieuw als de stroom ontbreekt; stromen van dezelfde app zijn aparte keuzes.
+<a id="desktop-audio"></a>Gebruik op macOS en Windows build 20348+ de appkiezer om de audio van een gekozen app te vertalen. Op Linux kiest dezelfde kiezer één afspeelstroom, getoond als applicatienaam · stroomnaam. Start het afspelen en vernieuw als de stroom ontbreekt; stromen van dezelfde app zijn aparte keuzes.
 
 Kies onder Instellingen → Opslaan en exporteren of je ondertitels opslaat of de gekozen audio-invoer opneemt. Beide schakelaars staan standaard uit. Als ze aan staan, wordt inhoud stapsgewijs naar privé lokale sessiebestanden geschreven; systeem- en microfoonaudio blijven gescheiden. Een optie uitzetten wist de inhoud van de huidige sessie; opgeslagen sessies moeten expliciet worden verwijderd.
 

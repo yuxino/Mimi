@@ -24,7 +24,7 @@ Dans les anciennes versions, Modèles et services s’appelle « Parole et tradu
 **macOS · Windows · Linux**
 
 1. Téléchargez le DMG macOS pour puce Apple ou Intel, le EXE / MSI / ZIP portable Windows x64, ou le .deb / AppImage Linux x86_64 depuis la [dernière version](https://github.com/yuxino/mimi/releases/latest). Vous pouvez aussi compiler les sources.
-2. Ouvrez Réglages → Modèles et services, ajoutez une configuration, saisissez les identifiants demandés et enregistrez. Choisissez les langues de reconnaissance et de traduction.
+2. <a id="desktop-service"></a>Ouvrez Réglages → Modèles et services, ajoutez une configuration, saisissez les identifiants demandés et enregistrez. Choisissez les langues de reconnaissance et de traduction.
 3. Lancez un contenu audio et activez les sous-titres en direct dans Sous-titres, ou démarrez depuis l’icône mimi de la barre de menus ou de la zone de notification. Sous macOS 14.2 et ultérieur, toutes les applications et une application sélectionnée peuvent utiliser l’autorisation d’enregistrement de l’audio système uniquement. Les autorisations de capture d’écran existantes sont réutilisées sans autre demande. macOS 13–14.1 exige l’enregistrement de l’écran et de l’audio système.
 
 L’icône mimi utilise le menu système pour démarrer/arrêter les sous-titres, choisir leur affichage, ouvrir les réglages et quitter ; macOS propose aussi l’affichage dans le Dock. Configurez les services, langues, verrouillage et mode immersif dans les réglages. Les Mac compatibles peuvent utiliser gratuitement la reconnaissance vocale locale Apple, sans clé API. Préparez les ressources linguistiques et choisissez la traduction séparément.
@@ -73,7 +73,7 @@ Changer ou réappliquer une configuration restaure sa paire enregistrée. Une mo
 
 L’audio du système est utilisé par défaut. Dans Réglages ou les commandes flottantes, choisissez l’audio du système, le microphone ou les deux. Le microphone utilise l’entrée par défaut et demande l’autorisation au début de la capture si nécessaire. Avec deux sources, connexions de reconnaissance, sous-titres et consommation du service sont indépendants. Changer de source désactive l’enregistrement ; réactivez-le si nécessaire dans Enregistrer et exporter.
 
-Sous macOS et Windows build 20348+, le sélecteur d’applications permet de choisir le son d’une application. Sous Linux, le même sélecteur permet de choisir un flux de lecture, affiché comme nom d’application · nom du flux. Lancez la lecture et actualisez la liste si le flux manque ; les flux d’une même application sont proposés séparément.
+<a id="desktop-audio"></a>Sous macOS et Windows build 20348+, le sélecteur d’applications permet de choisir le son d’une application. Sous Linux, le même sélecteur permet de choisir un flux de lecture, affiché comme nom d’application · nom du flux. Lancez la lecture et actualisez la liste si le flux manque ; les flux d’une même application sont proposés séparément.
 
 Dans Réglages → Enregistrer et exporter, choisissez d’enregistrer les sous-titres ou les sources audio sélectionnées. Les deux options sont désactivées par défaut. Les contenus sont écrits progressivement dans des fichiers privés locaux, avec des fichiers audio séparés pour le système et le microphone. Désactiver une option efface son contenu de la session en cours. Les sessions déjà enregistrées nécessitent une suppression explicite.
 

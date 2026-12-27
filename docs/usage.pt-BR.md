@@ -24,7 +24,7 @@ Versões antigas chamam Modelos e serviços de «Fala e tradução».
 **macOS · Windows · Linux**
 
 1. Baixe o DMG Apple silicon ou Intel para macOS, um EXE, MSI ou ZIP portátil do Windows x64, ou um .deb / AppImage do Linux x86_64 na [versão mais recente](https://github.com/yuxino/mimi/releases/latest), ou compile a partir do código.
-2. Abra Configurações → Modelos e serviços, adicione uma configuração, informe as credenciais pedidas pelo serviço e salve. Escolha os idiomas de reconhecimento e de tradução.
+2. <a id="desktop-service"></a>Abra Configurações → Modelos e serviços, adicione uma configuração, informe as credenciais pedidas pelo serviço e salve. Escolha os idiomas de reconhecimento e de tradução.
 3. Reproduza algo e ative Legendas ao vivo em Legendas. Também dá para começar pelo menu nativo do ícone mimi na barra de menus ou na bandeja. No macOS 14.2+, capturar Todos os aplicativos ou um aplicativo específico aceita Somente gravação de áudio do sistema. Permissões de tela já concedidas são reutilizadas sem um pedido separado só de áudio. O macOS 13–14.1 exige Gravação de tela e áudio do sistema.
 
 O ícone da bandeja usa o menu do sistema para iniciar ou parar legendas, o modo de exibição, Configurações e Sair; no macOS também oferece Mostrar no Dock. Configure serviços, idiomas, bloqueio e modo imersivo em Configurações. Macs compatíveis podem usar o reconhecimento de fala local e gratuito da Apple sem chave de API; prepare os recursos de idioma e escolha a tradução de texto à parte.
@@ -72,7 +72,7 @@ Mudar para uma configuração ou reaplicá-la restaura o par salvo. Mudanças te
 
 A área de trabalho usa o áudio do sistema por padrão. Em Configurações ou nos controles flutuantes, escolha áudio do sistema, microfone ou ambos. O microfone usa o microfone padrão do sistema e pede permissão ao iniciar a captura, se necessário. Com ambos, cada entrada tem a própria conexão de reconhecimento, as próprias legendas e o próprio uso do serviço. Mudar as entradas desliga a gravação de áudio; ative-a de novo em Salvar e exportar se precisar.
 
-No macOS e no Windows build 20348+, use o seletor de aplicativos para traduzir o áudio de um app. No Linux, o mesmo seletor escolhe um fluxo de reprodução, mostrado como nome do aplicativo · nome do fluxo. Comece a reprodução e atualize se ele não aparecer; fluxos do mesmo app são escolhas separadas.
+<a id="desktop-audio"></a>No macOS e no Windows build 20348+, use o seletor de aplicativos para traduzir o áudio de um app. No Linux, o mesmo seletor escolhe um fluxo de reprodução, mostrado como nome do aplicativo · nome do fluxo. Comece a reprodução e atualize se ele não aparecer; fluxos do mesmo app são escolhas separadas.
 
 Em Configurações → Salvar e exportar, escolha se quer salvar legendas ou gravar as entradas de áudio selecionadas. Os dois interruptores ficam desligados por padrão. Quando ligados, o conteúdo é escrito de forma incremental em arquivos de sessão locais e privados; o áudio do sistema e o do microfone continuam separados. Desligar uma opção apaga o conteúdo da sessão atual; sessões já salvas precisam ser excluídas de forma explícita.
 

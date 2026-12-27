@@ -24,7 +24,7 @@ In älteren Versionen heißt Modelle & Dienste „Sprache & Übersetzung“.
 **macOS · Windows · Linux**
 
 1. Lade die macOS-DMG für Apple-Chip oder Intel, Windows x64 EXE / MSI / portable ZIP oder Linux x86_64 .deb / AppImage von der [neuesten Veröffentlichung](https://github.com/yuxino/mimi/releases/latest). Du kannst Mimi auch aus dem Quellcode bauen.
-2. Öffne Einstellungen → Modelle & Dienste, füge eine Konfiguration hinzu, gib die angeforderten Zugangsdaten ein und speichere. Wähle Erkennungs- und Übersetzungssprache.
+2. <a id="desktop-service"></a>Öffne Einstellungen → Modelle & Dienste, füge eine Konfiguration hinzu, gib die angeforderten Zugangsdaten ein und speichere. Wähle Erkennungs- und Übersetzungssprache.
 3. Spiele Audio ab und aktiviere die Live-Untertitel unter Untertitel oder starte über das mimi-Symbol in der Menüleiste bzw. Taskleiste. Ab macOS 14.2 unterstützen alle Anwendungen und eine ausgewählte Anwendung die Berechtigung nur für Systemaudio. Bestehende Bildschirmaufnahme-Berechtigungen werden ohne zusätzliche Audio-Berechtigung weiterverwendet. macOS 13–14.1 benötigt Bildschirm- und Systemaudioaufnahme.
 
 Das mimi-Tray-Symbol verwendet das Systemmenü für Start/Stopp, Untertitelanzeige, Einstellungen und Beenden; macOS bietet zusätzlich die Dock-Anzeige. Dienste, Sprachen, Sperre und immersiven Modus stellst du in den Einstellungen ein. Unterstützte Macs können die kostenlose lokale Apple-Spracherkennung ohne API-Schlüssel nutzen. Bereite die Sprachressourcen vor und wähle die Textübersetzung separat.
@@ -73,7 +73,7 @@ Beim Wechsel oder erneuten Anwenden wird das gespeicherte Paar wiederhergestellt
 
 Systemaudio ist voreingestellt. Wähle in Einstellungen oder den schwebenden Bedienelementen Systemaudio, Mikrofon oder beide. Das Mikrofon verwendet das Standard-Eingabegerät und fordert nötige Berechtigungen erst beim Erfassungsstart an. Bei zwei Eingängen sind Erkennungsverbindungen, Untertitel und Dienstverbrauch unabhängig. Ein Eingangswechsel schaltet die Aufnahme aus; aktiviere sie bei Bedarf unter Speichern & Exportieren erneut.
 
-Unter macOS und Windows build 20348+ kannst du mit der App-Auswahl das Audio einer bestimmten Anwendung wählen. Unter Linux wählt dieselbe Auswahl einen einzelnen Wiedergabestream, angezeigt als Anwendungsname · Streamname. Starte die Wiedergabe und aktualisiere die Liste, falls er fehlt. Mehrere Streams derselben Anwendung werden getrennt aufgeführt.
+<a id="desktop-audio"></a>Unter macOS und Windows build 20348+ kannst du mit der App-Auswahl das Audio einer bestimmten Anwendung wählen. Unter Linux wählt dieselbe Auswahl einen einzelnen Wiedergabestream, angezeigt als Anwendungsname · Streamname. Starte die Wiedergabe und aktualisiere die Liste, falls er fehlt. Mehrere Streams derselben Anwendung werden getrennt aufgeführt.
 
 Unter Einstellungen → Speichern & Exportieren kannst du Untertitel speichern oder die ausgewählten Audioeingänge aufnehmen. Beide Optionen sind standardmäßig aus. Aktivierte Inhalte werden fortlaufend in private lokale Sitzungsdateien geschrieben; Systemaudio und Mikrofon bleiben getrennt. Ausschalten löscht den entsprechenden Inhalt der aktuellen Sitzung. Bereits gespeicherte Aufzeichnungen musst du ausdrücklich löschen.
 
