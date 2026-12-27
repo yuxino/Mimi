@@ -18,6 +18,7 @@ const MAX_AUDIO_PROCESSES: usize = 4096;
 
 /// Both capture backends retain the original application, not just its PID.
 /// AppKit can reuse a PID or change it after automatic termination.
+#[derive(Clone, PartialEq)]
 pub(super) struct CaptureInstance {
     app: Retained<NSRunningApplication>,
     pid: i32,
@@ -90,13 +91,34 @@ fn scan_live_owners<T>(
     result
 }
 
+/// Keep the first inclusion list for the entire selection, including provider
+/// retries. Neither a reused PID nor a matching bundle ID proves continuity.
+/// Both backends validate before creating a native stream or tap.
+pub(super) fn validate_instances<T: Clone + PartialEq>(
+    original: &OnceLock<Vec<T>>,
+    current: &[T],
+) -> Result<(), SystemAudioCaptureError> {
+    if current.is_empty() {
+        return Err(SystemAudioCaptureError::ApplicationUnavailable);
+    }
+    let allowed = original.get_or_init(|| current.to_vec());
+    if current.iter().all(|app| allowed.contains(app)) {
+        Ok(())
+    } else {
+        Err(SystemAudioCaptureError::ApplicationUnavailable)
+    }
+}
+
 pub(super) struct ApplicationTapTarget {
     id: String,
     apps: Vec<CaptureInstance>,
 }
 
 impl ApplicationTapTarget {
-    pub(super) fn new(id: &str) -> Result<Self, SystemAudioCaptureError> {
+    pub(super) fn new(
+        id: &str,
+        original: &OnceLock<Vec<CaptureInstance>>,
+    ) -> Result<Self, SystemAudioCaptureError> {
         let own = NSRunningApplication::currentApplication().bundleIdentifier();
         if own.as_ref().is_some_and(|own| own.to_string() == id) {
             return Err(SystemAudioCaptureError::ApplicationUnavailable);
@@ -106,9 +128,7 @@ impl ApplicationTapTarget {
                 .into_iter()
                 .filter_map(CaptureInstance::new)
                 .collect();
-        if apps.is_empty() {
-            return Err(SystemAudioCaptureError::ApplicationUnavailable);
-        }
+        validate_instances(original, &apps)?;
         Ok(Self {
             id: id.into(),
             apps,
@@ -273,6 +293,36 @@ mod tests {
     use super::*;
     use std::cell::Cell;
     use std::path::Path;
+
+    #[test]
+    fn reconnect_rejects_relaunch_pid_reuse_and_new_siblings_until_manual_retry() {
+        // All candidates have the selected bundle ID. The synthetic pair
+        // stands for (PID, AppKit application identity).
+        let original = OnceLock::new();
+        let a = (41, 1);
+        let sibling = (42, 2);
+        let relaunched = (43, 3);
+        let reused_pid = (41, 4);
+        let changed_pid = (44, 1);
+        validate_instances(&original, &[a, sibling]).unwrap();
+        validate_instances(&original, &[sibling, a]).unwrap();
+        validate_instances(&original, &[sibling]).unwrap();
+        for candidates in [
+            &[][..],
+            &[relaunched],
+            &[reused_pid],
+            &[changed_pid],
+            &[sibling, relaunched],
+        ] {
+            assert_eq!(
+                validate_instances(&original, candidates),
+                Err(SystemAudioCaptureError::ApplicationUnavailable)
+            );
+        }
+        // A rejection never broadens the original selection.
+        assert_eq!(original.get().unwrap(), &[a, sibling]);
+        validate_instances(&OnceLock::new(), &[relaunched]).unwrap();
+    }
 
     #[test]
     fn expired_sibling_loses_its_pid_path_and_responsibility_together() {

@@ -164,6 +164,8 @@ pub struct AudioSourceSnapshot {
     pub receiving_audio_data: bool,
 }
 
+use crate::core::audio::audio_input::{AudioInput, AudioSource};
+use crate::core::audio::system_audio_target::SystemAudioTarget;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use tokio::sync::mpsc;
@@ -280,6 +282,7 @@ impl SystemAudioCaptureFailure {
 pub struct CaptureFailureSender {
     tx: mpsc::Sender<SystemAudioCaptureFailure>,
     reported: Arc<AtomicBool>,
+    application_capture: bool,
 }
 
 impl CaptureFailureSender {
@@ -289,9 +292,18 @@ impl CaptureFailureSender {
             Self {
                 tx,
                 reported: Arc::new(AtomicBool::new(false)),
+                application_capture: false,
             },
             rx,
         )
+    }
+
+    /// Bind before handing the sender to a backend or its liveness monitor.
+    /// A microphone lane can have a saved application target too.
+    fn for_capture(mut self, source: AudioSource, target: &SystemAudioTarget) -> Self {
+        self.application_capture =
+            source == AudioSource::System && target.application_id().is_some();
+        self
     }
 
     /// Reports the first fatal failure without ever blocking the native audio
@@ -304,6 +316,16 @@ impl CaptureFailureSender {
         {
             return false;
         }
+        // The stream can stop before the application monitor notices an exit.
+        // Only this first report reaches recovery. Reopening by bundle ID could
+        // silently attach to a different instance during the retry delay.
+        #[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux", test))]
+        let failure = match failure {
+            SystemAudioCaptureFailure::NativeStopped if self.application_capture => {
+                SystemAudioCaptureFailure::ApplicationUnavailable
+            }
+            other => other,
+        };
         let _ = self.tx.try_send(failure);
         true
     }
@@ -381,6 +403,46 @@ impl SystemAudioCapture {
     }
 }
 
+/// A new selection is made by the user. Rebuilding the provider connection
+/// must reuse that selection, even if preferences or running apps change.
+#[derive(Clone, Default)]
+pub(crate) struct CaptureSelection {
+    pub(crate) input: AudioInput,
+    target: SystemAudioTarget,
+    #[cfg(target_os = "macos")]
+    instances: Arc<std::sync::OnceLock<Vec<macos_tap_target::CaptureInstance>>>,
+}
+
+impl CaptureSelection {
+    pub(crate) fn new(input: AudioInput, target: SystemAudioTarget) -> Self {
+        Self {
+            input,
+            target,
+            #[cfg(target_os = "macos")]
+            instances: Arc::default(),
+        }
+    }
+
+    #[cfg(target_os = "macos")]
+    pub(crate) fn release_instances(&mut self) {
+        self.instances = Arc::default();
+    }
+
+    pub(crate) fn switch(&mut self, input: AudioInput, target: SystemAudioTarget) {
+        // Enabling the microphone alongside an existing application is not
+        // permission to add newly launched copies of that application.
+        if self.target.application_id() == target.application_id()
+            && self.input != AudioInput::Microphone
+            && input != AudioInput::Microphone
+        {
+            self.input = input;
+            self.target = target;
+        } else {
+            *self = Self::new(input, target);
+        }
+    }
+}
+
 /// One independently owned input for a capture lane. Separate handles capture
 /// system audio and microphone concurrently without sharing native workers.
 #[derive(Clone)]
@@ -431,13 +493,13 @@ impl AudioCapture {
         }
     }
 
-    pub async fn start(
+    pub(crate) async fn start(
         &self,
         ingress: send_pipeline::AudioIngress,
         failure: CaptureFailureSender,
         format: AudioCaptureFormat,
         input: crate::core::audio::audio_input::AudioSource,
-        target: crate::core::audio::system_audio_target::SystemAudioTarget,
+        selection: CaptureSelection,
     ) -> Result<(), SystemAudioCaptureError> {
         let token = {
             let mut state = self.state.lock().unwrap();
@@ -475,10 +537,14 @@ impl AudioCapture {
         if self.state.lock().unwrap().active != Some(token) {
             return Err(SystemAudioCaptureError::StartCancelled);
         }
+        let target = &selection.target;
+        let failure = failure.for_capture(input, target);
         match input {
             crate::core::audio::audio_input::AudioSource::System => {
                 #[cfg(target_os = "macos")]
-                self.system.start(ingress, failure, format, target).await?;
+                self.system
+                    .start(ingress, failure, format, selection)
+                    .await?;
                 #[cfg(target_os = "windows")]
                 if let Some(id) = target.application_id() {
                     self.application
@@ -740,6 +806,72 @@ mod format_tests {
             24_000
         );
         assert!(AudioCaptureFormat::pcm16_mono(48_000).is_err());
+    }
+
+    #[tokio::test]
+    async fn application_capture_first_failure_never_restarts_a_lost_instance() {
+        use SystemAudioCaptureFailure::{ApplicationUnavailable, NativeStopped};
+        let target = SystemAudioTarget::Application {
+            id: "test.player".into(),
+            name: "Player".into(),
+        };
+        for (first, late) in [
+            (NativeStopped, ApplicationUnavailable),
+            (ApplicationUnavailable, NativeStopped),
+        ] {
+            let (sender, mut receiver) = CaptureFailureSender::channel();
+            let sender = sender.for_capture(AudioSource::System, &target);
+            let monitor = sender.clone();
+            assert!(sender.report(first));
+            assert!(!monitor.report(late));
+            let received = receiver.recv().await.unwrap();
+            assert!(
+                !received.is_recoverable(),
+                "{first:?} → {late:?} scheduled an automatic restart"
+            );
+            assert_eq!(received, ApplicationUnavailable);
+            assert!(receiver.try_recv().is_err());
+        }
+    }
+
+    #[test]
+    fn capture_stop_policy_preserves_mix_microphone_and_explicit_causes() {
+        use crate::core::audio::audio_input::AudioSource::{Microphone, System};
+        use SystemAudioCaptureFailure::{NativeStopped, PermissionDenied, UserStopped};
+        let app = SystemAudioTarget::Application {
+            id: "test.player".into(),
+            name: "Player".into(),
+        };
+        for (source, target, cause) in [
+            (System, &SystemAudioTarget::System, NativeStopped),
+            (Microphone, &app, NativeStopped),
+            (System, &app, PermissionDenied),
+            (System, &app, UserStopped),
+        ] {
+            let (sender, mut receiver) = CaptureFailureSender::channel();
+            assert!(sender.for_capture(source, target).report(cause));
+            assert_eq!(receiver.try_recv().unwrap(), cause);
+        }
+    }
+
+    #[test]
+    fn recovery_reuses_the_selected_target_until_an_explicit_switch() {
+        let player = SystemAudioTarget::Application {
+            id: "org.test.player".into(),
+            name: "Player".into(),
+        };
+        let mut active = CaptureSelection::new(AudioInput::System, player.clone());
+        let retry = active.clone();
+        active.switch(AudioInput::Both, player.clone());
+        assert_eq!(active.target, player);
+        #[cfg(target_os = "macos")]
+        assert!(Arc::ptr_eq(&active.instances, &retry.instances));
+
+        active.switch(AudioInput::System, SystemAudioTarget::System);
+        assert_eq!(retry.target, player);
+        assert_eq!(active.target, SystemAudioTarget::System);
+        #[cfg(target_os = "macos")]
+        assert!(!Arc::ptr_eq(&active.instances, &retry.instances));
     }
 
     #[tokio::test]

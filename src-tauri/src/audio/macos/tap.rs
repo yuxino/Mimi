@@ -9,9 +9,9 @@ use super::macos_tap_target::ApplicationTapTarget;
 use super::send_pipeline::{AudioIngress, AudioIngressError};
 use super::streaming_resampler::StreamingPcm16Resampler;
 use super::{
-    AudioCaptureFormat, CaptureFailureSender, SystemAudioCaptureError, SystemAudioCaptureFailure,
+    AudioCaptureFormat, CaptureFailureSender, CaptureSelection, SystemAudioCaptureError,
+    SystemAudioCaptureFailure,
 };
-use crate::core::audio::system_audio_target::SystemAudioTarget;
 use crate::pipeline_log;
 use objc2::rc::Retained;
 use objc2::runtime::{AnyClass, AnyObject};
@@ -92,7 +92,7 @@ pub(super) async fn start(
     ingress: AudioIngress,
     failure: CaptureFailureSender,
     format: AudioCaptureFormat,
-    target: SystemAudioTarget,
+    selection: CaptureSelection,
     generation: CaptureGeneration,
     token: u64,
     teardown: PendingTeardownGuard,
@@ -105,7 +105,7 @@ pub(super) async fn start(
             objc2::rc::autoreleasepool(|_| {
                 let mut native = NativeTap::new(api, teardown);
                 let setup = objc2::exception::catch(std::panic::AssertUnwindSafe(|| {
-                    native.prepare(&generation, token, failure.clone(), &target)
+                    native.prepare(&generation, token, failure.clone(), &selection)
                 }))
                 .unwrap_or(Err(SystemAudioCaptureError::NativeStartFailed));
                 let (asbd, receiver) = match setup {
@@ -376,7 +376,7 @@ impl NativeTap {
         generation: &CaptureGeneration,
         token: u64,
         failure: CaptureFailureSender,
-        target: &SystemAudioTarget,
+        selection: &CaptureSelection,
     ) -> Result<(AudioStreamBasicDescription, Receiver<CallbackPacket>), SystemAudioCaptureError>
     {
         let check_current = || {
@@ -400,9 +400,10 @@ impl NativeTap {
             // playback merely because process translation was unavailable.
             return Err(SystemAudioCaptureError::NativeStartFailed);
         }
-        self.application = target
+        self.application = selection
+            .target
             .application_id()
-            .map(ApplicationTapTarget::new)
+            .map(|id| ApplicationTapTarget::new(id, &selection.instances))
             .transpose()?;
         self.process_ids = match &self.application {
             Some(application) => application.processes()?,

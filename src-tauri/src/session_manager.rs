@@ -26,7 +26,8 @@ pub(crate) use recording::Recording;
 #[allow(unused_imports)]
 pub use publication::StatusPayload;
 
-use crate::core::audio::audio_input::{AudioInput, AudioSource};
+use crate::audio::CaptureSelection;
+use crate::core::audio::audio_input::AudioSource;
 use crate::core::diagnostics::support_diagnostics::{
     CaptureObservation, DiagnosticJournal, RecoveryAction, SafeFailure,
 };
@@ -65,7 +66,7 @@ pub struct SessionManager {
     settings: Arc<SettingsStore>,
     controller: Arc<Mutex<TranslationSessionController>>,
     /// Captured at manual start; pause, reconnect and recovery preserve it.
-    active_audio_input: Arc<Mutex<AudioInput>>,
+    active_capture: Arc<Mutex<CaptureSelection>>,
     recording: Arc<Mutex<[crate::core::lifecycle::session_archive::AudioRecording; 2]>>,
     archive_revision: Arc<AtomicU64>,
     history: Arc<SessionHistory>,
@@ -122,7 +123,7 @@ impl SessionManager {
     }
 
     fn sources(&self) -> &'static [AudioSource] {
-        self.active_audio_input.lock().unwrap().sources()
+        self.active_capture.lock().unwrap().input.sources()
     }
 
     pub fn new(app: AppHandle, settings: Arc<SettingsStore>) -> Arc<Self> {
@@ -147,7 +148,7 @@ impl SessionManager {
             health_latency: Default::default(),
             settings,
             controller: Arc::new(Mutex::new(TranslationSessionController::default())),
-            active_audio_input: Default::default(),
+            active_capture: Default::default(),
             recording: Default::default(),
             archive_revision: Default::default(),
             history: Arc::new(history),

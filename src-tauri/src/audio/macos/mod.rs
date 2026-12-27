@@ -15,9 +15,9 @@ use crate::audio::applications::ApplicationSnapshot;
 use crate::audio::macos_tap_target::CaptureInstance;
 use crate::audio::send_pipeline::{AudioIngress, AudioIngressError};
 use crate::audio::{
-    AudioCaptureFormat, CaptureFailureSender, SystemAudioCaptureError, SystemAudioCaptureFailure,
+    AudioCaptureFormat, CaptureFailureSender, CaptureSelection, SystemAudioCaptureError,
+    SystemAudioCaptureFailure,
 };
-use crate::core::audio::system_audio_target::SystemAudioTarget;
 use crate::pipeline_log;
 use applications::{list_audio_applications, own_bundle_identifier};
 use core_media::sample_buffer::CMSampleBufferRef;
@@ -412,13 +412,14 @@ impl MacSystemAudioCapture {
             .map_err(|_| SystemAudioCaptureError::ApplicationListFailed)?
     }
 
-    pub async fn start(
+    pub(crate) async fn start(
         &self,
         audio_ingress: AudioIngress,
         failure_tx: CaptureFailureSender,
         format: AudioCaptureFormat,
-        target: SystemAudioTarget,
+        selection: impl Into<CaptureSelection>,
     ) -> Result<(), SystemAudioCaptureError> {
+        let selection = selection.into();
         // Claiming active state and assigning its token must be one transition.
         // A concurrent stop between them could otherwise invalidate the old
         // token, after which this stopped start would create a fresh generation.
@@ -465,7 +466,7 @@ impl MacSystemAudioCapture {
                 audio_ingress,
                 failure_tx,
                 format,
-                target,
+                selection,
                 self.generation.clone(),
                 generation_token,
                 self.pending_teardown.begin(),
@@ -477,7 +478,7 @@ impl MacSystemAudioCapture {
             return result;
         }
 
-        let application_target = target.application_id().is_some();
+        let application_target = selection.target.application_id().is_some();
         let monitor_failure = failure_tx.clone();
         // Phase 1 (main thread): ask ScreenCaptureKit for shareable content.
         let dispatcher = Arc::clone(&self.dispatcher);
@@ -521,7 +522,7 @@ impl MacSystemAudioCapture {
                         };
                         let ptr = MainThreadPtr(Box::into_raw(Box::new(content)) as *mut ());
                         let audio_ingress = audio_ingress.clone();
-                        let target = target.clone();
+                        let selection = selection.clone();
                         let failure_tx = failure_tx.clone();
                         let dispatcher = Arc::clone(&phase2_dispatcher);
                         let barrier = barrier_for_callback.clone();
@@ -546,7 +547,7 @@ impl MacSystemAudioCapture {
                                         generation_token,
                                         pending_teardown,
                                         start_barrier: barrier.clone(),
-                                        target,
+                                        selection,
                                     },
                                 )
                             }));
@@ -730,7 +731,7 @@ struct CaptureStartRequest {
     generation_token: u64,
     pending_teardown: PendingTeardown,
     start_barrier: CaptureStartBarrier,
-    target: SystemAudioTarget,
+    selection: CaptureSelection,
 }
 
 fn start_capture_on_main(
@@ -745,7 +746,7 @@ fn start_capture_on_main(
         generation_token,
         pending_teardown,
         start_barrier,
-        target,
+        selection,
     } = request;
     if !generation.is_current(generation_token) {
         return Err(SystemAudioCaptureError::StartCancelled);
@@ -779,7 +780,7 @@ fn start_capture_on_main(
     for app in applications.iter() {
         let bundle = app.bundle_identifier().to_string();
         let own = own_bundle_id.as_ref().is_some_and(|own| own == &bundle);
-        if let Some(id) = target.application_id() {
+        if let Some(id) = selection.target.application_id() {
             if own || bundle != id {
                 continue;
             }
@@ -814,12 +815,12 @@ fn start_capture_on_main(
             selected.push(app);
         }
     }
-    if target.application_id().is_some() && selected.is_empty() {
-        return Err(SystemAudioCaptureError::ApplicationUnavailable);
+    if selection.target.application_id().is_some() {
+        super::macos_tap_target::validate_instances(&selection.instances, &target_apps)?;
     }
     let selected = NSArray::from_retained_slice(&selected);
     let no_windows = NSArray::new();
-    let filter = if target.application_id().is_some() {
+    let filter = if selection.target.application_id().is_some() {
         SCContentFilter::init_with_display_include_applications(
             SCContentFilter::alloc(),
             &display,

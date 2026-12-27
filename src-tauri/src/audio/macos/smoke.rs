@@ -82,6 +82,12 @@ pub(crate) fn options_from_args() -> Option<Options> {
     })
 }
 
+impl From<SystemAudioTarget> for super::CaptureSelection {
+    fn from(target: SystemAudioTarget) -> Self {
+        Self::new(crate::core::audio::audio_input::AudioInput::System, target)
+    }
+}
+
 fn target(options: &Options) -> SystemAudioTarget {
     if matches!(
         options.suite,
