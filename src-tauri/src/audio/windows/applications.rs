@@ -457,6 +457,57 @@ mod tests {
             Some(pcm.to_vec())
         );
     }
+
+    #[test]
+    fn process_selection_rejects_stale_instances() {
+        use std::io::{Read, Write};
+        use std::process::{Child, Command, Stdio};
+
+        // Two short-lived copies of this exact test image. No WASAPI device
+        // or other user's process is opened. A byte releases each child.
+        const CHILD: &str = "MIMI_TEST_PROCESS_SELECTION_CHILD";
+        if std::env::var_os(CHILD).is_some() {
+            std::io::stdin().read_exact(&mut [0]).unwrap();
+            return;
+        }
+        let spawn = || {
+            Command::new(std::env::current_exe().unwrap())
+                .args([
+                    "--exact",
+                    "audio::windows_application::tests::process_selection_rejects_stale_instances",
+                ])
+                .env(CHILD, "1")
+                .stdin(Stdio::piped())
+                .stdout(Stdio::null())
+                .spawn()
+                .unwrap()
+        };
+        let finish = |mut child: Child| {
+            child.stdin.take().unwrap().write_all(&[1]).unwrap();
+            assert!(child.wait().unwrap().success());
+        };
+        let original = spawn();
+        let (id, name) = Process::open(original.id()).unwrap().identity().unwrap();
+        let held = Process::selected(&id).unwrap();
+        assert!(held.running());
+        // Simulate a stale creation time for a real live PID.
+        let stale = format!("windows:{}:0", original.id());
+        assert!(matches!(
+            Process::selected(&stale),
+            Err(SystemAudioCaptureError::ApplicationUnavailable)
+        ));
+        finish(original);
+        assert!(!held.running());
+
+        let reopened = spawn();
+        let (new_id, new_name) = Process::open(reopened.id()).unwrap().identity().unwrap();
+        assert_eq!(name, new_name);
+        assert_ne!(id, new_id);
+        assert!(Process::selected(&id).is_err());
+        assert!(Process::selected(&new_id).unwrap().running());
+        finish(reopened);
+    }
+
     #[test]
     fn malformed_or_self_targets_cannot_activate_capture() {
         for id in ["", "windows:0:0", "com.example.player", "windows:garbage:0"] {

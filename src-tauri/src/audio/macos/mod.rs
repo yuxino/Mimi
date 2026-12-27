@@ -12,6 +12,7 @@ mod applications;
 mod decode;
 
 use crate::audio::applications::ApplicationSnapshot;
+use crate::audio::macos_tap_target::CaptureInstance;
 use crate::audio::send_pipeline::{AudioIngress, AudioIngressError};
 use crate::audio::{
     AudioCaptureFormat, CaptureFailureSender, SystemAudioCaptureError, SystemAudioCaptureFailure,
@@ -180,7 +181,7 @@ thread_local! {
     static MAIN_HANDLER: RefCell<Option<Retained<MimiAudioStreamHandler>>> =
         const { RefCell::new(None) };
     static MAIN_GENERATION: Cell<Option<u64>> = const { Cell::new(None) };
-    static MAIN_TARGET_APPS: RefCell<Vec<Retained<objc2_app_kit::NSRunningApplication>>> = const { RefCell::new(Vec::new()) };
+    static MAIN_TARGET_APPS: RefCell<Vec<CaptureInstance>> = const { RefCell::new(Vec::new()) };
 }
 
 fn matches_capture_instance(requested: &str, terminated: bool, current: Option<&str>) -> bool {
@@ -591,8 +592,12 @@ impl MacSystemAudioCapture {
                     dispatcher(Box::new(move || {
                         if MAIN_GENERATION.get() == Some(generation_token)
                             && check_generation.is_current(generation_token)
-                            && MAIN_TARGET_APPS
-                                .with(|apps| apps.borrow().iter().all(|app| app.isTerminated()))
+                            // ScreenCaptureKit's fixed filter cannot retire one
+                            // stale inclusion independently. Stop the stream.
+                            && MAIN_TARGET_APPS.with(|apps| {
+                                let apps = apps.borrow();
+                                apps.is_empty() || apps.iter().any(|app| !app.is_current())
+                            })
                         {
                             failure.report(SystemAudioCaptureFailure::ApplicationUnavailable);
                         }
@@ -797,6 +802,12 @@ fn start_capture_on_main(
             ) {
                 continue;
             }
+            if instance.processIdentifier() != app.process_id() {
+                continue;
+            }
+            let Some(instance) = CaptureInstance::new(instance) else {
+                continue;
+            };
             target_apps.push(instance);
             selected.push(app);
         } else if own {

@@ -16,10 +16,83 @@ use std::sync::OnceLock;
 
 const MAX_AUDIO_PROCESSES: usize = 4096;
 
+/// Both capture backends retain the original application, not just its PID.
+/// AppKit can reuse a PID or change it after automatic termination.
+pub(super) struct CaptureInstance {
+    app: Retained<NSRunningApplication>,
+    pid: i32,
+}
+
+impl CaptureInstance {
+    pub(super) fn new(app: Retained<NSRunningApplication>) -> Option<Self> {
+        let pid = app.processIdentifier();
+        (pid > 0 && !app.isTerminated()).then_some(Self { app, pid })
+    }
+
+    pub(super) fn is_current(&self) -> bool {
+        !self.app.isTerminated()
+            && self.app.processIdentifier() == self.pid
+            && NSRunningApplication::runningApplicationWithProcessIdentifier(self.pid)
+                .is_some_and(|current| current == self.app && !current.isTerminated())
+    }
+
+    fn owner(&self) -> Option<Owner> {
+        if !self.is_current() {
+            return None;
+        }
+        let path = self
+            .app
+            .bundleURL()
+            .and_then(|url| url.path())
+            .map(|path| PathBuf::from(path.to_string()))
+            .filter(|path| path.is_absolute() && path.parent().is_some());
+        Some(Owner {
+            pid: self.pid,
+            path,
+        })
+    }
+}
+
+#[derive(PartialEq)]
+struct Owner {
+    pid: i32,
+    path: Option<PathBuf>,
+}
+
+/// Build both allowlists from the same live instances on each pass. Do not
+/// retain detached roots or pair a missing bundle URL with a sibling's PID.
+fn scan_live_owners<T>(
+    apps: &[T],
+    identify: impl Fn(&T) -> Option<Owner>,
+    scan: impl FnOnce(&[i32], &[PathBuf]) -> Result<Vec<AudioObjectID>, SystemAudioCaptureError>,
+) -> Result<Vec<AudioObjectID>, SystemAudioCaptureError> {
+    let live: Vec<_> = apps
+        .iter()
+        .filter_map(|app| Some((app, identify(app)?)))
+        .collect();
+    if live.is_empty() {
+        return Err(SystemAudioCaptureError::ApplicationUnavailable);
+    }
+    let pids: Vec<_> = live.iter().map(|(_, owner)| owner.pid).collect();
+    let paths: Vec<_> = live
+        .iter()
+        .filter_map(|(_, owner)| owner.path.clone())
+        .collect();
+    let result = scan(&pids, &paths);
+    // The process list is not atomic. Discard the whole pass on an exit,
+    // identity change or move, even if another instance is still running.
+    if live
+        .into_iter()
+        .any(|(app, before)| identify(app) != Some(before))
+    {
+        return Err(SystemAudioCaptureError::ApplicationUnavailable);
+    }
+    result
+}
+
 pub(super) struct ApplicationTapTarget {
     id: String,
-    apps: Vec<Retained<NSRunningApplication>>,
-    paths: Vec<PathBuf>,
+    apps: Vec<CaptureInstance>,
 }
 
 impl ApplicationTapTarget {
@@ -31,34 +104,33 @@ impl ApplicationTapTarget {
         let apps: Vec<_> =
             NSRunningApplication::runningApplicationsWithBundleIdentifier(&NSString::from_str(id))
                 .into_iter()
-                .filter(|app| !app.isTerminated())
+                .filter_map(CaptureInstance::new)
                 .collect();
         if apps.is_empty() {
             return Err(SystemAudioCaptureError::ApplicationUnavailable);
         }
-        let paths = apps
-            .iter()
-            .filter_map(|app| {
-                app.bundleURL()?
-                    .path()
-                    .map(|path| PathBuf::from(path.to_string()))
-            })
-            .collect();
         Ok(Self {
             id: id.into(),
             apps,
-            paths,
         })
     }
 
     pub(super) fn processes(&self) -> Result<Vec<AudioObjectID>, SystemAudioCaptureError> {
+        // The worker's outer pool lives for the entire session. Release
+        // temporary AppKit lookups and URL objects after each scan.
+        objc2::rc::autoreleasepool(|_| {
+            scan_live_owners(&self.apps, CaptureInstance::owner, |pids, paths| {
+                self.processes_for_owners(pids, paths)
+            })
+        })
+    }
+
+    fn processes_for_owners(
+        &self,
+        pids: &[i32],
+        paths: &[PathBuf],
+    ) -> Result<Vec<AudioObjectID>, SystemAudioCaptureError> {
         let own_pid = std::process::id() as i32;
-        // Use only still-live original app instances, never a stale PID.
-        let live: Vec<_> = self.apps.iter().filter(|app| !app.isTerminated()).collect();
-        if live.is_empty() {
-            return Err(SystemAudioCaptureError::ApplicationUnavailable);
-        }
-        let pids: Vec<_> = live.iter().map(|app| app.processIdentifier()).collect();
         let mut selected = Vec::new();
         for object in process_list()? {
             let Ok(pid) = property::<i32>(
@@ -76,22 +148,17 @@ impl ApplicationTapTarget {
                 pid,
                 bundle.as_deref(),
                 &self.id,
-                &pids,
-                &self.paths,
+                pids,
+                paths,
                 path.as_deref(),
             ) || application_owns_responsible_audio_process(
                 own_pid,
                 pid,
                 responsible_pid(pid),
-                &pids,
+                pids,
             ) {
                 selected.push(object);
             }
-        }
-        // Enumeration can span an exit and relaunch. A new process with
-        // the same bundle ID cannot keep the original tap alive.
-        if live.iter().any(|app| app.isTerminated()) {
-            return Err(SystemAudioCaptureError::ApplicationUnavailable);
         }
         selected.sort_unstable();
         selected.dedup();
@@ -199,4 +266,109 @@ fn responsible_pid(pid: i32) -> Option<i32> {
     });
     let responsible = unsafe { api.as_ref()?(pid) };
     (responsible > 0).then_some(responsible)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::cell::Cell;
+    use std::path::Path;
+
+    #[test]
+    fn expired_sibling_loses_its_pid_path_and_responsibility_together() {
+        let id = "org.fixture.player";
+        let apps = [
+            (28910, Some("/Live/Player.app")),
+            (28911, Some("/Retired/Player.app")),
+            (28915, None),
+        ];
+        let live = Cell::new(true);
+        let identify = |&(pid, root): &(i32, Option<&str>)| {
+            (pid != 28911 || live.get()).then(|| Owner {
+                pid,
+                path: root.map(PathBuf::from),
+            })
+        };
+        let scan = |pids: &[i32], paths: &[PathBuf]| {
+            let candidates = [
+                (28910, id, "/Live/Player.app/Contents/MacOS/Player", 999),
+                (
+                    28911,
+                    "other",
+                    "/Retired/Player.app/Contents/Helpers/Other",
+                    999,
+                ),
+                (
+                    28912,
+                    "helper",
+                    "/Live/Player.app/Contents/Helpers/Helper",
+                    999,
+                ),
+                (28913, "other", "/Other/Other.app/Contents/MacOS/Other", 999),
+                (28914, "xpc", "/External/XPC", 28910),
+                (28915, id, "/NoBundleURL/Player", 999),
+                (28916, "xpc", "/External/XPC", 28911),
+                (
+                    28917,
+                    "helper",
+                    "/Retired/Player.app/Contents/Helpers/Old",
+                    999,
+                ),
+                (28918, id, "/Retired/Player.app/Contents/MacOS/Player", 999),
+            ];
+            Ok(candidates
+                .into_iter()
+                .filter_map(|(pid, bundle, path, responsible)| {
+                    (application_owns_audio_process(
+                        99,
+                        pid,
+                        Some(bundle),
+                        id,
+                        pids,
+                        paths,
+                        Some(Path::new(path)),
+                    ) || application_owns_responsible_audio_process(
+                        99,
+                        pid,
+                        Some(responsible),
+                        pids,
+                    ))
+                    .then_some(pid as u32)
+                })
+                .collect())
+        };
+        assert_eq!(
+            scan_live_owners(&apps, identify, scan).unwrap(),
+            [28910, 28912, 28914, 28915, 28916, 28917]
+        );
+        live.set(false);
+        assert_eq!(
+            scan_live_owners(&apps, identify, scan).unwrap(),
+            [28910, 28912, 28914, 28915]
+        );
+    }
+
+    #[test]
+    fn lost_identity_or_path_change_during_scan_discards_all_candidates() {
+        let current = Cell::new(Some("/Live/Player.app"));
+        let identify = |_: &()| {
+            current.get().map(|path| Owner {
+                pid: 42,
+                path: Some(path.into()),
+            })
+        };
+        for changed in [Some("/Moved/Player.app"), None] {
+            assert_eq!(
+                scan_live_owners(&[()], identify, |_, _| {
+                    current.set(changed);
+                    Ok(vec![42])
+                }),
+                Err(SystemAudioCaptureError::ApplicationUnavailable)
+            );
+        }
+        assert_eq!(
+            scan_live_owners(&[()], identify, |_, _| panic!("no live target")),
+            Err(SystemAudioCaptureError::ApplicationUnavailable)
+        );
+    }
 }
