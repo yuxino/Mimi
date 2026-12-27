@@ -39,7 +39,7 @@ export function CaptureStatusRow({ disabled = false, busy = false, onBusyChange 
     onBusyChange?.(pending || targetPending);
     return () => onBusyChange?.(false);
   }, [pending, targetPending, onBusyChange]);
-  const [operationError, setOperationError] = useState<string | null>(null);
+  const [operationError, setOperationError] = useState<{ text: string; stamp?: object } | null>(null);
   const switching = useRef(false);
   const disposed = useRef(false);
   const ready = useStore(state => state.initializationStatus === "ready");
@@ -120,7 +120,11 @@ export function CaptureStatusRow({ disabled = false, busy = false, onBusyChange 
       await switchAudioInput(next);
     } catch (error) {
       const message = error instanceof Error ? error.message : typeof error === "string" ? error : "";
-      if (!disposed.current) setOperationError(applicationAudioError(message) ?? audioInputErrorMessage(message) ?? audioSourceErrorMessage(message) ?? copy.switchFailed);
+      if (!disposed.current) setOperationError({
+        text: applicationAudioError(message) ?? audioInputErrorMessage(message) ?? audioSourceErrorMessage(message) ?? copy.switchFailed,
+        // A stop or a switch from another window resolves this instruction.
+        stamp: message.startsWith("audio_input_recording_") ? stamp : undefined,
+      });
     } finally {
       switching.current = false;
       if (!disposed.current) setPending(false);
@@ -187,6 +191,6 @@ export function CaptureStatusRow({ disabled = false, busy = false, onBusyChange 
         </div>;
       })}
     </div>
-    {operationError && <div className="overlay-control-alert" role="alert"><Icon name="exclamation-triangle" /><span>{operationError}</span></div>}
+    {operationError && (!operationError.stamp || operationError.stamp === stamp) && <div className="overlay-control-alert" role="alert"><Icon name="exclamation-triangle" /><span>{operationError.text}</span></div>}
   </section>;
 }

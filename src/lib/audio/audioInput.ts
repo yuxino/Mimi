@@ -68,6 +68,8 @@ const errors: Record<string, keyof typeof copy.en> = {
 
 /** Match only safe native labels; never reinterpret arbitrary provider messages. */
 export function audioInputErrorMessage(message: string): string | null {
+  if (message === "audio_input_recording_requires_stop") return I18N.settings.recordingSwitchStop;
+  if (message === "audio_input_recording_save_failed") return I18N.settings.recordingSwitchSaveFailed;
   if (isSystemAudioPermissionDenied(message)) return systemAudioPermissionCopy().denied;
   const key = Object.hasOwn(errors, message) ? errors[message] : undefined;
   return key ? copy[effectiveUiLanguage()][key] : null;

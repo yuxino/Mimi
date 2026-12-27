@@ -232,6 +232,7 @@ impl SessionManager {
         if preferences.audio_input == input && preferences.system_audio_target == target {
             return Ok(());
         }
+        self.protect_recording_before_source_change()?;
         let persist = || {
             self.settings
                 .save_preferences(|prefs| {
@@ -248,7 +249,6 @@ impl SessionManager {
                 }
                 persist()?;
             }
-            self.apply_archive_opt_out(None, Some(false));
             self.publish_settings();
             return Ok(());
         }
@@ -279,7 +279,6 @@ impl SessionManager {
             self.lifecycle_notify.notify_waiters();
             boundary
         };
-        self.apply_archive_opt_out(None, Some(false));
         self.publish_settings();
         self.stop_health_checks().await;
         self.cancel_recovery().await;

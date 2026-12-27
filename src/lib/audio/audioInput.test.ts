@@ -34,3 +34,14 @@ it.each(["zh", "zh-TW", "en", "ja", "de", "ko", "fr", "th", "ru", "es", "pt-BR",
   expect(message).not.toBe(audioInputErrorMessage("Microphone capture permission was denied."));
   expect(audioInputErrorMessage("System audio capture permission was denied. private-native-detail")).toBeNull();
 });
+
+it.each(["zh", "zh-TW", "en", "ja", "de", "ko", "fr", "th", "ru", "es", "pt-BR", "it", "vi", "id", "tr", "pl", "nl", "uk", "ar"] as const)("explains recording protection and a failed save separately in %s", language => {
+  setStoredUiLanguage(language);
+  const stop = audioInputErrorMessage("audio_input_recording_requires_stop");
+  const failed = audioInputErrorMessage("audio_input_recording_save_failed");
+  expect(stop).toBeTruthy();
+  expect(failed).not.toBe(stop);
+  expect(failed).toContain(I18N.settings.sessionExportTitle);
+  expect(failed).toContain("WAV");
+  expect(audioInputErrorMessage("audio_input_recording_save_failed: private-path")).toBeNull();
+});

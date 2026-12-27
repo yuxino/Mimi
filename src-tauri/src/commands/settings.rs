@@ -488,14 +488,13 @@ fn apply_settings_draft_guarded(
     {
         return Err(crate::audio::SystemAudioCaptureError::ApplicationUnsupported.to_string());
     }
-    let target_changed = draft
-        .system_audio_target
-        .as_ref()
-        .is_some_and(|target| *target != state.settings.preferences().system_audio_target);
-    let windows_source_changed = draft
-        .windows_audio_source
-        .as_ref()
-        .is_some_and(|source| *source != previous_preferences.windows_audio_source);
+    if source_change_requires_archive(
+        &draft,
+        &previous_preferences,
+        state.session.has_pending_recording(),
+    )? {
+        state.session.protect_recording_before_source_change()?;
+    }
     let save_preferences = || {
         state.settings.save_preferences_for_active_profile(|prefs| {
             if let Some(proxy) = &network_proxy {
@@ -598,16 +597,11 @@ fn apply_settings_draft_guarded(
             || previous_preferences.network_proxy != saved_preferences.network_proxy,
     );
     sync_overlay_minimum(app);
-    // Source changes can clear recording even when the draft omits it. Use
-    // the saved value so a combined draft cannot retain old-source audio.
-    let recording = (target_changed
-        || windows_source_changed
-        || draft.audio_input.is_some()
-        || draft.record_session_audio.is_some())
-    .then(|| state.settings.preferences().record_session_audio);
+    // A source change disables future recording in preferences. Only an
+    // explicit opt-out may clear pending content.
     state
         .session
-        .apply_archive_opt_out(draft.retain_session_history, recording);
+        .apply_archive_opt_out(draft.retain_session_history, draft.record_session_audio);
     // Background blending has no meaningful collapsed presentation. Enforce
     // this natively so the invariant also holds while the WebView is hidden
     // or reloading; do not rely on a React effect to repair geometry later.
@@ -705,6 +699,35 @@ pub(crate) async fn set_subtitle_display_mode(
 
 fn toggled_immersive_mode(current: bool) -> bool {
     !current
+}
+
+fn source_change_requires_archive(
+    draft: &SettingsDraft,
+    previous: &crate::settings_store::Preferences,
+    pending_recording: bool,
+) -> Result<bool, String> {
+    let changed = draft
+        .audio_input
+        .is_some_and(|input| input != previous.audio_input)
+        || draft
+            .system_audio_target
+            .as_ref()
+            .is_some_and(|target| *target != previous.system_audio_target)
+        || draft
+            .windows_audio_source
+            .as_ref()
+            .is_some_and(|source| *source != previous.windows_audio_source);
+    if !changed || !pending_recording {
+        return Ok(false);
+    }
+    // A mixed draft cannot both revoke retention and commit the same files.
+    // Leave that choice to the separate controls in Save & export.
+    if draft.record_session_audio == Some(false)
+        || (previous.retain_session_history && draft.retain_session_history == Some(false))
+    {
+        return Err("audio_input_switch_save_failed".into());
+    }
+    Ok(true)
 }
 
 fn ensure_settings_draft_allowed(draft: &SettingsDraft, is_active: bool) -> Result<(), String> {

@@ -219,3 +219,14 @@
 }
 .session-workspace__input-summary > span,
 .session-workspace__input-summary bdi:last-child { color: var(--settings-text-faint); }
+
+.session-workspace__recording-warning {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  color: var(--settings-text);
+}
+.session-workspace__recording-warning:has(> span:not(:empty)) { margin-block-start: 8px; }
+.session-workspace__recording-warning > span { flex: 1 1 240px; }
+.session-workspace__recording-warning > button { white-space: normal; }
