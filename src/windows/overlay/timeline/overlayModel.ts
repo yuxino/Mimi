@@ -198,8 +198,9 @@ export function emptyStateText(
       return I18N.overlay.connecting;
     case "listening":
       if (phase === "translating" && settings.targetLanguage !== "original") return I18N.overlay.translatingEmpty;
-      // A connected service alone does not confirm sound on either input.
-      return phase === "listening" && !session.detectedLanguage && !session.isTranslationPending
+      // Clear retains the last detected language. Neither it nor a live
+      // connection confirms that either input is receiving speech now.
+      return phase === "listening" && !session.isTranslationPending
         ? waitingForSpeech[effectiveUiLanguage()] : I18N.overlay.phaseListening;
     case "stopping":
       return I18N.overlay.stopping;

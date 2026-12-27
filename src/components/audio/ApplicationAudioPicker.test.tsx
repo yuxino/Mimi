@@ -371,3 +371,47 @@ it("waits for initialized settings and skips automatic enumeration for all appli
   useStore.setState(state => ({ settings: { ...state.settings, systemAudioTarget: { kind: "system" } } }));
   await mount(); expect(invoke).not.toHaveBeenCalled();
 });
+
+async function key(node: HTMLElement, key: string, repeat = false) {
+  await act(async () => {
+    node.dispatchEvent(new KeyboardEvent("keydown", { key, repeat, bubbles: true, cancelable: true }));
+  });
+}
+
+it.each(["loading", "missing", "present"])("ignores held Enter while the selected app is %s", async state => {
+  const wait = deferred();
+  if (state === "loading") vi.mocked(invoke).mockImplementation(() => wait.promise);
+  if (state === "missing") vi.mocked(invoke).mockResolvedValue({ supported: true, applications: [chat] });
+  await mount();
+  await key(trigger(), "Enter");
+  const field = document.querySelector<HTMLInputElement>("input.mimi-select__search")!;
+  await key(field, "Enter", true);
+  expect(trigger().getAttribute("aria-expanded")).toBe("true");
+  if (state !== "present") {
+    expect(field.hasAttribute("aria-activedescendant")).toBe(false);
+    await key(field, "Enter");
+  }
+  await act(async () => wait.resolve(snapshot));
+  expect(switchTarget).not.toHaveBeenCalled();
+});
+
+it("requires explicit keyboard navigation to all apps after a refresh removes the highlighted app", async () => {
+  await mount();
+  await act(async () => refreshButton().click());
+  const wait = deferred();
+  vi.mocked(invoke).mockImplementation(() => wait.promise);
+  await key(trigger(), "Enter");
+  const field = document.querySelector<HTMLInputElement>("input.mimi-select__search")!;
+  const active = () => document.querySelector('[role="option"][data-active="true"]')?.textContent;
+  expect(active()).toBe(player.name);
+  await act(async () => wait.resolve({ supported: true, applications: [chat] }));
+  expect(active()).toBeUndefined();
+  await key(field, "Enter");
+  expect(switchTarget).not.toHaveBeenCalled();
+  await key(field, "ArrowDown");
+  expect(active()).toBe(applicationAudioCopy().all);
+  await key(field, "Enter", true);
+  expect(switchTarget).not.toHaveBeenCalled();
+  await key(field, "Enter");
+  expect(switchTarget).toHaveBeenCalledExactlyOnceWith({ kind: "system" });
+});

@@ -110,3 +110,18 @@ it("describes a fresh, empty session as waiting for speech", () => {
     expect(emptyStateText({ ...session, status: {kind: "listening"}, isActive: true, detectedLanguage: null }, settings)).toBe("Waiting for speech");
   } finally { setStoredUiLanguage("system"); }
 });
+
+it.each([["zh", "等待说话"], ["en", "Waiting for speech"], ["ja", "発話を待っています"]] as const)(
+  "waits for speech after clearing subtitles even if the last language is retained in %s", (language, expected) => {
+    setStoredUiLanguage(language);
+    try {
+      const { session, settings } = useStore.getState();
+      const track = { ...session.subtitles, audioSource: "system" as const, detectedLanguage: "ja",
+        isTranslationPending: false, isTranslationTimedOut: false };
+      const cleared = { ...session, status: { kind: "listening" as const }, isActive: true, isPaused: false,
+        isTranslationPending: false, isTranslationPreviewPending: false, detectedLanguage: "ja",
+        subtitles: { ...session.subtitles, tracks: [track] } };
+      expect(emptyStateText(cleared, { ...settings, sourceLanguage: "auto", targetLanguage: "original" })).toBe(expected);
+    } finally { setStoredUiLanguage("system"); }
+  },
+);
