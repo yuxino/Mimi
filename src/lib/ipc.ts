@@ -20,6 +20,7 @@ import type {
   SessionStateEvent,
   SessionArchiveState,
   SessionExportKind,
+  SessionExportOwner,
   SessionHistoryDeleteResult,
   TranscriptExportOptions,
   TranscriptPage,
@@ -440,8 +441,9 @@ export function sessionHistoryRename(id: string, title: string): Promise<void> {
   return invoke("session_history_rename", { id, title });
 }
 
-export function sessionExport(kind: SessionExportKind, id?: string, audioSource?: AudioSource, options?: TranscriptExportOptions): Promise<boolean> {
-  return invoke("session_export", { kind, id: id ?? null, audioSource: audioSource ?? null, options: options ?? null });
+export function sessionExport(kind: SessionExportKind, owner: SessionExportOwner, audioSource?: AudioSource, options?: TranscriptExportOptions): Promise<boolean> {
+  const target = typeof owner === "string" ? { id: owner } : { id: null, revision: owner.revision };
+  return invoke("session_export", { kind, ...target, audioSource: audioSource ?? null, options: options ?? null });
 }
 
 export function sessionArchiveClear(): Promise<void> {

@@ -1268,12 +1268,13 @@ describe("session workspace actions", () => {
 
   it("blocks a current-session export if capture starts while its options dialog is open", async () => {
     await click(button(copy().export));
+    const originalConfirm = button(copy().chooseFile);
     store.session.isActive = true;
     await render();
-    expect(button(copy().chooseFile).disabled).toBe(true);
-    await click(button(copy().chooseFile));
+    expect(document.querySelector(".settings-confirmation")).toBeNull();
+    expect(originalConfirm.isConnected).toBe(false);
+    await click(originalConfirm);
     expect(ipc.sessionExport).not.toHaveBeenCalled();
-    await click(button(I18N.settings.cancel));
     await select(1);
     await exportTranscript();
     expect(ipc.sessionExport).toHaveBeenCalledExactlyOnceWith("transcript", "A", undefined, defaultExportOptions);
@@ -1953,7 +1954,125 @@ describe("recording opt-out notice", () => {
     return [...recordingToggle().closest(".settings-row")!.querySelectorAll("button")]
       .find(item => item.textContent === I18N.settings.exportAudio);
   }
-  const pending = { transcriptCount: 0, audioBytes: 8, audioSources: ["system", "microphone"] };
+  const pending = { revision: 21, transcriptCount: 0, audioBytes: 8, audioSources: ["system", "microphone"] };
+
+  it.each(["first visit", "return", "stop", "failed read"])("warns before immediate opt-out on %s", async timing => {
+    await library();
+    if (timing === "first visit") await act(() => root.render(null));
+    if (timing === "return") await render(false);
+    store.settings.recordSessionAudio = true;
+    if (timing === "stop") {
+      store.session.isActive = true;
+      await render(); // Cached zero, last frames not observed yet.
+      store.session.isActive = false;
+    }
+    const delayed = deferred();
+    if (timing === "failed read") ipc.sessionArchiveState.mockRejectedValue(new Error("mock read failure"));
+    else ipc.sessionArchiveState.mockReturnValue(delayed.promise);
+    await render();
+    await flush(timing === "failed read" ? 2_000 : 350);
+    const toggle = recordingToggle();
+    const warning = toggle.closest(".settings-row")!.querySelector('[role="status"]')!;
+    expect(warning.textContent).toContain(I18N.settings.recordingStateUnknown);
+    expect(warning.textContent).toContain(I18N.settings.pendingRecordingWarning);
+    expect(toggle.getAttribute("aria-describedby")!.split(" ")[0]).toBe(warning.id);
+    expect(toggle.disabled).toBe(false);
+    expect(exportButton()).toBeUndefined();
+    await click(toggle);
+    expect(store.saveSettings).toHaveBeenCalledExactlyOnceWith({ recordSessionAudio: false });
+    expect(ipc.sessionExport).not.toHaveBeenCalled();
+    store.settings.recordSessionAudio = false;
+    await render();
+    delayed.resolve(pending);
+    await flush();
+    expect(warning.textContent).toBe("");
+  });
+
+  it("removes uncertainty after a successful retry even if the zero-byte snapshot is identical", async () => {
+    await library();
+    store.settings.recordSessionAudio = true;
+    await render();
+    const toggle = recordingToggle();
+    toggle.focus();
+    ipc.sessionArchiveState.mockRejectedValueOnce(new Error("mock read failure"));
+    await flush(1_000);
+    expect(host.textContent).toContain(I18N.settings.recordingStateUnknown);
+    await flush(1_000);
+    expect(host.textContent).not.toContain(I18N.settings.recordingStateUnknown);
+    expect(host.textContent).not.toContain(I18N.settings.pendingRecordingWarning);
+    expect(document.activeElement).toBe(toggle);
+  });
+
+  it.each(["reader", "shortcut"])("expires a %s WAV on a revision change with identical counts and tracks", async entry => {
+    store.settings.recordSessionAudio = true;
+    ipc.sessionArchiveState.mockResolvedValue(pending);
+    await render();
+    if (entry === "shortcut") await library();
+    const open = () => click(entry === "reader" ? button(copy().export) : exportButton()!);
+    await open();
+    await choose(I18N.settings.recordingSource, I18N.settings.audioInputMicrophone);
+    const previous = button(copy().chooseFile);
+    ipc.sessionArchiveState.mockResolvedValue({ ...pending, revision: 22 });
+    await flush(1_000);
+    expect(document.querySelector(".settings-confirmation")).toBeNull();
+    await click(previous);
+    expect(ipc.sessionExport).not.toHaveBeenCalled();
+    await open();
+    await click(button(copy().chooseFile));
+    expect(ipc.sessionExport).toHaveBeenCalledExactlyOnceWith("audio", { revision: 22 }, "microphone", undefined);
+  });
+
+  it("drops a current reader WAV during a delayed poll, before a new failed stop", async () => {
+    store.settings.recordSessionAudio = true;
+    ipc.sessionArchiveState.mockResolvedValue(pending);
+    await render();
+    await click(button(copy().export));
+    await choose(I18N.settings.recordingSource, I18N.settings.audioInputMicrophone);
+    const previous = button(copy().chooseFile);
+    const lag = deferred();
+    ipc.sessionArchiveState.mockReturnValueOnce(lag.promise);
+    store.session.isActive = true;
+    await render();
+    expect(previous.isConnected).toBe(false);
+    store.session.isActive = false;
+    ipc.sessionArchiveState.mockResolvedValue({ ...pending, revision: 22, historySaveError: true });
+    await render();
+    expect(button(copy().export).disabled).toBe(true);
+    lag.resolve(pending);
+    await flush();
+    expect(document.querySelector(".settings-confirmation")).toBeNull();
+    expect(button(copy().export).disabled).toBe(false);
+    expect(ipc.sessionExport).not.toHaveBeenCalled();
+  });
+
+  it("reports a native session change without suggesting a disk error or retrying another session", async () => {
+    store.settings.recordSessionAudio = true;
+    ipc.sessionArchiveState.mockResolvedValue(pending);
+    await render();
+    await click(button(copy().export));
+    ipc.sessionArchiveState.mockResolvedValue({ ...pending, revision: 22 });
+    ipc.sessionExport.mockRejectedValueOnce("session_export_stale");
+    await click(button(copy().chooseFile));
+    await flush(1_000);
+    expect(ipc.sessionExport).toHaveBeenCalledExactlyOnceWith("audio", { revision: 21 }, "system", undefined);
+    expect(host.textContent).toContain(I18N.settings.sessionExportStale);
+    expect(host.textContent).not.toContain(I18N.settings.audioExportFailed);
+    expect(host.textContent).not.toContain("session_export_stale");
+  });
+
+  it("keeps an explicitly selected saved WAV independent of live archive revisions", async () => {
+    ipc.sessionHistoryList.mockResolvedValue(catalog(true));
+    await render(false);
+    await render();
+    await select(1);
+    await click(button(copy().export));
+    await choose(copy().format, copy().wav);
+    store.session.isActive = true;
+    ipc.sessionArchiveState.mockResolvedValue({ ...pending, revision: 22 });
+    await render();
+    await click(button(copy().chooseFile));
+    expect(ipc.sessionExport).toHaveBeenCalledExactlyOnceWith("audio", "A", "system", undefined);
+  });
 
   it.each([false, true])("warns before switching off and keeps both tracks accessible after a save error=%s", async historySaveError => {
     await select(1); // A saved reader must never become the quick export target.
@@ -1986,7 +2105,7 @@ describe("recording opt-out notice", () => {
     await choose(I18N.settings.recordingSource, I18N.settings.audioInputMicrophone);
     ipc.sessionExport.mockRejectedValueOnce(new Error("sensitive file path"));
     await click(button(copy().chooseFile));
-    expect(ipc.sessionExport).toHaveBeenCalledExactlyOnceWith("audio", undefined, "microphone", undefined);
+    expect(ipc.sessionExport).toHaveBeenCalledExactlyOnceWith("audio", { revision: 21 }, "microphone", undefined);
     expect(host.textContent).toContain(I18N.settings.audioExportFailed);
     expect(host.textContent).not.toContain("sensitive file path");
     expect(toggle.getAttribute("aria-checked")).toBe("true");
@@ -2000,7 +2119,7 @@ describe("recording opt-out notice", () => {
     expect(source?.textContent).toBe(I18N.settings.audioInputMicrophone);
     await choose(I18N.settings.recordingSource, I18N.settings.audioInputSystem);
     await click(button(copy().chooseFile));
-    expect(ipc.sessionExport).toHaveBeenLastCalledWith("audio", undefined, "system", undefined);
+    expect(ipc.sessionExport).toHaveBeenLastCalledWith("audio", { revision: 21 }, "system", undefined);
     expect(store.saveSettings).not.toHaveBeenCalled();
     expect(warning!.isConnected).toBe(true);
     await click(toggle);
@@ -2041,7 +2160,7 @@ describe("recording opt-out notice", () => {
     const warning = recordingToggle().closest(".settings-row")!.querySelector('[role="status"]')!;
     await click(exportButton()!);
     await click(button(copy().chooseFile));
-    expect(ipc.sessionExport).toHaveBeenCalledExactlyOnceWith("audio", undefined, "microphone", undefined);
+    expect(ipc.sessionExport).toHaveBeenCalledExactlyOnceWith("audio", { revision: 21 }, "microphone", undefined);
     expect(warning.isConnected).toBe(true); // Native file chooser cancelled.
     await click(exportButton()!);
     store.session.isActive = true;

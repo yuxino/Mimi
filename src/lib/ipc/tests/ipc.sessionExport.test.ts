@@ -14,9 +14,16 @@ it("sends transcript options with the exact selected session and no recording so
 });
 
 it("keeps omitted transcript options compatible with the native defaults", async () => {
-  await sessionExport("transcript");
+  await sessionExport("transcript", { revision: 0 });
   expect(invoke).toHaveBeenCalledExactlyOnceWith("session_export", {
-    kind: "transcript", id: null, audioSource: null, options: null,
+    kind: "transcript", id: null, revision: 0, audioSource: null, options: null,
+  });
+});
+
+it("pins a current microphone export to the revision shown in the form", async () => {
+  await sessionExport("audio", { revision: 17 }, "microphone");
+  expect(invoke).toHaveBeenCalledExactlyOnceWith("session_export", {
+    kind: "audio", id: null, revision: 17, audioSource: "microphone", options: null,
   });
 });
 

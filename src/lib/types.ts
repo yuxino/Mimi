@@ -770,6 +770,7 @@ export function hexToRgba(hex: string, alpha: number): string {
 
 /** Content-free metadata for the opt-in local session files. */
 export interface SessionArchiveState {
+  revision: number;
   audioSources?: AudioSource[];
   transcriptCount: number;
   transcriptLimited: boolean;
@@ -827,6 +828,8 @@ export interface SessionHistoryDeleteResult {
 }
 
 export type SessionExportKind = "transcript" | "audio";
+/** Saved history id or the current archive revision captured when the form opened. */
+export type SessionExportOwner = string | Pick<SessionArchiveState, "revision">;
 
 export interface TranscriptExportOptions {
   format: "txt" | "markdown";

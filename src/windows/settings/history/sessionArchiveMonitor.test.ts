@@ -3,6 +3,7 @@ import type { SessionArchiveState } from "../../../lib/types";
 import { monitorSessionArchive, sameSessionArchiveState } from "./sessionArchiveMonitor";
 
 const empty: SessionArchiveState = {
+  revision: 0,
   transcriptCount: 0,
   transcriptLimited: false,
   audioBytes: 0,
@@ -26,7 +27,7 @@ it("recognizes equal archive metadata but retains every status and source change
   const before = { ...dual, audioSources: [...dual.audioSources] };
   expect(sameSessionArchiveState(before, { ...before, audioSources: [...before.audioSources] })).toBe(true);
   const changes: Partial<SessionArchiveState>[] = [
-    { transcriptCount: 1 }, { transcriptLimited: true }, { audioBytes: 8 },
+    { revision: 1 }, { transcriptCount: 1 }, { transcriptLimited: true }, { audioBytes: 8 },
     { audioLimited: true }, { sampleRate: 48_000 }, { historySaveError: true },
     { audioSources: ["microphone", "system"] }, { audioSources: ["system"] },
     { audioSources: [] }, { audioSources: undefined },

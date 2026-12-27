@@ -8,7 +8,7 @@ use crate::session_history::{
     classify_delete_error, HistoryDeleteFailureReason, HistoryDeleteReport, HistoryItem,
 };
 use crate::session_manager::Recording;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use std::io::Write;
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -67,14 +67,34 @@ pub enum ExportKind {
     Audio,
 }
 
+#[derive(Serialize)]
+pub struct ArchiveSnapshot {
+    #[serde(flatten)]
+    archive: ArchiveState,
+    revision: u64,
+}
+
+fn check_archive_revision(expected: Option<u64>, current: u64) -> Result<(), String> {
+    if expected != Some(current) {
+        return Err("session_export_stale".into());
+    }
+    Ok(())
+}
+
 #[tauri::command]
-pub async fn session_archive_state(state: State<'_, AppState>) -> Result<ArchiveState, String> {
+pub async fn session_archive_state(state: State<'_, AppState>) -> Result<ArchiveSnapshot, String> {
     // The owner lock can span WAV finalization. Polling must never wait
     // for disk I/O on the desktop event loop.
     let session = std::sync::Arc::clone(&state.session);
-    tauri::async_runtime::spawn_blocking(move || session.archive_state())
-        .await
-        .map_err(|_| "Could not read current session.".into())
+    tauri::async_runtime::spawn_blocking(move || {
+        // Never label metadata from an old session with a newer revision.
+        let revision = session.archive_revision();
+        let archive = session.archive_state();
+        check_archive_revision(Some(revision), session.archive_revision())?;
+        Ok(ArchiveSnapshot { archive, revision })
+    })
+    .await
+    .map_err(|_| "Could not read current session.".to_string())?
 }
 
 #[tauri::command]
@@ -351,6 +371,7 @@ pub async fn session_export(
     id: Option<String>,
     audio_source: Option<AudioSource>,
     options: Option<TranscriptExportOptions>,
+    revision: Option<u64>,
 ) -> Result<bool, String> {
     let busy = ExportGuard::acquire(&EXPORT_BUSY)?;
     let options = options.unwrap_or_default();
@@ -371,8 +392,11 @@ pub async fn session_export(
         (busy, None, payload)
     } else {
         let lifecycle = state.session.settings_mutation_guard(true).await?;
+        // The settings form can outlive a complete Start/Stop between polls.
+        // Check its owner before opening any track or presenting a save picker.
+        check_archive_revision(revision, state.session.archive_revision())?;
         let session = std::sync::Arc::clone(&state.session);
-        let (busy, snapshot) = run_export_worker(busy, Some(lifecycle), move || {
+        let (busy, payload) = run_export_worker(busy, Some(lifecycle), move || {
             let payload = match kind {
                 ExportKind::Transcript => session
                     .export_transcript(options)?
@@ -381,14 +405,15 @@ pub async fn session_export(
                     .open_recording(audio_source)?
                     .map(ExportPayload::CurrentAudio),
             };
-            Ok::<_, std::io::Error>((session.archive_revision(), payload))
+            Ok::<_, std::io::Error>(payload)
         })
         .await
         .map_err(|_| "Could not read current session content.")?;
-        let (revision, payload) =
-            snapshot.map_err(|_| "Could not read current session content.")?;
-        let payload = payload.ok_or("No session content is available to export.")?;
-        (busy, Some(revision), payload)
+        check_archive_revision(revision, state.session.archive_revision())?;
+        let payload = payload
+            .map_err(|_| "Could not read current session content.")?
+            .ok_or("No session content is available to export.")?;
+        (busy, revision, payload)
     };
     let (extension, description) = export_file_type(kind, options);
     let (tx, rx) = tokio::sync::oneshot::channel();
@@ -422,9 +447,7 @@ pub async fn session_export(
         None
     };
     if let Some(revision) = revision {
-        if state.session.archive_revision() != revision {
-            return Err("The session changed. Please export again.".into());
-        }
+        check_archive_revision(Some(revision), state.session.archive_revision())?;
     }
     let (_busy, written) = run_export_worker(busy, lifecycle, move || {
         write_export(&path, |output| payload.write_to(output))
@@ -468,6 +491,37 @@ mod tests {
     use crate::core::models::SubtitlePair;
     use crate::session_history::SessionHistory;
     use std::sync::{Arc, Mutex};
+
+    #[test]
+    fn current_export_requires_the_same_revision_before_and_after_the_picker() {
+        assert!(check_archive_revision(None, 0).is_err());
+        assert!(check_archive_revision(Some(0), 0).is_ok());
+        assert!(check_archive_revision(Some(25), 25).is_ok());
+        assert_eq!(
+            check_archive_revision(Some(25), 26),
+            Err("session_export_stale".to_string())
+        );
+    }
+
+    #[test]
+    fn archive_snapshot_preserves_the_flat_metadata_and_adds_its_revision() {
+        let archive = ArchiveState {
+            audio_sources: vec![AudioSource::Microphone],
+            transcript_count: 0,
+            transcript_limited: false,
+            audio_bytes: 8,
+            audio_limited: false,
+            sample_rate: 16_000,
+            history_save_error: true,
+        };
+        let mut expected = serde_json::to_value(&archive).unwrap();
+        expected["revision"] = 21.into();
+        let snapshot = ArchiveSnapshot {
+            archive,
+            revision: 21,
+        };
+        assert_eq!(serde_json::to_value(snapshot).unwrap(), expected);
+    }
 
     #[test]
     fn cancelled_export_keeps_exclusivity_until_the_native_picker_replies() {
