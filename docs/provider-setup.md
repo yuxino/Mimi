@@ -345,8 +345,10 @@ Complete the **Speech recognition** section first, then choose a service under *
 No service account, API key or text proxy is needed. This service requires a supported Apple silicon Mac running macOS 26 or later; the system supplies the actual supported languages.
 
 1. Select **Apple Translation** under **Text translation** and save the configuration.
-2. Choose an explicit recognition language and translation target. If the pair is not ready, click **Download or enable languages**, confirm in Apple’s interface, and wait for completion.
-3. Once Mimi shows **Ready**, run the text translation check or start subtitles. Leaving Apple’s interface before downloading keeps the pair unready and allows retry.
+2. In **Audio & Languages**, make sure the configuration you just saved is selected under **Active configuration**. Choose a specific language under **Recognition Language** and a different one under **Translate To**.
+    - **Ready** means you can start subtitles. To test the pair first, click **Check Translation** while subtitles are stopped.
+    - If you see **Download or permission needed**, stop subtitles, then click **Download or enable languages**. Pausing alone leaves the button disabled. Confirm in the Apple window and wait for **Ready**. You can retry if you cancel.
+    - If **Apple Translation does not support this language pair**, change the recognition language or translation target. No download button appears for that pair.
 
 Translation resources are separate from Apple Speech recognition resources; existing resources are reused. Selecting the service, checking connections and starting subtitles never initiate hidden downloads. Text translation stays on the Mac; cloud recognition still sends audio to the selected recognition service. Apple Translation is not available on Android.
 
