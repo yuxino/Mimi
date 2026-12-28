@@ -168,7 +168,16 @@ internal class CaptionPreviewParityChecks(private val test: Instrumentation) {
         for (tag in listOf("overlay-adjust-mark", "overlay-drag-mark", "overlay-opacity-slider", "overlay-resize")) {
             check(panel.findViewWithTag<View>(tag).visibility != View.VISIBLE)
         }
-        check(panel.source.text.isNotBlank() && panel.source.text.toString() != panel.translation.text.toString())
+        val original = panel.source.text.toString()
+        val translated = panel.translation.text.toString()
+        check(original.isNotBlank() && translated.isNotBlank() && original != translated)
+        for (mode in listOf(CaptionDisplayMode.ORIGINAL, CaptionDisplayMode.TRANSLATION, CaptionDisplayMode.BILINGUAL)) {
+            preview.configure(16, Color.WHITE, 100, 85, "zh", false, mode = mode, backgroundColor = Color.WHITE)
+            check((panel.source.visibility == View.VISIBLE) == mode.sourceVisible)
+            check((panel.translation.visibility == View.VISIBLE) == mode.translationVisible)
+            if (mode.sourceVisible) check(panel.source.text.toString() == original)
+            if (mode.translationVisible) check(panel.translation.text.toString() == translated)
+        }
         check(CaptionColorMath.contrast(panel.translation.currentTextColor, Color.WHITE) >= 4.5)
         val initial = panel.translation.textSize
         val saved = SettingsStore.fontSize(context)

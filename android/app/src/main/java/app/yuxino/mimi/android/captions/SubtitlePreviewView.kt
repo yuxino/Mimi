@@ -53,7 +53,8 @@ class SubtitlePreviewView @JvmOverloads constructor(context: Context, attrs: Att
                   widthPercent: Int = 92, live: Boolean = false, alignment: CaptionAlignment = CaptionAlignment.CENTER,
                   heightPercent: Int = SettingsStore.DEFAULT_OVERLAY_HEIGHT,
                   backgroundColor: Int = CaptionColorMath.DEFAULT_BG_COLOR) {
-        displayMode = if (originalOnly) CaptionDisplayMode.ORIGINAL else mode
+        val preview = CaptionPreviewMode(mode, originalOnly)
+        displayMode = preview.displayMode
         val localized = InterfaceLanguage.context(context.applicationContext)
         val nextIdentity = "$immersive|${localized.resources.configuration.locales}"
         if (identity != nextIdentity) {
@@ -100,9 +101,9 @@ class SubtitlePreviewView @JvmOverloads constructor(context: Context, attrs: Att
                 "ko" -> R.string.preview_ko
                 else -> R.string.preview_zh
             })
-            val sampleSource = if (original == translated && displayMode == CaptionDisplayMode.BILINGUAL)
+            val sampleSource = preview.sampleSource(original, translated) {
                 context.getString(if (translated == context.getString(R.string.preview_en)) R.string.preview_zh else R.string.preview_en)
-            else original
+            }
             showContent(CaptionFrameContent(sampleSource, translated, timestamp = if (SettingsStore.subtitleTimestamps(context)) "13:08:42" else ""))
         }
     }
