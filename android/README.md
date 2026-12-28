@@ -16,7 +16,7 @@ follow a class, or translate a conversation with the original text and translati
 
 ## Start here
 
-1. **Install Mimi.** [Download the APK](https://github.com/yuxino/mimi/releases/latest) for Android 10 or later.
+1. **Install Mimi (Android 10 or later).** Open the [latest release](https://github.com/yuxino/mimi/releases/latest), find **Assets**, and download only the file ending in `_android.apk`.
 2. <a id="android-service"></a>**Add a service.** Open **Services** and choose a speech service. If you already have a configuration, tap **Add** first. Enter the [required details](../docs/provider-setup.md#services). If you choose a separate text translator, fill in its settings too or select **No translation (original only)**. Tap **Save**. Mimi selects the first configuration automatically. Tap a later configuration to use it.
 3. **Start captions.** In **Captions**, choose the audio input and languages, then start. Allow display over other apps and audio recording. If you selected system audio or both inputs, also accept Android's playback-capture prompt.
 4. **Play something.** Switch to a video, stream, or other app and play speech. Subtitles appear over it. Turn the small top-right **Adjust captions** switch ON to move/resize, or OFF to pass touches to the app below without changing the panel's size, position or style.
