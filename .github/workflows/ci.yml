@@ -23,11 +23,13 @@ permissions:
 
 concurrency:
   group: mimi-${{ github.workflow }}-${{ github.event_name }}-${{ github.event_name == 'workflow_dispatch' && format('run-{0}', github.run_id) || github.ref }}
-  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' && github.ref_type != 'tag' }}
+  # A replacement commit can cancel obsolete PR checks, not main/release/manual checks.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   scope:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     outputs:
       frontend: ${{ steps.plan.outputs.frontend }}
       native: ${{ steps.plan.outputs.native }}
@@ -63,6 +65,7 @@ jobs:
       matrix:
         os: ${{ fromJSON(needs.scope.outputs.rust_os) }}
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
     env:
       MACOSX_DEPLOYMENT_TARGET: ${{ matrix.os == 'macos-latest' && '13.0' || '' }}
     steps:
@@ -177,6 +180,7 @@ jobs:
       matrix:
         os: ${{ fromJSON(needs.scope.outputs.rust_os) }}
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     env:
       MACOSX_DEPLOYMENT_TARGET: ${{ matrix.os == 'macos-latest' && '13.0' || '' }}
     steps:
@@ -203,6 +207,7 @@ jobs:
     needs: scope
     if: ${{ needs.scope.outputs.windows_arm == 'true' }}
     runs-on: windows-11-arm
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
@@ -267,6 +272,7 @@ jobs:
     needs: scope
     if: ${{ needs.scope.outputs.native == 'true' }}
     runs-on: macos-latest
+    timeout-minutes: 25
     env:
       MACOSX_DEPLOYMENT_TARGET: "13.0"
     steps:
@@ -296,6 +302,7 @@ jobs:
     needs: scope
     if: ${{ needs.scope.outputs.frontend != 'false' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
@@ -387,6 +394,7 @@ jobs:
     needs: scope
     if: ${{ needs.scope.outputs.frontend != 'false' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
@@ -543,6 +551,7 @@ jobs:
     if: ${{ always() }}
     needs: [scope, frontend, frontend-chromium, rust, shared-rust, msrv, windows-arm64, windows-arm64-bundle, bundle]
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Require planned checks to succeed
         env:
