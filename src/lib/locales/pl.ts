@@ -617,6 +617,8 @@ export const SETTINGS = {
   profileLanguagesSaveFailed: "Nie udało się zapisać pary języków. Spróbuj ponownie.",
   profileLanguagesUnsupported: "Ta konfiguracja nie obsługuje już zapisanej pary języków. Usuń ją lub zaktualizuj.",
   currentLanguagesTitle: "Bieżące języki",
+  osuLanguageQr: "Kod QR języka",
+  osuLanguageQrHelp: "Zawiera tylko usługę i język docelowy. Zrób zdjęcie samego kodu, zapisz je w aplikacji Pliki i zaimportuj w Osu.",
   profileSwitchHelp: "Zmiana ponownie łączy z usługą i na krótko przerywa rozpoznawanie; nieukończone napisy mogą zostać utracone. Potwierdzone napisy i stan wstrzymania są zachowywane.\nZapisane pary języków są przywracane; w przeciwnym razie języki dostosowują się do nowej usługi. Zatrzymaj napisy przed edycją konfiguracji.",
   profileSwitchBusy: "Trwa łączenie lub zatrzymywanie. Spróbuj zmienić konfigurację za chwilę.",
   profileSwitchRecordingRequiresStop: "Nowy model używa innej częstotliwości próbkowania dźwięku. Zatrzymaj sesję nagrywania przed zmianą konfiguracji.",

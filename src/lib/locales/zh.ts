@@ -610,6 +610,8 @@ export const SETTINGS = {
   profileLanguagesSaveFailed: "未能保存语言组合，请重试。",
   profileLanguagesUnsupported: "此配置不支持已保存的语言组合，请先清除或更新它。",
   currentLanguagesTitle: "当前使用的语言",
+  osuLanguageQr: "语言二维码",
+  osuLanguageQrHelp: "二维码只包含服务和目标语言。用手机单独拍下二维码，将照片存到「文件」，再从 Osu 导入图片。",
   profileSwitchHelp: "切换配置会重新连接，识别会短暂中断，未确认字幕可能丢失。已确认字幕和暂停状态保留。\n绑定的语言组合会自动恢复；未绑定时按新服务支持范围调整。编辑配置前需停止字幕。",
   profileSwitchBusy: "正在连接或停止，请稍后再切换。",
   profileSwitchRecordingRequiresStop: "正在录音，新模型的采样率不同。请先停止会话，再切换配置。",

@@ -620,6 +620,8 @@ export const SETTINGS = {
   profileLanguagesSaveFailed: "言語の組み合わせを保存できませんでした。再試行してください。",
   profileLanguagesUnsupported: "この設定は保存した言語の組み合わせに対応していません。保存を解除するか更新してください。",
   currentLanguagesTitle: "現在使用中の言語",
+  osuLanguageQr: "言語の QR コード",
+  osuLanguageQrHelp: "サービスと翻訳先の言語だけが含まれます。コードだけを撮影して「ファイル」に保存し、Osu で画像を読み込んでください。",
   profileSwitchHelp: "設定を切り替えると再接続し、認識が一時中断します。未確定字幕は失われる場合があります。確定字幕と一時停止状態は保持します。\n保存した言語の組み合わせを復元し、未保存なら新しいサービスに合わせて調整します。設定の編集前に字幕を停止してください。",
   profileSwitchBusy: "接続中または停止中です。少し待ってから切り替えてください。",
   profileSwitchRecordingRequiresStop: "新しいモデルは音声サンプルレートが異なります。録音中のセッションを停止してから切り替えてください。",

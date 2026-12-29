@@ -224,7 +224,7 @@ it("keeps keyboard control when a live target change reconnects the session", as
   expect(target.getAttribute("aria-expanded")).toBe("false");
   await act(() => publish("listening"));
   expect(target.getAttribute("aria-busy")).toBe("true");
-  await act(() => finish());
+  await act(async () => finish());
   await act(() => document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true })));
   expect(target.getAttribute("aria-expanded")).toBe("true");
 });
@@ -377,4 +377,95 @@ it("keeps Tencent targets valid for the current source and labels mixed input ex
   await act(async () => host.querySelector<HTMLButtonElement>(`[role="combobox"][aria-label="${I18N.settings.translateTo}"]`)!.click());
   await choose(I18N.settings.sourceLanguage, "zh_en");
   expect(save).toHaveBeenCalledExactlyOnceWith({ sourceLanguage: "zh_en" });
+});
+
+function osuButton() { return host.querySelector<HTMLButtonElement>(".osu-language-preset"); }
+function osuQr() { return host.querySelector<SVGSVGElement>('svg[role="img"][viewBox="0 0 33 33"]'); }
+
+it("reveals only the selected language preset on request and closes on every change", async () => {
+  const profile = { ...settings.profiles[0], provider: "googleGeminiLive" as const, name: "Private fixture" };
+  settings = { ...settings, targetLanguage: "th", profiles: [profile] };
+  await render();
+  expect(osuButton()?.getAttribute("aria-expanded")).toBe("false");
+  expect(osuQr()).toBeNull();
+  await act(() => osuButton()!.click());
+  const first = osuQr()!.querySelector("path")!.getAttribute("d");
+  expect(osuQr()!.getAttribute("aria-label")).toContain(TARGET_LANGUAGE_DISPLAY_NAMES.th);
+  expect(host.innerHTML).not.toContain(profile.name);
+  expect(save).not.toHaveBeenCalled();
+  for (const change of [
+    { targetLanguage: "ja" as const },
+    { profiles: [{ ...profile, provider: "openAIRealtime" as const }] },
+    { profiles: [{ ...profile, id: "two", provider: "openAIRealtime" as const }], activeProfileId: "two" },
+  ]) {
+    settings = { ...settings, ...change };
+    await render();
+    expect(osuQr()).toBeNull();
+    await act(() => osuButton()!.click());
+    expect(osuQr()!.querySelector("path")!.getAttribute("d")).not.toBe(first);
+  }
+  await act(() => osuButton()!.click());
+  expect(osuQr()).toBeNull();
+});
+
+it("never offers an unsupported, unavailable or embedded preset", async () => {
+  const profile = { ...settings.profiles[0], provider: "openAIRealtime" as const };
+  const valid = { ...settings, profiles: [profile] };
+  for (const changes of [
+    { targetLanguage: "th" as const }, { targetLanguage: "original" as const }, { sourceLanguage: "en" as const },
+    { profiles: [{ ...profile, speechTranslationMode: "asrMt" as const }] },
+    { profiles: [{ ...profile, credentialState: "unavailable" as const }] },
+    { profiles: [{ ...profile, provider: "azureOpenAIRealtime" as const }] },
+    { profiles: [] },
+  ]) {
+    settings = { ...valid, ...changes };
+    await render();
+    expect(osuButton()).toBeNull();
+    expect(osuQr()).toBeNull();
+  }
+  await act(() => root.render(<ProfileLanguageSettings settings={valid} embedded />));
+  expect(osuButton()).toBeNull();
+});
+
+it("removes an open code while switching and never reopens it after a failed save", async () => {
+  settings = { ...settings, profiles: [{ ...settings.profiles[0], provider: "googleGeminiLive" }] };
+  await render();
+  await act(() => osuButton()!.click());
+  expect(osuQr()).not.toBeNull();
+  let reject!: (reason: Error) => void;
+  save.mockImplementationOnce(() => new Promise((_, fail) => { reject = fail; }));
+  await choose(I18N.settings.translateTo, "ja");
+  expect(save).toHaveBeenCalledWith({ targetLanguage: "ja" });
+  expect(osuQr()).toBeNull();
+  await act(async () => reject(new Error("synthetic failure")));
+  expect(osuButton()?.getAttribute("aria-expanded")).toBe("false");
+  expect(osuQr()).toBeNull();
+  await act(() => osuButton()!.click());
+  await render(true);
+  expect(osuQr()).toBeNull();
+  await render();
+  expect(osuQr()).toBeNull();
+});
+
+it("dismisses Osu in VoiceSettings as soon as a profile switch starts, even if rejected", async () => {
+  const profile = { ...settings.profiles[0], provider: "googleGeminiLive" as const };
+  const other = { ...profile, id: "other", name: "Second profile" };
+  let reject!: (reason: Error) => void;
+  const selectProfile = vi.fn<typeof initial.selectProfile>(() => new Promise((_, fail) => { reject = fail; }));
+  useStore.setState({ settings: { ...settings, profiles: [profile, other] }, selectProfile });
+  await act(() => root.render(<VoiceSettings onOpenModels={vi.fn()} onOpenAppleResources={vi.fn()} />));
+  await act(() => osuButton()!.click());
+  expect(osuQr()).not.toBeNull();
+
+  await act(() => host.querySelector<HTMLButtonElement>('#voice-model [role="combobox"]')!.click());
+  const option = [...document.querySelectorAll<HTMLElement>('[role="option"]')]
+    .find(node => node.textContent.includes(other.name))!;
+  await act(() => option.click());
+  expect(selectProfile).toHaveBeenCalledExactlyOnceWith(other.id);
+  expect(osuQr()).toBeNull();
+  expect(osuButton()).toBeNull();
+
+  await act(async () => reject(new Error("synthetic failure")));
+  expect(osuQr()).toBeNull();
+  expect(osuButton()?.getAttribute("aria-expanded")).toBe("false");
 });

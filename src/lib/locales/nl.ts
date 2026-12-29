@@ -617,6 +617,8 @@ export const SETTINGS = {
   profileLanguagesSaveFailed: "Talenpaar opslaan mislukt. Probeer het opnieuw.",
   profileLanguagesUnsupported: "Deze configuratie ondersteunt het opgeslagen talenpaar niet meer. Verwijder of wijzig het opgeslagen paar.",
   currentLanguagesTitle: "Huidige talen",
+  osuLanguageQr: "QR-code voor taal",
+  osuLanguageQrHelp: "Bevat alleen de dienst en de doeltaal. Fotografeer alleen de code, bewaar de foto in Bestanden en importeer die in Osu.",
   profileSwitchHelp: "Wisselen maakt opnieuw verbinding met de dienst en onderbreekt de herkenning kort; onvoltooide ondertitels kunnen verloren gaan. Bevestigde ondertitels en de pauzestatus blijven behouden.\nOpgeslagen talenparen worden hersteld; anders worden de talen aangepast aan de nieuwe dienst. Stop ondertitels voordat je configuraties bewerkt.",
   profileSwitchBusy: "Verbinden of stoppen is bezig. Probeer zo nogmaals te wisselen.",
   profileSwitchRecordingRequiresStop: "Het nieuwe model gebruikt een andere audiosamplefrequentie. Stop de opnamesessie voordat je van configuratie wisselt.",

@@ -607,6 +607,8 @@ export const SETTINGS = {
   profileLanguagesSaveFailed: "Sprachenpaar konnte nicht gespeichert werden. Erneut versuchen.",
   profileLanguagesUnsupported: "Diese Konfiguration unterstützt das gespeicherte Sprachenpaar nicht mehr. Entferne oder aktualisiere das Paar.",
   currentLanguagesTitle: "Aktuelle Sprachen",
+  osuLanguageQr: "Sprach-QR-Code",
+  osuLanguageQrHelp: "Enthält nur Dienst und Zielsprache. Nur den Code fotografieren, in „Dateien“ sichern und das Bild in Osu importieren.",
   profileSwitchHelp: "Ein Wechsel verbindet den Dienst neu und unterbricht kurz die Erkennung. Unfertige Untertitel können verloren gehen; bestätigte Untertitel und der Pausenzustand bleiben erhalten.\nGespeicherte Sprachenpaare werden wiederhergestellt, sonst werden die Sprachen an den neuen Dienst angepasst. Vor dem Bearbeiten Untertitel stoppen.",
   profileSwitchBusy: "Verbindung wird hergestellt oder gestoppt. Versuche den Wechsel gleich erneut.",
   profileSwitchRecordingRequiresStop: "Das neue Modell verwendet eine andere Audioabtastrate. Stoppe die Aufnahmesitzung, bevor du die Konfiguration wechselst.",

@@ -607,6 +607,8 @@ export const SETTINGS = {
   profileLanguagesSaveFailed: "언어 조합을 저장할 수 없습니다. 다시 시도하세요.",
   profileLanguagesUnsupported: "이 구성은 저장된 언어 조합을 더 이상 지원하지 않습니다. 저장된 조합을 제거하거나 업데이트하세요.",
   currentLanguagesTitle: "현재 언어",
+  osuLanguageQr: "언어 QR 코드",
+  osuLanguageQrHelp: "서비스와 번역할 언어만 포함됩니다. 코드만 촬영해 파일 앱에 저장한 다음 Osu에서 이미지를 가져오세요.",
   profileSwitchHelp: "설정을 전환하면 서비스에 다시 연결하며 인식이 잠시 중단됩니다. 미확정 자막은 사라질 수 있지만 확정 자막과 일시 정지 상태는 유지됩니다.\n저장된 언어 조합을 복원하며, 없으면 새 서비스에 맞게 언어를 조정합니다. 설정을 편집하기 전에 자막을 중지하세요.",
   profileSwitchBusy: "연결 또는 중지 중입니다. 잠시 후 다시 전환하세요.",
   profileSwitchRecordingRequiresStop: "새 모델의 오디오 샘플 레이트가 다릅니다. 구성을 전환하기 전에 녹음 세션을 중지하세요.",
