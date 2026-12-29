@@ -4,4 +4,5 @@
     <string name="preset_duplicate">Bu ayar zaten kayıtlı.</string>
     <string name="preset_added">Kaydedildi. Bu hizmetin hedef dilleri arasında ★ işaretini arayın.</string>
     <string name="preset_invalid">Desteklenen tek bir Mimi QR kodu içeren PNG veya JPEG seçin.</string>
+    <string name="preset_too_large">Görsel çok büyük. QR kodunun etrafını beyaz kenarlığı koruyarak kırpın veya görseli küçültün. Her kenarı en fazla %1$d piksel ve dosya boyutu en fazla %2$d MiB olan PNG ya da JPEG olarak kaydedin.</string>
 </resources>

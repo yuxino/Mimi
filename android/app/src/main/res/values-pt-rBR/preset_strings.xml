@@ -4,4 +4,5 @@
     <string name="preset_duplicate">Esta predefinição já está salva.</string>
     <string name="preset_added">Salvo. Procure ★ nos idiomas de destino deste serviço.</string>
     <string name="preset_invalid">Escolha uma imagem PNG ou JPEG com um único QR Code compatível do Mimi.</string>
+    <string name="preset_too_large">A imagem é muito grande. Recorte ao redor do QR Code, mantendo a borda branca, ou reduza a imagem. Salve um PNG ou JPEG com até %1$d px por lado e tamanho de até %2$d MiB.</string>
 </resources>
