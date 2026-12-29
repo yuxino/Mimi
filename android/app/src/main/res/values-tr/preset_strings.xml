@@ -1,0 +1,7 @@
+<resources>
+    <string name="preset_import">QR görselinden dil ayarı içe aktar</string>
+    <string name="preset_preview">Bu hedef dil favorilere eklensin mi? Geçerli hizmet ve dil değişmez.</string>
+    <string name="preset_duplicate">Bu ayar zaten kayıtlı.</string>
+    <string name="preset_added">Kaydedildi. Bu hizmetin hedef dilleri arasında ★ işaretini arayın.</string>
+    <string name="preset_invalid">Desteklenen tek bir Mimi QR kodu içeren PNG veya JPEG seçin.</string>
+</resources>

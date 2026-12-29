@@ -1,0 +1,7 @@
+<resources>
+    <string name="preset_import">Impor bahasa dari gambar kode QR</string>
+    <string name="preset_preview">Simpan bahasa target ini sebagai favorit? Layanan dan bahasa saat ini tidak akan berubah.</string>
+    <string name="preset_duplicate">Preset ini sudah disimpan.</string>
+    <string name="preset_added">Disimpan. Cari ★ di daftar bahasa target layanan ini.</string>
+    <string name="preset_invalid">Pilih PNG atau JPEG berisi satu kode QR Mimi yang didukung.</string>
+</resources>

@@ -1,0 +1,7 @@
+<resources>
+    <string name="preset_import">Importar idioma de uma imagem com QR Code</string>
+    <string name="preset_preview">Salvar este idioma de destino nos favoritos? O serviço e o idioma atuais serão mantidos.</string>
+    <string name="preset_duplicate">Esta predefinição já está salva.</string>
+    <string name="preset_added">Salvo. Procure ★ nos idiomas de destino deste serviço.</string>
+    <string name="preset_invalid">Escolha uma imagem PNG ou JPEG com um único QR Code compatível do Mimi.</string>
+</resources>

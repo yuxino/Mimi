@@ -1,0 +1,7 @@
+2db5a8f9f14852d4d88b09831fbe7f12d236e636  LICENSE
+a27a59ae9145a09dd41c5d49218fa6360f7f8d19  lib/decode.c
+c149c21beefc3b1a24d5ffe3fd972ae9d71f398f  lib/identify.c
+493def2ab8f270927c467e611ee4a83e7dcced2e  lib/quirc.c
+d8d250d4c01e7ef11cae48141aac990a3dec90f6  lib/quirc.h
+5274d35ed6a60523d1ec4e6312c0fea1fe42c5dd  lib/quirc_internal.h
+6944db2eae43158d7d3db7bdc7e5f20affc64857  lib/version_db.c

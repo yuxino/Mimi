@@ -1,0 +1,7 @@
+<resources>
+    <string name="preset_import">QR 코드 이미지에서 언어 프리셋 가져오기</string>
+    <string name="preset_preview">이 번역 언어를 즐겨찾기에 추가할까요? 현재 서비스와 언어는 그대로 유지됩니다.</string>
+    <string name="preset_duplicate">이미 저장된 프리셋입니다.</string>
+    <string name="preset_added">저장했습니다. 이 서비스의 번역 언어 목록에서 ★ 표시를 확인하세요.</string>
+    <string name="preset_invalid">지원되는 Mimi QR 코드가 하나만 있는 PNG 또는 JPEG를 선택하세요.</string>
+</resources>

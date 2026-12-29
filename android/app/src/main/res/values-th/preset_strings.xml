@@ -1,0 +1,7 @@
+<resources>
+    <string name="preset_import">นำเข้าภาษาจากรูปคิวอาร์โค้ด</string>
+    <string name="preset_preview">บันทึกภาษาปลายทางนี้เป็นรายการโปรดไหม บริการและภาษาปัจจุบันจะไม่เปลี่ยน</string>
+    <string name="preset_duplicate">บันทึกค่าที่ตั้งไว้นี้แล้ว</string>
+    <string name="preset_added">บันทึกแล้ว มองหา ★ ในรายการภาษาปลายทางของบริการนี้</string>
+    <string name="preset_invalid">เลือกรูป PNG หรือ JPEG ที่มีคิวอาร์โค้ด Mimi ที่รองรับเพียงหนึ่งรหัส</string>
+</resources>
