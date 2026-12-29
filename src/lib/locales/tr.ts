@@ -617,6 +617,8 @@ export const SETTINGS = {
   profileLanguagesSaveFailed: "Dil çifti kaydedilemedi. Tekrar deneyin.",
   profileLanguagesUnsupported: "Bu yapılandırma kayıtlı dil çiftini artık desteklemiyor. Kayıtlı çifti kaldırın veya güncelleyin.",
   currentLanguagesTitle: "Geçerli diller",
+  osuLanguageQr: "Dil QR kodu",
+  osuLanguageQrHelp: "Yalnızca hizmeti ve hedef dili içerir. Sadece kodun fotoğrafını çekip Dosyalar’a kaydedin ve görüntüyü Osu’ya aktarın.",
   profileSwitchHelp: "Geçiş, hizmete yeniden bağlanır ve tanımayı kısa süre keser; tamamlanmamış altyazılar kaybolabilir. Kesinleşmiş altyazılar ve duraklatma durumu korunur.\nKayıtlı dil çiftleri geri yüklenir; yoksa diller yeni hizmete uyarlanır. Yapılandırmaları düzenlemeden önce altyazıları durdurun.",
   profileSwitchBusy: "Bağlanıyor veya durduruluyor. Kısa süre sonra yeniden geçiş yapmayı deneyin.",
   profileSwitchRecordingRequiresStop: "Yeni model farklı bir ses örnekleme hızı kullanıyor. Yapılandırma değiştirmeden önce kayıt oturumunu durdurun.",

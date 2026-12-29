@@ -607,6 +607,8 @@ export const SETTINGS = {
   profileLanguagesSaveFailed: "Impossible d’enregistrer la paire de langues. Réessayez.",
   profileLanguagesUnsupported: "Cette configuration ne prend plus en charge sa paire de langues enregistrée. Supprimez ou mettez à jour la paire.",
   currentLanguagesTitle: "Langues actuelles",
+  osuLanguageQr: "Code QR de langue",
+  osuLanguageQrHelp: "Seuls le service et la langue cible sont inclus. Photographiez uniquement le code, enregistrez-le dans Fichiers et importez l’image dans Osu.",
   profileSwitchHelp: "Le changement reconnecte le service et interrompt brièvement la reconnaissance. Les sous-titres inachevés peuvent être perdus ; ceux déjà confirmés et l’état de pause sont conservés.\nLes paires de langues enregistrées sont rétablies ; sinon, les langues s’adaptent au nouveau service. Arrêtez les sous-titres avant de modifier une configuration.",
   profileSwitchBusy: "Connexion ou arrêt en cours. Réessayez de changer de configuration dans un instant.",
   profileSwitchRecordingRequiresStop: "Le nouveau modèle utilise une fréquence d’échantillonnage audio différente. Arrêtez la session d’enregistrement avant de changer de configuration.",

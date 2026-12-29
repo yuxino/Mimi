@@ -617,6 +617,8 @@ export const SETTINGS = {
   profileLanguagesSaveFailed: "Could not save the language pair. Try again.",
   profileLanguagesUnsupported: "This configuration no longer supports its saved language pair. Remove or update the saved pair.",
   currentLanguagesTitle: "Current languages",
+  osuLanguageQr: "Language QR code",
+  osuLanguageQrHelp: "The code contains only the service and target language. Take a photo of just the code, save it to Files, then import the image into Osu.",
   profileSwitchHelp: "Switching reconnects the service and briefly interrupts recognition; unfinished subtitles may be lost. Confirmed subtitles and pause state are kept.\nSaved language pairs are restored; otherwise languages adjust to the new service. Stop subtitles before editing configurations.",
   profileSwitchBusy: "Connecting or stopping. Try switching again shortly.",
   profileSwitchRecordingRequiresStop: "The new model uses a different audio sample rate. Stop the recording session before switching configurations.",

@@ -617,6 +617,8 @@ export const SETTINGS = {
   profileLanguagesSaveFailed: "Impossibile salvare la coppia di lingue. Riprova.",
   profileLanguagesUnsupported: "Questa configurazione non supporta più la coppia di lingue salvata. Rimuovila o aggiornala.",
   currentLanguagesTitle: "Lingue attuali",
+  osuLanguageQr: "Codice QR della lingua",
+  osuLanguageQrHelp: "Include solo servizio e lingua di destinazione. Fotografa solo il codice, salva l’immagine in File e importala in Osu.",
   profileSwitchHelp: "Il cambio riconnette il servizio e interrompe brevemente il riconoscimento; i sottotitoli incompleti potrebbero andare persi. I sottotitoli confermati e lo stato di pausa vengono mantenuti.\nLe coppie di lingue salvate vengono ripristinate; altrimenti le lingue si adattano al nuovo servizio. Interrompi i sottotitoli prima di modificare le configurazioni.",
   profileSwitchBusy: "Connessione o arresto in corso. Riprova a cambiare tra poco.",
   profileSwitchRecordingRequiresStop: "Il nuovo modello usa una frequenza di campionamento audio diversa. Interrompi la sessione di registrazione prima di cambiare configurazione.",

@@ -617,6 +617,8 @@ export const SETTINGS = {
   profileLanguagesSaveFailed: "No se pudo guardar el par de idiomas. Inténtalo de nuevo.",
   profileLanguagesUnsupported: "Esta configuración ya no admite su par de idiomas guardado. Elimínalo o actualízalo.",
   currentLanguagesTitle: "Idiomas actuales",
+  osuLanguageQr: "Código QR de idioma",
+  osuLanguageQrHelp: "Solo incluye el servicio y el idioma de destino. Fotografía solo el código, guarda la imagen en Archivos e impórtala en Osu.",
   profileSwitchHelp: "El cambio reconecta el servicio e interrumpe brevemente el reconocimiento; los subtítulos sin terminar pueden perderse. Se conservan los subtítulos confirmados y el estado de pausa.\nSe restauran los pares de idiomas guardados; de lo contrario, los idiomas se ajustan al nuevo servicio. Detén los subtítulos antes de editar configuraciones.",
   profileSwitchBusy: "Conectando o deteniendo. Vuelve a intentar el cambio en breve.",
   profileSwitchRecordingRequiresStop: "El nuevo modelo usa una frecuencia de muestreo de audio distinta. Detén la sesión de grabación antes de cambiar de configuración.",

@@ -611,6 +611,8 @@ export const SETTINGS = {
   profileLanguagesSaveFailed: "未能儲存語言組合，請再試一次。",
   profileLanguagesUnsupported: "此設定不支援已儲存的語言組合，請先清除或更新它。",
   currentLanguagesTitle: "目前使用的語言",
+  osuLanguageQr: "語言 QR 碼",
+  osuLanguageQrHelp: "QR 碼只包含服務和目標語言。用手機單獨拍下 QR 碼，將照片儲存到「檔案」，再到 Osu 匯入圖片。",
   profileSwitchHelp: "切換設定會重新連線，辨識會短暫中斷，未確認字幕可能遺失。已確認字幕和暫停狀態保留。\n綁定的語言組合會自動恢復；未綁定時按新服務支援範圍調整。編輯設定前需停止字幕。",
   profileSwitchBusy: "正在連線或停止，請稍後再切換。",
   profileSwitchRecordingRequiresStop: "正在錄音，新模型的取樣率不同。請先停止工作階段，再切換設定。",

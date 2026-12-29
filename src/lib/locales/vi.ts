@@ -617,6 +617,8 @@ export const SETTINGS = {
   profileLanguagesSaveFailed: "Không thể lưu cặp ngôn ngữ. Hãy thử lại.",
   profileLanguagesUnsupported: "Cấu hình này không còn hỗ trợ cặp ngôn ngữ đã lưu. Hãy xóa hoặc cập nhật cặp đó.",
   currentLanguagesTitle: "Ngôn ngữ hiện tại",
+  osuLanguageQr: "Mã QR ngôn ngữ",
+  osuLanguageQrHelp: "Mã chỉ chứa dịch vụ và ngôn ngữ đích. Chụp riêng mã QR, lưu ảnh vào Tệp rồi nhập ảnh vào Osu.",
   profileSwitchHelp: "Chuyển cấu hình sẽ kết nối lại dịch vụ và tạm ngắt nhận dạng; phụ đề chưa hoàn tất có thể bị mất. Phụ đề đã xác nhận và trạng thái tạm dừng được giữ lại.\nCặp ngôn ngữ đã lưu được khôi phục; nếu chưa lưu, ngôn ngữ sẽ điều chỉnh theo dịch vụ mới. Dừng phụ đề trước khi sửa cấu hình.",
   profileSwitchBusy: "Đang kết nối hoặc dừng. Hãy thử chuyển lại sau giây lát.",
   profileSwitchRecordingRequiresStop: "Mô hình mới dùng tần số lấy mẫu âm thanh khác. Hãy dừng phiên ghi âm trước khi chuyển cấu hình.",

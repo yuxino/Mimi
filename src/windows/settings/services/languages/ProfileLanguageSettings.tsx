@@ -1,5 +1,6 @@
+import { OsuLanguagePreset } from "./OsuLanguagePreset";
 import { useLanguageNormalizationToast } from "./useLanguageNormalizationToast";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { LanguageSelect } from "../../../../components/inputs/LanguageSelect";
 import { speechLanguageGuidance, targetLanguageOptionLabel } from "../../../../lib/providers/speechLanguageGuidance";
 import { I18N } from "../../../../lib/i18n";
@@ -40,8 +41,16 @@ export function ProfileLanguageSettings({
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; if (inFlight.current) busyCallback.current?.(false); }; }, []);
   const guidance = speechLanguageGuidance(settings);
   const sources = sourceLanguagesForSettings(settings);
-  const appleSpeech = activeServiceProfile(settings)?.provider === "appleSpeech";
   const activeProfile = activeServiceProfile(settings);
+  const appleSpeech = activeProfile?.provider === "appleSpeech";
+  // Invalidate an open preset even for a same-service switch, without passing profile data.
+  const osuPreset = useMemo(() => {
+    if (!activeProfile) return null;
+    const { provider } = activeProfile;
+    if (provider !== "googleGeminiLive" && provider !== "openAIRealtime") return null;
+    if (activeProfile.credentialState !== "present" || (activeProfile.speechTranslationMode ?? "simultaneous") !== "simultaneous") return null;
+    return { provider, target: settings.targetLanguage } as const;
+  }, [activeProfile, settings.targetLanguage]);
   const appleTranslation = activeProfile && textTranslationForProfile(activeProfile) === "apple";
   const sourceNotice = sources.length === 0 && appleSpeech
     ? I18N.settings.appleSpeechNoReadyLanguages : guidance.notice;
@@ -93,5 +102,7 @@ export function ProfileLanguageSettings({
   return <section id="translation-languages" className="profile-language-settings" aria-labelledby="translation-languages-title" aria-busy={busy}>
     <header className="profile-language-settings__heading"><h3 id="translation-languages-title">{I18N.settings.currentLanguagesTitle}</h3><SettingsHelp text={guidance.catalogHelp} label={I18N.settings.helpLabel} /></header>
     {controls}
+    {!busy && osuPreset && settings.sourceLanguage === "auto" && targets.includes(settings.targetLanguage) &&
+      <OsuLanguagePreset preset={osuPreset} />}
   </section>;
 }

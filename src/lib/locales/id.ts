@@ -617,6 +617,8 @@ export const SETTINGS = {
   profileLanguagesSaveFailed: "Tidak dapat menyimpan pasangan bahasa. Coba lagi.",
   profileLanguagesUnsupported: "Konfigurasi ini tidak lagi mendukung pasangan bahasa tersimpannya. Hapus atau perbarui pasangan tersimpan.",
   currentLanguagesTitle: "Bahasa saat ini",
+  osuLanguageQr: "Kode QR bahasa",
+  osuLanguageQrHelp: "Kode ini hanya berisi layanan dan bahasa target. Foto kodenya saja, simpan fotonya di File, lalu impor ke Osu.",
   profileSwitchHelp: "Berganti konfigurasi menyambungkan ulang layanan dan mengganggu pengenalan sesaat; subtitel yang belum selesai mungkin hilang. Subtitel terkonfirmasi dan status jeda tetap dipertahankan.\nPasangan bahasa tersimpan dipulihkan; jika tidak ada, bahasa disesuaikan dengan layanan baru. Hentikan subtitel sebelum mengedit konfigurasi.",
   profileSwitchBusy: "Sedang menghubungkan atau menghentikan. Coba ganti lagi sebentar lagi.",
   profileSwitchRecordingRequiresStop: "Model baru menggunakan laju sampel audio berbeda. Hentikan sesi perekaman sebelum berganti konfigurasi.",
