@@ -133,11 +133,15 @@ object SettingsStore {
         val selected = provider ?: contents.effectiveTranslation
         return contents.translations[selected] ?: TranslationConfiguration(provider = selected)
     }
+    internal fun speechEndpointReady(config: ServiceConfiguration): Boolean =
+        config.provider.validSpeechEndpointOverride(config.speechEndpointOverride) &&
+            (!config.usesAlibabaLiveTranslate || config.alibabaWorkspaceId.isNotBlank() || config.speechEndpointOverride.isNotBlank())
+
     fun profileConfigured(context: Context, id: String): Boolean {
         val contents = repository(context).contents(id)
         val config = contents.speech
         if (!config.provider.configured(config.credentials, config.speechTranslationMode) ||
-            config.usesAlibabaLiveTranslate && config.alibabaWorkspaceId.isBlank()) return false
+            !speechEndpointReady(config)) return false
         if ((config.provider.supportsSpeechTranslationMode || config.provider.defaultsToOriginalCaptions) && config.usesIndependentTextTranslation &&
             !config.originalOnly(contents.effectiveTranslation) && targetLang(context) != "original") {
             return runCatching {
@@ -159,7 +163,7 @@ object SettingsStore {
         translation: TranslationConfiguration? = null, translationEnabled: Boolean? = null,
         qwenMtModel: String? = null, activate: Boolean = false,
         qwenMtModelOverride: String? = null): String? {
-        if (!canEditProfiles()) return null
+        if (!canEditProfiles() || !speechEndpointReady(config)) return null
         return try {
             require(qwenMtModel == null || qwenMtModel in listOf("lite", "flash", "plus")) { "translation_model" }
             require(qwenMtModelOverride == null || isValidSpeechModelOverride(qwenMtModelOverride)) { "translation_model" }

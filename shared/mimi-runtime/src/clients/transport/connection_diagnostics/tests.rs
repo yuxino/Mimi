@@ -1,4 +1,23 @@
 #[test]
+fn regional_qwen_probe_reuses_the_workspace_origin_and_gateway_prefix() {
+    let probe = TextTranslationProbeConfiguration {
+        credentials: TextTranslationProbeCredentials::Qwen {
+            api_key: "synthetic".into(),
+        },
+        qwen_mt_model: Default::default(),
+        qwen_mt_model_override: None,
+        qwen_mt_endpoint_override: Some("wss://ws.example.test/edge/api-ws/v1/realtime".into()),
+        source_language: SourceLanguage::English,
+        target_language: TargetLanguage::Japanese,
+        network_proxy: Default::default(),
+    };
+    assert_eq!(
+        text_probe_network_endpoint(&probe).unwrap().as_deref(),
+        Some("https://ws.example.test/edge/compatible-mode/v1/chat/completions")
+    );
+}
+
+#[test]
 fn recognition_protocol_failures_are_distinct_from_service_rejections() {
     for (error, expected) in [
         (

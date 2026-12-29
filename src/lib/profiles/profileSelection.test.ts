@@ -42,9 +42,10 @@ it("does not infer unavailable native speech from an aggregate state with no spe
   }
 });
 
-it("requires a workspace only for Alibaba simultaneous translation and recovers after setup", () => {
+it("accepts a workspace or endpoint for Alibaba simultaneous translation", () => {
   const profile: ServiceProfile = { ...ready, alibabaRealtimeMode: "liveTranslate", alibabaWorkspaceId: "  " };
   expect(profileSelectionState(profile, "zh")).toEqual({ disabled: true, description: I18N.settings.appleSpeechNeedsSetup });
+  expect(profileSelectionState({ ...profile, speechEndpointOverride: "https://ws.example.com" }, "zh").disabled).toBe(false);
   expect(profileSelectionState({ ...profile, alibabaWorkspaceId: " workspace-id " }, "zh").disabled).toBe(false);
   expect(profileSelectionState({ ...profile, alibabaRealtimeMode: "disabled" }, "zh").disabled).toBe(false);
 });

@@ -282,8 +282,8 @@ it("shows LiveTranslate as the single integrated opt-in mode and hides independe
   expect(actions.updateProfile).not.toHaveBeenCalled();
 });
 
-it("requires an explicit workspace before saving an experimental mode", async () => {
-  const ready = { ...profile, credentialState: "present" as const };
+it.each(["", "https://ws.ap-southeast-1.maas.aliyuncs.com"])("requires a workspace only without an endpoint (%s)", async speechEndpointOverride => {
+  const ready = { ...profile, speechEndpointOverride, credentialState: "present" as const };
   await render({ ...settings, profiles: [ready] });
   await act(async () => harness.host.querySelector<HTMLButtonElement>(".service-row__edit")?.click());
   const select = harness.host.querySelector<HTMLButtonElement>('.alibaba-realtime-settings [role="combobox"]')!;
@@ -291,16 +291,13 @@ it("requires an explicit workspace before saving an experimental mode", async ()
   const live = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find(node => node.querySelector(".mimi-select__label")?.textContent === "Simultaneous translation")!;
   await act(async () => live.click());
   const save = [...harness.host.querySelectorAll<HTMLButtonElement>('.alibaba-realtime-settings button')].find(node => node.textContent === "Save")!;
-  expect(save.disabled).toBe(true);
+  expect(save.disabled).toBe(!speechEndpointOverride);
   expect(actions.updateProfile).not.toHaveBeenCalled();
-  const workspace = harness.host.querySelector<HTMLInputElement>(`#profile-workspace-${profile.id}`)!;
-  await act(async () => {
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(workspace, "test-workspace");
-    workspace.dispatchEvent(new Event("input", { bubbles: true }));
-  });
-  actions.updateProfile.mockResolvedValue({ ...settings, profiles: [{ ...ready, alibabaRealtimeMode: "liveTranslate", alibabaWorkspaceId: "test-workspace" }] });
+  const alibabaWorkspaceId = speechEndpointOverride ? "" : "test-workspace";
+  if (alibabaWorkspaceId) await change(`#profile-workspace-${profile.id}`, alibabaWorkspaceId);
+  actions.updateProfile.mockResolvedValue({ ...settings, profiles: [{ ...ready, alibabaRealtimeMode: "liveTranslate", alibabaWorkspaceId }] });
   await act(async () => save.click());
-  expect(actions.updateProfile).toHaveBeenCalledExactlyOnceWith(profile.id, undefined, { alibabaRealtimeMode: "liveTranslate", alibabaWorkspaceId: "test-workspace" });
+  expect(actions.updateProfile).toHaveBeenCalledExactlyOnceWith(profile.id, undefined, { alibabaRealtimeMode: "liveTranslate", alibabaWorkspaceId });
 });
 
 
@@ -344,12 +341,12 @@ it("keeps Alibaba configuration links next to their controls without provider re
 });
 
 
-it("keeps unfinished LiveTranslate setup inactive even after its key was saved", async () => {
-  const incomplete: ServiceProfile = { ...profile, credentialState: "present", alibabaRealtimeMode: "liveTranslate", alibabaWorkspaceId: "" };
-  await render({ ...settings, activeProfileId: "other", profiles: [incomplete, { ...incomplete, id: "other", alibabaRealtimeMode: "disabled" }] });
-  expect(harness.host.querySelector<HTMLButtonElement>('.service-row[data-active="false"] .service-row__use')?.disabled).toBe(true);
+it.each(["", "https://ws.ap-southeast-1.maas.aliyuncs.com"])("gates LiveTranslate selection and diagnostics on the saved endpoint (%s)", async speechEndpointOverride => {
+  const liveProfile: ServiceProfile = { ...profile, speechEndpointOverride, credentialState: "present", alibabaRealtimeMode: "liveTranslate", alibabaWorkspaceId: "" };
+  await render({ ...settings, activeProfileId: "other", profiles: [liveProfile, { ...liveProfile, id: "other", alibabaRealtimeMode: "disabled" }] });
+  expect(harness.host.querySelector<HTMLButtonElement>('.service-row[data-active="false"] .service-row__use')?.disabled).toBe(!speechEndpointOverride);
   await act(async () => harness.host.querySelector<HTMLButtonElement>('.service-row[data-active="false"] .service-row__edit')!.click());
-  expect([...harness.host.querySelectorAll<HTMLButtonElement>("button")].find(button => button.textContent === I18N.settings.checkSpeechRecognition)?.disabled).toBe(true);
+  expect([...harness.host.querySelectorAll<HTMLButtonElement>("button")].find(button => button.textContent === I18N.settings.checkSpeechRecognition)?.disabled).toBe(!speechEndpointOverride);
   expect(testProfileConnection).not.toHaveBeenCalled();
   expect(actions.selectProfile).not.toHaveBeenCalled();
 });

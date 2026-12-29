@@ -9,7 +9,7 @@ import {
   isIndependentAsrProfile,
   subtitlePreferencesChanged,
   textTranslationForProfile,
-  usesAlibabaRealtime,
+  missingAlibabaEndpoint,
 } from "../../../lib/providers/providerCapabilities";
 import { speechLanguageGuidance } from "../../../lib/providers/speechLanguageGuidance";
 import { useStore } from "../../../lib/store";
@@ -79,7 +79,7 @@ export function ServiceProfiles({
   const initialize = useStore((state) => state.init);
   const apple = useAppleSpeechSupport(visible);
   const canUseProfile = (profile: ServiceProfile) => {
-    if (usesAlibabaRealtime(profile) && !profile.alibabaWorkspaceId?.trim()) return false;
+    if (missingAlibabaEndpoint(profile)) return false;
     return profile.provider === "appleSpeech"
       ? apple.support?.available === true
       : credentialStateForTarget(profile, profile.languagePreset?.targetLanguage ?? settings.targetLanguage) === "present";
@@ -531,7 +531,7 @@ export function ServiceProfiles({
   const renderConnectionCheck = (profile: ServiceProfile, stage?: ConnectionCheckStage, draft?: ProviderCredentialsInput | null, sourceLanguage?: SourceLanguage) => {
     const key = stage ?? "combined";
     const outcome = diagnostics[key];
-    const context = JSON.stringify([profile.provider, textTranslationForProfile(profile), profile.alibabaRealtimeMode ?? "disabled", profile.alibabaWorkspaceId ?? "", profile.xaiSpeechMode ?? "voice", profile.speechTranslationMode ?? "simultaneous", sourceLanguage ?? settings.sourceLanguage,
+    const context = JSON.stringify([profile.provider, textTranslationForProfile(profile), profile.alibabaRealtimeMode ?? "disabled", profile.alibabaWorkspaceId ?? "", profile.speechEndpointOverride ?? "", profile.xaiSpeechMode ?? "voice", profile.speechTranslationMode ?? "simultaneous", sourceLanguage ?? settings.sourceLanguage,
       stage === "speech" ? null : settings.targetLanguage]);
     return (
       <DraftConnectionCheck
@@ -540,7 +540,7 @@ export function ServiceProfiles({
         context={context}
         outcome={outcome?.profileId === profile.id ? outcome : undefined}
         pending={pendingCheckStage === key}
-        disabled={mutationsDisabled || (usesAlibabaRealtime(profile) && !profile.alibabaWorkspaceId?.trim()) || (profile.provider === "appleSpeech" && stage === "speech" && apple.loading)}
+        disabled={mutationsDisabled || missingAlibabaEndpoint(profile) || (profile.provider === "appleSpeech" && stage === "speech" && apple.loading)}
         onCheck={input => { if (draft !== null) handleConnectionCheck(input, stage, draft, sourceLanguage); }}
         label={stage === "text" ? I18N.settings.checkTextTranslation : stage === "speech" ? I18N.settings.checkSpeechRecognition : undefined}
       />

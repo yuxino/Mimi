@@ -50,6 +50,17 @@ enum class ServiceProvider(
     val sources: List<String> get() = sourcesForTranslation(TextTranslationProvider.BUILTIN)
     val targets: List<String> get() = targetsForTranslation(TextTranslationProvider.BUILTIN)
 
+    val supportsSpeechEndpointOverride: Boolean get() = this in listOf(DASHSCOPE, OPENAI, GEMINI, XAI)
+
+    fun validSpeechEndpointOverride(input: String): Boolean {
+        if (input.isBlank()) return true
+        if (!supportsSpeechEndpointOverride) return false
+        return try {
+            NativeRuntimeConfiguration.exchange(JSONObject().put("operation", "normalize_speech_endpoint")
+                .put("provider", wireProvider).put("speechEndpointOverride", input.trim())).getString("endpoint").isNotBlank()
+        } catch (_: IllegalArgumentException) { false }
+    }
+
     val supportsSpeechTranslationMode: Boolean get() = this in listOf(OPENAI, GEMINI, AZURE)
 
     val defaultTranslationModel: String? get() = when (this) {
@@ -252,6 +263,7 @@ internal fun buildRuntimeConfiguration(
     qwenMtModel: String,
     qwenMtModelOverride: String = "",
 ): JSONObject {
+    require(speech.provider.validSpeechEndpointOverride(speech.speechEndpointOverride)) { "speech_endpoint" }
     require(speech.provider.configured(speech.credentials, speech.speechTranslationMode)) { "speech_credentials" }
     require(speech.speechTranslationMode in listOf("simultaneous", "asrMt") &&
         (speech.speechTranslationMode == "simultaneous" || speech.provider.supportsSpeechTranslationMode)) { "speech_mode" }
@@ -276,6 +288,7 @@ internal fun buildRuntimeConfiguration(
         .put("xaiTextModel", speech.xaiTextModel)
         .put("speechTranslationMode", speech.speechTranslationMode)
         .apply {
+            if (speech.speechEndpointOverride.isNotBlank()) put("speechEndpointOverride", speech.speechEndpointOverride.trim())
             val overrides = speech.speechModelOverrides.toRuntimeJson()
             if (overrides != null) put("speechModelOverrides", overrides)
         }
@@ -338,7 +351,8 @@ class ServiceConfiguration(val provider: ServiceProvider, val credentials: Map<S
     val alibabaRealtimeMode: String = "asrMt", val alibabaWorkspaceId: String = "",
     val xaiSpeechMode: String = "voice", val xaiTextModel: String = "grok-4.3",
     val speechTranslationMode: String = "simultaneous",
-    val speechModelOverrides: SpeechModelOverrides = SpeechModelOverrides()) {
+    val speechModelOverrides: SpeechModelOverrides = SpeechModelOverrides(),
+    val speechEndpointOverride: String = "") {
     val usesAlibabaLiveTranslate: Boolean get() = provider == ServiceProvider.DASHSCOPE && alibabaRealtimeMode == "liveTranslate"
     val usesIndependentTextTranslation: Boolean get() = provider == ServiceProvider.DASHSCOPE && !usesAlibabaLiveTranslate ||
         provider == ServiceProvider.XAI && xaiSpeechMode == "asrMt" ||

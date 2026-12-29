@@ -156,6 +156,12 @@ fn experimental_realtime_configuration_requires_workspace_and_has_one_model() {
             .unwrap_err(),
         LiveTranslationConfigurationError::InvalidAlibabaWorkspaceId
     );
+    assert!(config
+        .clone()
+        .with_alibaba_realtime(mode, "")
+        .with_speech_endpoint_override(Some("https://ws.ap-southeast-1.maas.aliyuncs.com".into()))
+        .validated()
+        .is_ok());
     let active = config.clone().with_alibaba_realtime(mode, "test-workspace");
     assert_eq!(
         active.model_names(),

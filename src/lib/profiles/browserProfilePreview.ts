@@ -99,7 +99,7 @@ export function updatePreviewProfile(
     const workspace = (options.alibabaWorkspaceId ?? profile.alibabaWorkspaceId ?? "").trim();
     if(!["disabled", "liveTranslate"].includes(mode) || workspace.length > 63
       || (workspace !== "" && !/^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$/.test(workspace))
-      || (mode !== "disabled" && workspace === "")) {
+      || (mode !== "disabled" && workspace === "" && !(options.speechEndpointOverride ?? profile.speechEndpointOverride)?.trim())) {
       throw new Error("alibaba-realtime-invalid");
     }
   }

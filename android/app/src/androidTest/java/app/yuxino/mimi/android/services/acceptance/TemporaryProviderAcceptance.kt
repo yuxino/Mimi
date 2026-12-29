@@ -27,7 +27,8 @@ internal class TemporaryProviderAcceptance(private val context: Context) : AutoC
             val configuration = ServiceConfiguration(provider, provider.fields.associate {
                 val field = fields.get(it.id); check(field is String); it.id to field
             }, alibabaRealtimeMode = value.optString("alibabaRealtimeMode", "asrMt"),
-                alibabaWorkspaceId = value.optString("alibabaWorkspaceId", ""))
+                alibabaWorkspaceId = value.optString("alibabaWorkspaceId", ""),
+                speechEndpointOverride = value.optString("speechEndpointOverride", ""))
             val testTranslation = TranslationConfiguration(provider = TextTranslationProvider.BUILTIN)
             val (from, to) = provider.normalize(value.getString("source"), value.getString("target"),
                 testTranslation.provider, configuration.alibabaRealtimeMode)

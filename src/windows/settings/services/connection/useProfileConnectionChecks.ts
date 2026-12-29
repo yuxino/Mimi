@@ -65,6 +65,7 @@ export function useProfileConnectionChecks({
         ),
         profile.alibabaRealtimeMode ?? "disabled",
         profile.alibabaWorkspaceId ?? "",
+        profile.speechEndpointOverride ?? "",
         profile.xaiSpeechMode ?? "voice",
         profile.speechTranslationMode ?? "simultaneous",
       ]);
@@ -72,6 +73,7 @@ export function useProfileConnectionChecks({
         networkProxyConfigKey(
           profile.textNetworkProxy ?? settings.networkProxy ?? DEFAULT_NETWORK_PROXY,
         ),
+        profile.speechEndpointOverride ?? "",
         profile.xaiSpeechMode ?? "voice",
         profile.speechTranslationMode ?? "simultaneous",
       ]);

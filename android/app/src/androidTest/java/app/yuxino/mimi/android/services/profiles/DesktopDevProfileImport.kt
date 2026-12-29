@@ -80,7 +80,8 @@ private fun parseDesktopDevProfile(value: JSONObject): DesktopDevProfile {
     check(credentials.keys().asSequence().all { key -> provider.fields.any { it.id == key } })
     val speech = ServiceConfiguration(provider, provider.fields.associate { it.id to text(credentials, it.id, 16_384) },
         text(value, "endpoint", 4096), text(value, "model", 512), text(value, "alibabaRealtimeMode", 32, "asrMt"),
-        text(value, "alibabaWorkspaceId", 256))
+        text(value, "alibabaWorkspaceId", 256), speechEndpointOverride = text(value, "speechEndpointOverride", 2048))
+    check(provider.validSpeechEndpointOverride(speech.speechEndpointOverride))
     check(speech.alibabaRealtimeMode in listOf("asrMt", "liveTranslate"))
     val qwen = text(value, "qwenMtModel", 16, "lite")
     check(qwen in listOf("lite", "flash", "plus"))
