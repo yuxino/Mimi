@@ -238,6 +238,7 @@ export const SETTINGS = {
   recognitionDeclaredNotice: "Pilihan pengenalan mengikuti pernyataan Anda. Bawaan layanan tetap tersedia.",
   languageConfigurationHelp: (speech: string, translation: string) => `Layanan pengenalan: ${speech}. Layanan terjemahan: ${translation}. Pilihan berasal dari parameter yang diterapkan Mimi dan konfigurasi ini, bukan daftar bahasa yang ditemukan dari server.`,
   translationConfiguredHelp: "Ini memilih bahasa hasil terjemahan; tidak mengubah bahasa yang didukung model pengenalan. Untuk layanan kustom, modellah yang menentukan apakah bahasa pilihan diterima.",
+  translationPanelHelp: "Bahasa subtitel terjemahan. Pilihan bahasa bergantung pada layanan dan bahasa pengenalan.",
   recognitionServiceDefault: "Bawaan layanan",
   recognitionCustomHelp: "Bawaan layanan tidak menyertakan parameter bahasa; deteksi otomatis bergantung pada layanan dan model Anda. Memilih bahasa hanya mengirim parameter, bukan menjamin dukungan. Server dapat mengabaikan atau menolaknya. Terjemahan teks dapat lebih membatasi pilihan.",
   recognitionDashScopeParameter: "Parameter bahasa: payload.parameters.language_hints = [language code].",

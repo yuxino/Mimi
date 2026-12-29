@@ -237,6 +237,7 @@ export const SETTINGS = {
   recognitionDeclaredNotice: "Les choix de reconnaissance suivent votre déclaration. La valeur par défaut du service reste disponible.",
   languageConfigurationHelp: (speech: string, translation: string) => `Service de reconnaissance : ${speech}. Service de traduction : ${translation}. Les choix proviennent des paramètres implémentés par Mimi et de cette configuration, pas d’une liste de langues récupérée à distance.`,
   translationConfiguredHelp: "Ce choix définit la langue de sortie de la traduction ; il ne modifie pas les langues prises en charge par le modèle de reconnaissance. Pour les services personnalisés, le modèle détermine si la langue choisie est acceptée.",
+  translationPanelHelp: "Langue des sous-titres traduits. Les choix dépendent du service et de la langue de reconnaissance.",
   recognitionServiceDefault: "Valeur par défaut du service",
   recognitionCustomHelp: "La valeur par défaut du service omet le paramètre de langue ; la détection automatique dépend de votre service et de votre modèle. Choisir une langue envoie seulement un paramètre, sans garantir sa prise en charge. Le serveur peut l’ignorer ou le rejeter. La traduction du texte peut limiter davantage les choix.",
   recognitionDashScopeParameter: "Paramètre de langue : payload.parameters.language_hints = [code de langue].",

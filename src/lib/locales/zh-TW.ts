@@ -237,6 +237,7 @@ export const SETTINGS = {
   recognitionDeclaredNotice: "辨識語言按你的宣告篩選，服務預設始終保留。",
   languageConfigurationHelp: (speech: string, translation: string) => `辨識服務：${speech}。翻譯服務：${translation}。選項來自 Mimi 已接入的參數範圍及目前設定，不是遠端自動發現的語言清單。`,
   translationConfiguredHelp: "這裡只選擇翻譯輸出語言；它不會改變辨識模型支援的語言。自訂服務是否接受所選語言，仍由其模型決定。",
+  translationPanelHelp: "字幕譯文顯示的語言；可選範圍取決於目前服務和辨識語言。",
   recognitionServiceDefault: "服務預設",
   recognitionCustomHelp: "服務預設：不傳送語言參數，是否自動偵測由服務和模型決定。選擇特定語言只會傳送參數，不保證模型支援；服務可能忽略或拒絕參數。啟用文字翻譯時，選項還可能受翻譯介面限制。",
   recognitionDashScopeParameter: "語言參數：payload.parameters.language_hints = [語言代碼]。",

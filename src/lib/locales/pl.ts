@@ -238,6 +238,7 @@ export const SETTINGS = {
   recognitionDeclaredNotice: "Dostępne języki rozpoznawania wynikają z Twojej deklaracji. Opcja Domyślny usługi pozostaje dostępna.",
   languageConfigurationHelp: (speech: string, translation: string) => `Usługa rozpoznawania: ${speech}. Usługa tłumaczenia: ${translation}. Wybór wynika z parametrów zaimplementowanych w Mimi i tej konfiguracji, a nie ze zdalnie pobranej listy języków.`,
   translationConfiguredHelp: "Wybiera język tłumaczenia; nie zmienia języków obsługiwanych przez model rozpoznawania. W usługach niestandardowych to model decyduje, czy przyjmie wybrany język.",
+  translationPanelHelp: "Język przetłumaczonych napisów. Dostępne opcje zależą od usługi i języka rozpoznawania.",
   recognitionServiceDefault: "Domyślny usługi",
   recognitionCustomHelp: "Opcja Domyślny usługi pomija parametr języka; automatyczne wykrywanie zależy od usługi i modelu. Wybór języka jedynie wysyła parametr i nie gwarantuje obsługi. Serwer może go zignorować lub odrzucić. Tłumaczenie tekstu może dodatkowo ograniczać wybór.",
   recognitionDashScopeParameter: "Parametr języka: payload.parameters.language_hints = [kod języka].",

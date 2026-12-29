@@ -238,6 +238,7 @@ export const SETTINGS = {
   recognitionDeclaredNotice: "Tanıma seçenekleri beyanınıza göre sunulur. Hizmet varsayılanı kullanılabilir durumda kalır.",
   languageConfigurationHelp: (speech: string, translation: string) => `Tanıma hizmeti: ${speech}. Çeviri hizmeti: ${translation}. Seçenekler, uzaktan keşfedilen bir dil listesinden değil, Mimi’de uygulanmış parametrelerden ve bu yapılandırmadan gelir.`,
   translationConfiguredHelp: "Bu seçim, çeviri çıktı dilini belirler; tanıma modelinin desteklediği dilleri değiştirmez. Özel hizmetlerde, seçilen dilin kabul edilip edilmeyeceğini model belirler.",
+  translationPanelHelp: "Çevrilmiş altyazıların dilidir. Seçenekler servise ve tanıma diline bağlıdır.",
   recognitionServiceDefault: "Hizmet varsayılanı",
   recognitionCustomHelp: "Hizmet varsayılanı dil parametresini göndermez; otomatik algılama hizmetinize ve modelinize bağlıdır. Dil seçmek yalnızca bir parametre gönderir, destek garantisi vermez. Sunucu bunu yok sayabilir veya reddedebilir. Metin çevirisi seçenekleri daha da sınırlayabilir.",
   recognitionDashScopeParameter: "Dil parametresi: payload.parameters.language_hints = [dil kodu].",

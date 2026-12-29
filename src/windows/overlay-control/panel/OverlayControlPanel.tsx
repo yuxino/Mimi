@@ -282,7 +282,8 @@ export function OverlayControlPanel({
 
             <div ref={targetControlRef} className="overlay-control-picker">
               <span className="overlay-control-picker__label">
-                <span title={I18N.settings.translationConfiguredHelp}>{I18N.settings.translateTo}</span>
+                <span>{I18N.settings.translateTo}</span>
+                {activeProfile && <SettingsHelp placementAnchor={targetControlRef} text={I18N.settings.translationPanelHelp} label={`${I18N.settings.translateTo} · ${I18N.settings.helpLabel}`} />}
               </span>
               <LanguageSelect
                 label={I18N.settings.translateTo}

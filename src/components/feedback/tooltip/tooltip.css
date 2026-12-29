@@ -24,7 +24,8 @@
   visibility: hidden;
 }
 
-.mimi-tooltip[data-inline] {
+.mimi-tooltip[data-inline],
+.mimi-tooltip[data-field-help] {
   pointer-events: none;
 }
 

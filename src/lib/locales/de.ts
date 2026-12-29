@@ -237,6 +237,7 @@ export const SETTINGS = {
   recognitionDeclaredNotice: "Die Erkennungsauswahl folgt deiner Angabe. Dienststandard bleibt verfügbar.",
   languageConfigurationHelp: (speech: string, translation: string) => `Erkennungsdienst: ${speech}. Übersetzungsdienst: ${translation}. Die Auswahl basiert auf den in Mimi implementierten Parametern und dieser Konfiguration, nicht auf einer vom Dienst abgerufenen Sprachliste.`,
   translationConfiguredHelp: "Dies wählt die Ausgabesprache der Übersetzung und ändert nicht die vom Erkennungsmodell unterstützten Sprachen. Bei eigenen Diensten bestimmt das Modell, ob eine ausgewählte Sprache akzeptiert wird.",
+  translationPanelHelp: "Sprache der übersetzten Untertitel. Die Auswahl hängt vom Dienst und der Erkennungssprache ab.",
   recognitionServiceDefault: "Dienststandard",
   recognitionCustomHelp: "Dienststandard lässt den Sprachparameter weg; die automatische Erkennung hängt vom Dienst und Modell ab. Eine Sprachauswahl sendet lediglich einen Parameter und garantiert keine Unterstützung. Der Server kann ihn ignorieren oder ablehnen. Die Textübersetzung kann die Auswahl weiter einschränken.",
   recognitionDashScopeParameter: "Sprachparameter: payload.parameters.language_hints = [Sprachcode].",

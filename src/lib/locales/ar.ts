@@ -238,6 +238,7 @@ export const SETTINGS = {
   recognitionDeclaredNotice: "تتبع خيارات التعرّف اللغات التي حدّدتها. يبقى الإعداد الافتراضي للخدمة متاحًا.",
   languageConfigurationHelp: (speech: string, translation: string) => `خدمة التعرّف: ${speech}. خدمة الترجمة: ${translation}. تعتمد الخيارات على معاملات Mimi المدمجة وهذا الإعداد، ولا تُجلب من الخدمة.`,
   translationConfiguredHelp: "يحدّد هذا لغة النص المترجم دون تغيير اللغات التي يدعمها نموذج التعرّف. في الخدمات المخصّصة يحدّد النموذج ما إذا كان يقبل اللغة المختارة.",
+  translationPanelHelp: "اللغة التي تظهر بها الترجمة. تختلف الخيارات حسب الخدمة ولغة التعرّف.",
   recognitionServiceDefault: "الإعداد الافتراضي للخدمة",
   recognitionCustomHelp: "يُحذف معامل اللغة عند استخدام الإعداد الافتراضي للخدمة. يعتمد الاكتشاف التلقائي على الخدمة والنموذج. اختيار لغة يرسل معاملًا فقط ولا يضمن الدعم. قد يتجاهله الخادم أو يرفضه، وقد تقيّد ترجمة النصوص الخيارات أكثر.",
   recognitionDashScopeParameter: "معامل اللغة: ‎payload.parameters.language_hints = [رمز اللغة].",
