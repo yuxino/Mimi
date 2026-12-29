@@ -42,6 +42,7 @@ class ServiceSettingsActivity : AppCompatActivity() {
     private var profileId: String? = null
     private lateinit var nameInput: TextInputEditText
     private var alibabaMode: android.widget.Spinner? = null
+    private var endpointInput: Pair<TextInputLayout, TextInputEditText>? = null
     private var workspaceInput: Pair<TextInputLayout, TextInputEditText>? = null
     private var speechModelInput: Pair<TextInputLayout, TextInputEditText>? = null
     private var speechModelHeading: View? = null
@@ -205,6 +206,17 @@ class ServiceSettingsActivity : AppCompatActivity() {
             }
             content.addView(alibabaMode, LinearLayout.LayoutParams(-1, dp(56)).apply { bottomMargin = dp(16) })
             workspaceInput = field(content, "alibaba-workspace", getString(R.string.profiles_alibaba_workspace), false).also { it.second.setText(editorDraft?.workspace ?: saved.alibabaWorkspaceId) }
+        }
+        if (provider.supportsSpeechEndpointOverride) {
+            endpointInput = field(content, "speech-endpoint-override", getString(R.string.speech_endpoint_override_label), false).also { (box, edit) ->
+                box.helperText = getString(R.string.speech_endpoint_override_help)
+                edit.setText(editorDraft?.speechEndpointOverride ?: saved.speechEndpointOverride)
+                edit.doAfterTextChanged {
+                    box.error = null
+                    speechSettings?.invalidate()
+                    providerModels.invalidate()
+                }
+            }
         }
         val fieldInsertAt = content.childCount
         provider.fields.forEach { field ->
@@ -569,6 +581,7 @@ class ServiceSettingsActivity : AppCompatActivity() {
             }
             return
         }
+        val endpoint = validatedEndpoint() ?: return
         val request = providerModels.begin() ?: return
         fetchingSlot = if (slot in providerButtons) slot else "primary"
         refreshSessionUi()
@@ -576,9 +589,10 @@ class ServiceSettingsActivity : AppCompatActivity() {
         httpModelExecutor.execute {
             var error = ""
             val result = runCatching {
-                val network = NativeRuntimeNetwork.providerCatalogSnapshot(provider.wireProvider, slot)
+                val network = NativeRuntimeNetwork.providerCatalogSnapshot(provider.wireProvider, slot, endpoint)
                 val response = NativeRuntimeConfiguration.exchange(org.json.JSONObject()
                     .put("operation", "provider_model_catalog")
+                    .put("speechEndpointOverride", endpoint)
                     .put("provider", provider.wireProvider)
                     .put("slot", slot)
                     .put("apiKey", key)
@@ -767,6 +781,7 @@ class ServiceSettingsActivity : AppCompatActivity() {
                     sourceTranscriptionDraft,
                     httpCustomPreset,
                     forgetSpeechKey,
+                    endpointInput?.second?.text?.toString(),
                 ))
             }
         }
@@ -782,6 +797,7 @@ class ServiceSettingsActivity : AppCompatActivity() {
         nameInput.isEnabled = !running && !storageUnavailable
         moreButton?.isEnabled = !running
         alibabaMode?.isEnabled = !running && !storageUnavailable
+        endpointInput?.second?.isEnabled = !running && !storageUnavailable
         workspaceInput?.second?.isEnabled = !running && !storageUnavailable
         speechModelInput?.second?.isEnabled = !running && !storageUnavailable
         sourceTranscriptionInput?.second?.isEnabled = !running && !storageUnavailable
@@ -935,15 +951,24 @@ class ServiceSettingsActivity : AppCompatActivity() {
             null
         }
     }
+    private fun validatedEndpoint(): String? {
+        val endpoint = endpointInput?.second?.text?.toString()?.trim().orEmpty()
+        if (provider.validSpeechEndpointOverride(endpoint)) return endpoint
+        endpointInput?.first?.error = getString(R.string.speech_endpoint_override_invalid)
+        endpointInput?.second?.requestFocus()
+        return null
+    }
+
     private fun speechProbeConfiguration(): org.json.JSONObject? {
         if (storageUnavailable || MimiService.isSessionBusy || speechSettings == null) return null
+        val endpoint = validatedEndpoint() ?: return null
         val modelOverrides = validatedSpeechModelOverrides() ?: return null
         val values = speechDraftValues(if (provider.supportsSpeechTranslationMode) speechSettings!!.speechMode else saved.speechTranslationMode) ?: return null
         val config = ServiceConfiguration(provider, values, saved.endpoint, saved.model,
             xaiSpeechMode = if (provider == ServiceProvider.XAI) speechSettings!!.speechMode else saved.xaiSpeechMode,
             xaiTextModel = saved.xaiTextModel,
             speechTranslationMode = if (provider.supportsSpeechTranslationMode) speechSettings!!.speechMode else saved.speechTranslationMode,
-            speechModelOverrides = modelOverrides)
+            speechModelOverrides = modelOverrides, speechEndpointOverride = endpoint)
         return runCatching {
             val (source, _) = provider.normalize(SettingsStore.sourceLang(this), "original", TextTranslationProvider.NONE,
                 xaiSpeechMode = config.xaiSpeechMode, speechTranslationMode = config.speechTranslationMode)
@@ -965,14 +990,14 @@ class ServiceSettingsActivity : AppCompatActivity() {
         val textTranslation = if (retainDraft) translationSettings?.draft(validate = !integrated) else null
         if(retainDraft && translationSettings != null && textTranslation == null) { status.visibility=View.GONE; return }
         if (MimiService.isSessionBusy) { status.setText(R.string.service_stop_first); Toast.makeText(this,R.string.service_stop_first,Toast.LENGTH_SHORT).show(); return }
-        var valid=true
         val profileName = nameInput.text.toString().trim()
         if (profileName.isBlank()) { nameInput.error = getString(R.string.service_required); nameInput.requestFocus(); status.visibility = View.GONE; return }
+        val endpoint = validatedEndpoint() ?: run { status.visibility = View.GONE; return }
         val workspace = workspaceInput?.second?.text?.toString()?.trim().orEmpty()
-        workspaceInput?.first?.error = if (live && workspace.isBlank()) getString(R.string.service_required) else null
-        if (live && workspace.isBlank()) valid = false
+        val missingWorkspace = live && workspace.isBlank() && endpoint.isBlank()
+        workspaceInput?.first?.error = if (missingWorkspace) getString(R.string.service_required) else null
+        if (missingWorkspace) { status.visibility = View.GONE; return }
         val modelOverrides = validatedSpeechModelOverrides() ?: return
-        if(!valid) { status.visibility = View.GONE; return }
         val values = speechDraftValues(if (provider.supportsSpeechTranslationMode) speechSettings?.speechMode ?: saved.speechTranslationMode else saved.speechTranslationMode) ?: return
         // Keep legacy `model` untouched for old-profile compatibility; explicit
         // user overrides live in `speechModelOverrides` and flow to shared Rust.
@@ -981,7 +1006,7 @@ class ServiceSettingsActivity : AppCompatActivity() {
             xaiSpeechMode = if (provider == ServiceProvider.XAI) speechSettings?.speechMode ?: saved.xaiSpeechMode else saved.xaiSpeechMode,
             xaiTextModel = saved.xaiTextModel,
             speechTranslationMode = if (provider.supportsSpeechTranslationMode) speechSettings?.speechMode ?: saved.speechTranslationMode else saved.speechTranslationMode,
-            speechModelOverrides = modelOverrides)
+            speechModelOverrides = modelOverrides, speechEndpointOverride = endpoint)
         val (source, target) = runCatching {
             provider.normalize(SettingsStore.sourceLang(this), SettingsStore.targetLang(this), textTranslation?.provider ?: TextTranslationProvider.BUILTIN, config.alibabaRealtimeMode, config.xaiSpeechMode, config.speechTranslationMode, translationSettings?.qwenMtModel ?: "lite")
         }.getOrElse { status.text = getString(R.string.guide_storage_unavailable); return }

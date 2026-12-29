@@ -36,6 +36,44 @@ import org.junit.Test
 
 /** Actual JNI checks use synthetic credentials; live transport fixtures stay on loopback. */
 class NativeRuntimeJniTest {
+    @Test fun regionalSpeechAndCatalogUseTheSameProviderHost() {
+        for ((provider, host) in listOf(ServiceProvider.OPENAI to "eu.api.openai.com",
+            ServiceProvider.GEMINI to "gemini.example.test", ServiceProvider.XAI to "xai.example.test")) {
+            val speech = ServiceConfiguration(provider, mapOf("apiKey" to "synthetic"), speechEndpointOverride = "https://$host")
+            val config = buildRuntimeConfiguration(speech, TranslationConfiguration(provider = TextTranslationProvider.BUILTIN),
+                "auto", "fr", "lite")
+            assertTrue(NativeRuntimeConfiguration.endpoints(config).getString("speechEndpoint").startsWith("wss://$host/"))
+            val request = JSONObject().put("operation", "provider_model_catalog_endpoint").put("provider", provider.wireProvider)
+                .put("slot", "translation").put("speechEndpointOverride", "https://$host")
+            assertTrue(NativeRuntimeConfiguration.exchange(request).getString("endpoint").startsWith("https://$host/"))
+            assertThrows(IllegalArgumentException::class.java) {
+                NativeRuntimeConfiguration.exchange(request.put("speechEndpointOverride", "http://remote.test"))
+            }
+        }
+    }
+
+    @Test fun regionalAlibabaRoutesStayTogetherAcrossActualJniWithoutConnecting() {
+        val host = "ws.ap-southeast-1.maas.aliyuncs.com"
+        fun endpoints(mode: String, endpoint: String, workspace: String = ""): JSONObject {
+            val speech = ServiceConfiguration(ServiceProvider.DASHSCOPE, mapOf("apiKey" to "synthetic"),
+                alibabaRealtimeMode = mode, alibabaWorkspaceId = workspace, speechEndpointOverride = endpoint)
+            return NativeRuntimeConfiguration.endpoints(buildRuntimeConfiguration(speech,
+                TranslationConfiguration(provider = TextTranslationProvider.BUILTIN), "auto", "fr", "lite"))
+        }
+        for (base in listOf("https://$host", "wss://$host/api-ws/v1/realtime")) {
+            assertEquals("wss://$host/api-ws/v1/realtime", endpoints("liveTranslate", base).getString("speechEndpoint"))
+            val chain = endpoints("asrMt", base)
+            assertEquals("wss://$host/api-ws/v1/inference", chain.getString("speechEndpoint"))
+            assertEquals("https://$host/compatible-mode/v1/chat/completions", chain.getString("textEndpoint"))
+            val catalog = NativeRuntimeConfiguration.exchange(JSONObject().put("operation", "provider_model_catalog_endpoint")
+                .put("provider", "alibabaCloud").put("slot", "qwenMt").put("speechEndpointOverride", base))
+            assertEquals("https://$host/api/v1/models", catalog.getString("endpoint"))
+        }
+        assertEquals("wss://ws.cn-beijing.maas.aliyuncs.com/api-ws/v1/realtime",
+            endpoints("liveTranslate", "", "ws").getString("speechEndpoint"))
+        assertThrows(IllegalArgumentException::class.java) { endpoints("liveTranslate", "") }
+    }
+
     @Test fun providerModelCatalogEndpointsResolveForEachSupportedProviderAcrossJni() {
         fun endpoint(provider: String, slot: String) = NativeRuntimeConfiguration.exchange(JSONObject()
             .put("operation", "provider_model_catalog_endpoint")

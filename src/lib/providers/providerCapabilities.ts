@@ -187,6 +187,10 @@ export function usesAlibabaRealtime(profile: ServiceProfile): boolean {
   return profile.provider === "alibabaCloud" && profile.alibabaRealtimeMode === "liveTranslate";
 }
 
+export function missingAlibabaEndpoint(profile: ServiceProfile): boolean {
+  return usesAlibabaRealtime(profile) && !profile.alibabaWorkspaceId?.trim() && !profile.speechEndpointOverride?.trim();
+}
+
 export function usesXaiAsr(profile: ServiceProfile): boolean {
   return profile.provider === "xAIRealtime" && profile.xaiSpeechMode === "asrMt";
 }

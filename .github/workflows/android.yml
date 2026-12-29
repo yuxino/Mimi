@@ -33,11 +33,13 @@ permissions:
 
 concurrency:
   group: android-${{ github.event_name }}-${{ github.event_name == 'workflow_dispatch' && format('run-{0}', github.run_id) || github.ref }}
-  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' && github.ref_type != 'tag' }}
+  # A replacement commit can cancel obsolete PR checks, not main/release/manual checks.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   shared-core:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: dtolnay/rust-toolchain@4360b52568e2003a75bf9bc1d59f33a8e3fc893c # stable
@@ -56,6 +58,7 @@ jobs:
 
   android-debug:
     runs-on: ubuntu-latest
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -98,6 +101,7 @@ jobs:
 
   android-release:
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -142,6 +146,7 @@ jobs:
     if: ${{ github.ref_type == 'tag' || inputs.packages == true }}
     needs: [android-debug, android-release]
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -196,6 +201,7 @@ jobs:
     if: ${{ always() }}
     needs: [shared-core, android-debug, android-release, android-signing-check]
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Require all Android checks to succeed
         env:

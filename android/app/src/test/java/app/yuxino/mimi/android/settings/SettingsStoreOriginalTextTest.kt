@@ -8,6 +8,16 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SettingsStoreOriginalTextTest {
+    @Test fun regionalLiveTranslateNeedsAWorkspaceOrValidOverride() {
+        fun ready(workspace: String, endpoint: String) = SettingsStore.speechEndpointReady(
+            ServiceConfiguration(ServiceProvider.DASHSCOPE, mapOf("apiKey" to "synthetic"),
+                alibabaRealtimeMode = "liveTranslate", alibabaWorkspaceId = workspace, speechEndpointOverride = endpoint))
+        assertFalse(ready(" ", " "))
+        assertTrue(ready("workspace", ""))
+        assertTrue(ready("", "wss://ws.ap-southeast-1.maas.aliyuncs.com/api-ws/v1/realtime"))
+        assertFalse(ready("workspace", "http://remote.test"))
+    }
+
     @Test fun alibabaLiveTranslateUsesOriginalTargetAndIgnoresRetainedTextProvider() {
         val speech = ServiceConfiguration(ServiceProvider.DASHSCOPE, emptyMap(), alibabaRealtimeMode = "liveTranslate")
         for (translation in listOf(TextTranslationProvider.BUILTIN, TextTranslationProvider.NONE, TextTranslationProvider.DEEPLX)) {

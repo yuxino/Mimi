@@ -84,7 +84,8 @@ internal class ServiceProfileRepository(private val disk: ProfilePersistence) {
                 speech.getString("endpoint"), speech.getString("model"), speech.optString("alibabaRealtimeMode", "asrMt"),
                 speech.optString("alibabaWorkspaceId"), speech.optString("xaiSpeechMode", "voice"),
                 speech.optString("xaiTextModel", "grok-4.3"), speech.optString("speechTranslationMode", "simultaneous"),
-                SpeechModelOverrides.fromJson(speech.optJSONObject("speechModelOverrides"))),
+                SpeechModelOverrides.fromJson(speech.optJSONObject("speechModelOverrides")),
+                speech.optString("speechEndpointOverride", "").trim()),
                 TextTranslationProvider.fromStorageId(entry.details.getString("selectedTranslation")), translations,
                 entry.details.getString("qwenMtModel"), entry.details.optBoolean("xaiIndependentTranslationMigrated", false),
                 entry.details.optString("qwenMtModelOverride", "").trim())
@@ -155,15 +156,18 @@ internal class ServiceProfileRepository(private val disk: ProfilePersistence) {
     }
 
     private fun prepare(profile: ServiceProfile, contents: ProfileContents): Entry? {
+        val speech = contents.speech
+        val endpoint = speech.speechEndpointOverride.trim()
+        if (!speech.provider.validSpeechEndpointOverride(endpoint)) return null
         val revision = UUID.randomUUID().toString()
         val secrets = JSONObject().put("speech", JSONObject(contents.speech.credentials))
             .put("translations", JSONObject().apply { contents.translations.forEach { (provider, value) -> put(provider.storageId, value.apiKey) } })
             .toString()
         if (!disk.writeSecret(revision, secrets) || disk.readSecret(revision) != secrets) return null
-        val speech = contents.speech
         val speechJson = JSONObject().put("endpoint", speech.endpoint).put("model", speech.model)
             .put("alibabaRealtimeMode", speech.alibabaRealtimeMode).put("alibabaWorkspaceId", speech.alibabaWorkspaceId)
             .put("xaiSpeechMode", speech.xaiSpeechMode).put("xaiTextModel", speech.xaiTextModel).put("speechTranslationMode", speech.speechTranslationMode)
+        if (endpoint.isNotEmpty()) speechJson.put("speechEndpointOverride", endpoint)
         speech.speechModelOverrides.toRuntimeJson()?.let { speechJson.put("speechModelOverrides", it) }
         val details = JSONObject().put("speech", speechJson)
             .put("selectedTranslation", contents.selectedTranslation.storageId).put("qwenMtModel", contents.qwenMtModel)

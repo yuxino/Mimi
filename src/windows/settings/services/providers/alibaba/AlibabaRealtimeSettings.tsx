@@ -55,7 +55,8 @@ export function AlibabaRealtimeSettings({ profile, disabled, onSave }: {
   const [busy, setBusy] = useState(false);
   const inFlight = useRef(false);
   const dirty = mode !== savedMode || workspace.trim() !== savedWorkspace;
-  const validWorkspace = workspace.trim().length <= 63 && /^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$/.test(workspace.trim());
+  const hasEndpoint = !!profile.speechEndpointOverride?.trim();
+  const validWorkspace = !workspace.trim() ? hasEndpoint : workspace.trim().length <= 63 && /^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$/.test(workspace.trim());
   const save = async () => {
     if (disabled || inFlight.current || !dirty || (mode !== "disabled" && !validWorkspace)) return;
     inFlight.current = true;
@@ -73,7 +74,7 @@ export function AlibabaRealtimeSettings({ profile, disabled, onSave }: {
     </div>
     {mode !== "disabled" && <div className="settings-field">
       <span className="service-stage__field-label"><label htmlFor={`profile-workspace-${profile.id}`}>{strings.workspace}</label><SettingsHelp text={strings.workspaceHelp} label={I18N.settings.helpLabel} /></span>
-      <div className="alibaba-setup-control"><ConfigInput id={`profile-workspace-${profile.id}`} type="text" autoComplete="off" spellCheck={false} required
+      <div className="alibaba-setup-control"><ConfigInput id={`profile-workspace-${profile.id}`} type="text" autoComplete="off" spellCheck={false} required={!hasEndpoint}
         disabled={disabled || busy} value={workspace} onValueChange={value => { setWorkspace(value); setError(false); }} />
         <AlibabaSetupLink page="workspace" disabled={disabled || busy} />
       </div>

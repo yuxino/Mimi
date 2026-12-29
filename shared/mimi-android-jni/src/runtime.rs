@@ -739,7 +739,9 @@ pub fn exchange(request: &str) -> Result<String, &'static str> {
                 .as_str()
                 .ok_or("native_runtime_invalid_request")?;
             match mimi_runtime::clients::recognition::model_catalog::override_catalog_url(
-                provider, None, slot,
+                provider,
+                configuration::speech_endpoint(&value, provider)?.as_deref(),
+                slot,
             ) {
                 Ok(endpoint) => json!({"endpoint": endpoint.as_str()}),
                 Err(error) => json!({"error": error.to_string()}),
@@ -760,7 +762,11 @@ pub fn exchange(request: &str) -> Result<String, &'static str> {
             let (network, _) = networks.resolve()?;
             match executor().block_on(
                 mimi_runtime::clients::recognition::model_catalog::fetch_override_models(
-                    provider, None, api_key, slot, &network,
+                    provider,
+                    configuration::speech_endpoint(&value, provider)?.as_deref(),
+                    api_key,
+                    slot,
+                    &network,
                 ),
             ) {
                 Ok(models) => json!({"models": models}),
@@ -770,6 +776,11 @@ pub fn exchange(request: &str) -> Result<String, &'static str> {
         "policy" => {
             json!({"snapshotPublishIntervalMs":mimi_runtime::core::lifecycle::health::SNAPSHOT_PUBLISH_INTERVAL.as_millis() as u64,
                 "sessionFinishTimeoutMs":mimi_runtime::core::lifecycle::health::SESSION_FINISH_TIMEOUT.as_millis() as u64})
+        }
+        "normalize_speech_endpoint" => {
+            let provider = serde_json::from_value(value["provider"].clone())
+                .map_err(|_| "native_runtime_invalid_request")?;
+            json!({"endpoint": configuration::speech_endpoint(&value, provider)?})
         }
         "normalize_text_endpoint" => configuration::normalize_text_endpoint(&value)?,
         "text_endpoints_equivalent" => configuration::text_endpoints_equivalent(&value)?,

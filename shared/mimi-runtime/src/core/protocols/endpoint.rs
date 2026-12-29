@@ -167,9 +167,10 @@ fn parse_base_endpoint(
             || input.starts_with("wss://")
             || input.starts_with("ws://"))
             || input.contains('\\')
-            || input
-                .split_once("://")
-                .is_some_and(|(_, rest)| rest.split('/').next().unwrap_or("").contains('@')))
+            || input.split_once("://").is_some_and(|(_, rest)| {
+                let authority = rest.split('/').next().unwrap_or_default();
+                authority.is_empty() || authority.contains('@')
+            }))
     {
         return Err(Invalid);
     }
@@ -188,11 +189,7 @@ fn parse_base_endpoint(
         HttpEndpointPolicy::Runtime => endpoint_host_is_local(url.host_str()),
         HttpEndpointPolicy::Android { allow_local_http } => {
             let host = android_input_host(input)?;
-            allow_local_http
-                && matches!(
-                    host.as_str(),
-                    "localhost" | "127.0.0.1" | "[::1]" | "10.0.2.2"
-                )
+            allow_local_http && matches!(host.as_str(), "localhost" | "127.0.0.1" | "[::1]")
         }
     };
     if matches!(url.scheme(), "http" | "ws") && !local {
@@ -207,6 +204,22 @@ fn complete_api_path(current_path: &str, default_path: &str, dedup_prefixes: &[&
     let base = current_path.trim_end_matches('/');
     if base.ends_with(default_path) {
         return base.to_owned();
+    }
+    // A complete Alibaba WebSocket URL also supplies the regional authority
+    // and gateway prefix for the other stages of that same profile.
+    if matches!(
+        default_path,
+        "/api-ws/v1/realtime"
+            | "/api-ws/v1/inference"
+            | "/compatible-mode/v1/chat/completions"
+            | "/api/v1/models"
+    ) {
+        if let Some(prefix) = base
+            .strip_suffix("/api-ws/v1/realtime")
+            .or_else(|| base.strip_suffix("/api-ws/v1/inference"))
+        {
+            return format!("{prefix}{default_path}");
+        }
     }
     for prefix in dedup_prefixes {
         if !(base == *prefix || base.ends_with(prefix)) {

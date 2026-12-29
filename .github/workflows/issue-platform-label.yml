@@ -11,6 +11,7 @@ permissions:
 jobs:
   platform:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - name: Apply the platform chosen in the bug report

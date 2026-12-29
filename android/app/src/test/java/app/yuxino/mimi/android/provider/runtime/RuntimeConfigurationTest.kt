@@ -24,6 +24,22 @@ class RuntimeConfigurationTest {
     private val alibaba = ServiceConfiguration(ServiceProvider.DASHSCOPE, mapOf("apiKey" to "synthetic-speech-key"),
         "wss://legacy.example.invalid/realtime", "qwen3.5-livetranslate-flash-realtime")
 
+    @Test fun regionalOverrideIsScopedToSupportedSpeechAndProbePayloads() {
+        val supported = setOf(ServiceProvider.DASHSCOPE, ServiceProvider.OPENAI, ServiceProvider.GEMINI, ServiceProvider.XAI)
+        for (provider in ServiceProvider.entries) {
+            assertEquals(provider in supported, provider.validSpeechEndpointOverride("https://regional.test"))
+        }
+        for (url in listOf("http://localhost:8080", "ws://127.0.0.1", "ws://[::1]:8080", "https://jp.api.openai.com")) {
+            val speech = ServiceConfiguration(ServiceProvider.OPENAI, mapOf("apiKey" to "synthetic"), speechEndpointOverride = " $url ")
+            assertEquals(url, buildSpeechProbeConfiguration(speech, "auto").getString("speechEndpointOverride"))
+        }
+        assertFalse(buildSpeechProbeConfiguration(alibaba, "auto").has("speechEndpointOverride"))
+        assertThrows(IllegalArgumentException::class.java) {
+            buildSpeechProbeConfiguration(ServiceConfiguration(ServiceProvider.OPENROUTER_REALTIME,
+                mapOf("apiKey" to "synthetic"), speechEndpointOverride = "https://host"), "auto")
+        }
+    }
+
     @Test fun realtimeModesDefaultToSimultaneousAndKeepTextKeysIndependent() {
         for (provider in listOf(ServiceProvider.OPENAI, ServiceProvider.GEMINI, ServiceProvider.AZURE)) {
             val values = provider.fields.associate { it.id to "synthetic-${it.id}" }

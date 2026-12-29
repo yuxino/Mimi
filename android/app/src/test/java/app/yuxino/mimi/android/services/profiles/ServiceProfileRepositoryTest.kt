@@ -45,6 +45,30 @@ class ServiceProfileRepositoryTest {
         ServiceConfiguration(ServiceProvider.DASHSCOPE, mapOf("apiKey" to key), "", "speech-$key", mode, "workspace-$key"),
         TextTranslationProvider.DEEPL, mapOf(TextTranslationProvider.DEEPL to TranslationConfiguration(apiKey = "mt-$key", provider = TextTranslationProvider.DEEPL)), model)
 
+    @Test fun regionalEndpointPersistsAndInvalidSavesLeaveBothStoresUntouched() {
+        val disk = MemoryDisk()
+        val repository = ServiceProfileRepository(disk)
+        fun profile(endpoint: String, provider: ServiceProvider = ServiceProvider.OPENAI) =
+            ProfileContents(ServiceConfiguration(provider, mapOf("apiKey" to "synthetic"), speechEndpointOverride = endpoint))
+        val id = repository.save(null, "Legacy", profile(""))!!
+        assertEquals("", repository.contents(id).speech.speechEndpointOverride)
+        assertEquals(id, repository.save(id, "EU", profile(" https://eu.api.openai.com ")))
+        assertEquals("https://eu.api.openai.com", ServiceProfileRepository(disk).contents(id).speech.speechEndpointOverride)
+        val before = disk.catalog
+        val secrets = disk.secrets.toMap()
+        for (url in listOf("http://remote.test", "ws://remote.test", "https://u:p@host", "wss://@host",
+            "https://host?query", "wss://host#fragment", "https://host/ab\ncd", "https:///host",
+            "ws://10.0.2.2", "https://host/" + "中".repeat(700))) {
+            assertNull(repository.save(id, "Invalid", profile(url), activate = true))
+        }
+        assertNull(repository.save(null, "Unsupported", profile("https://host", ServiceProvider.AZURE), activate = true))
+        assertEquals(before, disk.catalog)
+        assertEquals(secrets, disk.secrets)
+        assertEquals(id, repository.save(id, "Default", profile("  ")))
+        assertEquals("", repository.contents(id).speech.speechEndpointOverride)
+        assertFalse(disk.catalog!!.contains("speechEndpointOverride"))
+    }
+
     @Test fun onlyOpenRouterCanSwitchProtocolsAndOnlyOnDurableSave() {
         val disk = MemoryDisk()
         val repo = ServiceProfileRepository(disk)
