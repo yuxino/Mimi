@@ -500,6 +500,7 @@ async fn cosmetic_drafts_preserve_an_identical_inflight_http_preview() {
     assert_eq!(
         controller.state.subtitles.preview_pair,
         Some(crate::core::models::PreviewSubtitlePair {
+            languages: Default::default(),
             utterance_id: None,
             source: original.into(),
             translation: "Synthetic translation".into(),
@@ -635,6 +636,7 @@ async fn completed_preview_survives_duplicate_and_cosmetic_drafts_without_anothe
     assert_eq!(
         controller.state.subtitles.preview_pair,
         Some(crate::core::models::PreviewSubtitlePair {
+            languages: Default::default(),
             utterance_id: None,
             source: "Synthetic preview".into(),
             translation: "Synthetic translation".into(),
@@ -912,6 +914,7 @@ async fn stable_timer_previews_the_whole_tail_and_replaces_only_a_complete_pair(
     client.stable_draft_delay = Duration::from_secs(60);
     client.maximum_wait_delay = Duration::from_secs(60);
     let previous = crate::core::models::PreviewSubtitlePair {
+        languages: Default::default(),
         utterance_id: None,
         source: "Previous synthetic source".into(),
         translation: "Previous synthetic translation".into(),
@@ -972,6 +975,7 @@ async fn stable_timer_previews_the_whole_tail_and_replaces_only_a_complete_pair(
     assert_eq!(
         controller.state.subtitles.preview_pair,
         Some(crate::core::models::PreviewSubtitlePair {
+            languages: Default::default(),
             utterance_id: None,
             source: draft.into(),
             translation: "Complete synthetic translation".into(),

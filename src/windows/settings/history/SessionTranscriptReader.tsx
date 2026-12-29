@@ -1,6 +1,7 @@
 import type { ReactNode, RefObject } from "react";
 import { Icon } from "../../../components/Icon";
 import { I18N, type ResolvedUiLanguage } from "../../../lib/i18n";
+import { captionDirection } from "../../../lib/subtitles/subtitleTypography";
 import { isTauri } from "../../../lib/ipc";
 import type {
   AudioSource,
@@ -241,13 +242,13 @@ export function SessionTranscriptReader({
                   {reading !== "translation" && (
                     <div>
                       <span>{I18N.settings.transcriptSource}</span>
-                      <p dir="auto">{entry.source || "—"}</p>
+                      <p dir={captionDirection(entry.languages?.source)}>{entry.source || "—"}</p>
                     </div>
                   )}
                   {reading !== "source" && (
                     <div>
                       <span>{I18N.settings.transcriptTranslation}</span>
-                      <p dir="auto">{entry.translation || "—"}</p>
+                      <p dir={captionDirection(entry.languages?.translation)}>{entry.translation || "—"}</p>
                     </div>
                   )}
                 </div>

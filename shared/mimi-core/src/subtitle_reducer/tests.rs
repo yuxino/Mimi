@@ -837,6 +837,7 @@ fn a_complete_preview_survives_new_raw_drafts_without_pairing_them() {
         "Old raw translation".into(),
     ));
     let stable = PreviewSubtitlePair {
+        languages: Default::default(),
         utterance_id: None,
         source: "Old recognized source".into(),
         translation: "Complete translated preview".into(),
@@ -877,6 +878,7 @@ fn preview_pairs_replace_one_slot_without_rewinding_raw_asr_or_entering_history(
     assert_eq!(
         reducer.snapshot.preview_pair,
         Some(PreviewSubtitlePair {
+            languages: Default::default(),
             utterance_id: None,
             source: "Earlier candidate 1999".into(),
             translation: "Completed preview 1999".into(),
@@ -892,6 +894,7 @@ fn preview_pairs_replace_one_slot_without_rewinding_raw_asr_or_entering_history(
 fn empty_or_oversized_preview_pairs_keep_the_last_complete_pair() {
     let mut reducer = SubtitleReducer::default();
     let stable = PreviewSubtitlePair {
+        languages: Default::default(),
         utterance_id: None,
         source: "Stable source".into(),
         translation: "Stable translation".into(),
@@ -932,6 +935,7 @@ fn complete_preview_text_at_the_byte_limit_is_not_truncated() {
     assert_eq!(
         reducer.snapshot.preview_pair,
         Some(PreviewSubtitlePair {
+            languages: Default::default(),
             utterance_id: None,
             source,
             translation
@@ -976,6 +980,7 @@ fn valid_final_boundaries_replace_the_preview_even_when_source_was_revised() {
 fn an_empty_final_cannot_erase_a_complete_preview_without_replacing_it() {
     let mut reducer = SubtitleReducer::default();
     let stable = PreviewSubtitlePair {
+        languages: Default::default(),
         utterance_id: None,
         source: "Stable source".into(),
         translation: "Stable translation".into(),

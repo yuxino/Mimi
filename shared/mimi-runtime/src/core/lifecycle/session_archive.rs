@@ -50,6 +50,8 @@ impl Default for TranscriptExportOptions {
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct TranscriptPageEntry {
+    #[serde(skip_serializing_if = "mimi_core::models::CaptionLanguages::is_empty")]
+    pub languages: mimi_core::models::CaptionLanguages,
     pub audio_source: AudioSource,
     pub index: usize,
     pub source: String,
@@ -109,6 +111,7 @@ fn transcript_page(entries: &[SubtitlePair], query: &str, requested_page: usize)
         .skip(page * TRANSCRIPT_PAGE_SIZE)
         .take(TRANSCRIPT_PAGE_SIZE)
         .map(|(index, pair)| TranscriptPageEntry {
+            languages: pair.languages,
             audio_source: pair.audio_source,
             index: index + 1,
             source: pair.source.clone(),

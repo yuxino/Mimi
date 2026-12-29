@@ -1,8 +1,8 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 import { effectiveUiLanguage, I18N, subscribeUiLanguage } from "../../../lib/i18n";
 import { subtitleFontFamily } from "../../../lib/subtitles/subtitleFont";
-import { LOW_OPACITY_DARK_TEXT_SHADOW, LOW_OPACITY_LIGHT_TEXT_SHADOW, subtitleLineHeight, subtitleTextStyle } from "../../../lib/subtitles/subtitleTypography";
-import type { SettingsSnapshot, SubtitleAlignment, SubtitleColor } from "../../../lib/types";
+import { captionDirection, LOW_OPACITY_DARK_TEXT_SHADOW, LOW_OPACITY_LIGHT_TEXT_SHADOW, subtitleLineHeight, subtitleTextStyle } from "../../../lib/subtitles/subtitleTypography";
+import type { CaptionLanguage, SettingsSnapshot, SubtitleAlignment, SubtitleColor } from "../../../lib/types";
 import { observeTimelineResize } from "./timelineResize";
 import { hitsVerticalScrollbar } from "../interaction/overlayContentDrag";
 import { TimelineScroll } from "./timelineScroll";
@@ -425,6 +425,7 @@ export const Timeline = memo(function Timeline({
               {block.source !== null && displayMode !== "translation" ? (
                 <Lane
                   text={block.source}
+                  language={block.languages?.source}
                   kind="source"
                   lines={compact && !openFromStart && budget.source > 0 ? budget.source : null}
                   fontFamily={resolvedFontFamily}
@@ -446,6 +447,7 @@ export const Timeline = memo(function Timeline({
               {block.translation !== null && displayMode !== "original" ? (
                 <Lane
                   text={block.translation}
+                  language={block.languages?.translation}
                   kind="translation"
                   lines={compact && !openFromStart && budget.translation > 0 ? budget.translation : null}
                   fontFamily={resolvedFontFamily}
@@ -512,6 +514,7 @@ function partialLiveEdge(element: HTMLElement) {
 }
 
 interface LaneProps {
+  language?: CaptionLanguage;
   text: string;
   kind: "source" | "translation";
   /** Visual lines to keep, newest text first in view; `null` renders the whole
@@ -536,6 +539,7 @@ interface LaneProps {
 }
 
 const Lane = memo(function Lane({
+  language,
   text,
   kind,
   lines,
@@ -558,12 +562,13 @@ const Lane = memo(function Lane({
   const textStyle = subtitleTextStyle({ fontSize, fontFamily, displayMode, kind, color,
     blendsWithBackground, lightBackground, lowOpacityBackground, tintReference, keepTextOpaque, preserveLineBreaks });
   const lineHeightPx = subtitleLineHeight(textStyle.fontSize);
+  const direction = captionDirection(language);
 
   if (lines === null) {
     return (
       <span
         {...(__MIMI_DEVELOPMENT_BUILD__ ? { "data-debug-lane": kind } : {})}
-        dir="auto"
+        dir={direction}
         className={entering ? "block min-w-0 subtitle-lane" : "block min-w-0"}
         hidden={hidden}
         style={{ textAlign: alignment, ...textStyle, display: hidden ? "none" : undefined }}
@@ -575,6 +580,7 @@ const Lane = memo(function Lane({
 
   return (
     <CompactLane
+      direction={direction}
       text={text}
       kind={kind}
       lines={lines}
@@ -590,6 +596,7 @@ const Lane = memo(function Lane({
 });
 
 interface CompactLaneProps {
+  direction: "ltr" | "rtl" | "auto";
   text: string;
   kind: "source" | "translation";
   lines: number;
@@ -609,6 +616,7 @@ interface CompactLaneProps {
  * old content from the top. The accessible name stays the full sentence.
  */
 function CompactLane({
+  direction,
   text,
   kind,
   lines,
@@ -655,7 +663,7 @@ function CompactLane({
     >
       <span
         ref={innerRef}
-        dir="auto"
+        dir={direction}
         className={entering ? "subtitle-lane" : undefined}
         aria-hidden="true"
         style={{

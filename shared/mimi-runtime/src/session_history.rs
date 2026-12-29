@@ -137,6 +137,8 @@ struct HistoryPairMetadata {
     _translation: HistoryText,
     #[serde(rename = "createdAt")]
     created_at_ms: u64,
+    #[serde(default, rename = "languages")]
+    _languages: mimi_core::models::CaptionLanguages,
 }
 
 struct HistoryText;
@@ -820,6 +822,7 @@ fn read_page(
                 if matches(&pair) {
                     total += 1;
                     let entry = TranscriptPageEntry {
+                        languages: pair.languages,
                         audio_source: pair.audio_source,
                         index: index + 1,
                         source: pair.source,
@@ -873,6 +876,7 @@ fn read_page(
             if matches(&pair) {
                 if (start..end).contains(&matched) {
                     entries.push(TranscriptPageEntry {
+                        languages: pair.languages,
                         audio_source: pair.audio_source,
                         index: index + 1,
                         source: pair.source,

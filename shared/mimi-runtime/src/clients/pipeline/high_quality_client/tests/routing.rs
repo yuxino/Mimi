@@ -638,6 +638,7 @@ async fn repeated_document_preview_and_finals_do_not_send_session_history_as_tm_
     assert_eq!(
         controller.state.subtitles.preview_pair,
         Some(crate::core::models::PreviewSubtitlePair {
+            languages: Default::default(),
             utterance_id: None,
             source: prefix.into(),
             translation: "Synthetic shorter prefix translation".into(),

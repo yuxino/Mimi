@@ -14,6 +14,7 @@ use crate::core::protocols::realtime::gemini_live::{
 };
 use crate::core::protocols::realtime::live_translate::LiveTranslateServerEvent;
 use futures_util::{SinkExt, StreamExt};
+use mimi_core::models::{CaptionLanguage, CaptionLanguages};
 #[cfg(test)]
 use rotation::prepare_replacement;
 use rotation::{record_rotation, rotate_connection, RotationFailure};
@@ -147,7 +148,44 @@ fn connection_error(error: tokio_tungstenite::tungstenite::Error) -> GeminiLiveC
     }
 }
 
+// Gemini can join multiple fragments into a single display block. A missing
+// or conflicting tag on either side leaves that side automatic until commit.
+#[derive(Default)]
+enum LaneLanguage {
+    #[default]
+    Empty,
+    Known(CaptionLanguage),
+    Ambiguous,
+}
+
+impl LaneLanguage {
+    fn observe(&mut self, code: Option<&str>) {
+        let next = match code {
+            Some("fa" | "fa-ir" | "fa-arab" | "fa-arab-ir") => CaptionLanguage::Fa,
+            Some("en" | "en-us" | "en-gb") => CaptionLanguage::En,
+            _ => {
+                *self = Self::Ambiguous;
+                return;
+            }
+        };
+        match self {
+            Self::Empty => *self = Self::Known(next),
+            Self::Known(previous) if *previous != next => *self = Self::Ambiguous,
+            _ => {}
+        }
+    }
+
+    fn language(&self) -> Option<CaptionLanguage> {
+        match self {
+            Self::Known(code) => Some(*code),
+            _ => None,
+        }
+    }
+}
+
 struct GeminiTranscriptPairCommitter {
+    input: LaneLanguage,
+    output: LaneLanguage,
     stream: crate::core::subtitles::openai_transcript_committer::OpenAITranscriptPairCommitter,
     source_language: Option<String>,
     clock: std::time::Instant,
@@ -161,6 +199,8 @@ impl Default for GeminiTranscriptPairCommitter {
             stream:
                 crate::core::subtitles::openai_transcript_committer::OpenAITranscriptPairCommitter::new_gemini(
                 ),
+            input: LaneLanguage::Empty,
+            output: LaneLanguage::Empty,
             source_language: None,
             clock: std::time::Instant::now(),
             discard_current_turn: false,
@@ -170,11 +210,26 @@ impl Default for GeminiTranscriptPairCommitter {
 }
 
 impl GeminiTranscriptPairCommitter {
+    fn languages(&self) -> CaptionLanguages {
+        CaptionLanguages {
+            source: self.input.language(),
+            translation: self.output.language(),
+        }
+    }
+
+    fn clear_languages(&mut self) {
+        self.input = LaneLanguage::Empty;
+        self.output = LaneLanguage::Empty;
+    }
+
     fn elapsed_ms(&self) -> u64 {
         self.clock.elapsed().as_millis().min(u128::from(u64::MAX)) as u64
     }
     fn settle(&mut self) -> Vec<LiveTranslateServerEvent> {
         let events = self.stream.settle(self.elapsed_ms());
+        if !events.is_empty() {
+            self.clear_languages();
+        }
         self.adapt(events)
     }
     fn append_source(
@@ -182,19 +237,44 @@ impl GeminiTranscriptPairCommitter {
         text: &str,
         language_code: Option<String>,
     ) -> Vec<LiveTranslateServerEvent> {
-        if language_code.is_some() {
-            self.source_language = language_code;
-        }
         let events = self
             .stream
             .append_source_delta(text, Some(self.elapsed_ms()));
+        self.note_chunk(&events, true, language_code.as_deref());
+        if language_code.is_some() {
+            self.source_language = language_code;
+        }
         self.adapt(events)
     }
 
+    fn note_chunk(&mut self, events: &[LiveTranslateServerEvent], source: bool, tag: Option<&str>) {
+        // The shared committer retires a long-idle unmatched lane by clearing
+        // both drafts before publishing a new one. Ignored repeats emit nothing.
+        for event in events {
+            match event {
+                LiveTranslateServerEvent::SourceDraft { text, .. } if text.is_empty() => {
+                    self.clear_languages()
+                }
+                LiveTranslateServerEvent::SourceDraft { .. } if source => self.input.observe(tag),
+                LiveTranslateServerEvent::TranslationDraft(text) if !source && !text.is_empty() => {
+                    self.output.observe(tag)
+                }
+                LiveTranslateServerEvent::Error { .. } => self.clear_languages(),
+                _ => {}
+            }
+        }
+    }
+
+    #[cfg(test)]
     fn append_translation(&mut self, text: &str) -> Vec<LiveTranslateServerEvent> {
+        self.append_output(text, None)
+    }
+
+    fn append_output(&mut self, text: &str, tag: Option<&str>) -> Vec<LiveTranslateServerEvent> {
         let events = self
             .stream
             .append_translation_delta(text, Some(self.elapsed_ms()));
+        self.note_chunk(&events, false, tag);
         self.adapt(events)
     }
 
@@ -242,6 +322,7 @@ impl GeminiTranscriptPairCommitter {
 
     fn reset(&mut self) {
         self.stream.reset();
+        self.clear_languages();
         self.source_language = None;
         self.discard_current_turn = false;
         self.turn_complete_received = false;
@@ -751,8 +832,11 @@ impl GeminiLiveClient {
                     // Use the same checkpoint as live captions, never force an
                     // unconfirmed or one-sided tail into history at the deadline.
                     if !committer.turn_complete_received {
+                        let languages = committer.languages();
                         for event in committer.settle() {
-                            self.emit(event, generation);
+                            if self.is_current_generation(generation) {
+                                let _ = self.events.send_caption(event, languages);
+                            }
                         }
                         if closed_at.elapsed() >= Duration::from_millis(
                             mimi_core::openai_transcript_committer::GEMINI_TRANSCRIPT_QUIET_MS,
@@ -871,7 +955,7 @@ async fn receive_loop(mut context: ReceiveContext) {
                 if context.inner.generation.load(Ordering::SeqCst) != context.generation { return; }
                 let mut committer = context.inner.committer.lock().await;
                 if !committer.turn_complete_received {
-                    emit_all_if_current(&context, committer.settle());
+                    emit_all_if_current(&context, committer.languages(), committer.settle());
                 }
                 continue;
             }
@@ -1039,14 +1123,14 @@ async fn handle_server_event(context: &ReceiveContext, event: GeminiLiveServerEv
             text,
             language_code,
         } => {
-            let events = {
+            let (events, languages) = {
                 let mut committer = context.inner.committer.lock().await;
                 let events = committer.append_source(&text, language_code);
                 // Publish the revision before releasing the committer. A
                 // quiet-boundary task can therefore never commit between the
                 // append and its wake-up notification.
                 note_transcript(context);
-                events
+                (events, committer.languages())
             };
             let hit_safety_limit = events.iter().any(|event| {
                 matches!(
@@ -1055,18 +1139,21 @@ async fn handle_server_event(context: &ReceiveContext, event: GeminiLiveServerEv
                         if code == "gemini_transcript_safety_limit"
                 )
             });
-            emit_all_if_current(context, events);
+            emit_all_if_current(context, languages, events);
             if hit_safety_limit {
                 cancel_normal_turn_boundary(&context.inner);
                 return true;
             }
         }
-        GeminiLiveServerEvent::TranslationTranscript { text, .. } => {
-            let events = {
+        GeminiLiveServerEvent::TranslationTranscript {
+            text,
+            language_code,
+        } => {
+            let (events, languages) = {
                 let mut committer = context.inner.committer.lock().await;
-                let events = committer.append_translation(&text);
+                let events = committer.append_output(&text, language_code.as_deref());
                 note_transcript(context);
-                events
+                (events, committer.languages())
             };
             let hit_safety_limit = events.iter().any(|event| {
                 matches!(
@@ -1075,7 +1162,7 @@ async fn handle_server_event(context: &ReceiveContext, event: GeminiLiveServerEv
                         if code == "gemini_transcript_safety_limit"
                 )
             });
-            emit_all_if_current(context, events);
+            emit_all_if_current(context, languages, events);
             if hit_safety_limit {
                 cancel_normal_turn_boundary(&context.inner);
                 return true;
@@ -1135,9 +1222,15 @@ fn note_transcript(context: &ReceiveContext) {
     context.inner.transcript_notify.notify_waiters();
 }
 
-fn emit_all_if_current(context: &ReceiveContext, events: Vec<LiveTranslateServerEvent>) {
+fn emit_all_if_current(
+    context: &ReceiveContext,
+    languages: CaptionLanguages,
+    events: Vec<LiveTranslateServerEvent>,
+) {
     for event in events {
-        emit_if_current(context, event);
+        if context.inner.generation.load(Ordering::SeqCst) == context.generation {
+            let _ = context.events.send_caption(event, languages);
+        }
     }
 }
 
