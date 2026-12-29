@@ -4,4 +4,5 @@
     <string name="preset_duplicate">บันทึกค่าที่ตั้งไว้นี้แล้ว</string>
     <string name="preset_added">บันทึกแล้ว มองหา ★ ในรายการภาษาปลายทางของบริการนี้</string>
     <string name="preset_invalid">เลือกรูป PNG หรือ JPEG ที่มีคิวอาร์โค้ด Mimi ที่รองรับเพียงหนึ่งรหัส</string>
+    <string name="preset_too_large">รูปภาพใหญ่เกินไป ให้ครอบตัดรอบคิวอาร์โค้ดโดยเหลือขอบสีขาวไว้ หรือย่อขนาดรูปภาพ บันทึกเป็น PNG หรือ JPEG ที่แต่ละด้านไม่เกิน %1$d พิกเซล และขนาดไฟล์ไม่เกิน %2$d MiB</string>
 </resources>

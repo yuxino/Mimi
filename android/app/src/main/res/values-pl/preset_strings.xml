@@ -4,4 +4,5 @@
     <string name="preset_duplicate">To ustawienie jest już zapisane.</string>
     <string name="preset_added">Zapisano. Szukaj ★ na liście języków docelowych tej usługi.</string>
     <string name="preset_invalid">Wybierz obraz PNG lub JPEG z jednym obsługiwanym kodem QR Mimi.</string>
+    <string name="preset_too_large">Obraz jest za duży. Przytnij go wokół kodu QR, zachowując białą ramkę, lub zmniejsz obraz. Zapisz PNG lub JPEG o bokach do %1$d pikseli i rozmiarze pliku do %2$d MiB.</string>
 </resources>
