@@ -29,10 +29,10 @@ internal object NativeRuntimeNetwork {
     }
 
     /** Platform proxy/trust snapshot for a built-in provider's model catalog. */
-    fun providerCatalogSnapshot(provider: String, slot: String): JSONObject {
+    fun providerCatalogSnapshot(provider: String, slot: String, endpoint: String): JSONObject {
         val url = NativeRuntimeConfiguration.exchange(JSONObject()
             .put("operation", "provider_model_catalog_endpoint")
-            .put("provider", provider).put("slot", slot)).getString("endpoint")
+            .put("provider", provider).put("speechEndpointOverride", endpoint).put("slot", slot)).getString("endpoint")
         return catalogSnapshot(url)
     }
 

@@ -60,13 +60,16 @@ it("normalizes capabilities after changing the text route of an already active p
 });
 
 
-it("saves an unfinished LiveTranslate key without activating or falling back to ASR", async () => {
+it("activates a workspace-free LiveTranslate profile only after saving a regional endpoint", async () => {
   const saved = { ...snapshot("old"), profiles: [{ id: "new", name: "New", provider: "alibabaCloud", credentialState: "present", alibabaRealtimeMode: "liveTranslate", alibabaWorkspaceId: "" }] } as SettingsSnapshot;
   const select = vi.fn();
   expect(await saveAndSelectProfile("new", credentials, async () => saved, select)).toBe(saved);
   expect(select).not.toHaveBeenCalled();
+  saved.profiles[0].speechEndpointOverride = "https://ws.ap-southeast-1.maas.aliyuncs.com";
+  select.mockResolvedValue(snapshot("new"));
+  await saveAndSelectProfile("new", credentials, async () => saved, select);
+  expect(select).toHaveBeenCalledExactlyOnceWith("new");
 });
-
 
 it("saves each independent xAI stage without activating an incomplete configuration", async () => {
   const saved = { ...snapshot("old"), targetLanguage: "zh", profiles: [{ id: "new", name: "New", provider: "xAIRealtime", xaiSpeechMode: "asrMt", textTranslation: "xAI", credentialState: "missing", speechCredentialState: "present", textCredentialState: "missing" }] } as SettingsSnapshot;

@@ -8,7 +8,7 @@ import { CredentialStorageHelp } from "./CredentialStorageHelp";
 import { Icon } from "../../../../components/Icon";
 import { effectiveUiLanguage, I18N } from "../../../../lib/i18n";
 import { credentialUnavailableHelp } from "../../../../lib/providers/connectionDiagnostics";
-import { isChatCompletionsTranslation, textTranslationForProfile, usesAlibabaRealtime } from "../../../../lib/providers/providerCapabilities";
+import { isChatCompletionsTranslation, missingAlibabaEndpoint, textTranslationForProfile, usesAlibabaRealtime } from "../../../../lib/providers/providerCapabilities";
 import { CHATMOCK_DEFAULT_ENDPOINT, buildTextTranslationCredentials, deepLXEndpointIsValid, emptyCredentialDraft, openAICompatibleModelIsValid } from "../../../../lib/providers/providerCredentials";
 import type { ProviderCredentialsInput, ServiceProfile, SourceLanguage, TargetLanguage, TextTranslation } from "../../../../lib/types";
 import { SettingsConfirmation } from "../../controls/SettingsConfirmation";
@@ -342,7 +342,7 @@ export function SpeechAndTextCredentialEditor({ profile, inputId, disabled, busy
       {feedback && <div ref={feedbackRef} tabIndex={-1}><InlineFeedback tone={feedback.tone}>{feedback.message}</InlineFeedback></div>}
       {dirty && <span className="credential-form__actions">
         {saved && <button type="button" className="settings-button settings-button--quiet settings-button--compact" disabled={disabled} onClick={discard}>{I18N.settings.cancel}</button>}
-        <button type="submit" className="settings-button settings-button--primary settings-button--compact" disabled={disabled || awaitingSavedDestination || !credentials || (!textOnly && editingKey && !draft.apiKey.trim())}><Icon name={nativeTranslation ? "checkmark" : "key"} />{textOnly ? I18N.settings.saveTranslationConfiguration : saved ? I18N.settings.replaceCredentials : integratedRealtime && !profile.alibabaWorkspaceId?.trim() ? I18N.settings.saveCredentials : I18N.settings.saveAndUse}</button>
+        <button type="submit" className="settings-button settings-button--primary settings-button--compact" disabled={disabled || awaitingSavedDestination || !credentials || (!textOnly && editingKey && !draft.apiKey.trim())}><Icon name={nativeTranslation ? "checkmark" : "key"} />{textOnly ? I18N.settings.saveTranslationConfiguration : saved ? I18N.settings.replaceCredentials : missingAlibabaEndpoint(profile) ? I18N.settings.saveCredentials : I18N.settings.saveAndUse}</button>
       </span>}
     </form>
     {!textOnly && confirmingDelete && <SettingsConfirmation message={I18N.settings.deleteCredentialsConfirm} disabled={disabled} onCancel={onCancelDelete} onConfirm={() => { discard(); void onConfirmDelete(); }} />}

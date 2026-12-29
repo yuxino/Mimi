@@ -36,6 +36,32 @@ pub(super) fn resolve_credentials_draft(value: &Value) -> Result<Value, &'static
     Ok(json!({"credentials": credentials}))
 }
 
+pub(super) fn speech_endpoint(
+    value: &Value,
+    provider: ProviderKind,
+) -> Result<Option<String>, &'static str> {
+    use mimi_runtime::core::protocols::endpoint::{
+        normalize_speech_endpoint_override_with_policy, HttpEndpointPolicy,
+    };
+    let input = match value.get("speechEndpointOverride") {
+        None | Some(Value::Null) => return Ok(None),
+        Some(raw) => raw.as_str().ok_or("invalid_configuration")?.trim(),
+    };
+    if input.is_empty() {
+        return Ok(None);
+    }
+    if !provider.supports_speech_endpoint_override() {
+        return Err("invalid_configuration");
+    }
+    normalize_speech_endpoint_override_with_policy(
+        Some(input),
+        HttpEndpointPolicy::Android {
+            allow_local_http: true,
+        },
+    )
+    .map_err(|_| "invalid_configuration")
+}
+
 pub(super) fn normalize_text_endpoint(value: &Value) -> Result<Value, &'static str> {
     use mimi_runtime::core::protocols::{
         endpoint::HttpEndpointError, endpoint::HttpEndpointPolicy, translation::deepl,
