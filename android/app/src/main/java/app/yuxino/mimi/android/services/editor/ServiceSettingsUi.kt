@@ -9,6 +9,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import app.yuxino.mimi.android.MainActivity
 import app.yuxino.mimi.android.R
 import app.yuxino.mimi.android.capture.MimiService
 import app.yuxino.mimi.android.capture.knownProviderErrorResource
@@ -111,6 +112,10 @@ internal object ServiceSettingsUi {
                     }
                 }, LinearLayout.LayoutParams(-2, -2).apply { gravity = Gravity.END })
             }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(activity, 20) })
+        } else if (activity is MainActivity) {
+            container.addView(action(activity, R.string.preset_import, "preset-import") {
+                activity.presetImport.choose()
+            })
         }
         val profiles = try { SettingsStore.profiles(activity) } catch (_: Exception) {
             container.addView(label(activity, activity.getString(R.string.guide_storage_unavailable), 16f))

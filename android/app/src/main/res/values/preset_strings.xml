@@ -1,0 +1,7 @@
+<resources>
+    <string name="preset_import">Import a language preset from a QR image</string>
+    <string name="preset_preview">Save this target language as a favorite? Your current service and language will stay the same.</string>
+    <string name="preset_duplicate">This preset is already saved.</string>
+    <string name="preset_added">Saved. Look for ★ in this service’s target languages.</string>
+    <string name="preset_invalid">Choose a PNG or JPEG with one supported Mimi QR code.</string>
+</resources>

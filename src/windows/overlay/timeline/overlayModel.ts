@@ -8,6 +8,8 @@ import { subtitleLaneFontSize, subtitleLineHeight } from "../../../lib/subtitles
 
 import type {
   AudioSource,
+  CaptionLanguage,
+  CaptionLanguages,
   OverlayActivityPhaseKind,
   SessionStateEvent,
   ServiceProvider,
@@ -41,6 +43,7 @@ export type SubtitleBlockPresentation = "history" | "latestCommitted" | "live";
 
 /** One spoken utterance: the unit the timeline groups, spaces and fades. */
 export interface SubtitleBlock {
+  languages?: CaptionLanguages;
   audioSource?: AudioSource;
   id: string;
   /** Epoch ms of the committed utterance; `null` while it is still live. */
@@ -57,6 +60,7 @@ export interface SubtitleBlock {
 
 /** The live tail the overlay should render below the committed blocks. */
 export interface LiveTail {
+  languages?: CaptionLanguages;
   source: string | null;
   translation: string | null;
   /** True while a lane is still streaming and may change again. */
@@ -307,6 +311,7 @@ export function buildSubtitleBlocks(
     blocks.push({
       id: `${pair.audioSource ? `${pair.audioSource}:` : ""}history-${pair.createdAt}`,
       ...(pair.audioSource ? { audioSource: pair.audioSource } : {}),
+      ...(pair.languages && { languages: pair.languages }),
       createdAt: pair.createdAt,
       presentation: "history",
       source,
@@ -339,6 +344,7 @@ function buildLiveSubtitleBlock(
       : latestConfirmedAt === undefined ? "live" : `live-after-history-${latestConfirmedAt}`,
     createdAt: null,
     presentation: "live",
+    ...(liveTail.languages && { languages: liveTail.languages }),
     source: liveTail.source,
     translation: liveTail.translation,
     ...(liveTail.isStreaming ? { streaming: true as const } : {}),
@@ -368,17 +374,19 @@ export function buildMultiSourceSubtitleBlocks(history: SubtitleSnapshot["histor
 function visibleDraft(
   translation: SubtitleSnapshot["translation"],
   history: SubtitleSnapshot["history"],
-): { text: string; isFinal: boolean; utteranceId?: string | null } | null {
+): { text: string; isFinal: boolean; language?: CaptionLanguage; utteranceId?: string | null } | null {
   if (translation.text === "") return null;
   const currentIsAlreadyInHistory =
     translation.isFinal &&
     history[history.length - 1]?.translation === translation.text;
   if (currentIsAlreadyInHistory) return null;
   return { text: translation.text, isFinal: translation.isFinal,
+    ...(translation.language && { language: translation.language }),
     ...(translation.utteranceId == null ? {} : { utteranceId: translation.utteranceId }) };
 }
 
 interface LiveSubtitlePreview {
+  language?: CaptionLanguage;
   text: string;
   isFinal: boolean;
   kind: "translation" | "source";
@@ -432,6 +440,7 @@ export function visibleLiveSubtitle(
   return {
     text: source.text,
     isFinal: source.isFinal,
+    ...(source.language && { language: source.language }),
     // Recognition is also the reading text in an original-target or
     // same-language session. Put it in the visible single-language lane.
     kind: settings.subtitleDisplayMode === "translation" ? "translation" : "source",
@@ -505,8 +514,8 @@ export function visibleLiveSubtitles(
     const last = subtitles.history.at(-1);
     if (last?.source === displayPair.source && last.translation === displayPair.translation && subtitles.previewPair == null) return [];
     const owner = displayPair.utteranceId == null ? {} : { utteranceId: displayPair.utteranceId };
-    const source: LiveSubtitlePreview = { kind: "source", text: displayPair.source, isFinal: subtitles.displayPairFinal === true, isStable: true, ...owner };
-    const translation: LiveSubtitlePreview = { kind: "translation", text: displayPair.translation, isFinal: subtitles.displayPairFinal === true, isStable: true, ...owner };
+    const source: LiveSubtitlePreview = { kind: "source", text: displayPair.source, language: displayPair.languages?.source, isFinal: subtitles.displayPairFinal === true, isStable: true, ...owner };
+    const translation: LiveSubtitlePreview = { kind: "translation", text: displayPair.translation, language: displayPair.languages?.translation, isFinal: subtitles.displayPairFinal === true, isStable: true, ...owner };
     if (settings.subtitleDisplayMode !== "bilingual") return [translation];
     return displayPair.source.trim() === displayPair.translation.trim() ? [source] : [source, translation];
   }
@@ -525,8 +534,8 @@ export function visibleLiveSubtitles(
     const pair = subtitles.previewPair;
     if (pair) {
       const owner = pair.utteranceId == null ? {} : { utteranceId: pair.utteranceId };
-      const source: LiveSubtitlePreview = { kind: "source", text: pair.source, isFinal: false, isStable: true, ...owner };
-      const translation: LiveSubtitlePreview = { kind: "translation", text: pair.translation, isFinal: false, isStable: true, ...owner };
+      const source: LiveSubtitlePreview = { kind: "source", text: pair.source, language: pair.languages?.source, isFinal: false, isStable: true, ...owner };
+      const translation: LiveSubtitlePreview = { kind: "translation", text: pair.translation, language: pair.languages?.translation, isFinal: false, isStable: true, ...owner };
       if (settings.subtitleDisplayMode !== "bilingual") return [translation];
       // Match confirmed pairs: identical lanes read once within this utterance.
       return pair.source.trim() === pair.translation.trim() ? [source] : [source, translation];

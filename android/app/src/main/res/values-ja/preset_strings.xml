@@ -1,0 +1,7 @@
+<resources>
+    <string name="preset_import">QR コード画像から言語プリセットを読み込む</string>
+    <string name="preset_preview">この翻訳先の言語をお気に入りに追加しますか？現在のサービスと言語は変わりません。</string>
+    <string name="preset_duplicate">このプリセットは保存済みです。</string>
+    <string name="preset_added">保存しました。このサービスの翻訳先の言語に ★ が付きます。</string>
+    <string name="preset_invalid">対応する Mimi の QR コードが 1 つだけ入った PNG または JPEG を選んでください。</string>
+</resources>

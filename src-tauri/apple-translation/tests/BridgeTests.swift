@@ -61,6 +61,13 @@ private struct BridgeTests {
             try await runTranslationReadinessTests()
             print("native_readiness=passed")
         }
+#if MIMI_TRANSLATION_TIMING && MIMI_TRANSLATION_TESTS
+        if #available(macOS 26.0, *) {
+            await runOfflineTimingTests()
+        } else {
+            print("offline_timing=skipped_requires_macos_26")
+        }
+#else
         guard CommandLine.arguments.contains("--probe-installed") else { return }
         // Opt-in synthetic proof only. No interactive or download-capable
         // preparation is reachable, so uninstalled pairs cannot download.
@@ -92,5 +99,6 @@ private struct BridgeTests {
             if changed { return }
         }
         print("installed_translation_proof=unavailable")
+#endif
     }
 }

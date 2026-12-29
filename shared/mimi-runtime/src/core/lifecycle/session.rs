@@ -6,6 +6,7 @@ use crate::core::models::{
 };
 use crate::core::protocols::realtime::live_translate::LiveTranslateServerEvent;
 use crate::core::subtitles::subtitle_reducer::SubtitleReducer;
+use mimi_core::models::CaptionLanguages;
 use std::time::{Duration, Instant};
 
 /// Clear a provider's stuck waiting-for-final indicator without changing text.
@@ -170,7 +171,7 @@ impl SourceSessionController {
 
     #[cfg(test)]
     fn handle_at(&mut self, event: LiveTranslateServerEvent, now: Instant) {
-        let _ = self.handle_ordered_at(event, now, None, false);
+        let _ = self.handle_ordered_at(event, now, None, false, Default::default());
     }
 
     fn handle_ordered_at(
@@ -179,6 +180,7 @@ impl SourceSessionController {
         now: Instant,
         source_ordinal: Option<u64>,
         starts_translation_hint: bool,
+        languages: CaptionLanguages,
     ) -> Option<ProviderEventApplication> {
         if !event.text_within_limit() {
             return None;
@@ -287,8 +289,10 @@ impl SourceSessionController {
             }
             LiveTranslateServerEvent::SourceDraft { text, language } => {
                 self.update_detected_language(language.as_deref());
-                self.subtitle_reducer
-                    .apply(crate::core::models::SubtitleEvent::SourceDraft(text));
+                self.subtitle_reducer.apply_with_languages(
+                    crate::core::models::SubtitleEvent::SourceDraft(text),
+                    languages,
+                );
             }
             LiveTranslateServerEvent::SourceUtteranceDraft {
                 utterance_id,
@@ -329,8 +333,10 @@ impl SourceSessionController {
                 if !text.trim().is_empty() {
                     self.state.translation_recovery = None;
                 }
-                self.subtitle_reducer
-                    .apply(crate::core::models::SubtitleEvent::TranslationDraft(text));
+                self.subtitle_reducer.apply_with_languages(
+                    crate::core::models::SubtitleEvent::TranslationDraft(text),
+                    languages,
+                );
             }
             LiveTranslateServerEvent::SubtitlePreviewPair {
                 source_utterance_id,
@@ -416,11 +422,13 @@ impl SourceSessionController {
                 self.update_detected_language(language.as_deref());
                 self.state.is_translation_pending = false;
                 self.state.is_translation_timed_out = false;
-                self.subtitle_reducer
-                    .apply(crate::core::models::SubtitleEvent::FinalPair {
+                self.subtitle_reducer.apply_with_languages(
+                    crate::core::models::SubtitleEvent::FinalPair {
                         source,
                         translation,
-                    });
+                    },
+                    languages,
+                );
             }
             LiveTranslateServerEvent::SubtitleConfirmedPair {
                 utterance_id,
@@ -718,6 +726,25 @@ impl TranslationSessionController {
         source_ordinal: Option<u64>,
         starts_translation_hint: bool,
     ) -> ProviderEventApplication {
+        self.handle_caption_from_at(
+            audio_source,
+            event,
+            now,
+            source_ordinal,
+            starts_translation_hint,
+            Default::default(),
+        )
+    }
+
+    pub(crate) fn handle_caption_from_at(
+        &mut self,
+        audio_source: AudioSource,
+        event: LiveTranslateServerEvent,
+        now: Instant,
+        source_ordinal: Option<u64>,
+        starts_translation_hint: bool,
+        languages: CaptionLanguages,
+    ) -> ProviderEventApplication {
         if !self.audio_input.sources().contains(&audio_source) || !event.text_within_limit() {
             return ProviderEventApplication::default();
         }
@@ -729,7 +756,13 @@ impl TranslationSessionController {
             .last()
             .map(|pair| pair.created_at_ms);
         let mut application = lane
-            .handle_ordered_at(event, now, source_ordinal, starts_translation_hint)
+            .handle_ordered_at(
+                event,
+                now,
+                source_ordinal,
+                starts_translation_hint,
+                languages,
+            )
             .unwrap_or_default();
         if let Some(pair) = lane.state.subtitles.history.last_mut() {
             if before != Some(pair.created_at_ms) {
@@ -863,6 +896,7 @@ pub fn merge_independent_states(
                         .history
                         .last()
                         .map(|pair| mimi_core::PreviewSubtitlePair {
+                            languages: pair.languages,
                             utterance_id: None,
                             source: pair.source.clone(),
                             translation: pair.translation.clone(),
@@ -881,6 +915,8 @@ pub fn merge_independent_states(
                 pair.is_some(),
             );
             if let Some(pair) = pair {
+                subtitles.source.language = pair.languages.source;
+                subtitles.translation.language = pair.languages.translation;
                 subtitles.source.utterance_id = pair.utterance_id.clone();
                 subtitles.translation.utterance_id = pair.utterance_id.clone();
             }

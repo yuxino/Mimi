@@ -18,7 +18,14 @@ type SessionStatus =
   | { kind: "stopping" }
   | { kind: "error"; message: string };
 
+export type CaptionLanguage = "fa" | "en";
+export interface CaptionLanguages {
+  source?: CaptionLanguage;
+  translation?: CaptionLanguage;
+}
+
 interface SubtitleLineSnapshot {
+  language?: CaptionLanguage;
   text: string;
   isFinal: boolean;
   /** Provider utterance this line belongs to. Both lines of one utterance
@@ -27,6 +34,7 @@ interface SubtitleLineSnapshot {
 }
 
 interface SubtitleHistoryItem {
+  languages?: CaptionLanguages;
   audioSource?: AudioSource;
   source: string;
   translation: string;
@@ -67,6 +75,7 @@ export interface SubtitleSnapshot {
   tracks?: SourceSubtitleSnapshot[];
   /** One replaceable completed preview; never confirmed history. */
   previewPair?: {
+    languages?: CaptionLanguages;
     source: string;
     translation: string;
     /** Opaque owner of this completed pair, independent of newer raw ASR. */
@@ -781,6 +790,7 @@ export interface SessionArchiveState {
 }
 
 export interface TranscriptPageEntry {
+  languages?: CaptionLanguages;
   audioSource?: AudioSource;
   index: number;
   source: string;

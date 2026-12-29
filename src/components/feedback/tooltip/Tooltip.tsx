@@ -10,6 +10,8 @@ interface TooltipProps {
   popupClassName?: string;
   /** An inline space for the label in a window too short to float it. */
   popupArea?: RefObject<HTMLElement | null>;
+  /** Keep the whole associated field clear when the trigger is in its label. */
+  placementAnchor?: RefObject<HTMLElement | null>;
   children: (descriptionId: string | undefined, hovered: boolean) => ReactNode;
 }
 
@@ -30,7 +32,7 @@ function hoverBridge(anchor: DOMRect, left: number, top: number, width: number, 
 }
 
 /** Shared visible label for compact controls, including keyboard focus. */
-export function Tooltip({ label, shortcut, popupClassName, popupArea, children }: TooltipProps) {
+export function Tooltip({ label, shortcut, popupClassName, popupArea, placementAnchor, children }: TooltipProps) {
   const id = useId();
   const trigger = useRef<HTMLSpanElement>(null);
   const popup = useRef<HTMLDivElement>(null);
@@ -88,7 +90,7 @@ export function Tooltip({ label, shortcut, popupClassName, popupArea, children }
   useLayoutEffect(() => {
     if (!open) return;
     const position = () => {
-      const anchor = trigger.current;
+      const anchor = placementAnchor?.current ?? trigger.current;
       const tooltip = popup.current;
       if (!anchor || !tooltip) return;
       const area = popupArea?.current?.getBoundingClientRect();
@@ -102,7 +104,10 @@ export function Tooltip({ label, shortcut, popupClassName, popupArea, children }
       tooltip.style.top = `${next.top}px`;
       // The collapsed overlay shows a short label over its own drag area.
       tooltip.toggleAttribute("data-inline", Boolean(area));
-      const bridge = area ? undefined : hoverBridge(anchorRect, next.left, next.top, rect.width, rect.height);
+      // A label and its popup are separated by an interactive field. Never
+      // bridge that field or catch a fast pointer headed for the next row.
+      tooltip.toggleAttribute("data-field-help", Boolean(placementAnchor?.current));
+      const bridge = area || placementAnchor?.current ? undefined : hoverBridge(anchorRect, next.left, next.top, rect.width, rect.height);
       tooltip.toggleAttribute("data-hover-bridge", Boolean(bridge));
       if (bridge) {
         tooltip.style.setProperty("--tooltip-bridge-origin", `${bridge.top}px auto auto ${bridge.left}px`);
@@ -114,8 +119,15 @@ export function Tooltip({ label, shortcut, popupClassName, popupArea, children }
     position();
     const observer = new ResizeObserver(position);
     if (trigger.current) observer.observe(trigger.current);
+    if (placementAnchor?.current) observer.observe(placementAnchor.current);
     if (popup.current) observer.observe(popup.current);
     if (popupArea?.current) observer.observe(popupArea.current);
+    const clearCoveredControl = (event: globalThis.PointerEvent) => {
+      if (!keyboardFocus.current || !popup.current) return;
+      const { left, right, top, bottom } = popup.current.getBoundingClientRect();
+      if (event.clientX >= left && event.clientX < right && event.clientY >= top && event.clientY < bottom) dismiss();
+    };
+    if (placementAnchor?.current) document.addEventListener("pointermove", clearCoveredControl);
     window.addEventListener("resize", position);
     const scrolled = (event: Event) => {
       // A sibling subtitle timeline can scroll every animation frame without
@@ -126,10 +138,11 @@ export function Tooltip({ label, shortcut, popupClassName, popupArea, children }
     window.addEventListener("scroll", scrolled, true);
     return () => {
       observer.disconnect();
+      document.removeEventListener("pointermove", clearCoveredControl);
       window.removeEventListener("resize", position);
       window.removeEventListener("scroll", scrolled, true);
     };
-  }, [open, label, shortcut, popupArea]);
+  }, [open, label, shortcut, popupArea, placementAnchor, dismiss]);
 
   useEffect(() => {
     const nativeHover = (event: Event) => {
@@ -143,7 +156,12 @@ export function Tooltip({ label, shortcut, popupClassName, popupArea, children }
   }, [hoverSurfaceForTarget, showOnHover, leaveHover]);
 
   useEffect(() => {
-    const useKeyboard = () => { pointerFocus.current = false; };
+    const useKeyboard = (event: KeyboardEvent) => {
+      pointerFocus.current = false;
+      // A parked pointer must not obscure another control operated by keyboard.
+      if (placementAnchor?.current && hovered.current && !keyboardFocus.current &&
+        ["Tab", "Enter", " ", "ArrowDown", "ArrowUp"].includes(event.key)) dismiss();
+    };
     const blurWindow = () => {
       keyboardFocus.current = false;
       leaveHover();
@@ -156,7 +174,7 @@ export function Tooltip({ label, shortcut, popupClassName, popupArea, children }
       document.removeEventListener("keydown", useKeyboard, true);
       window.removeEventListener("blur", blurWindow);
     };
-  }, [leaveHover]);
+  }, [dismiss, leaveHover, placementAnchor]);
 
   useEffect(() => {
     if (!open) return;
@@ -202,7 +220,8 @@ export function Tooltip({ label, shortcut, popupClassName, popupArea, children }
         if (!event.currentTarget.contains(event.relatedTarget)) {
           pointerFocus.current = false;
           keyboardFocus.current = false;
-          if (!hovered.current) {
+          if (placementAnchor?.current && hovered.current) dismiss();
+          else if (!hovered.current) {
             dismissed.current = false;
             setOpen(false);
           }

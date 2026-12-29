@@ -83,6 +83,24 @@ it("keeps the text destination labels short in all UI languages", () => {
   }
 });
 
+it("keeps quick-panel and settings Translate To help separate and complete in all UI languages", () => {
+  setStoredUiLanguage("en");
+  const keys = Object.keys(I18N.settings).sort();
+  for (const language of UI_LANGUAGES) {
+    setStoredUiLanguage(language);
+    expect(Object.keys(I18N.settings).sort()).toEqual(keys);
+    const panelHelp = I18N.settings.translationPanelHelp;
+    const settingsHelp = I18N.settings.translationConfiguredHelp;
+    expect(panelHelp.trim().length, language).toBeGreaterThan(10);
+    expect(panelHelp, language).not.toContain("\n");
+    expect(Array.from(panelHelp).length, language).toBeLessThanOrEqual(120);
+    expect(settingsHelp.trim().length, language).toBeGreaterThan(10);
+    expect(settingsHelp, language).not.toBe(panelHelp);
+    if (language === "zh") expect(settingsHelp).toContain("识别模型");
+    if (language === "en") expect(settingsHelp).toContain("recognition model");
+  }
+});
+
 it("explains the recording scope and explicit source change in all UI languages", () => {
   for (const language of ["zh", "en", "ja"] as const) {
     setStoredUiLanguage(language);

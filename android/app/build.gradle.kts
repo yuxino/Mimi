@@ -95,6 +95,7 @@ android {
     compileSdk = 35
     buildToolsVersion = "36.0.0"
     ndkVersion = sharedCoreNdkVersion
+    externalNativeBuild.ndkBuild.path = file("src/main/jni/Android.mk")
 
     defaultConfig {
         applicationId = "app.yuxino.mimi.android"
@@ -194,6 +195,7 @@ tasks.withType<Test>().configureEach {
     systemProperty("java.library.path", sharedCoreHostOutput.get().asFile.absolutePath)
     systemProperty("mimi.repositoryRoot", repositoryRoot.absolutePath)
     inputs.file(repositoryRoot.resolve("src/lib/i18n.ts"))
+    inputs.file(repositoryRoot.resolve("src/windows/settings/services/languages/osuPresets.json"))
 }
 
 dependencies {

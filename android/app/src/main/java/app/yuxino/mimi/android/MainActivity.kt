@@ -33,6 +33,8 @@ import app.yuxino.mimi.android.capture.MimiService
 import app.yuxino.mimi.android.localization.InterfaceLanguage
 import app.yuxino.mimi.android.localization.languageDisplayName
 import app.yuxino.mimi.android.onboarding.FirstRunGuide
+import app.yuxino.mimi.android.presets.LanguagePreset
+import app.yuxino.mimi.android.presets.PresetImport
 import app.yuxino.mimi.android.services.editor.ServiceSettingsUi
 import app.yuxino.mimi.android.services.presentation.modelNamesLabel
 import app.yuxino.mimi.android.services.presentation.runtimeModelNames
@@ -51,6 +53,8 @@ import com.google.android.material.snackbar.Snackbar
 
 class MainActivity : AppCompatActivity() {
 
+    internal lateinit var presetImport: PresetImport
+        private set
     private lateinit var startStop: MaterialButton
     private lateinit var captureStart: CaptureStartFlow
     private val starting: Boolean get() = captureStart.starting
@@ -80,6 +84,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        presetImport = PresetImport(this, savedInstanceState?.getBoolean("preset_picking") == true)
         captureStart = CaptureStartFlow(this, savedInstanceState?.getBundle("capture_start"),
             onChanged = { if (::startStop.isInitialized) refreshUi() },
             onFinished = { result -> if (result == CaptureStartResult.SETUP_REQUIRED) openSettings() },
@@ -171,6 +176,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
+        outState.putBoolean("preset_picking", presetImport.picking)
         outState.putBundle("capture_start", captureStart.saveState())
         outState.putBoolean("guide_open", guide.showing)
         outState.putInt("guide_step", guide.step)
@@ -195,6 +201,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        presetImport.close()
         captureStart.onDestroy()
         super.onDestroy()
     }
@@ -482,10 +489,12 @@ class MainActivity : AppCompatActivity() {
             getString(if (source) R.string.language_source_title else R.string.language_target_title),
             getString(R.string.language_sheet_hint), 22f, "language-help"))
         val options = content.findViewById<LinearLayout>(R.id.language_options)
-        for (code in choices) {
+        val presets = if (!source && speech.speechTranslationMode == "simultaneous")
+            LanguagePreset.savedTargets(noBackupFilesDir, provider) else emptySet()
+        for (code in choices.sortedByDescending { it in presets }) {
             val row = MaterialButton(this, null, com.google.android.material.R.attr.borderlessButtonStyle).apply {
                 tag = "language-$code"
-                text = languageLabel(code)
+                text = if (code in presets) "★ " + languageLabel(code) else languageLabel(code)
                 isAllCaps = false
                 textSize = 16f
                 gravity = Gravity.CENTER_VERTICAL or Gravity.START

@@ -36,6 +36,45 @@ pub struct TranslationRecovery {
     pub retry_scheduled: bool,
 }
 
+/// Only explicit, consistent transcript tags. Other scripts retain automatic layout.
+#[derive(Debug, Copy, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum CaptionLanguage {
+    En,
+    Fa,
+}
+
+#[derive(Debug, Copy, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(from = "serde_json::Value")]
+pub struct CaptionLanguages {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source: Option<CaptionLanguage>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub translation: Option<CaptionLanguage>,
+}
+
+// Older readers ignored this optional v1 field. Decode just the hint, never
+// the containing pair, so a bad lane cannot discard text or its valid peer.
+impl From<serde_json::Value> for CaptionLanguages {
+    fn from(value: serde_json::Value) -> Self {
+        let lane = |key: &str| match value.get(key).and_then(serde_json::Value::as_str) {
+            Some("en") => Some(CaptionLanguage::En),
+            Some("fa") => Some(CaptionLanguage::Fa),
+            _ => None,
+        };
+        Self {
+            source: lane("source"),
+            translation: lane("translation"),
+        }
+    }
+}
+
+impl CaptionLanguages {
+    pub fn is_empty(&self) -> bool {
+        self.source.is_none() && self.translation.is_none()
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SubtitleLine {
     pub text: String,
@@ -47,11 +86,14 @@ pub struct SubtitleLine {
     /// sentence's original.
     #[serde(rename = "utteranceId")]
     pub utterance_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub language: Option<CaptionLanguage>,
 }
 
 impl SubtitleLine {
     pub fn new(text: impl Into<String>, is_final: bool) -> Self {
         Self {
+            language: None,
             text: text.into(),
             is_final,
             utterance_id: None,
@@ -61,6 +103,7 @@ impl SubtitleLine {
     /// The same line stamped with the provider utterance it belongs to.
     pub fn for_utterance(text: impl Into<String>, is_final: bool, utterance_id: String) -> Self {
         Self {
+            language: None,
             text: text.into(),
             is_final,
             utterance_id: Some(utterance_id),
@@ -77,11 +120,14 @@ pub struct SubtitlePair {
     /// Epoch milliseconds; equality intentionally ignores display time.
     #[serde(rename = "createdAt")]
     pub created_at_ms: u64,
+    #[serde(default, skip_serializing_if = "CaptionLanguages::is_empty")]
+    pub languages: CaptionLanguages,
 }
 
 impl SubtitlePair {
     pub fn new(source: String, translation: String, created_at_ms: u64) -> Self {
         Self {
+            languages: Default::default(),
             audio_source: AudioSource::System,
             source,
             translation,
@@ -110,6 +156,8 @@ pub struct PreviewSubtitlePair {
     pub utterance_id: Option<String>,
     pub source: String,
     pub translation: String,
+    #[serde(default, skip_serializing_if = "CaptionLanguages::is_empty")]
+    pub languages: CaptionLanguages,
 }
 
 /// Replaceable realtime lanes. Empty lanes prevent cross-utterance bilingual pairing.

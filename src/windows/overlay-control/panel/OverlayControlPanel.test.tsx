@@ -207,6 +207,66 @@ it.each(["en", "zh"] as const)("groups %s language, audio and subtitle controls 
   expect(props.onSetSubtitleDisplayMode).not.toHaveBeenCalled();
 });
 
+it.each(["zh", "en", "ja"] as const)("offers mouse and keyboard help on Translate To in %s without a native title", async locale => {
+  setStoredUiLanguage(locale);
+  await mount();
+  const targetPicker = picker(I18N.settings.translateTo).closest(".overlay-control-picker")!;
+  const label = targetPicker.querySelector<HTMLElement>(".overlay-control-picker__label > span:first-child")!;
+  expect(label.textContent).toBe(I18N.settings.translateTo);
+  expect(label.getAttribute("title")).toBeNull();
+  const help = targetPicker.querySelector<HTMLButtonElement>(".settings-help-control__button")!;
+  expect(help.getAttribute("aria-label")).toBe(`${I18N.settings.translateTo} · ${I18N.settings.helpLabel}`);
+  expect(document.getElementById(help.getAttribute("aria-describedby")!)?.textContent).toBe(I18N.settings.translationPanelHelp);
+  expect(help.compareDocumentPosition(picker(I18N.settings.translateTo)) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
+  vi.spyOn(targetPicker, "getBoundingClientRect").mockReturnValue(new DOMRect(20, 40, 140, 66));
+  await act(async () => help.dispatchEvent(new MouseEvent("mousemove", { bubbles: true })));
+  const popup = document.querySelector<HTMLElement>('[role="tooltip"]')!;
+  expect(popup.textContent).toBe(I18N.settings.translationPanelHelp);
+  expect(popup.style.top).toBe("110px");
+  expect(popup.hasAttribute("data-field-help")).toBe(true);
+  expect(popup.hasAttribute("data-hover-bridge")).toBe(false);
+  await act(async () => help.dispatchEvent(new MouseEvent("mouseout", { bubbles: true, relatedTarget: document.body })));
+  expect(document.querySelector('[role="tooltip"]')).toBeNull();
+
+  const matches = help.matches.bind(help);
+  vi.spyOn(help, "matches").mockImplementation(selector => selector === ":focus-visible" || matches(selector));
+  await act(async () => help.focus());
+  expect(document.querySelector('[role="tooltip"]')?.textContent).toBe(I18N.settings.translationPanelHelp);
+  await key(help, "Escape");
+  expect(document.querySelector('[role="tooltip"]')).toBeNull();
+  expect(document.activeElement).toBe(help);
+  expect(props.onDismiss).not.toHaveBeenCalled();
+});
+
+it("keeps a parked Translate To pointer from obscuring keyboard access to the profile", async () => {
+  await mount();
+  const target = picker(I18N.settings.translateTo);
+  const profile = picker(I18N.settings.currentProfile);
+  const help = target.closest(".overlay-control-picker")!.querySelector<HTMLButtonElement>(".settings-help-control__button")!;
+  const move = () => act(async () => { help.dispatchEvent(new MouseEvent("mousemove", { bubbles: true })); });
+  const tip = () => document.querySelector("[data-field-help]");
+  await move();
+  expect(tip()).not.toBeNull();
+  await act(async () => help.focus());
+  await key(help, "Tab");
+  await act(async () => target.focus());
+  await move();
+  expect(tip()).toBeNull();
+  await act(async () => profile.focus());
+  await act(async () => help.dispatchEvent(new MouseEvent("mouseout", { bubbles: true, relatedTarget: document.body })));
+  await move();
+  expect(tip()).not.toBeNull();
+  await key(profile, "Enter");
+  expect(profile.getAttribute("aria-expanded")).toBe("true");
+  expect(tip()).toBeNull();
+  await key(profile, "Escape");
+  expect(document.activeElement).toBe(profile);
+  expect(tip()).toBeNull();
+  expect(props.onSelectProfile).not.toHaveBeenCalled();
+  expect(props.onSwitchTargetLanguage).not.toHaveBeenCalled();
+});
+
 it("supports keyboard source selection and keeps both language controls available", async () => {
   await mount();
   const source = picker(I18N.overlay.sourceLanguage);

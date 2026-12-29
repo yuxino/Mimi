@@ -340,7 +340,8 @@ else
 fi
 
 if [[ "${MIMI_DEV_WATCH:-0}" != "1" ]]; then
-  npm run build:dev
+  source "$SCRIPT_DIR/development/frontend-tools.sh"
+  mimi_frontend_run build:dev
 fi
 TAURI_CONFIG="$(<"$DEV_TAURI_CONFIG")" cargo build --profile local-dev \
   --locked \

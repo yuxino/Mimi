@@ -1,0 +1,7 @@
+<resources>
+    <string name="preset_import">Nhập ngôn ngữ từ ảnh mã QR</string>
+    <string name="preset_preview">Thêm ngôn ngữ đích này vào mục yêu thích? Dịch vụ và ngôn ngữ hiện tại sẽ giữ nguyên.</string>
+    <string name="preset_duplicate">Đã lưu thiết lập này trước đó.</string>
+    <string name="preset_added">Đã lưu. Tìm dấu ★ trong danh sách ngôn ngữ đích của dịch vụ này.</string>
+    <string name="preset_invalid">Chọn ảnh PNG hoặc JPEG chỉ chứa một mã QR Mimi được hỗ trợ.</string>
+</resources>
