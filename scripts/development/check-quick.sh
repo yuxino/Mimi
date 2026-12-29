@@ -51,20 +51,21 @@ esac
 
 case "$scope" in
   frontend)
+    source "$SCRIPT_DIR/frontend-tools.sh"
     echo "==> shared provider copy"
     python3 -B "$SCRIPT_DIR/../providers/sync-provider-copy.py" --check
     echo "==> frontend typecheck"
-    npm run typecheck
+    mimi_frontend_run typecheck
     if [[ ${#typescript_files[@]} -gt 0 ]]; then
       echo "==> frontend lint for the selected TypeScript files"
-      npx --no-install eslint --config config/eslint.config.js --cache --cache-strategy content --cache-location node_modules/.cache/eslint "${typescript_files[@]}"
+      mimi_frontend_exec eslint --config config/eslint.config.js --cache --cache-strategy content --cache-location node_modules/.cache/eslint "${typescript_files[@]}"
       echo "==> frontend tests related to the selected source files"
-      npx --no-install vitest --config config/vite.config.ts related --run "${typescript_files[@]}"
+      mimi_frontend_exec vitest --config config/vite.config.ts related --run "${typescript_files[@]}"
     elif [[ $# -eq 0 ]]; then
       echo "==> frontend lint"
-      npm run lint
+      mimi_frontend_run lint
       echo "==> frontend tests"
-      npm run test
+      mimi_frontend_run test
     else
       echo "==> CSS-only scope: typecheck and diff; behavioral tests are not selected"
     fi

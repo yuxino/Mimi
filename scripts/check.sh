@@ -142,15 +142,16 @@ run_desktop_rust_lane() {
 }
 
 run_frontend_lane() {
+  source "$SCRIPT_DIR/development/frontend-tools.sh"
   local lint_log="$LOG_DIR/fe-lint.log"
   local test_log="$LOG_DIR/fe-test.log"
   local build_log="$LOG_DIR/fe-build.log"
-  (npm run lint) >"$lint_log" 2>&1 &
+  (mimi_frontend_run lint) >"$lint_log" 2>&1 &
   local lint_pid=$!
-  (npm run test -- --maxWorkers="$LANE_VITEST_WORKERS") >"$test_log" 2>&1 &
+  (mimi_frontend_run test --maxWorkers="$LANE_VITEST_WORKERS") >"$test_log" 2>&1 &
   local test_pid=$!
   (
-    npm run build
+    mimi_frontend_run build
     node --test scripts/frontend/check-production-debugger.node.mjs
   ) >"$build_log" 2>&1 &
   local build_pid=$!

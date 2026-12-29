@@ -1,5 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "mimi dev",
-  "identifier": "app.yuxino.mimi.dev"
+  "identifier": "app.yuxino.mimi.dev",
+  "build": {
+    "beforeDevCommand": "vite --config config/vite.config.ts"
+  }
 }
