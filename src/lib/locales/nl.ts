@@ -147,6 +147,7 @@ export const SETTINGS = {
   quickStartServiceTitle: "Een dienst instellen",
   quickStartServiceBody: "Stel spraakherkenning en tekstvertaling in bij Modellen en diensten. Cloudaanbieders brengen kosten in rekening voor API-gebruik.",
   quickStartAppleBody: "Je kunt ook gratis lokale spraakherkenning van Apple gebruiken zonder API-sleutel. Download de taalbestanden vóór het eerste gebruik; kies tekstvertaling afzonderlijk.",
+  quickStartLocalBody: "Geen API-sleutel? Gebruik een draaiende lokale Faster-Whisper-server voor spraakherkenning. Voeg een lokale Ollama-server toe voor vertaling of sla vertalen over. Mimi installeert of start deze servers niet automatisch.",
   quickStartAudioTitle: "Ondertitels starten",
   quickStartAudioBody: "Speel audio af uit een video, vergadering of andere app en start de ondertitels via het systeemvakmenu. Geef toegang tot systeemaudio als daarom wordt gevraagd.",
   quickStartDisplayTitle: "Ondertitels aanpassen",

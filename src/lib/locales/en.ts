@@ -147,6 +147,7 @@ export const SETTINGS = {
   quickStartServiceTitle: "Set up a service",
   quickStartServiceBody: "Set up speech recognition and text translation in Models & Services. Cloud providers charge for API use.",
   quickStartAppleBody: "You can also use free, local Apple speech recognition without an API key. Download language resources before first use; choose text translation separately.",
+  quickStartLocalBody: "No API key? Use a running local Faster-Whisper server for recognition. Add a local Ollama server for translation or skip translation. Mimi does not install or start these servers for you.",
   quickStartAudioTitle: "Start subtitles",
   quickStartAudioBody: "Play audio from a video, meeting or other app, then start subtitles from the system tray menu. Allow system audio access when prompted.",
   quickStartDisplayTitle: "Adjust subtitles",

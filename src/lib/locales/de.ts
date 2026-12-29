@@ -147,6 +147,7 @@ export const SETTINGS = {
   quickStartServiceTitle: "Dienst einrichten",
   quickStartServiceBody: "Richte Spracherkennung und Textübersetzung unter „Modelle & Dienste“ ein. Cloud-Anbieter berechnen die API-Nutzung.",
   quickStartAppleBody: "Du kannst auch die kostenlose lokale Apple-Spracherkennung ohne API-Schlüssel nutzen. Lade vor der ersten Nutzung die Sprachressourcen herunter; wähle die Textübersetzung separat.",
+  quickStartLocalBody: "Kein API-Schlüssel? Nutze einen laufenden lokalen Faster-Whisper-Server zur Spracherkennung. Ergänze einen lokalen Ollama-Server zur Übersetzung oder überspringe die Übersetzung. Mimi installiert oder startet diese Server nicht automatisch.",
   quickStartAudioTitle: "Untertitel starten",
   quickStartAudioBody: "Spiele Ton aus einem Video, einer Besprechung oder einer anderen App ab und starte die Untertitel im System-Tray-Menü. Erlaube den Zugriff auf Systemaudio, wenn du dazu aufgefordert wirst.",
   quickStartDisplayTitle: "Untertitel anpassen",

@@ -147,6 +147,7 @@ export const SETTINGS = {
   quickStartServiceTitle: "Skonfiguruj usługę",
   quickStartServiceBody: "Skonfiguruj rozpoznawanie mowy i tłumaczenie tekstu w sekcji Modele i usługi. Dostawcy chmurowi pobierają opłaty za korzystanie z API.",
   quickStartAppleBody: "Możesz też używać bezpłatnego, lokalnego rozpoznawania mowy Apple bez klucza API. Przed pierwszym użyciem pobierz zasoby językowe; tłumaczenie tekstu wybierz osobno.",
+  quickStartLocalBody: "Nie masz klucza API? Użyj uruchomionego lokalnego serwera Faster-Whisper do rozpoznawania mowy. Dodaj lokalny serwer Ollama do tłumaczenia albo pomiń tłumaczenie. Mimi nie instaluje ani nie uruchamia tych serwerów automatycznie.",
   quickStartAudioTitle: "Uruchom napisy",
   quickStartAudioBody: "Odtwórz dźwięk z filmu, spotkania lub innej aplikacji, a następnie uruchom napisy z menu w zasobniku systemowym. Gdy pojawi się prośba, zezwól na dostęp do dźwięku systemowego.",
   quickStartDisplayTitle: "Dostosuj napisy",

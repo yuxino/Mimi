@@ -87,6 +87,13 @@ export function ProviderPicker(
         <p>{I18N.settings.quickStartServiceBody}</p>
         {diagnosticPlatform() === "macos" && !apple.loading && apple.support?.available
           && <p>{I18N.settings.quickStartAppleBody}</p>}
+        <p>{I18N.settings.quickStartLocalBody}</p>
+        <div>
+          <button type="button" className="settings-button settings-button--quiet settings-button--compact"
+            data-local-recognition-start disabled={disabled} onClick={() => setSelectedProvider("customOpenAIHttpASR")}>
+            {providerDisplayName("customOpenAIHttpASR")}
+          </button>
+        </div>
       </div>}
       {!selectedProvider && requiresStop
         && <InlineFeedback tone="info">{I18N.settings.profileCreateRequiresStop}</InlineFeedback>}

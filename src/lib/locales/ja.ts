@@ -147,6 +147,7 @@ export const SETTINGS = {
   quickStartServiceTitle: "サービスを設定",
   quickStartServiceBody: "「モデルとサービス」で音声認識と文字翻訳を設定します。クラウドサービスの API 利用料金は提供元が請求します。",
   quickStartAppleBody: "無料の Apple ローカル音声認識も選べます。API キーは不要です。初回は言語リソースをダウンロードし、文字翻訳は別途選択します。",
+  quickStartLocalBody: "API キーがなくても、起動済みのローカル Faster-Whisper サーバーで音声認識ができます。翻訳にはローカル Ollama サーバーを使うか、翻訳をスキップしてください。Mimi はこれらのサーバーを自動でインストール・起動しません。",
   quickStartAudioTitle: "字幕を開始",
   quickStartAudioBody: "動画や会議などのアプリで音声を再生し、システムのトレイメニューから字幕を開始します。求められたらシステム音声へのアクセスを許可してください。",
   quickStartDisplayTitle: "字幕を調整",
