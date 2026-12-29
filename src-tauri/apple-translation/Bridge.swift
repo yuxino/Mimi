@@ -24,6 +24,38 @@ private enum TranslationOperation: Sendable {
     }
 }
 
+#if MIMI_TRANSLATION_TIMING
+// One writer: the admitted request's run() and synchronous send() call.
+// No payloads, language IDs or error descriptions. No shared session state.
+private final class TranslationTiming {
+    enum Phase: String { case queue, pair, create, ready, translate, encode, callback, interrupted }
+    enum Outcome: String { case suppressed, failed, rejected, delivered }
+#if MIMI_TRANSLATION_TESTS
+    private static func now() -> UInt64 { virtualClock.read() }
+#else
+    private static func now() -> UInt64 { DispatchTime.now().uptimeNanoseconds }
+#endif
+    private let start: UInt64
+    private var last: UInt64
+    private var spans: [(Phase, UInt64)] = []
+    var outcome = Outcome.suppressed
+    init() { start = Self.now(); last = start }
+    func mark(_ phase: Phase) {
+        let end = Self.now()
+        spans.append((phase, end - last))
+        last = end
+    }
+    func report(_ id: UInt64) {
+        let fields = spans.map { "\($0.0.rawValue)=\($0.1)" }.joined(separator: " ")
+        let line = "mt_ns id=\(id) \(fields) total=\(last - start) outcome=\(outcome.rawValue)"
+#if MIMI_TRANSLATION_TESTS
+        recordedTimingReports.record(line)
+#endif
+        print(line)
+    }
+}
+#endif
+
 private final class TranslationRequest: @unchecked Sendable {
     let identifier: UInt64
     let operation: TranslationOperation
@@ -33,11 +65,17 @@ private final class TranslationRequest: @unchecked Sendable {
     private var deliveryClosed = false
     private var completed = false
     private var task: Task<Void, Never>?
+#if MIMI_TRANSLATION_TIMING
+    let timing: TranslationTiming?
+#endif
 
     init(_ identifier: UInt64, _ operation: TranslationOperation, _ callback: @escaping MimiTranslationCallback) {
         self.identifier = identifier
         self.operation = operation
         self.callback = callback
+#if MIMI_TRANSLATION_TIMING
+        if case .translate = operation { timing = TranslationTiming() } else { timing = nil }
+#endif
     }
 
     func setTask(_ value: Task<Void, Never>) {
@@ -63,7 +101,17 @@ private final class TranslationRequest: @unchecked Sendable {
         defer { lock.unlock() }
         guard !deliveryClosed else { return }
         deliveryClosed = true
+#if MIMI_TRANSLATION_TIMING
+#if MIMI_TRANSLATION_TESTS
+        if timing != nil { virtualClock.advance(17) }
+#endif
+        timing?.mark(.encode)
+        let accepted = data.withUnsafeBytes { callback(identifier, $0.bindMemory(to: UInt8.self).baseAddress, $0.count) }
+        timing?.mark(.callback)
+        timing?.outcome = accepted != 1 ? .rejected : (fields["event"] as? String == "translation" ? .delivered : .failed)
+#else
         _ = data.withUnsafeBytes { callback(identifier, $0.bindMemory(to: UInt8.self).baseAddress, $0.count) }
+#endif
     }
 
     func fail(_ error: TranslationBridgeError) {
@@ -299,7 +347,11 @@ private struct PreparationView: View {
 @MainActor
 private final class TranslationWork {
     static let shared = TranslationWork()
+#if MIMI_TRANSLATION_TIMING && MIMI_TRANSLATION_TESTS
+    private var sessions: [UInt64: TestInstalledTranslationSession] = [:]
+#else
     private var sessions: [UInt64: TranslationSessionHandle] = [:]
+#endif
     private var preparations: [UInt64: PreparationState] = [:]
 
     func cancel(_ identifier: UInt64) {
@@ -331,7 +383,18 @@ private final class TranslationWork {
     }
 
     func run(_ request: TranslationRequest) async {
+#if MIMI_TRANSLATION_TIMING && MIMI_TRANSLATION_TESTS
+        guard case .translate = request.operation else { preconditionFailure("offline only") }
+        virtualClock.advance(1)
+        defer { Trial.finished.yield(request.identifier) }
+#endif
+#if MIMI_TRANSLATION_TIMING
+        request.timing?.mark(.queue)
+#endif
         defer {
+#if MIMI_TRANSLATION_TIMING
+            request.timing?.report(request.identifier)
+#endif
             sessions.removeValue(forKey: request.identifier)?.cancel()
             request.finish()
         }
@@ -370,13 +433,28 @@ private final class TranslationWork {
                 request.send(["event": "prepared"])
             case let .translate(source, target, text):
                 let (source, target) = pair(source, target)
+#if MIMI_TRANSLATION_TIMING && MIMI_TRANSLATION_TESTS
+                let trial = Trial(request.identifier, source, target)
+                let availability = trial.availability()
+#else
                 let availability = await LanguageAvailability().status(from: source, to: target)
+#endif
+#if MIMI_TRANSLATION_TIMING
+                request.timing?.mark(.pair)
+#endif
                 try request.checkCancellation()
                 guard availability != .unsupported else { throw TranslationBridgeError.unsupportedLanguage }
                 // One installed-only session owns both readiness and the
                 // translation, so cancelling a probe cannot retire its state.
+#if MIMI_TRANSLATION_TIMING && MIMI_TRANSLATION_TESTS
+                let session = trial.create()
+#else
                 let session = TranslationSessionHandle(TranslationSession(installedSource: source, target: target))
+#endif
                 sessions[request.identifier] = session
+#if MIMI_TRANSLATION_TIMING
+                request.timing?.mark(.create)
+#endif
                 switch try await installedTranslationStatus(availability, session: session, checkCancellation: { try request.checkCancellation() }) {
                 case .installed: break
                 case .supported: throw TranslationBridgeError.assetsMissing
@@ -384,13 +462,26 @@ private final class TranslationWork {
                 @unknown default: throw TranslationBridgeError.failed
                 }
                 try request.checkCancellation()
+#if MIMI_TRANSLATION_TIMING
+                request.timing?.mark(.ready)
+#endif
+#if MIMI_TRANSLATION_TIMING && MIMI_TRANSLATION_TESTS
+                let result = await trial.translate(text, session)
+#else
                 let result = try await session.translate(text)
+#endif
+#if MIMI_TRANSLATION_TIMING
+                request.timing?.mark(.translate)
+#endif
                 try request.checkCancellation()
                 guard !result.targetText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
                       result.targetText.utf8.count <= 65_536 else { throw TranslationBridgeError.invalidResult }
                 request.send(["event": "translation", "text": result.targetText])
             }
         } catch {
+#if MIMI_TRANSLATION_TIMING
+            request.timing?.mark(.interrupted)
+#endif
             // Some framework cancellation paths surface a generic service
             // error. Preserve the user's cancellation without exposing it as
             // a retryable native failure.
@@ -731,5 +822,129 @@ func runTranslationBridgeInvariantTests() throws {
     precondition(TestCallbacks.shared.count == previous + 1, "Only one terminal callback is allowed")
     precondition(validLanguage("zh-Hans") && validLanguage("en_US"))
     precondition(!validLanguage("auto") && !validLanguage("") && !validLanguage("en\n") && !validLanguage(String(repeating: "a", count: 65)))
+}
+#endif
+
+#if MIMI_TRANSLATION_TIMING && MIMI_TRANSLATION_TESTS
+// Fixed virtual ticks only. This test never passes text to the OS.
+private final class VirtualClock: @unchecked Sendable {
+    private let lock = NSLock()
+    private var tick: UInt64 = 0
+    func read() -> UInt64 { lock.withLock { tick } }
+    func advance(_ value: UInt64) { lock.withLock { tick += value } }
+}
+private let virtualClock = VirtualClock()
+
+private final class TimingReportLog: @unchecked Sendable {
+    private let lock = NSLock()
+    private var lines: [String] = []
+    func reset() { lock.withLock { lines.removeAll() } }
+    func record(_ line: String) { lock.withLock { lines.append(line) } }
+    func snapshot() -> [String] { lock.withLock { lines } }
+}
+private let recordedTimingReports = TimingReportLog()
+
+@available(macOS 26.0, *)
+@MainActor
+private struct Trial {
+    static let (events, finished) = AsyncStream<UInt64>.makeStream()
+    static var resume: CheckedContinuation<Void, Never>?
+    static var held: TestInstalledTranslationSession?
+    let id: UInt64
+
+    init(_ id: UInt64, _ source: Locale.Language, _ target: Locale.Language) {
+        self.id = id
+        precondition(source == Locale.Language(identifier: "en"))
+        precondition(target == Locale.Language(identifier: id.isMultiple(of: 2) ? "ja" : "fr"))
+    }
+    func availability() -> LanguageAvailability.Status {
+        virtualClock.advance(2)
+        return id == 104 ? .unsupported : .installed
+    }
+    func create() -> TestInstalledTranslationSession {
+        virtualClock.advance(3)
+        let states = id == 102 ? [false, true] : id == 103 ? [false, false] : [true]
+        return TestInstalledTranslationSession(states, canRequestDownloads: id == 105,
+            onReady: { _ in virtualClock.advance(5) }, onPrepare: { virtualClock.advance(7) })
+    }
+    struct Response { let targetText: String }
+    func translate(_ text: String, _ session: TestInstalledTranslationSession) async -> Response {
+        precondition(text == "fixture-\(id)")
+        precondition(session.calls == (id == 102 ? ["ready","prepare","ready"] : ["ready"]))
+        if id == 107 || id == 109 {
+            Self.held = session
+            await withCheckedContinuation { continuation in
+                Self.resume = continuation
+                Self.finished.yield(0)
+            }
+        }
+        virtualClock.advance(11)
+        return Response(targetText: "reply-\(id)")
+    }
+}
+
+private let offlineCallback: MimiTranslationCallback = { id, bytes, length in
+    guard let bytes,
+          let record = try? JSONSerialization.jsonObject(with: Data(bytes: bytes, count: length)) as? [String: Any]
+    else { preconditionFailure("invalid callback") }
+    precondition(id != 109, "late callback after language change")
+    if let expected = [103: 2, 104: 3, 105: 8][Int(id)] {
+        precondition(record["event"] as? String == "error" && record["code"] as? Int == expected)
+    } else {
+        precondition(record["event"] as? String == "translation" && record["text"] as? String == "reply-\(id)")
+    }
+    virtualClock.advance(13)
+    return id == 106 ? 0 : 1
+}
+
+@available(macOS 26.0, *)
+@MainActor
+func runOfflineTimingTests() async {
+    recordedTimingReports.reset()
+    var events = Trial.events.makeAsyncIterator()
+    func begin(_ id: UInt64) {
+        let dest = id.isMultiple(of: 2) ? "ja" : "fr"
+        "en".withCString { source in
+            dest.withCString { target in
+                Array("fixture-\(id)".utf8).withUnsafeBufferPointer {
+                    mimiAppleTranslationTranslate(id, source, target, $0.baseAddress, $0.count, offlineCallback)
+                }
+            }
+        }
+    }
+    for id: UInt64 in 101...106 {
+        begin(id)
+        let end = await events.next()
+        precondition(end == id)
+    }
+    for old: UInt64 in [107,109] {
+        begin(old)
+        let pending = await events.next()
+        precondition(pending == 0 && Trial.resume != nil)
+        if old == 109 { mimiAppleTranslationCancel(old) }
+        begin(old + 1)
+        let newEnd = await events.next()
+        precondition(newEnd == old + 1)
+        Trial.resume?.resume()
+        Trial.resume = nil
+        let oldEnd = await events.next()
+        precondition(oldEnd == old && Trial.held?.calls.contains("cancel") == true)
+        Trial.held = nil
+    }
+    let expectedReports = [
+        "mt_ns id=101 queue=1 pair=2 create=3 ready=5 translate=11 encode=17 callback=13 total=52 outcome=delivered",
+        "mt_ns id=102 queue=1 pair=2 create=3 ready=17 translate=11 encode=17 callback=13 total=64 outcome=delivered",
+        "mt_ns id=103 queue=1 pair=2 create=3 interrupted=17 encode=17 callback=13 total=53 outcome=failed",
+        "mt_ns id=104 queue=1 pair=2 interrupted=0 encode=17 callback=13 total=33 outcome=failed",
+        "mt_ns id=105 queue=1 pair=2 create=3 interrupted=0 encode=17 callback=13 total=36 outcome=failed",
+        "mt_ns id=106 queue=1 pair=2 create=3 ready=5 translate=11 encode=17 callback=13 total=52 outcome=rejected",
+        "mt_ns id=108 queue=1 pair=2 create=3 ready=5 translate=11 encode=17 callback=13 total=52 outcome=delivered",
+        "mt_ns id=107 queue=1 pair=2 create=3 ready=5 translate=63 encode=17 callback=13 total=104 outcome=delivered",
+        "mt_ns id=110 queue=1 pair=2 create=3 ready=5 translate=11 encode=17 callback=13 total=52 outcome=delivered",
+        "mt_ns id=109 queue=1 pair=2 create=3 ready=5 translate=63 interrupted=0 total=74 outcome=suppressed",
+    ]
+    let actualReports = recordedTimingReports.snapshot()
+    precondition(actualReports == expectedReports, "Unexpected timing reports:\n\(actualReports.joined(separator: "\n"))")
+    print("offline_timing=passed")
 }
 #endif
