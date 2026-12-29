@@ -147,6 +147,7 @@ export const SETTINGS = {
   quickStartServiceTitle: "서비스 설정",
   quickStartServiceBody: "「모델 및 서비스」에서 음성 인식과 텍스트 번역을 설정하세요. 클라우드 API 사용 요금은 제공업체가 청구합니다.",
   quickStartAppleBody: "API 키 없이 무료 Apple 로컬 음성 인식을 사용할 수도 있습니다. 처음 사용할 때 언어 리소스를 다운로드하고, 텍스트 번역 서비스는 따로 선택하세요.",
+  quickStartLocalBody: "API 키가 없나요? 실행 중인 로컬 Faster-Whisper 서버로 음성을 인식할 수 있습니다. 번역에는 로컬 Ollama 서버를 사용하거나 번역을 건너뛰세요. Mimi는 이 서버들을 자동으로 설치하거나 실행하지 않습니다.",
   quickStartAudioTitle: "자막 시작",
   quickStartAudioBody: "동영상, 회의 또는 다른 앱에서 소리를 재생한 뒤 시스템 트레이 메뉴에서 자막을 시작하세요. 요청이 표시되면 시스템 오디오 접근을 허용하세요.",
   quickStartDisplayTitle: "자막 조정",

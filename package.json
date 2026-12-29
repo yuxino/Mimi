@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.8.14",
   "type": "module",
-  "packageManager": "pnpm@10.33.2",
+  "packageManager": "pnpm@12.31.0",
   "engines": {
     "node": "^22.13.0 || ^24.0.0 || >=26.0.0"
   },

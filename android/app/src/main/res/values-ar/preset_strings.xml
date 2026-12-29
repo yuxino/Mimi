@@ -4,4 +4,5 @@
     <string name="preset_duplicate">هذا الإعداد محفوظ بالفعل.</string>
     <string name="preset_added">تم الحفظ. ابحث عن ★ في قائمة لغات الترجمة لهذه الخدمة.</string>
     <string name="preset_invalid">اختر صورة PNG أو JPEG تحتوي على رمز QR واحد مدعوم من Mimi.</string>
+    <string name="preset_too_large">الصورة كبيرة جدًا. اقتصص الصورة حول رمز QR مع الحفاظ على الهامش الأبيض، أو صغّرها. احفظها بتنسيق PNG أو JPEG بحيث لا يتجاوز كل ضلع %1$d بكسل وحجم الملف %2$d MiB.</string>
 </resources>

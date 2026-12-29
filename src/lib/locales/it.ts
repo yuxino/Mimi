@@ -147,6 +147,7 @@ export const SETTINGS = {
   quickStartServiceTitle: "Configura un servizio",
   quickStartServiceBody: "Configura il riconoscimento vocale e la traduzione testuale in Modelli e servizi. I fornitori cloud addebitano l’uso delle API.",
   quickStartAppleBody: "Puoi anche usare il riconoscimento vocale locale gratuito di Apple senza chiave API. Scarica le risorse linguistiche prima del primo utilizzo; scegli separatamente la traduzione testuale.",
+  quickStartLocalBody: "Non hai una chiave API? Usa un server Faster-Whisper locale già avviato per il riconoscimento vocale. Aggiungi un server Ollama locale per tradurre o salta la traduzione. Mimi non installa né avvia automaticamente questi server.",
   quickStartAudioTitle: "Avvia i sottotitoli",
   quickStartAudioBody: "Riproduci l’audio di un video, una riunione o un’altra app, poi avvia i sottotitoli dal menu nell’area di notifica. Consenti l’accesso all’audio di sistema quando richiesto.",
   quickStartDisplayTitle: "Regola i sottotitoli",

@@ -147,6 +147,7 @@ export const SETTINGS = {
   quickStartServiceTitle: "Siapkan layanan",
   quickStartServiceBody: "Siapkan pengenalan ucapan dan terjemahan teks di Model & Layanan. Penyedia cloud mengenakan biaya penggunaan API.",
   quickStartAppleBody: "Anda juga dapat menggunakan pengenalan ucapan lokal Apple secara gratis tanpa kunci API. Unduh sumber daya bahasa sebelum penggunaan pertama; pilih terjemahan teks secara terpisah.",
+  quickStartLocalBody: "Tidak punya kunci API? Gunakan server Faster-Whisper lokal yang sudah berjalan untuk pengenalan ucapan. Tambahkan server Ollama lokal untuk terjemahan atau lewati terjemahan. Mimi tidak menginstal atau menjalankan server-server ini secara otomatis.",
   quickStartAudioTitle: "Mulai subtitel",
   quickStartAudioBody: "Putar audio dari video, rapat, atau aplikasi lain, lalu mulai subtitel dari menu baki sistem. Izinkan akses audio sistem saat diminta.",
   quickStartDisplayTitle: "Sesuaikan subtitel",
