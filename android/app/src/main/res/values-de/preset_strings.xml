@@ -1,0 +1,7 @@
+<resources>
+    <string name="preset_import">Sprachvorgabe aus QR-Bild importieren</string>
+    <string name="preset_preview">Diese Zielsprache als Favorit speichern? Der aktuelle Dienst und die Sprache bleiben unverändert.</string>
+    <string name="preset_duplicate">Diese Vorgabe ist bereits gespeichert.</string>
+    <string name="preset_added">Gespeichert. Unter den Zielsprachen dieses Dienstes steht nun ein ★.</string>
+    <string name="preset_invalid">Wähle ein PNG- oder JPEG-Bild mit genau einem unterstützten Mimi-QR-Code.</string>
+</resources>

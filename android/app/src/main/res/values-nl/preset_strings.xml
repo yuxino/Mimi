@@ -1,0 +1,7 @@
+<resources>
+    <string name="preset_import">Taal uit QR-afbeelding importeren</string>
+    <string name="preset_preview">Deze doeltaal als favoriet opslaan? De huidige dienst en taal blijven hetzelfde.</string>
+    <string name="preset_duplicate">Deze voorkeur is al opgeslagen.</string>
+    <string name="preset_added">Opgeslagen. Zoek ★ bij de doeltalen van deze dienst.</string>
+    <string name="preset_invalid">Kies een PNG of JPEG met één ondersteunde QR-code van Mimi.</string>
+</resources>

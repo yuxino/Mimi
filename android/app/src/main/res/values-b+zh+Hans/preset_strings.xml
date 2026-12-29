@@ -1,0 +1,7 @@
+<resources>
+    <string name="preset_import">从二维码图片导入语言预设</string>
+    <string name="preset_preview">将此目标语加入收藏？当前服务和语言保持不变。</string>
+    <string name="preset_duplicate">此预设已保存。</string>
+    <string name="preset_added">已保存。在该同传服务的目标语列表中查看 ★ 标记。</string>
+    <string name="preset_invalid">请选择仅含一个受支持的 Mimi 二维码的 PNG 或 JPEG 图片。</string>
+</resources>

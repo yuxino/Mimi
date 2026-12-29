@@ -6,6 +6,14 @@ inventory and complete upstream license texts are in
 [native-licenses/shared-core.txt](native-licenses/shared-core.txt). This file
 is also packaged in every Android APK as `assets/shared-core.txt`.
 
+## QR image import
+
+The offline preset reader uses [quirc](https://github.com/dlbeer/quirc/tree/92ebeb5430247769c13c7836e6855fd75b75c850)
+under the [ISC license](native-licenses/quirc.txt), packaged as `assets/quirc.txt`.
+[REVISION](app/src/main/jni/quirc/REVISION) and [BLOBS](app/src/main/jni/quirc/BLOBS)
+identify the original upstream sources. Mimi restricts `decode_payload` in
+`lib/decode.c` to one byte segment with a valid terminator and padding.
+
 ## Icon attribution
 
 The service cloud, language, caption and wave icons are adapted from Lucide 1.31.0 into Android vector drawables.

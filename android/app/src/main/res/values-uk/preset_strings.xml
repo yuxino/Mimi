@@ -1,0 +1,7 @@
+<resources>
+    <string name="preset_import">Імпорт мови із зображення з QR-кодом</string>
+    <string name="preset_preview">Додати цю мову перекладу до обраних? Поточні сервіс і мова не зміняться.</string>
+    <string name="preset_duplicate">Це налаштування вже збережено.</string>
+    <string name="preset_added">Збережено. Шукайте ★ у списку мов перекладу цього сервісу.</string>
+    <string name="preset_invalid">Виберіть PNG або JPEG з одним підтримуваним QR-кодом Mimi.</string>
+</resources>

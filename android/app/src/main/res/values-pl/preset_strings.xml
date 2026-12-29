@@ -1,0 +1,7 @@
+<resources>
+    <string name="preset_import">Importuj język z obrazu z kodem QR</string>
+    <string name="preset_preview">Dodać ten język docelowy do ulubionych? Bieżąca usługa i język nie zmienią się.</string>
+    <string name="preset_duplicate">To ustawienie jest już zapisane.</string>
+    <string name="preset_added">Zapisano. Szukaj ★ na liście języków docelowych tej usługi.</string>
+    <string name="preset_invalid">Wybierz obraz PNG lub JPEG z jednym obsługiwanym kodem QR Mimi.</string>
+</resources>

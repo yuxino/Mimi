@@ -1,0 +1,7 @@
+<resources>
+    <string name="preset_import">استيراد اللغة من صورة رمز QR</string>
+    <string name="preset_preview">هل تريد إضافة لغة الترجمة هذه إلى المفضلة؟ لن تتغير الخدمة أو اللغة الحالية.</string>
+    <string name="preset_duplicate">هذا الإعداد محفوظ بالفعل.</string>
+    <string name="preset_added">تم الحفظ. ابحث عن ★ في قائمة لغات الترجمة لهذه الخدمة.</string>
+    <string name="preset_invalid">اختر صورة PNG أو JPEG تحتوي على رمز QR واحد مدعوم من Mimi.</string>
+</resources>
