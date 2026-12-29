@@ -1,5 +1,9 @@
 import { isLightHexColor, subtitleColorHex } from "./subtitleColor";
-import { hexToRgba, type SubtitleColor, type SubtitleDisplayMode } from "../types";
+import { hexToRgba, type CaptionLanguage, type SubtitleColor, type SubtitleDisplayMode } from "../types";
+
+export function captionDirection(language?: CaptionLanguage): "ltr" | "rtl" | "auto" {
+  return language === "fa" ? "rtl" : language === "en" ? "ltr" : "auto";
+}
 
 export const MIN_SUBTITLE_FONT_SIZE = 14;
 export const MAX_SUBTITLE_FONT_SIZE = 48;

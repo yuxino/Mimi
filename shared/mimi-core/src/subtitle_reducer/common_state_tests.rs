@@ -125,6 +125,7 @@ fn validation_rejects_unbounded_history_and_complete_display_without_echoing_tex
     assert_eq!(reducer.validate_state(6), Err("subtitle_state_invalid"));
     reducer.set_history_limit(0);
     reducer.snapshot.display_pair = Some(PreviewSubtitlePair {
+        languages: Default::default(),
         utterance_id: None,
         source: "x".repeat(crate::models::MAX_SUBTITLE_TEXT_BYTES + 1),
         translation: "Allowed synthetic translation".into(),

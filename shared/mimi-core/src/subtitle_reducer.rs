@@ -7,6 +7,7 @@
 //! best-effort path for a stream without identity: the translation is paired
 //! with the recognition line currently on screen.
 
+use crate::models::CaptionLanguages;
 use crate::models::{
     PreviewSubtitlePair, RealtimeSubtitlePreview, SubtitleEvent, SubtitleLine, SubtitlePair,
     SubtitleSnapshot, UtteranceRole,
@@ -487,6 +488,10 @@ impl<A: ArchiveSink> SubtitleReducer<A> {
     }
 
     pub fn apply(&mut self, event: SubtitleEvent) {
+        self.apply_with_languages(event, CaptionLanguages::default());
+    }
+
+    pub fn apply_with_languages(&mut self, event: SubtitleEvent, languages: CaptionLanguages) {
         if !event.text_within_limit() {
             return;
         }
@@ -567,6 +572,7 @@ impl<A: ArchiveSink> SubtitleReducer<A> {
                 // without any intervening recognition draft.
                 self.source_draft_since_confirmation |= !text.is_empty();
                 self.snapshot.source = SubtitleLine::new(text, false);
+                self.snapshot.source.language = languages.source;
             }
             SubtitleEvent::SourceUtteranceDraft { utterance_id, text } => {
                 if self
@@ -602,6 +608,7 @@ impl<A: ArchiveSink> SubtitleReducer<A> {
                     return;
                 }
                 self.snapshot.translation = SubtitleLine::new(trimmed, false);
+                self.snapshot.translation.language = languages.translation;
                 self.translation_owner_order = None;
             }
             SubtitleEvent::PreviewPair {
@@ -628,6 +635,7 @@ impl<A: ArchiveSink> SubtitleReducer<A> {
                 // waits; retaining its last complete pair avoids a blank and
                 // a new short SSE prefix on every request.
                 self.snapshot.preview_pair = Some(PreviewSubtitlePair {
+                    languages: Default::default(),
                     utterance_id: source_utterance_id.map(|id| self.source_layout_identity(id)),
                     source,
                     translation,
@@ -744,7 +752,7 @@ impl<A: ArchiveSink> SubtitleReducer<A> {
                             if !source.is_empty() && !text.is_empty() {
                                 self.snapshot.preview_pair = None;
                             }
-                            self.confirm_legacy_pair(source, text);
+                            self.confirm_legacy_pair(source, text, Default::default());
                         }
                     }
                 }
@@ -757,7 +765,7 @@ impl<A: ArchiveSink> SubtitleReducer<A> {
                 if !source.is_empty() && !translation.is_empty() {
                     self.snapshot.preview_pair = None;
                 }
-                self.confirm_legacy_pair(source, translation);
+                self.confirm_legacy_pair(source, translation, Default::default());
             }
             SubtitleEvent::FinalPair {
                 source,
@@ -769,13 +777,15 @@ impl<A: ArchiveSink> SubtitleReducer<A> {
                 self.translation_owner_order = None;
                 self.snapshot.source = SubtitleLine::new(source.clone(), true);
                 self.snapshot.translation = SubtitleLine::new(translation.clone(), true);
+                self.snapshot.source.language = languages.source;
+                self.snapshot.translation.language = languages.translation;
                 // HQ finals own the durable lane and exclude later preview
                 // work until completion. A corrected final therefore replaces
                 // its preview even when the provider revised the source text.
                 if !source.is_empty() && !translation.is_empty() {
                     self.snapshot.preview_pair = None;
                 }
-                self.confirm_legacy_pair(source, translation);
+                self.confirm_legacy_pair(source, translation, languages);
             }
             SubtitleEvent::IdentifiedFinalPair {
                 utterance_id,
@@ -823,6 +833,7 @@ impl<A: ArchiveSink> SubtitleReducer<A> {
                 if promoted {
                     self.display_owner_order = order;
                     self.snapshot.display_pair = Some(PreviewSubtitlePair {
+                        languages: Default::default(),
                         utterance_id: Some(utterance_id),
                         source: source.clone(),
                         translation: translation.clone(),
@@ -839,7 +850,8 @@ impl<A: ArchiveSink> SubtitleReducer<A> {
                         Some(self.display_known_source_order.unwrap_or(0).max(order));
                 }
                 self.source_draft_since_confirmation = false;
-                let time = self.append_confirmed_history(source, translation, true);
+                let time =
+                    self.append_confirmed_history(source, translation, true, Default::default());
                 if promoted && time.is_some() {
                     self.snapshot.display_pair_created_at_ms = time;
                 }
@@ -901,7 +913,13 @@ impl<A: ArchiveSink> SubtitleReducer<A> {
                     self.snapshot.preview_pair = None;
                     self.preview_source_utterance_id = None;
                 }
-                self.confirm_display_pair(source, translation, source_utterance_id, true);
+                self.confirm_display_pair(
+                    source,
+                    translation,
+                    source_utterance_id,
+                    true,
+                    Default::default(),
+                );
             }
             SubtitleEvent::Clear => {
                 let old_ids: Vec<_> = self
@@ -1083,12 +1101,14 @@ impl<A: ArchiveSink> SubtitleReducer<A> {
         source: &str,
         translation: &str,
         source_id: Option<u64>,
+        languages: CaptionLanguages,
     ) -> bool {
         let utterance_id = source_id
             .map(|id| self.source_layout_identity(id))
             .or_else(|| self.snapshot.source.utterance_id.clone());
         self.update_display_pair(
             PreviewSubtitlePair {
+                languages,
                 utterance_id,
                 source: source.into(),
                 translation: translation.into(),
@@ -1146,12 +1166,17 @@ impl<A: ArchiveSink> SubtitleReducer<A> {
         }
     }
 
-    fn confirm_legacy_pair(&mut self, source: String, translation: String) {
+    fn confirm_legacy_pair(
+        &mut self,
+        source: String,
+        translation: String,
+        languages: CaptionLanguages,
+    ) {
         if source.is_empty() || translation.is_empty() {
             return;
         }
         let new_recognition = std::mem::take(&mut self.source_draft_since_confirmation);
-        self.confirm_display_pair(source, translation, None, new_recognition);
+        self.confirm_display_pair(source, translation, None, new_recognition, languages);
     }
 
     fn confirm_display_pair(
@@ -1160,6 +1185,7 @@ impl<A: ArchiveSink> SubtitleReducer<A> {
         translation: String,
         source_id: Option<u64>,
         is_new: bool,
+        languages: CaptionLanguages,
     ) {
         let duplicate = self.has_session_confirmation
             && !is_new
@@ -1169,7 +1195,7 @@ impl<A: ArchiveSink> SubtitleReducer<A> {
                 .display_pair
                 .as_ref()
                 .is_some_and(|pair| pair.source == source && pair.translation == translation);
-        let promoted = self.update_final_display_pair(&source, &translation, source_id);
+        let promoted = self.update_final_display_pair(&source, &translation, source_id, languages);
         // Display history may be disabled or cleared independently of the
         // platform archive. Its absence must not admit a replay of the
         // complete pair still on screen. A new recognition cycle or user
@@ -1177,7 +1203,7 @@ impl<A: ArchiveSink> SubtitleReducer<A> {
         let time = if duplicate {
             None
         } else {
-            self.append_confirmed_history(source, translation, is_new)
+            self.append_confirmed_history(source, translation, is_new, languages)
         };
         if promoted && time.is_some() {
             self.snapshot.display_pair_created_at_ms = time;
@@ -1189,6 +1215,7 @@ impl<A: ArchiveSink> SubtitleReducer<A> {
         source: String,
         translation: String,
         is_new_utterance: bool,
+        languages: CaptionLanguages,
     ) -> Option<u64> {
         // Timestamps also identify the frontend's bounded history rows. Two
         // legitimate repeated finals can finish within one millisecond.
@@ -1201,6 +1228,7 @@ impl<A: ArchiveSink> SubtitleReducer<A> {
             });
         let mut pair = SubtitlePair::new(source, translation, created_at_ms);
         pair.audio_source = self.audio_source;
+        pair.languages = languages;
         if self.has_session_confirmation
             && !is_new_utterance
             && self.snapshot.history.last() == Some(&pair)

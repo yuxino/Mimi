@@ -98,7 +98,7 @@ pub(super) async fn rotate_connection(context: &mut ReceiveContext) -> Result<()
                 if context.inner.generation.load(Ordering::SeqCst) != context.generation { return Err(RotationFailure::AlreadyReported); }
                 let mut committer = context.inner.committer.lock().await;
                 if !committer.turn_complete_received {
-                    emit_all_if_current(context, committer.settle());
+                    emit_all_if_current(context, committer.languages(), committer.settle());
                 }
             }
         }
@@ -167,7 +167,10 @@ pub(super) async fn rotate_connection(context: &mut ReceiveContext) -> Result<()
     // Once audioStreamEnd was sent, Stop must finish the replacement and its
     // staged audio; it must never send those buffers into the ended old stream.
     cancel_normal_turn_boundary(&inner);
-    emit_all_if_current(context, inner.committer.lock().await.finish_turn());
+    {
+        let mut committer = inner.committer.lock().await;
+        emit_all_if_current(context, committer.languages(), committer.finish_turn());
+    }
     // Stop may have observed the old socket's turnComplete during the drain.
     // The replacement must acknowledge its own audioStreamEnd before closing.
     inner.received_final_turn.store(false, Ordering::SeqCst);

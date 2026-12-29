@@ -64,8 +64,9 @@ pub(super) async fn publish_turn_after_transcript_quiet(
         // Commit and publish while holding the same guard used by transcript,
         // interruption, and terminal handlers. A reset can therefore never
         // slip between clearing the buffers and publishing their final pair.
+        let languages = committer.languages();
         for event in committer.finish_turn() {
-            let _ = events.send(event);
+            let _ = events.send_caption(event, languages);
         }
         if publish_session_finished {
             let _ = events.send(LiveTranslateServerEvent::SessionFinished);

@@ -30,6 +30,7 @@ fn refresh_keeps_the_complete_primary_projection_and_independent_histories() {
         lane.state.subtitles.translation =
             SubtitleLine::for_utterance(format!("Translation {index}"), false, owner.clone());
         let pair = PreviewSubtitlePair {
+            languages: Default::default(),
             utterance_id: Some(owner),
             source: format!("Paired source {index}"),
             translation: format!("Paired result {index}"),

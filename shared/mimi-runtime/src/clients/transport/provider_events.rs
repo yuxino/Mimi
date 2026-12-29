@@ -7,6 +7,7 @@
 
 use crate::core::models::UtteranceRole;
 use crate::core::protocols::realtime::live_translate::LiveTranslateServerEvent;
+use mimi_core::models::CaptionLanguages;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use tokio::sync::{mpsc, watch};
@@ -17,6 +18,7 @@ const OVERFLOW_MESSAGE: &str = "Translation event processing fell behind. mimi i
 
 #[derive(Debug, Clone)]
 struct SequencedEvent {
+    languages: CaptionLanguages,
     sequence: u64,
     content_revision: u64,
     // Optional admission evidence from the shared identity aligner, never
@@ -44,6 +46,7 @@ struct DeliveredSource {
 /// Lifecycle and service failures remain meaningful across a content clear.
 #[derive(Debug, Clone)]
 pub struct ProviderEvent {
+    languages: CaptionLanguages,
     /// Connects queue publication to session admission in development traces.
     /// Locally generated control signals do not have a publication sequence.
     #[cfg(any(test, feature = "development-debugger"))]
@@ -64,6 +67,7 @@ impl ProviderEvent {
         Self {
             #[cfg(any(test, feature = "development-debugger"))]
             transport_sequence: None,
+            languages: Default::default(),
             content_revision,
             event,
             source_ordinal: None,
@@ -85,12 +89,13 @@ impl ProviderEvent {
         source: crate::core::audio::audio_input::AudioSource,
         now: std::time::Instant,
     ) -> crate::core::lifecycle::session::ProviderEventApplication {
-        controller.handle_ordered_from_at(
+        controller.handle_caption_from_at(
             source,
             self.event,
             now,
             self.source_ordinal,
             self.starts_translation,
+            self.languages,
         )
     }
 }
@@ -346,7 +351,7 @@ impl ProviderEventSender {
         event: LiveTranslateServerEvent,
         source_ordinal: Option<u64>,
     ) -> Result<(), ProviderEventSendError> {
-        self.send_if_with_source_order(event, source_ordinal, false, || true)
+        self.send_if_with_source_order(event, source_ordinal, false, Default::default(), || true)
     }
 
     /// Commit source text and its activity hint in one publication. The
@@ -356,7 +361,7 @@ impl ProviderEventSender {
         event: LiveTranslateServerEvent,
         source_ordinal: Option<u64>,
     ) -> Result<(), ProviderEventSendError> {
-        self.send_if_with_source_order(event, source_ordinal, true, || true)
+        self.send_if_with_source_order(event, source_ordinal, true, Default::default(), || true)
     }
 
     /// Checks validity in the same critical section as sequence allocation and
@@ -367,7 +372,15 @@ impl ProviderEventSender {
         event: LiveTranslateServerEvent,
         is_current: impl FnOnce() -> bool,
     ) -> Result<(), ProviderEventSendError> {
-        self.send_if_with_source_order(event, None, false, is_current)
+        self.send_if_with_source_order(event, None, false, Default::default(), is_current)
+    }
+
+    pub(crate) fn send_caption(
+        &self,
+        event: LiveTranslateServerEvent,
+        languages: CaptionLanguages,
+    ) -> Result<(), ProviderEventSendError> {
+        self.send_if_with_source_order(event, None, false, languages, || true)
     }
 
     fn send_if_with_source_order(
@@ -375,6 +388,7 @@ impl ProviderEventSender {
         event: LiveTranslateServerEvent,
         source_ordinal: Option<u64>,
         starts_translation: bool,
+        languages: CaptionLanguages,
         is_current: impl FnOnce() -> bool,
     ) -> Result<(), ProviderEventSendError> {
         // Sequence allocation and lane publication are one tiny synchronous
@@ -418,6 +432,7 @@ impl ProviderEventSender {
             event
         };
         let event = SequencedEvent {
+            languages,
             content_revision: self.content_revision(),
             source_ordinal,
             starts_translation: starts_translation
@@ -785,6 +800,7 @@ impl ProviderEventReceiver {
         ProviderEvent {
             #[cfg(any(test, feature = "development-debugger"))]
             transport_sequence: Some(event.sequence),
+            languages: event.languages,
             content_revision: event.content_revision,
             source_ordinal: event.source_ordinal,
             starts_translation: event.starts_translation,
@@ -827,6 +843,7 @@ impl ProviderEventReceiver {
         ProviderEvent {
             #[cfg(any(test, feature = "development-debugger"))]
             transport_sequence: Some(event.sequence),
+            languages: event.languages,
             content_revision: event.content_revision,
             source_ordinal: event.source_ordinal,
             starts_translation: event.starts_translation,

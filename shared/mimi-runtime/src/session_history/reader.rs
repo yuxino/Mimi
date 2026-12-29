@@ -434,6 +434,83 @@ mod tests {
     }
 
     #[test]
+    fn invalid_caption_languages_preserve_both_history_passes() {
+        use serde_json::json;
+        for (languages, kept) in [
+            (
+                json!({"source":"en","translation":"ar"}),
+                json!({"source":"en"}),
+            ),
+            (
+                json!({"source":"fa-IR","translation":"fa"}),
+                json!({"translation":"fa"}),
+            ),
+            (
+                json!({"source":{},"translation":"en"}),
+                json!({"translation":"en"}),
+            ),
+            (json!(["en", "fa"]), json!(null)),
+            (json!(null), json!(null)),
+        ] {
+            let mut pair = json!({
+                "audioSource":"microphone", "source":"src1", "translation":"متن1",
+                "createdAt":151, "languages":languages
+            });
+            let bytes = format!(
+                r#"[1,"synthetic",100,200,false,[{pair}]]
+{pair}
+"#
+            );
+            let metadata = scan(&mut io::Cursor::new(&bytes), "synthetic", None).unwrap();
+            assert_eq!(metadata.entries, 2);
+            let mut out = Vec::new();
+            super::super::write_final_transcript(
+                &mut out,
+                &metadata,
+                &mut io::Cursor::new(bytes),
+                300,
+                false,
+                None,
+            )
+            .unwrap();
+            let saved: serde_json::Value = serde_json::from_slice(&out).unwrap();
+            if kept.is_null() {
+                pair.as_object_mut().unwrap().remove("languages");
+            } else {
+                pair["languages"] = kept;
+            }
+            assert_eq!(saved["entries"], json!([pair, pair]));
+        }
+    }
+
+    #[test]
+    fn positional_pairs_survive_both_header_and_journal_scans() {
+        let mut value: serde_json::Value = serde_json::from_slice(&header()).unwrap();
+        let pair = value["entries"][0].clone();
+        let legacy = serde_json::json!([
+            pair["audioSource"],
+            pair["source"],
+            pair["translation"],
+            pair["createdAt"]
+        ]);
+        value["entries"][0] = legacy.clone();
+        let bytes = format!("{value}\n{legacy}\n");
+        let metadata = scan(&mut io::Cursor::new(&bytes), "synthetic", None).unwrap();
+        assert_eq!(metadata.entries, 2);
+        let mut entries = Vec::new();
+        scan_verified(
+            &mut io::Cursor::new(&bytes),
+            &metadata,
+            Some(&mut |_, entry| {
+                entries.push(serde_json::to_value(entry).unwrap());
+                Ok(())
+            }),
+        )
+        .unwrap();
+        assert_eq!(entries, vec![pair.clone(), pair]);
+    }
+
+    #[test]
     fn header_validation_matches_saved_transcript_including_sequences_and_duplicates() {
         let baseline = header();
         let value: serde_json::Value = serde_json::from_slice(&baseline).unwrap();
