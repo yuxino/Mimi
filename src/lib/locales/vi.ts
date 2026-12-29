@@ -147,6 +147,7 @@ export const SETTINGS = {
   quickStartServiceTitle: "Thiết lập dịch vụ",
   quickStartServiceBody: "Thiết lập nhận dạng giọng nói và dịch văn bản trong Mô hình & dịch vụ. Các nhà cung cấp đám mây tính phí sử dụng API.",
   quickStartAppleBody: "Bạn cũng có thể dùng tính năng nhận dạng giọng nói cục bộ miễn phí của Apple mà không cần khóa API. Tải xuống tài nguyên ngôn ngữ trước lần sử dụng đầu tiên; chọn riêng dịch vụ dịch văn bản.",
+  quickStartLocalBody: "Không có khóa API? Dùng máy chủ Faster-Whisper cục bộ đang chạy để nhận dạng giọng nói. Thêm máy chủ Ollama cục bộ để dịch hoặc bỏ qua dịch. Mimi không tự động cài đặt hay khởi chạy các máy chủ này.",
   quickStartAudioTitle: "Bắt đầu phụ đề",
   quickStartAudioBody: "Phát âm thanh từ video, cuộc họp hoặc ứng dụng khác, rồi bắt đầu phụ đề từ menu khay hệ thống. Cho phép truy cập âm thanh hệ thống khi được hỏi.",
   quickStartDisplayTitle: "Điều chỉnh phụ đề",

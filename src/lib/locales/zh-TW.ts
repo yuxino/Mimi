@@ -147,6 +147,7 @@ export const SETTINGS = {
   quickStartServiceTitle: "設定服務",
   quickStartServiceBody: "在「模型與服務」中設定語音辨識和文字翻譯。雲端服務的 API 費用由供應商收取。",
   quickStartAppleBody: "也可以選擇免費的 Apple 本機語音辨識，無需 API 金鑰。首次使用需下載語言資源；文字翻譯服務另外選擇。",
+  quickStartLocalBody: "沒有 API 金鑰？可以使用已在本機執行的 Faster-Whisper 服務辨識語音，搭配本機 Ollama 翻譯，也可跳過翻譯。Mimi 不會自動安裝或啟動這些服務。",
   quickStartAudioTitle: "開啟字幕",
   quickStartAudioBody: "播放影片、會議等應用程式的聲音，再從系統選單列選單開啟字幕。開始時請依系統提示允許存取系統聲音。",
   quickStartDisplayTitle: "調整字幕",

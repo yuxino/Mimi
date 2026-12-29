@@ -355,6 +355,34 @@ it("starts with no service and creates the first chosen provider only after conf
   expect(harness.host.textContent).not.toContain(I18N.settings.firstProfileTitle);
 });
 
+it.each(["en", "zh"] as const)("offers an explicit, non-mutating local no-key setup shortcut in %s", async language => {
+  setStoredUiLanguage(language);
+  const empty = { ...settings, profiles: [], activeProfileId: "" };
+  const provider = "customOpenAIHttpASR" as const;
+  const created: ServiceProfile = { id: "local", provider, name: providerDisplayName(provider), credentialState: "missing" };
+  const next = { ...empty, profiles: [created], activeProfileId: created.id };
+  actions.createProfile.mockResolvedValue(next);
+  await render(empty);
+  expect(harness.host.querySelector(".provider-picker__intro")?.textContent).toContain(I18N.settings.quickStartLocalBody);
+  const shortcut = harness.host.querySelector<HTMLButtonElement>("[data-local-recognition-start]")!;
+  expect(shortcut.textContent?.trim()).toBe(providerDisplayName(provider));
+  await act(async () => shortcut.click());
+  expect(document.querySelector(".provider-picker__preview h3")?.textContent).toBe(providerDisplayName(provider));
+  expect(actions.createProfile).not.toHaveBeenCalled();
+  expect(actions.saveProfileCredentials).not.toHaveBeenCalled();
+  expect(testProfileConnection).not.toHaveBeenCalled();
+  await click(I18N.settings.cancel);
+  expect(document.querySelector(".provider-picker__preview")).toBeNull();
+  expect(actions.createProfile).not.toHaveBeenCalled();
+  await act(async () => shortcut.click());
+  await click(I18N.settings.confirmAddProfile);
+  expect(actions.createProfile).toHaveBeenCalledExactlyOnceWith(provider, created.name);
+  expect(actions.saveProfileCredentials).not.toHaveBeenCalled();
+  expect(testProfileConnection).not.toHaveBeenCalled();
+  await render(next);
+  expect(harness.host.querySelector("[data-local-recognition-start]")).toBeNull();
+});
+
 it("guards duplicate confirmation synchronously and keeps a failed provider preview available for retry", async () => {
   let reject!: (error: unknown) => void;
   actions.createProfile.mockImplementationOnce(() => new Promise((_, fail) => { reject = fail; }));

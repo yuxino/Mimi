@@ -47,6 +47,7 @@ it.each([
   vi.mocked(getAppleSpeechSupport).mockResolvedValue({ available, languages: [] });
   await mount();
   expect(panel("setup").textContent?.includes(I18N.settings.quickStartAppleBody)).toBe(shown);
+  expect(panel("setup").textContent).toContain(I18N.settings.quickStartLocalBody);
   expect(getAppleSpeechSupport).toHaveBeenCalledTimes(userAgent === "Macintosh" ? 1 : 0);
   expect(prepareAppleSpeechLanguage).not.toHaveBeenCalled();
   expect(onConfigureService).not.toHaveBeenCalled();

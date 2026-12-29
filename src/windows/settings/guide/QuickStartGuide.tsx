@@ -76,6 +76,7 @@ export function QuickStartGuide({
               <h2>{I18N.settings.quickStartServiceTitle}</h2>
               <p>{I18N.settings.quickStartServiceBody}</p>
               {isMac && !apple.loading && apple.support?.available && <p>{I18N.settings.quickStartAppleBody}</p>}
+              <p>{I18N.settings.quickStartLocalBody}</p>
               <button type="button" className="settings-button settings-button--quiet settings-button--compact" onClick={onConfigureService}>
                 {I18N.settings.configureService}
               </button>

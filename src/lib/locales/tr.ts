@@ -147,6 +147,7 @@ export const SETTINGS = {
   quickStartServiceTitle: "Hizmet kurun",
   quickStartServiceBody: "Modeller ve hizmetler’den konuşma tanıma ve metin çevirisini ayarlayın. Bulut sağlayıcıları API kullanımı için ücret alır.",
   quickStartAppleBody: "API anahtarı olmadan ücretsiz, yerel Apple konuşma tanımasını da kullanabilirsiniz. İlk kullanımdan önce dil kaynaklarını indirin; metin çevirisini ayrı seçin.",
+  quickStartLocalBody: "API anahtarınız yok mu? Konuşma tanıma için çalışan yerel bir Faster-Whisper sunucusu kullanın. Çeviri için yerel bir Ollama sunucusu ekleyin veya çeviriyi atlayın. Mimi bu sunucuları otomatik olarak kurmaz veya başlatmaz.",
   quickStartAudioTitle: "Altyazıları başlatın",
   quickStartAudioBody: "Bir video, toplantı veya başka bir uygulamadan ses oynatın, ardından sistem tepsisi menüsünden altyazıları başlatın. İstendiğinde sistem sesine erişim izni verin.",
   quickStartDisplayTitle: "Altyazıları ayarlayın",
