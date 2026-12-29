@@ -12,6 +12,7 @@ import { LanguageSelect } from "../../../components/inputs/LanguageSelect";
 import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Icon } from "../../../components/Icon";
 import { I18N } from "../../../lib/i18n";
+import { selectSessionErrorCode, useStore } from "../../../lib/store";
 import { diagnosticPlatform, languageActionErrorMessage, profileErrorMessage, sessionActionErrorMessage } from "../../../lib/providers/connectionDiagnostics";
 import {
   isTauri,
@@ -95,6 +96,7 @@ export function OverlayControlPanel({
   const displayControlRef = useRef<HTMLDivElement>(null);
   const subtitlesHeadingId = useId();
   const actionInFlight = useRef(false);
+  const retryFeedbackActive = useRef(false);
   const mounted = useRef(false);
   const [pendingAction, setPendingAction] = useState<PendingAction | null>(null);
   const [operationError, setOperationError] = useState<string | null>(null);
@@ -109,7 +111,18 @@ export function OverlayControlPanel({
 
   useEffect(() => {
     mounted.current = true;
-    return () => { mounted.current = false; };
+    // A retry may fail both through IPC and a session event. Observe every
+    // transition, even when React batches a recovery and the same error again.
+    const unsubscribe = useStore.subscribe((state, previous) => {
+      if (!retryFeedbackActive.current) return;
+      if (state.session.status.kind === previous.session.status.kind &&
+          state.session.isActive === previous.session.isActive &&
+          state.session.isPaused === previous.session.isPaused &&
+          selectSessionErrorCode(state) === selectSessionErrorCode(previous)) return;
+      retryFeedbackActive.current = false;
+      setOperationError(null);
+    });
+    return () => { mounted.current = false; unsubscribe(); };
   }, []);
 
   useLayoutEffect(() => {
@@ -202,6 +215,7 @@ export function OverlayControlPanel({
   ) => {
     if (actionInFlight.current) return;
     actionInFlight.current = true;
+    retryFeedbackActive.current = name === "retry";
     setPendingAction(name);
     setOperationError(null);
     const failureMessage = I18N.overlay.controlActionFailed;
@@ -211,7 +225,10 @@ export function OverlayControlPanel({
       })
       .catch((error: unknown) => {
         if (!mounted.current) return;
-        if (name === "retry" && sessionErrorMessage && sessionActionErrorMessage(error, "") === sessionErrorMessage) return;
+        if (name === "retry") {
+          if (!retryFeedbackActive.current) return;
+          if (sessionErrorMessage && sessionActionErrorMessage(error, "") === sessionErrorMessage) return;
+        }
         setOperationError(
           name === "profile" ? profileErrorMessage(error)
             : name === "source" || name === "target" ? languageActionErrorMessage(error, failureMessage)

@@ -4,9 +4,10 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
+import { systemAudioPermissionCopy } from "../../../lib/audio/systemAudioPermissions";
 import { applicationAudioCopy } from "../../../lib/audio/applicationAudio";
 import { I18N, setStoredUiLanguage } from "../../../lib/i18n";
-import { TARGET_LANGUAGE_DISPLAY_NAMES, type SettingsSnapshot, type TargetLanguage } from "../../../lib/types";
+import { TARGET_LANGUAGE_DISPLAY_NAMES, type SessionStateEvent, type SettingsSnapshot, type TargetLanguage } from "../../../lib/types";
 import type { OverlayControlMode } from "../../../lib/ipc";
 import { disposeStoreSnapshotStreams, useStore } from "../../../lib/store";
 import { Timeline } from "../../overlay/timeline/Timeline";
@@ -14,6 +15,7 @@ import { OverlayControlWindow } from "../OverlayControlWindow";
 
 const native = vi.hoisted(() => ({
   onMode: undefined as ((mode: OverlayControlMode) => void) | undefined,
+  onSession: undefined as ((state: SessionStateEvent) => void) | undefined,
   onSettings: undefined as ((settings: SettingsSnapshot) => void) | undefined,
   hide: vi.fn(async () => {}),
 }));
@@ -26,7 +28,9 @@ vi.mock("../../../lib/ipc", async original => ({
   listenSettingsChanged: async (callback: (settings: SettingsSnapshot) => void) => {
     native.onSettings = callback; return () => { native.onSettings = undefined; };
   },
-  listenSessionState: async () => () => {},
+  listenSessionState: async (callback: (state: SessionStateEvent) => void) => {
+    native.onSession = callback; return () => { native.onSession = undefined; };
+  },
   listenOverlayControlMode: async (callback: (mode: OverlayControlMode) => void) => {
     native.onMode = callback; return () => { native.onMode = undefined; };
   },
@@ -244,3 +248,116 @@ it("keeps the floating panel open when Escape belongs to composition or a child 
     useStore.setState(initial, true); native.hide.mockClear(); vi.mocked(invoke).mockImplementation(async () => null); vi.unstubAllGlobals();
   }
 });
+
+it.each([
+  "event first", "reply first", "stopped", "no state update",
+  "same copy", "same turn", "visible before churn", "repeated snapshot",
+] as const)(
+  "keeps retry feedback scoped to the failed session (%s)", async order => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
+    vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+    vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => { callback(0); return 1; });
+    vi.stubGlobal("cancelAnimationFrame", vi.fn());
+    disposeStoreSnapshotStreams();
+    const initial = useStore.getState();
+    const settings: SettingsSnapshot = { ...initial.settings, uiLanguage: "zh", audioInput: "system",
+      systemAudioTarget: { kind: "application", id: "example.player", name: "Player" },
+      sourceLanguage: "en", targetLanguage: "zh", activeProfileId: "example", languageCapabilities: undefined,
+      profiles: [{ id: "example", provider: "alibabaCloud", name: "Example", credentialState: "present" }] };
+    const lost: SessionStateEvent = { ...initial.session, isPaused: false, isActive: false,
+      status: { kind: "error", message: order === "same copy"
+        ? "The live translation connection could not be established in time." : "application_audio_unavailable" } };
+    const denied = "System audio capture permission was denied.";
+    let fail!: (reason: string) => void;
+    const invokeMock = vi.mocked(invoke).mockReset().mockImplementation(async command => {
+      if (command === "settings_get") return settings;
+      if (command === "session_get_state") return lost;
+      if (command === "session_start") return new Promise<never>((_, reject) => { fail = reject; });
+      return null;
+    });
+    const host = document.createElement("div"); document.body.append(host);
+    const root = createRoot(host);
+    const alerts = () => [...host.querySelectorAll('[role="alert"]')].map(el => el.textContent);
+    const publish = (status: SessionStateEvent["status"], isPaused = false) => act(async () => {
+      native.onSession!({ ...lost, status, isActive: status.kind !== "idle" && status.kind !== "error", isPaused });
+    });
+    try {
+      useStore.setState({ ...initial, initialized: false }, true);
+      await act(async () => { await useStore.getState().init(); root.render(<OverlayControlWindow />); });
+      const retry = [...host.querySelectorAll("button")].find(b => b.textContent === I18N.settings.sessionRetry)!;
+      const initialMessage = order === "same copy" ? "连接超时" : applicationAudioCopy().unavailable;
+      expect(alerts()[0]).toContain(initialMessage);
+      await act(async () => { retry.click(); retry.click(); });
+      if (order === "same copy") {
+        await publish({ kind: "error", message: "The live translation connection stopped responding." });
+        await act(async () => fail(denied));
+        expect(alerts()).toHaveLength(1);
+        expect(alerts()[0]).toContain(initialMessage);
+      } else if (order === "same turn" || order === "visible before churn") {
+        if (order === "visible before churn") {
+          await act(async () => fail(denied));
+          expect(alerts()[1]).toContain(systemAudioPermissionCopy().denied);
+        }
+        await act(async () => {
+          native.onSession!({ ...lost, status: { kind: "connecting" }, isActive: true });
+          native.onSession!({ ...lost, status: { kind: "listening" }, isActive: true });
+          native.onSession!({ ...lost, status: { ...lost.status } });
+        });
+        if (order === "same turn") await act(async () => fail(denied));
+        expect(alerts()).toHaveLength(1);
+        expect(alerts()[0]).toContain(initialMessage);
+      } else if (order === "repeated snapshot") {
+        await publish({ ...lost.status });
+        await act(async () => fail(denied));
+        await publish({ ...lost.status });
+        expect(alerts()[1]).toContain(systemAudioPermissionCopy().denied);
+      } else if (order === "no state update") {
+        await act(async () => fail("private diagnostic"));
+        expect(host.textContent).not.toContain("private diagnostic");
+        expect(host.textContent).toContain(I18N.overlay.controlActionFailed);
+        expect(host.textContent).toContain(applicationAudioCopy().unavailable);
+      } else {
+        if (order !== "reply first") await publish({ kind: "connecting" });
+        if (order === "stopped") {
+          await publish({ kind: "stopping" });
+          await publish({ kind: "idle" });
+          await act(async () => fail("The session start was superseded by a newer request."));
+        } else {
+          if (order === "reply first") {
+            await act(async () => fail(denied));
+            expect(host.textContent).toContain(systemAudioPermissionCopy().denied);
+          }
+          await publish({ kind: "error", message: denied });
+          if (order === "event first") await act(async () => fail(denied));
+          expect.soft(alerts()).toHaveLength(1);
+          expect(alerts()[0]).toContain(systemAudioPermissionCopy().denied);
+          expect(host.textContent).toContain(systemAudioPermissionCopy().open);
+          expect(host.textContent).not.toContain(denied);
+        }
+      }
+      // A new start or stop from another surface need not close this panel.
+      if (order !== "stopped") await publish({ kind: "connecting" });
+      expect.soft(alerts()).toEqual([]);
+      await publish({ kind: "listening" });
+      expect.soft(alerts()).toEqual([]);
+      await publish({ kind: "listening" }, true);
+      expect(host.querySelector(".overlay-control-header")?.textContent).toContain("暂停");
+      expect.soft(alerts()).toEqual([]);
+      await publish({ kind: "listening" });
+      await publish({ kind: "idle" });
+      expect.soft(alerts()).toEqual([]);
+      await publish(lost.status);
+      expect.soft(alerts()).toHaveLength(1);
+      expect(alerts()[0]).toContain(initialMessage);
+      expect(native.hide).not.toHaveBeenCalled();
+      expect(useStore.getState().settings.systemAudioTarget).toEqual(settings.systemAudioTarget);
+      expect(invokeMock.mock.calls.map(([name]) => name).filter(name =>
+        (name.startsWith("session_") && name !== "session_get_state") || name === "app_open_audio_privacy_settings")).toEqual(["session_start"]);
+    } finally {
+      await act(async () => root.unmount()); host.remove(); disposeStoreSnapshotStreams();
+      useStore.setState(initial, true); setStoredUiLanguage("system"); native.hide.mockClear();
+      invokeMock.mockReset().mockImplementation(async () => null); vi.unstubAllGlobals();
+    }
+  },
+);
