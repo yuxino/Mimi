@@ -4,4 +4,5 @@
     <string name="preset_duplicate">Ce préréglage est déjà enregistré.</string>
     <string name="preset_added">Enregistré. Repérez ★ parmi les langues cibles de ce service.</string>
     <string name="preset_invalid">Choisissez une image PNG ou JPEG contenant un seul code QR Mimi compatible.</string>
+    <string name="preset_too_large">L’image est trop grande. Recadrez-la autour du code QR en conservant sa bordure blanche, ou réduisez ses dimensions. Enregistrez un PNG ou JPEG de %1$d px maximum par côté et de %2$d Mio maximum.</string>
 </resources>

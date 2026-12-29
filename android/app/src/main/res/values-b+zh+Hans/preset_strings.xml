@@ -4,4 +4,5 @@
     <string name="preset_duplicate">此预设已保存。</string>
     <string name="preset_added">已保存。在该同传服务的目标语列表中查看 ★ 标记。</string>
     <string name="preset_invalid">请选择仅含一个受支持的 Mimi 二维码的 PNG 或 JPEG 图片。</string>
+    <string name="preset_too_large">图片太大。请裁剪二维码周围的区域（保留白边），或缩小图片，再保存为每边不超过 %1$d 像素、文件大小不超过 %2$d MiB 的 PNG 或 JPEG。</string>
 </resources>

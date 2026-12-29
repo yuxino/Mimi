@@ -4,4 +4,5 @@
     <string name="preset_duplicate">Deze voorkeur is al opgeslagen.</string>
     <string name="preset_added">Opgeslagen. Zoek ★ bij de doeltalen van deze dienst.</string>
     <string name="preset_invalid">Kies een PNG of JPEG met één ondersteunde QR-code van Mimi.</string>
+    <string name="preset_too_large">De afbeelding is te groot. Snijd rond de QR-code bij en behoud de witte rand, of verklein de afbeelding. Sla een PNG of JPEG op van maximaal %1$d px per zijde en %2$d MiB.</string>
 </resources>

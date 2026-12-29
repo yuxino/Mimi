@@ -38,17 +38,23 @@ internal class PresetImport(private val activity: AppCompatActivity, restoringPi
         }
         reading = true
         worker.execute {
-            val preset = try {
-                read(uri)
+            val result = try {
+                read(uri)?.let { ReadResult.Ready(it) } ?: ReadResult.Invalid
+            } catch (_: OversizedPresetImage) {
+                ReadResult.TooLarge
             } catch (_: Exception) {
-                null
+                ReadResult.Invalid
             } catch (_: LinkageError) {
-                null
+                ReadResult.Invalid
             }
             activity.runOnUiThread {
                 reading = false
                 if (!active()) return@runOnUiThread
-                if (preset == null) message(R.string.preset_invalid) else preview(preset)
+                when (result) {
+                    is ReadResult.Ready -> preview(result.preset)
+                    ReadResult.TooLarge -> showSizeGuidance()
+                    ReadResult.Invalid -> message(R.string.preset_invalid)
+                }
             }
         }
     }
@@ -82,6 +88,23 @@ internal class PresetImport(private val activity: AppCompatActivity, restoringPi
         activity.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
 
     private fun message(id: Int) = Toast.makeText(activity, id, Toast.LENGTH_LONG).show()
+
+    // A long toast can be truncated. Keep the safe image limits visible until dismissed.
+    private fun showSizeGuidance() {
+        dialog = AlertDialog.Builder(activity)
+            .setTitle(R.string.preset_import)
+            .setMessage(activity.getString(R.string.preset_too_large,
+                PresetImageLimits.MAX_EDGE, PresetImageLimits.MAX_FILE_MIB))
+            .setPositiveButton(android.R.string.ok, null)
+            .setOnDismissListener { dismissed -> if (dialog === dismissed) dialog = null }
+            .show()
+    }
+
+    private sealed interface ReadResult {
+        data class Ready(val preset: LanguagePreset) : ReadResult
+        data object TooLarge : ReadResult
+        data object Invalid : ReadResult
+    }
 
     private fun preview(preset: LanguagePreset) {
         if (MimiService.isSessionBusy) return message(R.string.service_stop_first)
@@ -119,14 +142,15 @@ internal class PresetImport(private val activity: AppCompatActivity, restoringPi
             while (true) {
                 val count = input.read(buffer)
                 if (count < 0) break
-                if (count == 0 || bytes.size() + count > 4 * 1024 * 1024 || Thread.interrupted()) return null
+                if (count == 0 || Thread.interrupted()) return null
+                PresetImageLimits.requireRoomFor(bytes.size(), count)
                 bytes.write(buffer, 0, count)
             }
         } ?: return null
         val source = ImageDecoder.createSource(ByteBuffer.wrap(bytes.toByteArray()))
         val bitmap = ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
             require(info.mimeType in setOf("image/png", "image/jpeg") && !info.isAnimated)
-            require(info.size.width in 21..2048 && info.size.height in 21..2048)
+            PresetImageLimits.requireDimensions(info.size.width, info.size.height)
             decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
             decoder.setOnPartialImageListener { false }
         }

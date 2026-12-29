@@ -4,4 +4,5 @@
     <string name="preset_duplicate">已儲存此預設。</string>
     <string name="preset_added">已儲存。請在該同步口譯服務的目標語言清單中查看 ★ 標記。</string>
     <string name="preset_invalid">請選擇只含一個支援的 Mimi QR Code 的 PNG 或 JPEG 圖片。</string>
+    <string name="preset_too_large">圖片太大。請裁剪 QR Code 周圍的區域（保留白邊），或縮小圖片，再儲存為每邊不超過 %1$d 像素、檔案大小不超過 %2$d MiB 的 PNG 或 JPEG。</string>
 </resources>

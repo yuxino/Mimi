@@ -4,4 +4,5 @@
     <string name="preset_duplicate">이미 저장된 프리셋입니다.</string>
     <string name="preset_added">저장했습니다. 이 서비스의 번역 언어 목록에서 ★ 표시를 확인하세요.</string>
     <string name="preset_invalid">지원되는 Mimi QR 코드가 하나만 있는 PNG 또는 JPEG를 선택하세요.</string>
+    <string name="preset_too_large">이미지가 너무 큽니다. QR 코드의 흰색 여백을 남겨 잘라 내거나 크기를 줄이세요. 각 변이 %1$d px 이하이고 파일 크기가 %2$d MiB 이하인 PNG 또는 JPEG로 저장하세요.</string>
 </resources>
