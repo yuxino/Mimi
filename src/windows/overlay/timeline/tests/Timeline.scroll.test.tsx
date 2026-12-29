@@ -739,3 +739,28 @@ it("returns to the live tail only on a new explicit request and reports subseque
   await render("bilingual", blocks, 1, reading);
   expect(reading).toHaveBeenLastCalledWith(true); // Re-rendering the request is not another command.
 });
+
+it("skips timestamp work for reprojected history but updates same-id corrections", async () => {
+  const format = vi.spyOn(Date.prototype, "toISOString");
+  const update = async (draft: string, translation = "First", language: "en" | "fa" = "en") => {
+    await act(async () => root.render(<Timeline showTimestamps displayMode="bilingual"
+      fontSize={18} alignment="center" color="white" blocks={[
+        { ...blocks[0], translation, languages: { translation: language } },
+        { ...blocks[1], presentation: "live", createdAt: null, translation: draft },
+      ]} />));
+  };
+  try {
+    await update("A");
+    expect(format).toHaveBeenCalled();
+    format.mockClear();
+    await update("A new draft");
+    expect(format).not.toHaveBeenCalled();
+    expect(host.textContent).toContain("A new draft");
+    await update("A new draft", "Fixed");
+    expect(host.textContent).toContain("Fixed");
+    await update("A new draft", "Fixed", "fa");
+    expect(host.querySelector('[data-utterance-id="old"] [dir="rtl"]')?.textContent).toBe("Fixed");
+  } finally {
+    format.mockRestore();
+  }
+});
