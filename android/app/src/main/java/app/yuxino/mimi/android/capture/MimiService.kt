@@ -120,18 +120,33 @@ class MimiService : Service() {
     private val interfaceLanguageListener: () -> Unit = { mainHandler.post { refreshInterfaceLanguage() } }
     private var stopObservingAppearance: (() -> Unit)? = null
     private val appearanceUpdate = Runnable { overlayWindow.applyAppearance() }
-    private val captionUpdatePending = AtomicBoolean(false)
-    private val captionUpdate = Runnable {
-        captionUpdatePending.set(false)
-        overlayWindow.render()
+    private var busListener: CaptionListener? = null
+
+    // SubtitleBus snapshots its listeners before dispatch. Retire each session's
+    // listener before clearing the queue, even if a worker already copied it.
+    private inner class CaptionListener : SubtitleBus.Listener, Runnable {
+        private var active = true
+        private var pending = false
+
+        @Synchronized override fun onSubtitleChanged() {
+            if (active && !pending) pending = mainHandler.post(this)
+        }
+
+        @Synchronized fun retire() {
+            active = false
+        }
+
+        override fun run() {
+            synchronized(this) {
+                if (!active) return
+                pending = false
+            }
+            overlayWindow.render()
+        }
     }
 
-    private val busListener = object : SubtitleBus.Listener {
-        override fun onSubtitleChanged() {
-            // The shared reducer already preserves final events. Paint the
-            // latest bounded snapshot once instead of queuing redundant frames.
-            if (captionUpdatePending.compareAndSet(false, true)) mainHandler.post(captionUpdate)
-        }
+    private fun observeCaptions() {
+        busListener = CaptionListener().also { SubtitleBus.addListener(it) }
     }
 
     /** Recheck idle visibility after the sentence finishes. */
@@ -179,7 +194,6 @@ class MimiService : Service() {
             if (ownUiVisible) overlayWindow.render() else mainHandler.postDelayed(ownUiUpdate, 120)
         }
         CaptureServiceNotification.createChannel(this)
-        SubtitleBus.addListener(busListener)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -237,6 +251,7 @@ class MimiService : Service() {
         if (intent?.action == ACTION_UI_PREVIEW &&
             applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
         ) {
+            observeCaptions()
             overlayWindow.showPreview(overOwnUi = intent.getBooleanExtra("preview_over_own_ui", false))
             return START_NOT_STICKY
         }
@@ -354,6 +369,7 @@ class MimiService : Service() {
         // tears the whole session down; it cannot silently become single-source.
         for (lane in lanes.values) startCaptureLane(lane, sessionGeneration)
         updateCaptureObservations()
+        observeCaptions()
         overlayWindow.show(originalOnly = sessionOriginalOnly)
         mainHandler.post(healthTick)
     }
@@ -381,8 +397,12 @@ class MimiService : Service() {
         isStopping = false
         captureObservation = null
         captureObservations = emptyMap()
+        busListener?.let {
+            it.retire()
+            SubtitleBus.removeListener(it)
+        }
+        busListener = null
         mainHandler.removeCallbacksAndMessages(null)
-        captionUpdatePending.set(false)
         val retired = lanes.values.toList()
         lanes.clear()
         retired.forEach(CaptureLane::stopCapture)
@@ -451,7 +471,6 @@ class MimiService : Service() {
         stopObservingAppearance = null
         stopObservingStorage?.invoke()
         stopObservingStorage = null
-        SubtitleBus.removeListener(busListener)
         releaseSession()
         stopForeground(STOP_FOREGROUND_REMOVE)
         super.onDestroy()
