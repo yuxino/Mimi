@@ -1,7 +1,68 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { compactRepetition } from "./compactRepetition";
 
 describe("compact subtitle repetition presentation", () => {
+  it.each([
+    ["missing", undefined],
+    ["no Intl", undefined],
+    ["constructor", class { constructor() { throw new Error("unavailable"); } }],
+    ["segment", class { segment() { throw new Error("unavailable"); } }],
+    ["iterator", class { *segment() { yield { index: 0, segment: "中" }; throw new Error("stopped"); } }],
+    ["truncated", class { segment() { return [{ index: 0, segment: "中" }, { index: 1, segment: "中" }]; } }],
+  ] as const)("keeps Unicode intact when segmentation fails (%s)", (scenario, Segmenter) => {
+    vi.stubGlobal("Intl", scenario === "no Intl" ? undefined : { Segmenter });
+    try {
+      const input = "中".repeat(120);
+      expect(compactRepetition(input)).toBe(input);
+      expect(compactRepetition("🙂".repeat(120) + "\u200d🚀")).toBe("🙂".repeat(120) + "\u200d🚀");
+      expect(compactRepetition("ab".repeat(60))).toBe("ab ×60");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("segments at most once across many separate short periods", () => {
+    const scan = vi.spyOn(Intl.Segmenter.prototype, "segment");
+    try {
+      compactRepetition("ab".repeat(1024));
+      compactRepetition(Array.from({ length: 512 }, (_, i) => String.fromCharCode(0x4e00 + i)).join(""));
+      expect(scan).not.toHaveBeenCalled();
+      const text = ("中".repeat(120) + "文英".repeat(60)).repeat(64);
+      expect(compactRepetition(text)).toBe("中 ×120文英 ×60".repeat(64));
+      expect(scan).toHaveBeenCalledTimes(1);
+    } finally {
+      scan.mockRestore();
+    }
+  });
+
+  it.each([
+    "👩🏽‍🚀".repeat(30) + "\u0301",
+    "🙂".repeat(120) + "\u200d🚀",
+    "👍".repeat(120) + "🏽",
+    "✈".repeat(120) + "\ufe0f",
+    "🇦".repeat(120),
+    "🇦" + "🇨🇳".repeat(60),
+    "e" + "\u0301".repeat(120),
+    "a\u0600 ".repeat(40),
+  ])("preserves an unsafe grapheme splice %#", text => {
+    expect(compactRepetition(text)).toBe(text);
+  });
+
+  it("leaves an unsafe run intact while folding independent whole clusters", () => {
+    const unsafe = "👩🏽‍🚀".repeat(30) + "\u0301";
+    expect(compactRepetition("🇨🇳".repeat(60) + "|" + unsafe + "|" + "e\u0301".repeat(60)))
+      .toBe("🇨🇳 ×60|" + unsafe + "|e\u0301 ×60");
+  });
+
+  it("finds threshold runs at every chunk alignment, including astral text", () => {
+    for (let prefix = 0; prefix < 44; prefix += 1) {
+      const before = "中".repeat(prefix);
+      for (const unit of ["🙂abcdefghi", "abcdefghijklmnopqrstuvwxyz012345"]) {
+        expect(compactRepetition(before + unit.repeat(12) + "!")).toBe(before + unit + " ×12!");
+      }
+    }
+  });
+
   it("folds an extreme exact phrase run while retaining its surrounding text", () => {
     const unit = "Synthetic phrase, ";
     const original = `Before. ${unit.repeat(30)}After.`;

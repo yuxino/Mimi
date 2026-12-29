@@ -57,11 +57,13 @@ internal data class CaptionFrameContent(
                 else -> ""
             }
             val showTime = SettingsStore.subtitleTimestamps(context)
+            fun visibleTime(epochMs: Long?): String? =
+                if (showTime) captionTime(epochMs).takeIf { it.isNotBlank() } else null
             fun text(translation: Boolean) = states.filterNot { it.hidden }.mapNotNull { state ->
                 val value = if (translation) state.translation else state.source
                 value.takeIf { it.isNotBlank() }?.let {
                     if (!multiSource) it else listOfNotNull(sourceName(state.audioSource),
-                        captionTime(state.createdAt).takeIf { showTime && it.isNotBlank() }, it).joinToString("\n")
+                        visibleTime(state.createdAt), it).joinToString("\n")
                 }
             }.joinToString("\n\n")
             val history = if (historyLimit > 0) SubtitleBus.historySnapshotWithTime().takeLast(historyLimit)
@@ -69,8 +71,8 @@ internal data class CaptionFrameContent(
                     state.createdAt == timed.createdAt && state.audioSource == timed.pair.audioSource } }
                 .joinToString("\n\n") { timed ->
                     val pair = timed.pair
-                    listOfNotNull(sourceName(pair.audioSource).takeIf { multiSource },
-                        captionTime(timed.createdAt).takeIf { showTime && it.isNotBlank() },
+                    listOfNotNull(if (multiSource) sourceName(pair.audioSource) else null,
+                        visibleTime(timed.createdAt),
                         pair.source.takeIf { mode.sourceVisible && it.isNotBlank() },
                         pair.translation.takeIf { mode.translationVisible && it.isNotBlank() }).joinToString("\n")
                 } else ""

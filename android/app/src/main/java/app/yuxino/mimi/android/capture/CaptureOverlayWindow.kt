@@ -42,7 +42,7 @@ import com.google.android.material.materialswitch.MaterialSwitch
 internal class CaptureOverlayWindow(
     private val service: MimiService,
     private val mainHandler: Handler,
-    private val onWindowManagerChanged: (WindowManager) -> Unit,
+    private val onWindowManagerChanged: (WindowManager?) -> Unit,
     private val currentGeneration: () -> Int,
     private val isRunning: () -> Boolean,
     private val isStopping: () -> Boolean,
@@ -822,6 +822,8 @@ internal class CaptureOverlayWindow(
         immersiveExitView = null
         immersiveExitParams = null
         removeWindowView(overlayView)
+        windowManager = null
+        onWindowManagerChanged(null)
         overlayView = null
         overlayParams = null
         compactView = null
