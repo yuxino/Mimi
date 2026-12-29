@@ -149,11 +149,6 @@ export const Timeline = memo(function Timeline({
   const resolvedFontFamily = useMemo(() => subtitleFontFamily(fontFamily), [fontFamily]);
   const touchStartYRef = useRef<number | null>(null);
   const scrollbarPress = useRef<{ id: number; y: number } | null>(null);
-  const tight = viewportHeight !== null && viewportHeight < 80;
-  const laneGap = tight ? 1 : LANE_GAP;
-  const paddingTop = tight ? 0 : blendsWithBackground ? IMMERSIVE_BLOCK_GAP : BLOCK_PADDING_Y;
-  const paddingBottom = tight ? 1 : LAST_BLOCK_PADDING_Y;
-
   // The owner may expand/trim its history projection. Notify before paint so
   // that replacement shares this reading intent and its existing row anchor.
   useLayoutEffect(() => { onReadingHistoryChange?.(readingHistory); }, [onReadingHistoryChange, readingHistory]);
@@ -329,161 +324,211 @@ export const Timeline = memo(function Timeline({
       }}
     >
       {blocks.map((block, index) => {
+        // Reading opens every row. A mode switch opens just the newest sentence.
         const isLast = index === blocks.length - 1;
-        // Following keeps completed long utterances in the same bounded tail
-        // as the live sentence. Deliberate reading opens either kind of row;
-        // it does not confirm or retain a replaceable live draft. A display
-        // mode change also opens the current sentence so its first line is
-        // not clipped off the top of a bottom-aligned lane.
-        const compact = !readingHistory;
-        const openFromStart = showLatestFromStart && isLast;
-        // Only a sentence that appears for the first time animates in. A
-        // committed utterance replaces the live row it was already visible as,
-        // so animating it again would blink the text the user is reading.
-        const sourceColor = block.audioSource === "microphone" ? microphoneColor : color;
-        const entering = !keepTextOpaque && block.presentation === "live";
-        // Two independent live sources share the visible lane budget, so a
-        // long microphone preview cannot push system speech out of view.
-        const liveSeparatorHeight = showSubtitleDividers && !blendsWithBackground
-          ? Math.max(0, liveBlockCount - 1) * (SEPARATOR_MARGIN_Y * 2 + 1) : 0;
-        const blockViewportHeight = viewportHeight === null ? null
-          : compact && block.presentation === "live" && liveBlockCount > 1
-            ? (viewportHeight - liveSeparatorHeight) / liveBlockCount : viewportHeight;
-        const timestamp = showTimestamps && block.createdAt !== null
-          ? block.createdAt : null;
-        // Source icons follow the input selection; confirmation times follow
-        // their own preference. Retained microphone rows keep their identity.
-        const showSource = block.audioSource != null && (microphoneEnabled || block.audioSource === "microphone");
-        const inlineSource = showSource && timestamp === null
-          && (!microphoneEnabled || blockViewportHeight !== null && blockViewportHeight < 80);
-        const tintReference = mixedSources && (microphoneEnabled || block.audioSource === "microphone");
-        const hasMetadata = (showSource && !inlineSource) || timestamp !== null;
-        const protectMetadata = blendsWithBackground || lowOpacityBackground;
-        const darkMetadata = lightBackground && !blendsWithBackground;
-        const metadataColor = blendsWithBackground ? "rgba(255,255,255,0.95)"
-          : darkMetadata ? lowOpacityBackground ? "rgba(0,0,0,0.88)" : "rgba(0,0,0,0.6)"
-          : lowOpacityBackground ? "rgba(255,255,255,0.88)" : "rgba(255,255,255,0.6)";
-        const metadataShadow = !protectMetadata ? undefined
-          : darkMetadata ? LOW_OPACITY_LIGHT_TEXT_SHADOW : LOW_OPACITY_DARK_TEXT_SHADOW;
-        const sourceIndicator = showSource && <span className="subtitle-audio-source" role="img"
-          aria-label={block.audioSource === "system" ? I18N.settings.audioInputSystem : I18N.settings.audioInputMicrophone}
-          title={block.audioSource === "system" ? I18N.settings.audioInputSystem : I18N.settings.audioInputMicrophone}
-          style={{ display: "inline-flex", alignItems: "center", fontSize: blendsWithBackground ? 16 : 14, flexShrink: 0,
-            color: metadataColor }}>
-          <Icon name={block.audioSource === "system" ? "speaker" : "microphone"}
-            style={{ filter: !protectMetadata ? undefined : darkMetadata ? LIGHT_ICON_EDGE : DARK_ICON_EDGE }} />
-        </span>;
-        const metadataHeight = hasMetadata ? METADATA_HEIGHT : 0;
-        const availableLaneHeight = blockViewportHeight === null ? null
-          : blockViewportHeight - paddingTop - paddingBottom - metadataHeight - (block.source !== null && block.translation !== null ? laneGap : 0);
-        // When the original has not arrived, the translation owns the full
-        // viewport rather than reserving height for an absent reference lane.
-        const budgetMode = displayMode === "bilingual" && block.source === null ? "translation" : displayMode;
-        const budget = subtitleLaneBudget(budgetMode, block.translation !== null, availableLaneHeight, fontSize,
-          isLast && laneMeasurements.blockId === block.id ? laneMeasurements : null);
-        // A new sentence must not collapse the previous phrase to its last
-        // word. Every following row keeps the viewport's bounded lane budget;
-        // the timeline's outer scroll chooses which rows remain in view.
         return (
-          <div
-            key={block.id}
-            data-utterance-id={block.id}
-            className={entering ? "relative subtitle-block" : "relative"}
-            style={{
-              // Short output stays at the reading edge instead of hanging
-              // beneath the controls. Auto margin yields to zero once the
-              // history overflows, keeping every sentence scrollable.
-              marginTop: index === 0 ? "auto" : undefined,
-              flexShrink: 0,
-              paddingLeft: 10,
-              paddingRight: 10,
-              paddingTop,
-              paddingBottom: tight ? 1 : isLast ? LAST_BLOCK_PADDING_Y : BLOCK_PADDING_Y,
-              // New blocks settle in with a brief rise; the class runs
-              // the animation once on mount (the key is stable per block, so
-              // streaming text updates do not re-trigger it) and is skipped
-              // when motion is off.
-            }}
-          >
-            {hasMetadata && <div className="subtitle-metadata" style={{
-              display: "flex", alignItems: "center", gap: 7, height: 18, marginBottom: 4,
-              justifyContent: alignment === "center" ? "center" : alignment === "right" ? "flex-end" : "flex-start",
-              color: metadataColor,
-              textShadow: metadataShadow,
-            }}>
-              {sourceIndicator}
-              {timestamp !== null && <time className="subtitle-timestamp" dateTime={new Date(timestamp).toISOString()}
-                style={{ fontSize: blendsWithBackground ? 13 : 12, lineHeight: "18px", fontWeight: blendsWithBackground ? 500 : 400,
-                  fontFamily: "var(--mimi-ui-font)", fontVariantNumeric: "tabular-nums", letterSpacing: "0.02em" }}>
-                {formatTimestamp(timestamp)}
-              </time>}
-            </div>}
-            <div data-past-caption={!isLast && block.presentation === "history" ? "" : undefined}
-              style={{ display: "flex", alignItems: "flex-start", gap: inlineSource ? 6 : 0 }}>
-            {inlineSource && <span style={{ paddingTop: 4, display: "inline-flex" }}>{sourceIndicator}</span>}
-            <div style={{ display: "flex", flexDirection: "column", gap: laneGap, minWidth: 0, flex: 1 }}>
-              {block.source !== null && displayMode !== "translation" ? (
-                <Lane
-                  text={block.source}
-                  language={block.languages?.source}
-                  kind="source"
-                  lines={compact && !openFromStart && budget.source > 0 ? budget.source : null}
-                  fontFamily={resolvedFontFamily}
-                  fontSize={fontSize}
-                  alignment={alignment}
-                  displayMode={displayMode}
-                  color={sourceColor}
-                  tintReference={tintReference}
-                  blendsWithBackground={blendsWithBackground}
-                  lightBackground={lightBackground}
-                  lowOpacityBackground={lowOpacityBackground}
-                  motionEnabled={motionEnabled}
-                  entering={entering}
-                  keepTextOpaque={keepTextOpaque}
-                  preserveLineBreaks={preserveLiveLineBreaks && block.presentation === "live"}
-                  onMeasure={isLast ? measureSource : undefined}
-                />
-              ) : null}
-              {block.translation !== null && displayMode !== "original" ? (
-                <Lane
-                  text={block.translation}
-                  language={block.languages?.translation}
-                  kind="translation"
-                  lines={compact && !openFromStart && budget.translation > 0 ? budget.translation : null}
-                  fontFamily={resolvedFontFamily}
-                  fontSize={fontSize}
-                  alignment={alignment}
-                  displayMode={displayMode}
-                  color={sourceColor}
-                  tintReference={tintReference}
-                  blendsWithBackground={blendsWithBackground}
-                  lightBackground={lightBackground}
-                  lowOpacityBackground={lowOpacityBackground}
-                  motionEnabled={motionEnabled}
-                  entering={entering}
-                  keepTextOpaque={keepTextOpaque}
-                  preserveLineBreaks={preserveLiveLineBreaks && block.presentation === "live"}
-                  onMeasure={isLast ? measureTranslation : undefined}
-                />
-              ) : null}
-            </div>
-            </div>
-            {/* The separator scrolls with the sentence above;
-                Immersive Mode keeps space only. */}
-            {showSubtitleDividers && !isLast && !blendsWithBackground ? (
-              <div
-                aria-hidden="true"
-                className="subtitle-separator"
-                style={{
-                  height: 1,
-                  width: "100%",
-                  margin: `${SEPARATOR_MARGIN_Y}px auto`,
-                }}
-              />
-            ) : null}
-          </div>
+          <TimelineRow key={block.id}
+            sourceLabel={block.audioSource === "system" ? I18N.settings.audioInputSystem : I18N.settings.audioInputMicrophone}
+            id={block.id} audioSource={block.audioSource} createdAt={block.createdAt}
+            presentation={block.presentation} source={block.source} translation={block.translation}
+            sourceLanguage={block.languages?.source} translationLanguage={block.languages?.translation}
+            isFirst={index === 0} isLast={isLast} compact={!readingHistory}
+            openFromStart={showLatestFromStart && isLast}
+            liveBlockCount={liveBlockCount} viewportHeight={viewportHeight}
+            microphoneEnabled={microphoneEnabled} mixedSources={mixedSources}
+            laneMeasurements={isLast && laneMeasurements.blockId === block.id ? laneMeasurements : null}
+            measureSource={isLast ? measureSource : undefined}
+            measureTranslation={isLast ? measureTranslation : undefined}
+            fontSize={fontSize} fontFamily={resolvedFontFamily} alignment={alignment}
+            color={color} microphoneColor={microphoneColor} displayMode={displayMode}
+            blendsWithBackground={blendsWithBackground} lightBackground={lightBackground}
+            lowOpacityBackground={lowOpacityBackground} motionEnabled={motionEnabled}
+            showTimestamps={showTimestamps} showSubtitleDividers={showSubtitleDividers}
+            keepTextOpaque={keepTextOpaque} preserveLiveLineBreaks={preserveLiveLineBreaks}
+          />
         );
       })}
+    </div>
+  );
+});
+
+type TimelineRowProps = Omit<SubtitleBlock, "languages" | "streaming"> &
+  Required<Omit<TimelineProps, "blocks" | "audioInput" | "followTailRequest" | "onReadingHistoryChange">> & {
+    sourceLabel: string;
+    sourceLanguage?: CaptionLanguage;
+    translationLanguage?: CaptionLanguage;
+    isFirst: boolean;
+    isLast: boolean;
+    compact: boolean;
+    openFromStart: boolean;
+    liveBlockCount: number;
+    viewportHeight: number | null;
+    microphoneEnabled: boolean;
+    mixedSources: boolean;
+    laneMeasurements: { source: number; translation: number } | null;
+    measureSource?: (height: number) => void;
+    measureTranslation?: (height: number) => void;
+  };
+
+// Projection recreates blocks on every draft. Pass scalar fields so unchanged
+// history skips layout calculations, metadata formatting and icon rendering.
+const TimelineRow = memo(function TimelineRow({
+  sourceLabel, sourceLanguage, translationLanguage, isFirst, isLast, compact, openFromStart,
+  liveBlockCount, viewportHeight, microphoneEnabled, mixedSources,
+  laneMeasurements, measureSource, measureTranslation,
+  fontSize, fontFamily: resolvedFontFamily, alignment, color, microphoneColor, displayMode,
+  blendsWithBackground, lightBackground, lowOpacityBackground, motionEnabled,
+  showTimestamps, showSubtitleDividers, keepTextOpaque, preserveLiveLineBreaks,
+  ...block
+}: TimelineRowProps) {
+  const tight = viewportHeight !== null && viewportHeight < 80;
+  const laneGap = tight ? 1 : LANE_GAP;
+  const paddingTop = tight ? 0 : blendsWithBackground ? IMMERSIVE_BLOCK_GAP : BLOCK_PADDING_Y;
+  const paddingBottom = tight ? 1 : LAST_BLOCK_PADDING_Y;
+
+  // Only a sentence that appears for the first time animates in. A
+  // committed utterance replaces the live row it was already visible as,
+  // so animating it again would blink the text the user is reading.
+  const sourceColor = block.audioSource === "microphone" ? microphoneColor : color;
+  const entering = !keepTextOpaque && block.presentation === "live";
+  // Two independent live sources share the visible lane budget, so a
+  // long microphone preview cannot push system speech out of view.
+  const liveSeparatorHeight = showSubtitleDividers && !blendsWithBackground
+    ? Math.max(0, liveBlockCount - 1) * (SEPARATOR_MARGIN_Y * 2 + 1) : 0;
+  const blockViewportHeight = viewportHeight === null ? null
+    : compact && block.presentation === "live" && liveBlockCount > 1
+      ? (viewportHeight - liveSeparatorHeight) / liveBlockCount : viewportHeight;
+  const timestamp = showTimestamps && block.createdAt !== null
+    ? block.createdAt : null;
+  // Source icons follow the input selection; confirmation times follow
+  // their own preference. Retained microphone rows keep their identity.
+  const showSource = block.audioSource != null && (microphoneEnabled || block.audioSource === "microphone");
+  const inlineSource = showSource && timestamp === null
+    && (!microphoneEnabled || blockViewportHeight !== null && blockViewportHeight < 80);
+  const tintReference = mixedSources && (microphoneEnabled || block.audioSource === "microphone");
+  const hasMetadata = (showSource && !inlineSource) || timestamp !== null;
+  const protectMetadata = blendsWithBackground || lowOpacityBackground;
+  const darkMetadata = lightBackground && !blendsWithBackground;
+  const metadataColor = blendsWithBackground ? "rgba(255,255,255,0.95)"
+    : darkMetadata ? lowOpacityBackground ? "rgba(0,0,0,0.88)" : "rgba(0,0,0,0.6)"
+    : lowOpacityBackground ? "rgba(255,255,255,0.88)" : "rgba(255,255,255,0.6)";
+  const metadataShadow = !protectMetadata ? undefined
+    : darkMetadata ? LOW_OPACITY_LIGHT_TEXT_SHADOW : LOW_OPACITY_DARK_TEXT_SHADOW;
+  const sourceIndicator = showSource && <span className="subtitle-audio-source" role="img"
+    aria-label={sourceLabel}
+    title={sourceLabel}
+    style={{ display: "inline-flex", alignItems: "center", fontSize: blendsWithBackground ? 16 : 14, flexShrink: 0,
+      color: metadataColor }}>
+    <Icon name={block.audioSource === "system" ? "speaker" : "microphone"}
+      style={{ filter: !protectMetadata ? undefined : darkMetadata ? LIGHT_ICON_EDGE : DARK_ICON_EDGE }} />
+  </span>;
+  const metadataHeight = hasMetadata ? METADATA_HEIGHT : 0;
+  const availableLaneHeight = blockViewportHeight === null ? null
+    : blockViewportHeight - paddingTop - paddingBottom - metadataHeight - (block.source !== null && block.translation !== null ? laneGap : 0);
+  // When the original has not arrived, the translation owns the full
+  // viewport rather than reserving height for an absent reference lane.
+  const budgetMode = displayMode === "bilingual" && block.source === null ? "translation" : displayMode;
+  const budget = subtitleLaneBudget(budgetMode, block.translation !== null, availableLaneHeight, fontSize,
+    laneMeasurements);
+  // A new sentence must not collapse the previous phrase to its last
+  // word. Every following row keeps the viewport's bounded lane budget;
+  // the timeline's outer scroll chooses which rows remain in view.
+  return (
+    <div
+      data-utterance-id={block.id}
+      className={entering ? "relative subtitle-block" : "relative"}
+      style={{
+        // Short output stays at the reading edge instead of hanging
+        // beneath the controls. Auto margin yields to zero once the
+        // history overflows, keeping every sentence scrollable.
+        marginTop: isFirst ? "auto" : undefined,
+        flexShrink: 0,
+        paddingLeft: 10,
+        paddingRight: 10,
+        paddingTop,
+        paddingBottom: tight ? 1 : isLast ? LAST_BLOCK_PADDING_Y : BLOCK_PADDING_Y,
+        // New blocks settle in with a brief rise; the class runs
+        // the animation once on mount (the key is stable per block, so
+        // streaming text updates do not re-trigger it) and is skipped
+        // when motion is off.
+      }}
+    >
+      {hasMetadata && <div className="subtitle-metadata" style={{
+        display: "flex", alignItems: "center", gap: 7, height: 18, marginBottom: 4,
+        justifyContent: alignment === "center" ? "center" : alignment === "right" ? "flex-end" : "flex-start",
+        color: metadataColor,
+        textShadow: metadataShadow,
+      }}>
+        {sourceIndicator}
+        {timestamp !== null && <time className="subtitle-timestamp" dateTime={new Date(timestamp).toISOString()}
+          style={{ fontSize: blendsWithBackground ? 13 : 12, lineHeight: "18px", fontWeight: blendsWithBackground ? 500 : 400,
+            fontFamily: "var(--mimi-ui-font)", fontVariantNumeric: "tabular-nums", letterSpacing: "0.02em" }}>
+          {formatTimestamp(timestamp)}
+        </time>}
+      </div>}
+      <div data-past-caption={!isLast && block.presentation === "history" ? "" : undefined}
+        style={{ display: "flex", alignItems: "flex-start", gap: inlineSource ? 6 : 0 }}>
+      {inlineSource && <span style={{ paddingTop: 4, display: "inline-flex" }}>{sourceIndicator}</span>}
+      <div style={{ display: "flex", flexDirection: "column", gap: laneGap, minWidth: 0, flex: 1 }}>
+        {block.source !== null && displayMode !== "translation" ? (
+          <Lane
+            text={block.source}
+            language={sourceLanguage}
+            kind="source"
+            lines={compact && !openFromStart && budget.source > 0 ? budget.source : null}
+            fontFamily={resolvedFontFamily}
+            fontSize={fontSize}
+            alignment={alignment}
+            displayMode={displayMode}
+            color={sourceColor}
+            tintReference={tintReference}
+            blendsWithBackground={blendsWithBackground}
+            lightBackground={lightBackground}
+            lowOpacityBackground={lowOpacityBackground}
+            motionEnabled={motionEnabled}
+            entering={entering}
+            keepTextOpaque={keepTextOpaque}
+            preserveLineBreaks={preserveLiveLineBreaks && block.presentation === "live"}
+            onMeasure={measureSource}
+          />
+        ) : null}
+        {block.translation !== null && displayMode !== "original" ? (
+          <Lane
+            text={block.translation}
+            language={translationLanguage}
+            kind="translation"
+            lines={compact && !openFromStart && budget.translation > 0 ? budget.translation : null}
+            fontFamily={resolvedFontFamily}
+            fontSize={fontSize}
+            alignment={alignment}
+            displayMode={displayMode}
+            color={sourceColor}
+            tintReference={tintReference}
+            blendsWithBackground={blendsWithBackground}
+            lightBackground={lightBackground}
+            lowOpacityBackground={lowOpacityBackground}
+            motionEnabled={motionEnabled}
+            entering={entering}
+            keepTextOpaque={keepTextOpaque}
+            preserveLineBreaks={preserveLiveLineBreaks && block.presentation === "live"}
+            onMeasure={measureTranslation}
+          />
+        ) : null}
+      </div>
+      </div>
+      {/* The separator scrolls with the sentence above;
+          Immersive Mode keeps space only. */}
+      {showSubtitleDividers && !isLast && !blendsWithBackground ? (
+        <div
+          aria-hidden="true"
+          className="subtitle-separator"
+          style={{
+            height: 1,
+            width: "100%",
+            margin: `${SEPARATOR_MARGIN_Y}px auto`,
+          }}
+        />
+      ) : null}
     </div>
   );
 });
