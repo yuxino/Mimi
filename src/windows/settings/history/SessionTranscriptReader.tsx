@@ -154,7 +154,7 @@ export function SessionTranscriptReader({
       </div>
       {canExportAudio && pageVisible && (
         <SessionAudioPlayer
-          key={`${selectedId ?? "current"}:${selectedAudioSource}:${active}`}
+          key={`${selectedId ?? `current-${audioPreview.archiveRevision}`}:${selectedAudioSource}:${active}`}
           src={active ? null : audioPreview.url}
           segment={audioPreview.segment}
           track={selected?.audioTracks?.find(track => track.source === selectedAudioSource)}
