@@ -2,6 +2,16 @@ import { describe, expect, it, vi } from "vitest";
 import { compactRepetition } from "./compactRepetition";
 
 describe("compact subtitle repetition presentation", () => {
+  it("consumes consecutive runs, then preserves delimiter and grapheme rules", () => {
+    const runs = "中".repeat(120) + "ab".repeat(61) + "👩🏽‍🚀".repeat(30);
+    const folded = "中 ×120ab ×61👩🏽‍🚀 ×30";
+    expect(compactRepetition(runs + "尾")).toBe(folded + "尾");
+    expect(compactRepetition(runs + "，" + "你好，".repeat(40))).toBe(folded + "，你好， ×40");
+    expect(compactRepetition("ab".repeat(60) + "中".repeat(120) + "\u0301"))
+      .toBe("ab ×60" + "中".repeat(120) + "\u0301");
+    expect(compactRepetition("ab".repeat(60) + "x，".repeat(60))).toBe("ab ×60" + "x，".repeat(60));
+  });
+
   it.each([
     ["missing", undefined],
     ["no Intl", undefined],

@@ -48,21 +48,45 @@ function graphemeBreaks(text: string, points: string[]): Uint8Array | null {
   }
 }
 
-/**
- * A compact-display projection only. The caller retains the unmodified caption
- * for reading, accessibility, translation, and opted-in session history.
- *
- * Each period (1–32 Unicode code points) gets one backwards comparison pass.
- * A match length gives the exact number of whole repeated units at that offset.
- * This is O(32n) time and O(n) extra space, including adversarial 64 KiB captions;
- * it never searches each suffix again or uses a repetition backtracking regex.
- */
-export function compactRepetition(text: string): string {
-  if (text.length < MIN_REPEAT_CODE_POINTS) return text;
-  const points = Array.from(text);
-  const length = points.length;
-  if (length < MIN_REPEAT_CODE_POINTS || !mayRepeat(points)) return text;
+// The renderer consumes whole runs from the left. Two candidate periods
+// (at most 32) share at least 120 points, so their gcd is also a period
+// of that overlap (Fine–Wilf). The shortest period divides every longer
+// candidate and covers at least as many whole points. Defer delimiters
+// and any unresolved suffix to the ordinary scan.
+function leadingRuns(points: string[], periods: Uint8Array, counts: Uint32Array): number {
+  let start = 0;
+  // Bound the search through plain prefixes and gaps across the entire
+  // caption. A miss must rule out every period before we advance.
+  let budget = MIN_REPEAT_CODE_POINTS * MAX_PHRASE_CODE_POINTS;
+  if (MIN_REPEAT_CODE_POINTS < 2 * MAX_PHRASE_CODE_POINTS) return start;
+  while (points.length - start >= MIN_REPEAT_CODE_POINTS) {
+    let comparisons = 0;
+    let period = 1;
+    for (; period <= MAX_PHRASE_CODE_POINTS; period += 1) {
+      let end = start + period;
+      while (end < points.length && points[end] === points[end - period]) end += 1;
+      const count = Math.floor((end - start) / period);
+      if (count < MIN_REPEAT_COUNT || count * period < MIN_REPEAT_CODE_POINTS) {
+        comparisons += end - start - period + 1;
+        continue;
+      }
+      if (points.slice(start, start + period).some(point => SEPARATOR.test(point))) return start;
+      periods[start] = period;
+      counts[start] = count;
+      start += count * period;
+      break;
+    }
+    if (period > MAX_PHRASE_CODE_POINTS) {
+      budget -= comparisons;
+      if (budget <= 0) return start;
+      start += 1;
+    }
+  }
+  return start;
+}
 
+function scanSuffix(points: string[], unresolved: number, periods: Uint8Array, counts: Uint32Array): void {
+  const length = points.length;
   const separatorCounts = new Uint32Array(length + 1);
   const nonWhitespaceCounts = new Uint32Array(length + 1);
   for (let index = 0; index < length; index += 1) {
@@ -70,12 +94,10 @@ export function compactRepetition(text: string): string {
     nonWhitespaceCounts[index + 1] = nonWhitespaceCounts[index] + Number(!WHITESPACE.test(points[index]));
   }
 
-  const periods = new Uint8Array(length);
-  const counts = new Uint32Array(length);
   const separated = new Uint8Array(length);
   for (let period = 1; period <= MAX_PHRASE_CODE_POINTS; period += 1) {
     let matching = 0;
-    for (let start = length - period - 1; start >= 0; start -= 1) {
+    for (let start = length - period - 1; start >= unresolved; start -= 1) {
       matching = points[start] === points[start + period] ? matching + 1 : 0;
       const count = 1 + Math.floor(matching / period);
       const span = count * period;
@@ -102,6 +124,27 @@ export function compactRepetition(text: string): string {
       }
     }
   }
+}
+
+/**
+ * A compact-display projection only. The caller retains the unmodified caption
+ * for reading, accessibility, translation, and opted-in session history.
+ *
+ * Each unresolved period (1–32 Unicode code points) gets one backwards comparison pass.
+ * A match length gives the exact number of whole repeated units at that offset.
+ * This is O(32n) time and O(n) extra space, including adversarial 64 KiB captions;
+ * it never searches each suffix again or uses a repetition backtracking regex.
+ */
+export function compactRepetition(text: string): string {
+  if (text.length < MIN_REPEAT_CODE_POINTS) return text;
+  const points = Array.from(text);
+  const length = points.length;
+  if (length < MIN_REPEAT_CODE_POINTS || !mayRepeat(points)) return text;
+
+  const periods = new Uint8Array(length);
+  const counts = new Uint32Array(length);
+  const unresolved = leadingRuns(points, periods, counts);
+  if (length - unresolved >= MIN_REPEAT_CODE_POINTS) scanSuffix(points, unresolved, periods, counts);
 
   const pieces: string[] = [];
   let copyFrom = 0;
