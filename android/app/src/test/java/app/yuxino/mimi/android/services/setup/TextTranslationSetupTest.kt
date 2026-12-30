@@ -14,6 +14,15 @@ class TextTranslationSetupTest {
         assertEquals(cloud.guideUrl, textTranslationSetupUrl(cloud.id, TextTranslationSetupPage.GUIDE))
     }
 
+    @Test fun xinduUsesTheCloudTextPresetAndOpensOnlyItsHomepage() {
+        val preset = TextTranslationPresets.entries.single { it.id == "xindu" }
+        assertEquals("cloud", preset.setupKind)
+        assertEquals("https://xindu.xyz/v1", preset.endpoint)
+        assertEquals("gpt-6.3-astra", preset.model)
+        assertEquals("https://xindu.xyz", textTranslationSetupUrl(preset.id, TextTranslationSetupPage.API_KEY))
+        assertEquals(preset.apiKeyUrl, preset.guideUrl)
+    }
+
     @Test fun localAndKeylessServicesNeverOfferAnApiKeyDestination() {
         for (preset in TextTranslationPresets.entries.filter { it.setupKind != "cloud" }) {
             assertNull(textTranslationSetupUrl(preset.id, TextTranslationSetupPage.API_KEY))

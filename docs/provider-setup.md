@@ -395,7 +395,7 @@ Keep account sign-in inside ChatMock. **Do not enter a ChatGPT password or login
 
 Enable a text model with your chosen provider and obtain its **service address, model ID, and an API key if required**. Select **OpenAI-compatible API** under **Text translation** in Mimi, enter each value, and save.
 
-**Quick setup** offers these 13 editable presets. A preset fills the service address and any example model; enter an available model ID where the field is blank.
+**Quick setup** offers these 14 editable presets. A preset fills the service address and any example model; enter an available model ID where the field is blank.
 
 After choosing a preset, **Get API key** opens its official key console and **Setup guide** explains activation and model selection. The nearby help gives the steps for that service. Local servers offer **Install and set up** instead; keyless services show **No API key needed**. Only clicking an action opens a page, and your unsaved fields remain in the editor.
 
@@ -410,6 +410,7 @@ After choosing a preset, **Get API key** opens its official key console and **Se
 | [Qwen](https://help.aliyun.com/zh/model-studio/compatibility-of-openai-with-dashscope) | An example model is filled in; confirm its region and access. |
 | [Kimi](https://www.kimi.com/help/kimi-api/api-troubleshooting) | Enter a model ID from the matching regional API account. |
 | [SiliconFlow](https://docs.siliconflow.cn/docs/api/chat-completions-post) | Enter an available model ID. |
+| [Xindu](https://xindu.xyz) | Get an API key on the homepage. The preset uses `https://xindu.xyz/v1` and suggests `gpt-6.3-astra`. Choose a model available to your key. |
 | [Volcano Ark / Doubao](https://docs.volcengine.com/docs/ark/base-url-and-authentication?lang=zh) | Enter the model or inference endpoint ID available to your Ark key. |
 | [Tencent TokenHub](https://cloud.tencent.com/document/product/1823/130078) | Enter a model ID enabled in TokenHub. |
 | [Baidu Qianfan](https://cloud.baidu.com/doc/qianfan-docs/s/Fm9l6ocai) | Enter a model ID enabled in Qianfan. |

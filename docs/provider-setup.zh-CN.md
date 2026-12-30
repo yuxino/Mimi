@@ -381,7 +381,7 @@ OpenRouter 的 `/audio/transcriptions` 使用 JSON 里的 base64 WAV（`input_au
 
 向你选择的服务提供方开通文字模型，获取**服务地址、模型 ID，以及按需提供的 API Key**。在 Mimi 的「文字翻译」选择「**OpenAI 兼容接口**」，分别填写并保存。
 
-「**快速填写**」提供以下 13 项可编辑预设，填入服务地址及适用的示例模型；模型字段为空时，需填写实际可用的模型 ID。
+「**快速填写**」提供以下 14 项可编辑预设，填入服务地址及适用的示例模型；模型字段为空时，需填写实际可用的模型 ID。
 
 选择预设后，使用附近的「**获取 API Key**」打开对应官方密钥管理页，用「**配置指南**」查看开通和模型选择步骤；帮助图标会说明当前服务的操作顺序。本机服务提供「**安装与设置**」，免 Key 服务明确显示「**无需 API Key**」。只有点击操作才打开网页，未保存的字段会保留在编辑器里。
 
@@ -397,6 +397,7 @@ OpenRouter 的 `/audio/transcriptions` 使用 JSON 里的 base64 WAV（`input_au
 | [Index-Translate](https://github.com/bilibili/Index-Translate/blob/main/inference/llm/call_api.py) | 预填 `Index-Translate-35B-A3B`；公开示例无需 API Key。 |
 | [腾讯 TokenHub](https://cloud.tencent.com/document/product/1823/130078) | 填写 TokenHub 已开通的模型 ID。 |
 | [百度千帆](https://cloud.baidu.com/doc/qianfan-docs/s/Fm9l6ocai) | 填写千帆已开通的模型 ID。 |
+| [Xindu](https://xindu.xyz) | 在首页获取 API 密钥。预设地址为 `https://xindu.xyz/v1`，示例模型为 `gpt-6.3-astra`，可换成该密钥可用的模型。 |
 | [火山方舟 / 豆包](https://docs.volcengine.com/docs/ark/base-url-and-authentication?lang=zh) | 填写方舟 Key 可用的模型或推理接入点 ID。 |
 | [Ollama](https://docs.ollama.com/api/openai-compatibility) | 填写已下载的模型 ID，并启动本机服务。 |
 | [LM Studio](https://lmstudio.ai/docs/developer/openai-compat) | 填写服务器已加载的模型 ID，并启动本机服务。 |
