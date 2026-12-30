@@ -213,11 +213,12 @@ pub fn decode(bytes: &[u8]) -> Result<String, OpenAICompatibleError> {
     }
     let value: Value =
         serde_json::from_slice(bytes).map_err(|_| OpenAICompatibleError::Response)?;
-    if let Some(failure) = value
-        .get("error")
-        .and_then(crate::core::protocols::openai_error::Rejection::from_error)
-    {
-        return Err(OpenAICompatibleError::Classified(failure));
+    // A gateway can return HTTP 200 with both an error and partial choices.
+    // Never turn a rejected completion into a subtitle or expose its message.
+    if let Some(error) = value.get("error").filter(|error| !error.is_null()) {
+        return Err(Rejection::from_error(error)
+            .map(OpenAICompatibleError::Classified)
+            .unwrap_or(OpenAICompatibleError::Response));
     }
     let choice = value
         .get("choices")
@@ -411,6 +412,31 @@ mod tests {
                 &generic()
             )
             .is_ok());
+        }
+    }
+
+    #[test]
+    fn error_envelopes_take_precedence_over_usable_choices() {
+        let response = |error: Value| {
+            let body = json!({
+                "error": error,
+                "choices": [{"finish_reason": "stop", "message": {"content": "Synthetic translation"}}]
+            });
+            decode(body.to_string().as_bytes())
+        };
+        assert_eq!(response(Value::Null).unwrap(), "Synthetic translation");
+        assert_eq!(
+            response(json!({"code": "invalid_api_key"})),
+            Err(OpenAICompatibleError::Classified(Rejection::Authentication))
+        );
+        for error in [
+            json!({"code": 429, "message": "private provider text"}),
+            json!({"type": "unknown_gateway_error"}),
+            json!("private provider text"),
+        ] {
+            let failure = response(error).unwrap_err();
+            assert_eq!(failure, OpenAICompatibleError::Response);
+            assert!(!format!("{failure:?} {failure}").contains("private"));
         }
     }
 
