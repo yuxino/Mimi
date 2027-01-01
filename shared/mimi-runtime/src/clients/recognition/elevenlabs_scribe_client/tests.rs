@@ -1035,7 +1035,7 @@ async fn stop_waits_for_a_long_draft_commit_beyond_the_old_short_timeout() {
                         partials += 1;
                         send(
                             &mut socket,
-                            json!({"message_type":"partial_transcript","text":"and those who are qualified to do a job abroad"}),
+                            json!({"message_type":"partial_transcript","text":"and those who are qualified to do a job"}),
                         )
                         .await;
                     } else {
