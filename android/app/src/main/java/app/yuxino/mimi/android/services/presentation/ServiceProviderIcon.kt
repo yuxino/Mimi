@@ -34,6 +34,7 @@ internal fun translationPresetIcon(presetId: String?): Int = when (presetId) {
     "kimi" -> R.drawable.ic_provider_kimi
     "siliconflow" -> R.drawable.ic_provider_siliconflow
     "openrouter" -> R.drawable.ic_provider_openrouter
+    "aimlapi" -> R.drawable.ic_provider_aimlapi
     "indexTranslate" -> R.drawable.ic_provider_index_translate
     "tencentTokenHub" -> R.drawable.ic_provider_tencent
     "baiduQianfan" -> R.drawable.ic_provider_baidu_qianfan

@@ -8,6 +8,8 @@ import siliconflow from "../../assets/providers/siliconflow.svg";
 import siliconflowDark from "../../assets/providers/siliconflow-white.svg";
 import openrouter from "../../assets/providers/openrouter.svg";
 import openrouterDark from "../../assets/providers/openrouter-white.svg";
+import aimlapi from "../../assets/providers/aimlapi.svg";
+import aimlapiDark from "../../assets/providers/aimlapi-white.svg";
 import bilibili from "../../assets/providers/bilibili.png";
 import ollama from "../../assets/providers/ollama.svg";
 import lmStudio from "../../assets/providers/lm-studio.svg";
@@ -27,6 +29,7 @@ const MARKS: Record<PresetId, Mark> = {
   kimi: { light: kimi, dark: kimiDark },
   siliconflow: { light: siliconflow, dark: siliconflowDark },
   openrouter: { light: openrouter, dark: openrouterDark },
+  aimlapi: { light: aimlapi, dark: aimlapiDark },
   indexTranslate: { light: bilibili },
   tencentTokenHub: { provider: "tencentCloud" },
   baiduQianfan: { light: baiduQianfan },

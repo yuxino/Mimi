@@ -1296,6 +1296,35 @@
         "ar": "أنشئ مفتاح API من إعدادات المفاتيح في OpenRouter والصقه هنا. انسخ المعرّف الكامل بصيغة provider/model من صفحة النموذج وتأكّد من أن حسابك يتيح استخدامه."
       }
     },
+    "compatibleSetupAimlapiHelp": {
+      "scope": [
+        "desktop",
+        "android"
+      ],
+      "androidResource": "translation_setup_aimlapi_help",
+      "desktopSetting": null,
+      "translations": {
+        "zh": "在 AI/ML API 的密钥页面创建 API Key 并粘贴到此处。已预填示例模型，也可以从模型目录复制完整的「提供商/模型」ID 替换。",
+        "zh-TW": "在 AI/ML API 的金鑰頁面建立 API Key 並貼到此處。已預填範例模型，也可以從模型目錄複製完整的「提供商/模型」ID 替換。",
+        "en": "Create an API key on the AI/ML API keys page and paste it here. An example model is filled in; you can replace it with any complete provider/model ID from the model catalog.",
+        "ja": "AI/ML API のキー画面で API キーを作成し、ここに貼り付けます。例のモデルが入力済みです。モデル一覧から「提供元/モデル」の完全な ID をコピーして置き換えることもできます。",
+        "de": "Erstellen Sie auf der Schlüsselseite von AI/ML API einen API-Schlüssel und fügen Sie ihn hier ein. Ein Beispielmodell ist eingetragen; Sie können es durch eine vollständige Anbieter/Modell-ID aus dem Modellkatalog ersetzen.",
+        "ko": "AI/ML API 키 페이지에서 API 키를 만들어 여기에 붙여넣으세요. 예시 모델이 입력되어 있으며, 모델 목록에서 제공업체/모델 형식의 전체 ID를 복사해 바꿀 수 있습니다.",
+        "fr": "Créez une clé API sur la page des clés AI/ML API et collez-la ici. Un modèle d’exemple est prérempli ; vous pouvez le remplacer par un identifiant complet fournisseur/modèle du catalogue.",
+        "th": "สร้าง API key ในหน้าคีย์ของ AI/ML API แล้ววางที่นี่ มีโมเดลตัวอย่างกรอกไว้แล้ว และสามารถแทนที่ด้วย ID แบบเต็มในรูปแบบผู้ให้บริการ/โมเดลจากรายการโมเดลได้",
+        "ru": "Создайте API-ключ на странице ключей AI/ML API и вставьте его сюда. Пример модели уже заполнен; его можно заменить полным идентификатором provider/model из каталога моделей.",
+        "es": "Crea una clave API en la página de claves de AI/ML API y pégala aquí. Hay un modelo de ejemplo rellenado; puedes sustituirlo por cualquier identificador completo provider/model del catálogo de modelos.",
+        "pt-BR": "Crie uma chave de API na página de chaves da AI/ML API e cole-a aqui. Um modelo de exemplo já vem preenchido; você pode substituí-lo por qualquer identificador completo provider/model do catálogo de modelos.",
+        "it": "Crea una chiave API nella pagina delle chiavi di AI/ML API e incollala qui. È già inserito un modello di esempio; puoi sostituirlo con qualsiasi identificativo completo provider/model del catalogo dei modelli.",
+        "vi": "Tạo khóa API trong trang khóa của AI/ML API rồi dán vào đây. Đã điền sẵn một mô hình mẫu; bạn có thể thay bằng ID đầy đủ dạng provider/model từ danh mục mô hình.",
+        "id": "Buat kunci API di halaman kunci AI/ML API lalu tempel di sini. Model contoh sudah diisi; Anda dapat menggantinya dengan ID lengkap provider/model dari katalog model.",
+        "tr": "AI/ML API anahtar sayfasında bir API anahtarı oluşturup buraya yapıştırın. Örnek bir model doldurulmuştur; model kataloğundaki tam provider/model kimliklerinden biriyle değiştirebilirsiniz.",
+        "pl": "Utwórz klucz API na stronie kluczy AI/ML API i wklej go tutaj. Przykładowy model jest już wpisany; możesz zastąpić go pełnym identyfikatorem provider/model z katalogu modeli.",
+        "nl": "Maak een API-sleutel aan op de sleutelpagina van AI/ML API en plak deze hier. Er is een voorbeeldmodel ingevuld; je kunt het vervangen door een volledige provider/model-ID uit de modelcatalogus.",
+        "uk": "Створіть API-ключ на сторінці ключів AI/ML API і вставте його сюди. Приклад моделі вже заповнено; його можна замінити повним ідентифікатором provider/model з каталогу моделей.",
+        "ar": "أنشئ مفتاح API من صفحة المفاتيح في AI/ML API والصقه هنا. تم ملء نموذج مثال مسبقًا، ويمكنك استبداله بأي معرّف كامل بصيغة provider/model من دليل النماذج."
+      }
+    },
     "compatibleSetupIndexHelp": {
       "scope": [
         "desktop",
@@ -2998,6 +3027,16 @@
       "guideUrl": "https://lmstudio.ai/docs/developer/core/server",
       "setupKind": "local",
       "setupHelpKey": "compatibleSetupLMStudioHelp"
+    },
+    {
+      "id": "aimlapi",
+      "label": "AI/ML API",
+      "endpoint": "https://api.aimlapi.com/v1",
+      "model": "openai/gpt-4o-mini",
+      "apiKeyUrl": "https://aimlapi.com/app/keys",
+      "guideUrl": "https://docs.aimlapi.com/quickstart/simple-model",
+      "setupKind": "cloud",
+      "setupHelpKey": "compatibleSetupAimlapiHelp"
     },
     {
       "id": "qwen",
