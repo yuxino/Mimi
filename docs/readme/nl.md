@@ -93,6 +93,10 @@ Ondersteunt ook [aangepaste spraakherkenning](../provider-setup.md#custom-recogn
 
 Ondersteunt ook OpenAI / Gemini / xAI Grok / OpenRouter, [DeepLX](../provider-setup.md#deeplx), [ChatMock](../provider-setup.md#chatmock) en elke [OpenAI-compatibele API](../provider-setup.md#openai-compatible).
 
+## Hulpmiddelen van de community
+
+[Mimi Companion](https://github.com/Zou-Zhongyuan/mimi-companion) is een onafhankelijk project van [@Zou-Zhongyuan](https://github.com/Zou-Zhongyuan). Op een Mac met Apple silicon kun je er lokaal spraak mee omzetten naar tekst met MLX-Whisper en opgeslagen ondertitels en opnamen per vak ordenen. [Instellingen en privacy](../provider-setup.md#mlx-whisper)
+
 ## Star History
 
 Helpt Mimi je vooruit? Geef het project gerust een **Star**!

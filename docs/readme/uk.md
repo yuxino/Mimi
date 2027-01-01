@@ -93,6 +93,10 @@
 
 Також підтримується OpenAI / Gemini / xAI Grok / OpenRouter, [DeepLX](../provider-setup.md#deeplx), [ChatMock](../provider-setup.md#chatmock) і будь-який [OpenAI-сумісний API](../provider-setup.md#openai-compatible).
 
+## Інструменти спільноти
+
+[Mimi Companion](https://github.com/Zou-Zhongyuan/mimi-companion) — незалежний проєкт від [@Zou-Zhongyuan](https://github.com/Zou-Zhongyuan). На Mac із чипом Apple він дає змогу локально розпізнавати мовлення за допомогою MLX-Whisper і впорядковувати збережені субтитри та записи за навчальними курсами. [Налаштування та конфіденційність](../provider-setup.md#mlx-whisper)
+
 ## Star History
 
 Якщо Mimi став у пригоді, підтримайте проєкт зіркою **Star**!

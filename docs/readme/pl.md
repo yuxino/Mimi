@@ -93,6 +93,10 @@ Obsługuje też [własne rozpoznawanie mowy](../provider-setup.md#custom-recogni
 
 Obsługuje też OpenAI / Gemini / xAI Grok / OpenRouter, [DeepLX](../provider-setup.md#deeplx), [ChatMock](../provider-setup.md#chatmock) i każde [API zgodne z OpenAI](../provider-setup.md#openai-compatible).
 
+## Narzędzia społeczności
+
+[Mimi Companion](https://github.com/Zou-Zhongyuan/mimi-companion) to niezależny projekt autorstwa [@Zou-Zhongyuan](https://github.com/Zou-Zhongyuan). Na Macach z układem Apple pozwala lokalnie transkrybować mowę za pomocą MLX-Whisper oraz porządkować zapisane napisy i nagrania według przedmiotów. [Konfiguracja i prywatność](../provider-setup.md#mlx-whisper)
+
 ## Star History
 
 Jeśli Mimi jest dla Ciebie pomocny, zostaw **Star**!

@@ -93,6 +93,10 @@
 
 OpenAI / Gemini / xAI Grok / OpenRouter, [DeepLX](../provider-setup.md#deeplx), [ChatMock](../provider-setup.md#chatmock) 및 모든 [OpenAI 호환 API](../provider-setup.md#openai-compatible)도 지원합니다.
 
+## 커뮤니티 도구
+
+[Mimi Companion](https://github.com/Zou-Zhongyuan/mimi-companion)은 [@Zou-Zhongyuan](https://github.com/Zou-Zhongyuan) 님이 만든 독립 프로젝트입니다. Apple Silicon이 탑재된 Mac에서 MLX-Whisper로 음성을 로컬에서 인식하고 저장한 자막과 녹음을 강의별로 정리할 수 있습니다. [설정 및 개인정보 보호](../provider-setup.md#mlx-whisper)
+
 ## Star History
 
 Mimi가 도움이 되었다면 **Star** 로 응원해 주세요!

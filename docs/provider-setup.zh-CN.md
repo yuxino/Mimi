@@ -282,6 +282,16 @@ OpenRouter 的 `/audio/transcriptions` 使用 JSON 里的 base64 WAV（`input_au
 - 远程地址强制使用 `https://`；只有本机回环（`localhost`、`127.0.0.1`、`[::1]`）允许 `http://`。地址不允许包含用户名、密码、查询参数或片段。
 - API Key 为选填；同一地址下修改模型时留空密钥框会保留已保存的 Key，更换服务地址时不会把旧 Key 跨地址沿用。
 
+<a id="mlx-whisper"></a>
+
+#### 在配备 Apple 芯片的 Mac 上使用 MLX-Whisper
+
+[Mimi Companion](https://github.com/Zou-Zhongyuan/mimi-companion) 是第三方工具。先在 Mac 上安装它所需的 Python 依赖，启动本地识别服务。然后在 Mimi 里添加自定义 HTTP 识别，选择 **Faster-Whisper (Local)** 预设。保留默认地址和模型 `whisper-1`，API Key 留空。需要本地翻译时，可在支持的 Mac 上选择 [Apple 翻译](#apple-translation)。
+
+离线使用前，先联网试着转写一小段人声。如果本机还没有模型，Mimi Companion 会从 Hugging Face 下载。「检查识别」只发送静音，模型还没下载时也可能通过。
+
+可选的导出工具默认读取所有已结束的会话。运行导出脚本时加上 `--no-notify --no-dialog`，可以关闭带字幕预览的通知和弹窗。如果只想把副本留在本机，请选一个不会同步到云端的目录，跳过 Google Drive 上传和 Colab。
+
 ### 2. 自定义实时 WebSocket 识别（OpenAI 实时兼容 / DashScope 协议）
 
 适用于支持双向实时语音 WebSocket 协议的服务：

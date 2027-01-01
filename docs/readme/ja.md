@@ -93,6 +93,10 @@
 
 OpenAI / Gemini / xAI Grok / OpenRouter、[DeepLX](../provider-setup.md#deeplx)、[ChatMock](../provider-setup.md#chatmock)、任意の [OpenAI 互換 API](../provider-setup.md#openai-compatible) にも対応。
 
+## コミュニティツール
+
+[Mimi Companion](https://github.com/Zou-Zhongyuan/mimi-companion) は [@Zou-Zhongyuan](https://github.com/Zou-Zhongyuan) が独自に開発したツールです。Apple シリコン搭載 Mac で MLX-Whisper を使って音声をローカルで文字起こししたり、保存した字幕や録音を授業ごとに整理したりできます。[設定とプライバシー](../provider-setup.md#mlx-whisper)
+
 ## Star History
 
 Mimi が役に立ったら、ぜひ **Star** で応援してください！
