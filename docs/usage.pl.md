@@ -2,7 +2,7 @@
 
 [Wróć do README](readme/pl.md)
 
-[English](usage.md) · [简体中文](usage.zh-CN.md) · [繁體中文](usage.zh-TW.md) · [日本語](usage.ja.md) · [ภาษาไทย](usage.th.md) · [한국어](usage.ko.md) · [Français](usage.fr.md) · [Deutsch](usage.de.md) · [Русский](usage.ru.md) · [Español](usage.es.md) · [Português (Brasil)](usage.pt-BR.md) · [Italiano](usage.it.md) · [Tiếng Việt](usage.vi.md) · [Bahasa Indonesia](usage.id.md) · [Türkçe](usage.tr.md) · [Polski](usage.pl.md) · [Nederlands](usage.nl.md) · [Українська](usage.uk.md)
+[English](usage.md) · [简体中文](usage.zh-CN.md) · [繁體中文](usage.zh-TW.md) · [日本語](usage.ja.md) · [ภาษาไทย](usage.th.md) · [한국어](usage.ko.md) · [Français](usage.fr.md) · [Deutsch](usage.de.md) · [Русский](usage.ru.md) · [Español](usage.es.md) · [Português (Brasil)](usage.pt-BR.md) · [Italiano](usage.it.md) · [Tiếng Việt](usage.vi.md) · [Bahasa Indonesia](usage.id.md) · [Türkçe](usage.tr.md) · [Polski](usage.pl.md) · [Nederlands](usage.nl.md) · [Українська](usage.uk.md) · [Bahasa Melayu](usage.ms.md)
 
 Linki aktywacji, pola poświadczeń i aktualne modele są w [przewodniku konfiguracji usług (angielski)](provider-setup.md#services).
 
@@ -94,7 +94,7 @@ Znaczniki czasu wskazują moment zatwierdzenia napisów. Plik WAV pomija pauzy i
 
 ## Wyświetlanie napisów
 
-Wybierz język interfejsu pulpitu w Ustawienia → Ogólne: chiński uproszczony, chiński tradycyjny, angielski, japoński, niemiecki, koreański, francuski, tajski, rosyjski, hiszpański, portugalski brazylijski, włoski, wietnamski, indonezyjski, turecki, polski, niderlandzki albo ukraiński. Opcja systemowa podąża za językiem systemu; zmiana języka interfejsu zachowuje bieżące edycje i stan napisów. Języki rozpoznawania i tłumaczenia wybiera się osobno.
+Wybierz język interfejsu pulpitu w Ustawienia → Ogólne: chiński uproszczony, chiński tradycyjny, angielski, japoński, niemiecki, koreański, francuski, tajski, rosyjski, hiszpański, portugalski brazylijski, włoski, wietnamski, indonezyjski, turecki, polski, niderlandzki, ukraiński, arabski albo malajski. Opcja systemowa podąża za językiem systemu; zmiana języka interfejsu zachowuje bieżące edycje i stan napisów. Języki rozpoznawania i tłumaczenia wybiera się osobno.
 
 W Ustawieniach wybierz jedną z pięciu próbek koloru napisów (domyślnie białą) albo użyj następującej próbki własnej, aby otworzyć systemowy wybór koloru. Dźwięk systemowy i mikrofon mają osobne ustawienia koloru. Podgląd i pływające napisy aktualizują się od razu, także w trybie immersyjnym. W trybie dwujęzycznym oryginał jest wizualnie łagodniejszy niż tłumaczenie.
 

@@ -2,7 +2,7 @@
 
 [Zurück zur README](readme/de.md)
 
-[English](usage.md) · [简体中文](usage.zh-CN.md) · [繁體中文](usage.zh-TW.md) · [日本語](usage.ja.md) · [ภาษาไทย](usage.th.md) · [한국어](usage.ko.md) · [Français](usage.fr.md) · [Deutsch](usage.de.md) · [Русский](usage.ru.md) · [Español](usage.es.md) · [Português (Brasil)](usage.pt-BR.md) · [Italiano](usage.it.md) · [Tiếng Việt](usage.vi.md) · [Bahasa Indonesia](usage.id.md) · [Türkçe](usage.tr.md) · [Polski](usage.pl.md) · [Nederlands](usage.nl.md) · [Українська](usage.uk.md)
+[English](usage.md) · [简体中文](usage.zh-CN.md) · [繁體中文](usage.zh-TW.md) · [日本語](usage.ja.md) · [ภาษาไทย](usage.th.md) · [한국어](usage.ko.md) · [Français](usage.fr.md) · [Deutsch](usage.de.md) · [Русский](usage.ru.md) · [Español](usage.es.md) · [Português (Brasil)](usage.pt-BR.md) · [Italiano](usage.it.md) · [Tiếng Việt](usage.vi.md) · [Bahasa Indonesia](usage.id.md) · [Türkçe](usage.tr.md) · [Polski](usage.pl.md) · [Nederlands](usage.nl.md) · [Українська](usage.uk.md) · [Bahasa Melayu](usage.ms.md)
 
 Links zur Freischaltung, Zugangsdaten und aktuelle Modelle findest du in der [Anleitung zur Anbietereinrichtung (Englisch)](provider-setup.md#services).
 
@@ -95,7 +95,7 @@ Die Zeitstempel geben an, wann die Untertitel bestätigt wurden. Da in der WAV-D
 
 ## Untertitelanzeige
 
-Wähle die Oberflächensprache unter Einstellungen → Allgemein: vereinfachtes oder traditionelles Chinesisch, Englisch, Japanisch, Deutsch, Koreanisch, Französisch, Thai, Russisch, Spanisch, brasilianisches Portugiesisch, Italienisch, Vietnamesisch, Indonesisch, Türkisch, Polnisch, Niederländisch oder Ukrainisch. Die Systemoption folgt der Systemsprache. Ein Sprachwechsel erhält aktuelle Eingaben und den Untertitelzustand. Erkennungs- und Übersetzungssprache werden getrennt gewählt.
+Wähle die Oberflächensprache unter Einstellungen → Allgemein: vereinfachtes oder traditionelles Chinesisch, Englisch, Japanisch, Deutsch, Koreanisch, Französisch, Thai, Russisch, Spanisch, brasilianisches Portugiesisch, Italienisch, Vietnamesisch, Indonesisch, Türkisch, Polnisch, Niederländisch, Ukrainisch, Arabisch oder Malaiisch. Die Systemoption folgt der Systemsprache. Ein Sprachwechsel erhält aktuelle Eingaben und den Untertitelzustand. Erkennungs- und Übersetzungssprache werden getrennt gewählt.
 
 Wähle in Einstellungen eine von fünf Farben (standardmäßig Weiß) oder öffne die Systemfarbauswahl über das benutzerdefinierte Farbfeld dahinter. Systemaudio und Mikrofon haben getrennte Farben. Vorschau und schwebende Untertitel ändern sich sofort, auch im immersiven Modus. Zweisprachige Untertitel zeigen das Original dezenter als die Übersetzung.
 

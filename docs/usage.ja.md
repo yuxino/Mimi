@@ -2,7 +2,7 @@
 
 [README に戻る](readme/ja.md)
 
-[English](usage.md) · [简体中文](usage.zh-CN.md) · [繁體中文](usage.zh-TW.md) · [日本語](usage.ja.md) · [ภาษาไทย](usage.th.md) · [한국어](usage.ko.md) · [Français](usage.fr.md) · [Deutsch](usage.de.md) · [Русский](usage.ru.md) · [Español](usage.es.md) · [Português (Brasil)](usage.pt-BR.md) · [Italiano](usage.it.md) · [Tiếng Việt](usage.vi.md) · [Bahasa Indonesia](usage.id.md) · [Türkçe](usage.tr.md) · [Polski](usage.pl.md) · [Nederlands](usage.nl.md) · [Українська](usage.uk.md)
+[English](usage.md) · [简体中文](usage.zh-CN.md) · [繁體中文](usage.zh-TW.md) · [日本語](usage.ja.md) · [ภาษาไทย](usage.th.md) · [한국어](usage.ko.md) · [Français](usage.fr.md) · [Deutsch](usage.de.md) · [Русский](usage.ru.md) · [Español](usage.es.md) · [Português (Brasil)](usage.pt-BR.md) · [Italiano](usage.it.md) · [Tiếng Việt](usage.vi.md) · [Bahasa Indonesia](usage.id.md) · [Türkçe](usage.tr.md) · [Polski](usage.pl.md) · [Nederlands](usage.nl.md) · [Українська](usage.uk.md) · [Bahasa Melayu](usage.ms.md)
 
 サービスの有効化、認証情報の入力項目、使用中のモデルは[サービス設定ガイド（英語）](provider-setup.md#services)をご覧ください。
 
@@ -95,7 +95,7 @@ macOS 14.2 以降の新規インストールでは、全アプリと特定アプ
 
 ## 字幕の表示
 
-「設定 → 一般」で表示言語を選べます。簡体字中国語、繁体字中国語、英語、日本語、ドイツ語、韓国語、フランス語、タイ語、ロシア語、スペイン語、ブラジルポルトガル語、イタリア語、ベトナム語、インドネシア語、トルコ語、ポーランド語、オランダ語、ウクライナ語に対応しています。「システムに従う」はシステムの言語を使用します。表示言語を変えても編集中の内容や字幕の状態は維持されます。認識言語と翻訳先の言語は別に選んでください。
+「設定 → 一般」で表示言語を選べます。簡体字中国語、繁体字中国語、英語、日本語、ドイツ語、韓国語、フランス語、タイ語、ロシア語、スペイン語、ブラジルポルトガル語、イタリア語、ベトナム語、インドネシア語、トルコ語、ポーランド語、オランダ語、ウクライナ語、アラビア語、マレー語に対応しています。「システムに従う」はシステムの言語を使用します。表示言語を変えても編集中の内容や字幕の状態は維持されます。認識言語と翻訳先の言語は別に選んでください。
 
 設定で 5 種類の色（初期設定は白）を選ぶか、その後ろのカスタム色からシステムのカラーピッカーを開けます。システム音声とマイクの色は個別に設定します。プレビューと字幕はすぐに更新され、イマーシブモードでも有効です。二言語表示では原文を翻訳より控えめな明暗で表示します。
 

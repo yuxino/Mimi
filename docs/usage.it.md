@@ -2,7 +2,7 @@
 
 [Torna al README](readme/it.md)
 
-[English](usage.md) · [简体中文](usage.zh-CN.md) · [繁體中文](usage.zh-TW.md) · [日本語](usage.ja.md) · [ภาษาไทย](usage.th.md) · [한국어](usage.ko.md) · [Français](usage.fr.md) · [Deutsch](usage.de.md) · [Русский](usage.ru.md) · [Español](usage.es.md) · [Português (Brasil)](usage.pt-BR.md) · [Italiano](usage.it.md) · [Tiếng Việt](usage.vi.md) · [Bahasa Indonesia](usage.id.md) · [Türkçe](usage.tr.md) · [Polski](usage.pl.md) · [Nederlands](usage.nl.md) · [Українська](usage.uk.md)
+[English](usage.md) · [简体中文](usage.zh-CN.md) · [繁體中文](usage.zh-TW.md) · [日本語](usage.ja.md) · [ภาษาไทย](usage.th.md) · [한국어](usage.ko.md) · [Français](usage.fr.md) · [Deutsch](usage.de.md) · [Русский](usage.ru.md) · [Español](usage.es.md) · [Português (Brasil)](usage.pt-BR.md) · [Italiano](usage.it.md) · [Tiếng Việt](usage.vi.md) · [Bahasa Indonesia](usage.id.md) · [Türkçe](usage.tr.md) · [Polski](usage.pl.md) · [Nederlands](usage.nl.md) · [Українська](usage.uk.md) · [Bahasa Melayu](usage.ms.md)
 
 I link di attivazione, i campi delle credenziali e i modelli attuali sono nella [guida alla configurazione dei servizi (inglese)](provider-setup.md#services).
 
@@ -94,7 +94,7 @@ Gli orari dei sottotitoli indicano il momento della conferma. Il file WAV omette
 
 ## Visualizzazione dei sottotitoli
 
-Scegli la lingua dell’interfaccia desktop in Impostazioni → Generali: cinese semplificato, cinese tradizionale, inglese, giapponese, tedesco, coreano, francese, thailandese, russo, spagnolo, portoghese brasiliano, italiano, vietnamita, indonesiano, turco, polacco, olandese o ucraino. L’opzione di sistema segue la lingua del sistema; cambiare la lingua dell’interfaccia conserva le modifiche correnti e lo stato dei sottotitoli. Le lingue di riconoscimento e di traduzione si scelgono separatamente.
+Scegli la lingua dell’interfaccia desktop in Impostazioni → Generali: cinese semplificato, cinese tradizionale, inglese, giapponese, tedesco, coreano, francese, thailandese, russo, spagnolo, portoghese brasiliano, italiano, vietnamita, indonesiano, turco, polacco, olandese, ucraino, arabo o malese. L’opzione di sistema segue la lingua del sistema; cambiare la lingua dell’interfaccia conserva le modifiche correnti e lo stato dei sottotitoli. Le lingue di riconoscimento e di traduzione si scelgono separatamente.
 
 In Impostazioni, scegli uno dei cinque campioni di colore dei sottotitoli (bianco per impostazione predefinita), oppure usa il campione personalizzato successivo per aprire il selettore di colore del desktop. Audio di sistema e microfono hanno colori distinti. L’anteprima e i sottotitoli fluttuanti si aggiornano subito, anche in modalità immersiva. In modalità bilingue, l’originale resta visivamente più tenue della traduzione.
 

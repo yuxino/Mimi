@@ -2,7 +2,7 @@
 
 [README’ye dön](readme/tr.md)
 
-[English](usage.md) · [简体中文](usage.zh-CN.md) · [繁體中文](usage.zh-TW.md) · [日本語](usage.ja.md) · [ภาษาไทย](usage.th.md) · [한국어](usage.ko.md) · [Français](usage.fr.md) · [Deutsch](usage.de.md) · [Русский](usage.ru.md) · [Español](usage.es.md) · [Português (Brasil)](usage.pt-BR.md) · [Italiano](usage.it.md) · [Tiếng Việt](usage.vi.md) · [Bahasa Indonesia](usage.id.md) · [Türkçe](usage.tr.md) · [Polski](usage.pl.md) · [Nederlands](usage.nl.md) · [Українська](usage.uk.md)
+[English](usage.md) · [简体中文](usage.zh-CN.md) · [繁體中文](usage.zh-TW.md) · [日本語](usage.ja.md) · [ภาษาไทย](usage.th.md) · [한국어](usage.ko.md) · [Français](usage.fr.md) · [Deutsch](usage.de.md) · [Русский](usage.ru.md) · [Español](usage.es.md) · [Português (Brasil)](usage.pt-BR.md) · [Italiano](usage.it.md) · [Tiếng Việt](usage.vi.md) · [Bahasa Indonesia](usage.id.md) · [Türkçe](usage.tr.md) · [Polski](usage.pl.md) · [Nederlands](usage.nl.md) · [Українська](usage.uk.md) · [Bahasa Melayu](usage.ms.md)
 
 Etkinleştirme bağlantıları, kimlik bilgisi alanları ve güncel modeller [hizmet kurulum kılavuzunda (İngilizce)](provider-setup.md#services) bulunur.
 
@@ -94,7 +94,7 @@ Altyazıların zaman damgaları onay anını gösterir. WAV dosyası duraklamala
 
 ## Altyazı görünümü
 
-Masaüstü arayüz dilini Ayarlar → Genel’de seçin: Basitleştirilmiş Çince, Geleneksel Çince, İngilizce, Japonca, Almanca, Korece, Fransızca, Tayca, Rusça, İspanyolca, Brezilya Portekizcesi, İtalyanca, Vietnamca, Endonezce, Türkçe, Lehçe, Felemenkçe veya Ukraynaca. Sistem seçeneği sistem dilini izler; arayüz dilini değiştirmek geçerli düzenlemeleri ve altyazı durumunu korur. Tanıma ve çeviri dilleri ayrı seçilir.
+Masaüstü arayüz dilini Ayarlar → Genel’de seçin: Basitleştirilmiş Çince, Geleneksel Çince, İngilizce, Japonca, Almanca, Korece, Fransızca, Tayca, Rusça, İspanyolca, Brezilya Portekizcesi, İtalyanca, Vietnamca, Endonezce, Türkçe, Lehçe, Felemenkçe, Ukraynaca, Arapça veya Malayca. Sistem seçeneği sistem dilini izler; arayüz dilini değiştirmek geçerli düzenlemeleri ve altyazı durumunu korur. Tanıma ve çeviri dilleri ayrı seçilir.
 
 Ayarlar’da beş altyazı renk örneğinden birini seçin (varsayılan beyaz) veya ardından gelen özel örneği kullanarak masaüstü renk seçicisini açın. Sistem sesi ve mikrofonun ayrı renk ayarları vardır. Önizleme ve yüzen altyazılar, Odak modu dahil hemen güncellenir. İki dilli modda özgün metin çeviriden görsel olarak daha yumuşak kalır.
 

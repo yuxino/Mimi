@@ -2,7 +2,7 @@
 
 [Kembali ke README](readme/id.md)
 
-[English](usage.md) · [简体中文](usage.zh-CN.md) · [繁體中文](usage.zh-TW.md) · [日本語](usage.ja.md) · [ภาษาไทย](usage.th.md) · [한국어](usage.ko.md) · [Français](usage.fr.md) · [Deutsch](usage.de.md) · [Русский](usage.ru.md) · [Español](usage.es.md) · [Português (Brasil)](usage.pt-BR.md) · [Italiano](usage.it.md) · [Tiếng Việt](usage.vi.md) · [Bahasa Indonesia](usage.id.md) · [Türkçe](usage.tr.md) · [Polski](usage.pl.md) · [Nederlands](usage.nl.md) · [Українська](usage.uk.md)
+[English](usage.md) · [简体中文](usage.zh-CN.md) · [繁體中文](usage.zh-TW.md) · [日本語](usage.ja.md) · [ภาษาไทย](usage.th.md) · [한국어](usage.ko.md) · [Français](usage.fr.md) · [Deutsch](usage.de.md) · [Русский](usage.ru.md) · [Español](usage.es.md) · [Português (Brasil)](usage.pt-BR.md) · [Italiano](usage.it.md) · [Tiếng Việt](usage.vi.md) · [Bahasa Indonesia](usage.id.md) · [Türkçe](usage.tr.md) · [Polski](usage.pl.md) · [Nederlands](usage.nl.md) · [Українська](usage.uk.md) · [Bahasa Melayu](usage.ms.md)
 
 Tautan aktivasi, bidang kredensial, dan model saat ini ada di [panduan penyiapan layanan (bahasa Inggris)](provider-setup.md#services).
 
@@ -94,7 +94,7 @@ Stempel waktu menunjukkan kapan setiap subtitel dikonfirmasi. Berkas WAV tidak m
 
 ## Tampilan subtitel
 
-Pilih bahasa antarmuka desktop di Pengaturan → Umum: Tionghoa Sederhana, Tionghoa Tradisional, Inggris, Jepang, Jerman, Korea, Prancis, Thai, Rusia, Spanyol, Portugis Brasil, Italia, Vietnam, Indonesia, Turki, Polandia, Belanda, atau Ukraina. Opsi sistem mengikuti bahasa sistem; mengubah bahasa antarmuka mempertahankan suntingan saat ini dan status subtitel. Bahasa pengenalan dan bahasa terjemahan dipilih terpisah.
+Pilih bahasa antarmuka desktop di Pengaturan → Umum: Tionghoa Sederhana, Tionghoa Tradisional, Inggris, Jepang, Jerman, Korea, Prancis, Thai, Rusia, Spanyol, Portugis Brasil, Italia, Vietnam, Indonesia, Turki, Polandia, Belanda, Ukraina, Arab, atau Melayu. Opsi sistem mengikuti bahasa sistem; mengubah bahasa antarmuka mempertahankan suntingan saat ini dan status subtitel. Bahasa pengenalan dan bahasa terjemahan dipilih terpisah.
 
 Di Pengaturan, pilih salah satu dari lima contoh warna subtitel (putih secara bawaan), atau gunakan contoh kustom sesudahnya untuk membuka pemilih warna desktop. Audio sistem dan mikrofon punya pengaturan warna terpisah. Pratinjau dan subtitel mengambang diperbarui segera, termasuk Mode Imersif. Dalam mode dwibahasa, teks asli tampak lebih lembut daripada terjemahan.
 
