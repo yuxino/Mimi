@@ -11,7 +11,11 @@ public key in `src-tauri/tauri.conf.json`.
 1. Update all version files, including Android `versionName` and its increasing
    `versionCode`, and `docs/releases/vVERSION.md` on `main`. Release
    notes must contain `## English` followed by `## 中文`, covering the same
-   changes and limits. For the first fixed-signed release, explain the possible
+   changes and limits. Lead with anything people must do to avoid losing data.
+   Use a few short bullets about what changed for them. Keep build details,
+   test results and benchmarks in the internal review. Check how the notes
+   read in the desktop updater in both languages.
+   For the first fixed-signed release, explain the possible
    one-time recording grant, unsigned-by-Apple/not-notarized status, and separate
    Keychain prompt limitation. Do not claim that installed updates were tested
    unless they were.
