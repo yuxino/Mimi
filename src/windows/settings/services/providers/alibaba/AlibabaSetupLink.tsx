@@ -22,6 +22,7 @@ const copy = {
   pl: { guide: "Instrukcja konfiguracji", apiKey: "Uzyskaj klucz API", workspace: "Uzyskaj ID obszaru roboczego", failed: "Nie udało się otworzyć strony konfiguracji Model Studio. Spróbuj ponownie." },
   nl: { guide: "Installatiehandleiding", apiKey: "API-sleutel ophalen", workspace: "Werkruimte-ID ophalen", failed: "Kan de instellingenpagina van Model Studio niet openen. Probeer het opnieuw." },
   ar: { guide: "دليل الإعداد", apiKey: "الحصول على مفتاح API", workspace: "الحصول على معرّف مساحة العمل", failed: "تعذّر فتح صفحة إعداد Model Studio. حاول مجددًا." },
+  ms: { guide: "Panduan persediaan", apiKey: "Dapatkan kunci API", workspace: "Dapatkan ID ruang kerja", failed: "Halaman persediaan Model Studio tidak dapat dibuka. Cuba lagi." },
   uk: { guide: "Посібник із налаштування", apiKey: "Отримати ключ API", workspace: "Отримати ID робочої області", failed: "Не вдалося відкрити сторінку налаштування Model Studio. Спробуйте ще раз." },
 };
 

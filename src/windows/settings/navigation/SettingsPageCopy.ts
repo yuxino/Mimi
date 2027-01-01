@@ -19,6 +19,7 @@ const copy = {
   pl: { voice: "Dźwięk i języki", glossary: "Słownik", models: "Modele i usługi", selection: "Aktywna konfiguracja" },
   nl: { voice: "Audio en talen", glossary: "Woordenlijst", models: "Modellen en diensten", selection: "Actieve configuratie" },
   ar: { voice: "الصوت واللغات", glossary: "المسرد", models: "النماذج والخدمات", selection: "الإعداد النشط" },
+  ms: { voice: "Audio & Bahasa", glossary: "Glosari", models: "Model & Perkhidmatan", selection: "Konfigurasi aktif" },
   uk: { voice: "Звук і мови", glossary: "Глосарій", models: "Моделі та сервіси", selection: "Активна конфігурація" },
 };
 export function settingsPageCopy() { return copy[effectiveUiLanguage()]; }

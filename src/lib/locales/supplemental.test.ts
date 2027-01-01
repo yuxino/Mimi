@@ -7,6 +7,7 @@ import { SUPPLEMENTAL as fr } from "./fr-supplemental";
 import { SUPPLEMENTAL as id } from "./id-supplemental";
 import { SUPPLEMENTAL as itLocale } from "./it-supplemental";
 import { SUPPLEMENTAL as ko } from "./ko-supplemental";
+import { SUPPLEMENTAL as ms } from "./ms-supplemental";
 import { SUPPLEMENTAL as nl } from "./nl-supplemental";
 import { SUPPLEMENTAL as pl } from "./pl-supplemental";
 import { SUPPLEMENTAL as ptBR } from "./pt-BR-supplemental";
@@ -29,7 +30,7 @@ function assertComplete(actual: object, expected: object, path: string) {
 
 it.each([
   ["zh-TW", zhTW], ["de", de], ["fr", fr], ["ko", ko], ["th", th], ["ru", ru],
-  ["es", es], ["pt-BR", ptBR], ["it", itLocale], ["vi", vi], ["id", id],
+  ["es", es], ["pt-BR", ptBR], ["it", itLocale], ["vi", vi], ["id", id], ["ms", ms],
   ["tr", tr], ["pl", pl], ["nl", nl], ["uk", uk], ["ar", ar],
 ] as const)("keeps audio, diagnostics and control-panel copy complete in %s", (locale, copy) => {
   assertComplete(copy, SUPPLEMENTAL_EN, locale);

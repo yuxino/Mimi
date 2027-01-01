@@ -25,7 +25,7 @@ it("identifies the selected app and keeps the microphone independent", () => {
   expect(audioInputLabel("microphone", target)).toBe(I18N.settings.audioInputMicrophone);
 });
 
-it.each(["zh", "zh-TW", "en", "ja", "de", "ko", "fr", "th", "ru", "es", "pt-BR", "it", "vi", "id", "tr", "pl", "nl", "uk", "ar"] as const)("keeps system permission denial distinct from microphone or provider errors in %s", language => {
+it.each(["zh", "zh-TW", "en", "ja", "de", "ko", "fr", "th", "ru", "es", "pt-BR", "it", "vi", "id", "tr", "pl", "nl", "uk", "ar", "ms"] as const)("keeps system permission denial distinct from microphone or provider errors in %s", language => {
   setStoredUiLanguage(language);
   const message = audioInputErrorMessage("System audio capture permission was denied.");
   expect(message).toBeTruthy();
@@ -35,7 +35,7 @@ it.each(["zh", "zh-TW", "en", "ja", "de", "ko", "fr", "th", "ru", "es", "pt-BR",
   expect(audioInputErrorMessage("System audio capture permission was denied. private-native-detail")).toBeNull();
 });
 
-it.each(["zh", "zh-TW", "en", "ja", "de", "ko", "fr", "th", "ru", "es", "pt-BR", "it", "vi", "id", "tr", "pl", "nl", "uk", "ar"] as const)("explains recording protection and a failed save separately in %s", language => {
+it.each(["zh", "zh-TW", "en", "ja", "de", "ko", "fr", "th", "ru", "es", "pt-BR", "it", "vi", "id", "tr", "pl", "nl", "uk", "ar", "ms"] as const)("explains recording protection and a failed save separately in %s", language => {
   setStoredUiLanguage(language);
   const stop = audioInputErrorMessage("audio_input_recording_requires_stop");
   const failed = audioInputErrorMessage("audio_input_recording_save_failed");

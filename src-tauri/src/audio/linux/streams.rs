@@ -149,6 +149,7 @@ fn placeholders(language: &str) -> (&'static str, &'static str) {
         NativeUiLanguage::Polish => ("Nieznana aplikacja", "Nienazwany strumień audio"),
         NativeUiLanguage::Dutch => ("Onbekende toepassing", "Naamloze audiostream"),
         NativeUiLanguage::Ukrainian => ("Невідома програма", "Аудіопотік без назви"),
+        NativeUiLanguage::Malay => ("Aplikasi tidak diketahui", "Strim audio tanpa nama"),
         NativeUiLanguage::Arabic => ("تطبيق غير معروف", "تدفق صوتي بلا اسم"),
         _ => ("Unknown application", "Unnamed audio stream"),
     }

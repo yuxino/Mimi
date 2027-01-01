@@ -77,7 +77,7 @@ class SubtitlePreviewView @JvmOverloads constructor(context: Context, attrs: Att
         if (!live) {
             val original = context.getString(when (targetLang) {
                 "en" -> R.string.preview_zh
-                "th", "ru", "es", "pt", "pt-BR", "it", "vi", "id", "tr", "pl", "nl", "uk", "de", "fr", "ko",
+                "th", "ru", "es", "pt", "pt-BR", "it", "vi", "id", "ms", "tr", "pl", "nl", "uk", "de", "fr", "ko",
                 "ar", "ar-AE", "ar-EG", "ar-SA" -> R.string.preview_en
                 else -> R.string.preview_source
             })
@@ -91,6 +91,7 @@ class SubtitlePreviewView @JvmOverloads constructor(context: Context, attrs: Att
                 "it" -> R.string.preview_it
                 "vi" -> R.string.preview_vi
                 "id" -> R.string.preview_id
+                "ms" -> R.string.preview_ms
                 "tr" -> R.string.preview_tr
                 "pl" -> R.string.preview_pl
                 "nl" -> R.string.preview_nl

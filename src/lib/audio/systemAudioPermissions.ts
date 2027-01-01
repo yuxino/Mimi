@@ -109,6 +109,12 @@ const copy = {
     "failed": "تعذّر فتح إعدادات النظام. افتح «الخصوصية والأمان» ثم «تسجيل الشاشة وصوت النظام» يدويًا.",
     "guide": "في macOS 14.2 أو أحدث، اختر «تسجيل صوت النظام فقط». يظل إذن تسجيل الشاشة السابق ساريًا من دون طلب إذن آخر. تتطلب الإصدارات الأقدم إذن تسجيل الشاشة وصوت النظام. يلتقط Mimi الصوت من دون حفظ صور الشاشة."
   },
+  "ms": {
+    "denied": "Mimi tiada kebenaran untuk merakam audio sistem. Buka Tetapan Sistem → Privasi & Keselamatan → Rakaman Skrin & Audio Sistem dan benarkan Mimi merakam audio sistem. Mulakan semula jika diminta, kemudian cuba lagi.",
+    "open": "Buka tetapan kebenaran audio sistem",
+    "failed": "Tetapan Sistem tidak dapat dibuka. Buka Privasi & Keselamatan → Rakaman Skrin & Audio Sistem secara manual.",
+    "guide": "Pada macOS 14.2 atau lebih baharu, pilih Rakaman Audio Sistem Sahaja. Kebenaran rakaman skrin sedia ada masih sah. Versi macOS yang lebih lama memerlukan kebenaran Rakaman Skrin & Audio Sistem. Mimi hanya menangkap audio dan tidak menyimpan imej skrin."
+  },
   "uk": {
     "denied": "Немає дозволу на записування системного звуку. У «Системних параметрах → Приватність і безпека → Запис екрана та системного аудіо» дозвольте Mimi записувати системний звук, потім виконайте вказівки системи щодо перезапуску та спробуйте ще раз.",
     "open": "Відкрити дозволи системного звуку",

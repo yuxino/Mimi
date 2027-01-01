@@ -92,6 +92,13 @@ export const recordingStatusCopy: Record<ResolvedUiLanguage, Record<VisibleRecor
     limited: { short: "حدّ التسجيل", label: "بلغ تسجيل الصوت حدّ التخزين" },
     error: { short: "خطأ في التسجيل", label: "خطأ في تسجيل الصوت" },
   },
+  ms: {
+    starting: { short: "Bersedia", label: "Menyediakan rakaman audio" },
+    recording: { short: "Merakam", label: "Merakam audio" },
+    paused: { short: "Dijeda", label: "Rakaman audio dijeda" },
+    limited: { short: "Had rakaman", label: "Rakaman audio telah mencapai had storan" },
+    error: { short: "Ralat rakaman", label: "Ralat rakaman audio" },
+  },
   uk: {
     starting: { short: "Підготовка", label: "Підготовка до записування звуку" },
     recording: { short: "Записування", label: "Записування звуку" },

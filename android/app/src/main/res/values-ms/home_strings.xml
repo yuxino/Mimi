@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="brand_description">Ikon watak Mimi</string>
+    <string name="home_title">Sari kata langsung</string>
+    <string name="home_description">Paparkan sari kata untuk audio yang dimainkan dalam apl lain. Sesetengah apl mengehadkan akses kepada audio.</string>
+    <string name="home_source">Bahasa pertuturan</string>
+    <string name="home_target">Terjemahkan ke</string>
+    <string name="home_service">Perkhidmatan terjemahan</string>
+    <string name="home_setup_action">Sediakan perkhidmatan terjemahan</string>
+    <string name="home_setup_status">Kali pertama di sini</string>
+    <string name="home_setup_hint">Pilih perkhidmatan dan masukkan maklumat akses anda sendiri.</string>
+    <string name="home_ready_status">Sedia untuk bermula</string>
+    <string name="home_ready_hint">Sari kata akan dipaparkan di atas apl lain setelah dimulakan.</string>
+    <string name="home_overlay_hint">Seterusnya, benarkan paparan di atas apl lain dalam tetapan sistem.</string>
+    <string name="home_starting_status">Menunggu kebenaran</string>
+    <string name="preview_label">Pratonton sari kata</string>
+    <string name="preview_example">Kandungan contoh</string>
+    <string name="preview_source">Ini contoh sari kata.</string>
+    <string name="preview_zh">这是一条示例字幕。</string>
+    <string name="preview_en">This is a sample subtitle.</string>
+    <string name="preview_ja">字幕の表示例です。</string>
+    <string name="language_source_title">Bahasa apakah yang dituturkan?</string>
+    <string name="language_target_title">Bahasa apakah yang anda mahu untuk sari kata?</string>
+    <string name="language_sheet_hint">Pilihan disimpan secara automatik dan akan digunakan apabila sari kata dimulakan semula.</string>
+    <string name="language_saved">Ditetapkan kepada %1$s</string>
+    <string name="language_saved_next_session">%1$s akan digunakan dalam sesi seterusnya</string>
+    <string name="undo">Buat asal</string>
+    <string name="capture_audio_detected">Audio main balik dikesan</string>
+    <string name="capture_waiting">Menunggu audio main balik</string>
+    <string name="capture_no_pcm">Belum menerima sebarang bingkai audio</string>
+    <string name="capture_silent">Tiada bunyi yang boleh digunakan dikesan</string>
+    <string name="capture_no_sound_hint">Tiada bunyi yang boleh digunakan. Semak main balik. Apl sumber mungkin menyekat akses kepada audio.</string>
+    <string name="capture_source_hint">Audio diambil daripada main balik apl. Bunyi yang dikesan belum tentu menandakan pertuturan berjaya dicam.</string>
+    <string name="copy_capture_diagnostics">Salin maklumat diagnostik audio</string>
+    <string name="capture_diagnostics_copied">Disalin tanpa audio, sari kata atau maklumat akses</string>
+    <string name="capture_diagnostics_copy_failed">Maklumat diagnostik tidak dapat disalin. Cuba lagi.</string>
+</resources>

@@ -21,6 +21,7 @@ pub(crate) enum NativeUiLanguage {
     Dutch,
     Ukrainian,
     Arabic,
+    Malay,
 }
 
 impl NativeUiLanguage {
@@ -45,6 +46,7 @@ impl NativeUiLanguage {
             Self::Polish => TargetLanguage::Polish,
             Self::Dutch => TargetLanguage::Dutch,
             Self::Ukrainian => TargetLanguage::Ukrainian,
+            Self::Malay => TargetLanguage::Malay,
             Self::Arabic => TargetLanguage::Arabic,
         }
     }
@@ -58,7 +60,7 @@ pub(crate) fn effective_native_ui_language(
         Some("zh") | Some("zh-TW") | Some("en") | Some("ja") | Some("de") | Some("fr")
         | Some("ko") | Some("th") | Some("ru") | Some("es") | Some("pt-BR") | Some("it")
         | Some("vi") | Some("id") | Some("tr") | Some("pl") | Some("nl") | Some("uk")
-        | Some("ar") => override_language,
+        | Some("ar") | Some("ms") => override_language,
         _ => system_language,
     }
     .unwrap_or("en")
@@ -101,6 +103,7 @@ pub(crate) fn effective_native_ui_language(
         "pl" => NativeUiLanguage::Polish,
         "nl" => NativeUiLanguage::Dutch,
         "uk" => NativeUiLanguage::Ukrainian,
+        "ms" => NativeUiLanguage::Malay,
         "ar" => NativeUiLanguage::Arabic,
         _ => NativeUiLanguage::English,
     }

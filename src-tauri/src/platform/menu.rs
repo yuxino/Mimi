@@ -351,6 +351,21 @@ fn native_menu_labels(language: NativeUiLanguage) -> NativeMenuLabels {
             #[cfg(any(target_os = "macos", test))]
             show_in_dock: "إظهار في Dock",
         },
+        NativeUiLanguage::Malay => NativeMenuLabels {
+            start_subtitles: "Mulakan sari kata",
+            stop_subtitles: "Hentikan sari kata",
+            toggle_devtools: "Buka alat pembangun",
+            settings: "Tetapan…",
+            quit: "Keluar daripada Mimi",
+            subtitle_display: "Paparan sari kata",
+            display_modes: [
+                "Terjemahan sahaja",
+                "Teks asal dan terjemahan",
+                "Teks asal sahaja",
+            ],
+            #[cfg(any(target_os = "macos", test))]
+            show_in_dock: "Tunjukkan dalam Dock",
+        },
         NativeUiLanguage::English => NativeMenuLabels {
             start_subtitles: "Start Subtitles",
             stop_subtitles: "Stop Subtitles",

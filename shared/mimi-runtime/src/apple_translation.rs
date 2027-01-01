@@ -26,6 +26,7 @@ pub(crate) fn supports_preparation_ui_language(language: &str) -> bool {
             | "nl"
             | "uk"
             | "ar"
+            | "ms"
     )
 }
 

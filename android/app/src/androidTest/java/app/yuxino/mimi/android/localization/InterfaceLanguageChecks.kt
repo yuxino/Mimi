@@ -86,7 +86,7 @@ internal class InterfaceLanguageChecks(private val instrumentation: Instrumentat
                 // Check every self-name, including rows below a narrow popup's viewport.
                 val names = listOf(
                     "简体中文", "繁體中文", "English", "日本語", "Deutsch", "한국어", "Français", "ภาษาไทย", "Русский",
-                    "Español", "Português (Brasil)", "Italiano", "Tiếng Việt", "Bahasa Indonesia", "Türkçe", "Polski", "Nederlands", "Українська", "العربية",
+                    "Español", "Português (Brasil)", "Italiano", "Tiếng Việt", "Bahasa Indonesia", "Türkçe", "Polski", "Nederlands", "Українська", "العربية", "Bahasa Melayu",
                 )
                 onUi { check((1 until picker().adapter.count).map { picker().adapter.getItem(it).toString() } == names) }
                 stage = "language_picker"
@@ -333,6 +333,7 @@ internal class InterfaceLanguageChecks(private val instrumentation: Instrumentat
                 "nl" -> "Interfacetaal"
                 "uk" -> "Мова інтерфейсу"
                 "ar" -> "لغة الواجهة"
+                "ms" -> "Bahasa antara muka"
                 else -> "Interface language"
             }
             check(containsText(settings!!.window.decorView, label)) { "Interface copy did not follow the chosen language" }

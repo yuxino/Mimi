@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_heading">Pintasan sari kata</string>
+    <string name="shortcut_help">Butang tepi akan tersorok di tepi skrin selepas tiga saat. Ketik untuk memaparkannya semula. Apabila sari kata dimatikan, anda boleh memulakannya melalui pemberitahuan. Android akan meminta kebenaran sebelum setiap sesi audio sistem yang baharu.</string>
+    <string name="shortcut_edge_label">Butang terapung di tepi skrin</string>
+    <string name="shortcut_notification_label">Pemberitahuan apabila sari kata dimatikan</string>
+    <string name="shortcut_add_tile">Tambah pada Tetapan Pantas</string>
+    <string name="shortcut_tile_label">Sari kata Mimi</string>
+    <string name="shortcut_tile_manual">Buka Tetapan Pantas, ketik Edit, kemudian tambahkan Sari kata Mimi.</string>
+    <string name="shortcut_tile_already_added">Jubin ini sudah ada dalam Tetapan Pantas.</string>
+    <string name="shortcut_captions_off">Sari kata dimatikan</string>
+    <string name="shortcut_notifications_blocked">Benarkan pemberitahuan untuk menggunakan pintasan ini.</string>
+    <string name="shortcut_open_settings">Tetapan</string>
+    <string name="shortcut_settings_unavailable">Tetapan sistem tidak tersedia.</string>
+    <string name="caption_edge_move">Alih ke tepi yang bertentangan</string>
+    <string name="shortcut_reveal_edge">Tunjukkan butang sari kata</string>
+    <string name="shortcut_resume_captions">Sambung semula sari kata</string>
+    <string name="shortcut_captions_paused">Sari kata dijeda</string>
+    <string name="shortcut_resume_after_unlock">Perkongsian skrin terhenti apabila telefon dikunci.</string>
+</resources>

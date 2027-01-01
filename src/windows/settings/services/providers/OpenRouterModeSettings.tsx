@@ -175,6 +175,15 @@ const copy = {
     success: "تغيّر نوع خدمة OpenRouter.",
     failed: "تعذّر تغيير نوع خدمة OpenRouter. حاول مجددًا.",
   },
+  ms: {
+    label: "Jenis perkhidmatan",
+    help: "Pilih pengecaman pertuturan, pengecaman masa nyata atau terjemahan serentak untuk OpenRouter. Kunci API dikekalkan. Model tersuai dan tetapan lain yang tidak serasi akan dipadamkan. Hentikan sari kata untuk menukar mod.",
+    confirmTitle: "Tukar jenis perkhidmatan OpenRouter?",
+    confirmBody: "Kunci API dikekalkan. Model tersuai dan tetapan lain yang tidak serasi dengan mod baharu akan ditetapkan semula.",
+    confirmAction: "Tukar",
+    success: "Jenis perkhidmatan OpenRouter ditukar.",
+    failed: "Jenis perkhidmatan OpenRouter tidak dapat ditukar. Cuba lagi.",
+  },
   uk: {
     label: "Тип сервісу",
     help: "Перемикайте OpenRouter між розпізнаванням мовлення, розпізнаванням у реальному часі та синхронним перекладом. API-ключ зберігається; перевизначення моделей та інші налаштування, що не відповідають новому режиму, буде очищено. Зупиніть субтитри, щоб змінити режим.",

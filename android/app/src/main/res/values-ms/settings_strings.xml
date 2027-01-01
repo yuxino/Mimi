@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_interface_language">Bahasa antara muka</string>
+    <string name="settings_language_system">Ikut sistem</string>
+    <string name="settings_language_failed">Bahasa antara muka tidak dapat ditukar. Cuba lagi.</string>
+    <string name="settings_back">Kembali</string>
+    <string name="more_help_and_about">Bantuan dan perihal</string>
+    <string name="settings_font">Saiz sari kata</string>
+    <string name="settings_color">Warna sari kata</string>
+    <string name="settings_opacity">Kelegapan sari kata</string>
+    <string name="settings_background">Kelegapan latar belakang</string>
+    <string name="settings_immersive">Sari kata imersif</string>
+    <string name="settings_immersive_help">Hanya teks dipaparkan. Kawalan video masih boleh digunakan. Perubahan berkuat kuasa serta-merta. Ketik Keluar di sebelah sari kata atau matikan mod ini di halaman utama.</string>
+    <string name="settings_history">Simpan sejarah sari kata</string>
+    <string name="settings_history_help">Dimatikan secara lalai. Sejarah hanya disimpan sepanjang sesi ini dan dipadam apabila tetapan ini dimatikan atau sesi dihentikan.</string>
+    <string name="settings_reset">Tetapkan semula kedudukan sari kata</string>
+    <string name="settings_reset_done">Kedudukan dipulihkan di tengah bahagian bawah</string>
+    <string name="settings_saved">Disimpan</string>
+    <string name="settings_font_value">%1$d sp</string>
+    <string name="settings_percent_value">%1$d%%</string>
+    <string name="settings_history_off">Mati</string>
+    <string name="settings_history_value">%1$d baris</string>
+    <string name="settings_color_white">Putih (lalai)</string>
+    <string name="settings_color_teal">Hijau kebiruan</string>
+    <string name="settings_color_yellow">Kuning</string>
+    <string name="settings_color_green">Hijau</string>
+    <string name="settings_color_pink">Merah jambu</string>
+    <string name="settings_color_custom">Warna tersuai</string>
+    <string name="settings_bg_color">Warna latar belakang</string>
+    <string name="settings_bg_color_black">Hitam (lalai)</string>
+    <string name="settings_bg_color_charcoal">Kelabu arang</string>
+    <string name="settings_bg_color_slate">Kelabu kebiruan</string>
+    <string name="settings_bg_color_warm">Gelap bernada hangat</string>
+    <string name="settings_bg_color_white">Putih</string>
+    <string name="settings_hex_color">Warna HEX</string>
+    <string name="settings_hex_invalid">Masukkan kod warna HEX 6 digit, contohnya #1E293B.</string>
+    <string name="settings_display_mode">Paparan</string>
+    <string name="display_translation">Terjemahan sahaja</string>
+    <string name="display_original">Teks asal sahaja</string>
+    <string name="display_bilingual">Teks asal + terjemahan</string>
+    <string name="settings_width">Lebar sari kata</string>
+    <string name="overlay_drag">Seret sari kata</string>
+    <string name="overlay_resize">Ubah saiz sari kata</string>
+    <string name="stopping_capture">Menghentikan sari kata…</string>
+    <string name="service_stop_failed">Sari kata tidak dapat dihentikan. Cuba lagi.</string>
+    <string name="settings_display_mode_help">Hanya paparan yang berubah. Pengecaman pertuturan dan terjemahan diteruskan dengan perkhidmatan yang dipilih.</string>
+</resources>
