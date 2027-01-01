@@ -12,11 +12,12 @@ interface SessionAudioPreviewContext {
   readerOpen: boolean;
   selectedId: string | null;
   audioSource: AudioSource | undefined;
+  archiveRevision: number | undefined;
   recordAudio: boolean;
 }
 
 export function useSessionAudioPreview({
-  active, pageVisible, readerOpen, selectedId, audioSource, recordAudio,
+  active, pageVisible, readerOpen, selectedId, audioSource, archiveRevision, recordAudio,
 }: SessionAudioPreviewContext) {
   const [segment, setSegment] = useState<SessionAudioSegment | null>(null);
   const [url, setUrl] = useState<string | null>(null);
@@ -29,10 +30,10 @@ export function useSessionAudioPreview({
   const prepared = useRef<{ offset: number; packet?: AudioPacket } | null>(null);
   const available = !active && pageVisible && readerOpen;
   const currentRecording = !selectedId && recordAudio;
-  const [owner, setOwner] = useState({ available, selectedId, audioSource, currentRecording });
+  const [owner, setOwner] = useState({ available, selectedId, audioSource, currentRecording, archiveRevision });
   if (owner.available !== available || owner.selectedId !== selectedId || owner.audioSource !== audioSource
-    || owner.currentRecording !== currentRecording) {
-    setOwner({ available, selectedId, audioSource, currentRecording });
+    || owner.currentRecording !== currentRecording || owner.archiveRevision !== archiveRevision) {
+    setOwner({ available, selectedId, audioSource, currentRecording, archiveRevision });
     setSegment(null);
     setUrl(null);
     setReadError(false);
@@ -46,7 +47,7 @@ export function useSessionAudioPreview({
     objectUrl.current = null;
   }
 
-  useLayoutEffect(() => retire, [available, selectedId, audioSource, currentRecording]);
+  useLayoutEffect(() => retire, [available, selectedId, audioSource, currentRecording, archiveRevision]);
 
   function clear() {
     retire();
@@ -91,14 +92,15 @@ export function useSessionAudioPreview({
     async function read() {
       inFlight.current = true;
       try {
-        // A saved track can start at a chosen position before its first read.
-        const continuation = segment || (selectedId && offset > 0)
-          ? [{ offset, revision: segment?.revision ?? 0 }] as const : [] as const;
+        // Start/stop can complete between polls. Pin even offset zero to the
+        // displayed archive, while saved tracks remain bound to their id.
+        const continuation = segment || archiveRevision !== undefined || (selectedId && offset > 0)
+          ? [{ offset, revision: segment?.revision ?? archiveRevision ?? 0 }] as const : [] as const;
         const bytes = selectedId
           ? await sessionHistoryAudio(selectedId, audioSource, ...continuation)
           : await sessionArchiveAudio(audioSource, ...continuation);
         if (!current()) return;
-        const packet = readAudioSegment(bytes, offset, segment, !!selectedId);
+        const packet = readAudioSegment(bytes, offset, segment, selectedId ? 0 : archiveRevision);
         if (prepared.current) prepared.current.packet = packet;
         else present(packet);
       } catch {
@@ -117,5 +119,5 @@ export function useSessionAudioPreview({
     else void read();
   }
 
-  return { url, segment, readError, loading, load, clear };
+  return { url, segment, readError, loading, load, clear, archiveRevision };
 }

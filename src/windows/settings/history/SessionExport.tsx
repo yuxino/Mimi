@@ -34,7 +34,7 @@ import {
   SettingsSection,
   SettingsSelect,
 } from "../controls/SettingsPrimitives";
-import { useSettingsToast } from "../feedback/useSettingsToast";
+import { settingsToastSnapshot, useSettingsToast } from "../feedback/useSettingsToast";
 import { monitorSessionArchive, sameSessionArchiveState } from "./sessionArchiveMonitor";
 import { SessionExportDialogs, type PendingBatchDelete } from "./SessionExportDialogs";
 import { SessionHistoryLibrary } from "./SessionHistoryLibrary";
@@ -46,6 +46,13 @@ import "./session-workspace.css";
 
 type ExportTarget = "transcript" | AudioSource;
 type ExportDraft = { target: ExportTarget; owner: SessionExportOwner };
+type ExportPicker = { context: symbol | undefined; audio: boolean };
+
+function exportSavedNotice(target: ExportTarget) {
+  if (target === "transcript") return I18N.settings.sessionExportSaved;
+  const source = target === "system" ? I18N.settings.audioInputSystem : I18N.settings.audioInputMicrophone;
+  return `${source} · ${I18N.settings.sessionExportSaved}`;
+}
 
 type DeleteFailureReasonKey = keyof typeof sessionWorkspaceCopy.en.deleteFailureReasons;
 
@@ -148,7 +155,14 @@ export function SessionExport({ visible, onReaderChange }: { visible: boolean; o
   const [nameDraft, setNameDraft] = useState("");
   const [renameError, setRenameError] = useState(false);
   const [manualCopy, setManualCopy] = useState<string | null>(null);
-  const { beginToast, clearToast } = useSettingsToast();
+  const { beginToast: reserveToast, clearToast } = useSettingsToast();
+  const exportNotice = useRef<ExportPicker | undefined>(undefined);
+  const noticeVersion = useRef(0);
+  function beginToast() {
+    noticeVersion.current += 1;
+    exportNotice.current = undefined;
+    return reserveToast();
+  }
   const monitor = useRef<ReturnType<typeof monitorSessionArchive> | null>(null);
   const operation = useRef(false);
   const lifetime = useRef(0);
@@ -187,12 +201,21 @@ export function SessionExport({ visible, onReaderChange }: { visible: boolean; o
   if (ownerChanged || (exportAudio && !exportSources?.includes(exportTarget))) setExportDraft(null);
   const selectedAudioSource = exportAudio ? exportTarget
     : audioSources.includes(recordingSource) ? recordingSource : audioSources[0];
+  const audioSelection = useRef(0);
+  useLayoutEffect(() => {
+    audioSelection.current += 1;
+    if (exportNotice.current?.audio) {
+      exportNotice.current = undefined;
+      clearToast();
+    }
+  }, [selectedAudioSource, clearToast]);
   const audioPreview = useSessionAudioPreview({
     active,
     pageVisible,
     readerOpen,
     selectedId,
     audioSource: selectedAudioSource,
+    archiveRevision: selectedId === null ? archive?.revision : undefined,
     recordAudio,
   });
   // Counts can match across a reset. Current reads belong to an exact local
@@ -201,7 +224,14 @@ export function SessionExport({ visible, onReaderChange }: { visible: boolean; o
     [active, retainHistory, archive?.revision]);
   const archivePresentation = useRef({ hasDates: false, key: "" });
   const latestArchiveContext = useRef(archiveContext);
-  useLayoutEffect(() => { latestArchiveContext.current = archiveContext; }, [archiveContext]);
+  useLayoutEffect(() => {
+    latestArchiveContext.current = archiveContext;
+    // A completed export can still have a visible notice when the next recording arrives.
+    if (exportNotice.current?.context !== undefined && exportNotice.current.context !== archiveContext) {
+      exportNotice.current = undefined;
+      clearToast();
+    }
+  }, [archiveContext, clearToast]);
   const transcriptContext = selectedId ?? archiveContext;
   const transcriptEnabled = selectedId !== null || retainHistory;
   const [renderedArchiveContext, setRenderedArchiveContext] = useState(archiveContext);
@@ -414,21 +444,39 @@ export function SessionExport({ visible, onReaderChange }: { visible: boolean; o
     };
   }, [pageVisible, readerOpen, availableCount, selectedId, query, page, transcriptEnabled, transcriptContext, transcriptRead]);
 
-  async function perform(action: () => Promise<"saved" | "cleared" | null>, failureMessage = I18N.settings.sessionExportFailed, requiresStopped = true) {
+  async function perform(
+    action: () => Promise<ExportTarget | "cleared" | null>,
+    failureMessage = I18N.settings.sessionExportFailed,
+    requiresStopped = true,
+    picker?: ExportPicker,
+  ) {
     if (!isTauri || operation.current || (requiresStopped && useStore.getState().session.isActive))
       return;
     const currentLifetime = lifetime.current;
     const currentInteraction = interaction.current;
     operation.current = true;
     setBusy(true);
-    const notify = beginToast();
+    const reserved = beginToast();
+    const version = noticeVersion.current;
+    const selection = audioSelection.current;
+    const canNotify = () => {
+      if (lifetime.current !== currentLifetime || interaction.current !== currentInteraction) return false;
+      if (!picker) return true;
+      if (document.hidden || version !== noticeVersion.current || settingsToastSnapshot()) return false;
+      if (picker.audio && selection !== audioSelection.current) return false;
+      return picker.context === undefined || (latestArchiveContext.current === picker.context && !useStore.getState().session.isActive);
+    };
+    // The native save sheet blurs Settings, invalidating the original toast.
+    // Reclaim the slot only after checking this picker still owns the result.
+    const notify = (message: string, failure = false) => (picker ? reserveToast() : reserved)(message, failure);
     try {
       const result = await action();
-      if (result && lifetime.current === currentLifetime && interaction.current === currentInteraction) {
-        notify(result === "saved" ? I18N.settings.sessionExportSaved : I18N.settings.sessionArchiveCleared);
+      if (result && canNotify()) {
+        exportNotice.current = picker;
+        notify(result === "cleared" ? I18N.settings.sessionArchiveCleared : exportSavedNotice(result));
       }
     } catch (error) {
-      if (lifetime.current === currentLifetime && interaction.current === currentInteraction) {
+      if (canNotify()) {
         notify(error === "session_export_stale" ? I18N.settings.sessionExportStale : failureMessage, true);
       }
     } finally {
@@ -826,6 +874,8 @@ export function SessionExport({ visible, onReaderChange }: { visible: boolean; o
             onCancelExport={() => setExportDraft(null)}
             onConfirmExport={() => {
               if (!exportDraft) return;
+              // Closing the shortcut must not restore a previous reader’s track.
+              if (exportDraft.target !== "transcript") setRecordingSource(exportDraft.target);
               setExportDraft(null);
               void perform(
                 async () =>
@@ -835,10 +885,11 @@ export function SessionExport({ visible, onReaderChange }: { visible: boolean; o
                     exportAudio ? exportTarget : undefined,
                     exportAudio ? undefined : exportOptions,
                   ))
-                    ? "saved"
+                    ? exportDraft.target
                     : null,
                 exportAudio ? I18N.settings.audioExportFailed : I18N.settings.sessionExportFailed,
                 typeof exportDraft.owner !== "string",
+                { context: typeof exportDraft.owner === "string" ? undefined : archiveContext, audio: exportAudio },
               );
             }}
             manualCopy={manualCopy}

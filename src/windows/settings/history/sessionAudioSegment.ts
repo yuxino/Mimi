@@ -14,7 +14,7 @@ const MAX_PCM = 8 * 1024 * 1024;
 /** The native reader returns two u32s followed by a standalone mono PCM WAV.
  * Never feed the IPC prefix, a partial sample or a different track to media. */
 export function readAudioSegment(
-  bytes: ArrayBuffer, offset: number, previous: SessionAudioSegment | null, historical: boolean,
+  bytes: ArrayBuffer, offset: number, previous: SessionAudioSegment | null, expectedRevision: number | undefined,
 ) {
   const length = bytes.byteLength - PREFIX - HEADER;
   if (length <= 0 || length > MAX_PCM || length % 2) throw new Error("Invalid segment size");
@@ -24,7 +24,7 @@ export function readAudioSegment(
   const wav = new DataView(bytes, PREFIX, HEADER);
   const rate = wav.getUint32(24, true);
   const bytesPerSecond = rate * 2;
-  if (total % 2 || offset + length > total || (historical && revision !== 0)
+  if (total % 2 || offset + length > total || (expectedRevision !== undefined && revision !== expectedRevision)
     || (previous && (previous.total !== total || previous.revision !== revision || previous.bytesPerSecond !== bytesPerSecond))) {
     throw new Error("Recording changed");
   }

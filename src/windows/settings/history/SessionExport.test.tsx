@@ -780,6 +780,32 @@ it("automatically uses the actual single microphone recording instead of assumin
 });
 
 describe("session workspace actions", () => {
+  it.each(["cancel", "failure", "success"])("keeps WAV export bound to its selection after navigation on %s", async outcome => {
+    const picker = deferred();
+    ipc.sessionHistoryList.mockResolvedValue(catalog(true).map((item, index) => ({
+      ...item, audioSources: index ? ["system"] : ["microphone"], audioIncomplete: index ? undefined : "writeError",
+    })));
+    ipc.sessionExport.mockReturnValueOnce(picker.promise);
+    await render(false); await render(); await select(1);
+    expect(host.textContent).toContain(I18N.settings.historySaveFailed);
+    await exportRecording();
+    await select(2);
+    expect(host.textContent).toContain("Synthetic B");
+    expect(host.textContent).not.toContain(I18N.settings.historySaveFailed);
+    expect(button(copy().export).disabled).toBe(true);
+    await act(async () => {
+      if (outcome === "failure") picker.reject(new Error("synthetic error"));
+      else picker.resolve(outcome === "success");
+    });
+    await flush();
+    expect(ipc.sessionExport).toHaveBeenCalledExactlyOnceWith("audio", "A", "microphone", undefined);
+    expect(host.textContent).not.toContain(I18N.settings.sessionExportSaved);
+    expect(host.textContent).not.toContain(I18N.settings.audioExportFailed);
+    expect(store.saveSettings).not.toHaveBeenCalled();
+    await exportRecording();
+    expect(ipc.sessionExport).toHaveBeenLastCalledWith("audio", "B", "system", undefined);
+  });
+
   it("uses the single export dialog for WAV, with independent source choice and no text controls", async () => {
     ipc.sessionHistoryList.mockResolvedValue([{ id: "dual", count: 1, hasAudio: true,
       audioSources: ["system", "microphone"], startedAtMs: 1_700_000_000_000 }]);
@@ -855,7 +881,7 @@ describe("session workspace actions", () => {
       await more(I18N.settings.clearSessionArchive);
       expect(ipc.sessionArchiveClear).toHaveBeenCalledOnce();
       if (state === "pending") {
-        await act(() => read.resolve(silentPacket()));
+        await act(async () => read.resolve(silentPacket()));
         expect(createUrl).not.toHaveBeenCalled();
       } else {
         expect(revoke).toHaveBeenCalledExactlyOnceWith("blob:cleared-current");
@@ -930,7 +956,7 @@ describe("session workspace actions", () => {
       await click(button(I18N.settings.historyPlayAudio));
       if (destination === "library") await library();
       else await render(false);
-      await act(() => pending.resolve(silentPacket()));
+      await act(async () => pending.resolve(silentPacket()));
       expect(createUrl).not.toHaveBeenCalled();
       expect(host.querySelector("audio")).toBeNull();
     } finally { await act(() => root.render(null)); vi.unstubAllGlobals(); }
@@ -1527,6 +1553,58 @@ describe("bounded recording playback", () => {
   });
   afterEach(() => vi.unstubAllGlobals());
 
+  it.each(["loaded", "pending"])("retires %s current audio if a full session passes between polls", async state => {
+    const archive = { transcriptCount: 1, audioBytes: 32_000, audioSources: ["microphone"] };
+    store.settings.recordSessionAudio = true;
+    ipc.sessionArchiveState.mockResolvedValue({ ...archive, revision: 21 });
+    const first = deferred();
+    ipc.sessionArchiveAudio.mockReturnValueOnce(first.promise);
+    await render();
+    await click(button(I18N.settings.historyPlayAudio));
+    if (state === "loaded") {
+      await act(async () => first.resolve(silentPacket(16_000, 1, 1, 21)));
+      expect(media().src).toBe("blob:chunk-1");
+    }
+    ipc.sessionArchiveState.mockResolvedValue({ ...archive, revision: 22 });
+    await flush(1_000);
+    if (state === "pending") await act(async () => first.resolve(silentPacket(16_000, 1, 1, 21)));
+    expect(media()?.getAttribute("src") ?? null).toBeNull();
+    expect(createUrl).toHaveBeenCalledTimes(state === "loaded" ? 1 : 0);
+    if (state === "loaded") expect(revoke).toHaveBeenCalledWith("blob:chunk-1");
+    expect(ipc.sessionArchiveAudio).toHaveBeenCalledTimes(1);
+    ipc.sessionArchiveAudio.mockResolvedValueOnce(silentPacket(16_000, 1, 1, 22));
+    await click(button(I18N.settings.historyPlayAudio));
+    expect(ipc.sessionArchiveAudio).toHaveBeenLastCalledWith("microphone", { offset: 0, revision: 22 });
+    expect(media().src).toBe(state === "loaded" ? "blob:chunk-2" : "blob:chunk-1");
+  });
+
+  it("pins the first current audio read to the displayed revision, including zero", async () => {
+    store.settings.recordSessionAudio = true;
+    ipc.sessionArchiveState.mockResolvedValue({ revision: 0, transcriptCount: 0, audioBytes: 32_000, audioSources: ["system"] });
+    ipc.sessionArchiveAudio.mockResolvedValueOnce(silentPacket(16_000, 1, 1, 1));
+    await render();
+    await click(button(I18N.settings.historyPlayAudio));
+    expect(ipc.sessionArchiveAudio).toHaveBeenCalledExactlyOnceWith("system", { offset: 0, revision: 0 });
+    expect(createUrl).not.toHaveBeenCalled();
+    expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
+    expect(button(copy().retryAudio).disabled).toBe(false);
+  });
+
+  it("keeps saved playback independent of current archive revisions", async () => {
+    ipc.sessionHistoryList.mockResolvedValue(catalog(true));
+    ipc.sessionHistoryAudio.mockResolvedValueOnce(silentPacket());
+    ipc.sessionArchiveState.mockResolvedValue({ revision: 21, transcriptCount: 1, audioBytes: 32_000 });
+    await render(false); await render(); await select(1);
+    await click(button(I18N.settings.historyPlayAudio));
+    expect(media().src).toBe("blob:chunk-1");
+    ipc.sessionArchiveState.mockResolvedValue({ revision: 22, transcriptCount: 1, audioBytes: 32_000 });
+    await flush(1_000);
+    expect(media().src).toBe("blob:chunk-1");
+    expect(revoke).not.toHaveBeenCalled();
+    expect(ipc.sessionHistoryAudio).toHaveBeenCalledExactlyOnceWith("A", "system");
+    expect(ipc.sessionArchiveAudio).not.toHaveBeenCalled();
+  });
+
   it("keeps the IPC prefix out of the WAV, advances on natural pause/ended and replays from the real start", async () => {
     ipc.sessionArchiveAudio.mockResolvedValueOnce(silentPacket(24_000, 1, 2, 37))
       .mockResolvedValueOnce(silentPacket(24_000, 1, 2, 37))
@@ -2122,8 +2200,247 @@ describe("recording opt-out notice", () => {
     expect(ipc.sessionExport).toHaveBeenLastCalledWith("audio", { revision: 21 }, "system", undefined);
     expect(store.saveSettings).not.toHaveBeenCalled();
     expect(warning!.isConnected).toBe(true);
+    expect(warning!.textContent).toBe(I18N.settings.pendingRecordingWarning);
+    expect(host.querySelector('.settings-toast[role="status"]')?.textContent)
+      .toBe(`${I18N.settings.audioInputSystem} · ${I18N.settings.sessionExportSaved}`);
     await click(toggle);
     expect(store.saveSettings).toHaveBeenCalledExactlyOnceWith({ recordSessionAudio: false });
+    expect(ipc.sessionArchiveClear).not.toHaveBeenCalled();
+  });
+
+  describe("native WAV picker", () => {
+    const dual = { ...pending, transcriptCount: 2 };
+    beforeEach(async () => {
+      store.settings.recordSessionAudio = true;
+      store.settings.audioInput = "both";
+      ipc.sessionArchiveState.mockResolvedValue(dual);
+      await render();
+    });
+
+    async function openPicker(entry: "reader" | "shortcut") {
+      const picker = deferred();
+      ipc.sessionExport.mockReturnValueOnce(picker.promise);
+      if (entry === "reader") {
+        await exportRecording();
+      } else {
+        await library();
+        await click(exportButton()!);
+        await choose(I18N.settings.recordingSource, I18N.settings.audioInputMicrophone);
+        await click(button(copy().chooseFile));
+      }
+      expect(ipc.sessionExport).toHaveBeenLastCalledWith("audio", { revision: 21 },
+        entry === "reader" ? "system" : "microphone", undefined);
+      await act(() => { window.dispatchEvent(new Event("blur")); });
+      return async (outcome: "success" | "cancel" | "failure") => {
+        await act(() => { window.dispatchEvent(new Event("focus")); });
+        await act(async () => {
+          if (outcome === "failure") picker.reject(new Error("synthetic write failure"));
+          else picker.resolve(outcome === "success");
+        });
+        await flush();
+      };
+    }
+
+    it.each(["shortcut", "reader"] as const)("shows the saved track after focus returns to the %s", async entry => {
+      const finish = await openPicker(entry);
+      await finish("success");
+      await flush(1_000);
+      const source = entry === "reader" ? I18N.settings.audioInputSystem : I18N.settings.audioInputMicrophone;
+      expect(host.querySelector('.settings-toast[role="status"]')?.textContent)
+        .toBe(`${source} · ${I18N.settings.sessionExportSaved}`);
+    });
+
+    it("keeps the shortcut's default system track after leaving a saved microphone", async () => {
+      ipc.sessionHistoryList.mockResolvedValue(catalog(true).map(item => ({
+        ...item, audioSources: ["system", "microphone"],
+      })));
+      await render(false);
+      await render();
+      await select(1);
+      await choose(I18N.settings.recordingSource, I18N.settings.audioInputMicrophone);
+      await library();
+      await click(exportButton()!);
+      const picker = deferred();
+      ipc.sessionExport.mockReturnValueOnce(picker.promise);
+      await click(button(copy().chooseFile));
+      expect(ipc.sessionExport).toHaveBeenCalledExactlyOnceWith("audio", { revision: 21 }, "system", undefined);
+      await act(() => { window.dispatchEvent(new Event("blur")); });
+      await act(() => { window.dispatchEvent(new Event("focus")); });
+      await act(async () => { picker.resolve(true); });
+      await flush();
+      expect(host.querySelector('.settings-toast[role="status"]')?.textContent)
+        .toBe(`${I18N.settings.audioInputSystem} · ${I18N.settings.sessionExportSaved}`);
+      expect(store.saveSettings).not.toHaveBeenCalled();
+    });
+
+    it("clears the saved track when the reader switches source", async () => {
+      const finish = await openPicker("reader");
+      await finish("success");
+      expect(host.querySelector(".settings-toast")?.textContent).toContain(I18N.settings.audioInputSystem);
+      await choose(I18N.settings.recordingSource, I18N.settings.audioInputMicrophone);
+      expect(host.querySelector(".settings-toast")).toBeNull();
+    });
+
+    it("stays silent on cancel and permits retry after a failed save", async () => {
+      const cancel = await openPicker("shortcut");
+      await cancel("cancel");
+      expect(host.querySelector(".settings-toast")).toBeNull();
+      const fail = await openPicker("shortcut");
+      await fail("failure");
+      expect(host.querySelector('.settings-toast[role="alert"]')?.textContent).toBe(I18N.settings.audioExportFailed);
+      const retry = await openPicker("shortcut");
+      await retry("success");
+      expect(ipc.sessionExport).toHaveBeenCalledTimes(3);
+      expect(host.querySelector('.settings-toast[role="status"]')?.textContent)
+        .toBe(`${I18N.settings.audioInputMicrophone} · ${I18N.settings.sessionExportSaved}`);
+      expect(host.textContent).toContain(I18N.settings.pendingRecordingWarning);
+    });
+
+    it("does not replace or later clear newer copy feedback", async () => {
+      const finish = await openPicker("reader");
+      await click(button(`${copy().copy} #1`));
+      await finish("success");
+      expect(host.querySelector(".settings-toast")?.textContent).toBe(copy().copied);
+      ipc.sessionArchiveState.mockResolvedValue({ ...dual, revision: 22 });
+      await flush(1_000);
+      expect(host.querySelector(".settings-toast")?.textContent).toBe(copy().copied);
+    });
+
+    it.each(["page", "recording", "source"])("discards feedback after the %s changes while blurred", async change => {
+      const finish = await openPicker("shortcut");
+      if (change === "page") {
+        await render(false);
+        await render();
+      } else {
+        ipc.sessionArchiveState.mockResolvedValue(change === "source"
+          ? { ...dual, audioSources: ["system"] } : { ...dual, revision: 22 });
+        await flush(1_000);
+      }
+      await finish("success");
+      expect(host.querySelector(".settings-toast")).toBeNull();
+      expect(exportButton()!.disabled).toBe(false);
+    });
+  });
+
+  it.each((["current", "replacement", "restart", "history"] as const).flatMap(scenario =>
+    (["cancel", "failure", "success"] as const).map(outcome => ({ scenario, outcome })),
+  ))(
+    "routes delayed WAV feedback to its owner $scenario $outcome", async ({ scenario, outcome }) => {
+      store.settings.recordSessionAudio = true;
+      store.settings.audioInput = "both";
+      ipc.sessionArchiveState.mockResolvedValue(pending);
+      const history = scenario === "history";
+      if (history) {
+        ipc.sessionHistoryList.mockResolvedValue(catalog(true));
+        await render(false);
+        await render();
+        await select(1);
+      } else {
+        await library();
+        await render();
+      }
+      const picker = deferred();
+      ipc.sessionExport.mockReturnValueOnce(picker.promise);
+      if (history) {
+        await click(button(copy().export));
+        await choose(copy().format, copy().wav);
+      } else {
+        await click(exportButton()!);
+        await choose(I18N.settings.recordingSource, I18N.settings.audioInputSystem);
+      }
+      await click(button(copy().chooseFile));
+      expect(ipc.sessionExport).toHaveBeenLastCalledWith("audio", history ? "A" : { revision: 21 }, "system", undefined);
+      if (scenario === "restart") {
+        store.session.isActive = true;
+        await render();
+        store.session.isActive = false;
+        await render();
+      }
+      if (scenario === "replacement" || history) {
+        ipc.sessionArchiveState.mockResolvedValue({ ...pending, revision: 22 });
+        await flush(1_000);
+      }
+      await act(async () => {
+        if (outcome === "failure") picker.reject(new Error("synthetic write failure"));
+        else picker.resolve(outcome === "success");
+      });
+      await flush();
+      const visible = scenario === "current" || history;
+      const text = host.textContent ?? "";
+      expect(text.includes(I18N.settings.audioExportFailed)).toBe(visible && outcome === "failure");
+      expect(text.includes(I18N.settings.sessionExportSaved)).toBe(visible && outcome === "success");
+      if (visible && outcome === "success") {
+        expect(text).toContain(`${I18N.settings.audioInputSystem} · ${I18N.settings.sessionExportSaved}`);
+      }
+      if (!history) {
+        expect(text).toContain(I18N.settings.pendingRecordingWarning);
+        expect(exportButton()!.disabled).toBe(false);
+      }
+      expect(store.saveSettings).not.toHaveBeenCalled();
+      expect(ipc.sessionArchiveClear).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each(["replacement", "unchanged", "history"] as const)(
+    "keeps visible WAV feedback with its source after refresh: %s", async scenario => {
+      store.settings.recordSessionAudio = true;
+      store.settings.audioInput = "both";
+      ipc.sessionArchiveState.mockResolvedValue(pending);
+      if (scenario === "history") {
+        ipc.sessionHistoryList.mockResolvedValue(catalog(true));
+        await render(false);
+        await render();
+        await select(1);
+        await click(button(copy().export));
+        await choose(copy().format, copy().wav);
+      } else {
+        await library();
+        await render();
+        await click(exportButton()!);
+        await choose(I18N.settings.recordingSource, I18N.settings.audioInputMicrophone);
+      }
+      ipc.sessionExport.mockResolvedValueOnce(true);
+      await click(button(copy().chooseFile));
+      const saved = () => host.querySelector(".settings-toast")?.textContent ?? "";
+      expect(saved()).toContain(I18N.settings.sessionExportSaved);
+      if (scenario !== "unchanged") ipc.sessionArchiveState.mockResolvedValue({ ...pending, revision: 22 });
+      await flush(1_000);
+      expect(saved().includes(I18N.settings.sessionExportSaved)).toBe(scenario !== "replacement");
+      if (scenario !== "history") {
+        expect(host.textContent).toContain(I18N.settings.pendingRecordingWarning);
+        expect(exportButton()!.disabled).toBe(false);
+      }
+      expect(store.saveSettings).not.toHaveBeenCalled();
+      expect(ipc.sessionArchiveClear).not.toHaveBeenCalled();
+    },
+  );
+
+  it("names the saved microphone WAV without losing the opt-out warning on a failed refresh", async () => {
+    await library();
+    store.settings.recordSessionAudio = true;
+    store.settings.audioInput = "both";
+    ipc.sessionArchiveState.mockResolvedValue(pending);
+    await render();
+    const toggle = recordingToggle();
+    const warning = toggle.closest(".settings-row")!.querySelector('[role="status"]')!;
+    await click(exportButton()!);
+    await choose(I18N.settings.recordingSource, I18N.settings.audioInputMicrophone);
+    ipc.sessionExport.mockResolvedValueOnce(true);
+    ipc.sessionArchiveState.mockRejectedValueOnce(new Error("synthetic read failure"));
+    await click(button(copy().chooseFile));
+    expect(ipc.sessionExport).toHaveBeenCalledExactlyOnceWith("audio", { revision: 21 }, "microphone", undefined);
+    expect(host.querySelector('.settings-toast[role="status"][aria-live="polite"][aria-atomic="true"]')?.textContent)
+      .toBe(`${I18N.settings.audioInputMicrophone} · ${I18N.settings.sessionExportSaved}`);
+    expect(toggle.getAttribute("aria-describedby")!.split(" ")[0]).toBe(warning.id);
+    expect(warning.textContent).toContain(I18N.settings.recordingStateUnknown);
+    expect(warning.textContent).toContain(I18N.settings.pendingRecordingWarning);
+    expect(toggle.disabled).toBe(false);
+    expect(exportButton()).toBeUndefined();
+    await flush(1_000);
+    expect(warning.textContent).toBe(I18N.settings.pendingRecordingWarning);
+    expect(exportButton()!.getAttribute("aria-describedby")).toBe(warning.id);
+    expect(exportButton()!.disabled).toBe(false);
+    expect(store.saveSettings).not.toHaveBeenCalled();
     expect(ipc.sessionArchiveClear).not.toHaveBeenCalled();
   });
 
