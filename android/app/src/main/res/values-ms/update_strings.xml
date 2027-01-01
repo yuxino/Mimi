@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_update_version">Versi %1$s</string>
+    <string name="app_update_check">Semak kemas kini</string>
+    <string name="app_update_checking">Menyemak…</string>
+    <string name="app_update_download">Muat turun APK</string>
+    <string name="app_update_current">Anda menggunakan versi terkini.</string>
+    <string name="app_update_available">Versi %1$s tersedia</string>
+    <string name="app_update_failed">Kemas kini tidak dapat disemak. Cuba lagi.</string>
+    <string name="app_update_open_failed">Muat turun tidak dapat dibuka. Pasang atau aktifkan penyemak imbas, kemudian cuba lagi.</string>
+</resources>

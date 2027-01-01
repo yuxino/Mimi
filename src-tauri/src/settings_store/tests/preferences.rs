@@ -903,6 +903,7 @@ fn fresh_install_derives_default_target_language_from_system_locale_without_over
         (Some("pl-PL"), TargetLanguage::Polish),
         (Some("nl-NL"), TargetLanguage::Dutch),
         (Some("uk-UA"), TargetLanguage::Ukrainian),
+        (Some("ms_MY.UTF-8"), TargetLanguage::Malay),
         (Some("ar-SA"), TargetLanguage::Arabic),
         (Some("ar_EG.UTF-8"), TargetLanguage::Arabic),
         (Some("fi-FI"), TargetLanguage::English),

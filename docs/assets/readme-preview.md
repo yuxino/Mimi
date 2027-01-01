@@ -34,18 +34,18 @@ The check rejects missing artwork configurations for new UI languages or new loc
 ## Sources and boundaries
 
 - `readme-background.png` is a 1672 × 941 summer train illustration made with the built-in imagegen tool on 2026-12-26.
-- [stage.html](../../scripts/frontend/readme-images/stage.html) composes that background with a 760 × 300 logical-pixel overlay at 1.23 scale, centered horizontally 3.5% above the bottom of a 1920 × 1080 frame. The current images were captured in Ego Lite from the isolated Vite fixture built against Mimi 1.8.10 (`d3f056b94`).
+- [stage.html](../../scripts/frontend/readme-images/stage.html) composes that background with a 760 × 300 logical-pixel overlay at 1.23 scale, centered horizontally 3.5% above the bottom of a 1920 × 1080 frame. The first 19 images were captured in Ego Lite from the isolated Vite fixture built against Mimi 1.8.10 (`d3f056b94`).
 - [overlay.html](../../scripts/frontend/readme-images/overlay.html) imports Mimi’s actual `OverlayWindow`, embedded controls, styles and localization. Native calls are stubbed and allowlisted; external requests are blocked. No product component or internal style is modified.
 - Captions are fictional dialogue, not a live recognition run. The image does not measure native capture, provider connectivity or latency. No personal audio, transcripts, API credentials or recording session is used. History and audio saving remain off; latency is unavailable rather than invented.
 - The retired video, poster and obsolete tour documentation have been removed. Do not re-add the old demo links or their explanatory paragraph to READMEs. A future video should be recorded anew from the current app, with matching UI/caption language and documented recording boundaries.
 
 ## Android screenshots
 
-The Android images are separate from the desktop generator. The landscape previews use the native Mimi 1.8.10 preview service at `d3f056b94`. The portrait settings captures come from `681b55ee3`. Capture the app on an Android 15 emulator at 1× font scale, without audio permission, accounts or network access. Keep the full frame and the real controls.
+The Android images are separate from the desktop generator. The Malay desktop and Android images use the Mimi 1.8.14 development build, with the desktop fixture captured in Ego Lite. For the other languages, the landscape previews use the native Mimi 1.8.10 preview service at `d3f056b94`. Their portrait settings captures come from `681b55ee3`. Capture the app on an Android 15 emulator at 1× font scale, without audio permission, accounts or network access. Keep the full frame and the real controls.
 
 - For `android/<locale>-overlay.webp`, use landscape (1440 × 810, 360 dpi) and the first pair of fictional lines from the matching [desktop fixture](../../scripts/frontend/readme-images/locales.json). The native preview service displays them over the same train illustration in a test activity. Use immersive captions at 23 sp, centered with horizontal offset 0 and vertical offset 30 dp, and encode the screenshot as WebP at quality 81.
 - For `android/<locale>-style.webp`, use portrait (720 × 1600, 320 dpi). Open **Caption style** in the selected interface language, keeping the app’s own sample, 16 sp type and 92% width. Use lossless WebP. Tap either image in the README for the full resolution.
-- Check both title directions and the fit of both lines in each language. Update the two relative paths and localized alternative text together. The website’s [Android home screen](https://mimi.yuxino.cn/en/?lang=en#android-setup) shows a separate screenshot for each of the 19 interface languages, taken on an Android 15 emulator using the Mimi 1.8.10 release and its built-in sample captions. These previews demonstrate layout and controls only. No speech service was involved.
+- Check both title directions and the fit of both lines in each language. Update the two relative paths and localized alternative text together. The website’s [Android home screen](https://mimi.yuxino.cn/en/?lang=en#android-setup) shows a separate screenshot for each of the 20 interface languages, taken on an Android 15 emulator using built-in sample captions. These previews demonstrate layout and controls only. No speech service was involved.
 
 ## Illustration prompts
 

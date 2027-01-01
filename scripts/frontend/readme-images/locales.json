@@ -169,5 +169,14 @@
     "alt": "معاينة واجهة Mimi بحوار إنجليزي نموذجي وترجمته العربية",
     "source": ["You kept the ticket?", "Of course. You said we’d go together.", "I thought you’d forgotten."],
     "translation": ["ما زلت تحتفظ بالتذكرة؟", "طبعًا، قلتِ إننا سنذهب معًا.", "ظننت أنك نسيت."]
+  },
+  "ms": {
+    "uiLanguage": "ms",
+    "sourceLanguage": "en",
+    "targetLanguage": "ms",
+    "readmes": ["docs/readme/ms.md"],
+    "alt": "Mimi — dialog bahasa Inggeris dengan sari kata bahasa Melayu",
+    "source": ["You kept the ticket?", "Of course. You said we’d go together.", "I thought you’d forgotten."],
+    "translation": ["Awak masih simpan tiket itu?", "Mestilah. Awak kata kita akan pergi bersama.", "Saya ingat awak dah lupa."]
   }
 }

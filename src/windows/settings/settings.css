@@ -1321,16 +1321,6 @@
   color: var(--settings-text-muted);
 }
 
-.provider-picker__intro {
-  display: grid;
-  gap: 6px;
-  margin: -6px 0 18px;
-  color: var(--settings-text-muted);
-  font-size: 13px;
-  line-height: 1.6;
-  overflow-wrap: anywhere;
-}
-
 .provider-picker__groups {
   display: grid;
   gap: 20px;

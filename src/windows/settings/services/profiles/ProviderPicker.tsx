@@ -19,19 +19,28 @@ import {
   providerDescription,
 } from "./serviceProfilePresentation";
 
-function groupHeading(id: ServiceProviderGroupId): { label: string; help?: string } {
+function groupHeading(id: ServiceProviderGroupId, initialSetup: boolean): { label: string; help?: string } {
   switch (id) {
     case "cloud":
-      return { label: I18N.provider.providerGroupCloud };
+      return {
+        label: I18N.provider.providerGroupCloud,
+        help: initialSetup ? I18N.settings.quickStartServiceBody : undefined,
+      };
     case "local":
-      return { label: I18N.provider.providerGroupLocal };
+      return {
+        label: I18N.provider.providerGroupLocal,
+        help: initialSetup && diagnosticPlatform() === "macos" ? I18N.settings.quickStartAppleBody : undefined,
+      };
     case "moreCloud":
       return {
         label: I18N.provider.providerGroupMoreCloud,
         help: I18N.provider.providerGroupMoreCloudHelp,
       };
     case "custom":
-      return { label: I18N.provider.providerGroupCustom };
+      return {
+        label: I18N.provider.providerGroupCustom,
+        help: initialSetup ? I18N.settings.quickStartLocalBody : undefined,
+      };
   }
 }
 
@@ -83,18 +92,6 @@ export function ProviderPicker(
           </button>
         )}
       </div>
-      {initialSetup && <div className="provider-picker__intro">
-        <p>{I18N.settings.quickStartServiceBody}</p>
-        {diagnosticPlatform() === "macos" && !apple.loading && apple.support?.available
-          && <p>{I18N.settings.quickStartAppleBody}</p>}
-        <p>{I18N.settings.quickStartLocalBody}</p>
-        <div>
-          <button type="button" className="settings-button settings-button--quiet settings-button--compact"
-            data-local-recognition-start disabled={disabled} onClick={() => setSelectedProvider("customOpenAIHttpASR")}>
-            {providerDisplayName("customOpenAIHttpASR")}
-          </button>
-        </div>
-      </div>}
       {!selectedProvider && requiresStop
         && <InlineFeedback tone="info">{I18N.settings.profileCreateRequiresStop}</InlineFeedback>}
       {!selectedProvider && feedback
@@ -108,7 +105,7 @@ export function ProviderPicker(
         >{I18N.settings.retryLoadingSettings}</button></InlineFeedback>}
       <div className="provider-picker__groups">
         {groups.map((group) => {
-          const { label, help } = groupHeading(group.id);
+          const { label, help } = groupHeading(group.id, initialSetup);
           const headingId = `provider-group-${group.id}`;
           return (
             <section className="provider-picker__group" key={group.id} data-provider-group={group.id} aria-labelledby={headingId}>

@@ -2,7 +2,7 @@
 
 [Voltar ao README](readme/pt-BR.md)
 
-[English](usage.md) · [简体中文](usage.zh-CN.md) · [繁體中文](usage.zh-TW.md) · [日本語](usage.ja.md) · [ภาษาไทย](usage.th.md) · [한국어](usage.ko.md) · [Français](usage.fr.md) · [Deutsch](usage.de.md) · [Русский](usage.ru.md) · [Español](usage.es.md) · [Português (Brasil)](usage.pt-BR.md) · [Italiano](usage.it.md) · [Tiếng Việt](usage.vi.md) · [Bahasa Indonesia](usage.id.md) · [Türkçe](usage.tr.md) · [Polski](usage.pl.md) · [Nederlands](usage.nl.md) · [Українська](usage.uk.md)
+[English](usage.md) · [简体中文](usage.zh-CN.md) · [繁體中文](usage.zh-TW.md) · [日本語](usage.ja.md) · [ภาษาไทย](usage.th.md) · [한국어](usage.ko.md) · [Français](usage.fr.md) · [Deutsch](usage.de.md) · [Русский](usage.ru.md) · [Español](usage.es.md) · [Português (Brasil)](usage.pt-BR.md) · [Italiano](usage.it.md) · [Tiếng Việt](usage.vi.md) · [Bahasa Indonesia](usage.id.md) · [Türkçe](usage.tr.md) · [Polski](usage.pl.md) · [Nederlands](usage.nl.md) · [Українська](usage.uk.md) · [Bahasa Melayu](usage.ms.md)
 
 Links de ativação, campos de credenciais e modelos atuais estão no [guia de configuração de serviços (inglês)](provider-setup.md#services).
 
@@ -94,7 +94,7 @@ Os horários das legendas indicam o momento da confirmação. O arquivo WAV omit
 
 ## Exibição das legendas
 
-Escolha o idioma da interface da área de trabalho em Configurações → Geral: chinês simplificado, chinês tradicional, inglês, japonês, alemão, coreano, francês, tailandês, russo, espanhol, português do Brasil, italiano, vietnamita, indonésio, turco, polonês, neerlandês ou ucraniano. A opção do sistema segue o idioma do sistema; mudar o idioma da interface conserva as edições atuais e o estado das legendas. Os idiomas de reconhecimento e de tradução são escolhas separadas.
+Escolha o idioma da interface da área de trabalho em Configurações → Geral: chinês simplificado, chinês tradicional, inglês, japonês, alemão, coreano, francês, tailandês, russo, espanhol, português do Brasil, italiano, vietnamita, indonésio, turco, polonês, neerlandês, ucraniano, árabe ou malaio. A opção do sistema segue o idioma do sistema; mudar o idioma da interface conserva as edições atuais e o estado das legendas. Os idiomas de reconhecimento e de tradução são escolhas separadas.
 
 Em Configurações, escolha uma das cinco amostras de cor de legenda (branco por padrão), ou use a amostra personalizada seguinte para abrir o seletor de cor da área de trabalho. O áudio do sistema e o microfone têm cores separadas. A prévia e as legendas flutuantes atualizam na hora, inclusive no modo imersivo. No modo bilíngue, o original fica visualmente mais suave que a tradução.
 

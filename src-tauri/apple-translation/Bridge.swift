@@ -278,6 +278,7 @@ private func preparationInstruction(_ uiLanguage: String) -> String {
     case "pl": "Postępuj zgodnie ze wskazówkami systemu macOS, aby pobrać lub włączyć języki tłumaczenia."
     case "nl": "Volg de macOS-aanwijzingen om vertaaltalen te downloaden of in te schakelen."
     case "uk": "Дотримуйтеся вказівок macOS, щоб завантажити або ввімкнути мови перекладу."
+    case "ms": "Ikut arahan macOS untuk memuat turun atau mengaktifkan bahasa terjemahan."
     case "ar": "اتبع إرشادات macOS لتنزيل لغات الترجمة أو تفعيلها."
     default: "Follow the macOS prompt to download or enable translation languages."
     }
@@ -302,6 +303,7 @@ private func preparationCancelLabel(_ uiLanguage: String) -> String {
     case "pl": "Anuluj"
     case "nl": "Annuleren"
     case "uk": "Скасувати"
+    case "ms": "Batal"
     case "ar": "إلغاء"
     default: "Cancel"
     }
@@ -594,7 +596,7 @@ public func mimiAppleTranslationStatus(_ identifier: UInt64, _ source: UnsafePoi
 }
 
 private func supportsPreparationUiLanguage(_ language: String) -> Bool {
-    ["en", "zh", "zh-TW", "ja", "de", "fr", "ko", "th", "ru", "es", "pt-BR", "it", "vi", "id", "tr", "pl", "nl", "uk", "ar"].contains(language)
+    ["en", "zh", "zh-TW", "ja", "de", "fr", "ko", "th", "ru", "es", "pt-BR", "it", "vi", "id", "tr", "pl", "nl", "uk", "ar", "ms"].contains(language)
 }
 
 @_cdecl("mimi_apple_translation_prepare")
@@ -769,7 +771,7 @@ func runTranslationReadinessTests() async throws {
 // TranslationSession, showing UI, querying assets, or accessing the network.
 @MainActor
 func runTranslationBridgeInvariantTests() throws {
-    for language in ["en", "zh", "zh-TW", "ja", "de", "fr", "ko", "th", "ru", "es", "pt-BR", "it", "vi", "id", "tr", "pl", "nl", "uk", "ar"] {
+    for language in ["en", "zh", "zh-TW", "ja", "de", "fr", "ko", "th", "ru", "es", "pt-BR", "it", "vi", "id", "tr", "pl", "nl", "uk", "ar", "ms"] {
         precondition(supportsPreparationUiLanguage(language))
     }
     for language in ["system", "zh-Hant", "zh_tw", "fr-CA", "invalid", ""] {
@@ -778,7 +780,7 @@ func runTranslationBridgeInvariantTests() throws {
     precondition(preparationInstruction("zh-TW") == "請依照系統提示下載或啟用翻譯語言套件。")
     precondition(preparationInstruction("zh-TW") != preparationInstruction("zh"))
     precondition(preparationCancelLabel("zh-TW") == "取消")
-    for language in ["th", "ru", "es", "pt-BR", "it", "vi", "id", "tr", "pl", "nl", "uk", "ar"] {
+    for language in ["th", "ru", "es", "pt-BR", "it", "vi", "id", "tr", "pl", "nl", "uk", "ar", "ms"] {
         precondition(preparationInstruction(language) != preparationInstruction("en"))
         precondition(preparationCancelLabel(language) != preparationCancelLabel("en"))
     }

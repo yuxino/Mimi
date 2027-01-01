@@ -2,7 +2,7 @@
 
 [Volver al README](readme/es.md)
 
-[English](usage.md) · [简体中文](usage.zh-CN.md) · [繁體中文](usage.zh-TW.md) · [日本語](usage.ja.md) · [ภาษาไทย](usage.th.md) · [한국어](usage.ko.md) · [Français](usage.fr.md) · [Deutsch](usage.de.md) · [Русский](usage.ru.md) · [Español](usage.es.md) · [Português (Brasil)](usage.pt-BR.md) · [Italiano](usage.it.md) · [Tiếng Việt](usage.vi.md) · [Bahasa Indonesia](usage.id.md) · [Türkçe](usage.tr.md) · [Polski](usage.pl.md) · [Nederlands](usage.nl.md) · [Українська](usage.uk.md)
+[English](usage.md) · [简体中文](usage.zh-CN.md) · [繁體中文](usage.zh-TW.md) · [日本語](usage.ja.md) · [ภาษาไทย](usage.th.md) · [한국어](usage.ko.md) · [Français](usage.fr.md) · [Deutsch](usage.de.md) · [Русский](usage.ru.md) · [Español](usage.es.md) · [Português (Brasil)](usage.pt-BR.md) · [Italiano](usage.it.md) · [Tiếng Việt](usage.vi.md) · [Bahasa Indonesia](usage.id.md) · [Türkçe](usage.tr.md) · [Polski](usage.pl.md) · [Nederlands](usage.nl.md) · [Українська](usage.uk.md) · [Bahasa Melayu](usage.ms.md)
 
 Los enlaces de activación, los campos de credenciales y los modelos actuales están en la [guía de configuración de servicios (inglés)](provider-setup.md#services).
 
@@ -94,7 +94,7 @@ Las marcas de tiempo indican cuándo se confirmó cada subtítulo. El archivo WA
 
 ## Visualización de subtítulos
 
-Elige el idioma de la interfaz de escritorio en Ajustes → General: chino simplificado, chino tradicional, inglés, japonés, alemán, coreano, francés, tailandés, ruso, español, portugués de Brasil, italiano, vietnamita, indonesio, turco, polaco, neerlandés o ucraniano. La opción del sistema sigue el idioma del sistema; cambiar el idioma de la interfaz conserva las ediciones actuales y el estado de los subtítulos. Los idiomas de reconocimiento y de traducción se eligen por separado.
+Elige el idioma de la interfaz de escritorio en Ajustes → General: chino simplificado, chino tradicional, inglés, japonés, alemán, coreano, francés, tailandés, ruso, español, portugués de Brasil, italiano, vietnamita, indonesio, turco, polaco, neerlandés, ucraniano, árabe o malayo. La opción del sistema sigue el idioma del sistema; cambiar el idioma de la interfaz conserva las ediciones actuales y el estado de los subtítulos. Los idiomas de reconocimiento y de traducción se eligen por separado.
 
 En Ajustes, elige una de las cinco muestras de color de subtítulos (blanco de forma predeterminada), o usa la muestra personalizada que va después para abrir el selector de color del escritorio. El audio del sistema y el micrófono tienen colores distintos. La vista previa y los subtítulos flotantes se actualizan al momento, también en modo inmersivo. En modo bilingüe, el original se ve más suave que la traducción.
 

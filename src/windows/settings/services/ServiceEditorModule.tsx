@@ -20,6 +20,7 @@ const copy = {
   pl: { models: "Modele", setup: "Konfiguracja usługi", languages: "Para językowa", management: "Konfiguracja" },
   nl: { models: "Modellen", setup: "Service-instelling", languages: "Taalvoorinstelling", management: "Configuratie" },
   ar: { models: "النماذج", setup: "إعداد الخدمة", languages: "اللغتان المحفوظتان", management: "التكوين" },
+  ms: { models: "Model", setup: "Tetapan perkhidmatan", languages: "Pratetap bahasa", management: "Konfigurasi" },
   uk: { models: "Моделі", setup: "Налаштування сервісу", languages: "Мовна пара", management: "Керування конфігурацією" },
 };
 

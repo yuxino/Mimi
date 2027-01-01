@@ -71,6 +71,7 @@ fn added_interface_languages_localize_native_menus() {
         ("pl", "pl-PL", NativeUiLanguage::Polish, "Ustawienia…"),
         ("nl", "nl-NL", NativeUiLanguage::Dutch, "Instellingen…"),
         ("uk", "uk-UA", NativeUiLanguage::Ukrainian, "Налаштування…"),
+        ("ms", "ms-MY", NativeUiLanguage::Malay, "Tetapan…"),
         ("ar", "ar-SA", NativeUiLanguage::Arabic, "الإعدادات…"),
     ] {
         assert_eq!(

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="navigation_captions">Sari kata</string>
+    <string name="navigation_services">Perkhidmatan</string>
+    <string name="navigation_more">Lagi</string>
+    <string name="overlay_listening_empty">Sedang mendengar — terjemahan akan dipaparkan di sini</string>
+    <string name="caption_style_controls">Gaya sari kata</string>
+</resources>

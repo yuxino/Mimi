@@ -78,6 +78,6 @@ it("renders exactly the 91 local Osu symbols without accessing private fields or
   }
   expect(keys.sort()).toEqual(Object.keys(presets).sort());
   expect(paths.size).toBe(91);
-  expect(help.size).toBe(19);
+  expect(help.size).toBe(UI_LANGUAGES.length);
   for (const action of [request, saveSettings, selectProfile, switchTargetLanguage]) expect(action).not.toHaveBeenCalled();
 });

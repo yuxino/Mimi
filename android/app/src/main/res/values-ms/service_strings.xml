@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="services_heading">Perkhidmatan terjemahan</string>
+    <string name="services_key_note">Gunakan maklumat akses anda sendiri. Penyedia mengenakan caj mengikut penggunaan. Maklumat akses disimpan dalam storan disulitkan pada peranti ini.</string>
+    <string name="service_missing">Perlu disediakan</string>
+    <string name="service_edit">Tetapan</string>
+    <string name="service_edit_named">Konfigurasikan %1$s</string>
+    <string name="service_stop_first">Hentikan sari kata sebelum menukar perkhidmatan atau maklumat akses.</string>
+    <string name="service_secret_saved">Disimpan · biarkan kosong untuk mengekalkan nilai sedia ada</string>
+    <string name="service_required">Wajib</string>
+    <string name="service_invalid">Konfigurasi tidak sah. Semak titik akhir dan medan maklumat akses.</string>
+    <string name="service_save_failed">Tidak dapat disimpan. Cuba lagi.</string>
+</resources>

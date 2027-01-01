@@ -2,7 +2,7 @@
 
 [Terug naar de README](readme/nl.md)
 
-[English](usage.md) · [简体中文](usage.zh-CN.md) · [繁體中文](usage.zh-TW.md) · [日本語](usage.ja.md) · [ภาษาไทย](usage.th.md) · [한국어](usage.ko.md) · [Français](usage.fr.md) · [Deutsch](usage.de.md) · [Русский](usage.ru.md) · [Español](usage.es.md) · [Português (Brasil)](usage.pt-BR.md) · [Italiano](usage.it.md) · [Tiếng Việt](usage.vi.md) · [Bahasa Indonesia](usage.id.md) · [Türkçe](usage.tr.md) · [Polski](usage.pl.md) · [Nederlands](usage.nl.md) · [Українська](usage.uk.md)
+[English](usage.md) · [简体中文](usage.zh-CN.md) · [繁體中文](usage.zh-TW.md) · [日本語](usage.ja.md) · [ภาษาไทย](usage.th.md) · [한국어](usage.ko.md) · [Français](usage.fr.md) · [Deutsch](usage.de.md) · [Русский](usage.ru.md) · [Español](usage.es.md) · [Português (Brasil)](usage.pt-BR.md) · [Italiano](usage.it.md) · [Tiếng Việt](usage.vi.md) · [Bahasa Indonesia](usage.id.md) · [Türkçe](usage.tr.md) · [Polski](usage.pl.md) · [Nederlands](usage.nl.md) · [Українська](usage.uk.md) · [Bahasa Melayu](usage.ms.md)
 
 Activeringslinks, credentialvelden en de huidige modellen staan in de [handleiding voor dienstconfiguratie (Engels)](provider-setup.md#services).
 
@@ -94,7 +94,7 @@ De tijdstempels geven aan wanneer de ondertitels zijn bevestigd. Pauzes en onder
 
 ## Ondertitelweergave
 
-Kies de interfacetaal van de desktop in Instellingen → Algemeen: vereenvoudigd Chinees, traditioneel Chinees, Engels, Japans, Duits, Koreaans, Frans, Thai, Russisch, Spaans, Braziliaans Portugees, Italiaans, Vietnamees, Indonesisch, Turks, Pools, Nederlands of Oekraïens. De systeemoptie volgt de systeemtaal; de interfacetaal wijzigen behoudt de huidige bewerkingen en de ondertitelstatus. Herkennings- en vertaaltalen worden apart gekozen.
+Kies de interfacetaal van de desktop in Instellingen → Algemeen: vereenvoudigd Chinees, traditioneel Chinees, Engels, Japans, Duits, Koreaans, Frans, Thai, Russisch, Spaans, Braziliaans Portugees, Italiaans, Vietnamees, Indonesisch, Turks, Pools, Nederlands, Oekraïens, Arabisch of Maleis. De systeemoptie volgt de systeemtaal; de interfacetaal wijzigen behoudt de huidige bewerkingen en de ondertitelstatus. Herkennings- en vertaaltalen worden apart gekozen.
 
 Kies in Instellingen een van de vijf kleurvlakken voor ondertitels (standaard wit), of gebruik het eigen kleurvlak erna om de kleurkiezer van de desktop te openen. Systeemaudio en microfoon hebben aparte kleurinstellingen. Het voorbeeld en de zwevende ondertitels worden meteen bijgewerkt, ook in de immersieve modus. In de tweetalige modus blijft het origineel visueel zachter dan de vertaling.
 

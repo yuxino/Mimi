@@ -38,6 +38,7 @@ const COPY: Record<ReturnType<typeof effectiveUiLanguage>, CopyEntry> = {
   pl: { save: "Zapisz", reset: "Domyślny", saved: "Zapisano punkt końcowy.", resetSaved: "Przywrócono oficjalny punkt końcowy.", failed: "Nie udało się zapisać punktu końcowego. Spróbuj ponownie." },
   nl: { save: "Opslaan", reset: "Standaard", saved: "Eindpunt opgeslagen.", resetSaved: "Officieel standaardeindpunt hersteld.", failed: "Kan het eindpunt niet opslaan. Probeer het opnieuw." },
   ar: { save: "حفظ", reset: "استخدام الافتراضي", saved: "حُفظ عنوان الخدمة المخصّص.", resetSaved: "استُعيد عنوان الخدمة الرسمي الافتراضي.", failed: "تعذّر حفظ عنوان الخدمة. حاول مجددًا." },
+  ms: { save: "Simpan", reset: "Guna lalai", saved: "Alamat tersuai disimpan.", resetSaved: "Alamat rasmi lalai dipulihkan.", failed: "Alamat tidak dapat disimpan. Cuba lagi." },
   uk: { save: "Зберегти", reset: "За замовчуванням", saved: "Адресу API збережено.", resetSaved: "Відновлено офіційну адресу за замовчуванням.", failed: "Не вдалося зберегти адресу API. Спробуйте ще раз." },
 };
 

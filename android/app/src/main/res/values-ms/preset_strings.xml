@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preset_import">Import pratetap bahasa daripada imej kod QR</string>
+    <string name="preset_preview">Simpan bahasa sasaran ini sebagai kegemaran? Perkhidmatan dan bahasa semasa anda akan dikekalkan.</string>
+    <string name="preset_duplicate">Pratetap ini sudah disimpan.</string>
+    <string name="preset_added">Disimpan. Cari tanda ★ dalam senarai bahasa sasaran perkhidmatan ini.</string>
+    <string name="preset_invalid">Pilih imej PNG atau JPEG yang mengandungi satu kod QR Mimi yang disokong.</string>
+    <string name="preset_too_large">Imej terlalu besar. Pangkas imej di sekeliling kod QR tanpa membuang jidar putihnya atau kecilkan saiz imej. Simpan sebagai PNG atau JPEG dengan panjang setiap sisi tidak melebihi %1$d px dan saiz fail tidak melebihi %2$d MiB.</string>
+</resources>

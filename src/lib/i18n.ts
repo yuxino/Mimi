@@ -23,12 +23,13 @@ import * as PL from "./locales/pl";
 import * as NL from "./locales/nl";
 import * as AR from "./locales/ar";
 import * as UK from "./locales/uk";
+import * as MS from "./locales/ms";
 
 import type { ServiceProvider, UiLanguage } from "./types";
 
 export type { UiLanguage } from "./types";
 export type ResolvedUiLanguage = Exclude<UiLanguage, "system">;
-export const UI_LANGUAGES = ["zh", "zh-TW", "en", "ja", "de", "ko", "fr", "th", "ru", "es", "pt-BR", "it", "vi", "id", "tr", "pl", "nl", "uk", "ar"] as const;
+export const UI_LANGUAGES = ["zh", "zh-TW", "en", "ja", "de", "ko", "fr", "th", "ru", "es", "pt-BR", "it", "vi", "id", "tr", "pl", "nl", "uk", "ar", "ms"] as const;
 export const UI_LANGUAGE_OPTIONS = [
   { value: "zh", label: "简体中文" }, { value: "zh-TW", label: "繁體中文" },
   { value: "en", label: "English" },
@@ -40,6 +41,7 @@ export const UI_LANGUAGE_OPTIONS = [
   { value: "id", label: "Bahasa Indonesia" }, { value: "tr", label: "Türkçe" },
   { value: "pl", label: "Polski" }, { value: "nl", label: "Nederlands" },
   { value: "uk", label: "Українська" }, { value: "ar", label: "العربية" },
+  { value: "ms", label: "Bahasa Melayu" },
 ] as const;
 
 function isUiLanguage(value: string | null | undefined): value is ResolvedUiLanguage {
@@ -145,6 +147,7 @@ const COPY = {
   nl: { overlay: NL.OVERLAY, tray: NL.TRAY, settings: NL.SETTINGS, modes: NL.MODES, provider: NL.PROVIDER_COPY },
   ar: { overlay: AR.OVERLAY, tray: AR.TRAY, settings: AR.SETTINGS, modes: AR.MODES, provider: AR.PROVIDER_COPY },
   uk: { overlay: UK.OVERLAY, tray: UK.TRAY, settings: UK.SETTINGS, modes: UK.MODES, provider: UK.PROVIDER_COPY },
+  ms: { overlay: MS.OVERLAY, tray: MS.TRAY, settings: MS.SETTINGS, modes: MS.MODES, provider: MS.PROVIDER_COPY },
 } satisfies Record<ResolvedUiLanguage, {
   overlay: typeof EN.OVERLAY; tray: typeof EN.TRAY; settings: SettingsCopy; modes: typeof EN.MODES;
   provider: { [Key in keyof typeof EN.PROVIDER_COPY]: string };

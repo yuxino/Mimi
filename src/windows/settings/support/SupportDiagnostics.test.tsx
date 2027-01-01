@@ -376,6 +376,7 @@ it.each(["en", "zh", "ar"] as const)("renders a runtime recognition failure with
     pl: ["Błąd napisów", "Błąd rozpoznawania mowy"],
     nl: ["Ondertitelfout", "Spraakherkenning mislukt"],
     ar: ["خطأ في الترجمة", "تعذّر التعرّف على الكلام"],
+    ms: ["Ralat sari kata", "Pengecaman pertuturan gagal"],
     uk: ["Помилка субтитрів", "Помилка розпізнавання мовлення"],
   }[language];
   const classification = { category: "recognition", phase: "asr_recognition", code: "APPLE_SPEECH_RECOGNITION_FAILED", description: "private-native-description" };

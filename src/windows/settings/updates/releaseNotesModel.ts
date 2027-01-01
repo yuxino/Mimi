@@ -49,6 +49,7 @@ function headingLanguage(heading: string): ReleaseNotesLanguage | undefined {
     case "português (brasil)": case "português": case "brazilian portuguese": case "portuguese": case "pt-br": case "pt": return "pt-BR";
     case "italiano": case "italian": case "it": return "it";
     case "tiếng việt": case "vietnamese": case "vi": return "vi";
+    case "bahasa melayu": case "malay": case "ms": return "ms";
     case "bahasa indonesia": case "indonesian": case "id": return "id";
     case "türkçe": case "turkish": case "tr": return "tr";
     case "polski": case "polish": case "pl": return "pl";

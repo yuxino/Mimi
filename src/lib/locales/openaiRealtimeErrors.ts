@@ -127,6 +127,15 @@ const copy = {
     openai_realtime_invalid_request: "OpenAI menolak parameter sesi.",
     openai_realtime_service_error: "OpenAI melaporkan kesalahan layanan. Coba lagi sebentar lagi.",
   },
+  "ms": {
+    openai_realtime_session_expired: "Sesi OpenAI Realtime telah tamat tempoh.",
+    openai_realtime_permission_denied: "OpenAI menolak akses. Semak kebenaran projek dan rantau.",
+    openai_realtime_quota_exhausted: "Kuota atau baki kredit OpenAI telah habis. Semak pengebilan dan penggunaan.",
+    openai_realtime_rate_limited: "OpenAI mengehadkan permintaan. Tunggu sebentar dan semak had penggunaan.",
+    openai_realtime_model_unavailable: "Model atau titik akhir OpenAI yang diminta tidak tersedia.",
+    openai_realtime_invalid_request: "OpenAI menolak parameter sesi.",
+    openai_realtime_service_error: "OpenAI melaporkan ralat perkhidmatan. Cuba lagi sebentar nanti.",
+  },
   "tr": {
     openai_realtime_session_expired: "OpenAI Realtime oturumunun süresi doldu.",
     openai_realtime_permission_denied: "OpenAI erişimi reddetti. Proje izinlerini ve bölgeyi kontrol edin.",

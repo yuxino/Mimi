@@ -2,7 +2,7 @@
 
 [Về README](readme/vi.md)
 
-[English](usage.md) · [简体中文](usage.zh-CN.md) · [繁體中文](usage.zh-TW.md) · [日本語](usage.ja.md) · [ภาษาไทย](usage.th.md) · [한국어](usage.ko.md) · [Français](usage.fr.md) · [Deutsch](usage.de.md) · [Русский](usage.ru.md) · [Español](usage.es.md) · [Português (Brasil)](usage.pt-BR.md) · [Italiano](usage.it.md) · [Tiếng Việt](usage.vi.md) · [Bahasa Indonesia](usage.id.md) · [Türkçe](usage.tr.md) · [Polski](usage.pl.md) · [Nederlands](usage.nl.md) · [Українська](usage.uk.md)
+[English](usage.md) · [简体中文](usage.zh-CN.md) · [繁體中文](usage.zh-TW.md) · [日本語](usage.ja.md) · [ภาษาไทย](usage.th.md) · [한국어](usage.ko.md) · [Français](usage.fr.md) · [Deutsch](usage.de.md) · [Русский](usage.ru.md) · [Español](usage.es.md) · [Português (Brasil)](usage.pt-BR.md) · [Italiano](usage.it.md) · [Tiếng Việt](usage.vi.md) · [Bahasa Indonesia](usage.id.md) · [Türkçe](usage.tr.md) · [Polski](usage.pl.md) · [Nederlands](usage.nl.md) · [Українська](usage.uk.md) · [Bahasa Melayu](usage.ms.md)
 
 Liên kết kích hoạt, trường thông tin xác thực và mẫu hiện tại nằm trong [hướng dẫn cấu hình dịch vụ (tiếng Anh)](provider-setup.md#services).
 
@@ -94,7 +94,7 @@ Dấu thời gian của phụ đề cho biết thời điểm xác nhận từng
 
 ## Hiển thị phụ đề
 
-Chọn ngôn ngữ giao diện máy tính trong Cài đặt → Chung: tiếng Trung giản thể, tiếng Trung phồn thể, tiếng Anh, tiếng Nhật, tiếng Đức, tiếng Hàn, tiếng Pháp, tiếng Thái, tiếng Nga, tiếng Tây Ban Nha, tiếng Bồ Đào Nha Brazil, tiếng Ý, tiếng Việt, tiếng Indonesia, tiếng Thổ Nhĩ Kỳ, tiếng Ba Lan, tiếng Hà Lan hoặc tiếng Ukraina. Tùy chọn hệ thống theo ngôn ngữ hệ thống; đổi ngôn ngữ giao diện vẫn giữ nội dung đang sửa và trạng thái phụ đề. Ngôn ngữ nhận dạng và ngôn ngữ dịch được chọn riêng.
+Chọn ngôn ngữ giao diện máy tính trong Cài đặt → Chung: tiếng Trung giản thể, tiếng Trung phồn thể, tiếng Anh, tiếng Nhật, tiếng Đức, tiếng Hàn, tiếng Pháp, tiếng Thái, tiếng Nga, tiếng Tây Ban Nha, tiếng Bồ Đào Nha Brazil, tiếng Ý, tiếng Việt, tiếng Indonesia, tiếng Thổ Nhĩ Kỳ, tiếng Ba Lan, tiếng Hà Lan, tiếng Ukraina, tiếng Ả Rập hoặc tiếng Mã Lai. Tùy chọn hệ thống theo ngôn ngữ hệ thống; đổi ngôn ngữ giao diện vẫn giữ nội dung đang sửa và trạng thái phụ đề. Ngôn ngữ nhận dạng và ngôn ngữ dịch được chọn riêng.
 
 Trong Cài đặt, chọn một trong năm mẫu màu phụ đề (mặc định trắng), hoặc dùng mẫu tùy chỉnh phía sau để mở bộ chọn màu của máy tính. Âm thanh hệ thống và micrô có màu riêng. Bản xem trước và phụ đề nổi cập nhật ngay, kể cả chế độ đắm chìm. Ở chế độ song ngữ, bản gốc trông nhạt hơn bản dịch.
 

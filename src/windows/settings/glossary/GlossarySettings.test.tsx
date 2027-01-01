@@ -253,8 +253,8 @@ describe("glossary workspace boundaries", () => {
   });
 });
 
-it("provides localized guidance, validation and actions for all 19 UI languages", () => {
-  expect(UI_LANGUAGES).toHaveLength(19);
+it("provides localized guidance, validation and actions for all 20 UI languages", () => {
+  expect(UI_LANGUAGES).toHaveLength(20);
   setStoredUiLanguage("en");
   const en = glossaryCopy();
   for (const language of UI_LANGUAGES) {

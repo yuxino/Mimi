@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profiles_add">Tambah konfigurasi</string>
+    <string name="profiles_empty">Pilih perkhidmatan untuk membuat konfigurasi pertama anda.</string>
+    <string name="profiles_name">Nama konfigurasi</string>
+    <string name="profiles_save">Simpan</string>
+    <string name="profiles_duplicate">Gandakan</string>
+    <string name="profiles_delete">Padam</string>
+    <string name="profiles_delete_title">Padam “%1$s”?</string>
+    <string name="profiles_delete_message">Konfigurasi ini dan maklumat aksesnya akan dipadam. Konfigurasi lain akan dikekalkan.</string>
+    <string name="profiles_copy_name">%1$s (salinan)</string>
+    <string name="profiles_limit">Anda boleh menyimpan sehingga 20 konfigurasi.</string>
+    <string name="profiles_retry">Cuba lagi</string>
+    <string name="profile_none">Tiada konfigurasi dipilih</string>
+    <string name="profiles_list_help">Anda boleh menyimpan beberapa konfigurasi untuk perkhidmatan yang sama. Ketik konfigurasi untuk menggunakannya atau ketik Tetapan untuk mengeditnya. Pilihan Gandakan dan Padam tersedia dalam menu editor.</string>
+    <string name="profiles_translation_help_save">Ujian menghantar contoh tetap tanpa menyimpan perubahan. Draf kekal dalam editor apabila anda bertukar perkhidmatan. Ketik Simpan untuk menyimpan perkhidmatan yang dipilih. Kunci disimpan dalam storan disulitkan pada peranti ini.</string>
+    <string name="guide_add_provider">Tambah %1$s</string>
+    <string name="profiles_load_failed">Konfigurasi ini tidak dapat dimuatkan. Cuba lagi dalam Tetapan.</string>
+    <string name="profiles_add_short">Tambah</string>
+    <string name="profiles_use_named">Gunakan %1$s</string>
+    <string name="profiles_duplicated">Konfigurasi digandakan</string>
+</resources>

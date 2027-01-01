@@ -127,10 +127,11 @@ const localizedExamples = {
   pl: { english: "angielski" },
   nl: { english: "Engels" },
   ar: { english: "الإنجليزية" },
+  ms: { english: "Inggeris" },
   uk: { english: "англійська" },
 } as const;
 
-it.each(["zh-TW", "de", "fr", "ko", "th", "ru", "es", "pt-BR", "it", "vi", "id", "tr", "pl", "nl", "uk", "ar"] as const)("switches every surface and language labels to %s without reload", language => {
+it.each(["zh-TW", "de", "fr", "ko", "th", "ru", "es", "pt-BR", "it", "vi", "id", "tr", "pl", "nl", "uk", "ar", "ms"] as const)("switches every surface and language labels to %s without reload", language => {
   setStoredUiLanguage("en");
   const english = { tray: I18N.tray.settings, settings: I18N.settings.installUpdate, overlay: I18N.overlay.phaseIdle, modes: I18N.modes.lowLatencyHelp };
   const listener = vi.fn();
@@ -151,7 +152,7 @@ it.each([
   ["zh-TW", "zh-TW"], ["zh-HK", "zh-TW"], ["zh-MO", "zh-TW"], ["zh-Hant", "zh-TW"], ["zh_Hant_CN", "zh-TW"], ["zh-Hans-HK", "zh"], ["zh-CN", "zh"], ["zh-SG", "zh"], ["zh", "zh"],
   ["de-DE", "de"], ["DE_at", "de"], ["fr-CA", "fr"], ["ko-KR", "ko"], ["th-TH", "th"], ["TH_th", "th"], ["ru-RU", "ru"], ["RU_ru", "ru"],
   ["es-ES", "es"], ["es-MX", "es"], ["pt-BR", "pt-BR"], ["pt-PT", "pt-BR"], ["it-IT", "it"], ["vi-VN", "vi"], ["id-ID", "id"], ["in-ID", "id"],
-  ["tr-TR", "tr"], ["pl-PL", "pl"], ["nl-NL", "nl"], ["uk-UA", "uk"], ["ar-SA", "ar"], ["ar_EG", "ar"], ["el-GR", "en"],
+  ["tr-TR", "tr"], ["pl-PL", "pl"], ["nl-NL", "nl"], ["uk-UA", "uk"], ["ar-SA", "ar"], ["ar_EG", "ar"], ["ms-MY", "ms"], ["MS_my", "ms"], ["ms-BN", "ms"], ["el-GR", "en"],
 ] as const)("resolves system locale %s to %s and honors the override", (system, expected) => {
   vi.stubGlobal("navigator", { language: system });
   setStoredUiLanguage("system");
@@ -163,7 +164,7 @@ it.each([
 it("keeps language choices in their own native spelling", () => {
   expect(UI_LANGUAGE_OPTIONS.map(option => option.label)).toEqual([
     "简体中文", "繁體中文", "English", "日本語", "Deutsch", "한국어", "Français", "ภาษาไทย", "Русский",
-    "Español", "Português (Brasil)", "Italiano", "Tiếng Việt", "Bahasa Indonesia", "Türkçe", "Polski", "Nederlands", "Українська", "العربية",
+    "Español", "Português (Brasil)", "Italiano", "Tiếng Việt", "Bahasa Indonesia", "Türkçe", "Polski", "Nederlands", "Українська", "العربية", "Bahasa Melayu",
   ]);
 });
 
@@ -179,6 +180,10 @@ it("keeps bilingual settings previews as an English source plus a same-language 
   expect(I18N.settings.previewTranslation).toBe("Bakalım sonra ne olacak.");
   setStoredUiLanguage("it");
   expect(I18N.settings.previewTranslation).toBe("Vediamo cosa succede dopo.");
+  setStoredUiLanguage("ms");
+  expect(I18N.settings.previewTranslation).toBe("Mari kita lihat apa yang berlaku seterusnya.");
+  expect(I18N.settings.profileActionEdit).toBe("Sunting");
+  expect(TARGET_LANGUAGE_DISPLAY_NAMES.original).toBe("Teks asal sahaja");
   setStoredUiLanguage("id");
   expect(I18N.settings.profileActionEdit).toBe("Ubah");
 });

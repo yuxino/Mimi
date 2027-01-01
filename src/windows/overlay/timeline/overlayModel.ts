@@ -187,7 +187,7 @@ const waitingForSpeech: Record<ResolvedUiLanguage, string> = {
   ko: "음성 대기 중", de: "Warte auf Sprache", fr: "En attente de parole", es: "Esperando voz",
   "pt-BR": "Aguardando fala", ru: "Ожидание речи", th: "กำลังรอเสียงพูด", it: "In attesa della voce",
   vi: "Đang chờ lời nói", id: "Menunggu ucapan", tr: "Konuşma bekleniyor", pl: "Oczekiwanie na mowę",
-  nl: "Wachten op spraak", uk: "Очікування мовлення", ar: "بانتظار الكلام",
+  nl: "Wachten op spraak", uk: "Очікування мовлення", ar: "بانتظار الكلام", ms: "Menunggu pertuturan",
 };
 
 export function emptyStateText(

@@ -355,7 +355,7 @@ it("starts with no service and creates the first chosen provider only after conf
   expect(harness.host.textContent).not.toContain(I18N.settings.firstProfileTitle);
 });
 
-it.each(["en", "zh"] as const)("offers an explicit, non-mutating local no-key setup shortcut in %s", async language => {
+it.each(["en", "zh", "ms"] as const)("offers a single local HTTP option with setup help and requires confirmation in %s", async language => {
   setStoredUiLanguage(language);
   const empty = { ...settings, profiles: [], activeProfileId: "" };
   const provider = "customOpenAIHttpASR" as const;
@@ -363,10 +363,13 @@ it.each(["en", "zh"] as const)("offers an explicit, non-mutating local no-key se
   const next = { ...empty, profiles: [created], activeProfileId: created.id };
   actions.createProfile.mockResolvedValue(next);
   await render(empty);
-  expect(harness.host.querySelector(".provider-picker__intro")?.textContent).toContain(I18N.settings.quickStartLocalBody);
-  const shortcut = harness.host.querySelector<HTMLButtonElement>("[data-local-recognition-start]")!;
-  expect(shortcut.textContent?.trim()).toBe(providerDisplayName(provider));
-  await act(async () => shortcut.click());
+  expect(harness.host.querySelector('[data-provider-group="custom"] .provider-picker__group-heading .settings-help-control__description')?.textContent)
+    .toBe(I18N.settings.quickStartLocalBody);
+  const options = Array.from(harness.host.querySelectorAll<HTMLButtonElement>(".provider-picker button"))
+    .filter(button => button.textContent?.trim() === providerDisplayName(provider));
+  expect(options).toHaveLength(1);
+  const option = options[0]!;
+  await act(async () => option.click());
   expect(document.querySelector(".provider-picker__preview h3")?.textContent).toBe(providerDisplayName(provider));
   expect(actions.createProfile).not.toHaveBeenCalled();
   expect(actions.saveProfileCredentials).not.toHaveBeenCalled();
@@ -374,13 +377,13 @@ it.each(["en", "zh"] as const)("offers an explicit, non-mutating local no-key se
   await click(I18N.settings.cancel);
   expect(document.querySelector(".provider-picker__preview")).toBeNull();
   for (const action of Object.values(actions)) expect(action).not.toHaveBeenCalled();
-  await act(async () => shortcut.click());
+  await act(async () => option.click());
   await click(I18N.settings.confirmAddProfile);
   expect(actions.createProfile).toHaveBeenCalledExactlyOnceWith(provider, created.name);
   expect(actions.saveProfileCredentials).not.toHaveBeenCalled();
   expect(testProfileConnection).not.toHaveBeenCalled();
   await render(next);
-  expect(harness.host.querySelector("[data-local-recognition-start]")).toBeNull();
+  expect(harness.host.querySelector(".provider-picker")).toBeNull();
 });
 
 it("guards duplicate confirmation synchronously and keeps a failed provider preview available for retry", async () => {
@@ -872,11 +875,14 @@ it.each(UI_LANGUAGES)("explains costs and verified Mac resources before the firs
   let finish!: (value: typeof appleSupport) => void;
   vi.mocked(getAppleSpeechSupport).mockReturnValueOnce(new Promise(resolve => { finish = resolve; }));
   await render({ ...settings, profiles: [], activeProfileId: "" });
-  const intro = () => harness.host.querySelector(".provider-picker__intro")?.textContent;
-  expect(intro()).toContain(I18N.settings.quickStartServiceBody);
-  expect(intro()).not.toContain(I18N.settings.quickStartAppleBody);
+  const groupHelp = (id: string) => harness.host.querySelector(
+    `[data-provider-group="${id}"] .provider-picker__group-heading .settings-help-control__description`,
+  )?.textContent;
+  expect(harness.host.querySelector(".provider-picker p")).toBeNull();
+  expect(groupHelp("cloud")).toBe(I18N.settings.quickStartServiceBody);
+  expect(groupHelp("local")).toBeUndefined();
   await act(async () => finish(appleSupport));
-  expect(intro()).toContain(I18N.settings.quickStartAppleBody);
+  expect(groupHelp("local")).toBe(I18N.settings.quickStartAppleBody);
   expect(harness.host.querySelector('[data-provider="appleSpeech"]')).not.toBeNull();
   expect(harness.host.querySelector('[data-provider="customOpenAIHttpASR"]')?.parentElement
     ?.querySelector(".settings-help-control__description")?.textContent).toBe(I18N.settings.customSpeechRequirementsOpenAIHttp);
@@ -896,7 +902,9 @@ it.each(["Linux", "Windows NT 10.0", "Macintosh"])("does not promise Apple or re
   expect(harness.host.textContent).not.toContain("synthetic-failure");
   await render();
   await click(I18N.settings.addProfile);
-  expect(harness.host.querySelector(".provider-picker__intro")).toBeNull();
+  for (const copy of [I18N.settings.quickStartServiceBody, I18N.settings.quickStartLocalBody, I18N.settings.quickStartAppleBody]) {
+    expect(harness.host.textContent).not.toContain(copy);
+  }
   expect(actions.createProfile).not.toHaveBeenCalled();
   expect(prepareAppleSpeechLanguage).not.toHaveBeenCalled();
 });

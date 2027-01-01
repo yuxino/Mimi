@@ -2,7 +2,7 @@
 
 [返回 README](readme/zh-TW.md)
 
-[English](usage.md) · [简体中文](usage.zh-CN.md) · [繁體中文](usage.zh-TW.md) · [日本語](usage.ja.md) · [ภาษาไทย](usage.th.md) · [한국어](usage.ko.md) · [Français](usage.fr.md) · [Deutsch](usage.de.md) · [Русский](usage.ru.md) · [Español](usage.es.md) · [Português (Brasil)](usage.pt-BR.md) · [Italiano](usage.it.md) · [Tiếng Việt](usage.vi.md) · [Bahasa Indonesia](usage.id.md) · [Türkçe](usage.tr.md) · [Polski](usage.pl.md) · [Nederlands](usage.nl.md) · [Українська](usage.uk.md)
+[English](usage.md) · [简体中文](usage.zh-CN.md) · [繁體中文](usage.zh-TW.md) · [日本語](usage.ja.md) · [ภาษาไทย](usage.th.md) · [한국어](usage.ko.md) · [Français](usage.fr.md) · [Deutsch](usage.de.md) · [Русский](usage.ru.md) · [Español](usage.es.md) · [Português (Brasil)](usage.pt-BR.md) · [Italiano](usage.it.md) · [Tiếng Việt](usage.vi.md) · [Bahasa Indonesia](usage.id.md) · [Türkçe](usage.tr.md) · [Polski](usage.pl.md) · [Nederlands](usage.nl.md) · [Українська](usage.uk.md) · [Bahasa Melayu](usage.ms.md)
 
 各家服務的啟用入口、認證欄位與目前使用的模型，見[服務開通指南（簡體中文）](provider-setup.zh-CN.md#services)。
 
@@ -95,7 +95,7 @@ macOS 發布版本現已要求沿用同一張固定自簽憑證。v1.4.1 及更�
 
 ## 字幕顯示
 
-在「設定 → 一般」選擇桌面介面語言：簡體中文、繁體中文、英語、日語、德語、韓語、法語、泰語、俄語、西班牙語、巴西葡萄牙語、義大利語、越南語、印尼語、土耳其語、波蘭語、荷蘭語或烏克蘭語。「跟隨系統」會使用對應的系統語言；切換介面語言會保留目前編輯的內容與字幕狀態。辨識語言和翻譯語言需分別選擇。
+在「設定 → 一般」選擇桌面介面語言：簡體中文、繁體中文、英語、日語、德語、韓語、法語、泰語、俄語、西班牙語、巴西葡萄牙語、義大利語、越南語、印尼語、土耳其語、波蘭語、荷蘭語、烏克蘭語、阿拉伯語或馬來語。「跟隨系統」會使用對應的系統語言；切換介面語言會保留目前編輯的內容與字幕狀態。辨識語言和翻譯語言需分別選擇。
 
 桌面版可在設定中選擇五種預設色塊（預設為白色），或按後方的自訂色塊開啟系統調色盤。系統聲音與麥克風分別設定顏色。預覽與懸浮字幕立即更新，沉浸模式同樣生效。雙語模式下，原文以較柔和的明暗層級與譯文區分。
 

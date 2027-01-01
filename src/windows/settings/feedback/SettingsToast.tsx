@@ -54,6 +54,7 @@ export function SettingsToastRegion({ scopeKey }: { scopeKey?: string }) {
     es: "Cerrar notificación", "pt-BR": "Fechar notificação", it: "Chiudi notifica",
     vi: "Đóng thông báo", id: "Tutup notifikasi", tr: "Bildirimi kapat",
     pl: "Zamknij powiadomienie", nl: "Melding sluiten", ar: "إغلاق الإشعار",
+    ms: "Tutup pemberitahuan",
     uk: "Закрити сповіщення",
   }[effectiveUiLanguage()];
   const notification = <div className="settings-toast" data-tone={current.failure ? "error" : "success"} role={current.failure ? "alert" : "status"} aria-live={current.failure ? "assertive" : "polite"} aria-atomic="true">
