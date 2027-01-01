@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { act } from "react";
 import { SettingsToastRegion } from "../feedback/SettingsToast";
+import { settingsToastSnapshot } from "../feedback/useSettingsToast";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { I18N, setStoredUiLanguage } from "../../../lib/i18n";
@@ -13,11 +14,28 @@ let host: HTMLDivElement;
 let root: Root;
 const initial = useStore.getState();
 
-beforeEach(() => {
+// Let this navigation finish before another test can start a quit request.
+// A late hashchange must still dismiss any toast owned by the previous route.
+async function navigateHash(hash: string) {
+  if (window.location.hash === hash) return;
+  const oldURL = window.location.href;
+  const changed = new Promise<void>((resolve) => {
+    function onChange(event: HashChangeEvent) {
+      if (event.oldURL !== oldURL || event.newURL !== window.location.href) return;
+      window.removeEventListener("hashchange", onChange);
+      resolve();
+    }
+    window.addEventListener("hashchange", onChange);
+  });
+  window.location.hash = hash;
+  await changed;
+}
+
+beforeEach(async () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
   Element.prototype.scrollTo = vi.fn();
-  window.history.replaceState(null, "", "#subtitle-settings");
+  await navigateHash("#subtitle-settings");
   host = document.createElement("div");
   document.body.append(host);
   root = createRoot(host);
@@ -28,7 +46,7 @@ afterEach(async () => {
   host.remove();
   useStore.setState(initial, true);
   setStoredUiLanguage("system");
-  window.history.replaceState(null, "", window.location.pathname);
+  await navigateHash("");
   vi.unstubAllGlobals();
 });
 
@@ -73,6 +91,20 @@ it("shows exit progress immediately, blocks rapid duplicate requests and allows 
   expect(onQuit).toHaveBeenCalledTimes(2);
   expect(host.querySelector('[role="alert"]')).toBeNull();
   await act(async () => reject(new Error("synthetic retry failure")));
+});
+
+it.each(["blur", "hashchange", "unmount"] as const)("dismisses quit feedback on %s", async (event) => {
+  const onQuit = vi.fn().mockRejectedValue(new Error("private raw failure"));
+  await act(async () => root.render(<><SettingsQuitFooter onQuit={onQuit} /><SettingsToastRegion /></>));
+  await act(async () => host.querySelector<HTMLButtonElement>("button")!.click());
+  expect(host.querySelector('[role="alert"]')?.textContent).toBe(I18N.tray.quitFailed);
+  await act(async () => {
+    if (event === "blur") window.dispatchEvent(new Event("blur"));
+    else if (event === "hashchange") await navigateHash("#application-settings");
+    else root.render(null);
+  });
+  expect(host.querySelector('[role="alert"]')).toBeNull();
+  expect(settingsToastSnapshot()).toBeNull();
 });
 
 it("authorizes normal quitting only from the settings webview", () => {

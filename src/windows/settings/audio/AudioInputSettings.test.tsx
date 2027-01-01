@@ -112,7 +112,7 @@ it("keeps an application's pending choice focused while blocking sibling input s
     await act(async () => picker.click());
     const option = [...document.querySelectorAll<HTMLElement>('[role="option"]')]
       .find(node => node.textContent === applicationAudioCopy().all)!;
-    await act(() => option.click());
+    await act(async () => option.click());
   };
   await chooseSystemAudio();
   expect(switchTarget).toHaveBeenCalledExactlyOnceWith({ kind: "system" });

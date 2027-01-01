@@ -4,7 +4,7 @@ import { act } from "react";
 import { diagnosticCopy, profileErrorMessage } from "../../../../lib/providers/connectionDiagnostics";
 import { speechLanguageGuidance, targetLanguageOptionLabel } from "../../../../lib/providers/speechLanguageGuidance";
 import { I18N, providerDisplayName, setStoredUiLanguage, UI_LANGUAGES } from "../../../../lib/i18n";
-import { getAppleSpeechSupport, prepareAppleSpeechLanguage, profileRevealCredential, testProfileConnection } from "../../../../lib/ipc";
+import { getAppleSpeechSupport, prepareAppleSpeechLanguage, profileCredentialEditorState, profileRevealCredential, testProfileConnection } from "../../../../lib/ipc";
 import { serviceProviderGroups, sourceLanguagesForSettings, targetLanguagesForSettings } from "../../../../lib/providers/providerCapabilities";
 import { TARGET_LANGUAGE_DISPLAY_NAMES } from "../../../../lib/types";
 import { ProfileLanguageSettings } from "../languages/ProfileLanguageSettings";
@@ -373,7 +373,7 @@ it.each(["en", "zh"] as const)("offers an explicit, non-mutating local no-key se
   expect(testProfileConnection).not.toHaveBeenCalled();
   await click(I18N.settings.cancel);
   expect(document.querySelector(".provider-picker__preview")).toBeNull();
-  expect(actions.createProfile).not.toHaveBeenCalled();
+  for (const action of Object.values(actions)) expect(action).not.toHaveBeenCalled();
   await act(async () => shortcut.click());
   await click(I18N.settings.confirmAddProfile);
   expect(actions.createProfile).toHaveBeenCalledExactlyOnceWith(provider, created.name);
@@ -899,4 +899,47 @@ it.each(["Linux", "Windows NT 10.0", "Macintosh"])("does not promise Apple or re
   expect(harness.host.querySelector(".provider-picker__intro")).toBeNull();
   expect(actions.createProfile).not.toHaveBeenCalled();
   expect(prepareAppleSpeechLanguage).not.toHaveBeenCalled();
+});
+
+it("reopens an existing keyless HTTP profile after cancelling Add without changing the default", async () => {
+  const local: ServiceProfile = { id: "local", name: "Faster-Whisper", provider: "customOpenAIHttpASR",
+    credentialState: "present", speechCredentialState: "present", textTranslation: "followService" };
+  const endpoint = "http://127.0.0.1:8000/v1";
+  vi.mocked(profileCredentialEditorState).mockResolvedValue({ savedFields: [], endpoint, model: "whisper-1" });
+  const snapshot = { ...settings, profiles: [profile, local], activeProfileId: profile.id };
+  await render(snapshot);
+  await click(I18N.settings.addProfile);
+  await previewProvider(local.provider);
+  await click(I18N.settings.cancel);
+  await click(I18N.settings.cancel);
+  const row = [...harness.host.querySelectorAll(".service-row")].find(node => node.textContent?.includes(local.name))!;
+  await act(async () => row.querySelector<HTMLButtonElement>(".service-row__edit")!.click());
+  expect(harness.host.querySelector<HTMLInputElement>(".service-detail__name input")?.value).toBe(local.name);
+  expect(harness.host.querySelector<HTMLInputElement>('input[id$="-speech-endpoint"]')?.value).toBe(endpoint);
+  expect(harness.host.querySelector<HTMLInputElement>('input[id$="-speech-key"]')?.required).toBe(false);
+  expect(testProfileConnection).not.toHaveBeenCalled();
+  for (const action of Object.values(actions)) expect(action).not.toHaveBeenCalled();
+});
+
+it("reports an unreachable local HTTP recognizer without saving or activating it", async () => {
+  const local: ServiceProfile = { id: "local", name: "Faster-Whisper", provider: "customOpenAIHttpASR",
+    credentialState: "missing", speechCredentialState: "missing", textTranslation: "followService" };
+  vi.mocked(testProfileConnection).mockResolvedValueOnce({ credential: "present", service: "unavailable", reason: "unreachable" });
+  vi.mocked(profileCredentialEditorState).mockResolvedValue({ savedFields: [] });
+  await render({ ...settings, profiles: [local], activeProfileId: local.id });
+  await change('input[id$="-speech-endpoint"]', "http://127.0.0.1:8000/v1");
+  const picker = harness.host.querySelector<HTMLButtonElement>(`button[role="combobox"][aria-label="${I18N.settings.customSpeechModel}"]`)!;
+  await act(async () => picker.click());
+  const custom = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find(node => node.querySelector(".mimi-select__label")?.textContent === I18N.settings.speechCustomModel)!;
+  await act(async () => custom.click());
+  await change('input[id$="-speech-model"]', "whisper-1");
+  expect(testProfileConnection).not.toHaveBeenCalled();
+  await act(async () => harness.host.querySelector<HTMLButtonElement>(".connection-check button")!.click());
+  expect(testProfileConnection).toHaveBeenCalledExactlyOnceWith(local.id, "speech", expect.objectContaining({
+    endpoint: "http://127.0.0.1:8000/v1", model: "whisper-1", apiKey: "",
+  }));
+  const message = harness.host.querySelector(".connection-check .settings-feedback")?.textContent;
+  expect(message).toContain(diagnosticCopy().unavailable);
+  expect(message).not.toBe(diagnosticCopy().available);
+  for (const action of Object.values(actions)) expect(action).not.toHaveBeenCalled();
 });
