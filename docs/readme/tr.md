@@ -93,6 +93,10 @@ Ayrıca [özel konuşma tanıma](../provider-setup.md#custom-recognition) (OpenA
 
 OpenAI / Gemini / xAI Grok / OpenRouter, [DeepLX](../provider-setup.md#deeplx), [ChatMock](../provider-setup.md#chatmock) ve tüm [OpenAI uyumlu API’ler](../provider-setup.md#openai-compatible) de desteklenir.
 
+## Topluluk araçları
+
+[Mimi Companion](https://github.com/Zou-Zhongyuan/mimi-companion), [@Zou-Zhongyuan](https://github.com/Zou-Zhongyuan) tarafından geliştirilen bağımsız bir projedir. Apple çipli Mac’lerde MLX-Whisper ile sesi yerel olarak yazıya dökebilir, kayıtlı altyazıları ve ses kayıtlarını derse göre düzenleyebilirsiniz. [Kurulum ve gizlilik](../provider-setup.md#mlx-whisper)
+
 ## Star History
 
 Mimi işinize yaradıysa projeye bir **Star** vererek destek olabilirsiniz!

@@ -101,6 +101,10 @@
 
 [المساهمة في المشروع](../../.github/CONTRIBUTING.md) · [الأمان والخصوصية](../../.github/SECURITY.md) — هذه الأدلة بالإنجليزية.
 
+## أدوات المجتمع
+
+طوّر [@Zou-Zhongyuan](https://github.com/Zou-Zhongyuan) أداة [Mimi Companion](https://github.com/Zou-Zhongyuan/mimi-companion) بشكل مستقل. تتيح لك على أجهزة Mac المزوّدة بشرائح Apple تحويل الكلام إلى نص محليًا باستخدام MLX-Whisper وترتيب الترجمة المحفوظة والتسجيلات حسب المقرر الدراسي. [الإعداد والخصوصية](../provider-setup.md#mlx-whisper)
+
 ## دعم المشروع
 
 إذا أفادك Mimi، يمكنك إضافة نجمة إلى [المشروع على GitHub](https://github.com/yuxino/mimi) لتسهيل الرجوع إليه.

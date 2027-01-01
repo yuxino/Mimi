@@ -101,6 +101,10 @@ Choose a badge for setup instructions. Available modes and languages vary by ser
 
 Also supports OpenAI / Gemini / xAI Grok / OpenRouter, [DeepLX](docs/provider-setup.md#deeplx), [ChatMock](docs/provider-setup.md#chatmock), and other [OpenAI-compatible API](docs/provider-setup.md#openai-compatible).
 
+## Community tools
+
+[Mimi Companion](https://github.com/Zou-Zhongyuan/mimi-companion) is an independent project by [@Zou-Zhongyuan](https://github.com/Zou-Zhongyuan). It runs MLX-Whisper locally on Apple silicon Macs and can organize saved captions and recordings by course. [Setup and privacy](docs/provider-setup.md#mlx-whisper)
+
 ## Star History
 
 If Mimi helps you, you can **Star** the project on GitHub to find it again.

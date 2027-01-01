@@ -93,6 +93,10 @@
 
 也支援 OpenAI / Gemini / xAI Grok / OpenRouter、[DeepLX](../provider-setup.zh-CN.md#deeplx)、[ChatMock](../provider-setup.zh-CN.md#chatmock) 及其他 [OpenAI 相容介面](../provider-setup.zh-CN.md#openai-compatible)。
 
+## 社群工具
+
+[Mimi Companion](https://github.com/Zou-Zhongyuan/mimi-companion) 由 [@Zou-Zhongyuan](https://github.com/Zou-Zhongyuan) 獨立維護。在配備 Apple 晶片的 Mac 上，你可以用它在本機執行 MLX-Whisper，也可以依課程整理已儲存的字幕和錄音。[設定與隱私權說明](../provider-setup.zh-CN.md#mlx-whisper)
+
 ## Star History
 
 如果 Mimi 幫到了你，歡迎點個 **Star** 支持一下，也方便日後追蹤更新。

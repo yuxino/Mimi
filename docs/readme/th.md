@@ -93,6 +93,10 @@
 
 รองรับ OpenAI / Gemini / xAI Grok / OpenRouter, [DeepLX](../provider-setup.md#deeplx), [ChatMock](../provider-setup.md#chatmock) และ [OpenAI-compatible API](../provider-setup.md#openai-compatible) ทุกราย
 
+## เครื่องมือจากชุมชน
+
+[Mimi Companion](https://github.com/Zou-Zhongyuan/mimi-companion) เป็นโครงการอิสระของ [@Zou-Zhongyuan](https://github.com/Zou-Zhongyuan) ใช้ MLX-Whisper ถอดเสียงในเครื่อง Mac ที่ใช้ชิป Apple และจัดแยกคำบรรยายกับไฟล์เสียงที่บันทึกไว้ตามรายวิชาได้ [การตั้งค่าและความเป็นส่วนตัว](../provider-setup.md#mlx-whisper)
+
 ## Star History
 
 หาก Mimi ช่วยคุณได้ ฝากกด **Star** เป็นกำลังใจให้หน่อยนะครับ!

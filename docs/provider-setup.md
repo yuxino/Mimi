@@ -296,6 +296,16 @@ URL and credential rules:
 - Remote endpoints require `https://`; `http://` is permitted only on loopback (`localhost`, `127.0.0.1`, `[::1]`). Embedded credentials, query parameters, and fragments are rejected.
 - An API key is optional. Editing the model while keeping the same endpoint preserves a saved key; changing the endpoint clears the old key so it is never sent to a different host.
 
+<a id="mlx-whisper"></a>
+
+#### MLX-Whisper on Apple silicon
+
+[Mimi Companion](https://github.com/Zou-Zhongyuan/mimi-companion) is a third-party tool. Install its Python dependencies on your Mac, then start its local recognition server. In Mimi, add a custom HTTP recognizer and select **Faster-Whisper (Local)**. Keep the preset address and model (`whisper-1`) and leave the API key blank. For local translation, choose [Apple Translation](#apple-translation) if your Mac supports it.
+
+Try transcribing a short speech sample while you're still online. Mimi Companion downloads the model from Hugging Face if needed. **Check recognition** sends silence, so it can pass before the model is ready.
+
+The optional exporter reads all completed sessions by default. To hide caption previews in notifications and dialogs, pass `--no-notify --no-dialog` to the export script. To keep copies on your Mac, choose a folder that doesn't sync to the cloud and skip Google Drive uploads and Colab.
+
 ### 2. Custom realtime WebSocket recognition (OpenAI Realtime Compatible / DashScope Protocol)
 
 For services implementing a bidirectional realtime speech WebSocket protocol:

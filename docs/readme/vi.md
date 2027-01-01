@@ -93,6 +93,10 @@ Cũng hỗ trợ [nhận dạng giọng nói tùy chỉnh](../provider-setup.md#
 
 Hỗ trợ thêm OpenAI / Gemini / xAI Grok / OpenRouter, [DeepLX](../provider-setup.md#deeplx), [ChatMock](../provider-setup.md#chatmock) và mọi [API tương thích OpenAI](../provider-setup.md#openai-compatible).
 
+## Công cụ cộng đồng
+
+[Mimi Companion](https://github.com/Zou-Zhongyuan/mimi-companion) là dự án độc lập của [@Zou-Zhongyuan](https://github.com/Zou-Zhongyuan). Trên máy Mac dùng chip Apple, bạn có thể dùng MLX-Whisper để chuyển giọng nói thành văn bản ngay trên máy và sắp xếp phụ đề cùng bản ghi âm đã lưu theo từng môn học. [Thiết lập và quyền riêng tư](../provider-setup.md#mlx-whisper)
+
 ## Star History
 
 Nếu Mimi hữu ích với bạn, hãy tặng dự án một **Star** nhé!
