@@ -2,14 +2,15 @@
 
 These local assets identify the corresponding services; no icon is fetched at
 runtime. Names and marks remain the property of their respective owners and do
-not imply endorsement. This catalog replaces the earlier third-party redraws
-with first-party artwork, retrieved and visually checked on 2026-10-26.
+not imply endorsement. The original set of first-party artwork was retrieved and
+visually checked on 2026-10-26, replacing earlier third-party redraws.
 
 | Local files | Official source and preparation |
 | --- | --- |
 | `deepseek.svg` | [DeepSeek Chat](https://chat.deepseek.com/) links to this [original blue SVG](https://fe-static.deepseek.com/chat/favicon.svg). Unmodified. |
 | `qwen.png` | [Qwen](https://qwen.ai/) links to this [80 px favicon](https://img.alicdn.com/imgextra/i4/O1CN01OXv3EM1FN8t9W4P79_!!6000000000474-2-tps-80-80.png). Original pixels and blue; a white surface in dark settings preserves contrast. |
 | `kimi.svg`, `kimi-dark.svg` | [Kimi Brand Book](https://www.kimi.ai/resources/kimi-brand) and [Logo Usage Terms](https://www.kimi.ai/policies/logo-usage-terms), downloadable Logo Assets archive: original `Logomark_Light.svg` (black tile / white K) and `Logomark_Dark.svg` (white tile / black K), both with the original blue dot. Used unchanged to identify the service; the file names describe the lettering, not Mimi's theme. The vendor use terms apply, not a third-party MIT license. |
+| `xindu.svg` | Color mark supplied by [Xindu](https://xindu.xyz), unchanged. Android uses the same paths and colors in a vector drawable. |
 | `siliconflow.svg`, `siliconflow-white.svg` | [SiliconFlow brand resources](https://www.siliconflow.cn/brand), [official SVG package](https://static02.siliconflow.cn/www/cn/res/20260615/SiliconFlow_LOGO.zip): standalone purple and white marks. Only the outer viewBox's empty padding is cropped; paths, fills and proportions are unchanged. |
 | `bilibili.png` | [Bilibili's official GitHub organization](https://github.com/bilibili) links to this [200 px avatar](https://avatars.githubusercontent.com/u/12002442?s=200&v=4). Original pixels. Identifies Index-Translate's publisher, Bilibili, not an independently verified Index product symbol. The IndexTeam text avatar and detailed product illustration are unsuitable at 32 px; seasonal App Store artwork and the old WEB icon are excluded. |
 | `baidu-qianfan.png` | [Qianfan's official product page](https://cloud.baidu.com/product-s/qianfan_home) links to the [Baidu AI Cloud ICO](https://bce.bdstatic.com/img/favicon.ico). Lossless extraction of its original 128 px frame. This identifies the cloud provider, not Baidu Translate or an independently verified Qianfan logo. |

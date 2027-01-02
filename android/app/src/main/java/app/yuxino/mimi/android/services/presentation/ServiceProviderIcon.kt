@@ -33,6 +33,7 @@ internal fun translationPresetIcon(presetId: String?): Int = when (presetId) {
     "gemini" -> R.drawable.ic_provider_gemini
     "kimi" -> R.drawable.ic_provider_kimi
     "siliconflow" -> R.drawable.ic_provider_siliconflow
+    "xindu" -> R.drawable.ic_provider_xindu
     "openrouter" -> R.drawable.ic_provider_openrouter
     "indexTranslate" -> R.drawable.ic_provider_index_translate
     "tencentTokenHub" -> R.drawable.ic_provider_tencent

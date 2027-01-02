@@ -63,9 +63,13 @@ impl OpenAICompatibleClient {
         {
             return Err(OpenAICompatibleError::APIKey);
         }
+        let endpoint = openai_compatible::endpoint(endpoint)?;
+        if api_key.is_empty() && endpoint.host_str() == Some("xindu.xyz") {
+            return Err(OpenAICompatibleError::APIKey);
+        }
         let _ = rustls::crypto::ring::default_provider().install_default();
         Ok(Self {
-            endpoint: openai_compatible::endpoint(endpoint)?,
+            endpoint,
             api_key: api_key.into(),
             model: openai_compatible::validate_model(model)?,
             source,
@@ -278,6 +282,54 @@ mod tests {
             request
         });
         (direct_client(&format!("http://{address}/proxy/v1")), task)
+    }
+
+    #[test]
+    fn xindu_requires_a_key_before_connecting() {
+        let client = |key| {
+            OpenAICompatibleClient::new(
+                "https://xindu.xyz/v1",
+                key,
+                "gpt-6.3-astra",
+                SourceLanguage::English,
+                TargetLanguage::Japanese,
+            )
+        };
+        assert!(matches!(client("  "), Err(OpenAICompatibleError::APIKey)));
+        assert_eq!(
+            client("synthetic-key").unwrap().endpoint.as_str(),
+            "https://xindu.xyz/v1/chat/completions"
+        );
+    }
+
+    #[tokio::test]
+    async fn xindu_example_uses_non_streaming_chat_and_rejects_partial_results() {
+        for (reply, expected) in [
+            (
+                r#"{"choices":[{"message":{"content":"こんにちは"}}]}"#,
+                Ok("こんにちは".to_string()),
+            ),
+            (
+                r#"{"error":{"code":429},"choices":[{"message":{"content":"partial"}}]}"#,
+                Err(OpenAICompatibleError::Response),
+            ),
+        ] {
+            let (mut client, server) = fixture(200, reply, false, "").await;
+            client.model = "gpt-6.3-astra".into();
+            assert_eq!(
+                client
+                    .translate("Hello", Some(SourceLanguage::English))
+                    .await,
+                expected
+            );
+            let request = server.await.unwrap();
+            assert!(request.starts_with("POST /proxy/v1/chat/completions HTTP/1.1"));
+            assert!(request.contains("authorization: Bearer synthetic-translation-key"));
+            let body: serde_json::Value =
+                serde_json::from_str(request.split_once("\r\n\r\n").unwrap().1).unwrap();
+            assert_eq!(body["model"], "gpt-6.3-astra");
+            assert_eq!(body["stream"], false);
+        }
     }
 
     #[tokio::test]

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- src/assets/providers/xindu.svg on a neutral backing for dark surfaces. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="512" android:viewportHeight="512">
+    <path android:fillColor="#FFFFFF" android:pathData="M80 0 H432 Q512 0 512 80 V432 Q512 512 432 512 H80 Q0 512 0 432 V80 Q0 0 80 0 Z" />
+    <path android:fillColor="#172129" android:pathData="M66 62 L276 124 L276 298 L66 388 Z" />
+    <path android:fillColor="#172129" android:pathData="M324 108 L448 30 L448 468 L326 418 L326 300 Z" />
+    <path android:fillColor="#F26322" android:pathData="M324 108 L380 138 L380 246 L324 226 Z" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="46" android:strokeLineCap="round"
+        android:pathData="M58 486 C170 380 300 320 452 168" />
+    <path android:fillColor="#FFFFFF" android:pathData="M296 282 Q303 312 333 319 Q303 326 296 356 Q289 326 259 319 Q289 312 296 282 Z" />
+</vector>

@@ -29,13 +29,16 @@ it.each(OPENAI_COMPATIBLE_PRESETS)("opens only explicit catalog actions for $lab
   </>));
   expect(openTextTranslationSetupPage).not.toHaveBeenCalled();
   const buttons = [...host.querySelectorAll<HTMLButtonElement>("button")];
-  expect(buttons).toHaveLength(preset.apiKeyUrl ? 2 : 1);
+  const separateGuide = preset.guideUrl !== preset.apiKeyUrl;
+  expect(buttons).toHaveLength(preset.apiKeyUrl && separateGuide ? 2 : 1);
   if (preset.apiKeyUrl) {
     await act(async () => buttons[0].click());
     expect(openTextTranslationSetupPage).toHaveBeenLastCalledWith(preset.id, "apiKey");
   }
-  await act(async () => buttons.at(-1)!.click());
-  expect(openTextTranslationSetupPage).toHaveBeenLastCalledWith(preset.id, "guide");
+  if (separateGuide) {
+    await act(async () => buttons.at(-1)!.click());
+    expect(openTextTranslationSetupPage).toHaveBeenLastCalledWith(preset.id, "guide");
+  }
   expect(host.querySelector("p")).toBeNull();
 });
 

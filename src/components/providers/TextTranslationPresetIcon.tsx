@@ -6,6 +6,7 @@ import kimi from "../../assets/providers/kimi.svg";
 import kimiDark from "../../assets/providers/kimi-dark.svg";
 import siliconflow from "../../assets/providers/siliconflow.svg";
 import siliconflowDark from "../../assets/providers/siliconflow-white.svg";
+import xindu from "../../assets/providers/xindu.svg";
 import openrouter from "../../assets/providers/openrouter.svg";
 import openrouterDark from "../../assets/providers/openrouter-white.svg";
 import bilibili from "../../assets/providers/bilibili.png";
@@ -26,6 +27,7 @@ const MARKS: Record<PresetId, Mark> = {
   gemini: { provider: "googleGeminiLive" },
   kimi: { light: kimi, dark: kimiDark },
   siliconflow: { light: siliconflow, dark: siliconflowDark },
+  xindu: { light: xindu, backing: true },
   openrouter: { light: openrouter, dark: openrouterDark },
   indexTranslate: { light: bilibili },
   tencentTokenHub: { provider: "tencentCloud" },

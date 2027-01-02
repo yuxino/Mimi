@@ -1341,6 +1341,35 @@
         "ar": "أنشئ مفتاح API من إعدادات المفاتيح في OpenRouter والصقه هنا. انسخ المعرّف الكامل بصيغة provider/model من صفحة النموذج وتأكّد من أن حسابك يتيح استخدامه."
       }
     },
+    "compatibleSetupXinduHelp": {
+      "scope": [
+        "desktop",
+        "android"
+      ],
+      "androidResource": "translation_setup_xindu_help",
+      "desktopSetting": null,
+      "translations": {
+        "zh": "粘贴 Xindu API 密钥，确认该密钥可用的模型 ID，必要时替换示例模型。",
+        "zh-TW": "貼上 Xindu API 金鑰，確認這把金鑰可用的模型 ID，必要時更換範例模型。",
+        "en": "Paste your Xindu API key. If the example model is unavailable, enter a model ID your key can use.",
+        "ja": "Xindu の API キーを貼り付けます。例のモデルが利用できない場合は、このキーで使えるモデル ID を入力してください。",
+        "de": "Fügen Sie Ihren Xindu-API-Schlüssel ein. Falls das Beispielmodell nicht verfügbar ist, geben Sie eine für Ihren Schlüssel freigeschaltete Modell-ID ein.",
+        "ko": "Xindu API 키를 붙여넣으세요. 예시 모델을 사용할 수 없으면 이 키로 사용할 수 있는 모델 ID를 입력하세요.",
+        "fr": "Collez votre clé API Xindu. Si le modèle proposé est indisponible, saisissez l’identifiant d’un modèle accessible avec cette clé.",
+        "th": "วางคีย์ API ของ Xindu หากใช้โมเดลตัวอย่างไม่ได้ ให้ป้อนรหัสโมเดลที่คีย์นี้ใช้ได้",
+        "ru": "Вставьте API-ключ Xindu. Если модель из примера недоступна, укажите идентификатор модели, доступной с этим ключом.",
+        "es": "Pega tu clave de API de Xindu. Si el modelo de ejemplo no está disponible, introduce el ID de un modelo al que tengas acceso con esa clave.",
+        "pt-BR": "Cole sua chave de API da Xindu. Se o modelo de exemplo não estiver disponível, insira o ID de um modelo ao qual a chave dá acesso.",
+        "it": "Incolla la chiave API di Xindu. Se il modello di esempio non è disponibile, inserisci l’ID di un modello accessibile con la tua chiave.",
+        "vi": "Dán khóa API Xindu. Nếu không dùng được mô hình mẫu, hãy nhập ID của mô hình mà khóa này có thể truy cập.",
+        "id": "Tempel kunci API Xindu Anda. Jika model contoh tidak tersedia, masukkan ID model yang dapat diakses dengan kunci ini.",
+        "tr": "Xindu API anahtarınızı yapıştırın. Örnek model kullanılamıyorsa anahtarınızla erişebildiğiniz bir modelin kimliğini girin.",
+        "pl": "Wklej klucz API Xindu. Jeśli przykładowy model jest niedostępny, wpisz identyfikator modelu dostępnego z tym kluczem.",
+        "nl": "Plak je API-sleutel voor Xindu. Als het voorbeeldmodel niet beschikbaar is, voer dan de ID in van een model dat je met deze sleutel kunt gebruiken.",
+        "uk": "Вставте API-ключ Xindu. Якщо модель із прикладу недоступна, введіть ідентифікатор моделі, доступної з цим ключем.",
+        "ar": "ألصق مفتاح API الخاص بك في Xindu. إذا لم يتوفر النموذج المقترح، فأدخل معرّف نموذج يتيح لك هذا المفتاح استخدامه."
+      }
+    },
     "compatibleSetupIndexHelp": {
       "scope": [
         "desktop",
@@ -3130,6 +3159,16 @@
       "guideUrl": "https://docs.siliconflow.cn/docs/userguide/quickstart",
       "setupKind": "cloud",
       "setupHelpKey": "compatibleSetupSiliconFlowHelp"
+    },
+    {
+      "id": "xindu",
+      "label": "Xindu",
+      "endpoint": "https://xindu.xyz/v1",
+      "model": "gpt-6.3-astra",
+      "apiKeyUrl": "https://xindu.xyz",
+      "guideUrl": "https://xindu.xyz",
+      "setupKind": "cloud",
+      "setupHelpKey": "compatibleSetupXinduHelp"
     },
     {
       "id": "volcanoArk",

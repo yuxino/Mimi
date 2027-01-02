@@ -46,6 +46,20 @@ it("shows each text preset's brand in the menu and selected value without saving
   expect(openTextTranslationSetupPage).not.toHaveBeenCalled();
 });
 
+it("offers a single key action when the provider has one setup destination", async () => {
+  await renderPresetEditor();
+  await chooseTranslationPreset("xindu");
+  const links = harness.host.querySelectorAll<HTMLButtonElement>(".service-stage--translation .translation-setup-link");
+  expect(links).toHaveLength(1);
+  expect(links[0].getAttribute("aria-label")).toBe(`${EN_PROVIDER_COPY.compatibleSetupGetKey}: Xindu`);
+  expect(openTextTranslationSetupPage).not.toHaveBeenCalled();
+  await act(async () => links[0].click());
+  expect(openTextTranslationSetupPage).toHaveBeenCalledExactlyOnceWith("xindu", "apiKey");
+  expect(actions.saveProfileCredentials).not.toHaveBeenCalled();
+  expect(testProfileConnection).not.toHaveBeenCalled();
+  expect(profileRevealCredential).not.toHaveBeenCalled();
+});
+
 it("keeps preset selection local and preserves unsaved model/key when opening its setup pages", async () => {
   await renderPresetEditor();
   await chooseTranslationPreset("kimi");

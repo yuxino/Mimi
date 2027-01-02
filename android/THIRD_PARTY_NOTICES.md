@@ -29,7 +29,7 @@ gradient. SiliconFlow shares the source SVG's visible-artwork viewBox without
 changing its paths. Qwen, Baidu AI Cloud and bilibili PNGs are copied unchanged;
 no upscaled source files are generated. Qianfan uses its cloud provider's mark,
 and Index-Translate uses the official bilibili parent-brand avatar, rather than
-inventing product-specific logos. Qwen and Ollama keep their original artwork on
+inventing product-specific logos. Qwen, Ollama and Xindu keep their original artwork on
 a neutral white backing in dark mode; their colors are not inverted. All service
 names and marks remain the property of their respective owners and imply no
 endorsement.

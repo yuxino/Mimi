@@ -91,6 +91,16 @@ export const OPENAI_COMPATIBLE_PRESETS = [
     "setupHelpKey": "compatibleSetupSiliconFlowHelp"
   },
   {
+    "id": "xindu",
+    "label": "Xindu",
+    "endpoint": "https://xindu.xyz/v1",
+    "model": "gpt-6.3-astra",
+    "apiKeyUrl": "https://xindu.xyz",
+    "guideUrl": "https://xindu.xyz",
+    "setupKind": "cloud",
+    "setupHelpKey": "compatibleSetupXinduHelp"
+  },
+  {
     "id": "volcanoArk",
     "label": "Volcano Ark / Doubao",
     "endpoint": "https://ark.cn-beijing.volces.com/api/v3",

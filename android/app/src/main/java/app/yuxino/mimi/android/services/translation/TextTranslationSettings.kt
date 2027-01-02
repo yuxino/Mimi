@@ -296,7 +296,7 @@ internal class TextTranslationSettings(private val activity: AppCompatActivity, 
         val setup = TextTranslationPresets.entries.firstOrNull { it.id == id }
         HelpUi.setMessage(presetHelp, activity.getString(setup?.setupHelpResource ?: R.string.translation_preset_help))
         setupKey.visibility = if (setup?.let { it.setupKind == "cloud" && it.apiKeyUrl.isNotBlank() } == true) View.VISIBLE else View.GONE
-        setupGuide.visibility = if (setup?.guideUrl?.isNotBlank() == true) View.VISIBLE else View.GONE
+        setupGuide.visibility = if (setup != null && setup.guideUrl.isNotBlank() && setup.guideUrl != setup.apiKeyUrl) View.VISIBLE else View.GONE
         setupGuide.setText(if (setup?.setupKind == "local") R.string.translation_setup_local_guide else R.string.translation_setup_guide)
         setupKey.contentDescription = setup?.let { "${it.label}: ${setupKey.text}" }
         setupGuide.contentDescription = setup?.let { "${it.label}: ${setupGuide.text}" }

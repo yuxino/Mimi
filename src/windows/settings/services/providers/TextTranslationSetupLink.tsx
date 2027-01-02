@@ -15,6 +15,7 @@ export function TextTranslationSetupLink({ preset, page, disabled = false }: {
   const copy = I18N.provider;
   const { runWithToast } = useSettingsToast();
   if (page === "apiKey" && !preset.apiKeyUrl) return null;
+  if (page === "guide" && preset.guideUrl === preset.apiKeyUrl) return null;
   const label = page === "apiKey" ? copy.compatibleSetupGetKey
     : preset.setupKind === "local" ? copy.compatibleSetupLocalGuide : copy.compatibleSetupGuide;
   return <button type="button" className="settings-link translation-setup-link" disabled={disabled} aria-label={`${label}: ${preset.label}`}
