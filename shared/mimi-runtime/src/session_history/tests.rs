@@ -849,6 +849,36 @@ fn disabling_recording_and_discard_remove_every_current_audio_track() {
 }
 
 #[test]
+fn turning_off_recording_retries_blocked_files_without_retaining_other_audio() {
+    let directory = tempfile::tempdir().unwrap();
+    let history = SessionHistory::new(directory.path().join("history"), false);
+    let system = AudioSource::System;
+    let mic = AudioSource::Microphone;
+    let saved = pending_audio(&history, mic, 16_000);
+    history.finalize(&saved, 200, false).unwrap();
+    let id = pending_audio(&history, system, 16_000);
+    history.append_pcm_from(&id, mic, 16_000, &[3, 0]).unwrap();
+    let transcript = history.export_transcript(&id).unwrap();
+
+    // A directory in place of the system WAV makes removal fail even as root.
+    let blocked = history.audio_path(&id, system, "wav").unwrap();
+    fs::create_dir(&blocked).unwrap();
+    assert!(history.clear_audio(&id).is_err());
+    assert!(blocked.is_dir());
+    for source in [system, mic] {
+        assert!(!history.audio_path(&id, source, "pcm").unwrap().exists());
+    }
+    fs::remove_dir(blocked).unwrap();
+    history.clear_audio(&id).unwrap();
+    assert!(history.audio_sources(&id).unwrap().is_empty());
+    assert_eq!(history.export_transcript(&id).unwrap(), transcript);
+    assert_eq!(
+        history.audio_from(&saved, mic).unwrap(),
+        synthetic_wav(16_000)
+    );
+}
+
+#[test]
 fn incompatible_audio_chunks_cannot_corrupt_either_track() {
     let directory = tempfile::tempdir().unwrap();
     let history = SessionHistory::new(directory.path().join("history"), false);

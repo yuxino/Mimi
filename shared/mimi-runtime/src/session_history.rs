@@ -444,16 +444,30 @@ impl SessionHistory {
             return Ok(());
         }
         let _io = self.io.lock().unwrap();
-        self.remove_audio_files(id)
+        // Recording opt-out applies to both tracks, even if one path is
+        // blocked. Report the first failure so finalization retries cleanup.
+        let mut first_error = None;
+        for path in self.audio_paths(id)? {
+            if let Err(error) = remove_if_present(&path) {
+                first_error.get_or_insert(error);
+            }
+        }
+        first_error.map_or(Ok(()), Err)
+    }
+
+    fn audio_paths(&self, id: &str) -> io::Result<[PathBuf; 4]> {
+        Ok([
+            self.audio_path(id, AudioSource::System, "pcm")?,
+            self.audio_path(id, AudioSource::System, "wav")?,
+            self.audio_path(id, AudioSource::Microphone, "pcm")?,
+            self.audio_path(id, AudioSource::Microphone, "wav")?,
+        ])
     }
 
     fn remove_audio_files(&self, id: &str) -> io::Result<()> {
-        for source in [AudioSource::System, AudioSource::Microphone] {
-            for extension in ["pcm", "wav"] {
-                let path = self.audio_path(id, source, extension)?;
-                if path.exists() {
-                    fs::remove_file(path)?;
-                }
+        for path in self.audio_paths(id)? {
+            if path.exists() {
+                fs::remove_file(path)?;
             }
         }
         Ok(())
